@@ -1,6 +1,8 @@
 """Stable-only startup gate for the autonomous dispatcher."""
 
 import json
+import atexit
+import os
 import shutil
 import subprocess
 import sys
@@ -53,6 +55,13 @@ def ensure_vendor_assets(repo, worktree):
 
 def main():
     dispatcher = HERE.parent.parent / ".ai-project" / "dispatcher"
+    lock_path = dispatcher / "preflight.lock"
+    try:
+        fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        os.close(fd)
+    except FileExistsError:
+        return 3
+    atexit.register(lambda: lock_path.unlink(missing_ok=True))
     config_path = HERE / "supervisor_config.json"
     config = load(config_path, {})
     state_path = dispatcher / "preflight_state.json"
