@@ -1,6 +1,7 @@
 """Stable-only startup gate for the autonomous dispatcher."""
 
 import json
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -29,6 +30,16 @@ def save(path, value):
 def git(repo, *args):
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True,
                           text=True, encoding="utf-8", errors="replace")
+
+
+def ensure_vendor_assets(repo, worktree):
+    """Populate ignored SDK assets required by a fresh worktree build."""
+    for name in ("DirectXTex", "ImGui"):
+        source = repo / "DirectX12" / "Data" / "Library" / name
+        target = worktree / "DirectX12" / "Data" / "Library" / name
+        if source.is_dir():
+            shutil.copytree(source, target, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns(".git"))
 
 
 def main():
@@ -73,6 +84,7 @@ def main():
                           "updated_at": now()})
             save(state_path, state)
             return 1
+    ensure_vendor_assets(repo, worktree)
 
     sys.path.insert(0, str(HERE))
     import integration_supervisor as supervisor
