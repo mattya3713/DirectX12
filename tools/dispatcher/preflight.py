@@ -32,6 +32,15 @@ def git(repo, *args):
                           text=True, encoding="utf-8", errors="replace")
 
 
+def worktree_dirty(worktree):
+    result = git(worktree, "status", "--porcelain")
+    if result.returncode != 0:
+        return True
+    managed = [line for line in result.stdout.splitlines()
+               if "DirectX12/Data/Library/" not in line.replace("\\", "/")]
+    return bool(managed)
+
+
 def ensure_vendor_assets(repo, worktree):
     """Populate ignored SDK assets required by a fresh worktree build."""
     for name in ("DirectXTex", "ImGui"):
@@ -72,7 +81,7 @@ def main():
             state.update({"status": "HUMAN_GATE", "reason": reason, "updated_at": now()})
             save(state_path, state)
             return 1
-    if git(worktree, "status", "--porcelain").stdout.strip():
+    if worktree_dirty(worktree):
         state.update({"status": "HUMAN_GATE", "reason": "PREFLIGHT_WORKTREE_DIRTY",
                       "updated_at": now()})
         save(state_path, state)
