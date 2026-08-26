@@ -14,6 +14,8 @@ void AttackCombo_2::Enter()
 {
 	Combat::Enter();
 
+	m_IsHitPushDone = false;
+
 	ApplyComboSpeedToAnimation();
 	DecideRushDirection(true); // 最終段のみ移動入力による方向転換を許可(無入力ならBoss方向).
 
@@ -24,6 +26,20 @@ void AttackCombo_2::Enter()
 void AttackCombo_2::Update()
 {
 	Combat::Update();
+
+	// ヒット成立時、突進方向へ瞬間的に食い込む(手応え演出. 単発).
+	if (!m_IsHitPushDone)
+	{
+		for (const CollisionInfo& info : GetPlayer()->GetAttackCollisionEvents())
+		{
+			if (!info.IsHit || info.AttackActivationId == 0) { continue; }
+
+			const float dist = CombatTuning::Get().HitPushDistance;
+			GetPlayer()->AddPosition({ m_RushDirection.x * dist, 0.0f, m_RushDirection.z * dist });
+			m_IsHitPushDone = true;
+			break;
+		}
+	}
 
 	// コンボ入力が続く限り1段目へループする(3段で終わりの固定コンボではない).
 	if (UpdateComboInput())

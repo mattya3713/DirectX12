@@ -38,6 +38,7 @@ namespace {
 void CombatTuning::ClampToValidRange(CombatTuningData& Tuning) noexcept
 {
 	ClampField(Tuning.ComboRushDistance,  0.0f, 10.0f);
+	ClampField(Tuning.HitPushDistance,    0.0f, 3.0f);
 	ClampField(Tuning.ComboSpeedPerCombo, 0.0f, 0.2f);
 	ClampField(Tuning.ComboSpeedMaxBonus, 0.0f, 1.0f);
 	ClampField(Tuning.Attack0Amount,      0.0f, 200.0f);
@@ -88,6 +89,7 @@ void CombatTuning::ClampToValidRange(CombatTuningData& Tuning) noexcept
 void from_json(const nlohmann::json& Data, CombatTuningData& Tuning)
 {
 	Tuning.ComboRushDistance  = Data.value("ComboRushDistance",  Defaults().ComboRushDistance);
+	Tuning.HitPushDistance    = Data.value("HitPushDistance",    Defaults().HitPushDistance);
 	Tuning.ComboSpeedPerCombo = Data.value("ComboSpeedPerCombo", Defaults().ComboSpeedPerCombo);
 	Tuning.ComboSpeedMaxBonus = Data.value("ComboSpeedMaxBonus", Defaults().ComboSpeedMaxBonus);
 	Tuning.Attack0Amount      = Data.value("Attack0Amount",      Defaults().Attack0Amount);
@@ -131,6 +133,7 @@ void from_json(const nlohmann::json& Data, CombatTuningData& Tuning)
 void to_json(nlohmann::json& Data, const CombatTuningData& Tuning)
 {
 	Data["ComboRushDistance"]  = Tuning.ComboRushDistance;
+	Data["HitPushDistance"]    = Tuning.HitPushDistance;
 	Data["ComboSpeedPerCombo"] = Tuning.ComboSpeedPerCombo;
 	Data["ComboSpeedMaxBonus"] = Tuning.ComboSpeedMaxBonus;
 	Data["Attack0Amount"]      = Tuning.Attack0Amount;

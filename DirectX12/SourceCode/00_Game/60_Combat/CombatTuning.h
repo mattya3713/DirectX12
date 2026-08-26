@@ -18,6 +18,7 @@ struct CombatTuningData
 {
 	// ----- Player攻撃(コンボ) -----
 	float ComboRushDistance   = 2.5f;  // 攻撃開始時の突進距離.
+	float HitPushDistance     = 0.4f;  // ヒット成立時の前進食い込み距離(最終段のみ適用、単発).
 	float ComboSpeedPerCombo  = 0.01f; // コンボ数あたりの速度補正.
 	float ComboSpeedMaxBonus  = 0.2f;  // 速度補正の上限.
 	float Attack0Amount       = 25.0f; // AttackCombo_0 攻撃力.

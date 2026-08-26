@@ -92,6 +92,9 @@ public: // Getter・Setter.
 	// パリィ判定の結果(PlayerState::Parryが毎フレーム確認する. EnemyAttackを検出したら成立とみなす).
 	const std::vector<CollisionInfo>& GetParryCollisionEvents() const noexcept { return m_ParryCollider.GetCollisionEvents(); }
 
+	// 攻撃判定のヒット結果(攻撃系Stateがヒット演出を追加する用途に限定して参照してよい).
+	const std::vector<CollisionInfo>& GetAttackCollisionEvents() const noexcept { return m_AttackCollider.GetCollisionEvents(); }
+
 #if _DEBUG
 	// Combat Debug HUD用の有効状態取得(表示専用. ロジックは変更しない).
 	bool IsParryColliderActive() const noexcept { return m_ParryCollider.GetActive(); }

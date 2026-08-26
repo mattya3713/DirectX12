@@ -19,8 +19,11 @@ namespace PlayerState {
 		PlayerState::eID GetStateID() const override { return PlayerState::eID::AttackCombo_2; }
 		std::string GetSettingsFileName() const override { return "Data\\Json\\Player\\AttackCombo\\AttackCombo_2.json"; }
 
-		void Enter() override;
-		void Update() override;
+	void Enter() override;
+	void Update() override;
+
+private:
+	bool m_IsHitPushDone = false; // ヒット食い込みは1ヒット目にだけ適用する.
 	};
 
 } // namespace PlayerState
