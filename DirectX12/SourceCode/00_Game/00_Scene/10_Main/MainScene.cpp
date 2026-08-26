@@ -18,6 +18,8 @@
 #include "10_Ggraphic/20_Render/Sprite/TextRenderer.h"
 #include "20_Resource/Font/FontLoader.h"
 #include "00_Game/20_UI/UILayoutRuntime.h"
+#include "00_Game/20_UI/ScreenText.h"
+#include "00_Game/20_UI/ScreenTextEvents.h"
 #include "10_Ggraphic/20_Render/Particle/ParticleSystem.h"
 #if _DEBUG
 #include "10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h"
@@ -102,6 +104,8 @@ MainScene::~MainScene()
 	// Create()で購読したデモイベントを解除する(シーン再入のたびにハンドラが蓄積するのを防ぐ).
 	if (EventBus* p_event_bus = ServiceLocator::Get<EventBus>()) {
 		p_event_bus->UnsubscribeAll<BossDefeatedEvent>();
+		p_event_bus->UnsubscribeAll<DamagePopupEvent>();
+		p_event_bus->UnsubscribeAll<BossNameEvent>();
 	}
 
 	if (CombatCoordinator* p_combat_coordinator = ServiceLocator::Get<CombatCoordinator>()) {
@@ -194,6 +198,39 @@ void MainScene::Create()
 					p_debug_log->LogInfo("EventBus demo: BossDefeated (Who!=null: " + std::string(Event.Who ? "true" : "false") + ")");
 				}
 			});
+		}
+
+		// 画面空間テキスト基盤(ダメージポップアップ・ボス名表示等の共通表示システム).
+		m_upScreenText = std::make_unique<ScreenText>();
+
+		if (EventBus* p_event_bus = ServiceLocator::Get<EventBus>()) {
+			// ダメージ数値ポップアップ: CombatHitEvent/PlayerDamagedEventの発火箇所(Character::ProcessHits)
+			// からはContactPointのワールド座標しか来ないため、ここでは画面中央付近の固定座標に表示する.
+			// ワールド→スクリーン変換は後続タスクで追加する.
+			p_event_bus->Subscribe<DamagePopupEvent>([this](const DamagePopupEvent& Event) {
+				if (!m_upScreenText || Event.Damage <= 0) { return; }
+				m_upScreenText->Show(std::to_string(Event.Damage),
+					Event.ScreenX, Event.ScreenY,
+					1.5f,           // 表示秒数.
+					1.2f,           // スケール.
+					{ 1.0f, 0.9f, 0.2f, 1.0f }); // 黄色系.
+			});
+
+			// ボス名表示: 戦闘開始時(BossNameEvent発行)に画面中央へ大きく表示する.
+			p_event_bus->Subscribe<BossNameEvent>([this](const BossNameEvent& Event) {
+				if (!m_upScreenText || Event.BossName.empty()) { return; }
+				// 画面中央付近(1280x720想定で約500,300). 解像度依存の改善は後続タスクへ.
+				m_upScreenText->Show(Event.BossName,
+					500.0f, 300.0f,
+					3.0f,           // 表示秒数.
+					2.0f,           // ボス名は大きめに.
+					{ 1.0f, 1.0f, 1.0f, 1.0f });
+			});
+		}
+
+		// 戦闘開始: ボス名を画面中央に表示する(暫定固定文字列).
+		if (EventBus* p_event_bus = ServiceLocator::Get<EventBus>()) {
+			p_event_bus->Publish(BossNameEvent{ "Boss" });
 		}
 
 		m_upCutScenePlayer = std::make_unique<CutScenePlayer>();
@@ -705,6 +742,11 @@ void MainScene::Update()
 	}
 	ImGui::End();
 #endif
+
+	// 画面空間テキスト(一時停止中も残り時間を消費しない).
+	if (m_upScreenText && !is_paused) {
+		m_upScreenText->Update(GameTime::GetDeltaTime());
+	}
 }
 
 // ===== 撃破シーケンス基盤(演出内容はユーザー実装. ここでは状態遷移とフックのみ扱う) =====
@@ -1061,6 +1103,11 @@ void MainScene::Draw()
 		const int font_id = FontLoader::GetDefaultFont();
 		m_upTextRenderer->DrawText2D(font_id, "FPS Demo / 日本語テスト", 40.0f, 180.0f, 0.75f);
 		m_upTextRenderer->DrawTextLocalized(font_id, "test_hello", 40.0f, 220.0f, 0.75f);
+	}
+
+	// 画面空間テキスト(ダメージポップアップ・ボス名等).
+	if (m_upScreenText && m_upTextRenderer) {
+		m_upScreenText->Draw(*m_upTextRenderer);
 	}
 
 	// UI Layoutランタイム(layout.json/既定表示のHUDを描画).

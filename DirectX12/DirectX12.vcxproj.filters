@@ -232,6 +232,12 @@
     <ClInclude Include="SourceCode\00_Game\20_UI\UILayoutRuntime.h">
       <Filter>SourceCode\00_Game</Filter>
     </ClInclude>
+    <ClInclude Include="SourceCode\00_Game\20_UI\ScreenText.h">
+      <Filter>SourceCode\00_Game</Filter>
+    </ClInclude>
+    <ClInclude Include="SourceCode\00_Game\20_UI\ScreenTextEvents.h">
+      <Filter>SourceCode\00_Game</Filter>
+    </ClInclude>
     <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\UILayoutEditor.h" />
     <ClInclude Include="SourceCode\99_Utility\BehaviorTree\BTEditorModel.h" />
     <ClInclude Include="SourceCode\99_Utility\HealthSystem\HealthSystem.h" />
@@ -414,6 +420,9 @@
     <ClCompile Include="SourceCode\00_Game\10_Object\30_UIObject\UIObject.cpp" />
     <ClCompile Include="SourceCode\00_Game\10_Object\30_UIObject\UILayoutModel.cpp" />
     <ClCompile Include="SourceCode\00_Game\20_UI\UILayoutRuntime.cpp">
+      <Filter>SourceCode\00_Game</Filter>
+    </ClCompile>
+    <ClCompile Include="SourceCode\00_Game\20_UI\ScreenText.cpp">
       <Filter>SourceCode\00_Game</Filter>
     </ClCompile>
     <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\UILayoutEditor.cpp" />
