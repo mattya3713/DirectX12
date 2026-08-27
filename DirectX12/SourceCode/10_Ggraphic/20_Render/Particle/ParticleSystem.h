@@ -60,6 +60,15 @@ public: // Editor用のパラメータアクセス.
 	const EmitterParams& GetEmitterParams() const noexcept { return m_Params; }
 	void SetEmitterParams(const EmitterParams& Params) noexcept { m_Params = Params; }
 
+public: // デバッグ/テスト用の統計と走査(ObjectPoolと同じ規約).
+	int GetActiveParticleCount() const noexcept { return static_cast<int>(m_Pool.GetActiveCount()); }
+
+	// アクティブな粒子を走査する(走査中のSpawn/Clearは禁止. Update/Drawと同じ規約).
+	template<typename Func>
+	void ForEachActiveParticle(Func&& Func_) { m_Pool.ForEachActive(std::forward<Func>(Func_)); }
+	template<typename Func>
+	void ForEachActiveParticle(Func&& Func_) const { m_Pool.ForEachActive(std::forward<Func>(Func_)); }
+
 private:
 	// プール管理されるパーティクル実体.
 	struct Particle
