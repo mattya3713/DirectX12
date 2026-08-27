@@ -45,10 +45,9 @@ void DebugDockSpace::Draw()
 		ImGuiID right_top   = ImGui::DockBuilderSplitNode(right, ImGuiDir_Up, 0.50f, nullptr, &right);
 		ImGuiID bottom_left = ImGui::DockBuilderSplitNode(bottom, ImGuiDir_Left, 0.50f, nullptr, &bottom);
 
-		ImGui::DockBuilderDockWindow("Debug HUD", left_top);
+		ImGui::DockBuilderDockWindow("Profiler", left_top);
 		ImGui::DockBuilderDockWindow("Scene", left);
 		ImGui::DockBuilderDockWindow("Animation Editor", right_top);
-		ImGui::DockBuilderDockWindow("Actor Scale (Debug)", right);
 		ImGui::DockBuilderDockWindow("Console", bottom_left);
 		ImGui::DockBuilderDockWindow("Model Select", bottom);
 		ImGui::DockBuilderDockWindow("Scene View", center);

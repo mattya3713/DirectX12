@@ -295,48 +295,6 @@ void MainScene::Update()
 #endif // _DEBUG.
 
 #if _DEBUG
-	// 実行中にPlayer/BossのScaleを調整できるデバッグパネル(モデルサイズ調整用).
-	ImGui::Begin("Actor Scale (Debug)", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-
-	if (m_upPlayer) {
-		Transform transform = m_upPlayer->GetTransform();
-		float scale = transform.Scale.x;
-		ImGuiManager::Input("Player Scale", scale, true, 0.1f, 1.0f);
-		if (scale > 0.0f) {
-			transform.Scale = { scale, scale, scale };
-			m_upPlayer->SetTransform(transform);
-		}
-
-		// 向きデバッグ: 実際のYawと移動方向の角度を表示する(一致していれば正面を向いている).
-		const DirectX::XMFLOAT3& move_vec = m_upPlayer->GetMoveVec();
-		ImGui::Text("Player Yaw   : %.1f deg", transform.Rotation.y * (180.0f / DirectX::XM_PI));
-		if (std::fabs(move_vec.x) > 1e-4f || std::fabs(move_vec.z) > 1e-4f) {
-			ImGui::Text("Move Dir     : %.1f deg", std::atan2f(move_vec.x, move_vec.z) * (180.0f / DirectX::XM_PI));
-		}
-		else {
-			ImGui::Text("Move Dir     : --");
-		}
-
-		// モデル正面軸のズレ補正角を実行中に調整できるスライダー(確定後、既定値へ焼き込む).
-		float front_offset = m_upPlayer->GetModelFrontOffsetDeg();
-		ImGui::SliderFloat("Model Front Offset", &front_offset, -180.0f, 180.0f, "%.0f deg");
-		m_upPlayer->SetModelFrontOffsetDeg(front_offset);
-	}
-
-	if (m_upBoss) {
-		Transform transform = m_upBoss->GetTransform();
-		float scale = transform.Scale.x;
-		ImGuiManager::Input("Boss Scale", scale, true, 0.1f, 1.0f);
-		if (scale > 0.0f) {
-			transform.Scale = { scale, scale, scale };
-			m_upBoss->SetTransform(transform);
-		}
-	}
-
-	ImGui::End();
-#endif
-
-#if _DEBUG
 	// 実行中にPlayer/BossのHPを確認できるデバッグパネル(戦闘フィードバック用).
 	ImGui::Begin("HP", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
 
