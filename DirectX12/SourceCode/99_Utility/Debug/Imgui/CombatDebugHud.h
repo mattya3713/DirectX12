@@ -17,8 +17,14 @@ class Boss;
 class CombatDebugHud final
 {
 public:
-	// 毎フレーム呼ぶ(null許容. 無い対象は表示を省略する).
+	// 毎フレーム呼ぶ(null許容. 無い対象は表示を省略する). ms_bOpenがfalseの間は即returnする.
 	static void Draw(const Player* pPlayer, const Boss* pBoss);
+
+	// 表示状態への参照(Debug Windowsパネルのチェックボックスから直接束縛する).
+	static bool& OpenRef() noexcept { return ms_bOpen; }
+
+private:
+	static bool ms_bOpen; // 表示中か(既定は非表示. Debug Windowsパネルから切り替える).
 };
 
 #endif // _DEBUG

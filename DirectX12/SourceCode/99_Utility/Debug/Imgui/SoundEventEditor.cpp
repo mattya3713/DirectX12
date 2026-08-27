@@ -66,7 +66,8 @@ void SoundEventEditor::PlayCombatEvent(const char* Name)
 
 void SoundEventEditor::Draw()
 {
-	if (!ImGui::Begin("Sound Event Editor")) {
+	if (!m_bOpen) { return; }
+	if (!ImGui::Begin("Sound Event Editor", &m_bOpen)) {
 		ImGui::End();
 		return;
 	}

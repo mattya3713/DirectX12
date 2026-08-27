@@ -48,7 +48,8 @@ namespace {
 
 void ParticleSystemEditor::Draw()
 {
-	if (!ImGui::Begin("Particle Editor")) {
+	if (!m_bOpen) { return; }
+	if (!ImGui::Begin("Particle Editor", &m_bOpen)) {
 		ImGui::End();
 		return;
 	}

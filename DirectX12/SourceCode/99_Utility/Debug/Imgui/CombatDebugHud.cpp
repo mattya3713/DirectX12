@@ -58,9 +58,12 @@ namespace {
 
 } // namespace
 
+bool CombatDebugHud::ms_bOpen = false;
+
 void CombatDebugHud::Draw(const Player* p_player, const Boss* p_boss)
 {
-	if (!ImGui::Begin("Combat Debug")) { ImGui::End(); return; }
+	if (!ms_bOpen) { return; }
+	if (!ImGui::Begin("Combat Debug", &ms_bOpen)) { ImGui::End(); return; }
 
 	if (p_player)
 	{

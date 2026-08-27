@@ -18,8 +18,11 @@ public:
 	CutSceneEditor() = default;
 	~CutSceneEditor() = default;
 
-	// 毎フレーム呼ぶ(DebugビルドのMainSceneから).
+	// 毎フレーム呼ぶ(DebugビルドのMainSceneから). m_bOpenがfalseの間は即returnする.
 	void Draw();
+
+	// 表示状態への参照(Debug Windowsパネルのチェックボックスから直接束縛する).
+	bool& OpenRef() noexcept { return m_bOpen; }
 
 private:
 	// 選択中トラックの編集UI.
@@ -38,4 +41,5 @@ private:
 	int           m_SelectedTrack = -1;    // 選択中トラック(-1=なし).
 	int           m_SelectedFrame = -1;    // 選択中キーフレーム(-1=なし).
 	std::string   m_LoadName;              // 読込用ファイル名入力.
+	bool          m_bOpen = false;         // 表示中か(既定は非表示. Debug Windowsパネルから切り替える).
 };

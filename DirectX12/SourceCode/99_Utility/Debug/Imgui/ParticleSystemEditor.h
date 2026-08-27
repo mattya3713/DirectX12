@@ -17,10 +17,14 @@ public:
 	ParticleSystemEditor() = default;
 	~ParticleSystemEditor() = default;
 
-	// 毎フレーム呼ぶ(DebugビルドのMainSceneから).
+	// 毎フレーム呼ぶ(DebugビルドのMainSceneから). m_bOpenがfalseの間は即returnする.
 	void Draw();
+
+	// 表示状態への参照(Debug Windowsパネルのチェックボックスから直接束縛する).
+	bool& OpenRef() noexcept { return m_bOpen; }
 
 private:
 	ParticleSystem::EmitterParams m_Params;      // 編集中のパラメータ.
 	std::string                   m_PresetName = "default_hit"; // プリセット名入力.
+	bool                          m_bOpen = false; // 表示中か(既定は非表示. Debug Windowsパネルから切り替える).
 };

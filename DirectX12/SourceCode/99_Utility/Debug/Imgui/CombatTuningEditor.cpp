@@ -44,10 +44,11 @@ namespace {
 
 void CombatTuningEditor::Draw()
 {
+	if (!m_bOpen) { return; }
 	ImGui::SetNextWindowPos(ImVec2(520.0f, 20.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(420.0f, 640.0f), ImGuiCond_FirstUseEver);
 	// ウィンドウタイトルはローカライゼーション経由(lang ja/enで切替デモ).
-	if (!ImGui::Begin(LocalizationTable::Instance().GetText("combat_tuning.title").c_str())) { ImGui::End(); return; }
+	if (!ImGui::Begin(LocalizationTable::Instance().GetText("combat_tuning.title").c_str(), &m_bOpen)) { ImGui::End(); return; }
 
 	// スライダーの直接入力(Ctrl+クリック等)で混入した負値/NaN/範囲外の値を毎フレーム検査する.
 	// 弾いた項目は表示に残しつつ実値はその場で丸めるため、ゲーム参照中・保存先とも不正値は載らない.

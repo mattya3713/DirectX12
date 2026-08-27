@@ -53,9 +53,10 @@ void LevelEditor::SetOnLevelChanged(std::function<void(const std::filesystem::pa
 
 void LevelEditor::Draw()
 {
+	if (!m_bOpen) { return; }
 	ImGui::SetNextWindowPos(ImVec2(20.0f, 620.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(460.0f, 320.0f), ImGuiCond_FirstUseEver);
-	if (!ImGui::Begin(IMGUI_JP("Level Editor"))) { ImGui::End(); return; }
+	if (!ImGui::Begin(IMGUI_JP("Level Editor"), &m_bOpen)) { ImGui::End(); return; }
 
 	// ----- ファイル選択・保存 -----
 	if (!m_FileNames.empty()) {

@@ -638,6 +638,20 @@ void MainScene::Update()
 #endif
 
 #if _DEBUG
+	// デバッグ用エディタの表示切替(既定は全て非表示. 必要なものだけチェックして開く).
+	ImGui::SetNextWindowSize(ImVec2(220.0f, 0.0f), ImGuiCond_FirstUseEver);
+	if (ImGui::Begin(IMGUI_JP("Debug Windows"))) {
+		if (m_upCutSceneEditor)      { ImGui::Checkbox("Cut Scene Editor",   &m_upCutSceneEditor->OpenRef()); }
+		if (m_upLevelEditor)         { ImGui::Checkbox("Level Editor",       &m_upLevelEditor->OpenRef()); }
+		if (m_upCombatTuningEditor)  { ImGui::Checkbox("Combat Tuning",      &m_upCombatTuningEditor->OpenRef()); }
+		if (m_upParticleEditor)      { ImGui::Checkbox("Particle Editor",    &m_upParticleEditor->OpenRef()); }
+		if (m_upSoundEventEditor)    { ImGui::Checkbox("Sound Event Editor", &m_upSoundEventEditor->OpenRef()); }
+		ImGui::Checkbox("Combat Debug HUD", &CombatDebugHud::OpenRef());
+	}
+	ImGui::End();
+#endif
+
+#if _DEBUG
 	// カットシーン編集ツールとテスト再生(デバッグ用ImGui).
 	if (m_upCutSceneEditor) {
 		m_upCutSceneEditor->Draw();

@@ -263,8 +263,11 @@ public:
 	CombatTuningEditor() = default;
 	~CombatTuningEditor() = default;
 
-	// 毎フレーム呼ぶ. 調整UI・リセット・プリセット保存/読込を行う.
+	// 毎フレーム呼ぶ. 調整UI・リセット・プリセット保存/読込を行う. m_bOpenがfalseの間は即returnする.
 	void Draw();
+
+	// 表示状態への参照(Debug Windowsパネルのチェックボックスから直接束縛する).
+	bool& OpenRef() noexcept { return m_bOpen; }
 
 private:
 	char m_PresetName[128] = { "tuning" }; // プリセット保存名(Data\Json\Combat配下).
@@ -273,4 +276,5 @@ private:
 	// 直接入力による不正値の検出記録(空なら問題なし). リセット/保存/読込の操作で消える.
 	std::string m_InvalidInputLog;
 	bool m_WasSaveBlocked = false; // 保存直前の再検証で弾いて保存しなかった場合の表示用.
+	bool m_bOpen = false; // 表示中か(既定は非表示. Debug Windowsパネルから切り替える).
 };

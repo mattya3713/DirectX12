@@ -44,8 +44,11 @@ public:
 	SoundEventEditor() = default;
 	~SoundEventEditor() = default;
 
-	// 毎フレーム呼ぶ(DebugビルドのMainSceneから).
+	// 毎フレーム呼ぶ(DebugビルドのMainSceneから). m_bOpenがfalseの間は即returnする.
 	void Draw();
+
+	// 表示状態への参照(Debug Windowsパネルのチェックボックスから直接束縛する).
+	bool& OpenRef() noexcept { return m_bOpen; }
 
 	// イベント名を指定して再生する(Cooldown中なら無視. Combat等から呼ぶ想定).
 	static void PlayCombatEvent(const char* Name);
@@ -65,4 +68,5 @@ private:
 	int                                                          m_Selected     = -1; // 選択中イベント(-1=なし).
 	std::string                                                  m_PresetName   = "sound_events"; // プリセット名入力.
 	std::unordered_map<std::string, std::chrono::steady_clock::time_point> m_LastPlayed; // Cooldown用の最終再生時刻.
+	bool m_bOpen = false; // 表示中か(既定は非表示. Debug Windowsパネルから切り替える).
 };

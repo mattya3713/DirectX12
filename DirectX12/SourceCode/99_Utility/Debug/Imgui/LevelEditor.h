@@ -27,8 +27,11 @@ public:
 	LevelEditor();
 	~LevelEditor() = default;
 
-	// 毎フレーム呼ぶ. ファイル選択・オブジェクト編集・保存/読込を行う.
+	// 毎フレーム呼ぶ. ファイル選択・オブジェクト編集・保存/読込を行う. m_bOpenがfalseの間は即returnする.
 	void Draw();
+
+	// 表示状態への参照(Debug Windowsパネルのチェックボックスから直接束縛する).
+	bool& OpenRef() noexcept { return m_bOpen; }
 
 	// 保存・読込でレベルJSONが確定するたびに呼ばれるコールバックを設定する.
 	void SetOnLevelChanged(std::function<void(const std::filesystem::path&)> Callback);
@@ -82,4 +85,6 @@ private:
 	LevelLintReport  m_LintReport;        // 最新の検証結果(検証ボタン・保存/読込時に更新).
 
 	std::function<void(const std::filesystem::path&)> m_OnLevelChanged; // レベル確定時のコールバック.
+
+	bool m_bOpen = false; // 表示中か(既定は非表示. Debug Windowsパネルから切り替える).
 };

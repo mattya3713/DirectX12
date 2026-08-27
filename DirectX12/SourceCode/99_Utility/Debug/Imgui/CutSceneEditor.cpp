@@ -27,7 +27,8 @@ namespace {
 
 void CutSceneEditor::Draw()
 {
-	if (!ImGui::Begin("Cut Scene Editor")) {
+	if (!m_bOpen) { return; }
+	if (!ImGui::Begin("Cut Scene Editor", &m_bOpen)) {
 		ImGui::End();
 		return;
 	}
