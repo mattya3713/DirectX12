@@ -2,8 +2,7 @@
 
 Instructions for Claude Code working in this repository.
 
-For the full picture of how Claude and Codex work together, see
-`docs/ai-workflow.md`. For the project's architecture, see `docs/architecture.md`
+For the project's architecture, see `docs/architecture.md`
 (and `DESIGN.md` at the repo root, which is the living, authoritative design/decision
 log — read it before making structural decisions). For coding conventions, see
 `docs/coding-rules.md` (and `README.md`, its fuller source).

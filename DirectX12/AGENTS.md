@@ -13,7 +13,7 @@ Your sources of truth, in this order:
 
 1. `AGENTS.md` (this file)
 2. `tasks/current.md` — the specific task you were invoked to do
-3. `docs/` (`architecture.md`, `coding-rules.md`, `ai-workflow.md`)
+3. `docs/` (`architecture.md`, `coding-rules.md`)
 4. The current code
 
 If `tasks/current.md` conflicts with something in `docs/`, `tasks/current.md` wins
