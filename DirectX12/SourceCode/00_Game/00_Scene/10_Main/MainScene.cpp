@@ -294,31 +294,6 @@ void MainScene::Update()
 
 #endif // _DEBUG.
 
-#if _DEBUG
-	// 実行中にPlayer/BossのHPを確認できるデバッグパネル(戦闘フィードバック用).
-	ImGui::Begin("HP", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-
-	if (m_upPlayer) {
-		const HealthSystem& health = m_upPlayer->GetHealth();
-		const float max_hp = health.GetMaxHP();
-		const float hp = health.GetHP();
-		const float ratio = (max_hp > 0.0f) ? (hp / max_hp) : 0.0f;
-		ImGui::Text("Player HP : %.0f / %.0f", hp, max_hp);
-		ImGui::ProgressBar(ratio, ImVec2(-1.0f, 0.0f));
-	}
-
-	if (m_upBoss) {
-		const HealthSystem& health = m_upBoss->GetHealth();
-		const float max_hp = health.GetMaxHP();
-		const float hp = health.GetHP();
-		const float ratio = (max_hp > 0.0f) ? (hp / max_hp) : 0.0f;
-		ImGui::Text("Boss HP   : %.0f / %.0f", hp, max_hp);
-		ImGui::ProgressBar(ratio, ImVec2(-1.0f, 0.0f));
-	}
-
-	ImGui::End();
-#endif
-
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
@@ -531,28 +506,28 @@ void MainScene::Update()
 			}
 		}
 
-		// ロード状態のDEBUG表示+欠損モデル要求テスト(Failed経路の動作確認用).
-		static std::shared_ptr<AsyncModelRequest> s_FailureTestRequest;
-		ImGui::Begin("Async Model Load", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-		auto state_text = [](eModelLoadState s) -> const char* {
-			switch (s) {
-			case eModelLoadState::Loading:   return "Loading";
-			case eModelLoadState::CpuParsed: return "CpuParsed";
-			case eModelLoadState::Ready:     return "Ready";
-			case eModelLoadState::Failed:    return "FAILED";
-			default:                         return "?";
-			}
-		};
-		ImGui::Text("Player: %s", state_text(m_PlayerModelRequest ? m_PlayerModelRequest->GetState() : eModelLoadState::Failed));
-		ImGui::Text("Boss  : %s", state_text(m_BossModelRequest ? m_BossModelRequest->GetState() : eModelLoadState::Failed));
-		if (ImGui::Button(IMGUI_JP("欠損モデル要求テスト"))) {
-			s_FailureTestRequest = m_upAsyncModels->Request("debug_missing/missing.mskn");
-		}
-		if (s_FailureTestRequest) {
-			ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "FailureTest: %s %s",
-				state_text(s_FailureTestRequest->GetState()), s_FailureTestRequest->GetError().c_str());
-		}
-		ImGui::End();
+		// ロード状態のDEBUG表示+欠損モデル要求テスト(Failed経路の動作確認用. 常時表示が邪魔なためコメントアウト).
+		//static std::shared_ptr<AsyncModelRequest> s_FailureTestRequest;
+		//ImGui::Begin("Async Model Load", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+		//auto state_text = [](eModelLoadState s) -> const char* {
+		//	switch (s) {
+		//	case eModelLoadState::Loading:   return "Loading";
+		//	case eModelLoadState::CpuParsed: return "CpuParsed";
+		//	case eModelLoadState::Ready:     return "Ready";
+		//	case eModelLoadState::Failed:    return "FAILED";
+		//	default:                         return "?";
+		//	}
+		//};
+		//ImGui::Text("Player: %s", state_text(m_PlayerModelRequest ? m_PlayerModelRequest->GetState() : eModelLoadState::Failed));
+		//ImGui::Text("Boss  : %s", state_text(m_BossModelRequest ? m_BossModelRequest->GetState() : eModelLoadState::Failed));
+		//if (ImGui::Button(IMGUI_JP("欠損モデル要求テスト"))) {
+		//	s_FailureTestRequest = m_upAsyncModels->Request("debug_missing/missing.mskn");
+		//}
+		//if (s_FailureTestRequest) {
+		//	ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "FailureTest: %s %s",
+		//		state_text(s_FailureTestRequest->GetState()), s_FailureTestRequest->GetError().c_str());
+		//}
+		//ImGui::End();
 	}
 
 #if _DEBUG
@@ -695,24 +670,6 @@ void MainScene::Update()
 	// 戦闘状態一括表示(HP/State/コンボ/必殺ゲージ/TimeScale/コライダー有効状態).
 	CombatDebugHud::Draw(m_upPlayer.get(), m_upBoss.get());
 
-	// 敵スポーン結果とプール統計(再ロード2回でNewAllocが0になれば全個体が再利用できている).
-	ImGui::Begin("Enemy Spawns", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-	ImGui::Text("Alive    : %d", static_cast<int>(m_pEnemies.size()));
-	ImGui::Text("Planned  : %d", static_cast<int>(m_EnemySpawnPlanned));
-	ImGui::Text("Spawned  : %d", static_cast<int>(m_EnemySpawnedCount));
-	ImGui::Text("NewAlloc : %d", static_cast<int>(m_EnemyNewAllocCount));
-	if (m_upPooledEnemyFactory) {
-		const PooledEnemyFactory::Stats pool_stats = m_upPooledEnemyFactory->GetStats();
-		ImGui::Text("Pool Created  : %d", static_cast<int>(pool_stats.Created));
-		ImGui::Text("Pool Reused   : %d", static_cast<int>(pool_stats.Reused));
-		ImGui::Text("Pool Active   : %d", static_cast<int>(pool_stats.Active));
-		ImGui::Text("Pool Returned : %d", static_cast<int>(pool_stats.Returned));
-	}
-	ImGui::Text("Excluded : %d", static_cast<int>(m_EnemySpawnIssues.size()));
-	for (const auto& [id, reason] : m_EnemySpawnIssues) {
-		ImGui::Text("  - %s (%s)", id.c_str(), reason.c_str());
-	}
-	ImGui::End();
 #endif
 
 	// 画面空間テキスト(一時停止中も残り時間を消費しない).
