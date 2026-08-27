@@ -3,6 +3,7 @@
 #include "00_Game/00_GameLoop/Time/Time.h"
 #include "00_Game/40_Collision/CollisionDetector.h"
 #include "00_Game/60_Combat/CombatEvents.h"
+#include "00_Game/20_UI/ScreenTextEvents.h"
 #include "00_Game/60_Combat/CombatTuning.h"
 #include "10_Ggraphic/20_Render/Particle/ParticleSystem.h"
 #include "99_Utility/Event/EventBus.h"
@@ -157,6 +158,11 @@ void Character::ProcessHits()
 			else
 			{
 				p_event_bus->Publish(CombatHitEvent{ this, hit_event.ContactPoint });
+
+				// ダメージ数値ポップアップ(Boss被弾時のみ. 画面上部中央付近に固定表示.
+				// ワールド→スクリーン変換は後続タスクで追加する).
+				const int damage = static_cast<int>(hit_event.AttackAmount);
+				p_event_bus->Publish(DamagePopupEvent{ damage, 580.0f, 200.0f });
 			}
 		}
 	}

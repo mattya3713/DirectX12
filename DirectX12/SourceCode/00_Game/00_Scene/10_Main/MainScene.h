@@ -25,6 +25,7 @@ class CutScenePlayer;
 class ParticleSystem;
 class EventBus;
 class UILayoutRuntime;
+class ScreenText;
 // 非同期モデルロードはDebug/Release共通の機能(Player/Bossのモデル読込に常時使う).
 class AsyncModelLoader;
 class AsyncModelRequest;
@@ -89,6 +90,7 @@ private:
 	std::unique_ptr<CutScenePlayer> m_upCutScenePlayer; // カットシーンランタイム再生.
 	std::unique_ptr<ParticleSystem> m_upParticleSystem; // パーティクルシステム(VFX基盤).
 	std::unique_ptr<UILayoutRuntime> m_upUILayoutRuntime; // layout.jsonランタイムUI(HPバー等のHUD).
+	std::unique_ptr<ScreenText>      m_upScreenText;      // 画面空間テキスト一時表示基盤(ダメージポップアップ・ボス名等).
 #if _DEBUG
 	std::unique_ptr<CutSceneEditor> m_upCutSceneEditor; // カットシーン編集ツール(デバッグのみ).
 	std::unique_ptr<SoundEventEditor> m_upSoundEventEditor; // Sound Event編集ツール(デバッグのみ).
