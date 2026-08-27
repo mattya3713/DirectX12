@@ -11,7 +11,6 @@
 #include "00_Game/50_Input/VirtualPad.h"
 #include "99_Utility/Debug/Imgui/ImGuiManager.h"
 #include "99_Utility/Debug/Imgui/DebugDockSpace.h"
-#include "99_Utility/Debug/Imgui/DebugHud.h"
 #include "99_Utility/Debug/Log/DebugLog.h"
 #include "99_Utility/Debug/Imgui/DebugConsole.h"
 #include "10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h"
@@ -279,8 +278,7 @@ void Main::Draw()
     const bool use_post_process = (m_upPostProcess != nullptr) && !m_pDx12->IsRewindActive();
     m_pDx12->BeginDraw(is_editor_scene || use_post_process);
 
-    // デバッグHUD(FPS・デルタタイム・カメラ情報)を表示.
-    DebugHud::Draw();
+    // デバッグHUD(FPS・デルタタイム)はProfilerパネルへ統合済み(DebugHudは廃止).
 	DebugConsole::Draw();
 	Profiler::Instance().DrawImGui();
 	if (is_editor_scene) {

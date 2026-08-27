@@ -6,6 +6,7 @@
 #include "99_Utility/Debug/Imgui/ImGuiManager.h"
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
+#include "00_Game/00_GameLoop/Time/Time.h"
 
 namespace {
 	// GPUスコープの割当(ラベル→タイムスタンプ開始インデックス).
@@ -88,6 +89,12 @@ void Profiler::GpuEnd(const char* pLabel)
 void Profiler::DrawImGui()
 {
 	if (!ImGui::Begin("Profiler")) { ImGui::End(); return; }
+
+	// FPS・デルタタイム(旧DebugHudから統合. 常時表示のため折り畳み不要).
+	const float delta_time = GameTime::GetDeltaTime();
+	const float fps = (delta_time > 0.0f) ? (1.0f / delta_time) : 0.0f;
+	ImGui::Text("FPS: %.1f (%.3f ms)", fps, delta_time * 1000.0f);
+	ImGui::Separator();
 
 	if (ImGui::CollapsingHeader("CPU", ImGuiTreeNodeFlags_DefaultOpen))
 	{

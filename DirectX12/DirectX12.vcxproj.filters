@@ -170,7 +170,6 @@
     <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\DebugDockSpace.h">
       <Filter>SourceCode\99_Utility\Debug\Imgui</Filter>
     </ClInclude>
-    <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\DebugHud.h" />
     <ClInclude Include="SourceCode\99_Utility\Profiling\Profiler.h">
       <Filter>SourceCode\99_Utility</Filter>
     </ClInclude>
@@ -394,7 +393,6 @@
     <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\DebugDockSpace.cpp">
       <Filter>SourceCode\99_Utility\Debug\Imgui</Filter>
     </ClCompile>
-    <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\DebugHud.cpp" />
     <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\DebugConsole.cpp">
       <Filter>SourceCode\99_Utility\Debug\Imgui</Filter>
     </ClCompile>
