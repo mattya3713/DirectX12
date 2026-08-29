@@ -389,7 +389,3 @@ DirectX12/Dumps/
 DirectX12/_d_*.txt
 DirectX12/_diag_*.txt
 DirectX12/DirectX12/
-
-# 単体テストの生成物(tests/*.cppはclで直接ビルドする. ゲーム本体のビルド対象外).
-DirectX12/tests/*.exe
-DirectX12/tests/*.json

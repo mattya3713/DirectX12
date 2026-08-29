@@ -52,10 +52,16 @@ void GameTime::MaintainFPS()
     // インスタンスを取得.
     GameTime* pI = ServiceLocator::Get<GameTime>();
 
+    // 目標フレーム時間より速く終わった分だけ実際にスリープして待つ(実時間を遅らせる).
+    // 旧実装はスリープを呼ばずm_DeltaTimeを直接書き換えていたため、実際の待機が
+    // 一切発生しないまま「経過時間だけ目標値に偽装」する状態になっていた
+    // (Present(1,0)のVSync待ちに任せている間は実害が出にくいが、フルスクリーン以外の
+    // 経路でVSyncが効かない/ばらつく場面ではフレームが詰まって進み、アニメーションが
+    // たつく原因になり得る).
     if (pI->m_DeltaTime < pI->m_TargetFrameTime) {
+        const float remaining = pI->m_TargetFrameTime - pI->m_DeltaTime;
+        std::this_thread::sleep_for(std::chrono::duration<float>(remaining));
         pI->m_DeltaTime = pI->m_TargetFrameTime;
-       /* std::this_thread::sleep_for(
-            std::chrono::duration<float>(pI->m_TargetFrameTime - pI->m_DeltaTime));*/
     }
 }
 
