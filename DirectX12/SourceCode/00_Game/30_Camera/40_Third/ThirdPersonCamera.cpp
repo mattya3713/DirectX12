@@ -51,8 +51,15 @@ void ThirdPersonCamera::SetOrbitSpeed(float Speed) noexcept
 	m_OrbitSpeed = Speed;
 }
 
+#if _DEBUG
+bool ThirdPersonCamera::ms_IsCursorTrackingEnabled = false;
+#endif
+
 void ThirdPersonCamera::OnActivated()
 {
+#if _DEBUG
+	if (!ms_IsCursorTrackingEnabled) { return; }
+#endif
 	// カーソルを隠し、毎フレーム中央に固定する
 	// (ウィンドウ端・画面端でカーソルが止まって回転できなくなるのを防ぐため).
 	Input::SetShowCursor(false);
@@ -74,26 +81,39 @@ void ThirdPersonCamera::Update()
 	float yaw   = GetYaw();
 	float pitch = GetPitch();
 
-	// マウス移動量でターゲットを軸に周回する.
-	// 左Alt押下中・ポーズ中はカーソル固定を解除してUI操作できるようにする(回転も停止).
-	const bool is_alt_held = (GetAsyncKeyState(VK_LMENU) & 0x8000) != 0;
-	if (is_alt_held || GameTime::IsPaused()) {
+#if _DEBUG
+	// カーソルトラッキング無効時はマウス視点操作自体を丸ごとスキップする
+	// (実際のユーザーカーソルを一切奪わない. 矢印キーでの周回は下で引き続き使える).
+	if (!ms_IsCursorTrackingEnabled) {
 		if (Input::IsCenterMouseCursor()) {
 			Input::SetCenterMouseCursor(false);
 			Input::SetShowCursor(true);
 		}
 	}
-	else if (Input::IsCenterMouseCursor() == false) {
-		Input::SetShowCursor(false);
-		Input::SetCenterMouseCursor(true);
-		Input::CenterMouseCursor();
-	}
+	else
+#endif
+	{
+		// マウス移動量でターゲットを軸に周回する.
+		// 左Alt押下中・ポーズ中はカーソル固定を解除してUI操作できるようにする(回転も停止).
+		const bool is_alt_held = (GetAsyncKeyState(VK_LMENU) & 0x8000) != 0;
+		if (is_alt_held || GameTime::IsPaused()) {
+			if (Input::IsCenterMouseCursor()) {
+				Input::SetCenterMouseCursor(false);
+				Input::SetShowCursor(true);
+			}
+		}
+		else if (Input::IsCenterMouseCursor() == false) {
+			Input::SetShowCursor(false);
+			Input::SetCenterMouseCursor(true);
+			Input::CenterMouseCursor();
+		}
 
-	if (is_alt_held == false && GameTime::IsPaused() == false) {
-		const DirectX::XMFLOAT2 cursor_delta = Input::GetClientCursorDelta();
-		yaw   += cursor_delta.x * m_MouseRotationSpeed;
-		pitch += cursor_delta.y * m_MouseRotationSpeed;
-		Input::CenterMouseCursor();
+		if (is_alt_held == false && GameTime::IsPaused() == false) {
+			const DirectX::XMFLOAT2 cursor_delta = Input::GetClientCursorDelta();
+			yaw   += cursor_delta.x * m_MouseRotationSpeed;
+			pitch += cursor_delta.y * m_MouseRotationSpeed;
+			Input::CenterMouseCursor();
+		}
 	}
 
 	// 矢印キーでも周回できる(デバッグ用の予備操作として共存).

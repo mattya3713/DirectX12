@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cmath>
 #include <filesystem>
+#include <fstream>
 #include <functional>
 #include <system_error>
 #include <thread>
@@ -293,22 +294,29 @@ void MainScene::Update()
 	}
 
 	// AI/自動テスト用の固定方向移動(I/K/J/L押下中のみ. ImGuiコンソールへのテキスト入力
-	// (フォーカス取得が不安定)を介さず、確実に一定方向へ移動させ続けるための入口.
-	// 押していなければ実キーボード入力(WASD)へ戻す.
-	if (VirtualPad* p_pad_for_ai = ServiceLocator::Get<VirtualPad>()) {
-		float ai_x = 0.0f;
-		float ai_y = 0.0f;
-		bool ai_active = false;
-		if (GetAsyncKeyState('I') & 0x8000) { ai_y += 1.0f; ai_active = true; }
-		if (GetAsyncKeyState('K') & 0x8000) { ai_y -= 1.0f; ai_active = true; }
-		if (GetAsyncKeyState('J') & 0x8000) { ai_x -= 1.0f; ai_active = true; }
-		if (GetAsyncKeyState('L') & 0x8000) { ai_x += 1.0f; ai_active = true; }
-
-		if (ai_active) {
-			p_pad_for_ai->SetDebugMoveOverride(DirectX::XMFLOAT2{ ai_x, ai_y });
-		}
-		else {
-			p_pad_for_ai->SetDebugMoveOverride(std::nullopt);
+	// (OSレベルのキーボード/マウス入力を一切使わない. ウィンドウの実フォーカスや
+	// ユーザーの実マウス/キーボードに一切触れずに外部から動かし続けられるようにするため
+	// (SetForegroundWindow/keybd_event等はユーザーが他の作業をしている間の実入力に
+	// 割り込んでしまうため使わない方針). "ai_command.txt"(実行ファイルと同じ作業ディレクトリ)
+	// に"x y"の2つのfloatを書くと押しっぱなし相当の移動になり、ファイルを消すと解除される.
+	{
+		static int s_AiCommandPollFrame = 0;
+		if (++s_AiCommandPollFrame % 10 == 0) // 毎フレームI/Oすると重いので10フレームに1回だけ確認する.
+		{
+			if (VirtualPad* p_pad_for_ai = ServiceLocator::Get<VirtualPad>()) {
+				const std::filesystem::path ai_command_path = "ai_command.txt";
+				if (std::filesystem::exists(ai_command_path)) {
+					std::ifstream ai_command_file(ai_command_path);
+					float ai_x = 0.0f;
+					float ai_y = 0.0f;
+					if (ai_command_file >> ai_x >> ai_y) {
+						p_pad_for_ai->SetDebugMoveOverride(DirectX::XMFLOAT2{ ai_x, ai_y });
+					}
+				}
+				else {
+					p_pad_for_ai->SetDebugMoveOverride(std::nullopt);
+				}
+			}
 		}
 	}
 
@@ -685,6 +693,13 @@ void MainScene::Update()
 				if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>()) {
 					p_pad->SetDebugMoveOverride(std::nullopt);
 				}
+			});
+
+			// マウスカーソルトラッキング(中央固定・非表示)の有効/無効切替(既定は無効).
+			// 実プレイでマウス視点操作を確認したい時だけ"cursor_track 1"で有効化する.
+			p_console->RegisterCommand("cursor_track", [](const DebugConsole::CommandArgs& Args) {
+				if (Args.size() < 2) { return; }
+				ThirdPersonCamera::SetCursorTrackingEnabled(std::atoi(Args[1].c_str()) != 0);
 			});
 		}
 	}
