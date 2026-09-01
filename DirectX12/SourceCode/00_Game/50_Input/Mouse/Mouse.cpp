@@ -23,6 +23,16 @@ void Mouse::Update()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
 
+	// フォーカスを失っている間はカーソル非表示(ShowCursor()はウィンドウ単位ではなく
+	// システム全体のカウンタを操作するAPIのため、ここで強制解除しないとウィンドウが
+	// バックグラウンドへ回った瞬間にユーザーの実カーソルがデスクトップ全体で消えたまま
+	// 戻らなくなる. カメラ側の各Update()はフォーカス復帰後に自然に再度隠す).
+	if (p_instance->m_IsShowCursor == false && GetForegroundWindow() != p_instance->m_hWnd)
+	{
+		ShowCursor(TRUE);
+		p_instance->m_IsShowCursor = true;
+	}
+
 	// 過去の座標を保存.
 	p_instance->m_PastMousePoint       = p_instance->m_NowMousePoint;
 	p_instance->m_PastClientMousePoint = p_instance->m_NowClientMousePoint;
@@ -44,6 +54,12 @@ void Mouse::CenterMouseCursor()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
 	if (p_instance->m_IsCenterMouseCursor == false) { return; }
+
+	// このウィンドウが実際にフォアグラウンド(フォーカス中)でなければ何もしない.
+	// (これが無いと、ウィンドウがバックグラウンドにあってもThirdPersonCamera等が
+	// アクティブな限り毎フレーム実際のマウスカーソルを強制的に奪い続けてしまい、
+	// 他の作業中に操作不能になる).
+	if (GetForegroundWindow() != p_instance->m_hWnd) { return; }
 
 	// クライアント領域の位置とサイズを取得.
 	RECT rect;

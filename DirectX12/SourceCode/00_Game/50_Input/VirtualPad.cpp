@@ -182,6 +182,9 @@ DirectX::XMFLOAT2 VirtualPad::GetAxisInput(eGameAxisAction AxisType) const noexc
 	// それぞれの軸を取得.
 	if (AxisType == eGameAxisAction::Move)
 	{
+#if _DEBUG
+		if (m_DebugMoveOverride.has_value()) { return *m_DebugMoveOverride; }
+#endif
 		result.x = GetSingleAxisValue(eGameAction::Move_Axis_X);
 		result.y = GetSingleAxisValue(eGameAction::Move_Axis_Y);
 	}

@@ -292,6 +292,26 @@ void MainScene::Update()
 		DebugStartFinisherSequence();
 	}
 
+	// AI/自動テスト用の固定方向移動(I/K/J/L押下中のみ. ImGuiコンソールへのテキスト入力
+	// (フォーカス取得が不安定)を介さず、確実に一定方向へ移動させ続けるための入口.
+	// 押していなければ実キーボード入力(WASD)へ戻す.
+	if (VirtualPad* p_pad_for_ai = ServiceLocator::Get<VirtualPad>()) {
+		float ai_x = 0.0f;
+		float ai_y = 0.0f;
+		bool ai_active = false;
+		if (GetAsyncKeyState('I') & 0x8000) { ai_y += 1.0f; ai_active = true; }
+		if (GetAsyncKeyState('K') & 0x8000) { ai_y -= 1.0f; ai_active = true; }
+		if (GetAsyncKeyState('J') & 0x8000) { ai_x -= 1.0f; ai_active = true; }
+		if (GetAsyncKeyState('L') & 0x8000) { ai_x += 1.0f; ai_active = true; }
+
+		if (ai_active) {
+			p_pad_for_ai->SetDebugMoveOverride(DirectX::XMFLOAT2{ ai_x, ai_y });
+		}
+		else {
+			p_pad_for_ai->SetDebugMoveOverride(std::nullopt);
+		}
+	}
+
 #endif // _DEBUG.
 
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
@@ -647,6 +667,24 @@ void MainScene::Update()
 			p_console->RegisterCommand("lang", [](const DebugConsole::CommandArgs& Args) {
 				if (Args.size() < 2) { return; }
 				LocalizationTable::Instance().SetLanguage(Args[1]);
+			});
+
+			// AI/自動テスト用の移動軸上書き(ai_move <x> <y>. 例: 右ストレイフ固定=ai_move 1 0).
+			// 実キーボードの合成入力(フォーカス依存で不安定)を介さず、確実に一定方向へ動かし続けられる.
+			p_console->RegisterCommand("ai_move", [](const DebugConsole::CommandArgs& Args) {
+				if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>()) {
+					if (Args.size() < 3) { return; }
+					const float x = static_cast<float>(std::atof(Args[1].c_str()));
+					const float y = static_cast<float>(std::atof(Args[2].c_str()));
+					p_pad->SetDebugMoveOverride(DirectX::XMFLOAT2{ x, y });
+				}
+			});
+
+			// ai_move上書きの解除(実キーボード入力へ戻す).
+			p_console->RegisterCommand("ai_stop", [](const DebugConsole::CommandArgs&) {
+				if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>()) {
+					p_pad->SetDebugMoveOverride(std::nullopt);
+				}
 			});
 		}
 	}

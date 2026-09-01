@@ -432,11 +432,20 @@ void Main::Loop()
 {
     MSG msg = {};
     while (msg.message != WM_QUIT) {
-        if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
+        // 溜まっているメッセージを全部先に捌いてからUpdate/Drawを1回だけ実行する.
+        // (旧実装は「メッセージが1つあれば1つ処理してUpdate/Drawを丸ごと1周スキップ」する
+        //  作りだったため、ThirdPersonCameraが毎フレーム呼ぶInput::CenterMouseCursor()の
+        //  自己発生WM_MOUSEMOVE等でメッセージが途切れないと、隔フレームでUpdate/Draw自体が
+        //  スキップされ続けていた。Present()自体は60fpsで呼ばれ続けるため計測上のFPSは
+        //  正常な60.0を示す一方、実際のワールド更新(カメラ追従位置等)は2フレームに1回しか
+        //  進まず、移動中の見た目が2:1でカクつく原因になっていた).
+        while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
             TranslateMessage(&msg);
             DispatchMessage(&msg);
+            if (msg.message == WM_QUIT) { break; }
         }
-        else {
+
+        if (msg.message != WM_QUIT) {
             GameTime::Update();
             GameTime::MaintainFPS();
             Input::Update();

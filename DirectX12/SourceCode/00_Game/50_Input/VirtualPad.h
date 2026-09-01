@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <map>
+#include <optional>
 #include <vector>
 #include <DirectXMath.h>
 
@@ -118,6 +119,12 @@ public:
 	// デフォルトの入力バインディングをセットアップする.
 	void SetupDefaultBindings();
 
+#if _DEBUG
+	// AI/自動テスト用の移動軸上書き(実キーボード入力を無視してこの値を返す. nulloptで解除).
+	// フォーカス依存の合成キー入力(SendKeys/keybd_event等)より確実にテストするための入口.
+	void SetDebugMoveOverride(std::optional<DirectX::XMFLOAT2> Value) noexcept { m_DebugMoveOverride = Value; }
+#endif
+
 private:
 	// アクションの状態をチェックする汎用ヘルパー.
 	template <typename KeyCheckFunc, typename ButtonCheckFunc>
@@ -129,4 +136,8 @@ private:
 private:
 	// TODO(未実装): コヨーテタイム等の入力補正.
 	float m_CoyoteTimeTimer = 0.0f;
+
+#if _DEBUG
+	std::optional<DirectX::XMFLOAT2> m_DebugMoveOverride;
+#endif
 };
