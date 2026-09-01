@@ -179,6 +179,12 @@ void ImGuiManager::Shutdown()
 {
 	if (!m_IsInitialized) { return; }
 
+	// パネルの開閉・ドッキング配置を次回起動へ引き継ぐ(既定で約5秒おきに自動保存
+	// されるが、それより早く終了した場合の取りこぼしを防ぐため明示的にも保存する.
+	// 保存先はio.IniFilename(このプロジェクトではimgui.rul. imgui.cpp内で
+	// "imgui.ini"から変更済み. 誤って削除しないよう注意).
+	ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
+
 	ImGui_ImplDX12_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
