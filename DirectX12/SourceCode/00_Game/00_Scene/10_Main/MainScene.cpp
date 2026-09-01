@@ -571,17 +571,33 @@ void MainScene::Update()
 #endif
 
 #if _DEBUG
-	// デバッグ用エディタの表示切替(既定は全て非表示. 必要なものだけチェックして開く).
-	ImGui::SetNextWindowSize(ImVec2(220.0f, 0.0f), ImGuiCond_FirstUseEver);
-	if (ImGui::Begin(IMGUI_JP("Debug Windows"))) {
-		if (m_upCutSceneEditor)      { ImGui::Checkbox("Cut Scene Editor",   &m_upCutSceneEditor->OpenRef()); }
-		if (m_upLevelEditor)         { ImGui::Checkbox("Level Editor",       &m_upLevelEditor->OpenRef()); }
-		if (m_upCombatTuningEditor)  { ImGui::Checkbox("Combat Tuning",      &m_upCombatTuningEditor->OpenRef()); }
-		if (m_upParticleEditor)      { ImGui::Checkbox("Particle Editor",    &m_upParticleEditor->OpenRef()); }
-		if (m_upSoundEventEditor)    { ImGui::Checkbox("Sound Event Editor", &m_upSoundEventEditor->OpenRef()); }
-		ImGui::Checkbox("Combat Debug HUD", &CombatDebugHud::OpenRef());
+	// エンジン風メインメニューバー: 個別のフローティングパネルへ分散させず、
+	// 全デバッグウィンドウの開閉をここへ一本化する(バラバラのエディタ群ではなく
+	// 1つの統合エンジンに見せるための入口).
+	if (ImGui::BeginMainMenuBar()) {
+		if (ImGui::BeginMenu(IMGUI_JP("Window"))) {
+			ImGui::SeparatorText(IMGUI_JP("System"));
+			ImGui::MenuItem("Profiler", nullptr, &Profiler::Instance().OpenRef());
+			ImGui::MenuItem("Console",  nullptr, &DebugConsole::OpenRef());
+
+			ImGui::SeparatorText(IMGUI_JP("Combat"));
+			if (m_upCombatTuningEditor) { ImGui::MenuItem("Combat Tuning", nullptr, &m_upCombatTuningEditor->OpenRef()); }
+			ImGui::MenuItem("Combat Debug HUD", nullptr, &CombatDebugHud::OpenRef());
+
+			ImGui::SeparatorText(IMGUI_JP("World"));
+			if (m_upLevelEditor) { ImGui::MenuItem("Level Editor", nullptr, &m_upLevelEditor->OpenRef()); }
+
+			ImGui::SeparatorText(IMGUI_JP("Audio / VFX"));
+			if (m_upSoundEventEditor) { ImGui::MenuItem("Sound Event Editor", nullptr, &m_upSoundEventEditor->OpenRef()); }
+			if (m_upParticleEditor)   { ImGui::MenuItem("Particle Editor",    nullptr, &m_upParticleEditor->OpenRef()); }
+
+			ImGui::SeparatorText(IMGUI_JP("Cinematics"));
+			if (m_upCutSceneEditor) { ImGui::MenuItem("Cut Scene Editor", nullptr, &m_upCutSceneEditor->OpenRef()); }
+
+			ImGui::EndMenu();
+		}
+		ImGui::EndMainMenuBar();
 	}
-	ImGui::End();
 #endif
 
 #if _DEBUG

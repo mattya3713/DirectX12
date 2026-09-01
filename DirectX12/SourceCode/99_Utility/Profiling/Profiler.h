@@ -44,8 +44,11 @@ public:
 	void GpuBegin(const char* pLabel);
 	void GpuEnd(const char* pLabel);
 
-	// 計測結果のImGui表示("Profiler"ウィンドウ).
+	// 計測結果のImGui表示("Profiler"ウィンドウ. m_bOpenがfalseの間は即returnする).
 	void DrawImGui();
+
+	// 表示状態への参照(Window一覧メニューのチェックボックスから直接束縛する).
+	bool& OpenRef() noexcept { return m_bOpen; }
 
 private:
 	Profiler() = default;
@@ -58,4 +61,5 @@ private:
 
 private:
 	std::map<std::string, float> m_CpuMilliseconds; // CPU計測結果(ラベル→ms).
+	bool m_bOpen = true; // 表示中か(既定は表示. Windowメニューから切り替える).
 };

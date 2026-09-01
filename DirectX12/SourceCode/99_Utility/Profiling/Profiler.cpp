@@ -88,7 +88,8 @@ void Profiler::GpuEnd(const char* pLabel)
 
 void Profiler::DrawImGui()
 {
-	if (!ImGui::Begin("Profiler")) { ImGui::End(); return; }
+	if (!m_bOpen) { return; }
+	if (!ImGui::Begin("Profiler", &m_bOpen)) { ImGui::End(); return; }
 
 	// FPS・デルタタイム(旧DebugHudから統合. 常時表示のため折り畳み不要).
 	const float delta_time = GameTime::GetDeltaTime();

@@ -28,8 +28,11 @@ public:
 	// コマンドを登録する(Nameは小文字推奨. 実行時の引数はArgs[0]=コマンド名).
 	void RegisterCommand(const std::string& Name, CommandHandler Handler);
 
-	// コンソールの表示/非表示を切り替える.
+	// コンソールの表示/非表示を切り替える(F4. 入力欄のみ. ウィンドウ自体の開閉とは別).
 	void ToggleVisible() noexcept { m_IsVisible = !m_IsVisible; }
+
+	// ウィンドウ自体の表示状態への参照(Window一覧メニューのチェックボックスから直接束縛する).
+	static bool& OpenRef() noexcept { return ms_bWindowOpen; }
 
 private:
 	// ビルトインコマンド(help/god/kill_boss等)を初回のみ登録する.
@@ -42,4 +45,6 @@ private:
 	std::string                                     m_InputBuffer;   // 入力中の文字列.
 	bool                                            m_IsVisible = false;          // 入力欄の表示状態.
 	bool                                            m_IsBuiltinsRegistered = false; // ビルトイン登録済み.
+
+	static bool ms_bWindowOpen; // ウィンドウ自体が表示中か(既定は表示. Windowメニューから切り替える).
 };

@@ -28,6 +28,8 @@ namespace {
 	}
 }
 
+bool DebugConsole::ms_bWindowOpen = true;
+
 // ログ表示+コマンド入力欄の描画(_DEBUG限定. 入力欄はF4でトグル).
 void DebugConsole::Draw()
 {
@@ -45,6 +47,8 @@ void DebugConsole::Draw()
 		console.ToggleVisible();
 	}
 
+	if (!ms_bWindowOpen) { return; }
+
 	DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>();
 	if (!p_debug_log)
 	{
@@ -54,7 +58,7 @@ void DebugConsole::Draw()
 	// Debug HUDとSceneManagerの初期位置を避ける.
 	ImGui::SetNextWindowPos(ImVec2(20.0f, 330.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(500.0f, 300.0f), ImGuiCond_FirstUseEver);
-	ImGui::Begin("Console");
+	ImGui::Begin("Console", &ms_bWindowOpen);
 
 	if (ImGui::Button("Clear"))
 	{

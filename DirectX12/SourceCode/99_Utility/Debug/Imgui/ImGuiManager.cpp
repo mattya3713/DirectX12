@@ -46,6 +46,88 @@ namespace
 		if (it != cache.end()) { return it->second; }
 		return cache.emplace(AnsiText, ToUtf8(AnsiText)).first->second;
 	}
+
+	// 各コーダーが個別に作ったツール群を「バラバラのエディタの寄せ集め」ではなく
+	// 「1つの統合エンジン」に見せるための共通テーマ. 素のStyleColorsDark()は各ツールが
+	// 独自の位置に無秩序に浮かぶ印象を強めるため、閃斬のブランドカラー(刀身の紅)を
+	// アクセントに据えた一貫した配色・角丸・余白へ差し替える.
+	void ApplyEngineTheme()
+	{
+		ImGuiStyle& style = ImGui::GetStyle();
+
+		// 角丸・余白: デフォルトの角ばった詰め込み気味の見た目より、ゆとりのある丸みで
+		// 「作りかけのデバッグ画面」ではなく「製品然としたツール」の印象にする.
+		style.WindowRounding    = 6.0f;
+		style.ChildRounding     = 4.0f;
+		style.FrameRounding     = 4.0f;
+		style.PopupRounding     = 4.0f;
+		style.ScrollbarRounding = 6.0f;
+		style.GrabRounding      = 4.0f;
+		style.TabRounding       = 4.0f;
+		style.WindowPadding     = ImVec2(10.0f, 8.0f);
+		style.FramePadding      = ImVec2(6.0f, 4.0f);
+		style.ItemSpacing       = ImVec2(8.0f, 6.0f);
+		style.WindowBorderSize  = 1.0f;
+		style.PopupBorderSize   = 1.0f;
+		style.SeparatorTextBorderSize = 1.0f;
+
+		ImVec4* colors = style.Colors;
+
+		// 背景: 主張しすぎない中立の暗色階調(ツールごとに色味がバラつかないよう全パネル共通).
+		const ImVec4 bg_base     = ImVec4(0.098f, 0.098f, 0.114f, 1.00f);
+		const ImVec4 bg_panel    = ImVec4(0.129f, 0.129f, 0.149f, 1.00f);
+		const ImVec4 bg_elevated = ImVec4(0.161f, 0.161f, 0.184f, 1.00f);
+
+		// アクセント: 閃斬のプレイヤーカラー(紅)を全ツール共通のブランドカラーとして統一する.
+		const ImVec4 accent          = ImVec4(0.780f, 0.180f, 0.220f, 1.00f);
+		const ImVec4 accent_hover    = ImVec4(0.880f, 0.260f, 0.290f, 1.00f);
+		const ImVec4 accent_active   = ImVec4(0.960f, 0.320f, 0.340f, 1.00f);
+		const ImVec4 accent_dim      = ImVec4(0.780f, 0.180f, 0.220f, 0.45f);
+
+		colors[ImGuiCol_WindowBg]             = bg_base;
+		colors[ImGuiCol_ChildBg]              = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
+		colors[ImGuiCol_PopupBg]              = bg_panel;
+		colors[ImGuiCol_Border]               = ImVec4(0.239f, 0.239f, 0.267f, 0.60f);
+		colors[ImGuiCol_FrameBg]              = bg_panel;
+		colors[ImGuiCol_FrameBgHovered]       = bg_elevated;
+		colors[ImGuiCol_FrameBgActive]        = bg_elevated;
+		colors[ImGuiCol_TitleBg]              = bg_panel;
+		colors[ImGuiCol_TitleBgActive]        = accent_dim;
+		colors[ImGuiCol_TitleBgCollapsed]     = bg_panel;
+		colors[ImGuiCol_MenuBarBg]            = bg_panel;
+		colors[ImGuiCol_ScrollbarBg]          = bg_base;
+		colors[ImGuiCol_ScrollbarGrab]        = ImVec4(0.302f, 0.302f, 0.333f, 1.00f);
+		colors[ImGuiCol_ScrollbarGrabHovered] = accent_hover;
+		colors[ImGuiCol_ScrollbarGrabActive]  = accent_active;
+		colors[ImGuiCol_CheckMark]            = accent_active;
+		colors[ImGuiCol_SliderGrab]           = accent;
+		colors[ImGuiCol_SliderGrabActive]     = accent_active;
+		colors[ImGuiCol_Button]               = bg_elevated;
+		colors[ImGuiCol_ButtonHovered]        = accent_hover;
+		colors[ImGuiCol_ButtonActive]         = accent_active;
+		colors[ImGuiCol_Header]               = accent_dim;
+		colors[ImGuiCol_HeaderHovered]        = accent_hover;
+		colors[ImGuiCol_HeaderActive]         = accent_active;
+		colors[ImGuiCol_Separator]            = ImVec4(0.239f, 0.239f, 0.267f, 0.80f);
+		colors[ImGuiCol_SeparatorHovered]     = accent_hover;
+		colors[ImGuiCol_SeparatorActive]      = accent_active;
+		colors[ImGuiCol_ResizeGrip]           = accent_dim;
+		colors[ImGuiCol_ResizeGripHovered]    = accent_hover;
+		colors[ImGuiCol_ResizeGripActive]     = accent_active;
+		colors[ImGuiCol_Tab]                  = bg_panel;
+		colors[ImGuiCol_TabHovered]           = accent_hover;
+		colors[ImGuiCol_TabActive]            = accent_dim;
+		colors[ImGuiCol_TabUnfocused]         = bg_panel;
+		colors[ImGuiCol_TabUnfocusedActive]   = bg_elevated;
+		colors[ImGuiCol_DockingPreview]       = accent_dim;
+		colors[ImGuiCol_DockingEmptyBg]       = bg_base;
+		colors[ImGuiCol_PlotLines]            = accent;
+		colors[ImGuiCol_PlotLinesHovered]     = accent_hover;
+		colors[ImGuiCol_PlotHistogram]        = accent;
+		colors[ImGuiCol_PlotHistogramHovered] = accent_hover;
+		colors[ImGuiCol_TextSelectedBg]       = accent_dim;
+		colors[ImGuiCol_NavHighlight]         = accent_active;
+	}
 }
 
 ImGuiManager::ImGuiManager()
@@ -74,6 +156,7 @@ HRESULT ImGuiManager::Init(HWND hWnd, DirectX12& Dx12)
 	io.Fonts->AddFontFromFileTTF(FONT_FILE_PATH, FONT_SIZE, nullptr, io.Fonts->GetGlyphRangesJapanese());
 
 	ImGui::StyleColorsDark();
+	ApplyEngineTheme();
 
 	if (ImGui_ImplWin32_Init(hWnd) == false) { return E_FAIL; }
 
