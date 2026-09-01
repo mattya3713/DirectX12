@@ -241,32 +241,6 @@ void MainScene::Create()
 		if (m_upParticleSystem->Initialize(p_dx12->GetDevice().Get())) {
 			ServiceLocator::Provide<ParticleSystem>(m_upParticleSystem.get());
 		}
-
-		// レベルデータ(Data\Json\Level配下)から静的オブジェクトを構築し、
-		// スポーン地点指定(キーが有る場合のみ)でPlayer/Boss初期位置を上書きする.
-		const std::filesystem::path default_level_path = "Data/Json/Level/main.json";
-		if (std::filesystem::exists(default_level_path)) {
-			LoadLevelFromJson(default_level_path);
-		}
-
-#if _DEBUG
-		m_upCutSceneEditor = std::make_unique<CutSceneEditor>();
-
-		m_upLevelEditor = std::make_unique<LevelEditor>();
-		m_upLevelEditor->SetOnLevelChanged([this](const std::filesystem::path& Path) {
-			LoadLevelFromJson(Path);
-		});
-
-		m_upParticleEditor = std::make_unique<ParticleSystemEditor>();
-
-		// Sound Event EditorをServiceLocatorへ登録(Combat等からPlayCombatEventで呼べるように).
-		m_upSoundEventEditor = std::make_unique<SoundEventEditor>();
-		ServiceLocator::Provide<SoundEventEditor>(m_upSoundEventEditor.get());
-
-		// Combat調整値のプリセット(Data\Json\Combat\tuning.json)があれば自動読込.
-		m_upCombatTuningEditor = std::make_unique<CombatTuningEditor>();
-		CombatTuning::Load("Data/Json/Combat/tuning.json");
-#endif
 	}
 	catch (const std::runtime_error& Msg) {
 		if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
@@ -442,15 +416,6 @@ void MainScene::Update()
 		m_upBoss->Update();
 	}
 
-	// 雑魚敵AI更新(Playerをターゲットとして毎フレーム渡す).
-	if (!is_paused && !m_IsGameOver && !m_pEnemies.empty()) {
-		const DirectX::XMFLOAT3 player_pos = m_upPlayer ? m_upPlayer->GetPosition() : DirectX::XMFLOAT3{ 0.0f, 0.0f, 0.0f };
-		for (Enemy* p_enemy : m_pEnemies) {
-			p_enemy->SetTargetPos(player_pos);
-			p_enemy->Update();
-		}
-	}
-
 	// 撃破シーケンス基盤(ゲージ加速/成立判定/演出フック). Player/Boss更新後に呼ぶ.
 	TickFinisherSequence();
 
@@ -571,84 +536,6 @@ void MainScene::Update()
 #endif
 
 #if _DEBUG
-	// デバッグ用エディタの表示切替(既定は全て非表示. 必要なものだけチェックして開く).
-	ImGui::SetNextWindowSize(ImVec2(220.0f, 0.0f), ImGuiCond_FirstUseEver);
-	if (ImGui::Begin(IMGUI_JP("Debug Windows"))) {
-		if (m_upCutSceneEditor)      { ImGui::Checkbox("Cut Scene Editor",   &m_upCutSceneEditor->OpenRef()); }
-		if (m_upLevelEditor)         { ImGui::Checkbox("Level Editor",       &m_upLevelEditor->OpenRef()); }
-		if (m_upCombatTuningEditor)  { ImGui::Checkbox("Combat Tuning",      &m_upCombatTuningEditor->OpenRef()); }
-		if (m_upParticleEditor)      { ImGui::Checkbox("Particle Editor",    &m_upParticleEditor->OpenRef()); }
-		if (m_upSoundEventEditor)    { ImGui::Checkbox("Sound Event Editor", &m_upSoundEventEditor->OpenRef()); }
-		ImGui::Checkbox("Combat Debug HUD", &CombatDebugHud::OpenRef());
-	}
-	ImGui::End();
-#endif
-
-#if _DEBUG
-	// カットシーン編集ツールとテスト再生(デバッグ用ImGui).
-	if (m_upCutSceneEditor) {
-		m_upCutSceneEditor->Draw();
-
-		if (m_upCutScenePlayer && m_upCutScenePlayer->IsPlaying()) {
-			ImGui::Begin("Cut Scene Player", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-			ImGui::Text(IMGUI_JP("再生中: %.2f秒"), m_upCutScenePlayer->GetElapsedTime());
-			if (ImGui::Button(IMGUI_JP("強制停止"))) {
-				m_upCutScenePlayer->Stop();
-			}
-			ImGui::End();
-		}
-	}
-#endif
-
-#if _DEBUG
-	// レベルシーン編集ツール(デバッグ用ImGui).
-	if (m_upLevelEditor) {
-		m_upLevelEditor->Draw();
-	}
-
-	// Combat調整ツール(デバッグ用ImGui).
-	if (m_upCombatTuningEditor) {
-		m_upCombatTuningEditor->Draw();
-	}
-
-	// デバッグコンソールへのカスタムコマンド登録(コンソール実体は最初のDrawで生成されるため1度だけ).
-	static bool s_CustomCommandsRegistered = false;
-	if (!s_CustomCommandsRegistered) {
-		if (DebugConsole* p_console = ServiceLocator::Get<DebugConsole>()) {
-			s_CustomCommandsRegistered = true;
-
-			// カメラ感度を変更してSettings.jsonへ永続化する(再起動後も復元される).
-			p_console->RegisterCommand("cam_speed", [this](const DebugConsole::CommandArgs& Args) {
-				if (Args.size() < 2 || !m_pThirdPersonCamera) { return; }
-				const float speed = static_cast<float>(std::atof(Args[1].c_str()));
-				if (speed <= 0.0f) { return; }
-				m_pThirdPersonCamera->SetMouseRotationSpeed(speed);
-				SettingsManager::Instance().Set("camera.mouse_rotation_speed", speed);
-				SettingsManager::Instance().Save();
-			});
-
-			// 言語切替(lang ja / lang en. ダミー翻訳デモ用).
-			p_console->RegisterCommand("lang", [](const DebugConsole::CommandArgs& Args) {
-				if (Args.size() < 2) { return; }
-				LocalizationTable::Instance().SetLanguage(Args[1]);
-			});
-		}
-	}
-#endif
-
-#if _DEBUG
-	// パーティクル編集ツール(デバッグ用ImGui).
-	if (m_upParticleEditor) {
-		m_upParticleEditor->Draw();
-	}
-
-	// Sound Event編集ツール(デバッグ用ImGui).
-	if (m_upSoundEventEditor) {
-		m_upSoundEventEditor->Draw();
-	}
-#endif
-
-#if _DEBUG
 	// Playtest Recorder(F9で記録開始/停止. 入力/State/HP/カメラをCSV保存するデバッグ用).
 	if (Input::IsKeyDown(VK_F9)) {
 		PlaytestRecorder::Instance().Toggle();
@@ -760,147 +647,6 @@ void MainScene::LateUpdate()
 {
 }
 
-void MainScene::LoadLevelFromJson(const std::filesystem::path& Path)
-{
-	m_LevelActors.clear();
-	m_LevelPath.clear();
-
-	if (!m_pMstcRenderer) { return; }
-
-	const LevelDesc level = LevelEditor::LoadLevelJson(Path);
-
-	constexpr const char* kMstcDirectory = "Data/Model/mmdl/mstc/";
-	for (const LevelObjectDesc& object : level.Objects)
-	{
-		try {
-			auto actor = std::make_unique<MstcActor>(
-				std::filesystem::path(kMstcDirectory) / object.MstcFile, *m_pMstcRenderer);
-			actor->SetWorldMatrix(ComposeLevelObjectWorld(object.Position, object.RotationDeg, object.Scale));
-			m_LevelActors.push_back(std::move(actor));
-		}
-		catch (const std::runtime_error& Msg) {
-			if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
-				p_debug_log->LogError(Msg.what());
-			}
-		}
-	}
-
-	// スポーン地点(JSONにキーが有る場合のみ、MainScene::Createの既定値を上書きする).
-	if (level.PlayerSpawn.HasValue && m_upPlayer) {
-		Transform transform = m_upPlayer->GetTransform();
-		transform.Position  = level.PlayerSpawn.Position;
-		transform.Rotation.y = DirectX::XMConvertToRadians(level.PlayerSpawn.YawDeg);
-		m_upPlayer->SetTransform(transform);
-	}
-
-	if (level.BossSpawn.HasValue && m_upBoss) {
-		Transform transform = m_upBoss->GetTransform();
-		transform.Position  = level.BossSpawn.Position;
-		transform.Rotation.y = DirectX::XMConvertToRadians(level.BossSpawn.YawDeg);
-		m_upBoss->SetTransform(transform);
-	}
-
-	// 敵実体は破棄せずプールへ返却する(コライダー解除もPooledEnemyFactory::Return側で完結.
-	// 実体・メッシュ・コライダー登録は次のスポーンでの再利用に備えて保持される).
-	for (Enemy* p_enemy : m_pEnemies) {
-		if (m_upPooledEnemyFactory) {
-			(void)m_upPooledEnemyFactory->Return(p_enemy);
-		}
-	}
-	m_pEnemies.clear();
-
-	if (!level.EnemySpawns.empty() && m_pMmdlRenderer) {
-		SpawnEnemiesFromLevel(level);
-	}
-
-	m_LevelPath = Path;
-}
-
-// 敵スポーン計画をPool経由でEnemy実体へ変換する(容量枯渇等の失敗個体はログしてスキップ).
-void MainScene::SpawnEnemiesFromLevel(const LevelDesc& Level)
-{
-	// カタログ・プールファクトリは初回スポーン時に1度だけ用意する(再ロードでは流用する).
-	if (!m_upEnemyCatalog) {
-		auto catalog = std::make_unique<EnemyDefinitionCatalog>();
-		if (!catalog->Load("Data/Json/Enemy/Definitions.json")) {
-			if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
-				p_debug_log->LogError("EnemyDefinitionCatalog: failed to load Data/Json/Enemy/Definitions.json");
-			}
-			return;
-		}
-		m_upEnemyCatalog = std::move(catalog);
-	}
-
-	if (!m_upPooledEnemyFactory) {
-		m_upPooledEnemyFactory = std::make_unique<PooledEnemyFactory>(*m_upEnemyCatalog, kMaxActiveEnemies);
-	}
-
-#if _DEBUG
-	m_EnemySpawnIssues.clear();
-#endif
-
-	const size_t created_before_load = m_upPooledEnemyFactory->GetStats().Created;
-
-	const EnemySpawnPlanner planner(*m_upEnemyCatalog);
-	const EnemySpawnPlan plan = planner.Plan(Level.EnemySpawns);
-
-#if _DEBUG
-	m_EnemySpawnPlanned = plan.Count();
-	for (const EnemySpawnIssue& issue : plan.Issues) {
-		m_EnemySpawnIssues.emplace_back(issue.DefinitionId, issue.Reason);
-	}
-#endif
-
-	for (const EnemySpawnPlanEntry& entry : plan.Entries) {
-		Enemy* p_enemy = m_upPooledEnemyFactory->Spawn(entry.Definition->Id, entry.Transform);
-		if (!p_enemy) {
-			// プール容量枯渇時は生成せずスキップ(Plannerの除外と同じく個体単位で継続する).
-			if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
-				p_debug_log->LogError("PooledEnemyFactory: pool capacity full, spawn skipped (Id=" + entry.Definition->Id + ")");
-			}
-#if _DEBUG
-			m_EnemySpawnIssues.emplace_back(entry.Definition->Id, "pool_capacity_full");
-#endif
-			continue;
-		}
-
-		// モデル割当は初回生成時のみ行う(返却された個体はメッシュ保持済みのため
-		// 再アタッチするとGPUリソースの再allocが発生し、再ロードの新規allocゼロが崩れる).
-		if (m_MeshAssignedEnemies.insert(p_enemy).second) {
-			try {
-				// ModelIdは未整備(ResourceCatalog将来導入)のため暫定で全敵にCubeを割当てる.
-				p_enemy->AttachMesh(std::make_shared<MMdlMesh>(
-					std::filesystem::path{"Data/Model/mmdl/mskin/Cube.mskn"}, *m_pMmdlRenderer));
-			}
-			catch (const std::runtime_error& Msg) {
-				if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
-					p_debug_log->LogError(Msg.what());
-				}
-				m_MeshAssignedEnemies.erase(p_enemy);
-				(void)m_upPooledEnemyFactory->Return(p_enemy); // 使用中放置による容量リークを避けて即返却.
-#if _DEBUG
-				m_EnemySpawnIssues.emplace_back(entry.Definition->Id, "attach_mesh_failed");
-#endif
-				continue;
-			}
-		}
-
-		m_pEnemies.push_back(p_enemy);
-	}
-
-#if _DEBUG
-	m_EnemySpawnedCount  = m_pEnemies.size();
-	m_EnemyNewAllocCount = m_upPooledEnemyFactory->GetStats().Created - created_before_load;
-
-	if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
-		p_debug_log->LogInfo("EnemySpawns(pool): planned=" + std::to_string(m_EnemySpawnPlanned)
-			+ " spawned=" + std::to_string(m_EnemySpawnedCount)
-			+ " new_alloc=" + std::to_string(m_EnemyNewAllocCount)
-			+ " excluded=" + std::to_string(m_EnemySpawnIssues.size()));
-	}
-#endif
-}
-
 void MainScene::Draw()
 {
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
@@ -923,10 +669,6 @@ void MainScene::Draw()
 		m_upBoss->Draw();
 	}
 
-	for (Enemy* p_enemy : m_pEnemies) {
-		p_enemy->Draw();
-	}
-
 	// シャドウマップをSRV状態へ遷移させ、メインパスのレンダーターゲットを復帰させる.
 	m_pMmdlRenderer->EndShadowPass();
 
@@ -945,9 +687,6 @@ void MainScene::Draw()
 		m_upBoss->DrawDebugColliders();
 	}
 
-	for (Enemy* p_enemy : m_pEnemies) {
-		p_enemy->DrawDebugColliders();
-	}
 #endif
 
 	// メインパスのキャラ描画とデバッグコライダーを別スレッドの専用コマンドリストへ並行記録する.
@@ -1004,10 +743,6 @@ void MainScene::Draw()
 		record_tasks[spawned_count]();
 	}
 	record_threads.clear();
-
-	for (Enemy* p_enemy : m_pEnemies) {
-		p_enemy->Draw();
-	}
 
 	Profiler::Instance().GpuEnd("GPU:Characters");
 
