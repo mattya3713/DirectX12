@@ -90,11 +90,22 @@ void CameraBase::GetBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) 
 
 DirectX::XMFLOAT3 CameraBase::GetForward() const noexcept
 {
-	// LookAtLHの第3行(z軸)=画面奥方向.
-	const DirectX::XMVECTOR v_length_sq = DirectX::XMVector3LengthSq(m_View.r[2]);
+	// XMMatrixLookAtLH(実装:XMMatrixLookToLH)は基底ベクトルを行として組んだ後、
+	// 最後にXMMatrixTranspose()で転置してから返す(平行移動を最終行へ集約するため).
+	// そのため出来上がったView行列では、前方向(Forward)は「行」ではなく
+	// 各行のz成分を並べた「列」(m_View.r[0].z, r[1].z, r[2].z)に入っている.
+	// (誤って行r[2]をそのまま使うと、カメラYaw回転時に実際の前方向と食い違う
+	//  別のベクトルを返してしまい、カメラ相対移動が実カメラ向きに追従しなくなる).
+	const DirectX::XMVECTOR v_forward_raw = DirectX::XMVectorSet(
+		DirectX::XMVectorGetZ(m_View.r[0]),
+		DirectX::XMVectorGetZ(m_View.r[1]),
+		DirectX::XMVectorGetZ(m_View.r[2]),
+		0.0f);
+
+	const DirectX::XMVECTOR v_length_sq = DirectX::XMVector3LengthSq(v_forward_raw);
 	if (DirectX::XMVectorGetX(v_length_sq) > 1e-8f)
 	{
-		const DirectX::XMVECTOR v_forward = DirectX::XMVector3Normalize(m_View.r[2]);
+		const DirectX::XMVECTOR v_forward = DirectX::XMVector3Normalize(v_forward_raw);
 
 		DirectX::XMFLOAT3 forward = {};
 		DirectX::XMStoreFloat3(&forward, v_forward);
@@ -106,11 +117,18 @@ DirectX::XMFLOAT3 CameraBase::GetForward() const noexcept
 
 DirectX::XMFLOAT3 CameraBase::GetRight() const noexcept
 {
-	// LookAtLHの第1行(x軸)=画面右方向.
-	const DirectX::XMVECTOR v_length_sq = DirectX::XMVector3LengthSq(m_View.r[0]);
+	// GetForward()と同じ理由で、右方向(Right)は各行のx成分を並べた列
+	// (m_View.r[0].x, r[1].x, r[2].x)から復元する必要がある.
+	const DirectX::XMVECTOR v_right_raw = DirectX::XMVectorSet(
+		DirectX::XMVectorGetX(m_View.r[0]),
+		DirectX::XMVectorGetX(m_View.r[1]),
+		DirectX::XMVectorGetX(m_View.r[2]),
+		0.0f);
+
+	const DirectX::XMVECTOR v_length_sq = DirectX::XMVector3LengthSq(v_right_raw);
 	if (DirectX::XMVectorGetX(v_length_sq) > 1e-8f)
 	{
-		const DirectX::XMVECTOR v_right = DirectX::XMVector3Normalize(m_View.r[0]);
+		const DirectX::XMVECTOR v_right = DirectX::XMVector3Normalize(v_right_raw);
 
 		DirectX::XMFLOAT3 right = {};
 		DirectX::XMStoreFloat3(&right, v_right);
