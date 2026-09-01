@@ -103,6 +103,7 @@ void XActor::PlayAnimation(const std::string& ClipName)
 		{
 			m_CurrentClipIndex = static_cast<int>(i);
 			m_CurrentTime = 0.0f;
+			m_IsExternallyDriven = false; // SetCurrentFrame()で固定されたポーズを解除し、通常再生へ戻す.
 			return;
 		}
 	}
