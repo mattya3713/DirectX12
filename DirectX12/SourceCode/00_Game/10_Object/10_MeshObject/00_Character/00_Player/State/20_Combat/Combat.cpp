@@ -158,10 +158,24 @@ void Combat::DecideRushDirection(bool AllowInputRedirect)
 						v_forward = DirectX::XMVector3Normalize(DirectX::XMVectorSetY(v_forward, 0.0f));
 						v_right   = DirectX::XMVector3Normalize(DirectX::XMVectorSetY(v_right, 0.0f));
 
-						v_dir = DirectX::XMVectorAdd(
-							DirectX::XMVectorScale(v_forward, input_vec.y),
-							DirectX::XMVectorScale(v_right, input_vec.x));
-						is_decided = true;
+						// XZ投影後にゼロ長・非有限になった場合(真上/真下を向く等)は使わない
+						// (Run/Dodgeと同じ考え方. これが無いとNormalizeがNaNを返し、
+						// m_RushDirection/MoveVec経由でキャラの位置・向きが破綻する).
+						const float forward_len_sq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_forward));
+						const float right_len_sq   = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_right));
+						const bool basis_is_valid =
+							forward_len_sq > 1e-8f && right_len_sq > 1e-8f &&
+							std::isfinite(forward_len_sq) && std::isfinite(right_len_sq) &&
+							std::isfinite(camera_forward.x) && std::isfinite(camera_forward.z) &&
+							std::isfinite(camera_right.x) && std::isfinite(camera_right.z);
+
+						if (basis_is_valid)
+						{
+							v_dir = DirectX::XMVectorAdd(
+								DirectX::XMVectorScale(v_forward, input_vec.y),
+								DirectX::XMVectorScale(v_right, input_vec.x));
+							is_decided = true;
+						}
 					}
 				}
 			}

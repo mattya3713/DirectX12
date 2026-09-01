@@ -54,9 +54,29 @@ void Dodge::Enter()
 			v_forward = DirectX::XMVector3Normalize(DirectX::XMVectorSetY(v_forward, 0.0f));
 			v_right   = DirectX::XMVector3Normalize(DirectX::XMVectorSetY(v_right, 0.0f));
 
-			v_move_dir = DirectX::XMVectorAdd(
-				DirectX::XMVectorScale(v_forward, input_vec.y),
-				DirectX::XMVectorScale(v_right, input_vec.x));
+			// XZ投影後にゼロ長・非有限になった場合(真上/真下を向く等)の安全化(Runと同じ考え方).
+			// これが無いと以降のNormalize/atan2fがNaNを返し、RotateToTarget経由で
+			// Rotation.yがNaNのまま固定されキャラの見た目が破綻し続ける.
+			const float forward_len_sq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_forward));
+			const float right_len_sq   = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_right));
+			const bool basis_is_valid =
+				forward_len_sq > 1e-8f && right_len_sq > 1e-8f &&
+				std::isfinite(forward_len_sq) && std::isfinite(right_len_sq) &&
+				std::isfinite(camera_forward.x) && std::isfinite(camera_forward.z) &&
+				std::isfinite(camera_right.x) && std::isfinite(camera_right.z);
+
+			if (basis_is_valid)
+			{
+				v_move_dir = DirectX::XMVectorAdd(
+					DirectX::XMVectorScale(v_forward, input_vec.y),
+					DirectX::XMVectorScale(v_right, input_vec.x));
+			}
+			else
+			{
+				// カメラ基準が使えない場合は現在の正面方向へ回避する(Enter冒頭の入力無し分岐と同じ).
+				const float yaw = GetPlayer()->GetTransform().Rotation.y;
+				v_move_dir = DirectX::XMVectorSet(std::sinf(yaw), 0.0f, std::cosf(yaw), 0.0f);
+			}
 		}
 		else
 		{
