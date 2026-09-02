@@ -6,6 +6,8 @@
 #include "10_Ggraphic/20_Render/Rewind/FrameRewind.h"
 
 #include <cstring>
+#include <cstdio>
+#include <exception>
 
 // このスレッドが並列記録中に使う専用コマンドリスト(nullptrならメインリスト側).
 // ワーカースレッドは1フレームでjoinされるため、この領域がフレームを跨いで残ることは無い.
@@ -210,10 +212,7 @@ void DirectX12::BeginDraw(bool UseOffscreenScene)
 	// メイン3本+並列スロット全てが同一フレームの同一フェンス値で実行されるため、
 	// 1つのフェンス値で全部のアロケータの再利用可否を管理できる).
 	if (m_pFence->GetCompletedValue() < m_FrameFenceValues[m_FrameIndex]) {
-		if (m_hFenceEvent != nullptr) {
-			m_pFence->SetEventOnCompletion(m_FrameFenceValues[m_FrameIndex], m_hFenceEvent);
-			WaitForSingleObject(m_hFenceEvent, INFINITE);
-		}
+		WaitFenceOrTerminateOnDeviceLoss(m_FrameFenceValues[m_FrameIndex]);
 	}
 
 	// メインリスト(前半/後半/終端)と並列記録スロットをフレーム先頭でまとめて初期化する.
@@ -731,14 +730,39 @@ void DirectX12::WaitForGPU()
 	m_pCmdQueue->Signal(m_pFence.Get(), ++m_FenceValue);
 
 	if (m_pFence->GetCompletedValue() < m_FenceValue) {
-		// eventが正常に作成されたかを確認.
-		if (m_hFenceEvent != nullptr) {
-			m_pFence->SetEventOnCompletion(m_FenceValue, m_hFenceEvent);
-			WaitForSingleObject(m_hFenceEvent, INFINITE);
+		WaitFenceOrTerminateOnDeviceLoss(m_FenceValue);
+	}
+}
+
+// m_pFenceがTargetValueへ到達するまで待つ(BeginDraw/WaitForGPU共通. 詳細はヘッダのコメント参照).
+void DirectX12::WaitFenceOrTerminateOnDeviceLoss(UINT64 TargetValue)
+{
+	if (m_hFenceEvent == nullptr) {
+		OutputDebugString(L"Failed to create event!\n");
+		return;
+	}
+
+	m_pFence->SetEventOnCompletion(TargetValue, m_hFenceEvent);
+
+	constexpr DWORD kFenceWaitTimeoutMs = 5000;
+	while (WaitForSingleObject(m_hFenceEvent, kFenceWaitTimeoutMs) == WAIT_TIMEOUT)
+	{
+		const HRESULT device_removed_reason = m_pDevice12->GetDeviceRemovedReason();
+		if (device_removed_reason != S_OK)
+		{
+			char message[256] = {};
+			sprintf_s(message, "BeginDraw/WaitForGPU: GPU device removed. DeviceRemovedReason=0x%08lX\n",
+				static_cast<unsigned long>(device_removed_reason));
+			OutputDebugStringA(message);
+
+			// 通常のフェンス値はデバイスロスト後は二度と到達しないため、
+			// INFINITEで待ち続けると無応答のまま永久ハングする(実際に発生した既知の不具合).
+			// 復旧処理は未実装のため、既存のCrashDumpHandlerでダンプを残して終了する.
+			std::terminate();
 		}
-		else {
-			OutputDebugString(L"Failed to create event!\n");
-		}
+
+		// デバイスは生きているが単に重い(GPU負荷/ドライバ処理待ち)場合は待ち直す.
+		OutputDebugString(L"BeginDraw/WaitForGPU: fence wait exceeded 5s, device alive, retrying...\n");
 	}
 }
 

@@ -232,6 +232,13 @@ public:
 
 private:// 作っていくんだよねぇ~.
 
+	// m_pFenceがTargetValueへ到達するまで待つ(BeginDraw/WaitForGPU共通).
+	// INFINITEで待つとGPUデバイスロスト(ドライバクラッシュ/TDR等)時に二度とシグナルされず
+	// 無応答のまま永久ハングするため、タイムアウト付きで待ち、超過時はデバイスロストを疑って
+	// GetDeviceRemovedReason()を確認する. 実際にロストしていればクラッシュダンプを残して終了し、
+	// 単に重いだけ(ロストしていない)なら待ち直す.
+	void WaitFenceOrTerminateOnDeviceLoss(UINT64 TargetValue);
+
 	// バックバッファの数(スワップチェーンのBufferCountと一致させる).
 	// コマンドアロケータをこの数だけ用意し、フレームごとに使い回すことで、
 	// Present直後に毎回GPU完了を待つ必要をなくす(CPU/GPUのパイプライニング).
