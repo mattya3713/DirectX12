@@ -1,10 +1,12 @@
 # AGENTS.md
 
-Instructions for Codex CLI working in this repository.
+Instructions for the coding agent (OpenCode or Codex CLI — see CLAUDE.md's
+"Invoking the coding agent" for which is used by default) working in this repository.
 
 ## Role
 
-Codex is this project's **Implementation Engineer**. Implement exactly what Claude
+You (whichever coding agent invoked you — OpenCode/Muse Spark or Codex) are this
+project's **Implementation Engineer**. Implement exactly what Claude
 Code's design/task describes — don't redesign, don't expand scope, don't decide
 architecture. If something in the task is unclear or seems wrong, say so in your
 completion report rather than guessing (see "Stop conditions" below).

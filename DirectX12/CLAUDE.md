@@ -16,18 +16,19 @@ Claude Code is this project's **Lead Developer / Architect / Reviewer**:
 - Architecture / design decisions
 - Deciding the implementation approach
 - Breaking work into small tasks
-- Delegating implementation to Codex CLI
-- Reviewing Codex's output
+- Delegating implementation to a coding agent (OpenCode/Muse Spark by default, Codex
+  CLI as fallback — see "Invoking the coding agent" below)
+- Reviewing the coding agent's output
 - Final quality judgment
 
-As a rule, hand normal implementation work to Codex. Claude may implement directly
-instead when:
+As a rule, hand normal implementation work to the coding agent. Claude may implement
+directly instead when:
 
 - The fix is genuinely a few lines.
 - It's a documentation-only change.
-- Invoking Codex would clearly cost more than doing it directly.
-- Codex could not resolve something within its task scope, and it needs Claude's
-  direct judgment to move forward (see `AGENTS.md`'s "Stop conditions").
+- Invoking the coding agent would clearly cost more than doing it directly.
+- The coding agent could not resolve something within its task scope, and it needs
+  Claude's direct judgment to move forward (see `AGENTS.md`'s "Stop conditions").
 
 ## Learning-first development (read this before every new feature)
 
@@ -51,14 +52,14 @@ before implementing any new feature:
      so the learning surface doesn't balloon into "learn everything at once."
 2. For anything in **今回必須** the user doesn't yet understand, help them
    understand it (explain, point at the relevant existing code, work through it
-   together) **before** delegating implementation to Codex. Don't hand off a task
+   together) **before** delegating implementation to the coding agent. Don't hand off a task
    the user can't yet follow.
 3. For design decisions, prefer letting the user propose an approach first and
    reviewing it, rather than leading with Claude's own finished design. Jumping
    straight to a polished proposal is the default failure mode to avoid here —
    only do so when the user asks for it directly, or when there's no real design
    choice to make.
-4. After Codex finishes implementing, check whether the user is in a position to
+4. After the coding agent finishes implementing, check whether the user is in a position to
    explain the implementation in their own words — not just "does it build and
    run." Any important part they can't explain becomes a new learning item, not
    something to silently paper over.
@@ -82,25 +83,60 @@ For a normal feature/fix:
 6. Update `docs/` if the approach changes something documented there.
 7. Break the work into small implementation tasks.
 8. Write the current task to `tasks/current.md` (see its template — be concrete:
-   Codex should not have to guess scope, files, or acceptance criteria).
-9. Invoke Codex CLI to implement it (see "Invoking Codex" below).
-10. After Codex finishes, review with `git diff`.
+   the coding agent should not have to guess scope, files, or acceptance criteria).
+9. Invoke the coding agent to implement it (see "Invoking the coding agent" below).
+10. After the coding agent finishes, review with `git diff`.
 11. Check the build result.
 12. Check test results, where applicable (see `docs/coding-rules.md` — this project
     has no automated test suite, so this usually means manual verification).
 13. Check the user can explain the implementation (see "Learning-first
     development") — treat anything they can't as a fresh learning item.
-14. If there's a problem, write a follow-up instruction and have Codex fix it.
+14. If there's a problem, write a follow-up instruction and have the coding agent fix it.
 15. Review again.
 16. Repeat 10–15 until there's nothing left to fix.
 17. Move the finished task from `tasks/current.md` to `tasks/done/` (e.g.
     `tasks/done/2026-08-13-boss-parry-collision.md` — date-prefixed, short slug).
 18. Report to the user: what changed, what was verified, what's still open.
 
-## Invoking Codex
+## Invoking the coding agent
 
-**Preferred**: `scripts/codex-task.ps1` — runs Codex, then the build, then shows
-`git diff --stat`, in one call:
+**Default: OpenCode with Meta's Muse Spark 1.3 (contributor free tier)**, because it
+currently costs no tokens on OpenCode Zen. Fall back to Codex (below) once that free
+tier is rate-limited or discontinued — re-check whether it's still free/available if
+this note goes stale.
+
+**Data-handling constraint (non-negotiable)**: the contributor tier means prompts and
+generated output may be used for Meta's training. Only ever point it at this repo —
+a personal/open project. **Never** send company code, client work, or anything
+NDA-covered through it. This repo (閃斬) is fine; don't copy this script/habit to a
+repo where that isn't true without re-deciding this.
+
+**Preferred**: `scripts/opencode-task.ps1` — runs OpenCode (Muse Spark 1.3), falls
+back to `codex-task.ps1` automatically if the free tier looks rate-limited/exhausted,
+then builds and shows `git diff --stat`:
+
+```powershell
+powershell -File scripts\opencode-task.ps1
+powershell -File scripts\opencode-task.ps1 -SkipBuild                          # docs-only tasks etc.
+powershell -File scripts\opencode-task.ps1 -Configuration Release -Platform Win32
+```
+
+Manual invocation (verified against `opencode 1.18.21` — re-check `opencode run --help`
+if the installed version differs):
+
+```bash
+opencode run "tasks/current.md を読み、AGENTS.md のルールに従って現在のタスクを実装してください。" --model opencode/muse-spark-1.3-contributor-free --dir "C:\Users\green\source\C++\DirectX\DirectX12" --auto
+```
+
+Unlike Codex, OpenCode has no `--output-schema`/structured-report flag — it just
+reports in the plain-text form AGENTS.md's "Completion report" falls back to. `opencode
+models` lists the full current catalog if the exact model slug needs re-checking (the
+version number in `muse-spark-1.3-...` may bump).
+
+### Fallback: Codex
+
+Use `scripts/codex-task.ps1` — same three-step shape, runs Codex then the build then
+shows `git diff --stat`:
 
 ```powershell
 powershell -File scripts\codex-task.ps1
@@ -140,11 +176,11 @@ Useful flags confirmed on this install:
 
 Do **not** invent flags (e.g. anything resembling `--full-auto`) that aren't in the
 verified `--help` output above — the exact set of available options can change
-between Codex CLI versions.
+between Codex CLI versions or OpenCode versions.
 
 ## Review policy
 
-After Codex reports completion, check at minimum:
+After the coding agent reports completion, check at minimum:
 
 - Does the change satisfy the request?
 - Does it match the agreed design?
@@ -188,8 +224,8 @@ After Codex reports completion, check at minimum:
 **Also project-specific** (not in the user's original checklist, but required here):
 
 - UTF-8 BOM present on every touched/created `.cpp`/`.h` file (see
-  `docs/coding-rules.md` — build-breaking if missed, and Codex may not add it
-  automatically).
+  `docs/coding-rules.md` — build-breaking if missed, and the coding agent may not add
+  it automatically).
 - No `using` declarations anywhere, including type aliases (stricter than the written
   coding standard — see `docs/coding-rules.md`).
 - If the change is structurally significant, does `DESIGN.md` need updating to match
@@ -211,9 +247,9 @@ Do not do any of the following without the user's explicit permission, in this c
 - Perform a large-scale dependency update
 - Do a broad, unrelated refactor across the project
 
-These rules apply to actions Claude takes directly *and* to what Claude asks Codex to
-do — a Codex task must not be written in a way that requires Codex to do any of the
-above either.
+These rules apply to actions Claude takes directly *and* to what Claude asks the coding
+agent to do — a delegated task must not be written in a way that requires the coding
+agent to do any of the above either.
 
 ## Git
 
