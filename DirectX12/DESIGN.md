@@ -430,3 +430,42 @@ Action Timeline Editor本体に進む前に完成させる基盤(詳細は上記
 `Tools/ModelViewerExtension/`に、VSIX SDKやHelixToolkitがまだ導入されていない環境でも変換後データを確認できるWPFホストを追加した。`RuntimeFormatReader`はC++の`RuntimeFormatIO`と同じリトルエンディアンの固定レイアウトを読み、MSKN v4の件数・ペイロード範囲・親順序・インデックス・スキンスロット・サブメッシュ役割と、MMAT v2/v3の値・固定長パスを検証してから実行時データへ変換する。
 
 初期ViewerはバインドポーズのCPUスキニングを`Viewport3D`へ表示し、サブメッシュ単位のテクスチャ・Diffuse・Specular・Ambient・トゥーン・スフィア情報と、FrontCompositeの設定値を表示する。VSIXの`ToolWindow`への接続、HelixToolkit依存、MCLP再生、ボーン表示、特殊合成はSDK骨格が配置された後の次段階とする。
+
+## レベルエディターへのプリミティブ配置機能
+
+`.mstc`モデルファイルを用意しなくても、単色のプロシージャルプリミティブ
+(Box/Plane/Sphere/Cylinder)をレベルへ配置できるようにした(ブロックアウト用)。
+
+- `PrimitiveMeshRenderer`(`10_Ggraphic/20_Render/Primitive/`): `DebugColliderRenderer`の
+  構造(RootSignature 1枚+CBV1つ、登録キュー方式)を踏襲しつつ、ワイヤーフレームではなく
+  塗り潰し三角形+深度テスト有効で描画する。形状ごとの単位メッシュ(原点中心、一辺/半径1)を
+  起動時に1回だけ生成し、配置ごとのTransformはWorld行列側で表現する。定数バッファは
+  インスタンス数ぶん256byte刻みで確保し、1インスタンス1スロットへ書いてから
+  `SetGraphicsRootConstantBufferView`のオフセットを変えて描画する(1個の定数バッファを
+  ループ内で使い回すと、コマンドリスト記録がGPU実行より先に全て終わるため、GPU実行時には
+  最後の内容しか残らず全インスタンスが同じ位置・色になる不具合になる. 要注意ポイント).
+- コリジョンは`HasCollision=true`の場合のみ`BoxCollider`で外接直方体近似する
+  (Sphere/Cylinder/Planeも含め全形状Box近似. 正確な形状判定は非対応)。新設した
+  `eCollisionGroup::StaticGeometry`をPlayer/EnemyのBodyColliderのTargetMaskへ追加。
+  縦方向(Y軸)の地面判定・自動吸着は対象外(現状のプロジェクトには「任意の高さの物体の
+  上に乗る」ための地面検出システム自体が無いため。歩ける床は別Featureとして地面検出
+  システムそのものを設計する必要がある)。
+- `Character::ProcessBodyCollisions()`の押し出し量を、相手がStaticGeometryなら全量、
+  それ以外(動くコライダー同士)なら従来通り半分、に分岐した(静的物体は自分から動かないため、
+  半分だけ押し出すと実際のめり込みが解消しきれずキャラがめり込んだままになる不具合があった).
+
+**副産物として発見・修正した既存バグ**: `DirectX12::SwitchToDeferredMainList()`が
+後半コマンドリスト(`MainDeferred`)へ切り替える際にレンダーターゲット/ビューポート/
+シザーを再設定していなかった。コマンドリストは独立したオブジェクトのためこの状態は
+リストごとに個別に設定する必要があり、この抜けにより**静的レベルオブジェクト・
+プリミティブ・パーティクル・UIが実際には一切画面に描画されていなかった**
+(実機で今回の機能検証中に発覚。プレイヤー/ボスの描画とImGui自体は別経路のため
+気づかれていなかった)。`RestoreMainRenderTargets()`を呼ぶ1行で解消し、実機で
+全パスの正常表示を確認済み。
+
+またGPU同期まわりの既存の脆弱性(`WaitForSingleObject`のINFINITE待ちがGPUデバイス
+ロスト時に無応答のまま永久ハングする. 別セッションで既に一部修正済みだった)を
+`UploadBufferSync`/`CreateTextureFromFile`にも横展開し、`WaitFenceOrTerminateOnDeviceLoss`
+へ統一。複数バッファのアップロードを1回のコマンドリスト+1回のフェンス待機でまとめる
+`UploadBuffersSync()`も追加し、起動時のロード(4形状×2バッファ=8回だった同期GPU往復を1回化)
+を高速化した。
