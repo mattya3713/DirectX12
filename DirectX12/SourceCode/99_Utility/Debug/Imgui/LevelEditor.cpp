@@ -195,6 +195,42 @@ void LevelEditor::Draw()
 	}
 
 	ImGui::Separator();
+	ImGui::TextUnformatted(IMGUI_JP("Primitives"));
+	int removed_primitive_index = -1;
+	const char* primitive_shapes[] = { "Box", "Plane", "Sphere", "Cylinder" };
+	for (size_t i = 0; i < m_Primitives.size(); ++i) {
+		LevelPrimitiveDesc& primitive = m_Primitives[i];
+		ImGui::PushID(static_cast<int>(2000 + i));
+		char header[64];
+		std::snprintf(header, sizeof(header), IMGUI_JP("Primitive %zu"), i);
+		if (ImGui::CollapsingHeader(header)) {
+			int shape = static_cast<int>(primitive.Shape);
+			if (ImGui::Combo(IMGUI_JP("Shape"), &shape, primitive_shapes, 4)) {
+				primitive.Shape = static_cast<ePrimitiveShape>(shape);
+			}
+			ImGuiManager::Input("Pos X", primitive.Position.x);
+			ImGuiManager::Input("Pos Y", primitive.Position.y);
+			ImGuiManager::Input("Pos Z", primitive.Position.z);
+			ImGuiManager::Input("Rot X(deg)", primitive.RotationDeg.x);
+			ImGuiManager::Input("Rot Y(deg)", primitive.RotationDeg.y);
+			ImGuiManager::Input("Rot Z(deg)", primitive.RotationDeg.z);
+			ImGuiManager::Tweak("Scale X", primitive.Scale.x, 0.01f, 50.0f);
+			ImGuiManager::Tweak("Scale Y", primitive.Scale.y, 0.01f, 50.0f);
+			ImGuiManager::Tweak("Scale Z", primitive.Scale.z, 0.01f, 50.0f);
+			ImGui::ColorEdit4(IMGUI_JP("Color"), &primitive.Color.x);
+			ImGui::Checkbox(IMGUI_JP("Has Collision"), &primitive.HasCollision);
+			if (ImGui::SmallButton(IMGUI_JP("複製"))) {
+				m_Primitives.insert(m_Primitives.begin() + static_cast<std::ptrdiff_t>(i) + 1, primitive);
+			}
+			ImGui::SameLine();
+			if (ImGui::SmallButton(IMGUI_JP("削除"))) { removed_primitive_index = static_cast<int>(i); }
+		}
+		ImGui::PopID();
+	}
+	if (removed_primitive_index >= 0) { m_Primitives.erase(m_Primitives.begin() + removed_primitive_index); }
+	if (ImGui::Button(IMGUI_JP("プリミティブ追加"))) { m_Primitives.push_back(LevelPrimitiveDesc{}); }
+
+	ImGui::Separator();
 
 	// ----- スポーン地点 -----
 	ImGui::TextUnformatted(IMGUI_JP("Player Spawn"));
@@ -325,6 +361,7 @@ void LevelEditor::LoadSelected()
 
 	m_Objects     = desc.Objects;
 	m_EnemySpawns = desc.EnemySpawns;
+	m_Primitives  = desc.Primitives;
 	m_PlayerSpawn = desc.PlayerSpawn;
 	m_BossSpawn   = desc.BossSpawn;
 
@@ -354,6 +391,7 @@ bool LevelEditor::SaveSelected()
 	LevelDesc desc{};
 	desc.Objects     = m_Objects;
 	desc.EnemySpawns = m_EnemySpawns;
+	desc.Primitives  = m_Primitives;
 	desc.PlayerSpawn = m_PlayerSpawn;
 	desc.BossSpawn   = m_BossSpawn;
 

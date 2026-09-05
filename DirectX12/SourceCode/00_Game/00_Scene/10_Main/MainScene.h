@@ -6,6 +6,9 @@
 #include <vector>
 
 #include "00_Game/00_Scene/00_Base/SceneBase.h"
+#include "00_Game/00_Scene/Level/LevelData.h"
+#include "99_Utility/Transform/Transform.h"
+#include "00_Game/40_Collision/00_Box/BoxCollider.h"
 
 class MmdlRenderer;
 class MstcRenderer;
@@ -29,6 +32,7 @@ class ScreenText;
 // 非同期モデルロードはDebug/Release共通の機能(Player/Bossのモデル読込に常時使う).
 class AsyncModelLoader;
 class AsyncModelRequest;
+class PrimitiveMeshRenderer; // レベルプリミティブ描画(Debug/Release共通. 配置結果はビルド構成に関わらず描画する).
 #if _DEBUG
 class CutSceneEditor;
 class LevelEditor;
@@ -91,6 +95,18 @@ private:
 	std::unique_ptr<ParticleSystem> m_upParticleSystem; // パーティクルシステム(VFX基盤).
 	std::unique_ptr<UILayoutRuntime> m_upUILayoutRuntime; // layout.jsonランタイムUI(HPバー等のHUD).
 	std::unique_ptr<ScreenText>      m_upScreenText;      // 画面空間テキスト一時表示基盤(ダメージポップアップ・ボス名等).
+	// レベルプリミティブ(Debug/Release共通. .mstc静的オブジェクトと同じく配置結果は常に反映する
+	// ―エディターUI(LevelEditor)自体はデバッグのみだが、保存済みレベルJSONの再生には
+	// ビルド構成を問わない).
+	struct LevelPrimitiveInstance
+	{
+		LevelPrimitiveDesc Desc;
+		Transform ObjTransform;
+		std::unique_ptr<BoxCollider> Collider;
+	};
+	std::unique_ptr<PrimitiveMeshRenderer> m_upPrimitiveRenderer;
+	std::vector<std::unique_ptr<LevelPrimitiveInstance>> m_LevelPrimitiveInstances;
+
 #if _DEBUG
 	std::unique_ptr<CutSceneEditor> m_upCutSceneEditor; // カットシーン編集ツール(デバッグのみ).
 	std::unique_ptr<SoundEventEditor> m_upSoundEventEditor; // Sound Event編集ツール(デバッグのみ).

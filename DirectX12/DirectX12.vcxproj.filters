@@ -111,6 +111,7 @@
     <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\PMX\PMXRenderer.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Debug\DebugGrid.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Debug\DebugColliderRenderer.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Primitive\PrimitiveMeshRenderer.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Light\DirectionLight.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Rewind\FrameRewind.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Sprite\SpriteRenderer.h" />
@@ -351,6 +352,7 @@
     <ClCompile Include="SourceCode\10_Ggraphic\90_Legacy\PMX\PMXRenderer.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Debug\DebugGrid.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Debug\DebugColliderRenderer.cpp" />
+    <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Primitive\PrimitiveMeshRenderer.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Light\DirectionLight.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Rewind\FrameRewind.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Sprite\SpriteRenderer.cpp" />

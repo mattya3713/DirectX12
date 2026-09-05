@@ -1,0 +1,185 @@
+﻿#include "PrimitiveMeshRenderer.h"
+
+#include <cassert>
+#include <cmath>
+#include <d3dcompiler.h>
+#include <tchar.h>
+
+#include "d3dx12.h"
+#include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
+#include "00_Game/30_Camera/00_Base/CameraBase.h"
+#include "00_Game/30_Camera/99_Manager/CameraManager.h"
+#include "99_Utility/ServiceLocator/ServiceLocator.h"
+
+namespace
+{
+	int MeshIndex(ePrimitiveShape Shape) noexcept { return static_cast<int>(Shape); }
+	void AddQuad(std::vector<std::uint16_t>& Indices, std::uint16_t A, std::uint16_t B, std::uint16_t C, std::uint16_t D)
+	{
+		Indices.insert(Indices.end(), { A, B, C, A, C, D });
+	}
+}
+
+PrimitiveMeshRenderer::PrimitiveMeshRenderer(DirectX12& Dx12) : m_Dx12{ Dx12 }
+{
+	CreatePipeline();
+	CreateMeshes();
+	m_ConstantStride = (sizeof(ConstantData) + 255u) & ~255u;
+	const UINT buffer_size = m_ConstantStride * kMaxInstances;
+	const D3D12_HEAP_PROPERTIES heap = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_UPLOAD);
+	const D3D12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Buffer(buffer_size);
+	MyAssert::IsFailed(_T("PrimitiveMeshRendererの定数バッファ作成"), &ID3D12Device::CreateCommittedResource,
+		m_Dx12.GetDevice(), &heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+		IID_PPV_ARGS(m_pConstantBuffer.ReleaseAndGetAddressOf()));
+	MyAssert::IsFailed(_T("PrimitiveMeshRendererの定数バッファをマップ"), &ID3D12Resource::Map,
+		m_pConstantBuffer.Get(), 0, nullptr, reinterpret_cast<void**>(&m_pMappedConstantBuffer));
+}
+
+PrimitiveMeshRenderer::~PrimitiveMeshRenderer()
+{
+	if (m_pMappedConstantBuffer != nullptr && m_pConstantBuffer != nullptr) { m_pConstantBuffer->Unmap(0, nullptr); }
+}
+
+void PrimitiveMeshRenderer::CreatePipeline()
+{
+	MyComPtr<ID3DBlob> vs;
+	MyComPtr<ID3DBlob> ps;
+	MyComPtr<ID3DBlob> errors;
+	HRESULT result = D3DCompileFromFile(L"Data\\Shader\\Primitive\\PrimitiveVertex.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE,
+		"main", "vs_5_0", D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION, 0, vs.ReleaseAndGetAddressOf(), errors.ReleaseAndGetAddressOf());
+	MyAssert::ErrorBlob(result, errors.Detach());
+	result = D3DCompileFromFile(L"Data\\Shader\\Primitive\\PrimitiveColorPixel.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE,
+		"main", "ps_5_0", D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION, 0, ps.ReleaseAndGetAddressOf(), errors.ReleaseAndGetAddressOf());
+	MyAssert::ErrorBlob(result, errors.Detach());
+	CD3DX12_ROOT_PARAMETER parameter;
+	parameter.InitAsConstantBufferView(0);
+	const CD3DX12_ROOT_SIGNATURE_DESC root_desc{ 1, &parameter, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT };
+	MyComPtr<ID3DBlob> root_blob;
+	MyComPtr<ID3DBlob> root_error;
+	MyAssert::IsFailed(_T("PrimitiveMeshRendererのルートシグネチャ作成"), &D3D12SerializeRootSignature,
+		&root_desc, D3D_ROOT_SIGNATURE_VERSION_1, root_blob.ReleaseAndGetAddressOf(), root_error.ReleaseAndGetAddressOf());
+	MyAssert::IsFailed(_T("PrimitiveMeshRendererのルートシグネチャ作成"), &ID3D12Device::CreateRootSignature,
+		m_Dx12.GetDevice(), 0, root_blob->GetBufferPointer(), root_blob->GetBufferSize(), IID_PPV_ARGS(m_pRootSignature.ReleaseAndGetAddressOf()));
+	const D3D12_INPUT_ELEMENT_DESC layout[] = { { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 } };
+	D3D12_GRAPHICS_PIPELINE_STATE_DESC pipeline{};
+	pipeline.pRootSignature = m_pRootSignature.Get();
+	pipeline.VS = CD3DX12_SHADER_BYTECODE(vs.Get());
+	pipeline.PS = CD3DX12_SHADER_BYTECODE(ps.Get());
+	pipeline.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
+	pipeline.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
+	pipeline.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
+	// 4形状分の巻き順を個別に検証・統一するコストに対して効果が薄いため、カリングそのものを無効化する
+	// (ブロックアウト用の単色プリミティブは三角形数が少なく、両面描画のコストは無視できる).
+	pipeline.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
+	pipeline.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT);
+	pipeline.InputLayout = { layout, _countof(layout) };
+	pipeline.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+	pipeline.NumRenderTargets = 1;
+	pipeline.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
+	pipeline.DSVFormat = DXGI_FORMAT_D32_FLOAT;
+	pipeline.SampleDesc.Count = 1;
+	MyAssert::IsFailed(_T("PrimitiveMeshRendererのパイプライン作成"), &ID3D12Device::CreateGraphicsPipelineState,
+		m_Dx12.GetDevice(), &pipeline, IID_PPV_ARGS(m_pPipelineState.ReleaseAndGetAddressOf()));
+}
+
+// 頂点/インデックスバッファを作成するだけ(GPUへのアップロードはCreateMeshes()側で全メッシュぶん
+// まとめて1回で行う. 個別にUploadBufferSync()を呼ぶと同期GPU往復が形状数ぶん発生するため).
+void PrimitiveMeshRenderer::CreateMesh(ePrimitiveShape Shape, const std::vector<Vertex>& Vertices, const std::vector<std::uint16_t>& Indices,
+	std::vector<DX12BufferUploadRequest>& UploadRequests)
+{
+	Mesh& mesh = m_Meshes[MeshIndex(Shape)];
+	const D3D12_HEAP_PROPERTIES heap = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_DEFAULT);
+	const D3D12_RESOURCE_DESC vertex_desc = CD3DX12_RESOURCE_DESC::Buffer(static_cast<UINT64>(Vertices.size() * sizeof(Vertex)));
+	MyAssert::IsFailed(_T("プリミティブ頂点バッファ作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(), &heap,
+		D3D12_HEAP_FLAG_NONE, &vertex_desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(mesh.VertexBuffer.ReleaseAndGetAddressOf()));
+	const D3D12_RESOURCE_DESC index_desc = CD3DX12_RESOURCE_DESC::Buffer(static_cast<UINT64>(Indices.size() * sizeof(std::uint16_t)));
+	MyAssert::IsFailed(_T("プリミティブインデックスバッファ作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(), &heap,
+		D3D12_HEAP_FLAG_NONE, &index_desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(mesh.IndexBuffer.ReleaseAndGetAddressOf()));
+
+	UploadRequests.push_back({ mesh.VertexBuffer.Get(), Vertices.data(), Vertices.size() * sizeof(Vertex), D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER });
+	UploadRequests.push_back({ mesh.IndexBuffer.Get(), Indices.data(), Indices.size() * sizeof(std::uint16_t), D3D12_RESOURCE_STATE_INDEX_BUFFER });
+
+	mesh.VertexView = { mesh.VertexBuffer->GetGPUVirtualAddress(), static_cast<UINT>(Vertices.size() * sizeof(Vertex)), sizeof(Vertex) };
+	mesh.IndexView = { mesh.IndexBuffer->GetGPUVirtualAddress(), static_cast<UINT>(Indices.size() * sizeof(std::uint16_t)), DXGI_FORMAT_R16_UINT };
+	mesh.IndexCount = static_cast<UINT>(Indices.size());
+}
+
+void PrimitiveMeshRenderer::CreateMeshes()
+{
+	// 頂点/インデックスの実データは、まとめてUploadBuffersSync()するまでの間ずっと生存させておく
+	// 必要がある(アップロード要求はポインタで元データを参照するだけのため、Create*()の引数が
+	// 一時オブジェクトだとUploadBuffersSync()実行前に破棄されダングリングポインタになる).
+	const std::vector<Vertex> box_vertices =
+		{ {{-.5f,-.5f,-.5f}}, {{-.5f,.5f,-.5f}}, {{.5f,.5f,-.5f}}, {{.5f,-.5f,-.5f}}, {{-.5f,-.5f,.5f}}, {{.5f,-.5f,.5f}}, {{.5f,.5f,.5f}}, {{-.5f,.5f,.5f}} };
+	const std::vector<std::uint16_t> box_indices =
+		{ 0,1,2,0,2,3, 4,5,6,4,6,7, 0,4,7,0,7,1, 3,2,6,3,6,5, 1,7,6,1,6,2, 0,3,5,0,5,4 };
+	const std::vector<Vertex> plane_vertices = { {{-.5f,0,-.5f}}, {{.5f,0,-.5f}}, {{.5f,0,.5f}}, {{-.5f,0,.5f}} };
+	const std::vector<std::uint16_t> plane_indices = { 0,1,2,0,2,3 };
+
+	std::vector<Vertex> sphere_vertices;
+	std::vector<std::uint16_t> sphere_indices;
+	for (int y = 0; y <= 8; ++y) for (int x = 0; x < 16; ++x) {
+		const float v = DirectX::XM_PI * static_cast<float>(y) / 8.0f;
+		const float u = DirectX::XM_2PI * static_cast<float>(x) / 16.0f;
+		sphere_vertices.push_back({ { 0.5f * std::sinf(v) * std::cosf(u), 0.5f * std::cosf(v), 0.5f * std::sinf(v) * std::sinf(u) } });
+	}
+	for (int y = 0; y < 8; ++y) for (int x = 0; x < 16; ++x) { const int a = y * 16 + x; const int b = y * 16 + (x + 1) % 16; AddQuad(sphere_indices, static_cast<std::uint16_t>(a), static_cast<std::uint16_t>(a + 16), static_cast<std::uint16_t>(b + 16), static_cast<std::uint16_t>(b)); }
+
+	std::vector<Vertex> cylinder_vertices;
+	std::vector<std::uint16_t> cylinder_indices;
+	for (int y = 0; y < 2; ++y) for (int x = 0; x < 16; ++x) { const float u = DirectX::XM_2PI * static_cast<float>(x) / 16.0f; cylinder_vertices.push_back({ { 0.5f * std::cosf(u), y == 0 ? -0.5f : 0.5f, 0.5f * std::sinf(u) } }); }
+	cylinder_vertices.push_back({ { 0,-.5f,0 } }); cylinder_vertices.push_back({ { 0,.5f,0 } });
+	for (int x = 0; x < 16; ++x) { const auto n = static_cast<std::uint16_t>((x + 1) % 16); const auto i = static_cast<std::uint16_t>(x); AddQuad(cylinder_indices, i, static_cast<std::uint16_t>(16 + i), static_cast<std::uint16_t>(16 + n), n); cylinder_indices.insert(cylinder_indices.end(), { 32, n, i, 33, static_cast<std::uint16_t>(16 + i), static_cast<std::uint16_t>(16 + n) }); }
+
+	std::vector<DX12BufferUploadRequest> upload_requests;
+	CreateMesh(ePrimitiveShape::Box, box_vertices, box_indices, upload_requests);
+	CreateMesh(ePrimitiveShape::Plane, plane_vertices, plane_indices, upload_requests);
+	CreateMesh(ePrimitiveShape::Sphere, sphere_vertices, sphere_indices, upload_requests);
+	CreateMesh(ePrimitiveShape::Cylinder, cylinder_vertices, cylinder_indices, upload_requests);
+
+	// 全形状ぶんの頂点/インデックスバッファを1回のコマンドリスト+1回のフェンス待機でまとめて転送する.
+	m_Dx12.UploadBuffersSync(upload_requests);
+}
+
+void PrimitiveMeshRenderer::RegisterPrimitive(ePrimitiveShape Shape, const DirectX::XMMATRIX& World, const DirectX::XMFLOAT4& Color)
+{
+	if (m_Pending.size() >= kMaxInstances) {
+		_ASSERT_EXPR(false, _T("PrimitiveMeshRenderer: 同時登録数が上限(kMaxInstances)を超えました。"));
+		return;
+	}
+	m_Pending.push_back({ Shape, World, Color });
+}
+
+void PrimitiveMeshRenderer::Draw()
+{
+	if (m_Pending.empty() || m_pMappedConstantBuffer == nullptr) { return; }
+	CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>();
+	CameraBase* p_camera = p_camera_manager != nullptr ? p_camera_manager->GetActive() : nullptr;
+	if (p_camera == nullptr) { m_Pending.clear(); return; }
+
+	// インスタンスごとに専用の256バイトスロットへ書き込んでからDrawする
+	// (1個の定数バッファをループ内で使い回すと、コマンドリスト記録がGPU実行より
+	// 先に全て終わるため、GPU実行時には最後の内容しか残らない).
+	const DirectX::XMMATRIX view_proj = p_camera->GetViewProjMatrix();
+	const D3D12_GPU_VIRTUAL_ADDRESS base_address = m_pConstantBuffer->GetGPUVirtualAddress();
+
+	ID3D12GraphicsCommandList* p_command_list = m_Dx12.GetCommandList().Get();
+	p_command_list->SetGraphicsRootSignature(m_pRootSignature.Get());
+	p_command_list->SetPipelineState(m_pPipelineState.Get());
+	p_command_list->RSSetViewports(1, m_Dx12.GetMainViewport());
+	p_command_list->RSSetScissorRects(1, m_Dx12.GetMainScissorRect());
+	p_command_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	for (size_t i = 0; i < m_Pending.size(); ++i) {
+		const Request& request = m_Pending[i];
+		ConstantData* p_slot = reinterpret_cast<ConstantData*>(m_pMappedConstantBuffer + i * m_ConstantStride);
+		DirectX::XMStoreFloat4x4(&p_slot->WorldViewProj, DirectX::XMMatrixTranspose(request.World * view_proj));
+		p_slot->Color = request.Color;
+
+		p_command_list->SetGraphicsRootConstantBufferView(0, base_address + i * m_ConstantStride);
+		const Mesh& mesh = m_Meshes[MeshIndex(request.Shape)];
+		p_command_list->IASetVertexBuffers(0, 1, &mesh.VertexView);
+		p_command_list->IASetIndexBuffer(&mesh.IndexView);
+		p_command_list->DrawIndexedInstanced(mesh.IndexCount, 1, 0, 0, 0);
+	}
+	m_Pending.clear();
+}

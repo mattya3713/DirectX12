@@ -27,6 +27,17 @@ constexpr size_t PmdVertexSize = 38;
 
 class ImGuiManager;
 
+// DirectX12::UploadBuffersSync()へまとめて渡す1件分(詳細は同メソッドの宣言コメント参照).
+// PrimitiveMeshRenderer等、DirectX12.hをフルインクルードせず前方宣言だけで使う側があるため
+// クラス外(フリー関数スコープ)に置く.
+struct DX12BufferUploadRequest
+{
+	ID3D12Resource*       DestResource = nullptr;
+	const void*           SrcData      = nullptr;
+	UINT64                Size         = 0;
+	D3D12_RESOURCE_STATES StateAfter   = D3D12_RESOURCE_STATE_COMMON;
+};
+
 /**********************************************************
 * @author      : 淵脇未来.
 * @date        : 2025/02/18.
@@ -187,6 +198,11 @@ public:
 	// 描画中でも安全に呼べるが、同期待ちが発生するのでロード処理(初期化時)専用. 毎フレーム呼ばないこと).
 	void UploadBufferSync(ID3D12Resource* DestResource, const void* SrcData, UINT64 Size, D3D12_RESOURCE_STATES StateAfter);
 
+	// UploadBufferSync()の複数件まとめ版. 1件ずつ呼ぶと同期GPU往復(コマンドリスト実行+フェンス待機)を
+	// 件数ぶん繰り返すことになり起動時のロードが遅くなる(タイミング次第で不安定要因にもなり得るため、
+	// まとめられる場合はこちらを使うこと). 1回のコマンドリスト+1回のフェンス待機で済ませる.
+	void UploadBuffersSync(const std::vector<DX12BufferUploadRequest>& Requests);
+
 	// 現在描画中フレーム(m_FrameIndex)分のシーン定数バッファを返す(BeginDraw()以降のDraw時専用.
 	// FrameBufferCount分スロットを持つのはCPU/GPUパイプライニング中の書き換え競合を防ぐため).
 	ID3D12Resource* GetSceneConstantBuffer() const noexcept { return m_pSceneConstBuff[m_FrameIndex].Get(); }
@@ -232,12 +248,12 @@ public:
 
 private:// 作っていくんだよねぇ~.
 
-	// m_pFenceがTargetValueへ到達するまで待つ(BeginDraw/WaitForGPU共通).
+	// FenceがTargetValueへ到達するまで待つ(BeginDraw/WaitForGPU/UploadBufferSync共通).
 	// INFINITEで待つとGPUデバイスロスト(ドライバクラッシュ/TDR等)時に二度とシグナルされず
 	// 無応答のまま永久ハングするため、タイムアウト付きで待ち、超過時はデバイスロストを疑って
 	// GetDeviceRemovedReason()を確認する. 実際にロストしていればクラッシュダンプを残して終了し、
 	// 単に重いだけ(ロストしていない)なら待ち直す.
-	void WaitFenceOrTerminateOnDeviceLoss(UINT64 TargetValue);
+	void WaitFenceOrTerminateOnDeviceLoss(ID3D12Fence* Fence, HANDLE Event, UINT64 TargetValue);
 
 	// バックバッファの数(スワップチェーンのBufferCountと一致させる).
 	// コマンドアロケータをこの数だけ用意し、フレームごとに使い回すことで、

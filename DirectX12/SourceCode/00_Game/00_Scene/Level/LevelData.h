@@ -26,6 +26,24 @@ struct LevelObjectDesc
 	DirectX::XMFLOAT3    Scale        = { 1.0f, 1.0f, 1.0f };
 };
 
+enum class ePrimitiveShape
+{
+	Box,
+	Plane,
+	Sphere,
+	Cylinder,
+};
+
+struct LevelPrimitiveDesc
+{
+	ePrimitiveShape   Shape = ePrimitiveShape::Box;
+	DirectX::XMFLOAT3 Position = { 0.0f, 0.0f, 0.0f };
+	DirectX::XMFLOAT3 RotationDeg = { 0.0f, 0.0f, 0.0f };
+	DirectX::XMFLOAT3 Scale = { 1.0f, 1.0f, 1.0f };
+	DirectX::XMFLOAT4 Color = { 0.7f, 0.7f, 0.7f, 1.0f };
+	bool HasCollision = false;
+};
+
 // 敵スポーン1体分(EnemyFactoryへ渡すデータ契約. 実体生成は別タスク).
 struct LevelEnemySpawnDesc
 {
@@ -47,6 +65,7 @@ struct LevelDesc
 {
 	std::vector<LevelObjectDesc>      Objects;
 	std::vector<LevelEnemySpawnDesc>  EnemySpawns;
+	std::vector<LevelPrimitiveDesc>   Primitives;
 	LevelSpawnDesc PlayerSpawn;
 	LevelSpawnDesc BossSpawn;
 };
@@ -92,6 +111,28 @@ namespace LevelData {
 				if (rotation.size() >= 3) { spawn.RotationDeg = { rotation[0], rotation[1], rotation[2] }; }
 				if (scale.size() >= 3)    { spawn.Scale       = { scale[0], scale[1], scale[2] }; }
 				desc.EnemySpawns.push_back(std::move(spawn));
+			}
+		}
+
+		if (Root.contains("Primitives") && Root["Primitives"].is_array())
+		{
+			for (const nlohmann::json& entry : Root["Primitives"])
+			{
+				LevelPrimitiveDesc primitive{};
+				const std::string shape = entry.value("Shape", std::string("Box"));
+				if (shape == "Plane") { primitive.Shape = ePrimitiveShape::Plane; }
+				else if (shape == "Sphere") { primitive.Shape = ePrimitiveShape::Sphere; }
+				else if (shape == "Cylinder") { primitive.Shape = ePrimitiveShape::Cylinder; }
+				const auto position = entry.value("Position", std::vector<float>{ 0.0f, 0.0f, 0.0f });
+				const auto rotation = entry.value("RotationDeg", std::vector<float>{ 0.0f, 0.0f, 0.0f });
+				const auto scale = entry.value("Scale", std::vector<float>{ 1.0f, 1.0f, 1.0f });
+				const auto color = entry.value("Color", std::vector<float>{ 0.7f, 0.7f, 0.7f, 1.0f });
+				if (position.size() >= 3) { primitive.Position = { position[0], position[1], position[2] }; }
+				if (rotation.size() >= 3) { primitive.RotationDeg = { rotation[0], rotation[1], rotation[2] }; }
+				if (scale.size() >= 3) { primitive.Scale = { scale[0], scale[1], scale[2] }; }
+				if (color.size() >= 4) { primitive.Color = { color[0], color[1], color[2], color[3] }; }
+				primitive.HasCollision = entry.value("HasCollision", false);
+				desc.Primitives.push_back(primitive);
 			}
 		}
 
@@ -142,9 +183,27 @@ namespace LevelData {
 			});
 		}
 
+		nlohmann::json primitives = nlohmann::json::array();
+		for (const LevelPrimitiveDesc& primitive : Desc.Primitives)
+		{
+			const char* shape = "Box";
+			if (primitive.Shape == ePrimitiveShape::Plane) { shape = "Plane"; }
+			else if (primitive.Shape == ePrimitiveShape::Sphere) { shape = "Sphere"; }
+			else if (primitive.Shape == ePrimitiveShape::Cylinder) { shape = "Cylinder"; }
+			primitives.push_back({
+				{ "Shape", shape },
+				{ "Position", { primitive.Position.x, primitive.Position.y, primitive.Position.z } },
+				{ "RotationDeg", { primitive.RotationDeg.x, primitive.RotationDeg.y, primitive.RotationDeg.z } },
+				{ "Scale", { primitive.Scale.x, primitive.Scale.y, primitive.Scale.z } },
+				{ "Color", { primitive.Color.x, primitive.Color.y, primitive.Color.z, primitive.Color.w } },
+				{ "HasCollision", primitive.HasCollision },
+			});
+		}
+
 		nlohmann::json out;
 		out["Objects"]     = objects;
 		out["EnemySpawns"] = enemy_spawns;
+		out["Primitives"]  = primitives;
 
 		if (Desc.PlayerSpawn.HasValue)
 		{

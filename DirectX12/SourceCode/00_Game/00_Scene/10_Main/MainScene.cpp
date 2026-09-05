@@ -25,6 +25,8 @@
 #if _DEBUG
 #include "10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h"
 #endif
+#include "10_Ggraphic/20_Render/Primitive/PrimitiveMeshRenderer.h"
+#include "00_Game/40_Collision/CollisionDetector.h"
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "00_Game/30_Camera/30_Debug/DebugCamera.h"
 #include "00_Game/30_Camera/40_Third/ThirdPersonCamera.h"
@@ -95,6 +97,11 @@ MainScene::MainScene() = default;
 
 MainScene::~MainScene()
 {
+	if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>()) {
+		for (const std::unique_ptr<LevelPrimitiveInstance>& instance : m_LevelPrimitiveInstances) {
+			if (instance && instance->Collider) { p_detector->UnregisterCollider(instance->Collider.get()); }
+		}
+	}
 	// カットシーンシステム・キャラクターの非所有参照を破棄前に解除する.
 	ServiceLocator::Provide<CutScenePlayer>(nullptr);
 	ServiceLocator::Provide<ParticleSystem>(nullptr);
@@ -245,6 +252,7 @@ void MainScene::Create()
 
 		// レベルデータ(Data\Json\Level配下)から静的オブジェクトを構築し、
 		// スポーン地点指定(キーが有る場合のみ)でPlayer/Boss初期位置を上書きする.
+		m_upPrimitiveRenderer = std::make_unique<PrimitiveMeshRenderer>(*p_dx12);
 		const std::filesystem::path default_level_path = "Data/Json/Level/main.json";
 		if (std::filesystem::exists(default_level_path)) {
 			LoadLevelFromJson(default_level_path);
@@ -833,6 +841,12 @@ void MainScene::LoadLevelFromJson(const std::filesystem::path& Path)
 {
 	m_LevelActors.clear();
 	m_LevelPath.clear();
+	if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>()) {
+		for (const std::unique_ptr<LevelPrimitiveInstance>& instance : m_LevelPrimitiveInstances) {
+			if (instance && instance->Collider) { p_detector->UnregisterCollider(instance->Collider.get()); }
+		}
+	}
+	m_LevelPrimitiveInstances.clear();
 
 	if (!m_pMstcRenderer) { return; }
 
@@ -852,6 +866,23 @@ void MainScene::LoadLevelFromJson(const std::filesystem::path& Path)
 				p_debug_log->LogError(Msg.what());
 			}
 		}
+	}
+
+	for (const LevelPrimitiveDesc& desc : level.Primitives) {
+		auto instance = std::make_unique<LevelPrimitiveInstance>();
+		instance->Desc = desc;
+		instance->ObjTransform = Transform{
+			desc.Position,
+			{ DirectX::XMConvertToRadians(desc.RotationDeg.x), DirectX::XMConvertToRadians(desc.RotationDeg.y), DirectX::XMConvertToRadians(desc.RotationDeg.z) },
+			desc.Scale };
+		if (desc.HasCollision) {
+			instance->Collider = std::make_unique<BoxCollider>(&instance->ObjTransform);
+			instance->Collider->SetSize(desc.Scale); // 単位立方体(-0.5〜0.5)をScaleで拡縮した実サイズに合わせる.
+			instance->Collider->SetMyMask(eCollisionGroup::StaticGeometry);
+			instance->Collider->SetTargetMask(eCollisionGroup::PlayerBody | eCollisionGroup::EnemyBody);
+			if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>()) { p_detector->RegisterCollider(*instance->Collider); }
+		}
+		m_LevelPrimitiveInstances.push_back(std::move(instance));
 	}
 
 	// スポーン地点(JSONにキーが有る場合のみ、MainScene::Createの既定値を上書きする).
@@ -1123,6 +1154,13 @@ void MainScene::Draw()
 			actor->Draw();
 		}
 		Profiler::Instance().GpuEnd("GPU:StaticLevel");
+	}
+
+	if (m_upPrimitiveRenderer) {
+		for (const std::unique_ptr<LevelPrimitiveInstance>& instance : m_LevelPrimitiveInstances) {
+			m_upPrimitiveRenderer->RegisterPrimitive(instance->Desc.Shape, instance->ObjTransform.GetMatrix(), instance->Desc.Color);
+		}
+		m_upPrimitiveRenderer->Draw();
 	}
 
 	// パーティクル(半透明のためキャラ・静的オブジェクトの後. 深度書き込みなし).

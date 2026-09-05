@@ -212,7 +212,7 @@ void DirectX12::BeginDraw(bool UseOffscreenScene)
 	// メイン3本+並列スロット全てが同一フレームの同一フェンス値で実行されるため、
 	// 1つのフェンス値で全部のアロケータの再利用可否を管理できる).
 	if (m_pFence->GetCompletedValue() < m_FrameFenceValues[m_FrameIndex]) {
-		WaitFenceOrTerminateOnDeviceLoss(m_FrameFenceValues[m_FrameIndex]);
+		WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FrameFenceValues[m_FrameIndex]);
 	}
 
 	// メインリスト(前半/後半/終端)と並列記録スロットをフレーム先頭でまとめて初期化する.
@@ -528,6 +528,8 @@ void DirectX12::SwitchToDeferredMainList()
 
 	m_bMainListClosed[m_ActiveMainListIndex] = m_pCmdLists[m_ActiveMainListIndex]->Close() == S_OK;
 	m_ActiveMainListIndex = DeferredIndex;
+	// コマンドリストは独立しているため、後半リストにも描画先を設定する.
+	RestoreMainRenderTargets();
 }
 
 // 現在の記録先を返す(並列記録中のスレッドは専用リスト、それ以外はアクティブなメインリスト.
@@ -730,28 +732,28 @@ void DirectX12::WaitForGPU()
 	m_pCmdQueue->Signal(m_pFence.Get(), ++m_FenceValue);
 
 	if (m_pFence->GetCompletedValue() < m_FenceValue) {
-		WaitFenceOrTerminateOnDeviceLoss(m_FenceValue);
+		WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FenceValue);
 	}
 }
 
-// m_pFenceがTargetValueへ到達するまで待つ(BeginDraw/WaitForGPU共通. 詳細はヘッダのコメント参照).
-void DirectX12::WaitFenceOrTerminateOnDeviceLoss(UINT64 TargetValue)
+// FenceがTargetValueへ到達するまで待つ(BeginDraw/WaitForGPU/UploadBufferSync共通. 詳細はヘッダのコメント参照).
+void DirectX12::WaitFenceOrTerminateOnDeviceLoss(ID3D12Fence* Fence, HANDLE Event, UINT64 TargetValue)
 {
-	if (m_hFenceEvent == nullptr) {
+	if (Event == nullptr) {
 		OutputDebugString(L"Failed to create event!\n");
 		return;
 	}
 
-	m_pFence->SetEventOnCompletion(TargetValue, m_hFenceEvent);
+	Fence->SetEventOnCompletion(TargetValue, Event);
 
 	constexpr DWORD kFenceWaitTimeoutMs = 5000;
-	while (WaitForSingleObject(m_hFenceEvent, kFenceWaitTimeoutMs) == WAIT_TIMEOUT)
+	while (WaitForSingleObject(Event, kFenceWaitTimeoutMs) == WAIT_TIMEOUT)
 	{
 		const HRESULT device_removed_reason = m_pDevice12->GetDeviceRemovedReason();
 		if (device_removed_reason != S_OK)
 		{
 			char message[256] = {};
-			sprintf_s(message, "BeginDraw/WaitForGPU: GPU device removed. DeviceRemovedReason=0x%08lX\n",
+			sprintf_s(message, "WaitFenceOrTerminateOnDeviceLoss: GPU device removed. DeviceRemovedReason=0x%08lX\n",
 				static_cast<unsigned long>(device_removed_reason));
 			OutputDebugStringA(message);
 
@@ -762,7 +764,7 @@ void DirectX12::WaitFenceOrTerminateOnDeviceLoss(UINT64 TargetValue)
 		}
 
 		// デバイスは生きているが単に重い(GPU負荷/ドライバ処理待ち)場合は待ち直す.
-		OutputDebugString(L"BeginDraw/WaitForGPU: fence wait exceeded 5s, device alive, retrying...\n");
+		OutputDebugString(L"WaitFenceOrTerminateOnDeviceLoss: fence wait exceeded 5s, device alive, retrying...\n");
 	}
 }
 
@@ -1233,12 +1235,80 @@ void DirectX12::UploadBufferSync(ID3D12Resource* DestResource, const void* SrcDa
 
 	if (upload_fence->GetCompletedValue() < fence_value_for_upload)
 	{
-		if (upload_fence_event != nullptr)
-		{
-			MyAssert::IsFailed(_T("UploadBufferSync: フェンスイベント設定"),
-				&ID3D12Fence::SetEventOnCompletion, upload_fence.Get(), fence_value_for_upload, upload_fence_event);
-			WaitForSingleObject(upload_fence_event, INFINITE);
-		}
+		// INFINITE待ちはGPUデバイスロスト時に無応答のまま永久ハングするため使わない
+		// (BeginDraw/WaitForGPUと同じ理由. WaitFenceOrTerminateOnDeviceLossへ統一).
+		WaitFenceOrTerminateOnDeviceLoss(upload_fence.Get(), upload_fence_event, fence_value_for_upload);
+	}
+	if (upload_fence_event != nullptr) { CloseHandle(upload_fence_event); }
+}
+
+// UploadBufferSync()の複数件まとめ版(詳細はヘッダのコメント参照). 中間アップロードバッファは
+// 件数ぶんまとめて作成し、1本の一時コマンドリストへ全件のコピー+バリアを記録してから
+// 1回だけ実行・フェンス待機する.
+void DirectX12::UploadBuffersSync(const std::vector<DX12BufferUploadRequest>& Requests)
+{
+	if (Requests.empty()) { return; }
+
+	const auto upload_heap_prop = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_UPLOAD);
+
+	MyComPtr<ID3D12CommandAllocator> temp_allocator;
+	MyComPtr<ID3D12GraphicsCommandList> temp_cmd_list;
+	MyAssert::IsFailed(_T("UploadBuffersSync: 一時コマンドアロケータの生成"),
+		&ID3D12Device::CreateCommandAllocator, m_pDevice12.Get(),
+		D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(temp_allocator.ReleaseAndGetAddressOf()));
+	MyAssert::IsFailed(_T("UploadBuffersSync: 一時コマンドリストの生成"),
+		&ID3D12Device::CreateCommandList, m_pDevice12.Get(),
+		0, D3D12_COMMAND_LIST_TYPE_DIRECT, temp_allocator.Get(), nullptr,
+		IID_PPV_ARGS(temp_cmd_list.ReleaseAndGetAddressOf()));
+
+	// 中間アップロードリソースは全件ぶん生きたまま保持する(この関数を抜けるまでGPUが参照するため).
+	std::vector<MyComPtr<ID3D12Resource>> upload_buffers;
+	upload_buffers.reserve(Requests.size());
+
+	for (const DX12BufferUploadRequest& request : Requests)
+	{
+		if (request.DestResource == nullptr || request.SrcData == nullptr || request.Size == 0) { continue; }
+
+		MyComPtr<ID3D12Resource> upload_buffer;
+		const auto upload_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(request.Size);
+		MyAssert::IsFailed(_T("UploadBuffersSync: アップロードバッファの作成"),
+			&ID3D12Device::CreateCommittedResource, m_pDevice12.Get(),
+			&upload_heap_prop, D3D12_HEAP_FLAG_NONE, &upload_buffer_desc,
+			D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+			IID_PPV_ARGS(upload_buffer.ReleaseAndGetAddressOf()));
+
+		void* p_mapped = nullptr;
+		MyAssert::IsFailed(_T("UploadBuffersSync: アップロードバッファをマップ"),
+			&ID3D12Resource::Map, upload_buffer.Get(), 0, nullptr, &p_mapped);
+		std::memcpy(p_mapped, request.SrcData, static_cast<size_t>(request.Size));
+		upload_buffer->Unmap(0, nullptr);
+
+		temp_cmd_list->CopyBufferRegion(request.DestResource, 0, upload_buffer.Get(), 0, request.Size);
+
+		const CD3DX12_RESOURCE_BARRIER barrier = CD3DX12_RESOURCE_BARRIER::Transition(
+			request.DestResource, D3D12_RESOURCE_STATE_COPY_DEST, request.StateAfter);
+		temp_cmd_list->ResourceBarrier(1, &barrier);
+
+		upload_buffers.push_back(std::move(upload_buffer));
+	}
+
+	temp_cmd_list->Close();
+
+	ID3D12CommandList* pp_command_lists[] = { temp_cmd_list.Get() };
+	m_pCmdQueue->ExecuteCommandLists(_countof(pp_command_lists), pp_command_lists);
+
+	MyComPtr<ID3D12Fence> upload_fence;
+	HANDLE upload_fence_event = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+	UINT64 fence_value_for_upload = 0;
+	MyAssert::IsFailed(_T("UploadBuffersSync: フェンスの生成"),
+		&ID3D12Device::CreateFence, m_pDevice12.Get(),
+		fence_value_for_upload, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(upload_fence.ReleaseAndGetAddressOf()));
+
+	m_pCmdQueue->Signal(upload_fence.Get(), ++fence_value_for_upload);
+
+	if (upload_fence->GetCompletedValue() < fence_value_for_upload)
+	{
+		WaitFenceOrTerminateOnDeviceLoss(upload_fence.Get(), upload_fence_event, fence_value_for_upload);
 	}
 	if (upload_fence_event != nullptr) { CloseHandle(upload_fence_event); }
 }
@@ -1399,18 +1469,10 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath)
 	// キューにシグナルコマンドを積む
 	m_pCmdQueue->Signal(uploadFence.Get(), ++fenceValueForUpload);
 
-	// イベントがシグナルされるまで待つ
+	// イベントがシグナルされるまで待つ(INFINITEはGPUデバイスロスト時に無応答のまま
+	// 永久ハングするため使わない. BeginDraw/WaitForGPUと同じ理由).
 	if (uploadFence->GetCompletedValue() < fenceValueForUpload) {
-		if (uploadFenceEvent != nullptr) {
-			MyAssert::IsFailed(
-				_T("アップロード用フェンスイベント設定"),
-				&ID3D12Fence::SetEventOnCompletion, uploadFence.Get(),
-				fenceValueForUpload, uploadFenceEvent);
-			WaitForSingleObject(uploadFenceEvent, INFINITE);
-		}
-		else {
-			OutputDebugString(L"Failed to create upload fence event!\n");
-		}
+		WaitFenceOrTerminateOnDeviceLoss(uploadFence.Get(), uploadFenceEvent, fenceValueForUpload);
 	}
 	// イベントハンドルをクローズ
 	if (uploadFenceEvent != nullptr) {

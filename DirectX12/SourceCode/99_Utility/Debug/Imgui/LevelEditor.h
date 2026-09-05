@@ -74,6 +74,7 @@ private:
 
 	std::vector<LevelObjectDesc>      m_Objects;          // 編集中の配置オブジェクト.
 	std::vector<LevelEnemySpawnDesc>  m_EnemySpawns;      // 編集中の敵スポーン.
+	std::vector<LevelPrimitiveDesc>   m_Primitives;       // 編集中のプリミティブ.
 	LevelSpawnDesc                    m_PlayerSpawn;      // Player初期位置.
 	LevelSpawnDesc                    m_BossSpawn;        // Boss初期位置.
 

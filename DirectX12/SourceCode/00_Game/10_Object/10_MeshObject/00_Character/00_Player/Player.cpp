@@ -69,7 +69,7 @@ Player::Player()
 	m_ParryCollider.SetActive(false);
 
 	// 実体判定(Boss/Enemy実体との押し出し専用).
-	SetBodyCollisionMasks(eCollisionGroup::PlayerBody, eCollisionGroup::EnemyBody);
+	SetBodyCollisionMasks(eCollisionGroup::PlayerBody, eCollisionGroup::EnemyBody | eCollisionGroup::StaticGeometry);
 
 	if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>())
 	{

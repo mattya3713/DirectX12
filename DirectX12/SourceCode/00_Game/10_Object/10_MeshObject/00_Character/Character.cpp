@@ -176,7 +176,9 @@ void Character::ProcessBodyCollisions()
 	{
 		if (!info.IsHit) { continue; }
 
-		const float push = info.PenetrationDepth * 0.5f;
+		const bool is_static_geometry = info.OtherCollider != nullptr &&
+			(info.OtherCollider->GetMyMask() & eCollisionGroup::StaticGeometry) != eCollisionGroup::None;
+		const float push = is_static_geometry ? info.PenetrationDepth : info.PenetrationDepth * 0.5f;
 
 		// 水平成分のみ押し出す(Y押し出しは地面コライダーが無い現状では沈み込み・浮きの原因になるため).
 		AddPosition({ -info.Normal.x * push, 0.0f, -info.Normal.z * push });
