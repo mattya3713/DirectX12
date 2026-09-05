@@ -24,6 +24,16 @@
 class LevelEditor final
 {
 public:
+	enum class eSelectedType
+	{
+		None,
+		Object,
+		Primitive,
+		EnemySpawn,
+		PlayerSpawn,
+		BossSpawn,
+	};
+
 	LevelEditor();
 	~LevelEditor() = default;
 
@@ -77,6 +87,8 @@ private:
 	std::vector<LevelPrimitiveDesc>   m_Primitives;       // 編集中のプリミティブ.
 	LevelSpawnDesc                    m_PlayerSpawn;      // Player初期位置.
 	LevelSpawnDesc                    m_BossSpawn;        // Boss初期位置.
+	eSelectedType                     m_SelectedType = eSelectedType::None; // ヒエラルキーで選択中の種類.
+	size_t                            m_SelectedIndex = 0; // 配列要素の選択インデックス.
 
 	EnemyDefinitionCatalog            m_Catalog;          // 敵IDのコンボ候補・未知ID検証用.
 

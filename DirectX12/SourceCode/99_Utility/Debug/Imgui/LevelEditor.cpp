@@ -14,6 +14,17 @@ namespace {
 
 	constexpr const char* kEnemyDefinitionJson = "Data\\Json\\Enemy\\Definitions.json";
 
+	const char* PrimitiveShapeName(ePrimitiveShape Shape)
+	{
+		switch (Shape)
+		{
+		case ePrimitiveShape::Plane: return "Plane";
+		case ePrimitiveShape::Sphere: return "Sphere";
+		case ePrimitiveShape::Cylinder: return "Cylinder";
+		default: return "Box";
+		}
+	}
+
 	// カタログに存在しない敵IDの数を数える(保存時の警告用).
 	int CountUnknownEnemyIds(const std::vector<LevelEnemySpawnDesc>& Spawns, const EnemyDefinitionCatalog& Catalog)
 	{
@@ -76,6 +87,8 @@ void LevelEditor::Draw()
 		ScanFiles();
 		ScanMstcFiles();
 		ScanEnemyDefinitions();
+		LoadSelected();
+		m_SelectedType = eSelectedType::None;
 	}
 
 	ImGui::SameLine();
@@ -104,16 +117,59 @@ void LevelEditor::Draw()
 
 	ImGui::Separator();
 
-	// ----- 配置オブジェクト一覧 -----
-	int removed_index = -1;
-	for (size_t i = 0; i < m_Objects.size(); ++i) {
-		LevelObjectDesc& object = m_Objects[i];
+	// ----- シーンヒエラルキー -----
+	if (ImGui::CollapsingHeader(IMGUI_JP("Hierarchy"), ImGuiTreeNodeFlags_DefaultOpen)) {
+		if (ImGui::TreeNode(IMGUI_JP("Objects"))) {
+			for (size_t i = 0; i < m_Objects.size(); ++i) {
+				const std::string label = m_Objects[i].MstcFile + " #" + std::to_string(i);
+				const bool selected = m_SelectedType == eSelectedType::Object && m_SelectedIndex == i;
+				if (ImGui::Selectable(label.c_str(), selected)) {
+					m_SelectedType = eSelectedType::Object;
+					m_SelectedIndex = i;
+				}
+			}
+			ImGui::TreePop();
+		}
+		if (ImGui::TreeNode(IMGUI_JP("Primitives"))) {
+			for (size_t i = 0; i < m_Primitives.size(); ++i) {
+				char label[64];
+				std::snprintf(label, sizeof(label), "%s #%zu", PrimitiveShapeName(m_Primitives[i].Shape), i);
+				const bool selected = m_SelectedType == eSelectedType::Primitive && m_SelectedIndex == i;
+				if (ImGui::Selectable(label, selected)) {
+					m_SelectedType = eSelectedType::Primitive;
+					m_SelectedIndex = i;
+				}
+			}
+			ImGui::TreePop();
+		}
+		if (ImGui::TreeNode(IMGUI_JP("EnemySpawns"))) {
+			for (size_t i = 0; i < m_EnemySpawns.size(); ++i) {
+				const LevelEnemySpawnDesc& spawn = m_EnemySpawns[i];
+				const std::string name = spawn.InstanceName.empty() ? spawn.DefinitionId : spawn.InstanceName;
+				const bool selected = m_SelectedType == eSelectedType::EnemySpawn && m_SelectedIndex == i;
+				if (ImGui::Selectable((name + " #" + std::to_string(i)).c_str(), selected)) {
+					m_SelectedType = eSelectedType::EnemySpawn;
+					m_SelectedIndex = i;
+				}
+			}
+			ImGui::TreePop();
+		}
+		if (ImGui::Selectable(IMGUI_JP("Player Spawn"), m_SelectedType == eSelectedType::PlayerSpawn)) {
+			m_SelectedType = eSelectedType::PlayerSpawn;
+			m_SelectedIndex = 0;
+		}
+		if (ImGui::Selectable(IMGUI_JP("Boss Spawn"), m_SelectedType == eSelectedType::BossSpawn)) {
+			m_SelectedType = eSelectedType::BossSpawn;
+			m_SelectedIndex = 0;
+		}
+	}
 
-		char header[64];
-		std::snprintf(header, sizeof(header), IMGUI_JP("Object %zu: %s"), i, object.MstcFile.c_str());
-
-		ImGui::PushID(static_cast<int>(i));
-		if (ImGui::CollapsingHeader(header)) {
+	if (ImGui::CollapsingHeader(IMGUI_JP("Inspector"), ImGuiTreeNodeFlags_DefaultOpen)) {
+		if (m_SelectedType == eSelectedType::None) {
+			ImGuiManager::Text("Hierarchyから項目を選択してください.");
+		}
+		else if (m_SelectedType == eSelectedType::Object && m_SelectedIndex < m_Objects.size()) {
+			LevelObjectDesc& object = m_Objects[m_SelectedIndex];
 			ImGuiManager::Combo("Mstc", object.MstcFile, m_MstcFileNames);
 			ImGuiManager::Input("Pos X", object.Position.x);
 			ImGuiManager::Input("Pos Y", object.Position.y);
@@ -124,90 +180,15 @@ void LevelEditor::Draw()
 			ImGuiManager::Tweak("Scale X", object.Scale.x, 0.01f, 50.0f);
 			ImGuiManager::Tweak("Scale Y", object.Scale.y, 0.01f, 50.0f);
 			ImGuiManager::Tweak("Scale Z", object.Scale.z, 0.01f, 50.0f);
-
-			if (ImGui::SmallButton(IMGUI_JP("複製"))) {
-				m_Objects.insert(m_Objects.begin() + static_cast<std::ptrdiff_t>(i) + 1, object);
-			}
+			if (ImGui::Button(IMGUI_JP("複製"))) { m_Objects.insert(m_Objects.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex) + 1, object); }
 			ImGui::SameLine();
-			if (ImGui::SmallButton(IMGUI_JP("削除")) && m_Objects.size() > 1) {
-				removed_index = static_cast<int>(i);
-			}
+			if (ImGui::Button(IMGUI_JP("削除"))) { m_Objects.erase(m_Objects.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex)); m_SelectedType = eSelectedType::None; }
 		}
-		ImGui::PopID();
-	}
-
-	if (removed_index >= 0) {
-		m_Objects.erase(m_Objects.begin() + removed_index);
-	}
-
-	if (ImGui::Button(IMGUI_JP("オブジェクト追加")) && !m_MstcFileNames.empty()) {
-		LevelObjectDesc added{};
-		added.MstcFile = m_MstcFileNames.front();
-		m_Objects.push_back(added);
-	}
-
-	ImGui::Separator();
-
-	// ----- 敵スポーン一覧 -----
-	ImGui::TextUnformatted(IMGUI_JP("Enemy Spawns"));
-	int removed_enemy_index = -1;
-	for (size_t i = 0; i < m_EnemySpawns.size(); ++i) {
-		LevelEnemySpawnDesc& spawn = m_EnemySpawns[i];
-
-		char header[96];
-		std::snprintf(header, sizeof(header), IMGUI_JP("Enemy %zu: %s"), i, spawn.DefinitionId.c_str());
-
-		ImGui::PushID(static_cast<int>(1000 + i));
-		if (ImGui::CollapsingHeader(header)) {
-			ImGuiManager::Combo("定義ID", spawn.DefinitionId, m_CatalogIds);
-			ImGuiManager::Input("InstanceName", spawn.InstanceName);
-			ImGuiManager::Input("Pos X", spawn.Position.x);
-			ImGuiManager::Input("Pos Y", spawn.Position.y);
-			ImGuiManager::Input("Pos Z", spawn.Position.z);
-			ImGuiManager::Input("Rot Y(deg)", spawn.RotationDeg.y);
-			ImGuiManager::Tweak("Scale X", spawn.Scale.x, 0.01f, 10.0f);
-			ImGuiManager::Tweak("Scale Y", spawn.Scale.y, 0.01f, 10.0f);
-			ImGuiManager::Tweak("Scale Z", spawn.Scale.z, 0.01f, 10.0f);
-
-			if (ImGui::SmallButton(IMGUI_JP("複製"))) {
-				m_EnemySpawns.insert(m_EnemySpawns.begin() + static_cast<std::ptrdiff_t>(i) + 1, spawn);
-			}
-			ImGui::SameLine();
-			if (ImGui::SmallButton(IMGUI_JP("削除"))) {
-				removed_enemy_index = static_cast<int>(i);
-			}
-		}
-		ImGui::PopID();
-	}
-
-	if (removed_enemy_index >= 0) {
-		m_EnemySpawns.erase(m_EnemySpawns.begin() + removed_enemy_index);
-	}
-
-	if (ImGui::Button(IMGUI_JP("敵スポーン追加")) && !m_CatalogIds.empty()) {
-		LevelEnemySpawnDesc added{};
-		added.DefinitionId = m_CatalogIds.front();
-		m_EnemySpawns.push_back(added);
-	}
-	if (m_CatalogIds.empty()) {
-		ImGui::SameLine();
-		ImGuiManager::Text("Definitions.jsonが見つかりません.");
-	}
-
-	ImGui::Separator();
-	ImGui::TextUnformatted(IMGUI_JP("Primitives"));
-	int removed_primitive_index = -1;
-	const char* primitive_shapes[] = { "Box", "Plane", "Sphere", "Cylinder" };
-	for (size_t i = 0; i < m_Primitives.size(); ++i) {
-		LevelPrimitiveDesc& primitive = m_Primitives[i];
-		ImGui::PushID(static_cast<int>(2000 + i));
-		char header[64];
-		std::snprintf(header, sizeof(header), IMGUI_JP("Primitive %zu"), i);
-		if (ImGui::CollapsingHeader(header)) {
+		else if (m_SelectedType == eSelectedType::Primitive && m_SelectedIndex < m_Primitives.size()) {
+			LevelPrimitiveDesc& primitive = m_Primitives[m_SelectedIndex];
+			const char* primitive_shapes[] = { "Box", "Plane", "Sphere", "Cylinder" };
 			int shape = static_cast<int>(primitive.Shape);
-			if (ImGui::Combo(IMGUI_JP("Shape"), &shape, primitive_shapes, 4)) {
-				primitive.Shape = static_cast<ePrimitiveShape>(shape);
-			}
+			if (ImGui::Combo(IMGUI_JP("Shape"), &shape, primitive_shapes, 4)) { primitive.Shape = static_cast<ePrimitiveShape>(shape); }
 			ImGuiManager::Input("Pos X", primitive.Position.x);
 			ImGuiManager::Input("Pos Y", primitive.Position.y);
 			ImGuiManager::Input("Pos Z", primitive.Position.z);
@@ -219,35 +200,58 @@ void LevelEditor::Draw()
 			ImGuiManager::Tweak("Scale Z", primitive.Scale.z, 0.01f, 50.0f);
 			ImGui::ColorEdit4(IMGUI_JP("Color"), &primitive.Color.x);
 			ImGui::Checkbox(IMGUI_JP("Has Collision"), &primitive.HasCollision);
-			if (ImGui::SmallButton(IMGUI_JP("複製"))) {
-				m_Primitives.insert(m_Primitives.begin() + static_cast<std::ptrdiff_t>(i) + 1, primitive);
-			}
+			if (ImGui::Button(IMGUI_JP("複製"))) { m_Primitives.insert(m_Primitives.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex) + 1, primitive); }
 			ImGui::SameLine();
-			if (ImGui::SmallButton(IMGUI_JP("削除"))) { removed_primitive_index = static_cast<int>(i); }
+			if (ImGui::Button(IMGUI_JP("削除"))) { m_Primitives.erase(m_Primitives.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex)); m_SelectedType = eSelectedType::None; }
 		}
-		ImGui::PopID();
+		else if (m_SelectedType == eSelectedType::EnemySpawn && m_SelectedIndex < m_EnemySpawns.size()) {
+			LevelEnemySpawnDesc& spawn = m_EnemySpawns[m_SelectedIndex];
+			ImGuiManager::Combo("定義ID", spawn.DefinitionId, m_CatalogIds);
+			ImGuiManager::Input("InstanceName", spawn.InstanceName);
+			ImGuiManager::Input("Pos X", spawn.Position.x);
+			ImGuiManager::Input("Pos Y", spawn.Position.y);
+			ImGuiManager::Input("Pos Z", spawn.Position.z);
+			ImGuiManager::Input("Rot Y(deg)", spawn.RotationDeg.y);
+			ImGuiManager::Tweak("Scale X", spawn.Scale.x, 0.01f, 10.0f);
+			ImGuiManager::Tweak("Scale Y", spawn.Scale.y, 0.01f, 10.0f);
+			ImGuiManager::Tweak("Scale Z", spawn.Scale.z, 0.01f, 10.0f);
+			if (ImGui::Button(IMGUI_JP("複製"))) { m_EnemySpawns.insert(m_EnemySpawns.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex) + 1, spawn); }
+			ImGui::SameLine();
+			if (ImGui::Button(IMGUI_JP("削除"))) { m_EnemySpawns.erase(m_EnemySpawns.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex)); m_SelectedType = eSelectedType::None; }
+		}
+		else if (m_SelectedType == eSelectedType::PlayerSpawn) {
+			ImGuiManager::CheckBox("Player Spawn有効", m_PlayerSpawn.HasValue);
+			ImGuiManager::Input("P Spawn X", m_PlayerSpawn.Position.x);
+			ImGuiManager::Input("P Spawn Y", m_PlayerSpawn.Position.y);
+			ImGuiManager::Input("P Spawn Z", m_PlayerSpawn.Position.z);
+			ImGuiManager::Input("P Spawn Yaw(deg)", m_PlayerSpawn.YawDeg);
+		}
+		else if (m_SelectedType == eSelectedType::BossSpawn) {
+			ImGuiManager::CheckBox("Boss Spawn有効", m_BossSpawn.HasValue);
+			ImGuiManager::Input("B Spawn X", m_BossSpawn.Position.x);
+			ImGuiManager::Input("B Spawn Y", m_BossSpawn.Position.y);
+			ImGuiManager::Input("B Spawn Z", m_BossSpawn.Position.z);
+			ImGuiManager::Input("B Spawn Yaw(deg)", m_BossSpawn.YawDeg);
+		}
+		else { m_SelectedType = eSelectedType::None; }
 	}
-	if (removed_primitive_index >= 0) { m_Primitives.erase(m_Primitives.begin() + removed_primitive_index); }
+
+	if (ImGui::Button(IMGUI_JP("オブジェクト追加")) && !m_MstcFileNames.empty()) {
+		LevelObjectDesc added{};
+		added.MstcFile = m_MstcFileNames.front();
+		m_Objects.push_back(added);
+	}
+	ImGui::SameLine();
+	if (ImGui::Button(IMGUI_JP("敵スポーン追加")) && !m_CatalogIds.empty()) {
+		LevelEnemySpawnDesc added{};
+		added.DefinitionId = m_CatalogIds.front();
+		m_EnemySpawns.push_back(added);
+	}
+	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("プリミティブ追加"))) { m_Primitives.push_back(LevelPrimitiveDesc{}); }
-
-	ImGui::Separator();
-
-	// ----- スポーン地点 -----
-	ImGui::TextUnformatted(IMGUI_JP("Player Spawn"));
-	ImGuiManager::CheckBox("Player Spawn有効", m_PlayerSpawn.HasValue);
-	ImGuiManager::Input("P Spawn X", m_PlayerSpawn.Position.x);
-	ImGuiManager::Input("P Spawn Y", m_PlayerSpawn.Position.y);
-	ImGuiManager::Input("P Spawn Z", m_PlayerSpawn.Position.z);
-	ImGuiManager::Input("P Spawn Yaw(deg)", m_PlayerSpawn.YawDeg);
-
-	ImGui::TextUnformatted(IMGUI_JP("Boss Spawn"));
-	ImGuiManager::CheckBox("Boss Spawn有効", m_BossSpawn.HasValue);
-	ImGuiManager::Input("B Spawn X", m_BossSpawn.Position.x);
-	ImGuiManager::Input("B Spawn Y", m_BossSpawn.Position.y);
-	ImGuiManager::Input("B Spawn Z", m_BossSpawn.Position.z);
-	ImGuiManager::Input("B Spawn Yaw(deg)", m_BossSpawn.YawDeg);
-
-	ImGui::Separator();
+	if (m_CatalogIds.empty()) {
+		ImGuiManager::Text("Definitions.jsonが見つかりません.");
+	}
 
 	// ----- JSON検証(lint) -----
 	if (ImGui::Button(IMGUI_JP("JSON検証")) && !m_SelectedFile.empty()) {
@@ -364,6 +368,8 @@ void LevelEditor::LoadSelected()
 	m_Primitives  = desc.Primitives;
 	m_PlayerSpawn = desc.PlayerSpawn;
 	m_BossSpawn   = desc.BossSpawn;
+	m_SelectedType = eSelectedType::None;
+	m_SelectedIndex = 0;
 
 	if (m_Objects.empty() && !m_MstcFileNames.empty())
 	{

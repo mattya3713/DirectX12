@@ -469,3 +469,18 @@ Action Timeline Editor本体に進む前に完成させる基盤(詳細は上記
 へ統一。複数バッファのアップロードを1回のコマンドリスト+1回のフェンス待機でまとめる
 `UploadBuffersSync()`も追加し、起動時のロード(4形状×2バッファ=8回だった同期GPU往復を1回化)
 を高速化した。
+
+## Level Editorへのシーンヒエラルキー・選択・Inspector導入(Phase 1)
+
+「統合エンジン的な操作感にしたい」というユーザー要望を受け、LevelEditorを
+「種類ごとに別々の編集UIが並ぶ」形から「一覧(Hierarchy)で選び、Inspectorで
+編集する」流れへ再構成した。大きな共通基底クラスは新設せず、
+`enum class eSelectedType`(None/Object/Primitive/EnemySpawn/PlayerSpawn/BossSpawn)
++ `size_t m_SelectedIndex`という軽量な組み合わせで選択状態を表現している
+(既存の`m_Objects`/`m_Primitives`/`m_EnemySpawns`という別々の`std::vector`構造は
+そのまま)。レベル再読込時・削除時は選択状態をNoneへリセットし、存在しない
+インデックスを指したままにならないようにしている。
+
+これはPhase 1(ヒエラルキー+選択+Inspector)であり、3Dビューポート上のギズモ
+(移動/回転ハンドルでのドラッグ操作)はPhase 2として別途扱う
+(ギズモは「今何が選択されているか」を前提にするため、Phase 1が前提条件になる)。
