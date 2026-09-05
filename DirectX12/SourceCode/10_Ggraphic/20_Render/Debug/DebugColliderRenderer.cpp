@@ -35,6 +35,9 @@ namespace
 	// フレーム途中の再確保はGPU実行中バッファの解放ハザードになるため行わない).
 	constexpr int MAX_CAPSULE_COUNT = 256;
 
+	// 同時登録できる線分数の上限(ギズモ3軸 x 軸線+矢印2本=9本程度のため十分な余裕を持たせる).
+	constexpr int MAX_LINE_COUNT = 64;
+
 	// カプセル1本あたりの頂点数を超えた分は無視する旨のアサート用メッセージ.
 	constexpr TCHAR OVERFLOW_MESSAGE[] = _T("DebugColliderRenderer: 同時登録カプセル数が上限(MAX_CAPSULE_COUNT)を超えました。");
 
@@ -122,7 +125,9 @@ DebugColliderRenderer::DebugColliderRenderer(DirectX12& Dx12)
 	const D3D12_HEAP_PROPERTIES upload_heap_properties = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_UPLOAD);
 
 	// 全カプセル分を1枚にまとめて積めるよう固定長で確保する(実行中の再確保・解放を避ける).
-	const UINT vertex_buffer_size = static_cast<UINT>(MAX_CAPSULE_COUNT * CAPSULE_VERTEX_COUNT * sizeof(LineVertex));
+	// 線分(RegisterLine分)も同じバッファの後半へ積む.
+	const UINT vertex_buffer_size = static_cast<UINT>(
+		(MAX_CAPSULE_COUNT * CAPSULE_VERTEX_COUNT + MAX_LINE_COUNT * 2) * sizeof(LineVertex));
 	const D3D12_RESOURCE_DESC vertex_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(vertex_buffer_size);
 	MyAssert::IsFailed(_T("DebugColliderRendererの頂点バッファ作成"), &ID3D12Device::CreateCommittedResource,
 		m_Dx12.GetDevice(), &upload_heap_properties, D3D12_HEAP_FLAG_NONE, &vertex_buffer_desc,
@@ -228,26 +233,43 @@ void DebugColliderRenderer::RegisterCapsule(const DirectX::XMFLOAT3& SegStart, c
 	m_PendingCapsules.push_back({ SegStart, SegEnd, Radius, Color });
 }
 
+void DebugColliderRenderer::RegisterLine(const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, const DirectX::XMFLOAT3& Color)
+{
+	if (static_cast<int>(m_PendingLines.size()) >= MAX_LINE_COUNT) {
+		_ASSERT_EXPR(false, OVERFLOW_MESSAGE);
+		return;
+	}
+
+	m_PendingLines.push_back({ Start, End, Color });
+}
+
 void DebugColliderRenderer::Draw()
 {
-	if (m_PendingCapsules.empty()) { return; }
+	if (m_PendingCapsules.empty() && m_PendingLines.empty()) { return; }
 
 	CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>();
 	CameraBase* p_active_camera = p_camera_manager != nullptr ? p_camera_manager->GetActive() : nullptr;
 	if (p_active_camera == nullptr || m_pMappedConstantBuffer == nullptr || m_pMappedVertexBuffer == nullptr) {
 		m_PendingCapsules.clear();
+		m_PendingLines.clear();
 		return;
 	}
 
 	// 全カプセル分の頂点を1枚の頂点バッファへまとめて書き込み、DrawInstancedは1回だけ発行する
 	// (呼び出しごとに同じバッファへ上書きすると、GPU実行時には最後の内容しか残らず描画が消える).
 	// 一時vectorを作らずマップ済みバッファへ直接書く(毎フレームのアロケーション回避).
+	// 線分はカプセルの後ろへ続けて積む(同じLINELISTのため分割描画は不要).
 	size_t vertex_count = 0;
 	LineVertex* p_vertices = static_cast<LineVertex*>(static_cast<void*>(m_pMappedVertexBuffer));
 	for (const CapsuleRequest& request : m_PendingCapsules)
 	{
 		BuildCapsuleVertices(p_vertices + vertex_count, request.SegStart, request.SegEnd, request.Radius, request.Color);
 		vertex_count += CAPSULE_VERTEX_COUNT;
+	}
+	for (const LineRequest& request : m_PendingLines)
+	{
+		p_vertices[vertex_count++] = { request.Start, request.Color };
+		p_vertices[vertex_count++] = { request.End, request.Color };
 	}
 
 	*m_pMappedConstantBuffer = p_active_camera->GetViewProjMatrix();
@@ -261,4 +283,5 @@ void DebugColliderRenderer::Draw()
 	p_command_list->DrawInstanced(static_cast<UINT>(vertex_count), 1, 0, 0);
 
 	m_PendingCapsules.clear();
+	m_PendingLines.clear();
 }

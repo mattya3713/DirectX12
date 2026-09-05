@@ -34,6 +34,15 @@ public:
 		BossSpawn,
 	};
 
+	// 移動ギズモの軸(X=赤・Y=緑・Z=青).
+	enum class eGizmoAxis
+	{
+		None,
+		X,
+		Y,
+		Z,
+	};
+
 	LevelEditor();
 	~LevelEditor() = default;
 
@@ -71,6 +80,12 @@ private:
 	// 現在のレベルJSONを検証し、結果パネル用のレポートを更新する.
 	void RunLint();
 
+	// 選択中オブジェクトのPositionへのポインタ(未選択・範囲外ならnullptr).
+	DirectX::XMFLOAT3* GetSelectedPosition();
+
+	// 移動ギズモのヒットテスト・ドラッグ・描画登録(毎フレームDraw()の先頭で呼ぶ).
+	void UpdateGizmo();
+
 private:
 	static constexpr const char* kJsonDir  = "Data\\Json\\Level";
 	static constexpr const char* kMstcDir  = "Data\\Model\\mmdl\\mstc";
@@ -89,6 +104,11 @@ private:
 	LevelSpawnDesc                    m_BossSpawn;        // Boss初期位置.
 	eSelectedType                     m_SelectedType = eSelectedType::None; // ヒエラルキーで選択中の種類.
 	size_t                            m_SelectedIndex = 0; // 配列要素の選択インデックス.
+
+	eGizmoAxis                        m_HoverAxis = eGizmoAxis::None; // カーソル直下の軸(許容ピクセル内で最も近いもの).
+	eGizmoAxis                        m_DragAxis = eGizmoAxis::None; // ドラッグ固定中の軸(解放までホバーに追従しない).
+	DirectX::XMFLOAT3                 m_DragStartPosition = { 0.0f, 0.0f, 0.0f }; // ドラッグ開始時のオブジェクト位置.
+	float                             m_DragStartAxisT = 0.0f; // ドラッグ開始時の軸上パラメータ(差分移動の基準).
 
 	EnemyDefinitionCatalog            m_Catalog;          // 敵IDのコンボ候補・未知ID検証用.
 

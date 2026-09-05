@@ -1,10 +1,16 @@
 ﻿#include "LevelEditor.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 
 #include "00_Game/00_Scene/Level/LevelLint.h"
+#include "00_Game/30_Camera/00_Base/CameraBase.h"
+#include "00_Game/30_Camera/99_Manager/CameraManager.h"
+#include "00_Game/50_Input/Input.h"
+#include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
+#include "10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h"
 #include "99_Utility/Debug/Imgui/ImGuiManager.h"
 #include "99_Utility/Debug/Log/DebugLog.h"
 #include "99_Utility/Debug/Log/DebugLog.h"
@@ -36,6 +42,106 @@ namespace {
 		return unknown;
 	}
 
+	constexpr float kGizmoLength = 2.5f; // 軸の長さ(ワールド単位. カメラ距離補正はしない).
+	constexpr float kGizmoHoverThresholdPx = 10.0f; // ホバー判定の許容距離.
+	constexpr float kGizmoArrowLength = 0.3f; // 矢印先端の戻し長さ.
+	constexpr float kGizmoArrowWidth = 0.18f; // 矢印先端の開き幅.
+
+	constexpr LevelEditor::eGizmoAxis kGizmoAxes[] = {
+		LevelEditor::eGizmoAxis::X, LevelEditor::eGizmoAxis::Y, LevelEditor::eGizmoAxis::Z,
+	};
+
+	// 軸方向ベクトルを返す.
+	DirectX::XMFLOAT3 GizmoAxisDir(LevelEditor::eGizmoAxis Axis) noexcept
+	{
+		switch (Axis)
+		{
+		case LevelEditor::eGizmoAxis::X: return { 1.0f, 0.0f, 0.0f };
+		case LevelEditor::eGizmoAxis::Y: return { 0.0f, 1.0f, 0.0f };
+		default: return { 0.0f, 0.0f, 1.0f };
+		}
+	}
+
+	// 軸の表示色を返す(ホバー・ドラッグ中は明るくする).
+	DirectX::XMFLOAT3 GizmoAxisColor(LevelEditor::eGizmoAxis Axis, bool Highlight) noexcept
+	{
+		switch (Axis)
+		{
+		case LevelEditor::eGizmoAxis::X:
+			return Highlight ? DirectX::XMFLOAT3{ 1.0f, 0.7f, 0.7f } : DirectX::XMFLOAT3{ 1.0f, 0.0f, 0.0f };
+		case LevelEditor::eGizmoAxis::Y:
+			return Highlight ? DirectX::XMFLOAT3{ 0.7f, 1.0f, 0.7f } : DirectX::XMFLOAT3{ 0.0f, 1.0f, 0.0f };
+		default:
+			return Highlight ? DirectX::XMFLOAT3{ 0.7f, 0.7f, 1.0f } : DirectX::XMFLOAT3{ 0.0f, 0.0f, 1.0f };
+		}
+	}
+
+	// ワールド座標をクライアント座標系のスクリーン位置へ投影する(背面ならfalse).
+	bool ProjectToScreen(const DirectX::XMFLOAT3& World, const DirectX::XMMATRIX& ViewProj, const D3D12_VIEWPORT& Viewport, DirectX::XMFLOAT2& Out) noexcept
+	{
+		const DirectX::XMVECTOR clip = DirectX::XMVector4Transform(
+			DirectX::XMVectorSet(World.x, World.y, World.z, 1.0f), ViewProj);
+		const float w = DirectX::XMVectorGetW(clip);
+		if (w <= 0.0001f) { return false; }
+		const float ndc_x = DirectX::XMVectorGetX(clip) / w;
+		const float ndc_y = DirectX::XMVectorGetY(clip) / w;
+		Out.x = Viewport.TopLeftX + (ndc_x * 0.5f + 0.5f) * Viewport.Width;
+		Out.y = Viewport.TopLeftY + (1.0f - (ndc_y * 0.5f + 0.5f)) * Viewport.Height;
+		return true;
+	}
+
+	// 点とスクリーン線分の距離(2D).
+	float PointSegmentDistance(const DirectX::XMFLOAT2& Point, const DirectX::XMFLOAT2& A, const DirectX::XMFLOAT2& B) noexcept
+	{
+		const float ab_x = B.x - A.x;
+		const float ab_y = B.y - A.y;
+		const float length_sq = ab_x * ab_x + ab_y * ab_y;
+		float t = 0.0f;
+		if (length_sq > 0.0f) {
+			t = ((Point.x - A.x) * ab_x + (Point.y - A.y) * ab_y) / length_sq;
+			t = (t < 0.0f) ? 0.0f : ((t > 1.0f) ? 1.0f : t);
+		}
+		const float dx = Point.x - (A.x + ab_x * t);
+		const float dy = Point.y - (A.y + ab_y * t);
+		return std::sqrtf(dx * dx + dy * dy);
+	}
+
+	// マウス位置を通るワールドレイの近端・遠端を求める(不正なビューポート・行列ならfalse).
+	bool BuildMouseRayEnds(const DirectX::XMFLOAT2& Mouse, const DirectX::XMMATRIX& ViewProj, const D3D12_VIEWPORT& Viewport, DirectX::XMFLOAT3& RayNear, DirectX::XMFLOAT3& RayFar) noexcept
+	{
+		if (Viewport.Width <= 0.0f || Viewport.Height <= 0.0f) { return false; }
+		const float ndc_x = (Mouse.x - Viewport.TopLeftX) / Viewport.Width * 2.0f - 1.0f;
+		const float ndc_y = 1.0f - (Mouse.y - Viewport.TopLeftY) / Viewport.Height * 2.0f;
+		const DirectX::XMMATRIX inv = DirectX::XMMatrixInverse(nullptr, ViewProj);
+		DirectX::XMVECTOR near_point = DirectX::XMVector4Transform(DirectX::XMVectorSet(ndc_x, ndc_y, 0.0f, 1.0f), inv);
+		DirectX::XMVECTOR far_point = DirectX::XMVector4Transform(DirectX::XMVectorSet(ndc_x, ndc_y, 1.0f, 1.0f), inv);
+		const float near_w = DirectX::XMVectorGetW(near_point);
+		const float far_w = DirectX::XMVectorGetW(far_point);
+		if (std::fabsf(near_w) < 0.00001f || std::fabsf(far_w) < 0.00001f) { return false; }
+		near_point = DirectX::XMVectorDivide(near_point, DirectX::XMVectorReplicate(near_w));
+		far_point = DirectX::XMVectorDivide(far_point, DirectX::XMVectorReplicate(far_w));
+		DirectX::XMStoreFloat3(&RayNear, near_point);
+		DirectX::XMStoreFloat3(&RayFar, far_point);
+		return true;
+	}
+
+	// レイと軸直線(LineOrigin+LineDir)の最近接点における軸上パラメータを求める(平行時はfalse).
+	bool ClosestAxisParam(const DirectX::XMFLOAT3& RayOrigin, const DirectX::XMFLOAT3& RayDir,
+		const DirectX::XMFLOAT3& LineOrigin, const DirectX::XMFLOAT3& LineDir, float& OutT) noexcept
+	{
+		const DirectX::XMVECTOR ray_dir = DirectX::XMLoadFloat3(&RayDir);
+		const DirectX::XMVECTOR line_dir = DirectX::XMLoadFloat3(&LineDir);
+		const DirectX::XMVECTOR w0 = DirectX::XMVectorSubtract(
+			DirectX::XMLoadFloat3(&RayOrigin), DirectX::XMLoadFloat3(&LineOrigin));
+		const float b = DirectX::XMVectorGetX(DirectX::XMVector3Dot(ray_dir, line_dir));
+		const float d = DirectX::XMVectorGetX(DirectX::XMVector3Dot(ray_dir, w0));
+		const float e = DirectX::XMVectorGetX(DirectX::XMVector3Dot(line_dir, w0));
+		const float denom = 1.0f - b * b;
+		if (std::fabsf(denom) < 0.00001f) { return false; }
+		OutT = (e - b * d) / denom;
+		return true;
+	}
+
 }
 
 LevelEditor::LevelEditor()
@@ -62,9 +168,173 @@ void LevelEditor::SetOnLevelChanged(std::function<void(const std::filesystem::pa
 	m_OnLevelChanged = std::move(Callback);
 }
 
+DirectX::XMFLOAT3* LevelEditor::GetSelectedPosition()
+{
+	switch (m_SelectedType)
+	{
+	case eSelectedType::Object:
+		return m_SelectedIndex < m_Objects.size() ? &m_Objects[m_SelectedIndex].Position : nullptr;
+	case eSelectedType::Primitive:
+		return m_SelectedIndex < m_Primitives.size() ? &m_Primitives[m_SelectedIndex].Position : nullptr;
+	case eSelectedType::EnemySpawn:
+		return m_SelectedIndex < m_EnemySpawns.size() ? &m_EnemySpawns[m_SelectedIndex].Position : nullptr;
+	case eSelectedType::PlayerSpawn:
+		return &m_PlayerSpawn.Position;
+	case eSelectedType::BossSpawn:
+		return &m_BossSpawn.Position;
+	default:
+		return nullptr;
+	}
+}
+
+void LevelEditor::UpdateGizmo()
+{
+	DirectX::XMFLOAT3* p_position = GetSelectedPosition();
+	if (p_position == nullptr) {
+		m_HoverAxis = eGizmoAxis::None;
+		m_DragAxis = eGizmoAxis::None;
+		return;
+	}
+
+	CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>();
+	CameraBase* p_camera = p_camera_manager != nullptr ? p_camera_manager->GetActive() : nullptr;
+	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+	DebugColliderRenderer* p_renderer = ServiceLocator::Get<DebugColliderRenderer>();
+	if (p_camera == nullptr || p_dx12 == nullptr || p_dx12->GetMainViewport() == nullptr) {
+		m_HoverAxis = eGizmoAxis::None;
+		m_DragAxis = eGizmoAxis::None;
+		return;
+	}
+
+	const D3D12_VIEWPORT viewport = *p_dx12->GetMainViewport();
+	const DirectX::XMMATRIX view_proj = p_camera->GetViewProjMatrix();
+	const DirectX::XMFLOAT3 origin = *p_position;
+
+	DirectX::XMFLOAT2 origin_screen{};
+	if (!ProjectToScreen(origin, view_proj, viewport, origin_screen)) {
+		m_HoverAxis = eGizmoAxis::None;
+		m_DragAxis = eGizmoAxis::None;
+		return;
+	}
+
+	const DirectX::XMFLOAT2 mouse = Input::GetClientCursorPosition();
+
+	if (m_DragAxis == eGizmoAxis::None) {
+		m_HoverAxis = eGizmoAxis::None;
+		if (!ImGui::GetIO().WantCaptureMouse && Input::IsCursorInWindow()) {
+			float best_distance = kGizmoHoverThresholdPx;
+			for (eGizmoAxis axis : kGizmoAxes) {
+				const DirectX::XMFLOAT3 dir = GizmoAxisDir(axis);
+				const DirectX::XMFLOAT3 tip{ origin.x + dir.x * kGizmoLength, origin.y + dir.y * kGizmoLength, origin.z + dir.z * kGizmoLength };
+				DirectX::XMFLOAT2 tip_screen{};
+				if (!ProjectToScreen(tip, view_proj, viewport, tip_screen)) { continue; }
+				const float distance = PointSegmentDistance(mouse, origin_screen, tip_screen);
+				if (distance <= best_distance) {
+					best_distance = distance;
+					m_HoverAxis = axis;
+				}
+			}
+
+			if (m_HoverAxis != eGizmoAxis::None && Input::IsKeyDown(VK_LBUTTON)) {
+				m_DragAxis = m_HoverAxis;
+				m_DragStartPosition = origin;
+				m_DragStartAxisT = 0.0f;
+				DirectX::XMFLOAT3 ray_near{};
+				DirectX::XMFLOAT3 ray_far{};
+				if (BuildMouseRayEnds(mouse, view_proj, viewport, ray_near, ray_far)) {
+					DirectX::XMVECTOR ray_dir_v = DirectX::XMVector3Normalize(DirectX::XMVectorSubtract(
+						DirectX::XMLoadFloat3(&ray_far), DirectX::XMLoadFloat3(&ray_near)));
+					DirectX::XMFLOAT3 ray_dir{};
+					DirectX::XMStoreFloat3(&ray_dir, ray_dir_v);
+					ClosestAxisParam(p_camera->GetPosition(), ray_dir, origin, GizmoAxisDir(m_DragAxis), m_DragStartAxisT);
+				}
+			}
+		}
+	}
+	else {
+		// ドラッグ継続はパネル上でも止めない(開始だけImGui操作と競合させない).
+		if (!Input::IsKeyPress(VK_LBUTTON)) {
+			m_DragAxis = eGizmoAxis::None;
+		}
+		else {
+			DirectX::XMFLOAT3 ray_near{};
+			DirectX::XMFLOAT3 ray_far{};
+			if (BuildMouseRayEnds(mouse, view_proj, viewport, ray_near, ray_far)) {
+				DirectX::XMVECTOR ray_dir_v = DirectX::XMVector3Normalize(DirectX::XMVectorSubtract(
+					DirectX::XMLoadFloat3(&ray_far), DirectX::XMLoadFloat3(&ray_near)));
+				DirectX::XMFLOAT3 ray_dir{};
+				DirectX::XMStoreFloat3(&ray_dir, ray_dir_v);
+				const DirectX::XMFLOAT3 drag_dir = GizmoAxisDir(m_DragAxis);
+				float axis_t = 0.0f;
+				if (ClosestAxisParam(p_camera->GetPosition(), ray_dir, m_DragStartPosition, drag_dir, axis_t)) {
+					const float delta = axis_t - m_DragStartAxisT;
+					p_position->x = m_DragStartPosition.x + drag_dir.x * delta;
+					p_position->y = m_DragStartPosition.y + drag_dir.y * delta;
+					p_position->z = m_DragStartPosition.z + drag_dir.z * delta;
+				}
+			}
+		}
+		m_HoverAxis = m_DragAxis;
+	}
+
+	// 選択中オブジェクトを原点に3軸+矢印を登録する(Inspectorと同じPositionを描画する).
+	if (p_renderer != nullptr) {
+		const DirectX::XMFLOAT3 draw_origin = *p_position;
+		const DirectX::XMFLOAT3 camera_pos = p_camera->GetPosition();
+		DirectX::XMVECTOR to_camera = DirectX::XMVectorSubtract(
+			DirectX::XMLoadFloat3(&camera_pos), DirectX::XMLoadFloat3(&draw_origin));
+		if (DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(to_camera)) < 0.000001f) {
+			to_camera = DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f);
+		}
+		else {
+			to_camera = DirectX::XMVector3Normalize(to_camera);
+		}
+
+		for (eGizmoAxis axis : kGizmoAxes) {
+			const DirectX::XMFLOAT3 dir = GizmoAxisDir(axis);
+			const bool highlight = (axis == m_HoverAxis) || (axis == m_DragAxis);
+			const DirectX::XMFLOAT3 color = GizmoAxisColor(axis, highlight);
+			const DirectX::XMFLOAT3 tip{
+				draw_origin.x + dir.x * kGizmoLength,
+				draw_origin.y + dir.y * kGizmoLength,
+				draw_origin.z + dir.z * kGizmoLength };
+			p_renderer->RegisterLine(draw_origin, tip, color);
+
+			// 矢印先端はカメラ向きの横ベクトルで開く(真横からの軸は上向きへ倒す).
+			DirectX::XMVECTOR side = DirectX::XMVector3Cross(DirectX::XMLoadFloat3(&dir), to_camera);
+			if (DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(side)) < 0.000001f) {
+				side = DirectX::XMVector3Cross(DirectX::XMLoadFloat3(&dir), DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f));
+			}
+			if (DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(side)) < 0.000001f) {
+				side = DirectX::XMVectorSet(1.0f, 0.0f, 0.0f, 0.0f);
+			}
+			side = DirectX::XMVector3Normalize(side);
+			DirectX::XMFLOAT3 side_f{};
+			DirectX::XMStoreFloat3(&side_f, side);
+			const DirectX::XMFLOAT3 base{
+				tip.x - dir.x * kGizmoArrowLength,
+				tip.y - dir.y * kGizmoArrowLength,
+				tip.z - dir.z * kGizmoArrowLength };
+			const DirectX::XMFLOAT3 wing_a{
+				base.x + side_f.x * kGizmoArrowWidth,
+				base.y + side_f.y * kGizmoArrowWidth,
+				base.z + side_f.z * kGizmoArrowWidth };
+			const DirectX::XMFLOAT3 wing_b{
+				base.x - side_f.x * kGizmoArrowWidth,
+				base.y - side_f.y * kGizmoArrowWidth,
+				base.z - side_f.z * kGizmoArrowWidth };
+			p_renderer->RegisterLine(tip, wing_a, color);
+			p_renderer->RegisterLine(tip, wing_b, color);
+		}
+	}
+}
+
 void LevelEditor::Draw()
 {
 	if (!m_bOpen) { return; }
+
+	UpdateGizmo();
+
 	ImGui::SetNextWindowPos(ImVec2(20.0f, 620.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(460.0f, 320.0f), ImGuiCond_FirstUseEver);
 	if (!ImGui::Begin(IMGUI_JP("Level Editor"), &m_bOpen)) { ImGui::End(); return; }
