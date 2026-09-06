@@ -41,5 +41,5 @@ private:
 	int           m_SelectedTrack = -1;    // 選択中トラック(-1=なし).
 	int           m_SelectedFrame = -1;    // 選択中キーフレーム(-1=なし).
 	std::string   m_LoadName;              // 読込用ファイル名入力.
-	bool          m_bOpen = false;         // 表示中か(既定は非表示. Debug Windowsパネルから切り替える).
+	bool          m_bOpen = true;          // 表示中か(既定でオープン. 統合エンジンとして起動直後から使える見た目にするため).
 };
