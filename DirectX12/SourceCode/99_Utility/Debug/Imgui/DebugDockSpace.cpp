@@ -69,6 +69,7 @@ void DebugDockSpace::Draw()
 		// 下段右: シーン固有の選択/演出ツール(役割対応)+中央にViewport.
 		ImGui::DockBuilderDockWindow("Model Select", bottom);
 		ImGui::DockBuilderDockWindow("Cut Scene Editor", bottom);
+		ImGui::DockBuilderDockWindow("Game View", center);
 		ImGui::DockBuilderDockWindow("Scene View", center);
 
 		ImGui::DockBuilderFinish(dockspace_id);

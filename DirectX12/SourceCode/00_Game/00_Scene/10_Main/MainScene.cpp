@@ -59,7 +59,8 @@
 #include "99_Utility/ECS/SampleComponents.h"
 #include "99_Utility/Debug/PlaytestRecorder.h"
 #include "99_Utility/Debug/Imgui/ModelPreviewPanel.h"
-#include "99_Utility/Debug/Imgui/SceneView.h"
+#include "99_Utility/Debug/Imgui/GameView.h"
+#include "99_Utility/Debug/Imgui/EditorSceneView.h"
 #include "99_Utility/Debug/Log/DebugLog.h"
 #include "99_Utility/Event/EventBus.h"
 #include "99_Utility/Profiling/Profiler.h"
@@ -137,7 +138,9 @@ void MainScene::Create()
 
 	// カメラを登録・有効化(既定はThirdPerson. DebugはF2で切替可能なデバッグ用として維持).
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
-		p_camera_manager->Register("Debug", std::make_unique<DebugCamera>());
+		auto up_debug_camera = std::make_unique<DebugCamera>();
+		m_pDebugCamera = up_debug_camera.get();
+		p_camera_manager->Register("Debug", std::move(up_debug_camera));
 
 		auto up_third_person = std::make_unique<ThirdPersonCamera>();
 		m_pThirdPersonCamera = up_third_person.get();
@@ -330,6 +333,12 @@ void MainScene::Update()
 
 #endif // _DEBUG.
 
+#if _DEBUG
+	// Game View・Scene Viewのパネル(カメラブロックより先に描画し、サイズ・ホバー状態を今フレーム分に更新する).
+	GameView::Draw();
+	EditorSceneView::Draw();
+#endif
+
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
@@ -391,7 +400,7 @@ void MainScene::Update()
 
 		// アクティブカメラの行列をDirectX12側へ反映.
 		if (CameraBase* active_camera = p_camera_manager->GetActive()) {
-			const ImVec2 scene_view_size = SceneView::GetContentSize();
+			const ImVec2 scene_view_size = GameView::GetContentSize();
 			if (scene_view_size.x > 0.0f && scene_view_size.y > 0.0f)
 			{
 				active_camera->SetAspect(scene_view_size.x / scene_view_size.y);
@@ -401,6 +410,19 @@ void MainScene::Update()
 				active_camera->GetProjMatrix(),
 				active_camera->GetPosition());
 		}
+
+#if _DEBUG
+		// DebugCameraはScene View用に常時Tickする(F2でアクティブな間はCameraManager側が更新するため省く.
+		// ホバーしていない間は入力を一切反映しないため、通常のWASD移動が視点へ影響しない).
+		if (m_pDebugCamera && p_camera_manager->GetActive() != static_cast<CameraBase*>(m_pDebugCamera)) {
+			const ImVec2 editor_view_size = EditorSceneView::GetContentSize();
+			if (editor_view_size.x > 0.0f && editor_view_size.y > 0.0f)
+			{
+				m_pDebugCamera->SetAspect(editor_view_size.x / editor_view_size.y);
+			}
+			m_pDebugCamera->Update(EditorSceneView::IsViewportHovered());
+		}
+#endif
 	}
 
 	// 平行光源をDirectX12側へ反映(UpdateSceneBuffer()がシーン定数バッファへ書き込む).
@@ -615,6 +637,10 @@ void MainScene::Update()
 			ImGui::SeparatorText(IMGUI_JP("System"));
 			ImGui::MenuItem("Profiler", nullptr, &Profiler::Instance().OpenRef());
 			ImGui::MenuItem("Console",  nullptr, &DebugConsole::OpenRef());
+
+			ImGui::SeparatorText(IMGUI_JP("Views"));
+			ImGui::MenuItem("Game View",   nullptr, &GameView::OpenRef());
+			ImGui::MenuItem("Scene View",  nullptr, &EditorSceneView::OpenRef());
 
 			ImGui::SeparatorText(IMGUI_JP("Combat"));
 			if (m_upCombatTuningEditor) { ImGui::MenuItem("Combat Tuning", nullptr, &m_upCombatTuningEditor->OpenRef()); }
@@ -1012,6 +1038,30 @@ void MainScene::Draw()
 		return;
 	}
 
+	// 1パス目(Game View向け. ゲームカメラ視点).
+	DrawSceneContents(true);
+
+#if _DEBUG
+	// 2パス目(Scene View向け. DebugCamera視点. 閉じている間は丸ごと省く).
+	if (EditorSceneView::IsOpen() && m_pDebugCamera) {
+		Profiler::Instance().GpuBegin("GPU:SceneView");
+		p_dx12->UpdateEditorSceneBuffer(
+			m_pDebugCamera->GetViewMatrix(),
+			m_pDebugCamera->GetProjMatrix(),
+			m_pDebugCamera->GetPosition());
+		p_dx12->BeginEditorScenePass();
+		DrawSceneContents(false);
+		p_dx12->EndEditorScenePass();
+		Profiler::Instance().GpuEnd("GPU:SceneView");
+	}
+#endif
+}
+
+void MainScene::DrawSceneContents(bool UseParallelRecording)
+{
+	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+	if (!p_dx12) { return; }
+
 	// シャドウ深度パス(光源視点でPlayer/Bossをシャドウマップへ描く. メインパスの前に実施する).
 	m_pMmdlRenderer->BeginShadowPass();
 
@@ -1033,83 +1083,102 @@ void MainScene::Draw()
 	m_pMmdlRenderer->BeforDraw();
 	p_dx12->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	Profiler::Instance().GpuBegin("GPU:Characters");
+	// 2パス目は外側のGPU:SceneViewで計測するため、内側の同名マーカーは1パス目だけ積む(同名だと計測スロットが上書きされる).
+	if (UseParallelRecording) {
+		Profiler::Instance().GpuBegin("GPU:Characters");
+	}
 
 #if _DEBUG
 	// コライダー登録は並列記録の開始前に済ませる(スロット2のワーカーが登録済みキューを使って記録するため).
-	if (m_upPlayer) {
-		m_upPlayer->DrawDebugColliders();
-	}
+	// 2パス目では登録し直さない(ギズモ類はGame View側のままにする).
+	if (UseParallelRecording) {
+		if (m_upPlayer) {
+			m_upPlayer->DrawDebugColliders();
+		}
 
-	if (m_upBoss) {
-		m_upBoss->DrawDebugColliders();
-	}
+		if (m_upBoss) {
+			m_upBoss->DrawDebugColliders();
+		}
 
-	for (Enemy* p_enemy : m_pEnemies) {
-		p_enemy->DrawDebugColliders();
-	}
-#endif
-
-	// メインパスのキャラ描画とデバッグコライダーを別スレッドの専用コマンドリストへ並行記録する.
-	// (スロット0=Player/1=Boss/2=コライダー. コライダーだけは後半リストより後ろ・PRESENT遷移より前に実行される.
-	//  各ワーカーは自分のスロットのリスト/アロケータしか触らないため、ディスクリプタヒープへの同時書き込みも発生しない).
-#if _DEBUG
-	constexpr UINT RecorderCount = 3;
-#else
-	constexpr UINT RecorderCount = 2;
-#endif
-
-	const std::function<void()> record_tasks[RecorderCount] = {
-		[this, p_dx12]() // スロット0: Player.
-		{
-			if (!p_dx12->BeginParallelRecording(0)) { return; }
-			m_pMmdlRenderer->BeforDraw();        // PSO/RSはリストごとに独立しているためワーカー側でも設定する.
-			p_dx12->RestoreMainRenderTargets();  // OM/ビューポートも同様(深度クリアは前半リストで済んでいるため行わない).
-			if (m_upPlayer) { m_upPlayer->Draw(); }
-			p_dx12->EndParallelRecording();
-		},
-		[this, p_dx12]() // スロット1: Boss.
-		{
-			if (!p_dx12->BeginParallelRecording(1)) { return; }
-			m_pMmdlRenderer->BeforDraw();
-			p_dx12->RestoreMainRenderTargets();
-			if (m_upBoss) { m_upBoss->Draw(); }
-			p_dx12->EndParallelRecording();
-		},
-#if _DEBUG
-		[p_dx12]() // スロット2: デバッグコライダー(最後に実行されるスロット).
-		{
-			DebugColliderRenderer* p_collider_renderer = ServiceLocator::Get<DebugColliderRenderer>();
-			if (p_collider_renderer == nullptr || !p_dx12->BeginParallelRecording(2)) { return; }
-			p_collider_renderer->Draw();
-			p_dx12->EndParallelRecording();
-		},
-#endif
-	};
-
-	// 全ワーカーの記録完了を待ち合わせる(生成に失敗したぶんはメインスレッドが同じ専用リストへ記録する).
-	std::vector<std::thread> record_threads;
-	UINT spawned_count = 0;
-	try {
-		for (; spawned_count < RecorderCount; ++spawned_count) {
-			record_threads.emplace_back(record_tasks[spawned_count]);
+		for (Enemy* p_enemy : m_pEnemies) {
+			p_enemy->DrawDebugColliders();
 		}
 	}
-	catch (const std::system_error&) {
-		// スレッド生成失敗時のフォールバック(機能は維持され、記録だけ直列化される).
-	}
-	for (std::thread& th : record_threads) { th.join(); }
+#endif
 
-	for (; spawned_count < RecorderCount; ++spawned_count) {
-		record_tasks[spawned_count]();
+	if (!UseParallelRecording)
+	{
+		// 2パス目(Scene View向け): 並列スロットは1パス目で使用済みのため、メインリストへ直列に記録する.
+		m_pMmdlRenderer->BeforDraw();
+		p_dx12->RestoreMainRenderTargets();
+		if (m_upPlayer) { m_upPlayer->Draw(); }
+		if (m_upBoss) { m_upBoss->Draw(); }
 	}
-	record_threads.clear();
+	else
+	{
+		// メインパスのキャラ描画とデバッグコライダーを別スレッドの専用コマンドリストへ並行記録する.
+		// (スロット0=Player/1=Boss/2=コライダー. コライダーだけは後半リストより後ろ・PRESENT遷移より前に実行される.
+		//  各ワーカーは自分のスロットのリスト/アロケータしか触らないため、ディスクリプタヒープへの同時書き込みも発生しない).
+#if _DEBUG
+		constexpr UINT RecorderCount = 3;
+#else
+		constexpr UINT RecorderCount = 2;
+#endif
+
+		const std::function<void()> record_tasks[RecorderCount] = {
+			[this, p_dx12]() // スロット0: Player.
+			{
+				if (!p_dx12->BeginParallelRecording(0)) { return; }
+				m_pMmdlRenderer->BeforDraw();        // PSO/RSはリストごとに独立しているためワーカー側でも設定する.
+				p_dx12->RestoreMainRenderTargets();  // OM/ビューポートも同様(深度クリアは前半リストで済んでいるため行わない).
+				if (m_upPlayer) { m_upPlayer->Draw(); }
+				p_dx12->EndParallelRecording();
+			},
+			[this, p_dx12]() // スロット1: Boss.
+			{
+				if (!p_dx12->BeginParallelRecording(1)) { return; }
+				m_pMmdlRenderer->BeforDraw();
+				p_dx12->RestoreMainRenderTargets();
+				if (m_upBoss) { m_upBoss->Draw(); }
+				p_dx12->EndParallelRecording();
+			},
+#if _DEBUG
+			[p_dx12]() // スロット2: デバッグコライダー(最後に実行されるスロット).
+			{
+				DebugColliderRenderer* p_collider_renderer = ServiceLocator::Get<DebugColliderRenderer>();
+				if (p_collider_renderer == nullptr || !p_dx12->BeginParallelRecording(2)) { return; }
+				p_collider_renderer->Draw();
+				p_dx12->EndParallelRecording();
+			},
+#endif
+		};
+
+		// 全ワーカーの記録完了を待ち合わせる(生成に失敗したぶんはメインスレッドが同じ専用リストへ記録する).
+		std::vector<std::thread> record_threads;
+		UINT spawned_count = 0;
+		try {
+			for (; spawned_count < RecorderCount; ++spawned_count) {
+				record_threads.emplace_back(record_tasks[spawned_count]);
+			}
+		}
+		catch (const std::system_error&) {
+			// スレッド生成失敗時のフォールバック(機能は維持され、記録だけ直列化される).
+		}
+		for (std::thread& th : record_threads) { th.join(); }
+
+		for (; spawned_count < RecorderCount; ++spawned_count) {
+			record_tasks[spawned_count]();
+		}
+		record_threads.clear();
+	}
 
 	for (Enemy* p_enemy : m_pEnemies) {
 		p_enemy->Draw();
 	}
 
-	Profiler::Instance().GpuEnd("GPU:Characters");
+	if (UseParallelRecording) {
+		Profiler::Instance().GpuEnd("GPU:Characters");
+	}
 
 	// 以降の記録はメインパス後半のリストへ(並列リストはEndDraw()のバッチで後半と終端の間に挟まって実行される).
 	p_dx12->SwitchToDeferredMainList();
@@ -1147,20 +1216,40 @@ void MainScene::Draw()
 
 	// レベル静的オブジェクト(専用パイプラインへ切替て描画).
 	if (!m_LevelActors.empty() && m_pMstcRenderer) {
-		Profiler::Instance().GpuBegin("GPU:StaticLevel");
+		if (UseParallelRecording) {
+			Profiler::Instance().GpuBegin("GPU:StaticLevel");
+		}
 		m_pMstcRenderer->BeforDraw();
 		p_dx12->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		for (const std::unique_ptr<MstcActor>& actor : m_LevelActors) {
 			actor->Draw();
 		}
-		Profiler::Instance().GpuEnd("GPU:StaticLevel");
+		if (UseParallelRecording) {
+			Profiler::Instance().GpuEnd("GPU:StaticLevel");
+		}
 	}
 
 	if (m_upPrimitiveRenderer) {
+		// 両パスで毎回登録し直す(1パス目でDraw()がm_Pendingを消費するため.
+		// 登録コストは軽量なので2パス目の再登録は問題ない).
 		for (const std::unique_ptr<LevelPrimitiveInstance>& instance : m_LevelPrimitiveInstances) {
 			m_upPrimitiveRenderer->RegisterPrimitive(instance->Desc.Shape, instance->ObjTransform.GetMatrix(), instance->Desc.Color);
 		}
-		m_upPrimitiveRenderer->Draw();
+		// 1パス目はゲームカメラ、2パス目はDebugCameraの視点で描画する.
+		if (!UseParallelRecording) {
+			m_upPrimitiveRenderer->Draw(m_pDebugCamera->GetViewProjMatrix());
+		}
+		else {
+			CameraBase* p_active_camera = nullptr;
+			if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
+				p_active_camera = p_camera_manager->GetActive();
+			}
+			// アクティブ未設定のフォールバック(通常は発生しないが、登録済みキューを残さないため).
+			if (p_active_camera == nullptr) { p_active_camera = m_pDebugCamera; }
+			if (p_active_camera != nullptr) {
+				m_upPrimitiveRenderer->Draw(p_active_camera->GetViewProjMatrix());
+			}
+		}
 	}
 
 	// パーティクル(半透明のためキャラ・静的オブジェクトの後. 深度書き込みなし).

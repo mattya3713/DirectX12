@@ -14,7 +14,7 @@
 #include "99_Utility/Debug/Log/DebugLog.h"
 #include "99_Utility/Debug/Imgui/DebugConsole.h"
 #include "10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h"
-#include "99_Utility/Debug/Imgui/SceneView.h"
+#include "99_Utility/Debug/Imgui/GameView.h"
 #include "99_Utility/Sound/SoundManager.h"
 #include "99_Utility/Profiling/Profiler.h"
 #include "00_Game/40_Collision/CollisionDetector.h"
@@ -133,6 +133,7 @@ HRESULT Main::Create()
 	// 3Dシーンをオフスクリーンへレンダリングするためのカラーバッファを作成する
 	// (Scene ViewパネルがImGui::Image()で表示する. ImGuiManager初期化済みである必要がある).
 	m_pDx12->CreateSceneColorTarget(*m_upImGuiManager);
+	m_pDx12->CreateEditorSceneColorTarget(*m_upImGuiManager);
 
 	// ポストプロセス(Bloom)パイプラインを初期化する.
 	m_upPostProcess = std::make_unique<PostProcessPipeline>();
@@ -282,7 +283,7 @@ void Main::Draw()
 	DebugConsole::Draw();
 	Profiler::Instance().DrawImGui();
 	if (is_editor_scene) {
-		SceneView::Draw();
+		GameView::Draw();
 	}
 	if (m_upSceneManager) {
         Profiler::Instance().GpuBegin("GPU:Scene");

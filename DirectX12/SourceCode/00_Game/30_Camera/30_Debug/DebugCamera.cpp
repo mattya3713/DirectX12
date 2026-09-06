@@ -41,40 +41,72 @@ void DebugCamera::SetMoveSpeed(float Speed) noexcept
 
 void DebugCamera::Update()
 {
+	Update(true);
+}
+
+void DebugCamera::Update(bool HasInputFocus)
+{
 	const float delta_time = GameTime::GetDeltaTime();
-	const DirectX::XMFLOAT2 cursor_delta = Input::GetClientCursorDelta();
 
-	const bool is_rmb_down = (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0 && (GetAsyncKeyState(VK_LMENU) & 0x8000) != 0;
+	float move_forward = 0.0f;
+	float move_right   = 0.0f;
+	float move_up      = 0.0f;
+	float speed = m_MoveSpeed;
+	int wheel_direction = 0;
 
-	if (is_rmb_down)
+	if (HasInputFocus)
 	{
-		if (!m_IsRotating)
+		const DirectX::XMFLOAT2 cursor_delta = Input::GetClientCursorDelta();
+
+		const bool is_rmb_down = (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0 && (GetAsyncKeyState(VK_LMENU) & 0x8000) != 0;
+
+		if (is_rmb_down)
 		{
-			// 回転開始: カーソルを隠し、毎フレーム中央に固定し直す
-			// (ウィンドウ端・画面端でカーソルが止まって回転できなくなるのを防ぐため).
-			Input::SetShowCursor(false);
-			Input::SetCenterMouseCursor(true);
+			if (!m_IsRotating)
+			{
+				// 回転開始: カーソルを隠し、毎フレーム中央に固定し直す
+				// (ウィンドウ端・画面端でカーソルが止まって回転できなくなるのを防ぐため).
+				Input::SetShowCursor(false);
+				Input::SetCenterMouseCursor(true);
+			}
+			else
+			{
+				// 開始フレーム(まだ中央固定前)の移動量は無視し、2フレーム目以降だけ反映する.
+				SetYaw(GetYaw() + cursor_delta.x * ROTATION_SPEED);
+				SetPitch(std::clamp(GetPitch() + cursor_delta.y * ROTATION_SPEED, -MAX_PITCH, MAX_PITCH));
+			}
+
+			Input::CenterMouseCursor();
+			m_IsRotating = true;
 		}
-		else
+		else if (m_IsRotating)
 		{
-			// 開始フレーム(まだ中央固定前)の移動量は無視し、2フレーム目以降だけ反映する.
-			SetYaw(GetYaw() + cursor_delta.x * ROTATION_SPEED);
-			SetPitch(std::clamp(GetPitch() + cursor_delta.y * ROTATION_SPEED, -MAX_PITCH, MAX_PITCH));
+			// 回転終了: カーソル固定を解除して表示を戻す.
+			Input::SetCenterMouseCursor(false);
+			Input::SetShowCursor(true);
+			m_IsRotating = false;
 		}
 
-		Input::CenterMouseCursor();
-		m_IsRotating = true;
+		if (GetAsyncKeyState(VK_SHIFT) & 0x8000) { speed = m_SlowMoveSpeed; }
+
+		if (GetAsyncKeyState('W') & 0x8000) { move_forward += 1.0f; }
+		if (GetAsyncKeyState('S') & 0x8000) { move_forward -= 1.0f; }
+		if (GetAsyncKeyState('D') & 0x8000) { move_right   += 1.0f; }
+		if (GetAsyncKeyState('A') & 0x8000) { move_right   -= 1.0f; }
+		if (GetAsyncKeyState('Q') & 0x8000) { move_up       += 1.0f; } // Qキーで上に移動(ワールドY軸方向).
+		if (GetAsyncKeyState('E') & 0x8000) { move_up       -= 1.0f; } // Eキーで下に移動(ワールドY軸方向).
+
+		// ホイールはここで読み切り、他(ImGuiのスクロール等)へ流さない.
+		wheel_direction = Input::GetWheelDirection();
+		Input::SetWheelDirection(0);
 	}
 	else if (m_IsRotating)
 	{
-		// 回転終了: カーソル固定を解除して表示を戻す.
+		// フォーカスを失ったままカーソルを掴み続けると戻らなくなるため、ここで離す.
 		Input::SetCenterMouseCursor(false);
 		Input::SetShowCursor(true);
 		m_IsRotating = false;
 	}
-
-	float speed = m_MoveSpeed;
-	if (GetAsyncKeyState(VK_SHIFT) & 0x8000) { speed = m_SlowMoveSpeed; }
 
 	DirectX::XMFLOAT3 position = GetPosition();
 	DirectX::XMFLOAT3 forward, right;
@@ -84,25 +116,12 @@ void DebugCamera::Update()
 	const DirectX::XMVECTOR v_forward = DirectX::XMLoadFloat3(&forward);
 	const DirectX::XMVECTOR v_right   = DirectX::XMLoadFloat3(&right);
 
-	float move_forward = 0.0f;
-	float move_right   = 0.0f;
-	float move_up       = 0.0f;
-
-	if (GetAsyncKeyState('W') & 0x8000) { move_forward += 1.0f; }
-	if (GetAsyncKeyState('S') & 0x8000) { move_forward -= 1.0f; }
-	if (GetAsyncKeyState('D') & 0x8000) { move_right   += 1.0f; }
-	if (GetAsyncKeyState('A') & 0x8000) { move_right   -= 1.0f; }
-	if (GetAsyncKeyState('Q') & 0x8000) { move_up       += 1.0f; } // Qキーで上に移動(ワールドY軸方向).
-	if (GetAsyncKeyState('E') & 0x8000) { move_up       -= 1.0f; } // Eキーで下に移動(ワールドY軸方向).
-
 	DirectX::XMVECTOR v_move = DirectX::XMVectorAdd(
 		DirectX::XMVectorScale(v_forward, move_forward),
 		DirectX::XMVectorScale(v_right, move_right));
 	v_move = DirectX::XMVectorAdd(v_move, DirectX::XMVectorSet(0.0f, move_up, 0.0f, 0.0f));
 	v_move = DirectX::XMVectorScale(v_move, speed * delta_time);
 
-	const int wheel_direction = Input::GetWheelDirection();
-	Input::SetWheelDirection(0);
 	v_move = DirectX::XMVectorAdd(v_move, DirectX::XMVectorScale(v_forward, static_cast<float>(wheel_direction) * ZOOM_STEP));
 	v_position = DirectX::XMVectorAdd(v_position, v_move);
 

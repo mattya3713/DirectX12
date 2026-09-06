@@ -1,4 +1,4 @@
-﻿#include "SceneView.h"
+﻿#include "GameView.h"
 
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
 #include "99_Utility/Debug/Imgui/ImGuiManager.h"
@@ -7,15 +7,18 @@
 namespace
 {
 	ImVec2 s_ContentSize = { 0.0f, 0.0f };
+	bool s_IsOpen = true;
 }
 
-void SceneView::Draw()
+void GameView::Draw()
 {
+	if (!s_IsOpen) { return; }
+
 	ImGuiManager* p_imgui_manager = ServiceLocator::Get<ImGuiManager>();
 	if (!p_imgui_manager) { return; }
 
 	ImGui::SetNextWindowSize(ImVec2(640.0f, 360.0f), ImGuiCond_FirstUseEver);
-	ImGui::Begin("Scene View");
+	ImGui::Begin("Game View", &s_IsOpen);
 
 	const D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle = p_imgui_manager->GetSceneTextureGpuHandle();
 	const ImTextureID texture_id = reinterpret_cast<ImTextureID>(gpu_handle.ptr);
@@ -65,7 +68,17 @@ void SceneView::Draw()
 	ImGui::End();
 }
 
-ImVec2 SceneView::GetContentSize() noexcept
+ImVec2 GameView::GetContentSize() noexcept
 {
 	return s_ContentSize;
+}
+
+bool GameView::IsOpen() noexcept
+{
+	return s_IsOpen;
+}
+
+bool& GameView::OpenRef() noexcept
+{
+	return s_IsOpen;
 }

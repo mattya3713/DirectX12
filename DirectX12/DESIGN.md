@@ -504,3 +504,47 @@ DrawInstanced」の構造をそのまま流用)。
 (一般的なエディターの操作感を優先)。回転・拡縮ギズモ、平面ドラッグ、スナップ、
 カメラ距離に応じたギズモの見た目サイズ補正はPhase 3以降の対象とし、今回は
 単軸の移動のみに絞った。
+
+## Game View + Scene View 同時描画(Unity風エディターカメラ)
+
+「Unity見たくゲームviewとしーんびゅーみたいな感じで動かせるようにしたい」という
+ユーザー要望を受け、既存の唯一のオフスクリーン3Dビュー(パネル名は旧
+「Scene View」だがUnity用語では「Game View」相当。実際のゲームカメラ視点)を
+**「Game View」に改名**し、新たに既存の自由視点`DebugCamera`(従来はF2切替の
+デバッグ専用カメラ)を使う**「Scene View」パネルを新設**した。両パネルは
+1フレームに2回描画することで**同時に**表示される(トグル式の安価な代替案では
+なく、ユーザーが明示的に選んだ「本格的にUnity風」を採用)。
+
+設計の骨子:
+- `DirectX12`に2系統目のオフスクリーン一式(カラーバッファ・RTVヒープ・
+  専用深度バッファ・DSVヒープ・ビューポート/シザー・専用シーン定数バッファ
+  `m_pEditorSceneConstBuff[FrameBufferCount]`)を追加。1系統目とは完全に独立
+  させ、深度を使い回さない(同一フレーム内で連続して別カメラの絵を描くため、
+  深度を共有すると混ざる)。
+- `bool m_bDrawingEditorPass`フラグを追加し、`GetSceneConstantBuffer()`/
+  `GetMappedSceneData()`(各Rendererがdraw毎に参照する既存の結節点)を
+  このフラグで自動的に張り替えることで、`MMdlActor`/`MstcActor`/
+  `SpriteRenderer`等の既存コードを変更せずに2パス目が正しいカメラ行列を
+  参照できるようにした。
+- `MainScene::Draw()`の描画本体を`DrawSceneContents(bool UseParallelRecording)`
+  として切り出し、1パス目(ゲームカメラ→Game View、並列記録あり)と2パス目
+  (`DebugCamera`→Scene View、並列スロットは1パス目で使用済みのため直列記録)の
+  2回呼ぶ構成にした。Scene Viewパネルが閉じている間は2パス目を丸ごとスキップし、
+  常時2倍コストを払わないようにしている。
+- `DebugCamera::Update()`に`bool HasInputFocus`引数を追加し、Scene Viewパネルを
+  ホバーしていない間はWASD/右クリック回転/ホイールの入力を一切反映しないよう
+  ゲートした。DebugCameraは毎フレーム(Tick)する必要があるが、ゲームプレイと
+  同時進行するため、無条件に生キー入力を読むと通常のプレイヤー操作(同じ物理キー)
+  と衝突してしまうため。
+
+**レビューで発見・修正したバグ**: `PrimitiveMeshRenderer`だけが上記の
+`m_bDrawingEditorPass`の仕組みを経由せず、`CameraManager::GetActive()`から
+直接カメラを取得する独自経路を持っていた。加えて1パス目の`Draw()`呼び出しが
+登録キュー(`m_Pending`)を末尾でクリアするため、2パス目では登録済み
+プリミティブが空になり**配置済みプリミティブがScene Viewに一切描画されない**
+状態になっていた。`Draw()`にView/Proj行列を明示的に渡す形へ変更し、
+`MainScene`側で毎パス再登録+パスごとに正しいカメラの行列を渡すよう修正した。
+
+対象外(今回のスコープ外): Level Editorの移動ギズモをScene View
+(DebugCamera視点)側で操作できるようにすること(引き続きGame View基準のまま)。
+Scene View内でのオブジェクト選択。カメラ間のトランジション演出。

@@ -144,8 +144,25 @@ public:
 	// ImGuiのSRVヒープへ直接SRVを作成するため、初期化済みのImGuiManagerが必要).
 	void CreateSceneColorTarget(ImGuiManager& ImGuiMgr);
 
+	// エディターScene View用の2系統目オフスクリーンを作成する(CreateSceneColorTargetと対.
+	// Main::Createから続けて呼ぶ. SRV先は2枚目のスロット).
+	void CreateEditorSceneColorTarget(ImGuiManager& ImGuiMgr);
+
 	// Scene Viewパネルの現在サイズをリクエストする. 実際のリサイズはBeginDraw()の先頭で行う.
 	void RequestSceneColorResize(UINT Width, UINT Height) noexcept;
+
+	// エディターScene Viewパネルの現在サイズをリクエストする. 実際のリサイズはBeginEditorScenePass()の先頭で行う.
+	void RequestEditorSceneColorResize(UINT Width, UINT Height) noexcept;
+
+	// 2系統目の定数バッファへDebugCameraの行列を書き込む(SetCameraとは独立. ゲーム側のカメラ状態を汚さない).
+	void UpdateEditorSceneBuffer(const DirectX::XMMATRIX& View, const DirectX::XMMATRIX& Proj, const DirectX::XMFLOAT3& Eye);
+
+	// 2パス目の描画先をエディター用オフスクリーンへ切り替える(深度クリアと定数バッファの張り替えも行う.
+	// 1系統目のバッファには触らない. 後段のPostProcess::Apply()が1系統目の遷移を所有しているため).
+	void BeginEditorScenePass();
+
+	// エディター用オフスクリーンをImGui表示可能な状態へ戻す.
+	void EndEditorScenePass();
 
 	// 実ウィンドウのリサイズ時にスワップチェーンと関連する描画資源を作り直す.
 	void OnWindowResize(UINT Width, UINT Height);
@@ -204,9 +221,10 @@ public:
 	void UploadBuffersSync(const std::vector<DX12BufferUploadRequest>& Requests);
 
 	// 現在描画中フレーム(m_FrameIndex)分のシーン定数バッファを返す(BeginDraw()以降のDraw時専用.
-	// FrameBufferCount分スロットを持つのはCPU/GPUパイプライニング中の書き換え競合を防ぐため).
-	ID3D12Resource* GetSceneConstantBuffer() const noexcept { return m_pSceneConstBuff[m_FrameIndex].Get(); }
-	SceneData* GetMappedSceneData() const noexcept { return m_pMappedSceneData[m_FrameIndex]; }
+	// FrameBufferCount分スロットを持つのはCPU/GPUパイプライニング中の書き換え競合を防ぐため.
+	// エディターScene Viewの2パス目記録中は2系統目を返す).
+	ID3D12Resource* GetSceneConstantBuffer() const noexcept { return m_bDrawingEditorPass ? m_pEditorSceneConstBuff[m_FrameIndex].Get() : m_pSceneConstBuff[m_FrameIndex].Get(); }
+	SceneData* GetMappedSceneData() const noexcept { return m_bDrawingEditorPass ? m_pEditorMappedSceneData[m_FrameIndex] : m_pMappedSceneData[m_FrameIndex]; }
 
 	// 現在描画中フレーム(m_FrameIndex)のバックバッファとインデックスを返す(巻き戻り演出等の特殊パス用).
 	ID3D12Resource* GetBackBuffer(UINT Index) const noexcept
@@ -221,6 +239,9 @@ public:
 
 	// オフスクリーンのシーンカラーバッファを返す(ポストプロセス等の特殊パス用. 無ければnullptr).
 	ID3D12Resource* GetSceneColorBuffer() const noexcept { return m_pSceneColorBuffer.Get(); }
+
+	// エディターScene View用の2系統目カラーバッファを返す(無ければnullptr).
+	ID3D12Resource* GetEditorSceneColorBuffer() const noexcept { return m_pEditorSceneColorBuffer.Get(); }
 
 	// 現在のシーン描画先(オフスクリーン有効時はシーンカラーバッファ. 無効時はバックバッファ)を返す.
 	// (巻き戻りキャプチャ等、「今フレームの描画結果」を扱う特殊パス用).
@@ -301,6 +322,12 @@ private:// 作っていくんだよねぇ~.
 	// 指定サイズでシーンカラーバッファとビューを再作成する.
 	void ResizeSceneColorTarget(UINT Width, UINT Height);
 
+	// 指定サイズでエディター用カラーバッファ・深度バッファとビューを再作成する.
+	void ResizeEditorSceneColorTarget(UINT Width, UINT Height);
+
+	// 指定サイズでエディター用深度バッファとDSVを再作成する(カラーと常に同サイズで使う).
+	void ResizeEditorDepthTarget(UINT Width, UINT Height);
+
 
 
 private:
@@ -373,10 +400,28 @@ private:
 	UINT								m_SceneColorRequestedWidth;
 	UINT								m_SceneColorRequestedHeight;
 
+	// エディターScene View用の2系統目オフスクリーン(1系統目と同型. 深度は2パス目専用に別用意する.
+	// 同一フレームで連続描画するため使い回すとカメラの違う2つの絵の深度が混ざる).
+	MyComPtr<ID3D12Resource>				m_pEditorSceneColorBuffer;
+	MyComPtr<ID3D12DescriptorHeap>			m_pEditorSceneColorRTVHeap;	// ↑専用のRTVヒープ(1ディスクリプタ).
+	MyComPtr<ID3D12Resource>				m_pEditorDepthBuffer;			// 2パス目専用の深度バッファ.
+	MyComPtr<ID3D12DescriptorHeap>			m_pEditorDepthHeap;			// ↑専用のDSVヒープ(1ディスクリプタ).
+	ImGuiManager*							m_pImGuiManagerForEditorSrv;	// エディターテクスチャSRVの再作成先.
+	UINT								m_EditorSceneColorWidth;
+	UINT								m_EditorSceneColorHeight;
+	bool								m_EditorSceneColorResizeRequested;
+	UINT								m_EditorSceneColorRequestedWidth;
+	UINT								m_EditorSceneColorRequestedHeight;
+
 	// シーンを構成するバッファまわり(FrameBufferCount分スロットを持つ. CPUがUpdateSceneBuffer()で
 	// 次フレーム分を書き込む間、GPUが前フレーム分を読み終えていない競合を避けるため単一バッファにしない).
 	MyComPtr<ID3D12Resource>				m_pSceneConstBuff[FrameBufferCount];	// シーン定数バッファのリソース.
 	SceneData*								m_pMappedSceneData[FrameBufferCount] {};	// シーン定数バッファのCPU側マップ済みポインタ.
+
+	// エディターScene Viewの2パス目用(view/proj/eyeのみ毎フレーム書き換える. ライトは1系統目と同値を写す).
+	MyComPtr<ID3D12Resource>				m_pEditorSceneConstBuff[FrameBufferCount];	// 2系統目のシーン定数バッファ.
+	SceneData*								m_pEditorMappedSceneData[FrameBufferCount] {};	// ↑のCPU側マップ済みポインタ.
+	bool									m_bDrawingEditorPass = false;	// 2パス目記録中か(定数バッファ取得先の切替用).
 
 	// GPUタイムスタンプクエリ(簡易プロファイラ用).
 	static constexpr UINT MaxGpuTimestamps = 16; // 1フレームあたりのタイムスタンプ数(開始/終了の組8個分).
@@ -422,6 +467,8 @@ private:
 	std::unique_ptr<D3D12_RECT>				m_pScissorRect;			// シザー矩形.
 	std::unique_ptr<D3D12_VIEWPORT>			m_pSceneColorViewport;		// オフスクリーン用ビューポート.
 	std::unique_ptr<D3D12_RECT>				m_pSceneColorScissorRect;		// オフスクリーン用シザー矩形.
+	std::unique_ptr<D3D12_VIEWPORT>			m_pEditorSceneColorViewport;	// エディター用オフスクリーンのビューポート.
+	std::unique_ptr<D3D12_RECT>				m_pEditorSceneColorScissorRect;	// エディター用オフスクリーンのシザー矩形.
 
 	using LoadLambda_t = std::function<HRESULT(const std::wstring& Path, DirectX::TexMetadata*, DirectX::ScratchImage&)>;
 	std::map<std::string, LoadLambda_t>		m_LoadLambdaTable;

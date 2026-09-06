@@ -36,6 +36,16 @@ DirectX12::DirectX12()
 	, m_SceneColorResizeRequested { false }
 	, m_SceneColorRequestedWidth { 0 }
 	, m_SceneColorRequestedHeight { 0 }
+	, m_pEditorSceneColorBuffer  { nullptr }
+	, m_pEditorSceneColorRTVHeap { nullptr }
+	, m_pEditorDepthBuffer { nullptr }
+	, m_pEditorDepthHeap { nullptr }
+	, m_pImGuiManagerForEditorSrv { nullptr }
+	, m_EditorSceneColorWidth { 0 }
+	, m_EditorSceneColorHeight { 0 }
+	, m_EditorSceneColorResizeRequested { false }
+	, m_EditorSceneColorRequestedWidth { 0 }
+	, m_EditorSceneColorRequestedHeight { 0 }
 	, m_pFence			{ nullptr }
 	, m_FenceValue		{ 0 }
 	, m_pPipelineState	{ nullptr }
@@ -192,6 +202,32 @@ void DirectX12::UpdateSceneBuffer()
 	}
 }
 
+void DirectX12::UpdateEditorSceneBuffer(const DirectX::XMMATRIX& View, const DirectX::XMMATRIX& Proj, const DirectX::XMFLOAT3& Eye)
+{
+	// UpdateSceneBuffer()と同じく今フレーム用のスロットを直接求める(m_FrameIndexは前フレームの値のままのため).
+	if (!m_pSwapChain) { return; }
+
+	const UINT frame_index = m_pSwapChain->GetCurrentBackBufferIndex();
+	SceneData* p_scene_data = m_pEditorMappedSceneData[frame_index];
+
+	if (p_scene_data)
+	{
+		p_scene_data->view = View;
+		p_scene_data->proj = Proj;
+		p_scene_data->eye  = Eye;
+
+		// 太陽光は視点に依存しないため1系統目と同値を写す(別管理はしない).
+		p_scene_data->lightView      = m_LightViewMatrix;
+		p_scene_data->lightProj      = m_LightProjMatrix;
+		p_scene_data->lightDirection = m_LightDirection;
+		p_scene_data->lightColor     = m_LightColor;
+	}
+	else
+	{
+		std::cerr << "Warning: m_pEditorMappedSceneData[" << frame_index << "] is null in UpdateEditorSceneBuffer()." << std::endl;
+	}
+}
+
 void DirectX12::BeginDraw(bool UseOffscreenScene)
 {
 	if (m_SceneColorResizeRequested)
@@ -282,6 +318,18 @@ void DirectX12::RestoreMainRenderTargets()
 {
 	ID3D12GraphicsCommandList* p_cmd_list = CurrentMainCmdList();
 
+	// エディターScene Viewの2パス目記録中は2系統目のターゲットへ復帰させる
+	// (シャドウ深度パス等の後に1系統目へ戻してしまうと2パス目の絵が1パス目と同じ行列で描かれる).
+	if (m_bDrawingEditorPass && m_pEditorSceneColorBuffer)
+	{
+		auto rtvH = m_pEditorSceneColorRTVHeap->GetCPUDescriptorHandleForHeapStart();
+		auto DSVHeapPointer = m_pEditorDepthHeap->GetCPUDescriptorHandleForHeapStart();
+		p_cmd_list->OMSetRenderTargets(1, &rtvH, false, &DSVHeapPointer);
+		p_cmd_list->RSSetViewports(1, m_pEditorSceneColorViewport.get());
+		p_cmd_list->RSSetScissorRects(1, m_pEditorSceneColorScissorRect.get());
+		return;
+	}
+
 	if (m_bUseOffscreenScene)
 	{
 		// オフスクリーンのシーンカラーバッファへ復帰.
@@ -358,6 +406,54 @@ void DirectX12::PrepareUIRenderTarget()
 	p_cmd_list->RSSetScissorRects(1, m_pScissorRect.get());
 }
 
+void DirectX12::BeginEditorScenePass()
+{
+	if (m_EditorSceneColorResizeRequested)
+	{
+		WaitForGPU();
+		ResizeEditorSceneColorTarget(m_EditorSceneColorRequestedWidth, m_EditorSceneColorRequestedHeight);
+		m_EditorSceneColorResizeRequested = false;
+	}
+
+	if (!m_pEditorSceneColorBuffer) { return; }
+
+	ID3D12GraphicsCommandList* p_cmd_list = CurrentMainCmdList();
+
+	// 1系統目のバッファには触らない(PostProcess::Apply()が1系統目の遷移を所有しているため.
+	// ここでSRVへ遷移させると後段のバリアと状態が食い違う).
+	auto Barrier = CD3DX12_RESOURCE_BARRIER::Transition(m_pEditorSceneColorBuffer.Get(),
+		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+	p_cmd_list->ResourceBarrier(1, &Barrier);
+
+	auto rtvH = m_pEditorSceneColorRTVHeap->GetCPUDescriptorHandleForHeapStart();
+
+	auto DSVHeapPointer = m_pEditorDepthHeap->GetCPUDescriptorHandleForHeapStart();
+	p_cmd_list->OMSetRenderTargets(1, &rtvH, false, &DSVHeapPointer);
+	p_cmd_list->ClearDepthStencilView(DSVHeapPointer, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+
+	float ClearColor[] = { 0.f,0.f,0.f,1.0f };
+	p_cmd_list->ClearRenderTargetView(rtvH, ClearColor, 0, nullptr);
+
+	p_cmd_list->RSSetViewports(1, m_pEditorSceneColorViewport.get());
+	p_cmd_list->RSSetScissorRects(1, m_pEditorSceneColorScissorRect.get());
+
+	// 以降の描画が2系統目の定数バッファを参照するよう切り替える.
+	m_bDrawingEditorPass = true;
+}
+
+void DirectX12::EndEditorScenePass()
+{
+	if (!m_pEditorSceneColorBuffer) { return; }
+
+	ID3D12GraphicsCommandList* p_cmd_list = CurrentMainCmdList();
+
+	auto ToSrv = CD3DX12_RESOURCE_BARRIER::Transition(m_pEditorSceneColorBuffer.Get(),
+		D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+	p_cmd_list->ResourceBarrier(1, &ToSrv);
+
+	m_bDrawingEditorPass = false;
+}
+
 void DirectX12::CreateSceneColorTarget(ImGuiManager& ImGuiMgr)
 {
 	m_pImGuiManagerForSceneSrv = &ImGuiMgr;
@@ -369,6 +465,19 @@ void DirectX12::CreateSceneColorTarget(ImGuiManager& ImGuiMgr)
 		&Desc);
 
 	ResizeSceneColorTarget(Desc.Width, Desc.Height);
+}
+
+void DirectX12::CreateEditorSceneColorTarget(ImGuiManager& ImGuiMgr)
+{
+	m_pImGuiManagerForEditorSrv = &ImGuiMgr;
+
+	DXGI_SWAP_CHAIN_DESC1 Desc = {};
+	MyAssert::IsFailed(
+		_T("スワップチェーンの取り出し(エディターシーンカラーバッファ用)"),
+		&IDXGISwapChain4::GetDesc1, m_pSwapChain.Get(),
+		&Desc);
+
+	ResizeEditorSceneColorTarget(Desc.Width, Desc.Height);
 }
 
 void DirectX12::RequestSceneColorResize(UINT Width, UINT Height) noexcept
@@ -386,6 +495,23 @@ void DirectX12::RequestSceneColorResize(UINT Width, UINT Height) noexcept
 	m_SceneColorRequestedWidth = Width;
 	m_SceneColorRequestedHeight = Height;
 	m_SceneColorResizeRequested = true;
+}
+
+void DirectX12::RequestEditorSceneColorResize(UINT Width, UINT Height) noexcept
+{
+	if (Width == 0 || Height == 0)
+	{
+		return;
+	}
+
+	if (Width == m_EditorSceneColorWidth && Height == m_EditorSceneColorHeight)
+	{
+		return;
+	}
+
+	m_EditorSceneColorRequestedWidth = Width;
+	m_EditorSceneColorRequestedHeight = Height;
+	m_EditorSceneColorResizeRequested = true;
 }
 
 void DirectX12::OnWindowResize(UINT Width, UINT Height)
@@ -488,6 +614,129 @@ void DirectX12::ResizeSceneColorTarget(UINT Width, UINT Height)
 
 	m_SceneColorWidth = Width;
 	m_SceneColorHeight = Height;
+}
+
+void DirectX12::ResizeEditorSceneColorTarget(UINT Width, UINT Height)
+{
+	m_pEditorSceneColorBuffer.Reset();
+
+	D3D12_RESOURCE_DESC ColorResourceDesc = CD3DX12_RESOURCE_DESC::Tex2D(
+		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, Width, Height, 1, 1, 1, 0,
+		D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
+
+	D3D12_CLEAR_VALUE ColorClearValue = {};
+	ColorClearValue.Format    = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	ColorClearValue.Color[0]  = 0.0f;
+	ColorClearValue.Color[1]  = 0.0f;
+	ColorClearValue.Color[2]  = 0.0f;
+	ColorClearValue.Color[3]  = 1.0f;
+
+	D3D12_HEAP_PROPERTIES ColorHeapProperty = {};
+	ColorHeapProperty.Type                  = D3D12_HEAP_TYPE_DEFAULT;
+	ColorHeapProperty.CPUPageProperty       = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
+	ColorHeapProperty.MemoryPoolPreference  = D3D12_MEMORY_POOL_UNKNOWN;
+
+	MyAssert::IsFailed(
+		_T("エディターシーンカラーバッファリソースを作成"),
+		&ID3D12Device::CreateCommittedResource, m_pDevice12.Get(),
+		&ColorHeapProperty,
+		D3D12_HEAP_FLAG_NONE,
+		&ColorResourceDesc,
+		// 毎フレームBeginEditorScenePass()の遷移元と一致させるため、PIXEL_SHADER_RESOURCEを初期状態にする.
+		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+		&ColorClearValue,
+		IID_PPV_ARGS(m_pEditorSceneColorBuffer.ReleaseAndGetAddressOf()));
+
+	D3D12_DESCRIPTOR_HEAP_DESC RtvHeapDesc = {};
+	RtvHeapDesc.NumDescriptors = 1;
+	RtvHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+	RtvHeapDesc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+
+	MyAssert::IsFailed(
+		_T("エディターシーンカラーバッファ用RTVヒープを作成"),
+		&ID3D12Device::CreateDescriptorHeap, m_pDevice12.Get(),
+		&RtvHeapDesc,
+		IID_PPV_ARGS(m_pEditorSceneColorRTVHeap.ReleaseAndGetAddressOf()));
+
+	D3D12_RENDER_TARGET_VIEW_DESC ColorRtvDesc = {};
+	ColorRtvDesc.Format        = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	ColorRtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
+
+	m_pDevice12->CreateRenderTargetView(
+		m_pEditorSceneColorBuffer.Get(),
+		&ColorRtvDesc,
+		m_pEditorSceneColorRTVHeap->GetCPUDescriptorHandleForHeapStart());
+
+	m_pEditorSceneColorViewport.reset(new CD3DX12_VIEWPORT(m_pEditorSceneColorBuffer.Get()));
+	m_pEditorSceneColorScissorRect.reset(new CD3DX12_RECT(0, 0, static_cast<LONG>(Width), static_cast<LONG>(Height)));
+
+	// ImGuiのSRVヒープ(スロット2)へ直接SRVを作成する(ImGui::Image()から参照できるようにするため).
+	D3D12_SHADER_RESOURCE_VIEW_DESC ColorSrvDesc = {};
+	ColorSrvDesc.Format                    = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	ColorSrvDesc.ViewDimension              = D3D12_SRV_DIMENSION_TEXTURE2D;
+	ColorSrvDesc.Texture2D.MipLevels        = 1;
+	ColorSrvDesc.Shader4ComponentMapping    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+
+	m_pDevice12->CreateShaderResourceView(
+		m_pEditorSceneColorBuffer.Get(),
+		&ColorSrvDesc,
+		m_pImGuiManagerForEditorSrv->GetEditorSceneTextureCpuHandle());
+
+	// 深度バッファはカラーと常に同サイズで使う(カメラの違う2パスで使い回さない).
+	ResizeEditorDepthTarget(Width, Height);
+
+	m_EditorSceneColorWidth = Width;
+	m_EditorSceneColorHeight = Height;
+}
+
+void DirectX12::ResizeEditorDepthTarget(UINT Width, UINT Height)
+{
+	m_pEditorDepthBuffer.Reset();
+	m_pEditorDepthHeap.Reset();
+
+	D3D12_RESOURCE_DESC DepthResourceDesc =
+		CD3DX12_RESOURCE_DESC::Tex2D(DXGI_FORMAT_R32_TYPELESS,
+		Width, Height);
+	DepthResourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
+
+	D3D12_HEAP_PROPERTIES DepthHeapProperty = {};
+	DepthHeapProperty.Type = D3D12_HEAP_TYPE_DEFAULT;
+	DepthHeapProperty.CPUPageProperty = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
+	DepthHeapProperty.MemoryPoolPreference = D3D12_MEMORY_POOL_UNKNOWN;
+
+	m_DepthClearValue.DepthStencil.Depth = 1.0f;
+	m_DepthClearValue.Format = DXGI_FORMAT_D32_FLOAT;
+
+	MyAssert::IsFailed(
+		_T("エディター深度バッファリソースを作成"),
+		&ID3D12Device::CreateCommittedResource, m_pDevice12.Get(),
+		&DepthHeapProperty,
+		D3D12_HEAP_FLAG_NONE,
+		&DepthResourceDesc,
+		D3D12_RESOURCE_STATE_DEPTH_WRITE,
+		&m_DepthClearValue,
+		IID_PPV_ARGS(m_pEditorDepthBuffer.ReleaseAndGetAddressOf()));
+
+	D3D12_DESCRIPTOR_HEAP_DESC DsvHeapDesc = {};
+	DsvHeapDesc.NumDescriptors = 1;
+	DsvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
+	DsvHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+
+	MyAssert::IsFailed(
+		_T("エディター深度ステンシルビュー用のデスクリプタヒープを作成"),
+		&ID3D12Device::CreateDescriptorHeap, m_pDevice12.Get(),
+		&DsvHeapDesc,
+		IID_PPV_ARGS(m_pEditorDepthHeap.ReleaseAndGetAddressOf()));
+
+	D3D12_DEPTH_STENCIL_VIEW_DESC DsvDesc = {};
+	DsvDesc.Format = DXGI_FORMAT_D32_FLOAT;
+	DsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
+	DsvDesc.Flags = D3D12_DSV_FLAG_NONE;
+
+	m_pDevice12->CreateDepthStencilView(
+		m_pEditorDepthBuffer.Get(),
+		&DsvDesc,
+		m_pEditorDepthHeap->GetCPUDescriptorHandleForHeapStart());
 }
 
 // 並列記録を開始する.
@@ -1141,6 +1390,32 @@ void DirectX12::CreateSceneDesc()
 		}
 		else {
 			std::cerr << "Error: m_pMappedSceneData[" << i << "] is null after mapping Scene Constant Buffer." << std::endl;
+		}
+
+		// 2系統目も同型で用意する(初回UpdateEditorSceneBuffer()までの間、変な絵にならないよう同じ初期値を入れる).
+		MyAssert::IsFailed(
+			_T("定数バッファ作成 (EditorScene)"),
+			&ID3D12Device::CreateCommittedResource, m_pDevice12.Get(),
+			&heapProp,
+			D3D12_HEAP_FLAG_NONE,
+			&resDesc,
+			D3D12_RESOURCE_STATE_GENERIC_READ,
+			nullptr,
+			IID_PPV_ARGS(m_pEditorSceneConstBuff[i].ReleaseAndGetAddressOf()));
+
+		MyAssert::IsFailed(
+			_T("エディターシーン情報のマップ"),
+			&ID3D12Resource::Map, m_pEditorSceneConstBuff[i].Get(),
+			0, nullptr,
+			reinterpret_cast<void**>(&m_pEditorMappedSceneData[i]));
+
+		if (m_pEditorMappedSceneData[i]) {
+			m_pEditorMappedSceneData[i]->view = initial_view;
+			m_pEditorMappedSceneData[i]->proj = initial_proj;
+			m_pEditorMappedSceneData[i]->eye  = eye_pos;
+		}
+		else {
+			std::cerr << "Error: m_pEditorMappedSceneData[" << i << "] is null after mapping Editor Scene Constant Buffer." << std::endl;
 		}
 	}
 }

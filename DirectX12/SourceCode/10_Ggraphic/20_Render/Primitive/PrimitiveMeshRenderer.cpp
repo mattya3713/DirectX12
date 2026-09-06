@@ -7,9 +7,6 @@
 
 #include "d3dx12.h"
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
-#include "00_Game/30_Camera/00_Base/CameraBase.h"
-#include "00_Game/30_Camera/99_Manager/CameraManager.h"
-#include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace
 {
@@ -150,17 +147,14 @@ void PrimitiveMeshRenderer::RegisterPrimitive(ePrimitiveShape Shape, const Direc
 	m_Pending.push_back({ Shape, World, Color });
 }
 
-void PrimitiveMeshRenderer::Draw()
+void PrimitiveMeshRenderer::Draw(const DirectX::XMMATRIX& ViewProj)
 {
 	if (m_Pending.empty() || m_pMappedConstantBuffer == nullptr) { return; }
-	CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>();
-	CameraBase* p_camera = p_camera_manager != nullptr ? p_camera_manager->GetActive() : nullptr;
-	if (p_camera == nullptr) { m_Pending.clear(); return; }
 
 	// インスタンスごとに専用の256バイトスロットへ書き込んでからDrawする
 	// (1個の定数バッファをループ内で使い回すと、コマンドリスト記録がGPU実行より
 	// 先に全て終わるため、GPU実行時には最後の内容しか残らない).
-	const DirectX::XMMATRIX view_proj = p_camera->GetViewProjMatrix();
+	const DirectX::XMMATRIX view_proj = ViewProj;
 	const D3D12_GPU_VIRTUAL_ADDRESS base_address = m_pConstantBuffer->GetGPUVirtualAddress();
 
 	ID3D12GraphicsCommandList* p_command_list = m_Dx12.GetCommandList().Get();

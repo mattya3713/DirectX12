@@ -24,6 +24,7 @@ class PooledEnemyFactory;
 class ModelPreviewPanel;
 class ThirdPersonCamera;
 class LockOnCamera;
+class DebugCamera;
 class CutScenePlayer;
 class ParticleSystem;
 class EventBus;
@@ -128,8 +129,13 @@ private:
 	void LoadLevelFromJson(const std::filesystem::path& Path); // レベルJSONから静的オブジェクト・スポーンを再構築する.
 	void SpawnEnemiesFromLevel(const struct LevelDesc& Level); // 敵スポーン計画をPool経由でEnemy実体へ変換する(容量枯渇等の失敗個体はログしてスキップ).
 
+	// 1パス分のシーン描画内容(UseParallelRecordingがfalseの間は並列スロットを使わずメインリストへ直列記録する.
+	// 並列スロットは1パス目で使用済みのため、2パス目(Scene View向け)は直列で記録する必要がある).
+	void DrawSceneContents(bool UseParallelRecording);
+
 	ThirdPersonCamera* m_pThirdPersonCamera = nullptr; // 追従対象を渡すための非所有ポインタ(所有はCameraManager).
 	LockOnCamera*      m_pLockOnCamera      = nullptr; // Player/Boss位置を渡すための非所有ポインタ(所有はCameraManager).
+	DebugCamera*       m_pDebugCamera       = nullptr; // Scene View用に常時Tickするための非所有ポインタ(所有はCameraManager).
 
 	bool m_IsGameOver = false;     // 勝敗確定フラグ(確定後はPlayer/Bossの更新を止める).
 	bool m_WinnerIsPlayer = false; // true=Player勝利(WIN). false=Boss勝利(LOSE).

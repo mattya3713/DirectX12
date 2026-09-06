@@ -17,6 +17,10 @@ public:
 
 	virtual void Update() override;
 
+	// 毎フレーム更新(HasInputFocusがfalseの間は回転・移動・ホイールを一切処理しない.
+	// 行列の再計算だけは行うため、毎フレーム呼ぶ必要がある).
+	void Update(bool HasInputFocus);
+
 	// 移動速度の設定.
 	void SetMoveSpeed(float Speed) noexcept;
 

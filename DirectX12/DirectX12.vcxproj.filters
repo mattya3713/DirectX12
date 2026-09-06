@@ -192,7 +192,10 @@
     <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\DebugConsole.h">
       <Filter>SourceCode\99_Utility\Debug\Imgui</Filter>
     </ClInclude>
-    <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\SceneView.h">
+    <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\GameView.h">
+      <Filter>SourceCode\99_Utility\Debug\Imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\EditorSceneView.h">
       <Filter>SourceCode\99_Utility\Debug\Imgui</Filter>
     </ClInclude>
     <ClInclude Include="SourceCode\99_Utility\Debug\Log\DebugLog.h">
@@ -398,7 +401,10 @@
     <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\DebugConsole.cpp">
       <Filter>SourceCode\99_Utility\Debug\Imgui</Filter>
     </ClCompile>
-    <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\SceneView.cpp">
+    <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\GameView.cpp">
+      <Filter>SourceCode\99_Utility\Debug\Imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\EditorSceneView.cpp">
       <Filter>SourceCode\99_Utility\Debug\Imgui</Filter>
     </ClCompile>
     <ClCompile Include="SourceCode\99_Utility\Debug\Log\DebugLog.cpp">

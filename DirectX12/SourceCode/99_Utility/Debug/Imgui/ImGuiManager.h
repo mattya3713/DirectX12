@@ -78,6 +78,10 @@ public:
 	D3D12_CPU_DESCRIPTOR_HANDLE GetSceneTextureCpuHandle() const noexcept;
 	D3D12_GPU_DESCRIPTOR_HANDLE GetSceneTextureGpuHandle() const noexcept;
 
+	// エディターScene View用の2系統目テクスチャ用ディスクリプタ(SRVヒープのスロット2).
+	D3D12_CPU_DESCRIPTOR_HANDLE GetEditorSceneTextureCpuHandle() const noexcept;
+	D3D12_GPU_DESCRIPTOR_HANDLE GetEditorSceneTextureGpuHandle() const noexcept;
+
 private:
 	// フォントSRV用のディスクリプタヒープを作成する.
 	bool CreateSrvHeap(DirectX12& Dx12);

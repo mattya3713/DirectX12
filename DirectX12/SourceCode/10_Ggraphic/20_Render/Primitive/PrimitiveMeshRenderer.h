@@ -21,7 +21,7 @@ public:
 	PrimitiveMeshRenderer& operator=(const PrimitiveMeshRenderer&) = delete;
 
 	void RegisterPrimitive(ePrimitiveShape Shape, const DirectX::XMMATRIX& World, const DirectX::XMFLOAT4& Color);
-	void Draw();
+	void Draw(const DirectX::XMMATRIX& ViewProj);
 
 private:
 	struct Vertex { DirectX::XMFLOAT3 Position; };
