@@ -658,6 +658,11 @@ void MainScene::Update()
 
 			ImGui::EndMenu();
 		}
+		if (ImGui::BeginMenu(IMGUI_JP("Layout"))) {
+			if (ImGui::MenuItem("Default", nullptr, m_LayoutPreset == LayoutPreset::Default)) { ApplyLayoutPreset(LayoutPreset::Default); }
+			if (ImGui::MenuItem("Game", nullptr, m_LayoutPreset == LayoutPreset::Game)) { ApplyLayoutPreset(LayoutPreset::Game); }
+			ImGui::EndMenu();
+		}
 		ImGui::EndMainMenuBar();
 	}
 #endif
@@ -856,6 +861,23 @@ void MainScene::DebugStartFinisherSequence()
 
 	m_upPlayer->ChargeUltByRatio(1.0f);
 	BeginFinisherSequence();
+}
+
+// 各パネルの表示/非表示へプリセットを一括反映する(nullptrのパネルは触らない).
+void MainScene::ApplyLayoutPreset(LayoutPreset Preset)
+{
+	const bool is_default = (Preset == LayoutPreset::Default);
+	Profiler::Instance().OpenRef() = is_default;
+	DebugConsole::OpenRef() = is_default;
+	GameView::OpenRef() = true;
+	EditorSceneView::OpenRef() = is_default;
+	if (m_upCombatTuningEditor) { m_upCombatTuningEditor->OpenRef() = is_default; }
+	CombatDebugHud::OpenRef() = false; // 既定・Game共通で非表示(Windowメニューから個別に開く).
+	if (m_upLevelEditor) { m_upLevelEditor->OpenRef() = is_default; }
+	if (m_upSoundEventEditor) { m_upSoundEventEditor->OpenRef() = is_default; }
+	if (m_upParticleEditor) { m_upParticleEditor->OpenRef() = is_default; }
+	if (m_upCutSceneEditor) { m_upCutSceneEditor->OpenRef() = is_default; }
+	m_LayoutPreset = Preset;
 }
 #endif
 

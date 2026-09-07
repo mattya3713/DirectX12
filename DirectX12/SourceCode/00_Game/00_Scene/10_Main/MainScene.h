@@ -152,4 +152,15 @@ private:
 
 	void TickFinisherSequence();      // ゲージ加速・成立判定・演出開始フックを毎フレーム処理する.
 	void BeginFinisherSequence();     // 撃破成立: 戦闘停止+イベント発行+演出開始フックを呼ぶ.
+#if _DEBUG
+	// レイアウトプリセット切替(Layoutメニュー用. 表示/非表示の一括切替のみでドック配置は変えない).
+	enum class LayoutPreset
+	{
+		Default, // 全パネル表示(既定のフル編集画面).
+		Game,    // Game Viewのみ(プレイテスト用).
+	};
+	LayoutPreset m_LayoutPreset = LayoutPreset::Default; // 直近適用プリセット(MenuItemの選択表示用).
+
+	void ApplyLayoutPreset(LayoutPreset Preset); // 各パネルのOpenRef()へプリセットを一括反映する.
+#endif
 };

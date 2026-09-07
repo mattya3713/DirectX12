@@ -548,3 +548,24 @@ DrawInstanced」の構造をそのまま流用)。
 対象外(今回のスコープ外): Level Editorの移動ギズモをScene View
 (DebugCamera視点)側で操作できるようにすること(引き続きGame View基準のまま)。
 Scene View内でのオブジェクト選択。カメラ間のトランジション演出。
+
+## 通常プレイ中にドッキングが効かないバグの修正 + レイアウトプリセット切替
+
+Game View + Scene View同時描画の実機確認中にユーザーから「これが見やすいわけ
+ない」(全パネルが重なって浮いている)と指摘を受け調査した結果、
+`DebugDockSpace::Draw()`(Unity風ドックレイアウトを構築する処理)が
+`Main.cpp`内で**AnimationTuningScene限定**の条件で呼ばれており、通常の
+MainSceneプレイ中は一度も呼ばれていなかったことが判明した。
+`DebugDockSpace.cpp`自体はMainScene/AnimationTuningScene両対応のレイアウトと
+して設計済み(役割が対応する枠に両シーンのパネルを割り当てる設計)だったため、
+呼び出し側の条件を外すだけで解決した(1行の条件式の話で、`DebugDockSpace.cpp`
+自体の設計は変更していない)。imgui.rul削除+再起動で、全パネルへ`DockId`が
+正しく割り当たることを確認済み。
+
+続けて「常に全パネル表示されている必要はない」という要望を受け、メイン
+メニューバーに「Layout」メニュー(Default/Gameの2プリセット)を追加した。
+`enum class LayoutPreset`+`ApplyLayoutPreset()`という薄い実装で、Defaultは
+既存の全パネル表示、Gameは Game View以外の全パネルを非表示にする
+(ドック配置自体は変更せず、各パネルの`OpenRef()`を一括で切り替えるだけ)。
+3つ目以降のプリセット追加やプリセットの永続化は対象外(将来必要になれば
+拡張しやすい形にはしてある)。
