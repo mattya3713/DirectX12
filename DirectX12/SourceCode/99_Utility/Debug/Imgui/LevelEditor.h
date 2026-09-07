@@ -95,6 +95,12 @@ private:
 	// 移動ギズモのヒットテスト・ドラッグ・描画登録(毎フレームDraw()の先頭で呼ぶ).
 	void UpdateGizmo();
 
+	// Hierarchy側ウィンドウ(ファイル選択・一覧・追加・検証)を描画する.
+	void DrawHierarchyPanel();
+
+	// Inspector側ウィンドウ(選択中アイテムの編集)を描画する.
+	void DrawInspectorPanel();
+
 private:
 	static constexpr const char* kJsonDir  = "Data\\Json\\Level";
 	static constexpr const char* kMstcDir  = "Data\\Model\\mmdl\\mstc";

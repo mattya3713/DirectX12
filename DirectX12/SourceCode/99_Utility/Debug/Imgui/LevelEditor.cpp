@@ -394,9 +394,17 @@ void LevelEditor::Draw()
 		}
 	}
 
+	DrawHierarchyPanel();
+	DrawInspectorPanel();
+}
+
+void LevelEditor::DrawHierarchyPanel()
+{
+	if (!m_bOpen) { return; }
+
 	ImGui::SetNextWindowPos(ImVec2(20.0f, 620.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(460.0f, 320.0f), ImGuiCond_FirstUseEver);
-	if (!ImGui::Begin(IMGUI_JP("Level Editor"), &m_bOpen)) { ImGui::End(); return; }
+	if (!ImGui::Begin(IMGUI_JP("Level Hierarchy"), &m_bOpen)) { ImGui::End(); return; }
 
 	// ----- ファイル選択・保存 -----
 	if (!m_FileNames.empty()) {
@@ -447,122 +455,48 @@ void LevelEditor::Draw()
 	ImGui::Separator();
 
 	// ----- シーンヒエラルキー -----
-	if (ImGui::CollapsingHeader(IMGUI_JP("Hierarchy"), ImGuiTreeNodeFlags_DefaultOpen)) {
-		if (ImGui::TreeNode(IMGUI_JP("Objects"))) {
-			for (size_t i = 0; i < m_Objects.size(); ++i) {
-				const std::string label = m_Objects[i].MstcFile + " #" + std::to_string(i);
-				const bool selected = m_SelectedType == eSelectedType::Object && m_SelectedIndex == i;
-				if (ImGui::Selectable(label.c_str(), selected)) {
-					m_SelectedType = eSelectedType::Object;
-					m_SelectedIndex = i;
-				}
+	if (ImGui::TreeNode(IMGUI_JP("Objects"))) {
+		for (size_t i = 0; i < m_Objects.size(); ++i) {
+			const std::string label = m_Objects[i].MstcFile + " #" + std::to_string(i);
+			const bool selected = m_SelectedType == eSelectedType::Object && m_SelectedIndex == i;
+			if (ImGui::Selectable(label.c_str(), selected)) {
+				m_SelectedType = eSelectedType::Object;
+				m_SelectedIndex = i;
 			}
-			ImGui::TreePop();
 		}
-		if (ImGui::TreeNode(IMGUI_JP("Primitives"))) {
-			for (size_t i = 0; i < m_Primitives.size(); ++i) {
-				char label[64];
-				std::snprintf(label, sizeof(label), "%s #%zu", PrimitiveShapeName(m_Primitives[i].Shape), i);
-				const bool selected = m_SelectedType == eSelectedType::Primitive && m_SelectedIndex == i;
-				if (ImGui::Selectable(label, selected)) {
-					m_SelectedType = eSelectedType::Primitive;
-					m_SelectedIndex = i;
-				}
-			}
-			ImGui::TreePop();
-		}
-		if (ImGui::TreeNode(IMGUI_JP("EnemySpawns"))) {
-			for (size_t i = 0; i < m_EnemySpawns.size(); ++i) {
-				const LevelEnemySpawnDesc& spawn = m_EnemySpawns[i];
-				const std::string name = spawn.InstanceName.empty() ? spawn.DefinitionId : spawn.InstanceName;
-				const bool selected = m_SelectedType == eSelectedType::EnemySpawn && m_SelectedIndex == i;
-				if (ImGui::Selectable((name + " #" + std::to_string(i)).c_str(), selected)) {
-					m_SelectedType = eSelectedType::EnemySpawn;
-					m_SelectedIndex = i;
-				}
-			}
-			ImGui::TreePop();
-		}
-		if (ImGui::Selectable(IMGUI_JP("Player Spawn"), m_SelectedType == eSelectedType::PlayerSpawn)) {
-			m_SelectedType = eSelectedType::PlayerSpawn;
-			m_SelectedIndex = 0;
-		}
-		if (ImGui::Selectable(IMGUI_JP("Boss Spawn"), m_SelectedType == eSelectedType::BossSpawn)) {
-			m_SelectedType = eSelectedType::BossSpawn;
-			m_SelectedIndex = 0;
-		}
+		ImGui::TreePop();
 	}
-
-	if (ImGui::CollapsingHeader(IMGUI_JP("Inspector"), ImGuiTreeNodeFlags_DefaultOpen)) {
-		if (m_SelectedType == eSelectedType::None) {
-			ImGuiManager::Text("Hierarchyから項目を選択してください.");
+	if (ImGui::TreeNode(IMGUI_JP("Primitives"))) {
+		for (size_t i = 0; i < m_Primitives.size(); ++i) {
+			char label[64];
+			std::snprintf(label, sizeof(label), "%s #%zu", PrimitiveShapeName(m_Primitives[i].Shape), i);
+			const bool selected = m_SelectedType == eSelectedType::Primitive && m_SelectedIndex == i;
+			if (ImGui::Selectable(label, selected)) {
+				m_SelectedType = eSelectedType::Primitive;
+				m_SelectedIndex = i;
+			}
 		}
-		else if (m_SelectedType == eSelectedType::Object && m_SelectedIndex < m_Objects.size()) {
-			LevelObjectDesc& object = m_Objects[m_SelectedIndex];
-			ImGuiManager::Combo("Mstc", object.MstcFile, m_MstcFileNames);
-			ImGuiManager::Input("Pos X", object.Position.x);
-			ImGuiManager::Input("Pos Y", object.Position.y);
-			ImGuiManager::Input("Pos Z", object.Position.z);
-			ImGuiManager::Input("Rot X(deg)", object.RotationDeg.x);
-			ImGuiManager::Input("Rot Y(deg)", object.RotationDeg.y);
-			ImGuiManager::Input("Rot Z(deg)", object.RotationDeg.z);
-			ImGuiManager::Tweak("Scale X", object.Scale.x, 0.01f, 50.0f);
-			ImGuiManager::Tweak("Scale Y", object.Scale.y, 0.01f, 50.0f);
-			ImGuiManager::Tweak("Scale Z", object.Scale.z, 0.01f, 50.0f);
-			if (ImGui::Button(IMGUI_JP("複製"))) { DuplicateSelected(); }
-			ImGui::SameLine();
-			if (ImGui::Button(IMGUI_JP("削除"))) { DeleteSelected(); }
+		ImGui::TreePop();
+	}
+	if (ImGui::TreeNode(IMGUI_JP("EnemySpawns"))) {
+		for (size_t i = 0; i < m_EnemySpawns.size(); ++i) {
+			const LevelEnemySpawnDesc& spawn = m_EnemySpawns[i];
+			const std::string name = spawn.InstanceName.empty() ? spawn.DefinitionId : spawn.InstanceName;
+			const bool selected = m_SelectedType == eSelectedType::EnemySpawn && m_SelectedIndex == i;
+			if (ImGui::Selectable((name + " #" + std::to_string(i)).c_str(), selected)) {
+				m_SelectedType = eSelectedType::EnemySpawn;
+				m_SelectedIndex = i;
+			}
 		}
-		else if (m_SelectedType == eSelectedType::Primitive && m_SelectedIndex < m_Primitives.size()) {
-			LevelPrimitiveDesc& primitive = m_Primitives[m_SelectedIndex];
-			const char* primitive_shapes[] = { "Box", "Plane", "Sphere", "Cylinder" };
-			int shape = static_cast<int>(primitive.Shape);
-			if (ImGui::Combo(IMGUI_JP("Shape"), &shape, primitive_shapes, 4)) { primitive.Shape = static_cast<ePrimitiveShape>(shape); }
-			ImGuiManager::Input("Pos X", primitive.Position.x);
-			ImGuiManager::Input("Pos Y", primitive.Position.y);
-			ImGuiManager::Input("Pos Z", primitive.Position.z);
-			ImGuiManager::Input("Rot X(deg)", primitive.RotationDeg.x);
-			ImGuiManager::Input("Rot Y(deg)", primitive.RotationDeg.y);
-			ImGuiManager::Input("Rot Z(deg)", primitive.RotationDeg.z);
-			ImGuiManager::Tweak("Scale X", primitive.Scale.x, 0.01f, 50.0f);
-			ImGuiManager::Tweak("Scale Y", primitive.Scale.y, 0.01f, 50.0f);
-			ImGuiManager::Tweak("Scale Z", primitive.Scale.z, 0.01f, 50.0f);
-			ImGui::ColorEdit4(IMGUI_JP("Color"), &primitive.Color.x);
-			ImGui::Checkbox(IMGUI_JP("Has Collision"), &primitive.HasCollision);
-			if (ImGui::Button(IMGUI_JP("複製"))) { DuplicateSelected(); }
-			ImGui::SameLine();
-			if (ImGui::Button(IMGUI_JP("削除"))) { DeleteSelected(); }
-		}
-		else if (m_SelectedType == eSelectedType::EnemySpawn && m_SelectedIndex < m_EnemySpawns.size()) {
-			LevelEnemySpawnDesc& spawn = m_EnemySpawns[m_SelectedIndex];
-			ImGuiManager::Combo("定義ID", spawn.DefinitionId, m_CatalogIds);
-			ImGuiManager::Input("InstanceName", spawn.InstanceName);
-			ImGuiManager::Input("Pos X", spawn.Position.x);
-			ImGuiManager::Input("Pos Y", spawn.Position.y);
-			ImGuiManager::Input("Pos Z", spawn.Position.z);
-			ImGuiManager::Input("Rot Y(deg)", spawn.RotationDeg.y);
-			ImGuiManager::Tweak("Scale X", spawn.Scale.x, 0.01f, 10.0f);
-			ImGuiManager::Tweak("Scale Y", spawn.Scale.y, 0.01f, 10.0f);
-			ImGuiManager::Tweak("Scale Z", spawn.Scale.z, 0.01f, 10.0f);
-			if (ImGui::Button(IMGUI_JP("複製"))) { DuplicateSelected(); }
-			ImGui::SameLine();
-			if (ImGui::Button(IMGUI_JP("削除"))) { DeleteSelected(); }
-		}
-		else if (m_SelectedType == eSelectedType::PlayerSpawn) {
-			ImGuiManager::CheckBox("Player Spawn有効", m_PlayerSpawn.HasValue);
-			ImGuiManager::Input("P Spawn X", m_PlayerSpawn.Position.x);
-			ImGuiManager::Input("P Spawn Y", m_PlayerSpawn.Position.y);
-			ImGuiManager::Input("P Spawn Z", m_PlayerSpawn.Position.z);
-			ImGuiManager::Input("P Spawn Yaw(deg)", m_PlayerSpawn.YawDeg);
-		}
-		else if (m_SelectedType == eSelectedType::BossSpawn) {
-			ImGuiManager::CheckBox("Boss Spawn有効", m_BossSpawn.HasValue);
-			ImGuiManager::Input("B Spawn X", m_BossSpawn.Position.x);
-			ImGuiManager::Input("B Spawn Y", m_BossSpawn.Position.y);
-			ImGuiManager::Input("B Spawn Z", m_BossSpawn.Position.z);
-			ImGuiManager::Input("B Spawn Yaw(deg)", m_BossSpawn.YawDeg);
-		}
-		else { m_SelectedType = eSelectedType::None; }
+		ImGui::TreePop();
+	}
+	if (ImGui::Selectable(IMGUI_JP("Player Spawn"), m_SelectedType == eSelectedType::PlayerSpawn)) {
+		m_SelectedType = eSelectedType::PlayerSpawn;
+		m_SelectedIndex = 0;
+	}
+	if (ImGui::Selectable(IMGUI_JP("Boss Spawn"), m_SelectedType == eSelectedType::BossSpawn)) {
+		m_SelectedType = eSelectedType::BossSpawn;
+		m_SelectedIndex = 0;
 	}
 
 	if (ImGui::Button(IMGUI_JP("オブジェクト追加")) && !m_MstcFileNames.empty()) {
@@ -606,6 +540,87 @@ void LevelEditor::Draw()
 				"%s[%s] %s", issue.IsError ? "E" : "W", issue.Path.c_str(), issue.Message.c_str());
 		}
 	}
+
+	ImGui::End();
+}
+
+void LevelEditor::DrawInspectorPanel()
+{
+	if (!m_bOpen) { return; }
+
+	ImGui::SetNextWindowPos(ImVec2(490.0f, 620.0f), ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSize(ImVec2(460.0f, 320.0f), ImGuiCond_FirstUseEver);
+	if (!ImGui::Begin(IMGUI_JP("Level Inspector"), &m_bOpen)) { ImGui::End(); return; }
+
+	if (m_SelectedType == eSelectedType::None) {
+		ImGuiManager::Text("Hierarchyから項目を選択してください.");
+	}
+	else if (m_SelectedType == eSelectedType::Object && m_SelectedIndex < m_Objects.size()) {
+		LevelObjectDesc& object = m_Objects[m_SelectedIndex];
+		ImGuiManager::Combo("Mstc", object.MstcFile, m_MstcFileNames);
+		ImGuiManager::Input("Pos X", object.Position.x);
+		ImGuiManager::Input("Pos Y", object.Position.y);
+		ImGuiManager::Input("Pos Z", object.Position.z);
+		ImGuiManager::Input("Rot X(deg)", object.RotationDeg.x);
+		ImGuiManager::Input("Rot Y(deg)", object.RotationDeg.y);
+		ImGuiManager::Input("Rot Z(deg)", object.RotationDeg.z);
+		ImGuiManager::Tweak("Scale X", object.Scale.x, 0.01f, 50.0f);
+		ImGuiManager::Tweak("Scale Y", object.Scale.y, 0.01f, 50.0f);
+		ImGuiManager::Tweak("Scale Z", object.Scale.z, 0.01f, 50.0f);
+		if (ImGui::Button(IMGUI_JP("複製"))) { DuplicateSelected(); }
+		ImGui::SameLine();
+		if (ImGui::Button(IMGUI_JP("削除"))) { DeleteSelected(); }
+	}
+	else if (m_SelectedType == eSelectedType::Primitive && m_SelectedIndex < m_Primitives.size()) {
+		LevelPrimitiveDesc& primitive = m_Primitives[m_SelectedIndex];
+		const char* primitive_shapes[] = { "Box", "Plane", "Sphere", "Cylinder" };
+		int shape = static_cast<int>(primitive.Shape);
+		if (ImGui::Combo(IMGUI_JP("Shape"), &shape, primitive_shapes, 4)) { primitive.Shape = static_cast<ePrimitiveShape>(shape); }
+		ImGuiManager::Input("Pos X", primitive.Position.x);
+		ImGuiManager::Input("Pos Y", primitive.Position.y);
+		ImGuiManager::Input("Pos Z", primitive.Position.z);
+		ImGuiManager::Input("Rot X(deg)", primitive.RotationDeg.x);
+		ImGuiManager::Input("Rot Y(deg)", primitive.RotationDeg.y);
+		ImGuiManager::Input("Rot Z(deg)", primitive.RotationDeg.z);
+		ImGuiManager::Tweak("Scale X", primitive.Scale.x, 0.01f, 50.0f);
+		ImGuiManager::Tweak("Scale Y", primitive.Scale.y, 0.01f, 50.0f);
+		ImGuiManager::Tweak("Scale Z", primitive.Scale.z, 0.01f, 50.0f);
+		ImGui::ColorEdit4(IMGUI_JP("Color"), &primitive.Color.x);
+		ImGui::Checkbox(IMGUI_JP("Has Collision"), &primitive.HasCollision);
+		if (ImGui::Button(IMGUI_JP("複製"))) { DuplicateSelected(); }
+		ImGui::SameLine();
+		if (ImGui::Button(IMGUI_JP("削除"))) { DeleteSelected(); }
+	}
+	else if (m_SelectedType == eSelectedType::EnemySpawn && m_SelectedIndex < m_EnemySpawns.size()) {
+		LevelEnemySpawnDesc& spawn = m_EnemySpawns[m_SelectedIndex];
+		ImGuiManager::Combo("定義ID", spawn.DefinitionId, m_CatalogIds);
+		ImGuiManager::Input("InstanceName", spawn.InstanceName);
+		ImGuiManager::Input("Pos X", spawn.Position.x);
+		ImGuiManager::Input("Pos Y", spawn.Position.y);
+		ImGuiManager::Input("Pos Z", spawn.Position.z);
+		ImGuiManager::Input("Rot Y(deg)", spawn.RotationDeg.y);
+		ImGuiManager::Tweak("Scale X", spawn.Scale.x, 0.01f, 10.0f);
+		ImGuiManager::Tweak("Scale Y", spawn.Scale.y, 0.01f, 10.0f);
+		ImGuiManager::Tweak("Scale Z", spawn.Scale.z, 0.01f, 10.0f);
+		if (ImGui::Button(IMGUI_JP("複製"))) { DuplicateSelected(); }
+		ImGui::SameLine();
+		if (ImGui::Button(IMGUI_JP("削除"))) { DeleteSelected(); }
+	}
+	else if (m_SelectedType == eSelectedType::PlayerSpawn) {
+		ImGuiManager::CheckBox("Player Spawn有効", m_PlayerSpawn.HasValue);
+		ImGuiManager::Input("P Spawn X", m_PlayerSpawn.Position.x);
+		ImGuiManager::Input("P Spawn Y", m_PlayerSpawn.Position.y);
+		ImGuiManager::Input("P Spawn Z", m_PlayerSpawn.Position.z);
+		ImGuiManager::Input("P Spawn Yaw(deg)", m_PlayerSpawn.YawDeg);
+	}
+	else if (m_SelectedType == eSelectedType::BossSpawn) {
+		ImGuiManager::CheckBox("Boss Spawn有効", m_BossSpawn.HasValue);
+		ImGuiManager::Input("B Spawn X", m_BossSpawn.Position.x);
+		ImGuiManager::Input("B Spawn Y", m_BossSpawn.Position.y);
+		ImGuiManager::Input("B Spawn Z", m_BossSpawn.Position.z);
+		ImGuiManager::Input("B Spawn Yaw(deg)", m_BossSpawn.YawDeg);
+	}
+	else { m_SelectedType = eSelectedType::None; }
 
 	ImGui::End();
 }

@@ -53,9 +53,10 @@ void DebugDockSpace::Draw()
 
 		// 左下: シーン固有のワールド/階層ツール(役割対応).
 		ImGui::DockBuilderDockWindow("Scene", left);
-		ImGui::DockBuilderDockWindow("Level Editor", left);
+		ImGui::DockBuilderDockWindow("Level Hierarchy", left);
 
 		// 右上: シーン固有のアクター調整ツール(役割対応).
+		ImGui::DockBuilderDockWindow("Level Inspector", right_top);
 		ImGui::DockBuilderDockWindow("Animation Editor", right_top);
 		ImGui::DockBuilderDockWindow(LocalizationTable::Instance().GetText("combat_tuning.title").c_str(), right_top);
 
