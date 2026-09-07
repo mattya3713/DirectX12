@@ -24,6 +24,9 @@ public:
 	// 移動速度の設定.
 	void SetMoveSpeed(float Speed) noexcept;
 
+	// 指定座標へ注視点を向け、現在の向きを保ったまま一定距離まで後退する.
+	void FocusOn(const DirectX::XMFLOAT3& Target) noexcept;
+
 private:
 	float m_MoveSpeed;		// 移動速度.
 	float m_SlowMoveSpeed;	// Shift押下時の低速移動速度.

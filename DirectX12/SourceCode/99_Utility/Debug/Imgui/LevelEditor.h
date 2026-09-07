@@ -55,6 +55,9 @@ public:
 	// 保存・読込でレベルJSONが確定するたびに呼ばれるコールバックを設定する.
 	void SetOnLevelChanged(std::function<void(const std::filesystem::path&)> Callback);
 
+	// Fキー等でカメラフォーカスが要求されたときに呼ばれるコールバックを設定する.
+	void SetOnFocusRequested(std::function<void(const DirectX::XMFLOAT3&)> Callback);
+
 	// 現在編集中のレベルJSONパス.
 	const std::filesystem::path& GetCurrentPath() const noexcept { return m_SelectedPath; }
 
@@ -82,6 +85,12 @@ private:
 
 	// 選択中オブジェクトのPositionへのポインタ(未選択・範囲外ならnullptr).
 	DirectX::XMFLOAT3* GetSelectedPosition();
+
+	// 選択中アイテムを削除する(未選択・範囲外なら何もしない).
+	void DeleteSelected();
+
+	// 選択中アイテムを直後に複製する(未選択・範囲外なら何もしない).
+	void DuplicateSelected();
 
 	// 移動ギズモのヒットテスト・ドラッグ・描画登録(毎フレームDraw()の先頭で呼ぶ).
 	void UpdateGizmo();
@@ -118,6 +127,7 @@ private:
 	LevelLintReport  m_LintReport;        // 最新の検証結果(検証ボタン・保存/読込時に更新).
 
 	std::function<void(const std::filesystem::path&)> m_OnLevelChanged; // レベル確定時のコールバック.
+	std::function<void(const DirectX::XMFLOAT3&)> m_OnFocusRequested; // カメラフォーカス要求時のコールバック.
 
 	bool m_bOpen = true; // 表示中か(既定でオープン. 統合エンジンとして起動直後から使える見た目にするため).
 };

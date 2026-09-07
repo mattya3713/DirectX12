@@ -268,6 +268,9 @@ void MainScene::Create()
 		m_upLevelEditor->SetOnLevelChanged([this](const std::filesystem::path& Path) {
 			LoadLevelFromJson(Path);
 		});
+		m_upLevelEditor->SetOnFocusRequested([this](const DirectX::XMFLOAT3& Target) {
+			if (m_pDebugCamera) { m_pDebugCamera->FocusOn(Target); }
+		});
 
 		m_upParticleEditor = std::make_unique<ParticleSystemEditor>();
 
@@ -632,6 +635,11 @@ void MainScene::Update()
 	// エンジン風メインメニューバー: 個別のフローティングパネルへ分散させず、
 	// 全デバッグウィンドウの開閉をここへ一本化する(バラバラのエディタ群ではなく
 	// 1つの統合エンジンに見せるための入口).
+	// Layoutプリセット切替(Ctrl+1=Default・Ctrl+2=Game. テキスト入力中は奪わない).
+	if (!ImGui::GetIO().WantTextInput && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) {
+		if (Input::IsKeyDown('1')) { ApplyLayoutPreset(LayoutPreset::Default); }
+		if (Input::IsKeyDown('2')) { ApplyLayoutPreset(LayoutPreset::Game); }
+	}
 	if (ImGui::BeginMainMenuBar()) {
 		if (ImGui::BeginMenu(IMGUI_JP("Window"))) {
 			ImGui::SeparatorText(IMGUI_JP("System"));
@@ -659,8 +667,8 @@ void MainScene::Update()
 			ImGui::EndMenu();
 		}
 		if (ImGui::BeginMenu(IMGUI_JP("Layout"))) {
-			if (ImGui::MenuItem("Default", nullptr, m_LayoutPreset == LayoutPreset::Default)) { ApplyLayoutPreset(LayoutPreset::Default); }
-			if (ImGui::MenuItem("Game", nullptr, m_LayoutPreset == LayoutPreset::Game)) { ApplyLayoutPreset(LayoutPreset::Game); }
+			if (ImGui::MenuItem("Default", "Ctrl+1", m_LayoutPreset == LayoutPreset::Default)) { ApplyLayoutPreset(LayoutPreset::Default); }
+			if (ImGui::MenuItem("Game", "Ctrl+2", m_LayoutPreset == LayoutPreset::Game)) { ApplyLayoutPreset(LayoutPreset::Game); }
 			ImGui::EndMenu();
 		}
 		ImGui::EndMainMenuBar();

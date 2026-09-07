@@ -14,6 +14,7 @@ namespace {
 	// ホイール1ノッチあたりの前後移動量(1フレームの経過時間に依存させない.
 	// ノッチは離散的な入力であり、フレームレートで移動量が変わってしまうのは不自然なため).
 	constexpr float ZOOM_STEP          = 1.0f;
+	constexpr float FOCUS_DISTANCE     = 8.0f;
 }
 
 DebugCamera::DebugCamera()
@@ -37,6 +38,20 @@ DebugCamera::~DebugCamera()
 void DebugCamera::SetMoveSpeed(float Speed) noexcept
 {
 	m_MoveSpeed = Speed;
+}
+
+void DebugCamera::FocusOn(const DirectX::XMFLOAT3& Target) noexcept
+{
+	const DirectX::XMFLOAT3 forward = GetForward();
+	const DirectX::XMVECTOR v_position = DirectX::XMVectorSubtract(
+		DirectX::XMLoadFloat3(&Target),
+		DirectX::XMVectorScale(DirectX::XMLoadFloat3(&forward), FOCUS_DISTANCE));
+	DirectX::XMFLOAT3 position{};
+	DirectX::XMStoreFloat3(&position, v_position);
+	SetPosition(position);
+	SetLook(Target);
+
+	UpdateViewProjection();
 }
 
 void DebugCamera::Update()

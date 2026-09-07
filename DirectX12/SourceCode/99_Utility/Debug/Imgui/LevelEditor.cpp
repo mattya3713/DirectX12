@@ -168,6 +168,11 @@ void LevelEditor::SetOnLevelChanged(std::function<void(const std::filesystem::pa
 	m_OnLevelChanged = std::move(Callback);
 }
 
+void LevelEditor::SetOnFocusRequested(std::function<void(const DirectX::XMFLOAT3&)> Callback)
+{
+	m_OnFocusRequested = std::move(Callback);
+}
+
 DirectX::XMFLOAT3* LevelEditor::GetSelectedPosition()
 {
 	switch (m_SelectedType)
@@ -184,6 +189,51 @@ DirectX::XMFLOAT3* LevelEditor::GetSelectedPosition()
 		return &m_BossSpawn.Position;
 	default:
 		return nullptr;
+	}
+}
+
+void LevelEditor::DeleteSelected()
+{
+	switch (m_SelectedType)
+	{
+	case eSelectedType::Object:
+		if (m_SelectedIndex >= m_Objects.size()) { return; }
+		m_Objects.erase(m_Objects.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex));
+		m_SelectedType = eSelectedType::None;
+		return;
+	case eSelectedType::Primitive:
+		if (m_SelectedIndex >= m_Primitives.size()) { return; }
+		m_Primitives.erase(m_Primitives.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex));
+		m_SelectedType = eSelectedType::None;
+		return;
+	case eSelectedType::EnemySpawn:
+		if (m_SelectedIndex >= m_EnemySpawns.size()) { return; }
+		m_EnemySpawns.erase(m_EnemySpawns.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex));
+		m_SelectedType = eSelectedType::None;
+		return;
+	default:
+		return;
+	}
+}
+
+void LevelEditor::DuplicateSelected()
+{
+	switch (m_SelectedType)
+	{
+	case eSelectedType::Object:
+		if (m_SelectedIndex >= m_Objects.size()) { return; }
+		m_Objects.insert(m_Objects.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex) + 1, m_Objects[m_SelectedIndex]);
+		return;
+	case eSelectedType::Primitive:
+		if (m_SelectedIndex >= m_Primitives.size()) { return; }
+		m_Primitives.insert(m_Primitives.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex) + 1, m_Primitives[m_SelectedIndex]);
+		return;
+	case eSelectedType::EnemySpawn:
+		if (m_SelectedIndex >= m_EnemySpawns.size()) { return; }
+		m_EnemySpawns.insert(m_EnemySpawns.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex) + 1, m_EnemySpawns[m_SelectedIndex]);
+		return;
+	default:
+		return;
 	}
 }
 
@@ -335,6 +385,15 @@ void LevelEditor::Draw()
 
 	UpdateGizmo();
 
+	// 選択中アイテムのキー操作(テキスト入力中は奪わない).
+	if (!ImGui::GetIO().WantTextInput && m_SelectedType != eSelectedType::None) {
+		if (Input::IsKeyDown(VK_DELETE)) { DeleteSelected(); }
+		if (Input::IsKeyDown('D') && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) { DuplicateSelected(); }
+		if (Input::IsKeyDown('F') && m_OnFocusRequested) {
+			if (DirectX::XMFLOAT3* p_position = GetSelectedPosition()) { m_OnFocusRequested(*p_position); }
+		}
+	}
+
 	ImGui::SetNextWindowPos(ImVec2(20.0f, 620.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(460.0f, 320.0f), ImGuiCond_FirstUseEver);
 	if (!ImGui::Begin(IMGUI_JP("Level Editor"), &m_bOpen)) { ImGui::End(); return; }
@@ -450,9 +509,9 @@ void LevelEditor::Draw()
 			ImGuiManager::Tweak("Scale X", object.Scale.x, 0.01f, 50.0f);
 			ImGuiManager::Tweak("Scale Y", object.Scale.y, 0.01f, 50.0f);
 			ImGuiManager::Tweak("Scale Z", object.Scale.z, 0.01f, 50.0f);
-			if (ImGui::Button(IMGUI_JP("複製"))) { m_Objects.insert(m_Objects.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex) + 1, object); }
+			if (ImGui::Button(IMGUI_JP("複製"))) { DuplicateSelected(); }
 			ImGui::SameLine();
-			if (ImGui::Button(IMGUI_JP("削除"))) { m_Objects.erase(m_Objects.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex)); m_SelectedType = eSelectedType::None; }
+			if (ImGui::Button(IMGUI_JP("削除"))) { DeleteSelected(); }
 		}
 		else if (m_SelectedType == eSelectedType::Primitive && m_SelectedIndex < m_Primitives.size()) {
 			LevelPrimitiveDesc& primitive = m_Primitives[m_SelectedIndex];
@@ -470,9 +529,9 @@ void LevelEditor::Draw()
 			ImGuiManager::Tweak("Scale Z", primitive.Scale.z, 0.01f, 50.0f);
 			ImGui::ColorEdit4(IMGUI_JP("Color"), &primitive.Color.x);
 			ImGui::Checkbox(IMGUI_JP("Has Collision"), &primitive.HasCollision);
-			if (ImGui::Button(IMGUI_JP("複製"))) { m_Primitives.insert(m_Primitives.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex) + 1, primitive); }
+			if (ImGui::Button(IMGUI_JP("複製"))) { DuplicateSelected(); }
 			ImGui::SameLine();
-			if (ImGui::Button(IMGUI_JP("削除"))) { m_Primitives.erase(m_Primitives.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex)); m_SelectedType = eSelectedType::None; }
+			if (ImGui::Button(IMGUI_JP("削除"))) { DeleteSelected(); }
 		}
 		else if (m_SelectedType == eSelectedType::EnemySpawn && m_SelectedIndex < m_EnemySpawns.size()) {
 			LevelEnemySpawnDesc& spawn = m_EnemySpawns[m_SelectedIndex];
@@ -485,9 +544,9 @@ void LevelEditor::Draw()
 			ImGuiManager::Tweak("Scale X", spawn.Scale.x, 0.01f, 10.0f);
 			ImGuiManager::Tweak("Scale Y", spawn.Scale.y, 0.01f, 10.0f);
 			ImGuiManager::Tweak("Scale Z", spawn.Scale.z, 0.01f, 10.0f);
-			if (ImGui::Button(IMGUI_JP("複製"))) { m_EnemySpawns.insert(m_EnemySpawns.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex) + 1, spawn); }
+			if (ImGui::Button(IMGUI_JP("複製"))) { DuplicateSelected(); }
 			ImGui::SameLine();
-			if (ImGui::Button(IMGUI_JP("削除"))) { m_EnemySpawns.erase(m_EnemySpawns.begin() + static_cast<std::ptrdiff_t>(m_SelectedIndex)); m_SelectedType = eSelectedType::None; }
+			if (ImGui::Button(IMGUI_JP("削除"))) { DeleteSelected(); }
 		}
 		else if (m_SelectedType == eSelectedType::PlayerSpawn) {
 			ImGuiManager::CheckBox("Player Spawn有効", m_PlayerSpawn.HasValue);
