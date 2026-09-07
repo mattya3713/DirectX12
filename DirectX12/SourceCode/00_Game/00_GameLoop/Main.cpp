@@ -239,10 +239,12 @@ void Main::Update()
 #endif
 
 #if _DEBUG
-    if (m_upSceneManager && m_upSceneManager->IsAnimationTuningActive()) {
-        // ドッキング対象のBegin()より先にホストを提出し、ImGuiのドッキング処理順を保証する.
-        DebugDockSpace::Draw();
-    }
+    // ドッキング対象のBegin()より先にホストを提出し、ImGuiのドッキング処理順を保証する.
+    // MainScene/AnimationTuningScene両方のパネルが同じドックレイアウトを共有する設計のため
+    // (DebugDockSpace.cpp参照. 両シーンは同時に存在しないので枠を奪い合わない)、
+    // シーン種別を問わず毎フレーム呼ぶ(以前はAnimationTuning限定だったため、通常プレイ中は
+    // ドッキングホストが一切提出されずLevel Editor等の全パネルが未ドッキングのまま散らばっていた).
+    DebugDockSpace::Draw();
 #endif
 
     if (m_upSceneManager) {
