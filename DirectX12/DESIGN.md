@@ -569,3 +569,24 @@ MainSceneプレイ中は一度も呼ばれていなかったことが判明し�
 (ドック配置自体は変更せず、各パネルの`OpenRef()`を一括で切り替えるだけ)。
 3つ目以降のプリセット追加やプリセットの永続化は対象外(将来必要になれば
 拡張しやすい形にはしてある)。
+
+## 操作効率化: キーボードショートカット + Level Editorのパネル分割
+
+「操作感や効率を考えてUIを作って」という要望を受け、3つの改善を行った。
+
+1. Layoutプリセット切替に`Ctrl+1`(Default)/`Ctrl+2`(Game)のショートカットを
+   追加(メニュー操作の手間を減らす)。
+2. Level Editorの選択中アイテムに`Delete`=削除、`Ctrl+D`=複製、`F`=カメラ
+   フォーカスのショートカットを追加。削除/複製は既存のボタンとロジックを
+   `DeleteSelected()`/`DuplicateSelected()`へ統一している。フォーカスは
+   `LevelEditor::SetOnFocusRequested()`という`SetOnLevelChanged()`と同型の
+   コールバックで`MainScene`経由`DebugCamera::FocusOn()`を呼ぶ(現在の向きを
+   保ったまま一定距離まで後退して対象を注視する、という軽量な実装)。
+   いずれもImGuiの`WantTextInput`中は発火しないようガードしてある。
+3. Level EditorのHierarchy/Inspectorを、1つのウィンドウの縦積みから
+   独立した2ウィンドウ(`Level Hierarchy`/`Level Inspector`)へ分割し、
+   Unity同様に左右へ並べて同時に広く見られるようにした。選択状態
+   (`m_SelectedType`/`m_SelectedIndex`)は変更していないため、ギズモや
+   上記ショートカットの動作はそのまま。両ウィンドウは`m_bOpen`を共有する
+   ため、Windowメニューの項目数は増えていない(意図的な設計判断。
+   個別開閉が必要になれば分離を検討する)。
