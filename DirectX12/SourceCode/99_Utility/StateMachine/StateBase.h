@@ -37,6 +37,9 @@ public:
 	// ステート遷移を許可するか(既定では許可する).
 	virtual bool CanChangeState() const { return true; }
 
+	// プール再利用時に所有者を差し替える(Enterより前に呼ばれる前提).
+	void Reset(FSM_Owner* pOwner) noexcept { m_pOwner = pOwner; }
+
 protected:
 	FSM_Owner* m_pOwner; // このステートの所有者(非所有).
 };

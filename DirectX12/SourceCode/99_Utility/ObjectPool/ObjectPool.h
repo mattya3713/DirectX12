@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include <cassert>
-#include <concepts>
 #include <functional>
 #include <limits>
 #include <memory>
@@ -15,9 +14,6 @@
 **********************************************************************************/
 
 template<typename T>
-concept Poolable = requires(T t) { t.Reset(); };
-
-template<typename T>
 class ObjectPool final
 {
 public:
@@ -29,7 +25,7 @@ public:
 	ObjectPool(ObjectPool&&)                 = delete;
 	ObjectPool& operator=(ObjectPool&&)      = delete;
 
-	// 再利用時の初期化はReset()へ任せる.
+	// 再利用時の初期化はAcquireと同じ引数のReset()へ任せる.
 	template<typename... Args>
 	T* Acquire(Args&&... Args_)
 	{
@@ -49,9 +45,9 @@ public:
 			m_Free.pop_back();
 		}
 
-		if constexpr (Poolable<T>)
+		if constexpr (requires { p_object->Reset(std::forward<Args>(Args_)...); })
 		{
-			p_object->Reset();
+			p_object->Reset(std::forward<Args>(Args_)...);
 		}
 
 		const std::size_t owned_index = m_OwnedIndices.at(p_object);
@@ -90,7 +86,7 @@ public:
 
 	// プール返却デリータ付きshared_ptrとして取得する(shared_ptrの最後の参照が
 	// 切れた時点でプールへ返却される. プールはこのshared_ptrより長生きすること).
-	// 新規生成時に必要なコンストラクタ引数を渡せる(再利用時は未使用).
+	// 新規生成時に必要なコンストラクタ引数を渡せる(再利用時はResetへ転送される).
 	template<typename... Args>
 	std::shared_ptr<T> AcquireShared(Args&&... Args_)
 	{
