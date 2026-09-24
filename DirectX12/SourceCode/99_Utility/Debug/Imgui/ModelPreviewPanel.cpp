@@ -10,6 +10,7 @@
 #include "99_Utility/Debug/Imgui/AnimationEditor.h"
 #include "99_Utility/Debug/Imgui/ActionTimelineEditor.h"
 #include "99_Utility/Debug/Imgui/ImGuiManager.h"
+#include "99_Utility/Debug/Log/DebugLog.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 #include "99_Utility/String/String.h"
 
@@ -88,9 +89,12 @@ void ModelPreviewPanel::LoadModel(int Index)
 		m_SelectedDisplayName = model.DisplayName;
 	}
 	catch (const std::runtime_error& Msg) {
-		// エラーメッセージを表示(未捕捉のまま伝播させてabortするのを防ぐ).
-		std::wstring w_str = MyString::StringToWString(Msg.what());
-		_ASSERT_EXPR(false, w_str.c_str());
+		// 読込失敗はログに残すだけに留める(1モデルの読込失敗でアプリ全体を
+		// 止めないため. m_upActorは関数冒頭でreset済みなので未設定のままになる).
+		if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
+			p_debug_log->LogError("ModelPreviewPanel: モデル読込に失敗しました: " + std::string(Msg.what()));
+		}
+		m_SelectedDisplayName.clear();
 	}
 }
 
