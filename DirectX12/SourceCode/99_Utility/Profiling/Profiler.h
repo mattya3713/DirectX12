@@ -60,6 +60,13 @@ private:
 	Profiler& operator=(Profiler&&)      = delete;
 
 private:
+	static constexpr float kDisplayRefreshInterval = 0.5f; // 表示スナップショットの更新間隔.
+
 	std::map<std::string, float> m_CpuMilliseconds; // CPU計測結果(ラベル→ms).
 	bool m_bOpen = true; // 表示中か(既定は表示. Windowメニューから切り替える).
+	float m_DisplayRefreshTimer = kDisplayRefreshInterval; // 表示更新用の積算時間(初回は即更新する).
+	float m_DisplayFps = 0.0f; // 表示用FPS(スナップショット).
+	float m_DisplayDeltaMs = 0.0f; // 表示用デルタタイム(ms. スナップショット).
+	std::map<std::string, float> m_DisplayCpuMilliseconds; // 表示用CPU計測結果(ラベル→ms).
+	std::map<std::string, float> m_DisplayGpuMilliseconds; // 表示用GPU計測結果(ラベル→ms. 負値は計測中).
 };

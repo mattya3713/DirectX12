@@ -89,17 +89,37 @@ void Profiler::GpuEnd(const char* pLabel)
 void Profiler::DrawImGui()
 {
 	if (!m_bOpen) { return; }
+
+	// 表示だけ間引く(計測自体は毎フレーム継続する).
+	m_DisplayRefreshTimer += GameTime::GetDeltaTime();
+	if (m_DisplayRefreshTimer >= kDisplayRefreshInterval)
+	{
+		m_DisplayRefreshTimer -= kDisplayRefreshInterval;
+		const float delta_time = GameTime::GetDeltaTime();
+		m_DisplayFps = (delta_time > 0.0f) ? (1.0f / delta_time) : 0.0f;
+		m_DisplayDeltaMs = delta_time * 1000.0f;
+		m_DisplayCpuMilliseconds = m_CpuMilliseconds;
+		m_DisplayGpuMilliseconds.clear();
+		DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+		if (p_dx12 && p_dx12->IsGpuProfilingAvailable())
+		{
+			for (const GpuScope& scope : GpuScopes())
+			{
+				m_DisplayGpuMilliseconds[scope.Label] =
+					p_dx12->ReadGpuMilliseconds(scope.StartIndex, scope.EndIndex);
+			}
+		}
+	}
+
 	if (!ImGui::Begin("Profiler", &m_bOpen)) { ImGui::End(); return; }
 
 	// FPS・デルタタイム(旧DebugHudから統合. 常時表示のため折り畳み不要).
-	const float delta_time = GameTime::GetDeltaTime();
-	const float fps = (delta_time > 0.0f) ? (1.0f / delta_time) : 0.0f;
-	ImGui::Text("FPS: %.1f (%.3f ms)", fps, delta_time * 1000.0f);
+	ImGui::Text("FPS: %.1f (%.3f ms)", m_DisplayFps, m_DisplayDeltaMs);
 	ImGui::Separator();
 
 	if (ImGui::CollapsingHeader("CPU", ImGuiTreeNodeFlags_DefaultOpen))
 	{
-		for (const auto& [label, ms] : m_CpuMilliseconds)
+		for (const auto& [label, ms] : m_DisplayCpuMilliseconds)
 		{
 			ImGui::Text("%-16s %8.3f ms", label.c_str(), ms);
 		}
@@ -108,14 +128,13 @@ void Profiler::DrawImGui()
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 	if (p_dx12 && p_dx12->IsGpuProfilingAvailable() && ImGui::CollapsingHeader("GPU", ImGuiTreeNodeFlags_DefaultOpen))
 	{
-		for (const GpuScope& scope : GpuScopes())
+		for (const auto& [label, gpu_ms] : m_DisplayGpuMilliseconds)
 		{
-			const float gpu_ms = p_dx12->ReadGpuMilliseconds(scope.StartIndex, scope.EndIndex);
 			if (gpu_ms >= 0.0f) {
-				ImGui::Text("%-16s %8.3f ms", scope.Label.c_str(), gpu_ms);
+				ImGui::Text("%-16s %8.3f ms", label.c_str(), gpu_ms);
 			}
 			else {
-				ImGui::Text("%-16s %s", scope.Label.c_str(), IMGUI_JP("(計測中)"));
+				ImGui::Text("%-16s %s", label.c_str(), IMGUI_JP("(計測中)"));
 			}
 		}
 	}
