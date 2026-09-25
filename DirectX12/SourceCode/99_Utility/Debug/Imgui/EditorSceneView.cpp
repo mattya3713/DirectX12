@@ -7,7 +7,11 @@
 namespace
 {
 	ImVec2 s_ContentSize = { 0.0f, 0.0f };
-	bool s_IsOpen = true;
+	// 既定で閉じておく: Scene Viewが開いていると毎フレーム2回(Game View分+Scene View分)
+	// シーン全体を描画するコストが常時かかり、通常プレイ中も60fps予算ギリギリの描画時間
+	// (実測15〜17ms/フレーム)が張り付いてアニメーションが常時ガタつく原因になっていた.
+	// エディター用途で使う時だけWindow/Layoutメニューから開く運用にする.
+	bool s_IsOpen = false;
 	bool s_IsHovered = false;
 }
 
