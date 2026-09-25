@@ -267,7 +267,6 @@ void Main::Draw()
     if (!m_pDx12) return;
 
     Profiler::ScopedTimer cpu_timer("CPU:Draw");
-    Profiler::Instance().GpuBegin("GPU:Frame");
 
 #if _DEBUG
     const bool is_editor_scene = m_upSceneManager && m_upSceneManager->IsAnimationTuningActive();
@@ -280,6 +279,13 @@ void Main::Draw()
     // 巻き戻り再生中はリングの保存画(既にポストプロセス適用済み)をそのまま出すため、二重掛けを避けて素通しにする.
     const bool use_post_process = (m_upPostProcess != nullptr) && !m_pDx12->IsRewindActive();
     m_pDx12->BeginDraw(is_editor_scene || use_post_process);
+
+    // GPU:FrameのBeginはBeginDraw()より後で行う(BeginDraw()がこのフレーム用に
+    // コマンドリストをReset()するため、それより前に書き込んだタイムスタンプクエリは
+    // Reset()で握りつぶされ、記録されたことにならない. 結果としてGPU:Frameの開始値が
+    // 更新されず、Endだけが毎フレーム進むことで「経過時間がずっと増え続ける」ように
+    // 見えるバグになっていた).
+    Profiler::Instance().GpuBegin("GPU:Frame");
 
     // デバッグHUD(FPS・デルタタイム)はProfilerパネルへ統合済み(DebugHudは廃止).
 	DebugConsole::Draw();
