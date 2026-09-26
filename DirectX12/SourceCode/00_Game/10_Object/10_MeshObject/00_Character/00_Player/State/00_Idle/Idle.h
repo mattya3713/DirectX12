@@ -20,6 +20,10 @@ namespace PlayerState {
 
 		void Enter() override;
 		void Update() override;
+
+	private:
+		float m_ElapsedTime = 0.0f; // Idle突入からの経過時間(秒).
+		float m_PreviousBobOffset = 0.0f; // 直前フレームで加えたY方向の揺れ量(差分計算用).
 	};
 
 } // namespace PlayerState
