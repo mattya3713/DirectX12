@@ -89,8 +89,8 @@ private:
 	// テクスチャがなければレンダラーの白テクスチャを返す.
 	MyComPtr<ID3D12Resource> LoadTexture(const std::string& Path);
 
-	// FinalMatrix全ボーン分書き込む.
-	void UpdateBoneMatrices();
+	// FinalMatrixを全ボーン分、指定フレームスロットのBone Bufferへ書き込む.
+	void UpdateBoneMatrices(UINT FrameSlot);
 
 private:
 	MmdlRenderer& m_Renderer;
@@ -110,6 +110,7 @@ private:
 	// (他クラスもSpriteRenderer等と同様、シンボルではなく直値2で持つのがこのプロジェクトの慣例).
 	static constexpr UINT kFrameBufferCount = 2;
 
+	DirectX::XMMATRIX             m_WorldMatrix = DirectX::XMMatrixIdentity(); // 最後にSetWorldMatrix()された値(毎フレーム今回のスロットへ書き戻す).
 	MyComPtr<ID3D12Resource>      m_pTransformConstantBuffer[kFrameBufferCount];
 	PMX::TransformConstantBuffer* m_pMappedTransformCB[kFrameBufferCount] {};
 

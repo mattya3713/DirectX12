@@ -130,14 +130,24 @@ MmdlActor::MmdlActor(std::shared_ptr<MmdlResource> Resource, MmdlRenderer& Rende
 
 MmdlActor::~MmdlActor()
 {
-	if (m_pMappedTransformCB && m_pTransformConstantBuffer) {
-		m_pTransformConstantBuffer->Unmap(0, nullptr);
-		m_pMappedTransformCB = nullptr;
+	for (UINT i = 0; i < kFrameBufferCount; ++i)
+	{
+		if (m_pMappedTransformCB[i] && m_pTransformConstantBuffer[i]) {
+			m_pTransformConstantBuffer[i]->Unmap(0, nullptr);
+			m_pMappedTransformCB[i] = nullptr;
+		}
+		if (m_pMappedBoneTransforms[i] && m_pBoneTransformBuffer[i]) {
+			m_pBoneTransformBuffer[i]->Unmap(0, nullptr);
+			m_pMappedBoneTransforms[i] = nullptr;
+		}
 	}
-	if (m_pMappedBoneTransforms && m_pBoneTransformBuffer) {
-		m_pBoneTransformBuffer->Unmap(0, nullptr);
-		m_pMappedBoneTransforms = nullptr;
-	}
+}
+
+void MmdlActor::SetWorldMatrix(const DirectX::XMMATRIX& World) noexcept
+{
+	m_WorldMatrix = World;
+	const UINT slot = m_Dx12.GetCurrentBackBufferIndex() % kFrameBufferCount;
+	if (m_pMappedTransformCB[slot]) { m_pMappedTransformCB[slot]->World = World; }
 }
 
 void MmdlActor::PlayAnimation(const std::string& ClipName)
@@ -184,12 +194,15 @@ void MmdlActor::Update()
 		if (m_BlendElapsed >= kBlendDuration) { m_IsBlending = false; }
 	}
 
-	UpdateBoneMatrices();
+	// 今フレームの書き込み先スロットは、GPUが前フレームの描画で読んでいるスロットとは別になる.
+	const UINT slot = m_Dx12.GetCurrentBackBufferIndex() % kFrameBufferCount;
+	if (m_pMappedTransformCB[slot]) { m_pMappedTransformCB[slot]->World = m_WorldMatrix; }
+	UpdateBoneMatrices(slot);
 }
 
-void MmdlActor::UpdateBoneMatrices()
+void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 {
-	if (!m_pMappedBoneTransforms || m_Skeleton.Bones.empty()) { return; }
+	if (!m_pMappedBoneTransforms[FrameSlot] || m_Skeleton.Bones.empty()) { return; }
 
 	const XSkeleton::AnimationClip* p_clip =
 		(m_CurrentClipIndex >= 0 && static_cast<size_t>(m_CurrentClipIndex) < m_Skeleton.Clips.size())
@@ -285,7 +298,7 @@ void MmdlActor::UpdateBoneMatrices()
 
 		// スキニング行列 = オフセット行列(メッシュ座標系→バインド時のボーン座標系) *
 		// ボーンの現在のワールド変換(行ベクトル規約のためオフセットを先に掛ける).
-		m_pMappedBoneTransforms[i] = DirectX::XMMatrixMultiply(offset, world);
+		m_pMappedBoneTransforms[FrameSlot][i] = DirectX::XMMatrixMultiply(offset, world);
 	}
 
 	// ボーンのワールド位置を記録する(ラグドール等の外部参照用).
@@ -311,21 +324,25 @@ void MmdlActor::Draw()
 	D3D12_GPU_DESCRIPTOR_HANDLE scene_cbv_handle = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 	command_list->SetGraphicsRootDescriptorTable(RP_SCENE_CBV, scene_cbv_handle);
 
+	// Update()/SetWorldMatrix()が書いたスロットと同じもの(Present()を挟まないので一致する).
+	const UINT frame_slot = m_Dx12.GetCurrentBackBufferIndex() % kFrameBufferCount;
+
 	D3D12_GPU_DESCRIPTOR_HANDLE transform_cbv_handle = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
-	transform_cbv_handle.ptr += descriptor_size;
+	transform_cbv_handle.ptr += static_cast<UINT64>(1 + frame_slot) * descriptor_size; // Scene CBV分 + フレームスロット分.
 	command_list->SetGraphicsRootDescriptorTable(RP_TRANSFORM_CBV, transform_cbv_handle);
 
 	D3D12_GPU_DESCRIPTOR_HANDLE bone_srv_handle = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 	bone_srv_handle.ptr += descriptor_size;                                                          // Scene CBV分.
-	bone_srv_handle.ptr += descriptor_size;                                                          // Transform CBV分.
+	bone_srv_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size;                 // Transform CBV全スロット分.
 	bone_srv_handle.ptr += static_cast<UINT64>(m_ModelData.Materials.size()) * 4 * descriptor_size; // 全マテリアルセット分.
+	bone_srv_handle.ptr += static_cast<UINT64>(frame_slot) * descriptor_size;                        // Bone SRVのフレームスロット分.
 	command_list->SetGraphicsRootDescriptorTable(RP_BONE_SRV, bone_srv_handle);
 
 	D3D12_GPU_DESCRIPTOR_HANDLE shadow_srv_handle = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 	shadow_srv_handle.ptr += descriptor_size;                                                        // Scene CBV分.
-	shadow_srv_handle.ptr += descriptor_size;                                                        // Transform CBV分.
+	shadow_srv_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size;               // Transform CBV全スロット分.
 	shadow_srv_handle.ptr += static_cast<UINT64>(m_ModelData.Materials.size()) * 4 * descriptor_size; // 全マテリアルセット分.
-	shadow_srv_handle.ptr += descriptor_size;                                                        // Bone SRV分.
+	shadow_srv_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size;               // Bone SRV全スロット分.
 	command_list->SetGraphicsRootDescriptorTable(RP_SHADOW_SRV, shadow_srv_handle);
 
 	unsigned int index_offset = 0;
@@ -335,7 +352,7 @@ void MmdlActor::Draw()
 
 		D3D12_GPU_DESCRIPTOR_HANDLE material_table_handle = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 		material_table_handle.ptr += descriptor_size; // Scene CBV分.
-		material_table_handle.ptr += descriptor_size; // Transform CBV分.
+		material_table_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size; // Transform CBV全スロット分.
 		material_table_handle.ptr += static_cast<UINT64>(i) * 4 * descriptor_size;
 		command_list->SetGraphicsRootDescriptorTable(RP_MATERIAL_TABLE_CBV_SRV, material_table_handle);
 
