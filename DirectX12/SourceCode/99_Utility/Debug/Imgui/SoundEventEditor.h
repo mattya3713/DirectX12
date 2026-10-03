@@ -68,5 +68,5 @@ private:
 	int                                                          m_Selected     = -1; // 選択中イベント(-1=なし).
 	std::string                                                  m_PresetName   = "sound_events"; // プリセット名入力.
 	std::unordered_map<std::string, std::chrono::steady_clock::time_point> m_LastPlayed; // Cooldown用の最終再生時刻.
-	bool m_bOpen = true; // 表示中か(既定でオープン. 統合エンジンとして起動直後から使える見た目にするため).
+	bool m_bOpen = false; // 表示中か(既定は非表示. 作業時だけWindowメニューから開く運用にする).
 };

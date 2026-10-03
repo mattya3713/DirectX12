@@ -135,5 +135,5 @@ private:
 	std::function<void(const std::filesystem::path&)> m_OnLevelChanged; // レベル確定時のコールバック.
 	std::function<void(const DirectX::XMFLOAT3&)> m_OnFocusRequested; // カメラフォーカス要求時のコールバック.
 
-	bool m_bOpen = true; // 表示中か(既定でオープン. 統合エンジンとして起動直後から使える見た目にするため).
+	bool m_bOpen = false; // 表示中か(既定は非表示. レベル編集時だけWindowメニューから開く運用にする).
 };

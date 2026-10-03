@@ -233,6 +233,12 @@ public:
 	}
 	UINT GetFrameIndex() const noexcept { return m_FrameIndex; }
 
+	// Update()時点(その回のBeginDraw()より前)でも安全に使える「今フレームのバックバッファIndex」.
+	// m_FrameIndex(GetFrameIndex())は前フレームの値のままなので、Update()中の書き込み先スロット
+	// 決定にはこちらを使うこと(UpdateSceneBuffer()と同じ理由. Present()を挟まない限り
+	// この回のBeginDraw()が求める値と一致する).
+	UINT GetCurrentBackBufferIndex() const noexcept { return m_pSwapChain ? m_pSwapChain->GetCurrentBackBufferIndex() : 0; }
+
 	// バックバッファの解像度を返す(Sprite2D等の画面座標→NDC変換用).
 	UINT GetBackBufferWidth() const noexcept { return m_SwapChainDesc.Width; }
 	UINT GetBackBufferHeight() const noexcept { return m_SwapChainDesc.Height; }

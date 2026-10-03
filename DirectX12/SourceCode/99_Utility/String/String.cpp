@@ -85,10 +85,8 @@ namespace MyString
 	{
 		try {
 			// std::stof を使って文字列から浮動小数点数に変換.
-			return std::stof(str); 
+			return std::stof(str);
 		}
-	
-		// TODO : 例外処理を作る.
 		catch (const std::invalid_argument& e) {
 			// 無効な引数が渡された場合の例外処理.
 			std::cerr << "引数無効だぜ: " << e.what() << std::endl;
@@ -100,29 +98,11 @@ namespace MyString
 		return 0.0f;
 	}
 
-	// 文字列をfloatへ変換.
+	// 文字列をboolへ変換.
 	bool Stob(std::string str)
 	{
-		try {
-			// 文字列がtrueか1ならtrueを返す.
-			if (str == "true" || str == "1") {
-				return true;
-			}
-			else {
-				return false;
-			}
-		}
-
-		// TODO : 例外処理を作る.
-		catch (const std::invalid_argument& e) {
-			// 無効な引数が渡された場合の例外処理.
-			std::cerr << "引数無効だぜ: " << e.what() << std::endl;
-		}
-		catch (const std::out_of_range& e) {
-			std::cerr << "数値が範囲外だぜ: " << e.what() << std::endl;
-		}
-		// エラーが発生した場合はデフォルトで 0.0 を返す.
-		return 0.0f;
+		// 文字列がtrueか1ならtrueを返す.
+		return (str == "true" || str == "1");
 	}
 
 	// ワイド文字をマルチバイトに変換.

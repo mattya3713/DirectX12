@@ -394,45 +394,57 @@ void MmdlActor::CreateResources()
 	m_IndexBufferView.Format         = DXGI_FORMAT_R32_UINT;
 	m_IndexBufferView.SizeInBytes    = static_cast<UINT>(m_ModelData.Indices.size()) * Model::GPU_INDEX_SIZE;
 
-	// ===== Transform Constant Buffer (b1) =====
+	// ===== Transform Constant Buffer (b1). CPUがUpdate()中に直接上書きし、GPUはDraw()で
+	// 即参照する常時マップ済みバッファのため、kFrameBufferCount本作ってフレームごとに
+	// 書き分ける(CPU/GPUのパイプライニング競合を避けるため. ヘッダのコメント参照) =====
 	const UINT transform_cbv_size_aligned = (sizeof(PMX::TransformConstantBuffer) + 255) & ~255;
 	D3D12_RESOURCE_DESC transform_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(transform_cbv_size_aligned);
-	MyAssert::IsFailed(_T("MmdlActor: Transform Constant Bufferの作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(),
-		&upload_heap_properties, D3D12_HEAP_FLAG_NONE, &transform_buffer_desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-		IID_PPV_ARGS(m_pTransformConstantBuffer.ReleaseAndGetAddressOf()));
-	MyAssert::IsFailed(_T("MmdlActor: Transform Constant Bufferをマップ"), &ID3D12Resource::Map, m_pTransformConstantBuffer.Get(),
-		0, nullptr, (void**)&m_pMappedTransformCB);
+	for (UINT i = 0; i < kFrameBufferCount; ++i)
+	{
+		MyAssert::IsFailed(_T("MmdlActor: Transform Constant Bufferの作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(),
+			&upload_heap_properties, D3D12_HEAP_FLAG_NONE, &transform_buffer_desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+			IID_PPV_ARGS(m_pTransformConstantBuffer[i].ReleaseAndGetAddressOf()));
+		MyAssert::IsFailed(_T("MmdlActor: Transform Constant Bufferをマップ"), &ID3D12Resource::Map, m_pTransformConstantBuffer[i].Get(),
+			0, nullptr, (void**)&m_pMappedTransformCB[i]);
+	}
 
 	// ボーン行列バッファはSkinSlot単位(SkinWeights.matrixOffsetは(メッシュ,ボーン)の組ごとに
 	// 異なりうるため、ボーン数ではなくSkinSlot数で確保する. 詳細はMMdlSkeletonData.h参照).
 	const UINT bone_count = static_cast<UINT>(std::max<size_t>(m_Skeleton.SkinSlots.size(), 1));
-	m_pMappedTransformCB->World     = DirectX::XMMatrixIdentity();
-	m_pMappedTransformCB->BoneCount = bone_count;
+	for (UINT i = 0; i < kFrameBufferCount; ++i)
+	{
+		m_pMappedTransformCB[i]->World     = DirectX::XMMatrixIdentity();
+		m_pMappedTransformCB[i]->BoneCount = bone_count;
+	}
 
 	// ===== Bone StructuredBuffer (t3、実SkinSlot数ぶん. スキニングされないファイルでも
-	// ダミーの単位行列1要素を確保しておく(ルートシグネチャ上、有効なSRVが必要なため)) =====
+	// ダミーの単位行列1要素を確保しておく(ルートシグネチャ上、有効なSRVが必要なため)).
+	// Transform CBと同じ理由でkFrameBufferCount本作る =====
 	D3D12_RESOURCE_DESC bone_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(static_cast<UINT64>(bone_count) * sizeof(DirectX::XMMATRIX));
-	MyAssert::IsFailed(_T("MmdlActor: Bone StructuredBufferの作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(),
-		&upload_heap_properties, D3D12_HEAP_FLAG_NONE, &bone_buffer_desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-		IID_PPV_ARGS(m_pBoneTransformBuffer.ReleaseAndGetAddressOf()));
-	MyAssert::IsFailed(_T("MmdlActor: Bone StructuredBufferをマップ"), &ID3D12Resource::Map, m_pBoneTransformBuffer.Get(),
-		0, nullptr, (void**)&m_pMappedBoneTransforms);
+	for (UINT i = 0; i < kFrameBufferCount; ++i)
+	{
+		MyAssert::IsFailed(_T("MmdlActor: Bone StructuredBufferの作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(),
+			&upload_heap_properties, D3D12_HEAP_FLAG_NONE, &bone_buffer_desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+			IID_PPV_ARGS(m_pBoneTransformBuffer[i].ReleaseAndGetAddressOf()));
+		MyAssert::IsFailed(_T("MmdlActor: Bone StructuredBufferをマップ"), &ID3D12Resource::Map, m_pBoneTransformBuffer[i].Get(),
+			0, nullptr, (void**)&m_pMappedBoneTransforms[i]);
 
-	if (m_Skeleton.SkinSlots.empty())
-	{
-		m_pMappedBoneTransforms[0] = DirectX::XMMatrixIdentity();
-	}
-	else
-	{
-		UpdateBoneMatrices(); // バインドポーズ(未再生状態)を初期値として書き込む.
+		if (m_Skeleton.SkinSlots.empty())
+		{
+			m_pMappedBoneTransforms[i][0] = DirectX::XMMatrixIdentity();
+		}
+		else
+		{
+			UpdateBoneMatrices(i); // バインドポーズ(未再生状態)を全フレームスロットへ初期値として書き込む.
+		}
 	}
 
 	// ===== CBV/SRV/UAV ディスクリプタヒープ =====
 	UINT total_descriptors = 0;
 	total_descriptors += 1; // RP_SCENE_CBV (b0)
-	total_descriptors += 1; // RP_TRANSFORM_CBV (b1)
+	total_descriptors += kFrameBufferCount; // RP_TRANSFORM_CBV (b1). フレームごとに実体を分けるため複数持つ.
 	total_descriptors += (1 + 3) * static_cast<UINT>(m_ModelData.Materials.size()); // マテリアルごとの (CBV + BaseTex + ToonTex + SphTex)
-	total_descriptors += 1; // RP_BONE_SRV (t3)
+	total_descriptors += kFrameBufferCount; // RP_BONE_SRV (t3). 同上.
 	total_descriptors += 1; // RP_SHADOW_SRV (ピクセルシェーダーt3. MmdlRenderer共有のシャドウマップ).
 
 	D3D12_DESCRIPTOR_HEAP_DESC heap_desc = {};
@@ -459,13 +471,17 @@ void MmdlActor::CreateResources()
 	current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 	current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 
-	// --- RP_TRANSFORM_CBV (b1) ---
-	D3D12_CONSTANT_BUFFER_VIEW_DESC transform_cbv_desc = {};
-	transform_cbv_desc.BufferLocation = m_pTransformConstantBuffer->GetGPUVirtualAddress();
-	transform_cbv_desc.SizeInBytes    = transform_cbv_size_aligned;
-	m_Dx12.GetDevice()->CreateConstantBufferView(&transform_cbv_desc, current_cpu_handle);
-	current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
-	current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
+	// --- RP_TRANSFORM_CBV (b1). kFrameBufferCount本分並べて作る(Draw()側でフレームIndex分だけ
+	// オフセットして選ぶ. 詳細はヘッダのコメント参照) ---
+	for (UINT i = 0; i < kFrameBufferCount; ++i)
+	{
+		D3D12_CONSTANT_BUFFER_VIEW_DESC transform_cbv_desc = {};
+		transform_cbv_desc.BufferLocation = m_pTransformConstantBuffer[i]->GetGPUVirtualAddress();
+		transform_cbv_desc.SizeInBytes    = transform_cbv_size_aligned;
+		m_Dx12.GetDevice()->CreateConstantBufferView(&transform_cbv_desc, current_cpu_handle);
+		current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
+		current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
+	}
 
 	// --- マテリアルごとの (CBV + BaseTex SRV + ToonTex SRV + SphTex SRV) ---
 	const int material_buffer_size_aligned = (Model::GPU_MATERIAL_SIZE + 255) & ~255;
@@ -567,18 +583,21 @@ void MmdlActor::CreateResources()
 	}
 	if (p_mapped_material_upload) { p_material_upload_buffer->Unmap(0, nullptr); }
 
-	// --- RP_BONE_SRV (t3) ---
-	D3D12_SHADER_RESOURCE_VIEW_DESC bone_srv_desc = {};
-	bone_srv_desc.Shader4ComponentMapping   = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-	bone_srv_desc.Format                    = DXGI_FORMAT_UNKNOWN;
-	bone_srv_desc.ViewDimension              = D3D12_SRV_DIMENSION_BUFFER;
-	bone_srv_desc.Buffer.FirstElement        = 0;
-	bone_srv_desc.Buffer.NumElements         = bone_count;
-	bone_srv_desc.Buffer.StructureByteStride = sizeof(DirectX::XMMATRIX);
-	bone_srv_desc.Buffer.Flags               = D3D12_BUFFER_SRV_FLAG_NONE;
-	m_Dx12.GetDevice()->CreateShaderResourceView(m_pBoneTransformBuffer.Get(), &bone_srv_desc, current_cpu_handle);
-	current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
-	current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
+	// --- RP_BONE_SRV (t3). kFrameBufferCount本分並べて作る(TransformCBVと同じ理由) ---
+	for (UINT i = 0; i < kFrameBufferCount; ++i)
+	{
+		D3D12_SHADER_RESOURCE_VIEW_DESC bone_srv_desc = {};
+		bone_srv_desc.Shader4ComponentMapping   = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+		bone_srv_desc.Format                    = DXGI_FORMAT_UNKNOWN;
+		bone_srv_desc.ViewDimension              = D3D12_SRV_DIMENSION_BUFFER;
+		bone_srv_desc.Buffer.FirstElement        = 0;
+		bone_srv_desc.Buffer.NumElements         = bone_count;
+		bone_srv_desc.Buffer.StructureByteStride = sizeof(DirectX::XMMATRIX);
+		bone_srv_desc.Buffer.Flags               = D3D12_BUFFER_SRV_FLAG_NONE;
+		m_Dx12.GetDevice()->CreateShaderResourceView(m_pBoneTransformBuffer[i].Get(), &bone_srv_desc, current_cpu_handle);
+		current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
+		current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
+	}
 
 	// --- RP_SHADOW_SRV (ピクセルシェーダーt3. MmdlRenderer共有のシャドウ深度バッファを参照するだけ) ---
 	if (ID3D12Resource* p_shadow_map = m_Renderer.GetShadowMapResource())

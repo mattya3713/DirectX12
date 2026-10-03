@@ -26,5 +26,5 @@ public:
 private:
 	ParticleSystem::EmitterParams m_Params;      // 編集中のパラメータ.
 	std::string                   m_PresetName = "default_hit"; // プリセット名入力.
-	bool                          m_bOpen = true; // 表示中か(既定でオープン. 統合エンジンとして起動直後から使える見た目にするため).
+	bool                          m_bOpen = false; // 表示中か(既定は非表示. 作業時だけWindowメニューから開く運用にする).
 };

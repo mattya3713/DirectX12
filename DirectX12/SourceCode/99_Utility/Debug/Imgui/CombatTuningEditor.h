@@ -276,5 +276,5 @@ private:
 	// 直接入力による不正値の検出記録(空なら問題なし). リセット/保存/読込の操作で消える.
 	std::string m_InvalidInputLog;
 	bool m_WasSaveBlocked = false; // 保存直前の再検証で弾いて保存しなかった場合の表示用.
-	bool m_bOpen = true; // 表示中か(既定でオープン. 統合エンジンとして起動直後から使える見た目にするため).
+	bool m_bOpen = false; // 表示中か(既定は非表示. 調整作業時だけWindowメニューから開く運用にする).
 };

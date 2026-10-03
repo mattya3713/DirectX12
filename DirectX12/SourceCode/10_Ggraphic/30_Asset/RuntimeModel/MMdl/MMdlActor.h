@@ -40,7 +40,7 @@ public:
 	// ワールド行列を設定する(移動・回転・拡縮の反映用).
 	// NOTE: 描画後にTransformを戻してはいけない. TransformCBは永続マップされており、
 	//       書き込みは即GPUから参照される(戻すと次フレームの描画に一瞬前フレームの行列が残る).
-	void SetWorldMatrix(const DirectX::XMMATRIX& World) noexcept { if (m_pMappedTransformCB) { m_pMappedTransformCB->World = World; } }
+	void SetWorldMatrix(const DirectX::XMMATRIX& World) noexcept;
 
 	// 名前でアニメーションクリップを再生する(見つからない場合は何もしない).
 	void PlayAnimation(const std::string& ClipName);
@@ -103,11 +103,18 @@ private:
 	MyComPtr<ID3D12Resource> m_pIndexBuffer;
 	D3D12_INDEX_BUFFER_VIEW  m_IndexBufferView;
 
-	MyComPtr<ID3D12Resource>      m_pTransformConstantBuffer;
-	PMX::TransformConstantBuffer* m_pMappedTransformCB = nullptr;
+	// TransformCB(b1)・Bone StructuredBuffer(t3)はCPUがUpdate()中に直接上書きし、GPUはDraw()で
+	// 即参照する常時マップ済みバッファのため、DirectX12::FrameBufferCount分持って
+	// CPU/GPUのフレームパイプライニング競合(前フレームの描画がまだ読んでいる最中に
+	// 次フレームの値で上書きしてしまう)を避ける. 値はDirectX12::FrameBufferCountと合わせること
+	// (他クラスもSpriteRenderer等と同様、シンボルではなく直値2で持つのがこのプロジェクトの慣例).
+	static constexpr UINT kFrameBufferCount = 2;
 
-	MyComPtr<ID3D12Resource>  m_pBoneTransformBuffer; // StructuredBuffer<float4x4>(t3). ボーン数ぶん.
-	DirectX::XMMATRIX*        m_pMappedBoneTransforms = nullptr;
+	MyComPtr<ID3D12Resource>      m_pTransformConstantBuffer[kFrameBufferCount];
+	PMX::TransformConstantBuffer* m_pMappedTransformCB[kFrameBufferCount] {};
+
+	MyComPtr<ID3D12Resource>  m_pBoneTransformBuffer[kFrameBufferCount]; // StructuredBuffer<float4x4>(t3). ボーン数ぶん.
+	DirectX::XMMATRIX*        m_pMappedBoneTransforms[kFrameBufferCount] {};
 
 	MyComPtr<ID3D12DescriptorHeap> m_pCbvSrvUavHeap;
 	UINT m_CbvSrvUavDescriptorSize = 0;
