@@ -12,6 +12,9 @@
 #include "99_Utility/Debug/Log/DebugLog.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 #include "..\\..\\..\\Data\\Library\\DirectXTex\\Common\\d3dx12.h"
+#if _DEBUG
+#include "10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h"
+#endif
 
 namespace {
 
@@ -58,6 +61,81 @@ namespace {
 } // namespace
 
 namespace {
+	void RebuildLegWorlds(const XSkeleton::SkeletalData& Skeleton,
+		const std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds, int Start)
+	{
+		for (size_t i = static_cast<size_t>(Start); i < Worlds.size(); ++i)
+		{
+			const int parent = Skeleton.Bones[i].ParentIndex;
+			Worlds[i] = parent >= 0 ? DirectX::XMMatrixMultiply(Locals[i], Worlds[parent]) : Locals[i];
+		}
+	}
+
+	void RotateLegJoint(const XSkeleton::SkeletalData& Skeleton, std::vector<DirectX::XMMATRIX>& Locals,
+		std::vector<DirectX::XMMATRIX>& Worlds, int Joint, DirectX::XMVECTOR From, DirectX::XMVECTOR To)
+	{
+		const float from_length = DirectX::XMVectorGetX(DirectX::XMVector3Length(From));
+		const float to_length = DirectX::XMVectorGetX(DirectX::XMVector3Length(To));
+		if (from_length < 0.0001f || to_length < 0.0001f) { return; }
+		From = DirectX::XMVectorScale(From, 1.0f / from_length);
+		To = DirectX::XMVectorScale(To, 1.0f / to_length);
+		const float dot = std::clamp(DirectX::XMVectorGetX(DirectX::XMVector3Dot(From, To)), -1.0f, 1.0f);
+		DirectX::XMVECTOR axis = DirectX::XMVector3Cross(From, To);
+		const float axis_length = DirectX::XMVectorGetX(DirectX::XMVector3Length(axis));
+		if (axis_length < 0.0001f) { return; }
+		axis = DirectX::XMVectorScale(axis, 1.0f / axis_length);
+		const DirectX::XMVECTOR position = Worlds[Joint].r[3];
+		DirectX::XMMATRIX rotated = DirectX::XMMatrixMultiply(Worlds[Joint], DirectX::XMMatrixRotationAxis(axis, std::acos(dot)));
+		rotated.r[3] = position;
+		const int parent = Skeleton.Bones[Joint].ParentIndex;
+		Locals[Joint] = parent >= 0
+			? DirectX::XMMatrixMultiply(rotated, DirectX::XMMatrixInverse(nullptr, Worlds[parent])) : rotated;
+		RebuildLegWorlds(Skeleton, Locals, Worlds, Joint);
+	}
+
+	void SolveLeg(const XSkeleton::SkeletalData& Skeleton, std::vector<DirectX::XMMATRIX>& Locals,
+		std::vector<DirectX::XMMATRIX>& Worlds, int Upper, int Lower, int Ankle, DirectX::XMVECTOR Target)
+	{
+		const DirectX::XMVECTOR hip = Worlds[Upper].r[3];
+		const DirectX::XMVECTOR knee = Worlds[Lower].r[3];
+		const DirectX::XMVECTOR foot = Worlds[Ankle].r[3];
+		const float upper_length = DirectX::XMVectorGetX(DirectX::XMVector3Length(DirectX::XMVectorSubtract(knee, hip)));
+		const float lower_length = DirectX::XMVectorGetX(DirectX::XMVector3Length(DirectX::XMVectorSubtract(foot, knee)));
+		if (upper_length < 0.0001f || lower_length < 0.0001f) { return; }
+		const DirectX::XMVECTOR offset = DirectX::XMVectorSubtract(Target, hip);
+		const float raw_distance = DirectX::XMVectorGetX(DirectX::XMVector3Length(offset));
+		if (raw_distance < 0.0001f) { return; }
+		const DirectX::XMVECTOR direction = DirectX::XMVectorScale(offset, 1.0f / raw_distance);
+		const float distance = std::clamp(raw_distance,
+			std::fabs(upper_length - lower_length) + 0.001f, upper_length + lower_length - 0.001f);
+		const DirectX::XMVECTOR reachable = DirectX::XMVectorAdd(hip, DirectX::XMVectorScale(direction, distance));
+		DirectX::XMVECTOR pole = DirectX::XMVectorSubtract(knee, hip);
+		pole = DirectX::XMVectorSubtract(pole, DirectX::XMVectorScale(direction,
+			DirectX::XMVectorGetX(DirectX::XMVector3Dot(pole, direction))));
+		if (DirectX::XMVectorGetX(DirectX::XMVector3Length(pole)) < 0.0001f)
+		{
+			pole = DirectX::XMVector3Cross(direction, DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f));
+			if (DirectX::XMVectorGetX(DirectX::XMVector3Length(pole)) < 0.0001f)
+			{
+				pole = DirectX::XMVector3Cross(direction, DirectX::XMVectorSet(1.0f, 0.0f, 0.0f, 0.0f));
+			}
+		}
+		pole = DirectX::XMVector3Normalize(pole);
+		const float along = (upper_length * upper_length - lower_length * lower_length + distance * distance) / (2.0f * distance);
+		const float bend = std::sqrt(std::max(0.0f, upper_length * upper_length - along * along));
+		const DirectX::XMVECTOR desired_knee = DirectX::XMVectorAdd(
+			DirectX::XMVectorAdd(hip, DirectX::XMVectorScale(direction, along)), DirectX::XMVectorScale(pole, bend));
+		const DirectX::XMMATRIX original_ankle = Worlds[Ankle];
+		RotateLegJoint(Skeleton, Locals, Worlds, Upper,
+			DirectX::XMVectorSubtract(knee, hip), DirectX::XMVectorSubtract(desired_knee, hip));
+		RotateLegJoint(Skeleton, Locals, Worlds, Lower,
+			DirectX::XMVectorSubtract(Worlds[Ankle].r[3], Worlds[Lower].r[3]),
+			DirectX::XMVectorSubtract(reachable, Worlds[Lower].r[3]));
+		DirectX::XMMATRIX corrected_ankle = original_ankle;
+		corrected_ankle.r[3] = Worlds[Ankle].r[3];
+		Locals[Ankle] = DirectX::XMMatrixMultiply(corrected_ankle, DirectX::XMMatrixInverse(nullptr, Worlds[Lower]));
+		RebuildLegWorlds(Skeleton, Locals, Worlds, Ankle);
+	}
 
 	// MmdlResourceのプロセス共通キャッシュ(同じmsknパスの二重ロード防止用).
 	AssetManager<MmdlResource>& GetResourceCache() noexcept
@@ -148,6 +226,103 @@ void MmdlActor::SetWorldMatrix(const DirectX::XMMATRIX& World) noexcept
 	m_WorldMatrix = World;
 	const UINT slot = m_Dx12.GetCurrentBackBufferIndex() % kFrameBufferCount;
 	if (m_pMappedTransformCB[slot]) { m_pMappedTransformCB[slot]->World = World; }
+}
+
+void MmdlActor::SetFootIKEnabled(bool Enabled) noexcept
+{
+	if (m_FootIKEnabled == Enabled) { return; }
+	m_FootIKEnabled = Enabled;
+	for (FootIKState& foot : m_FootIK)
+	{
+		foot.Locked = false;
+		foot.HasPrevious = false;
+		foot.Weight = 0.0f;
+	}
+}
+
+#if _DEBUG
+void MmdlActor::DrawFootIKDebug() const
+{
+	if (!m_FootIKEnabled) { return; }
+	DebugColliderRenderer* p_renderer = ServiceLocator::Get<DebugColliderRenderer>();
+	if (!p_renderer) { return; }
+	for (const FootIKState& foot : m_FootIK)
+	{
+		if (!foot.HasPrevious) { continue; }
+		const DirectX::XMFLOAT3 color = foot.Locked ? DirectX::XMFLOAT3{ 0.1f, 1.0f, 0.9f }
+			: DirectX::XMFLOAT3{ 1.0f, 0.7f, 0.1f };
+		p_renderer->RegisterCapsule(foot.AnimatedToe, foot.AnimatedToe, 0.04f, color);
+		if (!foot.Locked && foot.Weight <= 0.0f) { continue; }
+		p_renderer->RegisterCapsule(foot.Anchor, foot.Anchor, 0.06f, color);
+		p_renderer->RegisterLine(foot.AnimatedToe, foot.Anchor, color);
+		p_renderer->RegisterLine(foot.Anchor, foot.CorrectedToe, { 1.0f, 0.2f, 0.2f });
+	}
+}
+#endif
+
+void MmdlActor::ApplyFootIK(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds)
+{
+	if (!m_FootIKEnabled) { return; }
+	if (!m_FootIKInitialized)
+	{
+		m_FootIK[0].Upper = m_Skeleton.FindBoneIndex("player_UpperLeg_L");
+		m_FootIK[0].Lower = m_Skeleton.FindBoneIndex("player_Foreleg_L");
+		m_FootIK[0].Ankle = m_Skeleton.FindBoneIndex("player_Foot_L");
+		m_FootIK[0].Toe = m_Skeleton.FindBoneIndex("player_Toe_L");
+		m_FootIK[1].Upper = m_Skeleton.FindBoneIndex("player_UpperLeg_R");
+		m_FootIK[1].Lower = m_Skeleton.FindBoneIndex("player_Foreleg_R");
+		m_FootIK[1].Ankle = m_Skeleton.FindBoneIndex("player_Foot_R");
+		m_FootIK[1].Toe = m_Skeleton.FindBoneIndex("player_Toe_R");
+		m_FootIKInitialized = true;
+	}
+	for (const FootIKState& foot : m_FootIK)
+	{
+		if (foot.Upper < 0 || foot.Lower < 0 || foot.Ankle < 0 || foot.Toe < 0 ||
+			m_Skeleton.Bones[foot.Lower].ParentIndex != foot.Upper ||
+			m_Skeleton.Bones[foot.Ankle].ParentIndex != foot.Lower ||
+			m_Skeleton.Bones[foot.Toe].ParentIndex != foot.Ankle) { return; }
+	}
+	DirectX::XMVECTOR animated_toes[2];
+	for (int i = 0; i < 2; ++i)
+	{
+		animated_toes[i] = DirectX::XMVector3TransformCoord(Worlds[m_FootIK[i].Toe].r[3], m_WorldMatrix);
+		DirectX::XMStoreFloat3(&m_FootIK[i].AnimatedToe, animated_toes[i]);
+	}
+	const float lower_y = std::min(DirectX::XMVectorGetY(animated_toes[0]), DirectX::XMVectorGetY(animated_toes[1]));
+	const float scale_y = DirectX::XMVectorGetX(DirectX::XMVector3Length(m_WorldMatrix.r[1]));
+	const float contact_height = std::max(0.025f, m_LocalHeight * scale_y * 0.04f);
+	const float max_lock_distance = std::max(0.15f, m_LocalHeight * scale_y * 0.5f);
+	const float dt = std::clamp(GameTime::GetDeltaTime(), 0.0f, 0.1f);
+	const DirectX::XMMATRIX inverse_world = DirectX::XMMatrixInverse(nullptr, m_WorldMatrix);
+	for (int i = 0; i < 2; ++i)
+	{
+		FootIKState& foot = m_FootIK[i];
+		const float toe_y = DirectX::XMVectorGetY(animated_toes[i]);
+		const float vertical_speed = foot.HasPrevious && dt > 0.0001f ? (toe_y - foot.PreviousToeY) / dt : 0.0f;
+		const float anchor_distance = DirectX::XMVectorGetX(DirectX::XMVector3Length(
+			DirectX::XMVectorSubtract(animated_toes[i], DirectX::XMLoadFloat3(&foot.Anchor))));
+		if (foot.Locked && (toe_y > lower_y + contact_height * 1.6f || anchor_distance > max_lock_distance))
+		{
+			foot.Locked = false;
+		}
+		if (!foot.Locked && foot.HasPrevious && toe_y <= lower_y + contact_height && vertical_speed < 0.35f)
+		{
+			foot.Locked = true;
+			foot.Anchor = foot.AnimatedToe;
+		}
+		foot.PreviousToeY = toe_y;
+		foot.HasPrevious = true;
+		foot.Weight = std::clamp(foot.Weight + (foot.Locked ? 14.0f : -12.0f) * dt, 0.0f, 1.0f);
+		if (foot.Weight <= 0.0f) { continue; }
+		const DirectX::XMVECTOR anchor_local = DirectX::XMVector3TransformCoord(
+			DirectX::XMLoadFloat3(&foot.Anchor), inverse_world);
+		const DirectX::XMVECTOR toe_offset = DirectX::XMVectorSubtract(Worlds[foot.Toe].r[3], Worlds[foot.Ankle].r[3]);
+		const DirectX::XMVECTOR target = DirectX::XMVectorSubtract(anchor_local, toe_offset);
+		const DirectX::XMVECTOR blended_target = DirectX::XMVectorLerp(Worlds[foot.Ankle].r[3], target, foot.Weight);
+		SolveLeg(m_Skeleton, Locals, Worlds, foot.Upper, foot.Lower, foot.Ankle, blended_target);
+		DirectX::XMStoreFloat3(&foot.CorrectedToe,
+			DirectX::XMVector3TransformCoord(Worlds[foot.Toe].r[3], m_WorldMatrix));
+	}
 }
 
 void MmdlActor::PlayAnimation(const std::string& ClipName)
@@ -285,6 +460,7 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 			? DirectX::XMMatrixMultiply(local, world_transforms[bone.ParentIndex])
 			: local;
 	}
+	ApplyFootIK(m_LastLocalTransforms, world_transforms);
 
 	// GPUへ送るのはボーンではなくSkinSlot単位(SkinWeights.matrixOffsetは実際には
 	// (メッシュ,ボーン)の組ごとに値が異なりうるため. 詳細はMMdlSkeletonData.h参照).

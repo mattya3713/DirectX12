@@ -6,7 +6,7 @@ void MeshObject::Update()
 {
 	if (!m_spMesh) { return; }
 
-	m_spMesh->SetWorldTransform(GetTransform());
+	m_spMesh->SetWorldTransform(GetMeshWorldTransform());
 	m_spMesh->Update();
 }
 

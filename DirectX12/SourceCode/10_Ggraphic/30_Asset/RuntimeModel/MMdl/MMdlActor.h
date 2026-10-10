@@ -53,6 +53,10 @@ public:
 	}
 
 	void StopAnimation() noexcept { m_CurrentClipIndex = -1; }
+	void SetFootIKEnabled(bool Enabled) noexcept;
+#if _DEBUG
+	void DrawFootIKDebug() const;
+#endif
 
 	// バインドポーズでのY軸方向の高さ(Scaleを掛ける前. モデルサイズ検知用).
 	float GetLocalHeight() const noexcept { return m_LocalHeight; }
@@ -91,6 +95,7 @@ private:
 
 	// FinalMatrixを全ボーン分、指定フレームスロットのBone Bufferへ書き込む.
 	void UpdateBoneMatrices(UINT FrameSlot);
+	void ApplyFootIK(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
 
 private:
 	MmdlRenderer& m_Renderer;
@@ -137,6 +142,23 @@ private:
 	float m_CurrentTime      = 0.0f; // 現在のクリップ内再生時刻(ファイル依存の時間軸. 秒ではない).
 	bool  m_IsExternallyDriven = false; // 外部指定フレームで再生を停止中.
 	float m_PlaybackSpeed    = 1.0f; // 再生速度倍率(コンボフロー用. 1.0=等速).
+	struct FootIKState
+	{
+		int Upper = -1;
+		int Lower = -1;
+		int Ankle = -1;
+		int Toe = -1;
+		bool Locked = false;
+		bool HasPrevious = false;
+		float PreviousToeY = 0.0f;
+		float Weight = 0.0f;
+		DirectX::XMFLOAT3 Anchor{};
+		DirectX::XMFLOAT3 AnimatedToe{};
+		DirectX::XMFLOAT3 CorrectedToe{};
+	};
+	FootIKState m_FootIK[2];
+	bool m_FootIKEnabled = false;
+	bool m_FootIKInitialized = false;
 
 	// クロスフェード用(PlayAnimation切替時に前ポーズへ線形補間で滑らかにつなぐ).
 	static constexpr float kBlendDuration = 0.2f;                       // ブレンド時間(秒).

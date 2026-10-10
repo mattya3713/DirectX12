@@ -91,17 +91,19 @@ void Player::Update()
 {
 	m_StateMachine.Update();
 	m_StateMachine.LateUpdate();
+	if (m_spMesh) { m_spMesh->SetFootIKEnabled(m_CurrentStateID == PlayerState::eID::Run); }
 
 	Character::Update();
-
-	if (m_spMesh)
-	{
-		Transform drawn_transform = GetTransform();
-		drawn_transform.Rotation.y += DirectX::XMConvertToRadians(m_ModelFrontOffsetDeg);
-		m_spMesh->SetWorldTransform(drawn_transform);
-	}
+	if (m_spMesh) { m_spMesh->SetWorldTransform(GetMeshWorldTransform()); }
 
 	ProcessAttackHits(); // 攻撃ヒット時のコンボ/ゲージ加算と画面揺れ(コンボフロー用).
+}
+
+Transform Player::GetMeshWorldTransform() const
+{
+	Transform drawn_transform = GetTransform();
+	drawn_transform.Rotation.y += DirectX::XMConvertToRadians(m_ModelFrontOffsetDeg);
+	return drawn_transform;
 }
 
 void Player::Draw()
@@ -114,6 +116,7 @@ void Player::Draw()
 void Player::DrawDebugColliders() const
 {
 	Character::DrawDebugColliders();
+	if (m_spMesh) { m_spMesh->DrawFootIKDebug(); }
 	DrawColliderDebug(m_ParryCollider, { 0.1f, 1.0f, 0.2f }); // パリィ判定=緑.
 }
 #endif

@@ -20,9 +20,11 @@ public:
 
 	// アニメーション再生速度の倍率を設定する(未対応の実装は何もしない).
 	virtual void SetPlaybackSpeed(float /*Speed*/) {}
+	virtual void SetFootIKEnabled(bool /*Enabled*/) {}
 
 #if _DEBUG
 	// バインドポーズでのY軸方向の高さを取得する(Debugビルドのみ).
 	virtual float GetLocalHeight() const = 0;
+	virtual void DrawFootIKDebug() const {}
 #endif
 };

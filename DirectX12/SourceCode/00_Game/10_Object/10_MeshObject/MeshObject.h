@@ -45,5 +45,6 @@ public:
 #endif
 
 protected:
+	virtual Transform GetMeshWorldTransform() const { return GetTransform(); }
 	std::shared_ptr<IMesh> m_spMesh; // アタッチ中のメッシュ.
 };

@@ -71,9 +71,19 @@ void MMdlMesh::SetPlaybackSpeed(float Speed)
 	m_upActor->SetPlaybackSpeed(Speed);
 }
 
+void MMdlMesh::SetFootIKEnabled(bool Enabled)
+{
+	m_upActor->SetFootIKEnabled(Enabled);
+}
+
 #if _DEBUG
 float MMdlMesh::GetLocalHeight() const
 {
 	return m_upActor->GetLocalHeight();
+}
+
+void MMdlMesh::DrawFootIKDebug() const
+{
+	m_upActor->DrawFootIKDebug();
 }
 #endif
