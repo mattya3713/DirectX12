@@ -1,6 +1,7 @@
 ﻿#include "ActionTimelineEditor.h"
 
 #include <algorithm>
+#include <fstream>
 #include <memory>
 
 #include "ImGuiManager.h"
@@ -125,13 +126,21 @@ bool ActionTimelineEditor::SaveSelected()
 	// 保存前に全項目を再検証し、範囲外の値をドラッグ編集と同じ制約へクランプする.
 	ClampSettings(m_Data);
 
+	// タイムラインで編集しない再生設定も残す.
+	nlohmann::json out;
+	{
+		std::ifstream file(m_SelectedPath);
+		if (!file) { return false; }
+		out = nlohmann::json::parse(file, nullptr, false);
+	}
+	if (!out.is_object()) { return false; }
+
 	nlohmann::json windows = nlohmann::json::array();
 	for (const WindowParam& window : m_Data.Windows)
 	{
 		windows.push_back({ { "start", window.Start }, { "duration", window.Duration } });
 	}
 
-	nlohmann::json out;
 	out["ComboStartTime"]    = m_Data.ComboStartTime;
 	out["MinComboTransTime"] = m_Data.MinComboTransTime;
 	out["ComboEndTime"]      = m_Data.ComboEndTime;
