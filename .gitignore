@@ -389,3 +389,6 @@ DirectX12/Dumps/
 DirectX12/_d_*.txt
 DirectX12/_diag_*.txt
 DirectX12/DirectX12/
+
+# Local Rider workspace settings
+/.idea/
