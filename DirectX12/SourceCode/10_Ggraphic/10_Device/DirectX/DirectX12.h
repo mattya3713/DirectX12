@@ -220,6 +220,19 @@ public:
 
 	// Preparedが無ければ通常ロードする.
 	MyComPtr<ID3D12Resource> GetTextureByPath(const char* texpath, const CpuTextureData* Prepared = nullptr);
+	struct TextureCacheStats
+	{
+		std::uint64_t Requests = 0;
+		std::uint64_t Hits = 0;
+		std::uint64_t Uploads = 0;
+		std::uint64_t Failures = 0;
+		std::uint64_t CachedTextures = 0;
+		std::uint64_t CachedAllocationBytes = 0;
+		std::uint64_t Clears = 0;
+	};
+	TextureCacheStats GetTextureCacheStats() const noexcept { return m_TextureCacheStats; }
+	// GPU完了待ちと旧シーンの破棄後に呼ぶ. 外で所有する画像は残る.
+	void ClearTextureCacheAfterGpuIdle() noexcept;
 
 	// COMMONまたはCOPY_DESTの既定ヒープバッファへ同期アップロードする. ロード時専用.
 	void UploadBufferSync(ID3D12Resource* DestResource, const void* SrcData, UINT64 Size, D3D12_RESOURCE_STATES StateAfter);
@@ -375,6 +388,7 @@ private:
 	* @param	リソースのポインタを返す.
 	*******************************************/
 	MyComPtr<ID3D12Resource> CreateTextureFromFile(const char* Texpath, const CpuTextureData* Prepared = nullptr);
+	static std::wstring MakeTextureCacheKey(const char* Path);
 
 	/*******************************************
 	* @brief	 テクスチャロードテーブルの作成.
@@ -506,8 +520,10 @@ private:
 	using LoadLambda_t = std::function<HRESULT(const std::wstring& Path, DirectX::TexMetadata*, DirectX::ScratchImage&)>;
 	std::map<std::string, LoadLambda_t>		m_LoadLambdaTable;
 
-	// ファイル名パスとリソースのマップテーブル.
-	std::map<std::string, MyComPtr<ID3D12Resource>>	m_ResourceTable;
+	// 同じ画像の相対パス表記をまとめる. 作業ディレクトリはシーン中に変更しない.
+	std::map<std::wstring, MyComPtr<ID3D12Resource>> m_ResourceTable;
+	std::map<std::string, std::wstring, std::less<>> m_TexturePathAliases;
+	TextureCacheStats m_TextureCacheStats;
 
 	// GPUタイムスタンプクエリ(簡易プロファイラ用).
 	MyComPtr<ID3D12QueryHeap>	m_pGpuQueryHeap;     // タイムスタンプクエリヒープ(バックバッファ数xスロット分).

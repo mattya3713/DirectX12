@@ -11,6 +11,7 @@
 #include <cstring>
 #include <cstdio>
 #include <exception>
+#include <filesystem>
 #include <stdexcept>
 
 #if _DEBUG
@@ -1955,19 +1956,52 @@ const MyComPtr<ID3D12GraphicsCommandList> DirectX12::GetCommandList()
 // テクスチャを取得.
 MyComPtr<ID3D12Resource> DirectX12::GetTextureByPath(const char* texpath, const CpuTextureData* Prepared)
 {
-	// リソーステーブル内を検索.
-	auto [iterator, Result] = m_ResourceTable.emplace(
-		texpath,
-		nullptr 
-	);
-
-	if (Result) {
-		// パスが未定義だった場合生成する.
-		iterator->second = CreateTextureFromFile(texpath, Prepared);
+	if (!texpath || !texpath[0]) { return {}; }
+	++m_TextureCacheStats.Requests;
+	const auto alias = m_TexturePathAliases.find(texpath);
+	if (alias != m_TexturePathAliases.end()) {
+		++m_TextureCacheStats.Hits;
+		return m_ResourceTable.at(alias->second);
 	}
+	const std::wstring key = MakeTextureCacheKey(texpath);
+	const auto found = m_ResourceTable.find(key);
+	if (found != m_ResourceTable.end()) {
+		m_TexturePathAliases.emplace(texpath, key);
+		++m_TextureCacheStats.Hits;
+		return found->second;
+	}
+	MyComPtr<ID3D12Resource> texture = CreateTextureFromFile(texpath, Prepared);
+	if (texture) {
+		++m_TextureCacheStats.Uploads;
+		++m_TextureCacheStats.CachedTextures;
+		const D3D12_RESOURCE_DESC desc = texture->GetDesc();
+		const auto allocation = m_pDevice12->GetResourceAllocationInfo(0, 1, &desc);
+		if (allocation.SizeInBytes != UINT64_MAX) {
+			m_TextureCacheStats.CachedAllocationBytes += allocation.SizeInBytes;
+		}
+	}
+	else { ++m_TextureCacheStats.Failures; }
+	// 欠損画像もシーン中は再試行しない.
+	m_ResourceTable.emplace(key, texture);
+	m_TexturePathAliases.emplace(texpath, key);
+	return texture;
+}
 
-	// マップ内のリソースを返す
-	return iterator->second;
+std::wstring DirectX12::MakeTextureCacheKey(const char* Path)
+{
+	const std::filesystem::path path{ MyString::StringToWString(Path) };
+	std::error_code error;
+	const auto canonical = std::filesystem::weakly_canonical(path, error);
+	return error ? std::filesystem::absolute(path).lexically_normal().native() : canonical.native();
+}
+
+void DirectX12::ClearTextureCacheAfterGpuIdle() noexcept
+{
+	m_TexturePathAliases.clear();
+	m_ResourceTable.clear();
+	m_TextureCacheStats.CachedTextures = 0;
+	m_TextureCacheStats.CachedAllocationBytes = 0;
+	++m_TextureCacheStats.Clears;
 }
 
 // コンピュートキューからフェンスをシグナルする(Async Compute).
@@ -3021,9 +3055,6 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath, c
 	}
 	// ここで textureUploadHeap, tempCmdAllocator, tempCmdList, uploadFence は安全に解放される
 	// （すべてローカル変数で MyComPtr であるため、スコープを抜けると自動的に Release される）
-
-	// リソースを保持するために m_ResourceTable に追加する
-	m_ResourceTable[Texpath] = textureResource;
 
 #if _DEBUG
 	if (trace_enabled) {

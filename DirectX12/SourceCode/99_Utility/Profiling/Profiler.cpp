@@ -622,6 +622,16 @@ void Profiler::DrawImGui()
 	}
 
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+	if (p_dx12 && ImGui::CollapsingHeader("Texture cache")) {
+		const auto stats = p_dx12->GetTextureCacheStats();
+		ImGui::Text("Cached: %llu | %.2f MiB", static_cast<unsigned long long>(stats.CachedTextures),
+			static_cast<double>(stats.CachedAllocationBytes) / (1024.0 * 1024.0));
+		ImGui::Text("Uploads: %llu | Hits: %llu", static_cast<unsigned long long>(stats.Uploads),
+			static_cast<unsigned long long>(stats.Hits));
+		ImGui::Text("Failed: %llu | Clears: %llu", static_cast<unsigned long long>(stats.Failures),
+			static_cast<unsigned long long>(stats.Clears));
+		ImGui::TextWrapped("Cache allocation only; excludes external owners and driver residency.");
+	}
 	if (ImGui::CollapsingHeader("GPU", ImGuiTreeNodeFlags_DefaultOpen))
 	{
 		if (!p_dx12 || !p_dx12->IsGpuProfilingAvailable()) {

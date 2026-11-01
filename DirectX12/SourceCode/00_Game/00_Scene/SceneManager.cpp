@@ -129,6 +129,9 @@ void SceneManager::Update()
 		}
 
 		m_upScene.reset();
+		if (DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>()) {
+			p_dx12->ClearTextureCacheAfterGpuIdle();
+		}
 		MakeScene(next);
 		if (m_upScene) {
 			m_upScene->Initialize();
