@@ -221,6 +221,10 @@ exit /b %errorlevel%</Command>
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Primitive\PrimitiveMeshRenderer.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Stage\AstralStageRenderer.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Particle\ParticleSystem.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Particle\SlashRibbon.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Particle\LegacyDodgeWave.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Particle\LegacyDodgeImpact.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Particle\LegacyFinisherEffects.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Light\DirectionLight.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Rewind\FrameRewind.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Sprite\SpriteRenderer.h" />

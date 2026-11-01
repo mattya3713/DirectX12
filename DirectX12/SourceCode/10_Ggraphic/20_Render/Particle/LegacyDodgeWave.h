@@ -1,0 +1,187 @@
+﻿#pragma once
+
+#include <DirectXMath.h>
+#include <array>
+#include <span>
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <limits>
+
+class LegacyDodgeWave final
+{
+public:
+	static constexpr std::size_t kParents = 60;
+	static constexpr std::size_t kSectors = 48;
+	static constexpr std::size_t kMaxQuads = kParents * 3 * kSectors * 2;
+	static constexpr std::size_t kMaxVertices = kMaxQuads * 4;
+
+	bool Start(const DirectX::XMFLOAT3& StartPosition, const DirectX::XMFLOAT3& Target, float EffectScale) noexcept
+	{
+		Clear();
+		if (!Finite(StartPosition) || !Finite(Target) || !std::isfinite(EffectScale) || EffectScale <= 0.0f)
+			return false;
+		const double dx = static_cast<double>(Target.x) - StartPosition.x;
+		const double dz = static_cast<double>(Target.z) - StartPosition.z;
+		if (dx == 0.0 && dz == 0.0)
+			return false;
+		const double extent = static_cast<double>(EffectScale) * 3.2 *
+			(1.0 + 32.0 * std::numeric_limits<float>::epsilon());
+		const double limit = (std::numeric_limits<float>::max)();
+		const std::array<double, 3> start{ StartPosition.x, StartPosition.y, StartPosition.z };
+		const std::array<double, 3> target{ Target.x, Target.y, Target.z };
+		for (std::size_t axis = 0; axis < start.size(); ++axis)
+		{
+			if ((std::max)(std::abs(start[axis]), std::abs(target[axis])) + extent > limit)
+				return false;
+		}
+		m_Start = StartPosition;
+		m_Target = Target;
+		m_Scale = EffectScale;
+		m_Yaw = static_cast<float>(std::atan2(dx, dz));
+		m_IsActive = true;
+		return true;
+	}
+
+	void Update(float DeltaTime) noexcept
+	{
+		if (!m_IsActive || !std::isfinite(DeltaTime) || DeltaTime <= 0.0f)
+			return;
+		m_Elapsed = (std::min)(2.5, m_Elapsed + static_cast<double>(DeltaTime));
+		if (m_Elapsed * 120.0 >= 149.0)
+			m_IsActive = false;
+	}
+
+	void Clear() noexcept
+	{
+		m_Start = {};
+		m_Target = {};
+		m_Scale = 0.0f;
+		m_Yaw = 0.0f;
+		m_Elapsed = 0.0;
+		m_IsActive = false;
+	}
+
+	bool IsActive() const noexcept { return m_IsActive; }
+
+	std::size_t CountQuads() const noexcept
+	{
+		if (!m_IsActive)
+			return 0;
+		std::size_t count = 0;
+		for (std::size_t parent = 0; parent < kParents; ++parent)
+		{
+			const double age = m_Elapsed * 120.0 - static_cast<double>(parent);
+			if (age >= 0.0 && age < 90.0)
+				count += 3 * kSectors * 2;
+		}
+		return count;
+	}
+
+	std::size_t WriteQuads(std::span<DirectX::XMFLOAT3> Positions,
+		std::span<DirectX::XMFLOAT2> Uvs, std::span<DirectX::XMFLOAT4> Colors) const noexcept
+	{
+		const std::size_t required = CountQuads() * 4;
+		if (required == 0 || Positions.size() < required || Uvs.size() < required || Colors.size() < required)
+			return 0;
+		const DirectX::XMMATRIX yaw = DirectX::XMMatrixRotationY(m_Yaw);
+		DirectX::XMFLOAT3 offset;
+		DirectX::XMStoreFloat3(&offset, DirectX::XMVector3TransformNormal(
+			DirectX::XMVectorSet(0.0f, 0.0f, -1.2f, 0.0f), yaw));
+		const std::array<DirectX::XMFLOAT3, 3> rotations{
+			DirectX::XMFLOAT3{ 90.0f, 0.0f, 0.0f },
+			DirectX::XMFLOAT3{ 31.0f, -86.6f, -77.6f },
+			DirectX::XMFLOAT3{ 31.0f, 86.6f, 81.5f } };
+		std::array<DirectX::XMMATRIX, 3> matrices;
+		for (std::size_t i = 0; i < rotations.size(); ++i) {
+			const auto& rotation = rotations[i];
+			matrices[i] = DirectX::XMMatrixMultiply(
+				DirectX::XMMatrixRotationRollPitchYaw(DirectX::XMConvertToRadians(rotation.x),
+					DirectX::XMConvertToRadians(rotation.y), DirectX::XMConvertToRadians(rotation.z)), yaw);
+		}
+		std::array<double, kSectors + 1> cosines{}, sines{};
+		for (std::size_t edge = 0; edge <= kSectors; ++edge) {
+			const double angle = (30.0 + 120.0 * static_cast<double>(edge) / static_cast<double>(kSectors)) * kRadians;
+			cosines[edge] = std::cos(angle);
+			sines[edge] = std::sin(angle);
+		}
+		std::size_t written = 0;
+		for (std::size_t parent = 0; parent < kParents; ++parent)
+		{
+			const double age = m_Elapsed * 120.0 - static_cast<double>(parent);
+			if (age < 0.0 || age >= 90.0)
+				continue;
+			// 親の消滅後は最後の行列を子に残す。
+			const auto root = RootPosition((std::min)(m_Elapsed, (static_cast<double>(parent) + 50.0) / 120.0));
+			const double t = age / 90.0;
+			const double easing = Ease(t, 30.0, -30.0);
+			const double outer = 3.0 + easing;
+			const double inner = 2.0 + 2.0 * Ease(t, 0.0, -30.0);
+			const std::array<double, 3> radii{ outer, inner + (outer - inner) * (0.9 * easing), inner };
+			for (const auto& matrix : matrices)
+			{
+				for (std::size_t sector = 0; sector < kSectors; ++sector)
+				{
+					for (std::size_t band = 0; band < 2; ++band)
+					{
+						for (std::size_t corner = 0; corner < 4; ++corner)
+						{
+							const std::size_t radial = band + (corner >= 2 ? 1 : 0);
+							const std::size_t edge = sector + ((corner == 1 || corner == 2) ? 1 : 0);
+							const double u = static_cast<double>(edge) / static_cast<double>(kSectors);
+							DirectX::XMFLOAT3 local;
+							DirectX::XMStoreFloat3(&local, DirectX::XMVector3TransformNormal(
+								DirectX::XMVectorSet(static_cast<float>(cosines[edge] * radii[radial]),
+									static_cast<float>(sines[edge] * radii[radial]), 0.0f, 0.0f), matrix));
+							const double scale = static_cast<double>(m_Scale);
+							Positions[written] = {
+								static_cast<float>(root[0] + scale * (static_cast<double>(offset.x) + 0.5 * local.x)),
+								static_cast<float>(root[1] + scale * (static_cast<double>(offset.y) + 0.5 * local.y)),
+								static_cast<float>(root[2] + scale * (static_cast<double>(offset.z) + 0.5 * local.z)) };
+							Uvs[written] = { static_cast<float>(u), static_cast<float>(radial) * 0.5f };
+							Colors[written] = { 1.0f, 60.0f / 255.0f, 60.0f / 255.0f, radial == 1 ? 1.0f : 0.0f };
+							++written;
+						}
+					}
+				}
+			}
+		}
+		return written;
+	}
+
+	bool TryGetMotionSample(DirectX::XMFLOAT3& Center, float& Remaining) const noexcept
+	{
+		if (!m_IsActive || m_Elapsed >= 1.0)
+			return false;
+		const auto root = RootPosition(m_Elapsed);
+		Center = { static_cast<float>(root[0]), static_cast<float>(root[1]), static_cast<float>(root[2]) };
+		Remaining = static_cast<float>(1.0 - m_Elapsed);
+		return true;
+	}
+
+private:
+	static constexpr double kRadians = 3.14159265358979323846 / 180.0;
+	static bool Finite(const DirectX::XMFLOAT3& Value) noexcept
+	{
+		return std::isfinite(Value.x) && std::isfinite(Value.y) && std::isfinite(Value.z);
+	}
+	static double Ease(double T, double StartSlope, double EndSlope) noexcept
+	{
+		const double a0 = std::tan((45.0 + StartSlope) * kRadians);
+		const double a1 = std::tan((45.0 + EndSlope) * kRadians);
+		return ((a0 + a1 - 2.0) * T + 3.0 - 2.0 * a0 - a1) * T * T + a0 * T;
+	}
+	std::array<double, 3> RootPosition(double Seconds) const noexcept
+	{
+		const double t = std::clamp(Seconds, 0.0, 1.0);
+		return { static_cast<double>(m_Start.x) + (static_cast<double>(m_Target.x) - m_Start.x) * t,
+			static_cast<double>(m_Start.y) + (static_cast<double>(m_Target.y) - m_Start.y) * t,
+			static_cast<double>(m_Start.z) + (static_cast<double>(m_Target.z) - m_Start.z) * t };
+	}
+	DirectX::XMFLOAT3 m_Start{};
+	DirectX::XMFLOAT3 m_Target{};
+	float m_Scale = 0.0f;
+	float m_Yaw = 0.0f;
+	double m_Elapsed = 0.0;
+	bool m_IsActive = false;
+};

@@ -1,8 +1,11 @@
 ﻿#include "stdafx.h"
 #include "ParticleSystem.h"
+#include "10_Ggraphic/20_Render/Sprite/SpriteRenderer.h"
 
 #include <algorithm>
 #include <cmath>
+#include <span>
+#include <stdexcept>
 #include <d3dcompiler.h>
 
 #include <d3d12.h>
@@ -120,6 +123,9 @@ bool ParticleSystem::Initialize(ID3D12Device* pDevice)
 	blend.RenderTarget[0].SrcBlend    = D3D12_BLEND_SRC_ALPHA;
 	blend.RenderTarget[0].DestBlend   = D3D12_BLEND_INV_SRC_ALPHA;
 	blend.RenderTarget[0].BlendOp     = D3D12_BLEND_OP_ADD;
+	// Game Viewの再合成で、半透明の端が背景を抜かないようにする.
+	blend.RenderTarget[0].SrcBlendAlpha  = D3D12_BLEND_ONE;
+	blend.RenderTarget[0].DestBlendAlpha = D3D12_BLEND_INV_SRC_ALPHA;
 
 	D3D12_DEPTH_STENCIL_DESC depth = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT);
 	depth.DepthEnable    = TRUE;
@@ -190,6 +196,14 @@ void ParticleSystem::Update(float DeltaTime)
 	});
 
 	for (Particle* p_dead : dead_particles) { m_Pool.Release(p_dead); }
+
+	if (std::isfinite(DeltaTime) && DeltaTime > 0.0f)
+	{
+		for (SlashRibbon& ribbon : m_SlashRibbons) { ribbon.Update(DeltaTime); }
+		for (LegacyHitInstance& instance : m_LegacyHits) { instance.Update(DeltaTime); }
+		m_LegacyDodgeWave.Update(DeltaTime);
+		m_LegacyDodgeImpact.Update(DeltaTime);
+	}
 }
 
 void ParticleSystem::Draw()
@@ -212,6 +226,34 @@ void ParticleSystem::Draw()
 	if (!p_vertices) { return; }
 
 	size_t vertex_count = 0;
+
+	// リボンはワールド空間のクアッドなので先に詰める(カメラ基準のビルボード計算は使わない).
+	bool is_capacity_full = false;
+	for (const SlashRibbon& ribbon : m_SlashRibbons)
+	{
+		if (!ribbon.IsActive()) { continue; }
+
+		for (int segment = 0; segment < SlashRibbon::kSegmentCount; ++segment)
+		{
+			if (vertex_count + kVertsPerParticle > kMaxVertexCount) { is_capacity_full = true; break; }
+
+			DirectX::XMFLOAT3 positions[4]{};
+			DirectX::XMFLOAT4 colors[4]{};
+			if (!ribbon.WriteSegment(segment, positions, colors)) { continue; }
+
+			const size_t base = vertex_count;
+			p_vertices[base + 0] = { positions[0], colors[0] };
+			p_vertices[base + 1] = { positions[1], colors[1] };
+			p_vertices[base + 2] = { positions[2], colors[2] };
+			p_vertices[base + 3] = { positions[0], colors[0] };
+			p_vertices[base + 4] = { positions[2], colors[2] };
+			p_vertices[base + 5] = { positions[3], colors[3] };
+
+			vertex_count += kVertsPerParticle;
+		}
+
+		if (is_capacity_full) { break; }
+	}
 
 	m_Pool.ForEachActive([&](const Particle& particle) {
 		if (particle.LifeTime <= 0.0f || vertex_count + kVertsPerParticle > kMaxVertexCount) { return; }
@@ -274,13 +316,279 @@ void ParticleSystem::SpawnHitEffect(const DirectX::XMFLOAT3& Position)
 	Emit(Position, m_Params);
 }
 
-// 全パーティクルを消す(EditorのStop/Reset用).
+void ParticleSystem::SpawnLegacyHitEffect(const DirectX::XMFLOAT3& Contact, float SpatialScale, bool IsRed)
+{
+	std::array<size_t, 3> free_slots{};
+	size_t free_count = 0;
+	for (size_t i = 0; i < m_LegacyHits.size(); ++i) {
+		if (m_LegacyHits[i].IsActive()) { continue; }
+		free_slots[free_count++] = i;
+		if (free_count == free_slots.size()) { break; }
+	}
+	if (free_count != free_slots.size()) { return; }
+	std::array<LegacyHitInstance, 3> instances{};
+	std::uint32_t random = m_LegacyHitRandomState;
+	for (LegacyHitInstance& instance : instances) {
+		if (!instance.Start(Contact, SpatialScale, IsRed, random)) { return; }
+	}
+	for (size_t i = 0; i < instances.size(); ++i) { m_LegacyHits[free_slots[i]] = instances[i]; }
+	m_LegacyHitRandomState = random;
+}
+
+void ParticleSystem::SetLegacyHitTextures(ID3D12Resource* pLine, ID3D12Resource* pGlow) noexcept
+{
+	m_pLegacyHitLine = pLine;
+	m_pLegacyHitGlow = pGlow;
+}
+
+void ParticleSystem::DrawLegacyHitEffects(SpriteRenderer& Renderer, const DirectX::XMFLOAT3& CameraRight, const DirectX::XMFLOAT3& CameraUp) const
+{
+	if (!m_pLegacyHitLine || !m_pLegacyHitGlow) { return; }
+	for (const LegacyHitInstance& instance : m_LegacyHits) {
+		if (!instance.IsActive()) { continue; }
+		for (size_t i = 0; i < 6; ++i) {
+			DirectX::XMFLOAT3 corners[4]{};
+			DirectX::XMFLOAT4 color{};
+			if (instance.WriteQuad(i, CameraRight, CameraUp, corners, color)) {
+				Renderer.DrawEffectQuad(i == 1 ? m_pLegacyHitGlow : m_pLegacyHitLine, corners, color);
+			}
+		}
+	}
+}
+
+bool ParticleSystem::StartLegacyDodgeWave(const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& Target, float EffectScale) noexcept
+{
+	if (!m_pLegacyDodgeLine || !m_pLegacyHitLine || !m_pLegacyHitGlow || m_LegacyFinisherEffects.IsStarted()) { return false; }
+	LegacyDodgeWave wave;
+	LegacyDodgeImpact impact;
+	std::uint32_t random = m_LegacyDodgeRandomState;
+	if (!wave.Start(Start, Target, EffectScale) || !impact.Start(Start, Target, EffectScale, random)) {
+		ClearLegacyDodgeWave();
+		return false;
+	}
+	m_LegacyDodgeWave = wave;
+	m_LegacyDodgeImpact = impact;
+	m_LegacyDodgeRandomState = random;
+	return true;
+}
+
+void ParticleSystem::DrawBossGroundRing(SpriteRenderer& Renderer, const DirectX::XMFLOAT3& Center, float Radius, DirectX::XMFLOAT4 Color) const
+{
+	if (!std::isfinite(Radius) || Radius <= 0.0f) { return; }
+	// 押し出し球と地面の交線.
+	const float squared = Radius * Radius - Center.y * Center.y;
+	if (squared <= 0.0f) { return; }
+	if (!m_pLegacyDodgeLine) { throw std::runtime_error("Boss push texture is unavailable."); }
+	const float radius = std::sqrt(squared);
+	constexpr std::size_t segments = 64;
+	std::array<DirectX::XMFLOAT3, segments * 4> positions{};
+	std::array<DirectX::XMFLOAT2, segments * 4> uvs{};
+	std::array<DirectX::XMFLOAT4, segments * 4> colors{};
+	for (std::size_t i = 0; i < segments; ++i)
+	{
+		const float angle_a = static_cast<float>(i) * DirectX::XM_2PI / static_cast<float>(segments);
+		const float angle_b = static_cast<float>(i + 1) * DirectX::XM_2PI / static_cast<float>(segments);
+		const float ax = std::cos(angle_a), az = std::sin(angle_a), bx = std::cos(angle_b), bz = std::sin(angle_b);
+		constexpr float width = 0.15f;
+		positions[i*4] = {Center.x+ax*(radius-width),0.03f,Center.z+az*(radius-width)};
+		positions[i*4+1] = {Center.x+bx*(radius-width),0.03f,Center.z+bz*(radius-width)};
+		positions[i*4+2] = {Center.x+bx*(radius+width),0.03f,Center.z+bz*(radius+width)};
+		positions[i*4+3] = {Center.x+ax*(radius+width),0.03f,Center.z+az*(radius+width)};
+		uvs[i*4]={0,0};uvs[i*4+1]={1,0};uvs[i*4+2]={1,1};uvs[i*4+3]={0,1};
+		for (std::size_t j = 0; j < 4; ++j) { colors[i*4+j] = Color; }
+	}
+	if (!Renderer.DrawEffectQuads(m_pLegacyDodgeLine, positions, uvs, colors, true))
+	{
+		throw std::runtime_error("Boss push ring submission failed.");
+	}
+}
+
+void ParticleSystem::DrawBossLaser(SpriteRenderer& Renderer, const DirectX::XMFLOAT3& Start,
+	const DirectX::XMFLOAT3& End, float Radius, const DirectX::XMFLOAT3& CameraRight) const
+{
+	if (!std::isfinite(Radius) || Radius <= 0.0f) { return; }
+	if (!m_pLegacyDodgeLine) { throw std::runtime_error("Boss laser texture is unavailable."); }
+	const DirectX::XMVECTOR start = DirectX::XMLoadFloat3(&Start);
+	const DirectX::XMVECTOR end = DirectX::XMLoadFloat3(&End);
+	const DirectX::XMVECTOR delta = DirectX::XMVectorSubtract(end, start);
+	const float length_sq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(delta));
+	if (!std::isfinite(length_sq) || length_sq <= 1e-8f) { return; }
+	const DirectX::XMVECTOR axis = DirectX::XMVector3Normalize(delta);
+	const DirectX::XMVECTOR camera_right = DirectX::XMLoadFloat3(&CameraRight);
+	DirectX::XMVECTOR right = DirectX::XMVectorSubtract(camera_right,
+		DirectX::XMVectorMultiply(axis, DirectX::XMVector3Dot(camera_right, axis)));
+	const float right_sq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(right));
+	if (!std::isfinite(right_sq) || right_sq <= 1e-8f) { return; }
+	right = DirectX::XMVectorScale(DirectX::XMVector3Normalize(right), Radius);
+	const DirectX::XMVECTOR cap = DirectX::XMVectorScale(axis, Radius);
+	const DirectX::XMVECTOR bottom = DirectX::XMVectorSubtract(start, cap);
+	const DirectX::XMVECTOR top = DirectX::XMVectorAdd(end, cap);
+	std::array<DirectX::XMFLOAT3, 4> corners{};
+	DirectX::XMStoreFloat3(&corners[0], DirectX::XMVectorSubtract(top, right));
+	DirectX::XMStoreFloat3(&corners[1], DirectX::XMVectorAdd(top, right));
+	DirectX::XMStoreFloat3(&corners[2], DirectX::XMVectorAdd(bottom, right));
+	DirectX::XMStoreFloat3(&corners[3], DirectX::XMVectorSubtract(bottom, right));
+	// Line01の透明余白を除き、発光部分を判定幅へ合わせる.
+	constexpr float line_top = 24.0f / 64.0f;
+	constexpr float line_bottom = 39.0f / 64.0f;
+	constexpr std::array<DirectX::XMFLOAT2, 4> uvs{
+		DirectX::XMFLOAT2{0,line_bottom}, {0,line_top}, {1,line_top}, {1,line_bottom} };
+	const std::array<DirectX::XMFLOAT4, 4> colors{
+		DirectX::XMFLOAT4{0.7f,0.3f,1.0f,0.85f}, {0.7f,0.3f,1.0f,0.85f},
+		{0.7f,0.3f,1.0f,0.85f}, {0.7f,0.3f,1.0f,0.85f} };
+	if (!Renderer.DrawEffectQuads(m_pLegacyDodgeLine, corners, uvs, colors, true))
+	{
+		throw std::runtime_error("Boss laser submission failed.");
+	}
+}
+
+void ParticleSystem::DrawLegacyDodgeWave(SpriteRenderer& Renderer, const DirectX::XMFLOAT3& CameraRight, const DirectX::XMFLOAT3& CameraUp)
+{
+	if (!m_LegacyDodgeWave.IsActive() && !m_LegacyDodgeImpact.IsActive()) { return; }
+	const std::size_t expected_vertices = m_LegacyDodgeWave.CountQuads() * 4;
+	const std::size_t count = m_LegacyDodgeWave.WriteQuads(
+		m_LegacyFinisherPositions, m_LegacyFinisherUvs, m_LegacyFinisherColors);
+	if (count != expected_vertices || !m_pLegacyDodgeLine) {
+		throw std::runtime_error("Legacy dodge wave geometry or texture is unavailable.");
+	}
+	if (count != 0 && !Renderer.DrawEffectQuads(m_pLegacyDodgeLine,
+		std::span<const DirectX::XMFLOAT3>(m_LegacyFinisherPositions).first(count),
+		std::span<const DirectX::XMFLOAT2>(m_LegacyFinisherUvs).first(count),
+		std::span<const DirectX::XMFLOAT4>(m_LegacyFinisherColors).first(count), true)) {
+		throw std::runtime_error("Legacy dodge wave batch submission failed.");
+	}
+	if (!m_LegacyDodgeImpact.IsActive()) { return; }
+	const std::array<ID3D12Resource*, 2> textures{ m_pLegacyHitLine, m_pLegacyHitGlow };
+	for (std::size_t material = 0; material < textures.size(); ++material) {
+		std::size_t vertices = 0;
+		for (std::size_t sprite = 0; sprite < LegacyDodgeImpact::kSpriteCount; ++sprite) {
+			if (LegacyDodgeImpact::IsGlow(sprite) != (material == 1)) { continue; }
+			DirectX::XMFLOAT3 corners[4];
+			DirectX::XMFLOAT4 color;
+			if (!m_LegacyDodgeImpact.WriteQuad(sprite, CameraRight, CameraUp, corners, color)) { continue; }
+			constexpr std::array<DirectX::XMFLOAT2, 4> uvs{ DirectX::XMFLOAT2{0,0}, {1,0}, {1,1}, {0,1} };
+			for (std::size_t corner = 0; corner < 4; ++corner, ++vertices) {
+				m_LegacyFinisherPositions[vertices] = corners[corner];
+				m_LegacyFinisherUvs[vertices] = uvs[corner];
+				m_LegacyFinisherColors[vertices] = color;
+			}
+		}
+		if (vertices != 0 && (!textures[material] || !Renderer.DrawEffectQuads(textures[material],
+			std::span<const DirectX::XMFLOAT3>(m_LegacyFinisherPositions).first(vertices),
+			std::span<const DirectX::XMFLOAT2>(m_LegacyFinisherUvs).first(vertices),
+			std::span<const DirectX::XMFLOAT4>(m_LegacyFinisherColors).first(vertices), true))) {
+			throw std::runtime_error("Legacy dodge impact batch submission failed.");
+		}
+	}
+}
+
+bool ParticleSystem::StartLegacyFinisherEffects(const DirectX::XMFLOAT3& Position, float WorldUnitScale) noexcept
+{
+	// 必殺と同じ頂点枠を使うため、回避反撃を残さない.
+	ClearLegacyDodgeWave();
+	return m_LegacyFinisherEffects.Start(Position, WorldUnitScale);
+}
+
+bool ParticleSystem::TriggerLegacyFinisherFinal(const DirectX::XMFLOAT3& Position, float Elapsed) noexcept
+{
+	return m_LegacyFinisherEffects.TriggerFinal(Position, Elapsed);
+}
+
+bool ParticleSystem::TriggerLegacyFinisherFinish(const DirectX::XMFLOAT3& Position, float Elapsed) noexcept
+{
+	return m_LegacyFinisherEffects.TriggerFinish(Position, Elapsed);
+}
+
+void ParticleSystem::SetLegacyFinisherElapsed(float Elapsed) noexcept
+{
+	m_LegacyFinisherEffects.SetElapsed(Elapsed);
+}
+
+void ParticleSystem::SetLegacyFinisherTextures(ID3D12Resource* pLaser, ID3D12Resource* pAurora, ID3D12Resource* pParticle) noexcept
+{
+	m_pLegacyFinisherLaser = pLaser;
+	m_pLegacyFinisherAurora = pAurora;
+	m_pLegacyFinisherParticle = pParticle;
+}
+
+void ParticleSystem::DrawLegacyFinisherEffects(SpriteRenderer& Renderer, const DirectX::XMFLOAT3& CameraRight,
+	const DirectX::XMFLOAT3& CameraUp, bool RingsEnabled)
+{
+	if (!m_LegacyFinisherEffects.IsActive()) { return; }
+	const LegacyFinisherEffects::Texture materials[3] = {
+		LegacyFinisherEffects::Texture::Laser, LegacyFinisherEffects::Texture::Aurora, LegacyFinisherEffects::Texture::Particle
+	};
+	ID3D12Resource* textures[3] = { m_pLegacyFinisherLaser, m_pLegacyFinisherAurora, m_pLegacyFinisherParticle };
+	for (std::size_t i = 0; i < 3; ++i) {
+		if (!RingsEnabled && materials[i] == LegacyFinisherEffects::Texture::Aurora) { continue; }
+		if (m_LegacyFinisherEffects.CountQuads(materials[i]) != 0 && !textures[i]) {
+			throw std::runtime_error("Legacy finisher effect texture is unavailable.");
+		}
+	}
+	for (std::size_t i = 0; i < 3; ++i) {
+		if (!RingsEnabled && materials[i] == LegacyFinisherEffects::Texture::Aurora) { continue; }
+		const std::size_t expected_vertices = m_LegacyFinisherEffects.CountQuads(materials[i]) * 4;
+		const std::size_t vertex_count = m_LegacyFinisherEffects.WriteQuads(materials[i],
+			m_LegacyFinisherPositions, m_LegacyFinisherUvs, m_LegacyFinisherColors, CameraRight, CameraUp);
+		if (vertex_count != expected_vertices) {
+			throw std::runtime_error("Legacy finisher effect geometry is incomplete.");
+		}
+		if (vertex_count == 0) { continue; }
+		if (vertex_count > m_LegacyFinisherPositions.size()) {
+			throw std::runtime_error("Legacy finisher effect scratch capacity exceeded.");
+		}
+		if (!Renderer.DrawEffectQuads(textures[i],
+			std::span<const DirectX::XMFLOAT3>(m_LegacyFinisherPositions).first(vertex_count),
+			std::span<const DirectX::XMFLOAT2>(m_LegacyFinisherUvs).first(vertex_count),
+			std::span<const DirectX::XMFLOAT4>(m_LegacyFinisherColors).first(vertex_count), true)) {
+			throw std::runtime_error("Legacy finisher effect batch submission failed.");
+		}
+	}
+}
+
+// 全パーティクルとスラッシュリボンを消す(EditorのStop/Reset用).
 void ParticleSystem::ClearParticles()
 {
 	std::vector<Particle*> all_particles;
 	m_Pool.ForEachActive([&](Particle& particle) { all_particles.push_back(&particle); });
 	for (Particle* p_particle : all_particles) { m_Pool.Release(p_particle); }
+
+	for (SlashRibbon& ribbon : m_SlashRibbons) { ribbon = SlashRibbon{}; }
+	for (LegacyHitInstance& instance : m_LegacyHits) { instance = LegacyHitInstance{}; }
+	m_LegacyFinisherEffects.Clear();
+	ClearLegacyDodgeWave();
 }
+
+// 空きスロットがあればスラッシュリボンを開始する(使用中のスロットは上書きしない).
+void ParticleSystem::SpawnSlash(const DirectX::XMFLOAT3& Center, const DirectX::XMFLOAT3& Normal, float RollRadians,
+	float Radius, float Width, const DirectX::XMFLOAT4& Color, float Lifetime)
+{
+	for (SlashRibbon& ribbon : m_SlashRibbons)
+	{
+		if (ribbon.IsActive()) { continue; }
+		ribbon.Start(Center, Normal, RollRadians, Radius, Width, Color, Lifetime);
+		return;
+	}
+}
+
+bool ParticleSystem::SpawnMovingSlash(const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& Target,
+	float Radius, float Width, const DirectX::XMFLOAT4& Color, float Lifetime)
+{
+	for (SlashRibbon& ribbon : m_SlashRibbons) {
+		if (ribbon.IsActive()) { continue; }
+		return ribbon.StartMoving(Start, Target, Radius, Width, Color, Lifetime);
+	}
+	return false;
+}
+
+#if _DEBUG
+bool ParticleSystem::TryGetMovingSlashDebugSample(size_t Index, DirectX::XMFLOAT3& Center, float& Remaining) const noexcept
+{
+	if (Index == 0 && m_LegacyDodgeWave.TryGetMotionSample(Center, Remaining)) { return true; }
+	if (Index >= m_SlashRibbons.size()) { return false; }
+	return m_SlashRibbons[Index].TryGetMotionSample(Center, Remaining);
+}
+#endif
 
 // 指定位置へ指定パラメータでパーティクルを発生させる(ObjectPool経由. new/deleteなし).
 void ParticleSystem::Emit(const DirectX::XMFLOAT3& Position, const EmitterParams& Params)
