@@ -4,6 +4,25 @@
 > 本文書は後続のC++サーバー実装タスク・C#クライアント実装タスクが参照する唯一のプロトコル原本。
 > 担当: 玄武(2026-08-23)。実装(Named Pipeサーバー/C# UI)は本書では扱わない。
 
+### 現在のC++実装について
+
+以下の本文はプロトコルの目標仕様。現在のDebugサーバーには次の差がある。
+
+- `handshake` 前のコマンドを拒否していない。
+- 1MBの受信上限とエラーカウンタは未実装。
+- 登録ハンドラの例外は個別コードを保持せず `E_INTERNAL` に変換する。
+- Pumpは1回に最大16件を実行し、未処理分を受信順で次回へ持ち越す。2msの時間上限による打ち切りは未実装。
+
+固定ステップQAはDebug版で明示的に有効にした場合だけ使える。`qa.fixed_status` で準備状態を取得し、`qa.fixed_step` にstep番号と入力を渡すと、更新・描画・保存後にその要求へ応答する。stepが未完了の間の重複要求は `E_BUSY`。入力不正は `ok=true` のpayload内 `reason` として返るため、Clientは `reason` も確認する。`qa.fixed_quit` は固定ステップQAを終了する。
+
+固定ステップQAが準備済みで次の要求を待っている間は、通常の接続待ちとは異なり、ゲーム更新を止める。有限入力の実行方法は `Tools/DebugBridge/README.md` を参照。
+
+`qa.fixed_quit` に `deferExit: true` を渡すと終了せず、`accepted: true, exitDeferred: true` を返す。Clientはこの応答を受信してから空payloadで同じコマンドを送って終了する。終了準備の確認とプロセス終了を分け、通信スレッドの応答送信前にプロセスが終了する競合を避ける。
+
+撮影付き固定stepの `qa.fixed_status` は `frameMarker: "magenta16-v1"` を返す。画像右上のマゼンタ6×10pxの開始印と、8px間隔の白黒16bitが描画したstep番号を表す。位置は画像幅−160px、Y=8px、下位bitが左。撮影なしは `"none"`。これ以前のバイナリや記録は印を持たないため、画素からの番号検証は未実施とする。
+
+`qa.fixed_status` の `collisionGeometry: "collision-v2"` は任意の衝突観測への対応を表す。`qa.fixed_step` に `observeCollision: true` を追加すると、そのstepで検出済みのカプセル・剣の軌跡・イベント・描画カメラとGame Viewの実画像矩形を `collision_geometry.jsonl` へ保存する。省略はfalse、bool以外はpayloadのreasonで拒否する。通常の判定やダメージを変更しない。クライアントは利用前に対応形式を確認する。保存・画像照合の詳細と限界は `Tools/DebugBridge/AUTO_QA.md` を参照。
+
 ---
 
 ## 1. 全体構成

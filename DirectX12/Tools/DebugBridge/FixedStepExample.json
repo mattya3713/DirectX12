@@ -1,0 +1,9 @@
+{
+  "hz": 30,
+  "steps": [
+    { "held": 0, "extraHeld": 0, "move": [0, 0] },
+    { "held": 6, "extraHeld": 0, "move": [0, 0] },
+    { "held": 6, "extraHeld": 0, "move": [0, 0] },
+    { "held": 0, "extraHeld": 0, "move": [0, 0] }
+  ]
+}

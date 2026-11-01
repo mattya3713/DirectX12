@@ -1,0 +1,4 @@
+interface:
+  display_name: "ゲーム自動デバッグ・QA"
+  short_description: "足滑り・攻撃判定の位置と時刻・HUDを、数値と連続画像で調べる"
+  default_prompt: "$autonomous-qa を使って、報告した症状を数値と連続画像で調べ、依頼範囲に応じて修正・再検証してください。"

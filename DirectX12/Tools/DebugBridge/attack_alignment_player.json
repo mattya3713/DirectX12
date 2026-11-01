@@ -1,0 +1,17 @@
+{
+  "schema": "attack-contract-v1",
+  "basis": "Current Player normal-combo settings in state seconds; hand-local weapon centre lines measured for the existing Player model. This checks implementation agreement, not the artistic choice of active windows or the full skinned mesh.",
+  "position_tolerance": 0.0001,
+  "time_tolerance": 0.00002,
+  "clip_tolerance": 0.0001,
+  "inactive_states": [0, 1, 2, 6, 7, 8],
+  "states": [
+    {"id": 3, "name": "AttackCombo_0", "settings": "DirectX12/Data/Json/Player/AttackCombo/AttackCombo_0.json"},
+    {"id": 4, "name": "AttackCombo_1", "settings": "DirectX12/Data/Json/Player/AttackCombo/AttackCombo_1.json"},
+    {"id": 5, "name": "AttackCombo_2", "settings": "DirectX12/Data/Json/Player/AttackCombo/AttackCombo_2.json"}
+  ],
+  "weapons": [
+    {"side": "R", "bone": "player_Hand_R", "start": [0.0281546, 0.0442510, 0.1726392], "end": [0.2600411, -0.0221226, -0.7987245], "radius": 0.1277123},
+    {"side": "L", "bone": "player_Hand_L", "start": [0.2479683, 0.0496097, -0.7949540], "end": [0.0278950, -0.0433723, 0.1703810], "radius": 0.1415385}
+  ]
+}
