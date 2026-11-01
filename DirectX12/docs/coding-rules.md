@@ -86,20 +86,34 @@
   behavior (check intent there).
 - **Hot path**: no `new`/`malloc`, no `push_back` that can trigger a reallocation, in
   anything that runs every frame.
-- **Comments**: Japanese, ending each line with a half-width period. File header
-  doc-comment block (`@author`/`@date`/`@brief`, `@pattern` if a named design pattern
-  is used) once per file, right above the first type. Everything else — member
-  functions, member variables, enum values — gets a short one-line comment, not a
-  block. See `README.md` §1 for the exact templates.
-  - **Comment density**: match `README.md`'s templates in *form*, but keep content
-    tight — state the non-obvious "why", not a restatement of what the code already
-    says. The project owner has pushed back before on AI-authored code having
-    padded/redundant comments; when unsure how much is enough, look at a
-    similarly-scoped file the owner wrote or already trimmed themselves (e.g. recent
-    `Player`/`Boss`-adjacent files) as the calibration reference.
+- **Comments**: follow the owner's earlier code as described below. Use concise
+  Japanese, normally `// ` and a half-width period, with the tone and density of
+  nearby code. Brief role and operation-group summaries are allowed alongside
+  reasons, conditions and safety notes. Do not add comments to every declaration or
+  statement, enforce Doxygen on existing files, or invent author/date entries.
 - **Commit messages**: this project uses a `目的:` / `変更点:` / `影響範囲:` template
   (purpose, what changed, blast radius), one line for 目的. Match the style of recent
   `git log` entries.
+
+## 本人のコメントに合わせる
+
+2026/11/02の本人依頼による基準。現行のAI追加コメント全体を見本にせず、次の旧コードを参照する。
+
+- 旧閃斬: `C:/Users/green/source/C++/Senzan`、コミット `0dd8f80`。
+  `Senzan/SourceCode/Game/01_GameObject/00_MeshObject/00_Character/01_Player/State/Root/01_Action/00_Movement/01_Run/Run.cpp:59,111` に「移動ベクトルの算出.」「入力がなければ待機へ遷移.」。
+- CutSceneEditor: `C:/Users/green/source/C++/CutSceneEditor`、コミット `91fccea`。
+  `EventSceneClassWork/SourceCode/Camera/CCamera.h:23,26` に「カメラ座標を取得.」「カメラ座標を設定.」。
+  `EventSceneClassWork/SourceCode/InputDevice/CInput.h` では、変数の意味や閾値の範囲を短い行末コメントで補っている。
+
+いずれもGit blame上の変更者が `mattya3713` の行を参照した。共同制作の他担当行・外部ライブラリ・2026年8月以降の後付け修正は見本から除く。Gitの名義だけでは、各行を本人が手入力したことまで保証しない。
+
+- 「〜の取得.」「〜を算出.」「〜なら〜へ遷移.」「〜中か.」のように、短く直接書く。丁寧語や解説の前置きは要らない。
+- 宣言では型・関数・変数の役割、実装では処理の区切りや条件を必要な所に書く。whyだけに限定しない。代入や関数名を繰り返すだけの注釈を全行へ足さない。
+- 単位、範囲、失敗時の扱い、所有権、処理順、GPU寿命は短くても残す。説明が必要なときは行数で切らない。
+- 新規コメントは `// ` と半角ピリオドを基本に、同じファイルの書き方に合わせる。旧コードには句点なしや空白なしもあるが、既存分を一括で揃え直さない。
+- ファイル概要は近い役割の既存ファイルに合わせる。旧コードには「担当」形式と `@brief` 形式の両方があるので、全てを同じヘッダーに変換しない。既存の著者・担当・日付を維持し、AIが追加したコードへ本人の署名を勝手に付けない。
+- 変更履歴・正当化・教科書調の長文や、`// ==== 改善点 ==== ` のような飾りの区切りは不要。昔の誤記、不正確な説明、コメントアウトしたコードはまねしない。
+- 既存分の整理は、その処理を変更するときに行う。コメント数や比率を目標にしない。
 
 ## Verification (there is no automated test suite)
 

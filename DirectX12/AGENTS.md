@@ -60,14 +60,19 @@ completion report so Claude can fix the docs if it's actually a docs error.
   rely on it — fix it yourself as part of the work).
 - **No `using` declarations anywhere** — this includes `using namespace` and plain
   type-alias `using Foo = Bar;`. Use full type names instead.
-- Comments must look like what a human developer would naturally leave behind,
-  matching the tone and density of surrounding code. Forbidden: textbook/report-style
-  explanations, over-polite phrasing, Japanese restatement of what the code does,
-  long justifications or implementation history (git covers that). Keep only short,
-  natural warnings needed for accident prevention or maintenance
-  (e.g. "GPUが参照中のため、アップロード完了まで解放しない。").
-  No line-count limit — judge by "would a human dev really leave this for their
-  future self?".
+- Match the owner's earlier comments, not a generic AI style. Read "本人のコメントに合わせる"
+  in `docs/coding-rules.md` for examples from the owner's attributed lines in old
+  Senzan `0dd8f80` and CutSceneEditor `91fccea`.
+  Use short Japanese phrases such as "移動ベクトルの算出." and
+  "入力がなければ待機へ遷移.". New comments normally use `// ` and a half-width
+  period, with the tone and density of nearby code. Brief role or operation-group
+  summaries are allowed; comments are not restricted to "why". Do not annotate
+  every statement or getter mechanically. Keep useful conditions, units, ownership,
+  ordering and GPU-lifetime warnings. Avoid textbook/report prose, excessive
+  politeness, implementation history, long justifications and decorative banners.
+  Preserve existing file headers and authors/dates; do not fabricate an owner's
+  signature or add Doxygen everywhere. Do not imitate old mistakes. Judge usefulness,
+  not line counts; only tidy comments around the requested code changes.
 - Match this repo's existing per-owner-type state machine shape
   (`*StateID.h` enum + `*StateBase : public StateBase<T>` + numbered `State/`
   subfolders per concrete state) when adding new states — don't invent a different
