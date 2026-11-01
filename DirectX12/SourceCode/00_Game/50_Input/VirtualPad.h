@@ -119,16 +119,48 @@ public:
 	// デフォルトの入力バインディングをセットアップする.
 	void SetupDefaultBindings();
 
+	// OS入力を送らず、ゲーム内の入力だけを再生する.
+	void SetReplayInput(eGameAction Held, DirectX::XMFLOAT2 Move, eGameAction ExtraHeld = eGameAction::None) noexcept
+	{
+		m_ProbePrevious = m_ProbeHeld;
+		m_ProbeExtraPrevious = m_ProbeExtraHeld;
+		m_ProbeHeld = Held;
+		m_ProbeExtraHeld = ExtraHeld;
+		m_ProbeMove = Move;
+		m_ProbeInputEnabled = true;
+	}
+	void ClearReplayInput() noexcept
+	{
+		m_ProbeInputEnabled = false;
+		m_ProbeHeld = m_ProbePrevious = eGameAction::None;
+		m_ProbeExtraHeld = m_ProbeExtraPrevious = eGameAction::None;
+	}
+
 #if _DEBUG
 	// AI/自動テスト用の移動軸上書き(実キーボード入力を無視してこの値を返す. nulloptで解除).
-	// フォーカス依存の合成キー入力(SendKeys/keybd_event等)より確実にテストするための入口.
 	void SetDebugMoveOverride(std::optional<DirectX::XMFLOAT2> Value) noexcept { m_DebugMoveOverride = Value; }
+	void SetDebugProbeInput(eGameAction Held, DirectX::XMFLOAT2 Move, eGameAction ExtraHeld = eGameAction::None) noexcept
+	{
+		SetReplayInput(Held, Move, ExtraHeld);
+	}
+	void ClearDebugProbeInput() noexcept
+	{
+		ClearReplayInput();
+	}
 #endif
 
 private:
+	// アクションの状態チェック種別.
+	enum class eButtonQuery
+	{
+		Held,
+		Down,
+		Up
+	};
+
 	// アクションの状態をチェックする汎用ヘルパー.
 	template <typename KeyCheckFunc, typename ButtonCheckFunc>
-	bool CheckActionState(eGameAction Action, KeyCheckFunc&& KeyCheck, ButtonCheckFunc&& ButtonCheck) const;
+	bool CheckActionState(eGameAction Action, eButtonQuery Query, KeyCheckFunc&& KeyCheck, ButtonCheckFunc&& ButtonCheck) const;
 
 	// 単一コンポーネント(例: Move_Axis_X等)の軸値を取得する.
 	float GetSingleAxisValue(eGameAction ComponentAction) const noexcept;
@@ -136,6 +168,13 @@ private:
 private:
 	// TODO(未実装): コヨーテタイム等の入力補正.
 	float m_CoyoteTimeTimer = 0.0f;
+
+	bool m_ProbeInputEnabled = false;
+	eGameAction m_ProbeHeld = eGameAction::None;
+	eGameAction m_ProbePrevious = eGameAction::None;
+	eGameAction m_ProbeExtraHeld = eGameAction::None;
+	eGameAction m_ProbeExtraPrevious = eGameAction::None;
+	DirectX::XMFLOAT2 m_ProbeMove{};
 
 #if _DEBUG
 	std::optional<DirectX::XMFLOAT2> m_DebugMoveOverride;

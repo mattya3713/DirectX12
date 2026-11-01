@@ -9,9 +9,7 @@ namespace PlayerState {
 	* @author    : mattya3713.
 	* @date      : 2026/08/23.
 	* @brief     : 被弾ノックバック. 吹き飛び方向へ水平初速+垂直初速を与え、
-	*            : 重力と減衰で放物線移動させ、地面(Y=0)に着地したらIdleへ戻る.
-	*            : Enter()で被弾クリップplayer_take_damageを再生し、着地後は
-	*            : Idle側が現在フレームでポーズ固定する.
+	*            : 着地後にIdleへ戻る.
 	**********************************************************************************/
 
 	class KnockBack final : public PlayerStateBase

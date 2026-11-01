@@ -2,6 +2,7 @@
 #include "00_Game/50_Input/KeyInput/KeyInput.h"
 #include "00_Game/50_Input/Mouse/Mouse.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
+#include "99_Utility/Profiling/Profiler.h"
 #include <cassert>
 
 Input::Input()
@@ -19,13 +20,22 @@ Input::~Input()
 void Input::Update()
 {
 	// キーボードの更新.
-	KeyInput::Update();
+	{
+		Profiler::TraceScope scope(Profiler::eTraceStage::InputKeyboard);
+		KeyInput::Update();
+	}
 
 	// マウスの更新.
-	Mouse::Update();
+	{
+		Profiler::TraceScope scope(Profiler::eTraceStage::InputMouse);
+		Mouse::Update();
+	}
 
 	// コントローラーの更新.
-	ServiceLocator::Get<Input>()->UpdateForAllController();
+	{
+		Profiler::TraceScope scope(Profiler::eTraceStage::InputControllers);
+		ServiceLocator::Get<Input>()->UpdateForAllController();
+	}
 }
 
 void Input::SethWnd(HWND hWnd)
@@ -242,6 +252,16 @@ const float Input::GetLTrigger(const int Id)
 const float Input::GetRTrigger(const int Id)
 {
 	return ServiceLocator::Get<Input>()->m_spControllers[Id]->GetRightTrigger();
+}
+
+const float Input::GetPastLTrigger(const int Id)
+{
+	return ServiceLocator::Get<Input>()->m_spControllers[Id]->GetPastLeftTrigger();
+}
+
+const float Input::GetPastRTrigger(const int Id)
+{
+	return ServiceLocator::Get<Input>()->m_spControllers[Id]->GetPastRightTrigger();
 }
 
 void Input::UpdateForAllController()

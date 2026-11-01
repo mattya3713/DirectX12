@@ -9,7 +9,7 @@ namespace BossState {
 	* @date      : 2026/08/23.
 	* @brief     : Bossの2つ目の攻撃ステート(boss_attack2クリップ). 構造はAttackと同じ
 	*            : 予備動作→攻撃判定有効化→硬直だが、予備動作が長い代わりに高威力.
-	*            : 選択はMove::Update()がランダムに行う(このState自身は選択しない).
+	*            : 互換用. 通常AIの行動選択には含めない.
 	**********************************************************************************/
 
 	class Attack2 final : public BossStateBase

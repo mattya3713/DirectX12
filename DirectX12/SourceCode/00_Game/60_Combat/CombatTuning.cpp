@@ -1,5 +1,6 @@
 ﻿#include "CombatTuning.h"
 
+#include <cmath>
 #include <fstream>
 
 #include "json/json.hpp"
@@ -33,6 +34,14 @@ namespace {
 		if (Value > Max) { Value = Max; }
 	}
 
+	// 非有限は既定へ、範囲外は上下限へ(比較用の2項目).
+	void ClampFieldOrDefault(float& Value, float Min, float Max, float Default) noexcept
+	{
+		if (!std::isfinite(Value)) { Value = Default; return; }
+		if (Value < Min) { Value = Min; }
+		if (Value > Max) { Value = Max; }
+	}
+
 }
 
 void CombatTuning::ClampToValidRange(CombatTuningData& Tuning) noexcept
@@ -41,6 +50,8 @@ void CombatTuning::ClampToValidRange(CombatTuningData& Tuning) noexcept
 	ClampField(Tuning.HitPushDistance,    0.0f, 3.0f);
 	ClampField(Tuning.ComboSpeedPerCombo, 0.0f, 0.2f);
 	ClampField(Tuning.ComboSpeedMaxBonus, 0.0f, 1.0f);
+	ClampFieldOrDefault(Tuning.AttackBaseSpeed, 0.5f, 2.5f, Defaults().AttackBaseSpeed);
+	ClampFieldOrDefault(Tuning.ComboRushPhaseRatio, 0.1f, 1.0f, Defaults().ComboRushPhaseRatio);
 	ClampField(Tuning.Attack0Amount,      0.0f, 200.0f);
 	ClampField(Tuning.Attack1Amount,      0.0f, 200.0f);
 	ClampField(Tuning.Attack2Amount,      0.0f, 200.0f);
@@ -92,6 +103,8 @@ void from_json(const nlohmann::json& Data, CombatTuningData& Tuning)
 	Tuning.HitPushDistance    = Data.value("HitPushDistance",    Defaults().HitPushDistance);
 	Tuning.ComboSpeedPerCombo = Data.value("ComboSpeedPerCombo", Defaults().ComboSpeedPerCombo);
 	Tuning.ComboSpeedMaxBonus = Data.value("ComboSpeedMaxBonus", Defaults().ComboSpeedMaxBonus);
+	Tuning.AttackBaseSpeed     = Data.value("AttackBaseSpeed", Defaults().AttackBaseSpeed);
+	Tuning.ComboRushPhaseRatio = Data.value("ComboRushPhaseRatio", Defaults().ComboRushPhaseRatio);
 	Tuning.Attack0Amount      = Data.value("Attack0Amount",      Defaults().Attack0Amount);
 	Tuning.Attack1Amount      = Data.value("Attack1Amount",      Defaults().Attack1Amount);
 	Tuning.Attack2Amount      = Data.value("Attack2Amount",      Defaults().Attack2Amount);
@@ -136,6 +149,8 @@ void to_json(nlohmann::json& Data, const CombatTuningData& Tuning)
 	Data["HitPushDistance"]    = Tuning.HitPushDistance;
 	Data["ComboSpeedPerCombo"] = Tuning.ComboSpeedPerCombo;
 	Data["ComboSpeedMaxBonus"] = Tuning.ComboSpeedMaxBonus;
+	Data["AttackBaseSpeed"]     = Tuning.AttackBaseSpeed;
+	Data["ComboRushPhaseRatio"] = Tuning.ComboRushPhaseRatio;
 	Data["Attack0Amount"]      = Tuning.Attack0Amount;
 	Data["Attack1Amount"]      = Tuning.Attack1Amount;
 	Data["Attack2Amount"]      = Tuning.Attack2Amount;

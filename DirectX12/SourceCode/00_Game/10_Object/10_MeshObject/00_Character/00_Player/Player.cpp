@@ -1,6 +1,9 @@
 ﻿#include "Player.h"
 
 #include <cmath>
+#include <random>
+
+#include <Windows.h>
 
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/00_Idle/Idle.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/10_Run/Run.h"
@@ -9,12 +12,16 @@
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/20_AttackCombo_2/AttackCombo_2.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/30_Parry/Parry.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/00_DodgeExecute/DodgeExecute.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeRootMotion.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/40_KnockBack/KnockBack.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/50_SpecialMove/SpecialMove.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
 #include "00_Game/40_Collision/CollisionDetector.h"
 #include "00_Game/00_GameLoop/Time/Time.h"
 #include "00_Game/30_Camera/00_Base/CameraBase.h"
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
+#include "10_Ggraphic/20_Render/Particle/ParticleSystem.h"
+#include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h"
 #include "99_Utility/Debug/Imgui/SoundEventEditor.h"
 #include "99_Utility/ObjectPool/ObjectPool.h"
 #include "99_Utility/Debug/Log/DebugLog.h"
@@ -44,16 +51,93 @@ namespace {
 	constexpr float KNOCKBACK_VERTICAL_SPEED   = 3.0f; // ノックバックの垂直初速.
 
 	// コンボフロー用の仮値(バランスは後で調整する).
-	constexpr float kUltGainPerHit     = 5.0f;  // 攻撃1ヒットあたりの必殺ゲージ獲得量.
 	constexpr float kShakeBaseIntensity = 0.05f; // 揺れ幅の基本値.
 	constexpr float kShakePerCombo      = 0.004f; // コンボ数1あたりの揺れ幅増加.
 	constexpr float kShakeMaxIntensity  = 0.15f;  // 揺れ幅の上限(過剰防止).
+
+	constexpr float kDodgeYawBlendSec = DodgeRootMotion::EntryBlendDuration;
 }
+
+#if _DEBUG
+const PlayerState::Combat* Player::GetDebugCombatState() const noexcept
+{
+	return dynamic_cast<const PlayerState::Combat*>(m_StateMachine.GetDebugCurrentState());
+}
+
+const std::string* Player::GetDebugAnimationClip() const noexcept
+{
+	const MmdlActor* p_actor = GetMmdlActor();
+	if (!p_actor) { return nullptr; }
+	const int index = p_actor->GetCurrentClipIndex();
+	const auto& clips = p_actor->GetClips();
+	return index >= 0 && static_cast<std::size_t>(index) < clips.size() ? &clips[static_cast<std::size_t>(index)].Name : nullptr;
+}
+#endif
 
 Player::Player()
 	: m_StateMachine  { this }
 	, m_ParryCollider { &GetTransform() }
 {
+	char compare_env[4] = {};
+	const DWORD compare_env_len = GetEnvironmentVariableA("SENZAN_DODGE_YAW_COMPARE", compare_env, 4);
+	if (compare_env_len == 1 && compare_env[0] == '0')
+	{
+		m_IsDodgeYawCompare = false;
+	}
+	else if (compare_env_len > 1 || (compare_env_len == 1 && compare_env[0] != '1'))
+	{
+		m_IsDodgeYawCompare = false;
+		OutputDebugStringA("SENZAN_DODGE_YAW_COMPARE: invalid value, disabled.\n");
+	}
+
+	char clearance_env[4] = {};
+	const DWORD clearance_env_len = GetEnvironmentVariableA("SENZAN_COMBAT_FOOT_CLEARANCE_COMPARE", clearance_env, 4);
+	if (clearance_env_len == 1 && clearance_env[0] == '1')
+	{
+		m_IsCombatFootClearanceCompare = true;
+	}
+	else if (clearance_env_len == 1 && clearance_env[0] == '0')
+	{
+		m_IsCombatFootClearanceCompare = false;
+	}
+	else if (clearance_env_len != 0)
+	{
+		m_IsCombatFootClearanceCompare = false;
+		OutputDebugStringA("SENZAN_COMBAT_FOOT_CLEARANCE_COMPARE: invalid value, disabled.\n");
+	}
+
+	char run_entry_clearance_env[4] = {};
+	const DWORD run_entry_clearance_len = GetEnvironmentVariableA("SENZAN_RUN_ENTRY_CLEARANCE_COMPARE", run_entry_clearance_env, 4);
+	if (run_entry_clearance_len == 1 && run_entry_clearance_env[0] == '1')
+	{
+		m_IsRunEntryClearanceCompare = true;
+	}
+	else if (run_entry_clearance_len == 1 && run_entry_clearance_env[0] == '0')
+	{
+		m_IsRunEntryClearanceCompare = false;
+	}
+	else if (run_entry_clearance_len != 0)
+	{
+		m_IsRunEntryClearanceCompare = false;
+		OutputDebugStringA("SENZAN_RUN_ENTRY_CLEARANCE_COMPARE: invalid value, disabled.\n");
+	}
+
+	char run_stop_clearance_env[4] = {};
+	const DWORD run_stop_clearance_len = GetEnvironmentVariableA("SENZAN_RUN_STOP_CLEARANCE_COMPARE", run_stop_clearance_env, 4);
+	if (run_stop_clearance_len == 1 && run_stop_clearance_env[0] == '1')
+	{
+		m_IsRunStopClearanceCompare = true;
+	}
+	else if (run_stop_clearance_len == 1 && run_stop_clearance_env[0] == '0')
+	{
+		m_IsRunStopClearanceCompare = false;
+	}
+	else if (run_stop_clearance_len != 0)
+	{
+		m_IsRunStopClearanceCompare = false;
+		OutputDebugStringA("SENZAN_RUN_STOP_CLEARANCE_COMPARE: invalid value, disabled.\n");
+	}
+
 	m_DamageCollider.SetMyMask(eCollisionGroup::PlayerDamage);
 	m_DamageCollider.SetTargetMask(eCollisionGroup::EnemyAttack);
 
@@ -69,13 +153,14 @@ Player::Player()
 	m_ParryCollider.SetActive(false);
 
 	// 実体判定(Boss/Enemy実体との押し出し専用).
-	SetBodyCollisionMasks(eCollisionGroup::PlayerBody, eCollisionGroup::EnemyBody | eCollisionGroup::StaticGeometry);
+	SetBodyCollisionMasks(eCollisionGroup::PlayerBody, eCollisionGroup::EnemyBody | eCollisionGroup::StaticGeometry | eCollisionGroup::BossPush);
 
 	if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>())
 	{
 		p_detector->RegisterCollider(m_ParryCollider);
 	}
 
+	SetFootMatchedStopEnabled(true);
 	ChangeState(PlayerState::eID::Idle);
 }
 
@@ -87,22 +172,215 @@ Player::~Player()
 	}
 }
 
+void Player::DrawJustDodgeAfterimages()
+{
+	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->DrawAfterimages(); }
+}
+
+void Player::StartJustDodgeAfterimages() noexcept
+{
+	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->StartAfterimages(1.25f); }
+}
+
+void Player::StartFinisherAfterimages(float Duration) noexcept
+{
+	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->StartFinisherAfterimages(Duration); }
+}
+
+void Player::SetFinisherAfterimageEmission(bool Enabled) noexcept
+{
+	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->SetFinisherAfterimageEmission(Enabled); }
+}
+
+void Player::ClearJustDodgeAfterimages() noexcept
+{
+	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->ClearAfterimages(); }
+}
+
+void Player::StartJustDodgeCounterEffect(Boss* pTarget) noexcept
+{
+	ClearJustDodgeCounterEffect();
+	if (!pTarget || pTarget != ServiceLocator::Get<Boss>()) { return; }
+	if (!pTarget->GetHealth().IsAlive()) { return; }
+
+	m_pJustDodgeCounterTarget = pTarget;
+	m_IsJustDodgeCounterPending = true;
+}
+
+void Player::ClearJustDodgeCounterEffect() noexcept
+{
+	m_pJustDodgeCounterTarget = nullptr;
+	m_JustDodgeCounterElapsed = 0.0f;
+	m_IsJustDodgeCounterPending = false;
+	if (ParticleSystem* p_particles = ServiceLocator::Get<ParticleSystem>()) { p_particles->ClearLegacyDodgeWave(); }
+}
+
+void Player::UpdateJustDodgeCounterEffect()
+{
+	if (!m_IsJustDodgeCounterPending) { return; }
+	Boss* p_target = m_pJustDodgeCounterTarget;
+	if (!p_target || p_target != ServiceLocator::Get<Boss>() || !m_Health.IsAlive()) {
+		ClearJustDodgeCounterEffect();
+		return;
+	}
+	if (!p_target->GetHealth().IsAlive()) {
+		ClearJustDodgeCounterEffect();
+		return;
+	}
+
+	const float dt = GameTime::GetDeltaTime();
+	if (!std::isfinite(dt) || dt <= 0.0f) { return; }
+	m_JustDodgeCounterElapsed += dt;
+	if (m_JustDodgeCounterElapsed < 1.0f) { return; }
+
+	// 発射できない場合も消費し、後のフレームへ持ち越さない.
+	ClearJustDodgeCounterEffect();
+	ParticleSystem* p_particles = ServiceLocator::Get<ParticleSystem>();
+	if (!p_particles) { return; }
+	const DirectX::XMFLOAT4 player_sphere = GetBodyFramingSphere();
+	const DirectX::XMFLOAT4 boss_sphere = p_target->GetBodyFramingSphere();
+	const auto valid_sphere = [](const DirectX::XMFLOAT4& Sphere) {
+		return std::isfinite(Sphere.x) && std::isfinite(Sphere.y) && std::isfinite(Sphere.z) &&
+			std::isfinite(Sphere.w) && Sphere.w > 0.0f;
+	};
+	if (!valid_sphere(player_sphere) || !valid_sphere(boss_sphere)) { return; }
+
+	const float dx = boss_sphere.x - player_sphere.x;
+	const float dz = boss_sphere.z - player_sphere.z;
+	const float length_sq = dx * dx + dz * dz;
+	if (!std::isfinite(length_sq) || length_sq <= 1e-6f) { return; }
+	const float inv_length = 1.0f / std::sqrt(length_sq);
+	const float extension = boss_sphere.w * 0.5f;
+	const DirectX::XMFLOAT3 start{ player_sphere.x, player_sphere.y, player_sphere.z };
+	const DirectX::XMFLOAT3 target{
+		boss_sphere.x + dx * inv_length * extension,
+		boss_sphere.y,
+		boss_sphere.z + dz * inv_length * extension };
+	if (!std::isfinite(target.x) || !std::isfinite(target.z)) { return; }
+	// 現行モデルの胴体を基準に、三方向の弧を読める大きさへ合わせる.
+	p_particles->StartLegacyDodgeWave(start, target, player_sphere.w * 2.5f);
+}
+
+#if _DEBUG
+bool Player::TryGetAfterimageDebugSample(size_t Slot, unsigned int& Serial, DirectX::XMFLOAT3& Position,
+	float& Alpha, std::uint64_t& CpuPoseHash, std::uint64_t& UploadPoseHash) const noexcept
+{
+	if (const MmdlActor* p_actor = GetMmdlActor()) {
+		return p_actor->TryGetAfterimageDebugSample(Slot, Serial, Position, Alpha, CpuPoseHash, UploadPoseHash);
+	}
+	return false;
+}
+#endif
+
 void Player::Update()
 {
-	m_StateMachine.Update();
-	m_StateMachine.LateUpdate();
-	if (m_spMesh) { m_spMesh->SetFootIKEnabled(m_CurrentStateID == PlayerState::eID::Run); }
+	if (m_IsDodgeYawCompare) { UpdateDodgeYawCompare(); }
 
+	m_StateMachine.Update();
+	const PlayerState::eID pre_late_state = m_CurrentStateID;
+	m_StateMachine.LateUpdate();
+	if (m_spMesh) {
+		bool foot_ik_enabled = false;
+#if _DEBUG
+		foot_ik_enabled = m_FootIKDebugEnabled &&
+			(m_CurrentStateID == PlayerState::eID::Run || m_CurrentStateID == PlayerState::eID::Idle);
+#endif
+		m_spMesh->SetFootIKEnabled(foot_ik_enabled);
+
+		// 現在の平坦ステージで接地中の遷移だけを対象にする.
+		const bool combat_foot_clearance =
+			m_IsCombatFootClearanceCompare &&
+			m_IsRunAttackFootClearance &&
+			m_CurrentStateID == PlayerState::eID::AttackCombo_0 &&
+			GetPosition().y == 0.0f;
+		// 走り始めの足沈みも同じ補正で救う.
+		const bool run_entry_clearance =
+			m_IsRunEntryClearanceCompare &&
+			m_IsIdleRunFootClearance &&
+			m_CurrentStateID == PlayerState::eID::Run &&
+			GetPosition().y == 0.0f;
+		// 止まり際の足沈みも同じ補正で救う.
+		const bool run_stop_clearance =
+			m_IsRunStopClearanceCompare &&
+			m_IsRunIdleFootClearance &&
+			m_CurrentStateID == PlayerState::eID::Idle &&
+			GetPosition().y == 0.0f;
+		SetBlendFootClearance(combat_foot_clearance || run_entry_clearance || run_stop_clearance, GetPosition().y);
+	}
+
+	// 回避終端では、新しい攻撃の移動tickまで時計を進めない.
+	if (pre_late_state == PlayerState::eID::DodgeExecute && m_CurrentStateID == PlayerState::eID::AttackCombo_0)
+	{
+		SkipNextAnimationAdvance();
+	}
+
+	const bool normal_attack = m_CurrentStateID == PlayerState::eID::AttackCombo_0 ||
+		m_CurrentStateID == PlayerState::eID::AttackCombo_1 || m_CurrentStateID == PlayerState::eID::AttackCombo_2;
+	SetAttackProfile(normal_attack || m_CurrentStateID == PlayerState::eID::SpecialMove ?
+		AttackProfile::PlayerSwords : AttackProfile::Default);
 	Character::Update();
-	if (m_spMesh) { m_spMesh->SetWorldTransform(GetMeshWorldTransform()); }
+	UpdateDamageColliderPose();
 
 	ProcessAttackHits(); // 攻撃ヒット時のコンボ/ゲージ加算と画面揺れ(コンボフロー用).
+	if (!m_Health.IsAlive() || m_CurrentStateID == PlayerState::eID::KnockBack || m_CurrentStateID == PlayerState::eID::SpecialMove) {
+		ClearJustDodgeAfterimages();
+		ClearJustDodgeCounterEffect();
+	}
+	else {
+		UpdateJustDodgeCounterEffect();
+	}
+}
+
+void Player::UpdateDamageColliderPose()
+{
+	DirectX::XMFLOAT3 offset{ 0.0f, 1.0f, 0.0f };
+	DirectX::XMFLOAT3 waist{};
+	const MmdlActor* p_actor = GetMmdlActor();
+	if (p_actor && p_actor->TryGetBoneWorldPosition("player_Wast", waist))
+	{
+		// player.msknのバインド位置. 押し出し用Bodyは骨へ追従させない.
+		constexpr DirectX::XMFLOAT3 bind_waist{ -0.0578360f, 0.9703830f, -0.0213830f };
+		const DirectX::XMVECTOR delta = DirectX::XMVectorSubtract(
+			DirectX::XMLoadFloat3(&waist), DirectX::XMLoadFloat3(&bind_waist));
+		const DirectX::XMMATRIX to_collider = GetMeshWorldTransform().GetMatrix() *
+			DirectX::XMMatrixRotationY(-GetTransform().Rotation.y);
+		DirectX::XMFLOAT3 displacement{};
+		DirectX::XMStoreFloat3(&displacement, DirectX::XMVector3TransformNormal(delta, to_collider));
+		if (std::isfinite(displacement.x) && std::isfinite(displacement.y) && std::isfinite(displacement.z))
+		{
+			offset.x += displacement.x;
+			offset.y += displacement.y;
+			offset.z += displacement.z;
+		}
+	}
+	m_DamageCollider.SetPositionOffset(offset);
+	m_ParryCollider.SetPositionOffset(offset);
+}
+
+void Player::UpdateDodgeYawCompare()
+{
+	const float dt = GameTime::GetDeltaTime();
+	if (dt <= 0.0f || !std::isfinite(dt)) { return; }
+
+	// 遷移先でも減衰を続け、解除時の向きの跳びを避ける.
+	m_DodgeYawElapsedSec = (std::min)(m_DodgeYawElapsedSec + dt, kDodgeYawBlendSec);
+
+	const float u      = m_DodgeYawElapsedSec / kDodgeYawBlendSec;
+	const float smooth = u * u * (3.0f - 2.0f * u);
+	m_DodgeYawOffsetRad = m_DodgeYawSeedRad * (1.0f - smooth);
+
+	if (m_DodgeYawElapsedSec >= kDodgeYawBlendSec)
+	{
+		m_DodgeYawOffsetRad = 0.0f;
+		m_DodgeYawSeedRad   = 0.0f;
+	}
 }
 
 Transform Player::GetMeshWorldTransform() const
 {
 	Transform drawn_transform = GetTransform();
 	drawn_transform.Rotation.y += DirectX::XMConvertToRadians(m_ModelFrontOffsetDeg);
+	if (m_IsDodgeYawCompare) { drawn_transform.Rotation.y += m_DodgeYawOffsetRad; }
 	return drawn_transform;
 }
 
@@ -126,6 +404,13 @@ void Player::OnDamaged(const HitEvent& Event)
 	// 被弾すると勢い(コンボ)はリセットされるが、必殺ゲージは保持する
 	// (「今の勢い」と「溜めた資源」を区別する設計).
 	ResetCombo(PlayerAccess::ComboEconomyKey{});
+	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
+		if (CameraBase* p_camera = p_camera_manager->GetActive()) {
+			// 旧Scale3での実効振幅0.5を現在の縮尺へ合わせる.
+			const float intensity = (0.5f / 3.0f) * std::fabs(GetTransform().Scale.y);
+			p_camera->Shake(intensity, 0.5f);
+		}
+	}
 	// 吹き飛び方向を求める(接触点から離れる水平方向が最も確実.
 	// Normalの向きは衝突判定の引数順に依存するため、フォールバック扱いにする).
 	DirectX::XMFLOAT3 direction{ 0.0f, 0.0f, 1.0f };
@@ -161,41 +446,87 @@ void Player::OnDamaged(const HitEvent& Event)
 void Player::ProcessAttackHits()
 {
 	// 攻撃コライダーが相手被弾判定と重なった情報(=実際に攻撃が当たった瞬間)を処理する.
-	for (const CollisionInfo& info : m_AttackCollider.GetCollisionEvents())
+	for (const CapsuleCollider* p_attack : { &m_AttackCollider, &m_SecondaryAttackCollider })
 	{
-		if (!info.IsHit || info.AttackActivationId == 0) { continue; }
-
-		// 同一スイング中の重なりで複数回加算しないよう、有効化IDで重複を排除する.
-		const auto it = m_ProcessedHitAttackIds.find(info.OtherCollider);
-		if (it != m_ProcessedHitAttackIds.end() && it->second >= info.AttackActivationId) { continue; }
-		m_ProcessedHitAttackIds[info.OtherCollider] = info.AttackActivationId;
-
-		AddCombo(1, PlayerAccess::ComboEconomyKey{});
-		AddUltValue(kUltGainPerHit, PlayerAccess::ComboEconomyKey{});
-
-		PlayEffectAtWorldPos("hit", info.ContactPoint); // ヒットパーティクル(コンボフローとは独立の演出).
-
-		SoundEventEditor::PlayCombatEvent("attack_hit"); // Sound Eventで定義されていればSE再生.
-
-		if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
-			p_debug_log->LogInfo("Attack Hit! Combo=" + std::to_string(GetCombo())
-				+ " Ult=" + std::to_string(GetCurrentUltValue()));
-		}
-
-		// 画面揺れ(コンボ数に応じて強くなる. 上限付き).
-		if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>())
+		const auto& events = p_attack->GetCollisionEvents();
+		for (size_t index = 0; index < events.size(); ++index)
 		{
-			if (CameraBase* p_camera = p_camera_manager->GetActive())
+			const CollisionInfo& info = events[index];
+			if (!info.IsHit || info.SelfActivationId == 0) { continue; }
+
+			// 同一スイング中の重なりで複数回加算しないよう、有効化IDで重複を排除する.
+			const auto it = m_ProcessedHitAttackIds.find(info.OtherCollider);
+			if (it != m_ProcessedHitAttackIds.end() && it->second >= info.SelfActivationId) { continue; }
+			bool duplicate = false;
+			for (const CapsuleCollider* p_earlier : {&m_AttackCollider, &m_SecondaryAttackCollider})
 			{
-				const float intensity = std::min(kShakeBaseIntensity + GetCombo() * kShakePerCombo, kShakeMaxIntensity);
-				p_camera->Shake(intensity, 0.12f);
+				const auto& previous = p_earlier->GetCollisionEvents();
+				const size_t limit = p_earlier == p_attack ? index : previous.size();
+				for (size_t earlier = 0; earlier < limit; ++earlier)
+				{
+					if (previous[earlier].IsHit && previous[earlier].OtherCollider == info.OtherCollider &&
+						previous[earlier].SelfActivationId == info.SelfActivationId) { duplicate = true; break; }
+				}
+				if (duplicate || p_earlier == p_attack) { break; }
 			}
+			if (duplicate) { continue; }
+
+			// Bossの抽選列とは共有しない.
+			static thread_local std::mt19937 combo_random{ std::random_device{}() };
+			const float combo_gain_max = std::max(3.0f, 6.0f * static_cast<float>(GetCombo()) / 100.0f);
+			std::uniform_real_distribution<float> combo_gain_distribution{ 3.0f, combo_gain_max };
+			const int combo_gain = static_cast<int>(combo_gain_distribution(combo_random));
+			AddCombo(std::min(combo_gain, 999 - GetCombo()), PlayerAccess::ComboEconomyKey{});
+			AddUltValue(static_cast<float>(GetCombo()), PlayerAccess::ComboEconomyKey{});
+
+			if (ParticleSystem* p_particles = ServiceLocator::Get<ParticleSystem>()) {
+				float spatial_scale = std::fabs(GetTransform().Scale.y) / 3.0f;
+				bool is_red = false;
+				if (Boss* p_boss = ServiceLocator::Get<Boss>()) {
+					const Transform& boss_transform = p_boss->GetTransform();
+					spatial_scale = std::fabs(boss_transform.Scale.y) / 7.0f;
+					const DirectX::XMMATRIX rotation = DirectX::XMMatrixRotationRollPitchYawFromVector(DirectX::XMLoadFloat3(&boss_transform.Rotation));
+					const DirectX::XMVECTOR forward = DirectX::XMVector3TransformNormal(DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f), rotation);
+					const DirectX::XMFLOAT3 attack_center = p_attack->GetPosition();
+					const DirectX::XMVECTOR direction = DirectX::XMVectorSubtract(DirectX::XMLoadFloat3(&attack_center), DirectX::XMLoadFloat3(&boss_transform.Position));
+					// 旧Hit2_Backは正面側(dot>=0)で赤になる.
+					is_red = DirectX::XMVectorGetX(DirectX::XMVector3Dot(forward, direction)) >= 0.0f;
+				}
+				p_particles->SpawnLegacyHitEffect(info.ContactPoint, spatial_scale, is_red);
+			}
+
+			SoundEventEditor::PlayCombatEvent("attack_hit"); // Sound Eventで定義されていればSE再生.
+
+			if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
+				p_debug_log->LogInfo("Attack Hit! Combo=" + std::to_string(GetCombo())
+					+ " Ult=" + std::to_string(GetCurrentUltValue()));
+			}
+
+			// 画面揺れ(コンボ数に応じて強くなる. 上限付き).
+			if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>())
+			{
+				if (CameraBase* p_camera = p_camera_manager->GetActive())
+				{
+					const float intensity = std::min(kShakeBaseIntensity + GetCombo() * kShakePerCombo, kShakeMaxIntensity);
+					p_camera->Shake(intensity, 0.12f);
+				}
+			}
+		}
+	}
+	for (const CapsuleCollider* p_attack : {&m_AttackCollider, &m_SecondaryAttackCollider})
+	{
+		for (const CollisionInfo& info : p_attack->GetCollisionEvents())
+		{
+			if (!info.IsHit || info.SelfActivationId == 0) { continue; }
+			std::uint32_t& accepted = m_ProcessedHitAttackIds[info.OtherCollider];
+			accepted = (std::max)(accepted, info.SelfActivationId);
 		}
 	}
 }
 
 void Player::ChangeState(PlayerState::eID Id)
 {
+	const PlayerState::eID previous = m_CurrentStateID;
 	switch (Id)
 	{
 	case PlayerState::eID::Idle:
@@ -223,8 +554,21 @@ void Player::ChangeState(PlayerState::eID Id)
 		break;
 
 	case PlayerState::eID::DodgeExecute:
+	{
+		float saved_display_yaw = 0.0f;
+		if (m_IsDodgeYawCompare) { saved_display_yaw = GetTransform().Rotation.y + m_DodgeYawOffsetRad; }
+
 		m_StateMachine.ChangeState(std::make_shared<PlayerState::DodgeExecute>(this));
+
+		if (m_IsDodgeYawCompare)
+		{
+			const float delta = saved_display_yaw - GetTransform().Rotation.y;
+			m_DodgeYawOffsetRad  = std::atan2f(std::sinf(delta), std::cosf(delta));
+			m_DodgeYawSeedRad    = m_DodgeYawOffsetRad;
+			m_DodgeYawElapsedSec = 0.0f;
+		}
 		break;
+	}
 
 	case PlayerState::eID::KnockBack:
 		m_StateMachine.ChangeState(std::make_shared<PlayerState::KnockBack>(this));
@@ -239,5 +583,8 @@ void Player::ChangeState(PlayerState::eID Id)
 		return;
 	}
 
+	m_IsRunAttackFootClearance = (previous == PlayerState::eID::Run && Id == PlayerState::eID::AttackCombo_0);
+	m_IsIdleRunFootClearance = (previous == PlayerState::eID::Idle && Id == PlayerState::eID::Run);
+	m_IsRunIdleFootClearance = (previous == PlayerState::eID::Run && Id == PlayerState::eID::Idle);
 	m_CurrentStateID = Id;
 }

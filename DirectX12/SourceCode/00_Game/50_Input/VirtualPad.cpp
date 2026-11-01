@@ -8,7 +8,7 @@ VirtualPad::VirtualPad()
 
 // アクションの状態をチェックする汎用ヘルパー.
 template <typename KeyCheckFunc, typename ButtonCheckFunc>
-bool VirtualPad::CheckActionState(eGameAction Action, KeyCheckFunc&& KeyCheck, ButtonCheckFunc&& ButtonCheck) const
+bool VirtualPad::CheckActionState(eGameAction Action, eButtonQuery Query, KeyCheckFunc&& KeyCheck, ButtonCheckFunc&& ButtonCheck) const
 {
 	// アクションのバインディングを取得.
 	auto it = m_KeyMap.find(Action);
@@ -42,15 +42,26 @@ bool VirtualPad::CheckActionState(eGameAction Action, KeyCheckFunc&& KeyCheck, B
 			case InputSource::eSourceType::ControllerTriggerAxis:
 			{
 				float trigger_value = 0.0f;
+				float past_trigger_value = 0.0f;
 				if (source.StickTarget == InputSource::eStickTarget::LeftTrigger) {
 					trigger_value = Input::GetLTrigger();
+					past_trigger_value = Input::GetPastLTrigger();
 				}
 				else if (source.StickTarget == InputSource::eStickTarget::RightTrigger) {
 					trigger_value = Input::GetRTrigger();
+					past_trigger_value = Input::GetPastRTrigger();
 				}
 
 				// トリガーが閾値(0.4f)以上であれば押されていると判定.
-				if (trigger_value >= 0.4f) return true;
+				if (Query == eButtonQuery::Held) {
+					if (trigger_value >= 0.4f) return true;
+				}
+				else if (Query == eButtonQuery::Down) {
+					if (trigger_value >= 0.4f && past_trigger_value < 0.4f) return true;
+				}
+				else {
+					if (trigger_value < 0.4f && past_trigger_value >= 0.4f) return true;
+				}
 				break;
 			}
 
@@ -65,6 +76,10 @@ bool VirtualPad::CheckActionState(eGameAction Action, KeyCheckFunc&& KeyCheck, B
 // 押され続けているか.
 bool VirtualPad::IsActionPress(eGameAction Action) const noexcept
 {
+	if (m_ProbeInputEnabled) {
+		if (Action == eGameAction::None) { return false; }
+		return Action == m_ProbeHeld || Action == m_ProbeExtraHeld;
+	}
 	auto key_check = [](const int& code) {
 		return Input::IsKeyRepeat(code);
 		};
@@ -73,12 +88,18 @@ bool VirtualPad::IsActionPress(eGameAction Action) const noexcept
 		return Input::IsButtonRepeat(key);
 		};
 
-	return CheckActionState(Action, key_check, button_check);
+	return CheckActionState(Action, eButtonQuery::Held, key_check, button_check);
 }
 
 // 押された瞬間か.
 bool VirtualPad::IsActionDown(eGameAction Action, float InputBufferTime) const noexcept
 {
+	if (m_ProbeInputEnabled) {
+		if (Action == eGameAction::None) { return false; }
+		const bool current = Action == m_ProbeHeld || Action == m_ProbeExtraHeld;
+		if (!current) { return false; }
+		return Action != m_ProbePrevious && Action != m_ProbeExtraPrevious;
+	}
 	auto key_check = [](const int& code) {
 		// TODO(未実装): InputBufferTimeを使う場合ここに追加.
 		return Input::IsKeyDown(code);
@@ -88,12 +109,18 @@ bool VirtualPad::IsActionDown(eGameAction Action, float InputBufferTime) const n
 		return Input::IsButtonDown(key);
 		};
 
-	return CheckActionState(Action, key_check, button_check);
+	return CheckActionState(Action, eButtonQuery::Down, key_check, button_check);
 }
 
 // 離された瞬間か.
 bool VirtualPad::IsActionUp(eGameAction Action) const noexcept
 {
+	if (m_ProbeInputEnabled) {
+		if (Action == eGameAction::None) { return false; }
+		const bool previous = Action == m_ProbePrevious || Action == m_ProbeExtraPrevious;
+		if (!previous) { return false; }
+		return Action != m_ProbeHeld && Action != m_ProbeExtraHeld;
+	}
 	auto key_check = [](const int& code) {
 		return Input::IsKeyUp(code);
 		};
@@ -102,7 +129,7 @@ bool VirtualPad::IsActionUp(eGameAction Action) const noexcept
 		return Input::IsButtonUp(key);
 		};
 
-	return CheckActionState(Action, key_check, button_check);
+	return CheckActionState(Action, eButtonQuery::Up, key_check, button_check);
 }
 
 // 軸アクションの合計値を取得.
@@ -177,6 +204,7 @@ float VirtualPad::GetSingleAxisValue(eGameAction ComponentAction) const noexcept
 // 複合軸取得.
 DirectX::XMFLOAT2 VirtualPad::GetAxisInput(eGameAxisAction AxisType) const noexcept
 {
+	if (m_ProbeInputEnabled) { return AxisType == eGameAxisAction::Move ? m_ProbeMove : DirectX::XMFLOAT2{}; }
 	DirectX::XMFLOAT2 result = { 0.0f, 0.0f };
 
 	// それぞれの軸を取得.

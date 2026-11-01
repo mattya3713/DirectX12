@@ -45,16 +45,12 @@ bool PlayerStateBase::TryStartCombatAction() const
 
 	// 【仮実装】必殺技トリガー: 必殺ゲージMAX中にSpecialAttackで発動する.
 	// 正式な必殺技システム(入力・発動条件)は別Featureで上書きされる前提.
-	if (p_pad->IsActionPress(VirtualPad::eGameAction::SpecialAttack) &&
+	// 入力初回フレームはPressが立たないためDownも受ける.
+	if ((p_pad->IsActionDown(VirtualPad::eGameAction::SpecialAttack) ||
+		 p_pad->IsActionPress(VirtualPad::eGameAction::SpecialAttack)) &&
 		GetPlayer()->GetCurrentUltValue() >= GetPlayer()->GetMaxUltValue())
 	{
 		GetPlayer()->ChangeState(PlayerState::eID::SpecialMove);
-		return true;
-	}
-
-	if (p_pad->IsActionPress(VirtualPad::eGameAction::Attack))
-	{
-		GetPlayer()->ChangeState(PlayerState::eID::AttackCombo_0);
 		return true;
 	}
 
@@ -67,6 +63,15 @@ bool PlayerStateBase::TryStartCombatAction() const
 	if (p_pad->IsActionDown(VirtualPad::eGameAction::Parry))
 	{
 		GetPlayer()->ChangeState(PlayerState::eID::Parry);
+		return true;
+	}
+
+	// 攻撃と防御が同時入力のときは防御を優先する.
+	// 入力初回フレームはPressが立たないためDownも受ける.
+	if (p_pad->IsActionDown(VirtualPad::eGameAction::Attack) ||
+		p_pad->IsActionPress(VirtualPad::eGameAction::Attack))
+	{
+		GetPlayer()->ChangeState(PlayerState::eID::AttackCombo_0);
 		return true;
 	}
 

@@ -2,23 +2,23 @@
 
 #include "00_Game/40_Collision/00_Core/CollisionInfo.h"
 
+#include <cstdint>
+
 class BoxCollider;
 class CapsuleCollider;
 class SphereCollider;
+class ColliderBase;
 
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/11.
-* @brief     : 形状の組み合わせごとの衝突判定の実体(狭域判定). ColliderBase::DispatchCollision
-*            : は必ずここへ「決まった引数順」で委譲すること. どちらの形状のCheckCollisionから
-*            : 呼ばれても同じ関数・同じ引数順で計算されるため、結果が呼び出し方向に依存しない
-*            : (Senzanは形状ペアの片方向にしか判定の実装が無く、コライダーの登録順次第で
-*            : 判定が抜け落ちるバグがあったため、その対策として関数を一本化した).
-*            :
-*            : 法線は全て第1引数→第2引数の方向を正とする.
+* @brief     : 形状の組み合わせごとの衝突判定.
 **********************************************************************************/
 
 namespace CollisionMath {
+	// 呼び出す側でも形状ペアの引数順を揃える. 法線は第1引数から第2引数へ向く.
+	CollisionInfo TestSampledCapsuleActivation(const CapsuleCollider& Weapon, const ColliderBase& Receiver,
+		std::uint32_t ActivationId);
 
 	CollisionInfo TestCapsuleVsCapsule(const CapsuleCollider& A, const CapsuleCollider& B);
 	CollisionInfo TestCapsuleVsSphere(const CapsuleCollider& Capsule, const SphereCollider& Sphere);

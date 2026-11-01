@@ -11,8 +11,7 @@ class BoxCollider;
 class CapsuleCollider;
 class SphereCollider;
 
-// 当たり判定のグループ(ビットフラグ). Combat系のStateを実装するタイミングで
-// 攻撃判定/被弾判定を追加した. 必要になったら随時追加していく.
+// 当たり判定のグループ(ビットフラグ).
 enum class eCollisionGroup : uint32_t
 {
 	None    = 0,
@@ -26,6 +25,7 @@ enum class eCollisionGroup : uint32_t
 	PlayerBody   = 1 << 6, // Playerの実体判定(押し出し専用. ダメージ判定とは無関係).
 	EnemyBody    = 1 << 7, // Enemy/Bossの実体判定(押し出し専用. ダメージ判定とは無関係).
 	StaticGeometry = 1 << 8, // レベルプリミティブの実体判定.
+	BossPush = 1 << 9, // 咆哮の押し出し. 被弾や防御成功には使わない.
 
 	_Max = 0xFFFFFFFF,
 };
@@ -34,8 +34,7 @@ DEFINE_ENUM_FLAG_OPERATORS(eCollisionGroup)
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/11.
-* @brief     : 当たり判定の基底クラス. 形状ごとの判定は二重ディスパッチ(DispatchCollision)
-*            : でCapsuleCollider/SphereColliderへ委譲する.
+* @brief     : 当たり判定の基底クラス.
 * @pattern   : Visitor(二重ディスパッチ).
 **********************************************************************************/
 
@@ -96,7 +95,9 @@ public: // Getter・Setter.
 	}
 
 	// 有効化IDの取得(false→trueで切替えるたびに増加する通し番号).
-	std::uint32_t GetActivationId() const noexcept { return m_ActivationId; }
+	std::uint32_t GetActivationId() const noexcept { return GetAttackSource()->m_ActivationId; }
+	const ColliderBase* GetAttackSource() const noexcept { return m_pAttackSource ? m_pAttackSource : this; }
+	void SetAttackSource(const ColliderBase* Source) noexcept { m_pAttackSource = Source == this ? nullptr : Source; }
 
 	// 攻撃力の取得・設定.
 	float GetAttackAmount() const noexcept { return m_AttackAmount; }
@@ -125,11 +126,7 @@ public: // Getter・Setter.
 	virtual CollisionInfo CheckCollision(const ColliderBase& Other) const = 0;
 
 protected:
-	// 形状ごとの衝突処理(二重ディスパッチ).
-	// NOTE: 実装はCollisionMath.hの共通関数へ委譲し、必ず同じ引数順で呼ぶこと.
-	//       (どちらの形状からDispatchされても同じ計算結果になるようにするため.
-	//       参考にしたSenzanの実装は片方向にしか実装が無く、コライダーの登録順次第で
-	//       同じ組み合わせでも判定が抜け落ちるバグがあった).
+	// 登録順に左右されないよう、CollisionMathへは形状ペアごとの引数順で渡す.
 	virtual CollisionInfo DispatchCollision(const BoxCollider& Other) const = 0;
 	virtual CollisionInfo DispatchCollision(const CapsuleCollider& Other) const = 0;
 	virtual CollisionInfo DispatchCollision(const SphereCollider& Other) const = 0;
@@ -142,6 +139,7 @@ protected:
 	float m_AttackAmount = 0.0f;
 
 	std::uint32_t m_ActivationId = 0; // 有効化の通し番号(false→trueで切替るたびに増加).
+	const ColliderBase* m_pAttackSource = nullptr;
 
 	eCollisionGroup m_MyMask     = eCollisionGroup::_Max; // 自身が所属するグループ.
 	eCollisionGroup m_TargetMask = eCollisionGroup::_Max; // 衝突対象とするグループ.

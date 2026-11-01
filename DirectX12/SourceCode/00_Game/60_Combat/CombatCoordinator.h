@@ -40,8 +40,10 @@ public:
 	// パリィが成立した瞬間に呼ぶ. Player/Bossそれぞれの現在位置から演出データを計算し、
 	// 各アクター自身のステートへ引き渡す(このメソッド自体はTransformを直接書き換えない).
 	void OnParrySuccess() noexcept;
+	void OnProjectileParrySuccess() noexcept;
 
 private:
+	void BeginParryReaction(bool PreservePlayerPosition) noexcept;
 	std::optional<PlayerCombatView> m_PlayerView; // Playerへの限定公開View.
 	std::optional<BossCombatView>   m_BossView;   // Bossへの限定公開View.
 };

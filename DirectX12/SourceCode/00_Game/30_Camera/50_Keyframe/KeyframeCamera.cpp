@@ -19,6 +19,12 @@ KeyframeCamera::KeyframeCamera(std::vector<CameraKeyframe> Keyframes, bool IsRel
 			m_Keyframes[i].Look     = base_look     + m_Keyframes[i].Look;
 		}
 	}
+	if (!m_Keyframes.empty()) {
+		SetPosition(m_Keyframes.front().Position);
+		SetLook(m_Keyframes.front().Look);
+		SetFovY(m_Keyframes.front().FovY);
+		UpdateViewProjection();
+	}
 }
 
 KeyframeCamera::~KeyframeCamera()
@@ -27,7 +33,7 @@ KeyframeCamera::~KeyframeCamera()
 
 void KeyframeCamera::Update()
 {
-	if (m_IsFinished) { return; }
+	if (m_IsFinished || GameTime::IsPaused()) { return; }
 
 	// キーフレームが1つ以下なら遷移する区間が無いため、即座にその姿勢で終了する.
 	if (m_Keyframes.size() < 2) {

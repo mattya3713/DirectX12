@@ -47,6 +47,12 @@ CameraBase* CameraManager::GetActive() const noexcept
 	return m_pActiveCamera;
 }
 
+CameraBase* CameraManager::Find(std::string_view Name) const
+{
+	auto it = m_Cameras.find(std::string(Name));
+	return it != m_Cameras.end() ? it->second.get() : nullptr;
+}
+
 void CameraManager::Update()
 {
 	if (m_pActiveCamera) {

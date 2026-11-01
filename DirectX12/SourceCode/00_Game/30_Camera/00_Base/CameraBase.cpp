@@ -2,7 +2,10 @@
 #include "CameraBase.h"
 
 #include <algorithm>
+#include <chrono>
+#include <cmath>
 #include <cstdlib>
+#include <random>
 
 #include "00_Game/00_GameLoop/Time/Time.h"
 #include "99_Utility/Transform/Transform.h"
@@ -81,6 +84,46 @@ void CameraBase::GetBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) 
 
 	XMStoreFloat3(&Forward, XMVector3Normalize(rotation_matrix.r[2]));
 	XMStoreFloat3(&Right,   XMVector3Normalize(rotation_matrix.r[0]));
+}
+
+// 入力方向に画面揺れを含めない.
+void CameraBase::GetMovementBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept
+{
+	Forward = {};
+	Right   = {};
+
+	const DirectX::XMFLOAT3& position = GetPosition();
+	const DirectX::XMFLOAT3& look = GetLook();
+	const DirectX::XMVECTOR v_position  = DirectX::XMLoadFloat3(&position);
+	const DirectX::XMVECTOR v_look      = DirectX::XMLoadFloat3(&look);
+	const DirectX::XMVECTOR v_direction = DirectX::XMVectorSubtract(v_look, v_position);
+	const DirectX::XMVECTOR v_up        = DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
+
+	const float direction_len_sq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_direction));
+	if (!std::isfinite(direction_len_sq) || direction_len_sq <= 1e-8f) { return; }
+
+	// 真上・真下ではLookAtの基底が作れない.
+	const float side_len_sq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(DirectX::XMVector3Cross(v_up, v_direction)));
+	if (!std::isfinite(side_len_sq) || side_len_sq <= 1e-8f) { return; }
+
+	const DirectX::XMMATRIX view = DirectX::XMMatrixLookAtLH(v_position, v_look, v_up);
+
+	const DirectX::XMVECTOR v_forward_raw = DirectX::XMVectorSet(
+		DirectX::XMVectorGetZ(view.r[0]),
+		DirectX::XMVectorGetZ(view.r[1]),
+		DirectX::XMVectorGetZ(view.r[2]),
+		0.0f);
+	const DirectX::XMVECTOR v_right_raw = DirectX::XMVectorSet(
+		DirectX::XMVectorGetX(view.r[0]),
+		DirectX::XMVectorGetX(view.r[1]),
+		DirectX::XMVectorGetX(view.r[2]),
+		0.0f);
+
+	if (DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_forward_raw)) <= 1e-8f) { return; }
+	if (DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_right_raw)) <= 1e-8f) { return; }
+
+	DirectX::XMStoreFloat3(&Forward, DirectX::XMVector3Normalize(v_forward_raw));
+	DirectX::XMStoreFloat3(&Right,   DirectX::XMVector3Normalize(v_right_raw));
 }
 
 // カメラの前・右方向はTransformのEuler角ではなく「実際のビュー行列」由来で返す.
@@ -199,6 +242,13 @@ void CameraBase::Shake(float Intensity, float Duration) noexcept
 	m_ShakeIntensity = Intensity;
 	m_ShakeDuration  = Duration;
 	m_ShakeElapsed   = 0.0f;
+	m_IsShakeIndependent = false;
+}
+
+void CameraBase::ShakeIndependent(float Intensity, float Duration) noexcept
+{
+	Shake(Intensity, Duration);
+	m_IsShakeIndependent = true;
 }
 
 DirectX::XMFLOAT3 CameraBase::UpdateShake() noexcept
@@ -214,8 +264,16 @@ DirectX::XMFLOAT3 CameraBase::UpdateShake() noexcept
 	const float ratio = 1.0f - std::min(m_ShakeElapsed / m_ShakeDuration, 1.0f);
 	const float current_intensity = m_ShakeIntensity * ratio;
 
-	const auto random_offset = [current_intensity]() noexcept {
-		const float t = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX); // [0,1].
+	const auto random_offset = [this, current_intensity]() noexcept {
+		float t = 0.0f;
+		if (m_IsShakeIndependent) {
+			static thread_local std::minstd_rand random{
+				static_cast<std::minstd_rand::result_type>(std::chrono::steady_clock::now().time_since_epoch().count()) };
+			t = std::generate_canonical<float, 24>(random);
+		}
+		else {
+			t = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+		}
 		return (t * 2.0f - 1.0f) * current_intensity; // [-current_intensity, current_intensity].
 	};
 

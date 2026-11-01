@@ -1,8 +1,10 @@
 ﻿#pragma once
 
 #include <DirectXMath.h>
+#include <cstdint>
 #include <map>
 #include <string>
+#include <vector>
 
 #include "00_Game/10_Object/10_MeshObject/MeshObject.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/CharacterAccessKeys.h"
@@ -42,31 +44,70 @@ public:
 	// 描画中にRoot Signature/PSOを切り替えるため、全キャラのDraw()が終わった後に
 	// MainScene側でまとめて呼ぶこと(メッシュ描画と混ぜるとPSO競合でクラッシュする).
 	virtual void DrawDebugColliders() const;
+	const CapsuleCollider& GetDebugAttackCollider(bool Secondary) const noexcept { return Secondary ? m_SecondaryAttackCollider : m_AttackCollider; }
 #endif
 
 public:
 	// HP関連の情報取得.
 	const HealthSystem& GetHealth() const noexcept { return m_Health; }
+
 	// 最大HPと現在HPを設定する(EnemyFactory等の生成時初期化用).
 	void SetHealth(float MaxHP, float CurrentHP) noexcept { m_Health.SetMaxHP(MaxHP); m_Health.SetHP(CurrentHP); }
+
+	// パリィ演出カメラの構図計算用. 実体カプセルを包む球(ワールド座標).
+	// 見た目のメッシュ全体ではなく、めり込み防止の実体判定を基準にする.
+	DirectX::XMFLOAT4 GetBodyFramingSphere() const noexcept
+	{
+		const DirectX::XMFLOAT3 center = m_BodyCollider.GetPosition();
+		const float half_height = m_BodyCollider.GetHeight() * 0.5f;
+		const float radius = m_BodyCollider.GetRadius();
+		return { center.x, center.y, center.z, (half_height > radius) ? half_height : radius };
+	}
+
+	float GetBodySurfaceDistanceXZ(const Character& Other) const noexcept
+	{
+		const DirectX::XMFLOAT3 my_pos = m_BodyCollider.GetPosition();
+		const DirectX::XMFLOAT3 other_pos = Other.m_BodyCollider.GetPosition();
+		const float dx = other_pos.x - my_pos.x;
+		const float dz = other_pos.z - my_pos.z;
+		const float center_distance = DirectX::XMVectorGetX(DirectX::XMVector2Length(DirectX::XMVectorSet(dx, dz, 0.0f, 0.0f)));
+		return center_distance - m_BodyCollider.GetRadius() - Other.m_BodyCollider.GetRadius();
+	}
 
 	// デバッグ用: 現在HPを全て削って通常の死亡フローを通す(デバッグコンソールのkill_boss等から使用).
 	void ApplyDebugKill() { m_Health.ApplyDamage(m_Health.GetHP()); }
 
 	// 同一スイング重複ヒット防止の履歴を消去する(PooledEnemyFactoryの再利用リセット用.
 	// ReuseKeyを持つクラスのみ呼べる. 無制限に消せると重複ヒット抑止が壊れる).
-	void ClearHitHistory(CharacterAccess::ReuseKey) noexcept { m_ProcessedAttackIds.clear(); }
+	void ClearHitHistory(CharacterAccess::ReuseKey) noexcept { m_ProcessedAttackIds.clear(); m_AcceptedAttacks.clear(); }
+
+	// 相手の現在の攻撃がこのキャラクターへ受理されたか(前回更新分の記録は参照しない).
+	bool HasAcceptedHitFromCurrentAttack(const Character& Attacker) const noexcept;
 
 public: // 攻撃判定の制御(攻撃系Stateから呼ぶ想定).
-	void SetAttackColliderActive(bool IsActive) noexcept { m_AttackCollider.SetActive(IsActive); }
-	void SetAttackAmount(float AttackAmount) noexcept { m_AttackCollider.SetAttackAmount(AttackAmount); }
+	void SetAttackColliderActive(bool IsActive) noexcept
+	{
+		m_AttackCollider.SetActive(IsActive);
+		m_SecondaryAttackCollider.SetActive(IsActive && m_AttackProfile == AttackProfile::PlayerSwords);
+	}
+	void SetAttackAmount(float AttackAmount) noexcept { m_AttackCollider.SetAttackAmount(AttackAmount); m_SecondaryAttackCollider.SetAttackAmount(AttackAmount); }
 	void SetAttackColliderOffset(const DirectX::XMFLOAT3& Offset) noexcept { m_AttackCollider.SetPositionOffset(Offset); }
 
-#if _DEBUG
-	// Combat Debug HUD用の有効状態取得(表示専用. ロジックは変更しない).
 	bool IsAttackColliderActive() const noexcept { return m_AttackCollider.GetActive(); }
 	bool IsDamageColliderActive() const noexcept { return m_DamageCollider.GetActive(); }
-#endif
+	void ClearAttackTrace() noexcept { m_AttackCollider.ClearSampledTrace(); m_SecondaryAttackCollider.ClearSampledTrace(); }
+	bool QueueBossSwordTrace(std::span<const CapsuleCollider::SegmentSample> Samples) noexcept;
+	std::uint32_t BeginBossSpinTraceWindow() noexcept;
+	bool QueueBossSpinTrace(std::span<const CapsuleCollider::SegmentSample> Samples) noexcept;
+	bool QueueBossLandingTrace(std::span<const CapsuleCollider::SegmentSample> Samples) noexcept;
+	bool QueuePlayerSwordTrace(std::span<const CapsuleCollider::SegmentSample> Right,
+		std::span<const CapsuleCollider::SegmentSample> Left) noexcept;
+	std::uint32_t BeginPlayerSwordTraceWindow() noexcept;
+	bool TrySamplePlayerSwordTraceSegment(const std::string& ClipName, float Seconds, float BlendOffsetSeconds,
+		const Transform& OwnerPose, float FrameFraction, CapsuleCollider::SegmentSample& OutRight,
+		CapsuleCollider::SegmentSample& OutLeft) const;
+	bool TrySampleBossSwordTraceSegment(const std::string& ClipName, float Seconds, const Transform& OwnerPose,
+		float FrameFraction, CapsuleCollider::SegmentSample& Out) const;
 
 public: // 被弾判定の制御(パリィ等、一時的に無敵にしたいStateから呼ぶ想定).
 	void SetDamageColliderActive(bool IsActive) noexcept { m_DamageCollider.SetActive(IsActive); }
@@ -89,6 +130,8 @@ public: // エフェクト再生(フックのみ. 中身は未実装 — Effekse
 	void PlayEffectUIAtScreenPos(const std::string& Name, const DirectX::XMFLOAT2& ScreenPos, float Scale = 1.0f) {}
 
 protected:
+	enum class AttackProfile { Default, PlayerSwords, BossSword, BossLanding, BossSpin };
+	void SetAttackProfile(AttackProfile Profile) noexcept;
 
 	// 被弾時のリアクション(派生クラスで上書き. 既定は何もしない.
 	// HP減算はApplyDamage()側で済むため、ここでは見た目・挙動の反応だけを扱う).
@@ -122,6 +165,9 @@ protected:
 #endif
 
 private:
+	void UpdateWeaponColliders();
+	bool SetWeaponSegment(CapsuleCollider& Collider, const char* Bone, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, float Radius);
+	bool SetWorldSegment(CapsuleCollider& Collider, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, float Radius) noexcept;
 	// 自分の被弾コライダーが検出した衝突を1件ずつHitEventへ変換し、ApplyDamageへ渡す.
 	void ProcessHits();
 
@@ -133,9 +179,21 @@ protected:
 
 	CapsuleCollider m_DamageCollider; // 被弾判定(常時CollisionDetectorに登録される).
 	CapsuleCollider m_AttackCollider; // 攻撃判定(既定で非アクティブ. 攻撃系Stateが有効/無効を切り替える).
+	CapsuleCollider m_SecondaryAttackCollider;
 	CapsuleCollider m_BodyCollider;   // 実体判定(押し出し専用. ダメージ判定とは無関係. 常時アクティブ).
 
 	// 相手コライダーごとに最後にダメージを適用した攻撃の有効化ID
 	// (同一スイング中は重なっても1回しかヒットさせないための記録).
 	std::map<const ColliderBase*, std::uint32_t> m_ProcessedAttackIds;
+
+private:
+	AttackProfile m_AttackProfile = AttackProfile::Default;
+	DirectX::XMFLOAT3 m_AttackTraceEndPosition{};
+	// 今回受理した攻撃だけを保持する。コライダーは所有しない。
+	struct AcceptedAttack
+	{
+		const ColliderBase* SourceCollider = nullptr;
+		std::uint32_t ActivationId = 0;
+	};
+	std::vector<AcceptedAttack> m_AcceptedAttacks;
 };

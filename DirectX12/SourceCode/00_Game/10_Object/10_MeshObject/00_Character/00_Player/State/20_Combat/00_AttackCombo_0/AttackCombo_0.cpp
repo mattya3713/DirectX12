@@ -17,24 +17,19 @@ void AttackCombo_0::Enter()
 	ApplyComboSpeedToAnimation();
 	DecideRushDirection(false); // 1段目はBoss方向へ突進(方向転換なし).
 
-	ApplyNamedClip("player_attack1");
+	ApplyNamedAttackClip("dual_sword_ue_attack_stage1_clearance_v1");
+	GetPlayer()->SetAnimationLooping(false);
 	GetPlayer()->SetAttackAmount(CombatTuning::Get().Attack0Amount);
 }
 
 void AttackCombo_0::Update()
 {
+	// 防御へ抜けた後は旧攻撃の判定/コンボを走らせない.
+	if (TryCancelToDefense()) { return; }
+
 	Combat::Update();
 
-	if (UpdateComboInput())
-	{
-		GetPlayer()->ChangeState(PlayerState::eID::AttackCombo_1);
-		return;
-	}
-
-	if (m_CurrentTime >= m_ComboEndTime)
-	{
-		GetPlayer()->ChangeState(PlayerState::eID::Idle);
-	}
+	UpdateComboTransition(PlayerState::eID::AttackCombo_1);
 }
 
 } // namespace PlayerState

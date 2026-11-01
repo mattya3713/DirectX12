@@ -73,11 +73,14 @@ void CombatTuningEditor::Draw()
 	}
 
 	// ----- プリセット操作 -----
+	// 通常のリセットは比較の退避を捨てる(古い基準を戻さない).
 	if (ImGui::Button(IMGUI_JP("既定値へリセット"))) {
 		CombatTuning::ResetToDefaults();
 		m_WasLoadedFromMissingFile = false;
 		m_InvalidInputLog.clear();
 		m_WasSaveBlocked = false;
+		m_HasFeelBaseline = false;
+		m_FeelTrialName.clear();
 	}
 
 	ImGui::SameLine();
@@ -107,6 +110,9 @@ void CombatTuningEditor::Draw()
 			// 読み込んだ値の検査は次フレームの先頭で行われる.
 			m_InvalidInputLog.clear();
 			m_WasSaveBlocked = false;
+			// 新設定へ古い基準を戻さない.
+			m_HasFeelBaseline = false;
+			m_FeelTrialName.clear();
 		}
 	}
 	if (m_WasLoadedFromMissingFile) {
@@ -122,6 +128,70 @@ void CombatTuningEditor::Draw()
 	}
 
 	ImGui::InputText(IMGUI_JP("プリセット名"), m_PresetName, sizeof(m_PresetName));
+
+	// 手触り比較(試験値は候補扱い. 次攻撃から反映、HSは次ヒット).
+	{
+		CombatTuningData& tuning = CombatTuning::Get();
+		auto begin_trial = [&]() {
+			if (!m_HasFeelBaseline) {
+				m_FeelBaseAttackSpeed = tuning.AttackBaseSpeed;
+				m_FeelBaseRushRatio = tuning.ComboRushPhaseRatio;
+				m_FeelBaseHitStopScale = tuning.HitStopScale;
+				m_FeelBaseHitStopDuration = tuning.HitStopDuration;
+				m_HasFeelBaseline = true;
+			}
+			// 単独試験へ他trialを残さない.
+			tuning.AttackBaseSpeed = m_FeelBaseAttackSpeed;
+			tuning.ComboRushPhaseRatio = m_FeelBaseRushRatio;
+			tuning.HitStopScale = m_FeelBaseHitStopScale;
+			tuning.HitStopDuration = m_FeelBaseHitStopDuration;
+		};
+		if (ImGui::Button(IMGUI_JP("Tempo trial"))) {
+			begin_trial();
+			tuning.AttackBaseSpeed = 1.6f;
+			m_FeelTrialName = "tempo";
+		}
+		ImGui::SameLine();
+		if (ImGui::Button(IMGUI_JP("Lunge trial"))) {
+			begin_trial();
+			tuning.ComboRushPhaseRatio = 0.45f;
+			m_FeelTrialName = "lunge";
+		}
+		ImGui::SameLine();
+		if (ImGui::Button(IMGUI_JP("Impact trial"))) {
+			begin_trial();
+			tuning.HitStopScale = 0.02f;
+			tuning.HitStopDuration = 0.07f;
+			m_FeelTrialName = "impact";
+		}
+		if (ImGui::Button(IMGUI_JP("Combined trial"))) {
+			begin_trial();
+			tuning.AttackBaseSpeed = 1.6f;
+			tuning.ComboRushPhaseRatio = 0.45f;
+			tuning.HitStopScale = 0.02f;
+			tuning.HitStopDuration = 0.07f;
+			m_FeelTrialName = "combined";
+		}
+		ImGui::SameLine();
+		if (ImGui::Button(IMGUI_JP("Restore feel"))) {
+			if (m_HasFeelBaseline) {
+				tuning.AttackBaseSpeed = m_FeelBaseAttackSpeed;
+				tuning.ComboRushPhaseRatio = m_FeelBaseRushRatio;
+				tuning.HitStopScale = m_FeelBaseHitStopScale;
+				tuning.HitStopDuration = m_FeelBaseHitStopDuration;
+				m_HasFeelBaseline = false;
+			}
+			m_FeelTrialName.clear();
+		}
+		if (m_HasFeelBaseline && !m_FeelTrialName.empty()) {
+			ImGui::Text("Trial: %s", m_FeelTrialName.c_str());
+			ImGui::TextUnformatted(IMGUI_JP("次の攻撃から(HSは次ヒット)"));
+		}
+		else {
+			ImGui::Text(IMGUI_JP("比較trial未試験"));
+		}
+		ImGui::TextUnformatted(IMGUI_JP("比較用の候補値(見た目は未確認)"));
+	}
 
 	ImGui::Separator();
 

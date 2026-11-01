@@ -27,7 +27,7 @@ public:
 	bool Play(const std::string& CutSceneName, std::function<void()> OnFinished = nullptr);
 
 	// 編集中データを直接再生する(Editorのプレビュー用).
-	bool PlayEvent(const CutSceneEvent& Event, std::function<void()> OnFinished = nullptr);
+	bool PlayEvent(const CutSceneEvent& Event, std::function<void()> OnFinished = nullptr, float CameraFovDegrees = 35.0f);
 
 	// 再生を中断する.
 	void Stop();
@@ -50,6 +50,7 @@ private:
 	std::string                m_EventName;
 	float                      m_TotalDuration = 0.0f;
 	float                      m_ElapsedTime   = 0.0f;
+	float                      m_CameraFovDegrees = 35.0f;
 	bool                       m_IsPlaying     = false;
 	std::function<void()>      m_OnFinished;
 

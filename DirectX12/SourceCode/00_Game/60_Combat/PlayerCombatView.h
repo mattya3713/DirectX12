@@ -21,6 +21,10 @@ public:
 	// 戦闘演出計算に使う現在位置を取得する.
 	DirectX::XMFLOAT3 GetPosition() const noexcept;
 
+	// パリィ演出カメラの構図計算に使う実体球.
+	DirectX::XMFLOAT4 GetBodyFramingSphere() const noexcept;
+	float GetPresentationScaleY() const noexcept;
+
 	// パリィ成立時の位置・向き補間を開始する.
 	void EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration) const noexcept;
 

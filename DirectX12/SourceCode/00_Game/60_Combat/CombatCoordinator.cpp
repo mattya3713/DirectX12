@@ -1,13 +1,17 @@
 ﻿#include "CombatCoordinator.h"
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
+#include <windows.h>
 
 #include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/30_Camera/00_Base/CameraBase.h"
 #include "00_Game/30_Camera/50_Keyframe/KeyframeCamera.h"
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "00_Game/60_Combat/CombatEvents.h"
 #include "00_Game/60_Combat/CombatTuning.h"
+#include "10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h"
 #include "99_Utility/Event/EventBus.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
@@ -15,12 +19,111 @@ namespace {
 	constexpr float PARRY_REACTION_DISTANCE = 2.5f;  // パリィ成立後、PlayerがBossの正面に収まる距離.
 	constexpr float PARRY_REACTION_DURATION = 0.35f; // 位置合わせにかける時間(秒).
 
-	// パリィ演出カメラ(Boss-Player中点を側面から見る構図で、寄りながら再生する).
-	constexpr float PARRY_CAMERA_WIDE_DISTANCE = 3.5f;
-	constexpr float PARRY_CAMERA_PUSH_DISTANCE = 2.0f;
-	constexpr float PARRY_CAMERA_HEIGHT        = 1.6f;
+	// 通常カメラの方位を保ち、打ち合う瞬間だけ低く構える.
 	constexpr float PARRY_CAMERA_FOV_RAD       = DirectX::XMConvertToRadians(35.0f);
-	constexpr float PARRY_CAMERA_DURATION      = 0.6f;
+	constexpr float PARRY_CAMERA_ENTRY_DURATION = 0.035f;
+	constexpr float PARRY_CAMERA_HOLD_DURATION = 0.08f;
+	constexpr float PARRY_CAMERA_RETURN_DURATION = 0.065f;
+
+	constexpr float PARRY_CAMERA_FIT_RADIUS_MARGIN = 1.15f; // 腕・剣先は実体球に収まらない分を余裕で補う.
+
+	bool IsValidFramingSphere(const DirectX::XMFLOAT4& Sphere) noexcept
+	{
+		return std::isfinite(Sphere.x) && std::isfinite(Sphere.y) && std::isfinite(Sphere.z)
+			&& std::isfinite(Sphere.w) && Sphere.w > 0.0f;
+	}
+
+	bool MergeFramingSpheres(const DirectX::XMFLOAT4& A, const DirectX::XMFLOAT4& B, DirectX::XMFLOAT4& Result) noexcept
+	{
+		if (!IsValidFramingSphere(A) || !IsValidFramingSphere(B)) { return false; }
+
+		const float dx = B.x - A.x;
+		const float dy = B.y - A.y;
+		const float dz = B.z - A.z;
+		const float center_distance = std::sqrtf(dx * dx + dy * dy + dz * dz);
+		if (!std::isfinite(center_distance)) { return false; }
+
+		if (center_distance == 0.0f) {
+			Result = (A.w >= B.w) ? A : B;
+			return true;
+		}
+
+		if (center_distance + B.w <= A.w) { Result = A; return true; }
+		if (center_distance + A.w <= B.w) { Result = B; return true; }
+
+		const float merged_radius = (center_distance + A.w + B.w) * 0.5f;
+		const float t = (merged_radius - A.w) / center_distance;
+		Result = {
+			A.x + dx * t,
+			A.y + dy * t,
+			A.z + dz * t,
+			merged_radius
+		};
+		return IsValidFramingSphere(Result);
+	}
+
+	bool BuildParryFramingBounds(const DirectX::XMFLOAT4& BossSphere, const DirectX::XMFLOAT4& PlayerSphere,
+		const DirectX::XMFLOAT3& PlayerPosition, const DirectX::XMFLOAT3& PlayerTargetPosition, DirectX::XMFLOAT4& Result) noexcept
+	{
+		DirectX::XMFLOAT4 shifted_player = PlayerSphere;
+		shifted_player.x += PlayerTargetPosition.x - PlayerPosition.x;
+		shifted_player.y += PlayerTargetPosition.y - PlayerPosition.y;
+		shifted_player.z += PlayerTargetPosition.z - PlayerPosition.z;
+		if (!IsValidFramingSphere(shifted_player)) { return false; }
+
+		if (!MergeFramingSpheres(BossSphere, PlayerSphere, Result)) { return false; }
+		return MergeFramingSpheres(Result, shifted_player, Result);
+	}
+
+	float ReadCameraAspect(const CameraBase& Camera) noexcept
+	{
+		DirectX::XMFLOAT4X4 projection{};
+		DirectX::XMStoreFloat4x4(&projection, Camera.GetProjMatrix());
+
+		const float p11 = projection._11;
+		const float p22 = projection._22;
+		if (!std::isfinite(p11) || !std::isfinite(p22) || p11 <= 0.0f || p22 <= 0.0f) { return 0.0f; }
+
+		const float aspect = p22 / p11;
+		return (std::isfinite(aspect) && aspect > 0.0f) ? aspect : 0.0f;
+	}
+
+	// 球全体が画角に収まる視点-注視点距離(縦横の狭い方の半角で合わせる).
+	bool ComputeParryFitDistance(const DirectX::XMFLOAT4& Bounds, float Aspect, float& OutDistance,
+		float FovY = PARRY_CAMERA_FOV_RAD) noexcept
+	{
+		if (!IsValidFramingSphere(Bounds) || !std::isfinite(Aspect) || Aspect <= 0.0f ||
+			!std::isfinite(FovY) || FovY <= 0.0f || FovY >= DirectX::XM_PI) { return false; }
+
+		const float margin_radius = Bounds.w * PARRY_CAMERA_FIT_RADIUS_MARGIN;
+		const float vertical_half = FovY * 0.5f;
+		const float horizontal_half = std::atanf(std::tanf(vertical_half) * Aspect);
+		const float effective_half = (horizontal_half < vertical_half) ? horizontal_half : vertical_half;
+		const float sin_half = std::sinf(effective_half);
+		if (!std::isfinite(sin_half) || sin_half <= 0.0001f) { return false; }
+
+		const float distance = margin_radius / sin_half;
+		if (!std::isfinite(distance) || distance <= 0.0f) { return false; }
+
+		OutDistance = distance;
+		return true;
+	}
+
+	bool IsCameraFitEnabled() noexcept
+	{
+		char value[2] = {};
+		const DWORD length = ::GetEnvironmentVariableA("SENZAN_PARRY_CAMERA_FIT_COMPARE", value, sizeof(value));
+		return length == 0 || (length == 1 && value[0] == '1');
+	}
+
+	void ApplyParryCameraShake(CameraManager& Cameras, float PlayerScale) noexcept
+	{
+		const float scale = std::fabs(PlayerScale);
+		if (!std::isfinite(scale) || scale <= 0.0f || Cameras.GetActiveName() != "ParryReaction") { return; }
+		if (CameraBase* p_camera = Cameras.GetActive()) {
+			p_camera->ShakeIndependent(0.12f * scale / 3.0f, 0.12f);
+		}
+	}
 }
 
 void CombatCoordinator::Initialize(const PlayerCombatView& PlayerView, const BossCombatView& BossView) noexcept
@@ -37,12 +140,26 @@ void CombatCoordinator::Clear() noexcept
 
 void CombatCoordinator::OnParrySuccess() noexcept
 {
+	BeginParryReaction(false);
+}
+
+void CombatCoordinator::OnProjectileParrySuccess() noexcept
+{
+	BeginParryReaction(true);
+}
+
+void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition) noexcept
+{
 	// パリィ成功SEイベント(EventBus経由. 成立そのものの通知のためView未接続でも発火させる).
 	if (EventBus* p_event_bus = ServiceLocator::Get<EventBus>()) {
 		p_event_bus->Publish(ParrySuccessEvent{});
 	}
 
 	if (!m_PlayerView || !m_BossView) { return; }
+
+	if (PostProcessPipeline* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) {
+		p_post_process->StartParryCircle();
+	}
 
 	// パリィ成立スローモーション(グローバル時間スケール. 専用カメラ演出も自動的にスローで進む).
 	GameTime::SetTimeScale(CombatTuning::Get().ParrySlowScale, CombatTuning::Get().ParrySlowDuration);
@@ -61,9 +178,9 @@ void CombatCoordinator::OnParrySuccess() noexcept
 	// Playerの新しい位置 = Bossから見たPlayer方向へPARRY_REACTION_DISTANCEだけ進んだ位置
 	// (Bossは自分の位置に留まり、向きだけPlayer方向へ合わせる).
 	const DirectX::XMFLOAT3 player_target_pos = {
-		boss_pos.x + nx * PARRY_REACTION_DISTANCE,
+		PreservePlayerPosition ? player_pos.x : boss_pos.x + nx * PARRY_REACTION_DISTANCE,
 		player_pos.y,
-		boss_pos.z + nz * PARRY_REACTION_DISTANCE
+		PreservePlayerPosition ? player_pos.z : boss_pos.z + nz * PARRY_REACTION_DISTANCE
 	};
 
 	// atan2f(x, z): 0度 = +Z軸方向(前方)を正面とする(AngleToTargetDeg系と同じ規約).
@@ -74,37 +191,52 @@ void CombatCoordinator::OnParrySuccess() noexcept
 	// 延長分はCombat Tuningで調整する(Boss位置は自分の現在位置への補間なので、延長しても留まり続けるだけ).
 	const float boss_stagger_duration = PARRY_REACTION_DURATION + CombatTuning::Get().ParryStaggerExtraDuration;
 
-	m_BossView->EnterParryReaction(boss_pos, boss_to_player_yaw_deg, boss_stagger_duration);
+	m_BossView->EnterParryReaction(boss_pos, boss_to_player_yaw_deg, boss_stagger_duration, PreservePlayerPosition);
 	m_PlayerView->EnterParryReaction(player_target_pos, player_to_boss_yaw_deg, PARRY_REACTION_DURATION);
 
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
-		// Boss→Player方向に対して垂直な向き(真後ろからではなく側面からの構図にするため).
-		const float side_x = -nz;
-		const float side_z = nx;
+		CameraBase* p_active_camera = p_camera_manager->GetActive();
+		if (!p_active_camera || p_camera_manager->GetActiveName() == "ParryReaction") { return; }
+		const DirectX::XMFLOAT3 entry_eye = p_active_camera->GetPosition();
+		const DirectX::XMFLOAT3 entry_look = p_active_camera->GetLook();
+		const float fov = p_active_camera->GetFovY();
+		const float aspect = ReadCameraAspect(*p_active_camera);
+		DirectX::XMFLOAT3 forward{}, right{};
+		p_active_camera->GetMovementBasis(forward, right);
+		const float horizontal_length = std::hypot(forward.x, forward.z);
+		if (!std::isfinite(horizontal_length) || horizontal_length < 0.0001f ||
+			!std::isfinite(fov) || fov <= 0.0f || fov >= DirectX::XM_PI || aspect <= 0.0f) { return; }
 
-		const DirectX::XMFLOAT3 look_at = {
-			(boss_pos.x + player_target_pos.x) * 0.5f,
-			boss_pos.y + PARRY_CAMERA_HEIGHT * 0.5f,
-			(boss_pos.z + player_target_pos.z) * 0.5f
-		};
+		DirectX::XMFLOAT4 framing_bounds{};
+		if (!BuildParryFramingBounds(m_BossView->GetBodyFramingSphere(), m_PlayerView->GetBodyFramingSphere(),
+			player_pos, player_target_pos, framing_bounds)) { return; }
+		const DirectX::XMFLOAT3 shot_look_at{ framing_bounds.x, framing_bounds.y, framing_bounds.z };
+		const float scale = std::fabs(m_PlayerView->GetPresentationScaleY());
+		if (!std::isfinite(scale) || scale <= 0.0f) { return; }
+		const float eye_height = (std::max)(player_pos.y, boss_pos.y) + 0.55f * scale;
+		const float dy = eye_height - shot_look_at.y;
+		float fit_distance = 0.0f;
+		if (IsCameraFitEnabled() && !ComputeParryFitDistance(framing_bounds, aspect, fit_distance, fov)) { return; }
+		const float entry_distance = std::hypot(entry_eye.x - shot_look_at.x, entry_eye.z - shot_look_at.z);
+		const float fit_horizontal = std::sqrtf((std::max)(0.0f, fit_distance * fit_distance - dy * dy));
+		const float horizontal_distance = (std::max)(entry_distance, (std::max)(fit_horizontal, 2.0f * scale));
+		const DirectX::XMFLOAT3 low_eye{
+			shot_look_at.x - forward.x / horizontal_length * horizontal_distance,
+			eye_height,
+			shot_look_at.z - forward.z / horizontal_length * horizontal_distance };
 
-		const DirectX::XMFLOAT3 wide_shot_pos = {
-			look_at.x + side_x * PARRY_CAMERA_WIDE_DISTANCE,
-			look_at.y + PARRY_CAMERA_HEIGHT,
-			look_at.z + side_z * PARRY_CAMERA_WIDE_DISTANCE
-		};
-
-		const DirectX::XMFLOAT3 push_in_pos = {
-			look_at.x + side_x * PARRY_CAMERA_PUSH_DISTANCE,
-			look_at.y + PARRY_CAMERA_HEIGHT * 0.5f,
-			look_at.z + side_z * PARRY_CAMERA_PUSH_DISTANCE
-		};
-
+		// 最初と最後を元の構図に揃え、側面へのカットと復帰時の反転を避ける.
 		std::vector<CameraKeyframe> keyframes = {
-			{ wide_shot_pos, look_at, PARRY_CAMERA_FOV_RAD, 0.0f,                  MyEasing::Type::Liner    },
-			{ push_in_pos,   look_at, PARRY_CAMERA_FOV_RAD, PARRY_CAMERA_DURATION, MyEasing::Type::OutCubic },
+			{ entry_eye, entry_look, fov, 0.0f, MyEasing::Type::Liner },
+			{ low_eye, shot_look_at, fov, PARRY_CAMERA_ENTRY_DURATION, MyEasing::Type::OutCubic },
+			{ low_eye, shot_look_at, fov, PARRY_CAMERA_HOLD_DURATION, MyEasing::Type::Liner },
+			{ entry_eye, entry_look, fov, PARRY_CAMERA_RETURN_DURATION, MyEasing::Type::InOutCubic },
 		};
-
 		p_camera_manager->PlayOneShot("ParryReaction", std::move(keyframes));
+		if (CameraBase* p_shot_camera = p_camera_manager->GetActive()) {
+			p_shot_camera->SetAspect(aspect);
+			p_shot_camera->UpdateViewProjection();
+		}
+		ApplyParryCameraShake(*p_camera_manager, m_PlayerView->GetPresentationScaleY());
 	}
 }

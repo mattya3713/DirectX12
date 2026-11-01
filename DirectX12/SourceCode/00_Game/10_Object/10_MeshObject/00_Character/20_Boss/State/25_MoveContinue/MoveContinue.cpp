@@ -1,0 +1,162 @@
+﻿#include "MoveContinue.h"
+
+#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
+#include "00_Game/00_GameLoop/Time/Time.h"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+namespace {
+	constexpr float SPACE = 1.36f / 3.0f;
+	constexpr float APPROACH_SPEED = 10.0f * SPACE;
+	constexpr float STRAFE_RADIUS = 20.0f * SPACE;
+	constexpr double DURATION = 5.0;
+
+	bool IsFinite(const DirectX::XMFLOAT3& Position) noexcept
+	{
+		return std::isfinite(Position.x) && std::isfinite(Position.y) && std::isfinite(Position.z);
+	}
+}
+
+namespace BossState {
+
+MoveContinue::MoveContinue(Boss* pOwner) noexcept
+	: BossStateBase{ pOwner }
+{
+}
+
+void MoveContinue::PlayMovementClip(const char* ClipName, bool Loop, float Speed) const
+{
+	ApplyNamedClip(ClipName);
+	GetBoss()->SetAnimationLooping(Loop);
+	GetBoss()->SetAnimPlaybackSpeed(Speed);
+}
+
+void MoveContinue::FaceTarget() const
+{
+	Boss* p_boss = GetBoss();
+	if (!p_boss || !IsFinite(p_boss->GetPosition()) || !IsFinite(p_boss->GetTargetPos()) ||
+		!std::isfinite(p_boss->GetTransform().Rotation.y)) { return; }
+	const float delta_time = GameTime::GetDeltaTime();
+	if (!std::isfinite(delta_time) || delta_time <= 0.0f) { return; }
+	const auto& position = p_boss->GetPosition();
+	const auto& target = p_boss->GetTargetPos();
+	if (position.x == target.x && position.z == target.z) { return; }
+	const float angle = AngleToTargetDeg();
+	if (!std::isfinite(angle)) { return; }
+	// 局所スロー中も、そのtickでターゲットへ正対する.
+	const double speed = (std::min)(360.0 / static_cast<double>(delta_time),
+		static_cast<double>((std::numeric_limits<float>::max)()));
+	p_boss->RotateToTarget(angle, static_cast<float>(speed));
+}
+
+void MoveContinue::Enter()
+{
+	m_Phase = ePhase::Start;
+	m_ElapsedTime = 0.0;
+	m_BaseAngle = 0.0f;
+	m_RotationAngle = 0.0f;
+	m_RotationDirection = 1.0f;
+	Boss* p_boss = GetBoss();
+	if (!p_boss) { return; }
+	p_boss->SetAttackColliderActive(false);
+	PlayMovementClip("boss_walk2", true, 5.0f);
+	p_boss->SkipNextAnimationAdvance();
+	FaceTarget();
+}
+
+void MoveContinue::Update()
+{
+	Boss* p_boss = GetBoss();
+	if (!p_boss) { return; }
+	p_boss->SetAttackColliderActive(false);
+	const float delta_time = GameTime::GetDeltaTime();
+	if (!std::isfinite(delta_time) || delta_time <= 0.0f) { return; }
+	m_ElapsedTime = (std::min)(DURATION, m_ElapsedTime + static_cast<double>(delta_time));
+	if (m_ElapsedTime >= DURATION)
+	{
+		p_boss->ChangeState(BossState::eID::Move);
+		return;
+	}
+
+	const DirectX::XMFLOAT3 position = p_boss->GetPosition();
+	const DirectX::XMFLOAT3 target = p_boss->GetTargetPos();
+	if (!IsFinite(position) || !IsFinite(target)) { return; }
+	const double dx = static_cast<double>(target.x) - position.x;
+	const double dz = static_cast<double>(target.z) - position.z;
+	const double distance = std::hypot(dx, dz);
+	if (!std::isfinite(distance)) { return; }
+
+	switch (m_Phase)
+	{
+	case ePhase::Start:
+		m_Phase = ePhase::Run;
+		break;
+	case ePhase::Run:
+	{
+		const double remaining = (std::max)(0.0, distance - STRAFE_RADIUS);
+		const double travel = (std::min)(remaining, static_cast<double>(APPROACH_SPEED) * delta_time);
+		if (distance > 0.0 && travel > 0.0)
+		{
+			const double fraction = travel / distance;
+			p_boss->SetPosition({ static_cast<float>(position.x + dx * fraction), position.y,
+				static_cast<float>(position.z + dz * fraction) });
+		}
+		if (remaining <= travel)
+		{
+			m_Phase = ePhase::Stop;
+			PlayMovementClip("boss_walk3", false, 5.0f);
+		}
+		break;
+	}
+	case ePhase::Stop:
+	{
+		const float duration = p_boss->GetCurrentAnimationDurationSeconds();
+		const float seconds = p_boss->GetCurrentAnimationSeconds();
+		// 未準備のクリップは完了扱いにしない.
+		if (std::isfinite(duration) && duration > 0.0f && std::isfinite(seconds) && seconds >= duration)
+		{
+			m_BaseAngle = distance > 0.0 ? static_cast<float>(std::atan2(-dx, -dz)) : 0.0f;
+			m_RotationAngle = 0.0f;
+			m_Phase = ePhase::Strafe;
+			PlayMovementClip(m_RotationDirection > 0.0f ? "boss_left_alignment1" : "boss_light_alignment", true, 3.0f);
+		}
+		break;
+	}
+	case ePhase::Strafe:
+	{
+		m_RotationAngle += 0.4f * delta_time * m_RotationDirection;
+		if (std::fabs(m_RotationAngle) >= DirectX::XM_PIDIV4)
+		{
+			m_RotationAngle = std::clamp(m_RotationAngle, -DirectX::XM_PIDIV4, DirectX::XM_PIDIV4);
+			m_RotationDirection = -m_RotationDirection;
+			PlayMovementClip(m_RotationDirection > 0.0f ? "boss_left_alignment1" : "boss_light_alignment", true, 3.0f);
+		}
+		const double angle = static_cast<double>(m_BaseAngle) + m_RotationAngle;
+		const double ideal_x = static_cast<double>(target.x) + std::sin(angle) * STRAFE_RADIUS;
+		const double ideal_z = static_cast<double>(target.z) + std::cos(angle) * STRAFE_RADIUS;
+		const double blend = std::clamp(0.7 * delta_time, 0.0, 1.0);
+		const double next_x = static_cast<double>(position.x) + (ideal_x - position.x) * blend;
+		const double next_z = static_cast<double>(position.z) + (ideal_z - position.z) * blend;
+		const double limit = (std::numeric_limits<float>::max)();
+		if (std::isfinite(next_x) && std::isfinite(next_z) && std::abs(next_x) <= limit && std::abs(next_z) <= limit)
+		{
+			p_boss->SetPosition({ static_cast<float>(next_x), position.y, static_cast<float>(next_z) });
+		}
+		break;
+	}
+	}
+	FaceTarget();
+}
+
+void MoveContinue::Exit()
+{
+	if (Boss* p_boss = GetBoss())
+	{
+		p_boss->SetAttackColliderActive(false);
+		p_boss->SetAnimPlaybackSpeed(1.0f);
+	}
+}
+
+} // namespace BossState

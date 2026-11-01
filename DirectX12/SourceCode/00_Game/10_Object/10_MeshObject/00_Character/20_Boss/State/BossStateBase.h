@@ -38,4 +38,6 @@ protected:
 
 	// Bossのメッシュへ名前でクリップを適用する.
 	void ApplyNamedClip(const char* ClipName) const;
+	void BeginAttackClip(const char* ClipName) const;
+	void DriveAttackAnimation(float Elapsed, float Windup, float Active, float Recovery, float CueStart, float CueEnd) const;
 };

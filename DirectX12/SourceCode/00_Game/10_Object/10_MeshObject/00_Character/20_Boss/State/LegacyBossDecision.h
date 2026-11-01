@@ -1,0 +1,53 @@
+﻿#pragma once
+
+#include <array>
+#include <cmath>
+
+#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/BossStateID.h"
+
+namespace LegacyBossDecision {
+	inline constexpr float Space = 1.36f / 3.0f;
+	inline constexpr float NearRange = 15.0f * Space;
+	inline constexpr float StrafeRadius = 20.0f * Space;
+	inline constexpr float ApproachSpeed = 10.0f * Space;
+	inline constexpr float AttackDelay = 0.5f;
+
+	struct Choice
+	{
+		BossState::eID State;
+		float NearWeight;
+		float MidWeight;
+	};
+
+	// 旧BossMoveState.jsonの保存値. 合計は選ぶ時に正規化する.
+	inline constexpr std::array<Choice, 8> Choices{{
+		{ BossState::eID::JumpOnly, 7.586876392364502f, 12.902254104614258f },
+		{ BossState::eID::Shout, 3.719817876815796f, 15.451804161071777f },
+		{ BossState::eID::Attack, 19.128469467163086f, 0.0f },
+		{ BossState::eID::SpinAttack, 61.17408752441406f, 0.0f },
+		{ BossState::eID::JumpAttack, 1.7427361011505127f, 35.06132125854492f },
+		{ BossState::eID::Throwing, 0.0f, 15.803999900817871f },
+		{ BossState::eID::BeamAttack, 2.321005344390869f, 20.780622482299805f },
+		{ BossState::eID::MoveContinue, 4.327000141143799f, 0.0f }
+	}};
+
+	inline BossState::eID Select(float Distance, float UnitSample) noexcept
+	{
+		if (!std::isfinite(Distance) || Distance < 0.0f || !std::isfinite(UnitSample) ||
+			UnitSample < 0.0f || UnitSample > 1.0f) { return BossState::eID::None; }
+		const bool is_near = Distance < NearRange;
+		double total = 0.0;
+		for (const Choice& choice : Choices) { total += is_near ? choice.NearWeight : choice.MidWeight; }
+		if (total <= 0.0) { return BossState::eID::None; }
+		const double point = total * UnitSample;
+		double accumulated = 0.0;
+		for (const Choice& choice : Choices)
+		{
+			const float weight = is_near ? choice.NearWeight : choice.MidWeight;
+			if (weight <= 0.0f) { continue; }
+			accumulated += weight;
+			if (point <= accumulated) { return choice.State; }
+		}
+		return BossState::eID::None;
+	}
+}

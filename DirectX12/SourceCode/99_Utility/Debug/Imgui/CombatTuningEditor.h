@@ -58,6 +58,8 @@ namespace CombatTuningRules {
 			{ "突進距離",        &CombatTuningData::ComboRushDistance,  0.0f, 10.0f  },
 			{ "速度補正/コンボ", &CombatTuningData::ComboSpeedPerCombo, 0.0f, 0.2f   },
 			{ "速度補正上限",    &CombatTuningData::ComboSpeedMaxBonus, 0.0f, 1.0f   },
+			{ "基準速度",        &CombatTuningData::AttackBaseSpeed,    0.5f, 2.5f   },
+			{ "突進前寄せ",      &CombatTuningData::ComboRushPhaseRatio, 0.1f, 1.0f  },
 			{ "1段目 威力",      &CombatTuningData::Attack0Amount,      0.0f, 200.0f },
 			{ "2段目 威力",      &CombatTuningData::Attack1Amount,      0.0f, 200.0f },
 			{ "3段目 威力",      &CombatTuningData::Attack2Amount,      0.0f, 200.0f },
@@ -129,8 +131,6 @@ namespace CombatTuningRules {
 			{ "しゃがみ込み(s)",  &CombatTuningData::JumpCrouch,              0.0f, 3.0f   },
 			{ "滞空時間(s)",      &CombatTuningData::JumpAirTime,             0.1f, 3.0f   },
 			{ "跳躍高度",         &CombatTuningData::JumpHeight,              0.1f, 10.0f  },
-			{ "着地前判定(s)",    &CombatTuningData::JumpLandingActiveBefore, 0.0f, 1.0f   },
-			{ "着地後判定(s)",    &CombatTuningData::JumpLandingActiveAfter,  0.0f, 1.0f   },
 			{ "着地後硬直(s)",    &CombatTuningData::JumpRecovery,            0.0f, 3.0f   },
 			{ "威力",             &CombatTuningData::JumpAmount,              0.0f, 200.0f },
 		};
@@ -221,12 +221,6 @@ namespace CombatTuningRules {
 			}
 		}
 
-		// 着地前判定がしゃがみ込み+滞空時間より長いと、攻撃開始前から判定が出続ける.
-		const float landing = Tuning.JumpCrouch + Tuning.JumpAirTime;
-		if (std::isfinite(landing) && Tuning.JumpLandingActiveBefore > landing) {
-			report.Issues.push_back({ true, "着地前判定(s)", "しゃがみ込み+滞空時間を超えており、攻撃開始前から判定が出ます" });
-		}
-
 		return report;
 	}
 
@@ -244,13 +238,6 @@ namespace CombatTuningRules {
 			else if (value < Rule.Min) { value = Rule.Min;             ++fixed_count; }
 			else if (value > Rule.Max) { value = Rule.Max;             ++fixed_count; }
 		});
-
-		// 攻撃開始前に判定がはみ出さないよう、着地前判定は滞空内へ収める.
-		const float landing = Tuning.JumpCrouch + Tuning.JumpAirTime;
-		if (std::isfinite(landing) && Tuning.JumpLandingActiveBefore > landing) {
-			Tuning.JumpLandingActiveBefore = landing;
-			++fixed_count;
-		}
 
 		return fixed_count;
 	}
@@ -272,6 +259,14 @@ public:
 private:
 	char m_PresetName[128] = { "tuning" }; // プリセット保存名(Data\Json\Combat配下).
 	bool m_WasLoadedFromMissingFile = false; // 初回読込でファイルが無かった場合の表示用.
+
+	// 比較trial前の4項目の退避(他調整へ触れない用).
+	bool m_HasFeelBaseline = false;
+	float m_FeelBaseAttackSpeed = 1.0f;
+	float m_FeelBaseRushRatio = 1.0f;
+	float m_FeelBaseHitStopScale = 0.05f;
+	float m_FeelBaseHitStopDuration = 0.08f;
+	std::string m_FeelTrialName;
 
 	// 直接入力による不正値の検出記録(空なら問題なし). リセット/保存/読込の操作で消える.
 	std::string m_InvalidInputLog;

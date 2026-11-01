@@ -2,6 +2,7 @@
 #include "CutScenePlayer.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "00_Game/10_Object/00_Base/GameObject.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
@@ -15,7 +16,6 @@
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace {
-	constexpr float kCameraFovDeg = 35.0f; // カットシーンカメラの仮画角(PlayOneShot経由で再生).
 	constexpr float kDegToRad     = DirectX::XM_PI / 180.0f;
 }
 
@@ -30,15 +30,16 @@ bool CutScenePlayer::Play(const std::string& CutSceneName, std::function<void()>
 	return PlayEvent(event, std::move(OnFinished));
 }
 
-bool CutScenePlayer::PlayEvent(const CutSceneEvent& Event, std::function<void()> OnFinished)
+bool CutScenePlayer::PlayEvent(const CutSceneEvent& Event, std::function<void()> OnFinished, float CameraFovDegrees)
 {
-	if (Event.Tracks.empty()) { return false; }
+	if (Event.Tracks.empty() || !std::isfinite(CameraFovDegrees) || CameraFovDegrees <= 0.0f || CameraFovDegrees >= 180.0f) { return false; }
 
 	m_Tracks        = Event.Tracks;
 	m_TrackStarted.assign(m_Tracks.size(), false);
 	m_EventName     = Event.Name;
 	m_TotalDuration = Event.TotalDuration;
 	m_ElapsedTime   = 0.0f;
+	m_CameraFovDegrees = CameraFovDegrees;
 	m_IsPlaying     = true;
 	m_OnFinished    = std::move(OnFinished);
 	m_TargetResolveWarned = false; // 新しい再生ごとに警告を出し直せるようにする.
@@ -80,7 +81,8 @@ void CutScenePlayer::Update(float DeltaTime)
 		}
 
 		if (track.Type == eCutSceneTrackType::SkinMesh) {
-			ProcessSkinMeshTrack(track, m_ElapsedTime - start_time);
+			// キーフレームのTimeはタイムライン上の絶対時刻なので、経過時間をそのまま渡す.
+			ProcessSkinMeshTrack(track, m_ElapsedTime);
 		}
 	}
 
@@ -101,8 +103,12 @@ void CutScenePlayer::BeginTrack(CutSceneTrack& Track)
 		// (ParryReaction演出カメラと同じ仕組み. 再生後に自動で元カメラへ戻る).
 		std::vector<CameraKeyframe> frames;
 		frames.reserve(Track.Keyframes.size());
+		float previous_time = 0.0f;
 		for (const CutSceneKeyframe& frame : Track.Keyframes) {
-			frames.push_back({ frame.Position, frame.LookAt, DirectX::XMConvertToRadians(kCameraFovDeg), frame.Time, frame.Easing });
+			// CameraKeyframeのDurationは区間ごとの遷移時間. 先頭は未使用なので0を入れる.
+			const float duration = (frames.empty()) ? 0.0f : (frame.Time - previous_time);
+			frames.push_back({ frame.Position, frame.LookAt, DirectX::XMConvertToRadians(m_CameraFovDegrees), duration, frame.Easing });
+			previous_time = frame.Time;
 		}
 
 		if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {

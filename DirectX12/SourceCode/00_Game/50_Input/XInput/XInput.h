@@ -89,6 +89,10 @@ public: // Getter、Setter.
 	const float GetLeftTrigger() const noexcept;
 	const float GetRightTrigger() const noexcept;
 
+	// 前回フレームのトリガー正規化値(0.0f～1.0f)を取得.
+	const float GetPastLeftTrigger() const noexcept;
+	const float GetPastRightTrigger() const noexcept;
+
 	// スティックの入力方向を取得(デッドゾーン考慮・正規化済み).
 	const DirectX::XMFLOAT2 GetLStickDirection() const noexcept;
 	const DirectX::XMFLOAT2 GetRStickDirection() const noexcept;

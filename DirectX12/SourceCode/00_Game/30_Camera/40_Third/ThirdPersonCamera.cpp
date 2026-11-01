@@ -13,6 +13,13 @@ namespace {
 	constexpr float PITCH_LIMIT_MAX     =  DirectX::XM_PIDIV2 * 0.6f;
 	// マウス1ピクセルあたりの回転量(ラジアン)の既定値. Settings.jsonで永続化可能.
 	constexpr float MOUSE_ROTATION_SPEED = 0.0035f;
+
+	bool IsOwnForeground()
+	{
+		HWND foreground = GetForegroundWindow();
+		if (foreground == nullptr) { return false; }
+		return GetWindowThreadProcessId(foreground, nullptr) == GetCurrentThreadId();
+	}
 }
 
 ThirdPersonCamera::ThirdPersonCamera()
@@ -34,6 +41,28 @@ ThirdPersonCamera::~ThirdPersonCamera()
 void ThirdPersonCamera::SetTargetPosition(const DirectX::XMFLOAT3& Position) noexcept
 {
 	m_TargetPosition = Position;
+}
+
+bool ThirdPersonCamera::RefreshFollowTarget(const DirectX::XMFLOAT3& Position) noexcept
+{
+	const float delta_x = Position.x - m_TargetPosition.x;
+	const float delta_y = Position.y - m_TargetPosition.y;
+	const float delta_z = Position.z - m_TargetPosition.z;
+	if (delta_x == 0.0f && delta_y == 0.0f && delta_z == 0.0f) { return false; }
+	m_TargetPosition = Position;
+	DirectX::XMFLOAT3 position = GetPosition();
+	position.x += delta_x;
+	position.y += delta_y;
+	position.z += delta_z;
+	SetPosition(position);
+	DirectX::XMFLOAT3 look = GetLook();
+	look.x += delta_x;
+	look.y += delta_y;
+	look.z += delta_z;
+	SetLook(look);
+	// 評価済みビューを逆平行移動でずらす(再評価すると入力・シェイクが二重に進む).
+	m_View = DirectX::XMMatrixTranslation(-delta_x, -delta_y, -delta_z) * m_View;
+	return true;
 }
 
 void ThirdPersonCamera::SetLookOffset(const DirectX::XMFLOAT3& Offset) noexcept
@@ -60,6 +89,8 @@ void ThirdPersonCamera::OnActivated()
 #if _DEBUG
 	if (!ms_IsCursorTrackingEnabled) { return; }
 #endif
+	// 別アプリの操作中はカーソルに触れない.
+	if (IsOwnForeground() == false) { return; }
 	// カーソルを隠し、毎フレーム中央に固定する
 	// (ウィンドウ端・画面端でカーソルが止まって回転できなくなるのを防ぐため).
 	Input::SetShowCursor(false);
@@ -69,9 +100,10 @@ void ThirdPersonCamera::OnActivated()
 
 void ThirdPersonCamera::OnDeactivated()
 {
-	// カーソル固定を解除して表示を戻す.
 	Input::SetCenterMouseCursor(false);
-	Input::SetShowCursor(true);
+	if (IsOwnForeground()) {
+		Input::SetShowCursor(true);
+	}
 }
 
 void ThirdPersonCamera::Update()
@@ -87,32 +119,42 @@ void ThirdPersonCamera::Update()
 	if (!ms_IsCursorTrackingEnabled) {
 		if (Input::IsCenterMouseCursor()) {
 			Input::SetCenterMouseCursor(false);
-			Input::SetShowCursor(true);
+			if (IsOwnForeground()) {
+				Input::SetShowCursor(true);
+			}
 		}
 	}
 	else
 #endif
 	{
-		// マウス移動量でターゲットを軸に周回する.
-		// 左Alt押下中・ポーズ中はカーソル固定を解除してUI操作できるようにする(回転も停止).
-		const bool is_alt_held = (GetAsyncKeyState(VK_LMENU) & 0x8000) != 0;
-		if (is_alt_held || GameTime::IsPaused()) {
+		// 表示の復帰はMouse::Updateに任せる.
+		if (IsOwnForeground() == false) {
 			if (Input::IsCenterMouseCursor()) {
 				Input::SetCenterMouseCursor(false);
-				Input::SetShowCursor(true);
 			}
 		}
-		else if (Input::IsCenterMouseCursor() == false) {
-			Input::SetShowCursor(false);
-			Input::SetCenterMouseCursor(true);
-			Input::CenterMouseCursor();
-		}
+		else {
+			// マウス移動量でターゲットを軸に周回する.
+			// 左Alt押下中・ポーズ中はカーソル固定を解除してUI操作できるようにする(回転も停止).
+			const bool is_alt_held = (GetAsyncKeyState(VK_LMENU) & 0x8000) != 0;
+			if (is_alt_held || GameTime::IsPaused()) {
+				if (Input::IsCenterMouseCursor()) {
+					Input::SetCenterMouseCursor(false);
+					Input::SetShowCursor(true);
+				}
+			}
+			else if (Input::IsCenterMouseCursor() == false) {
+				Input::SetShowCursor(false);
+				Input::SetCenterMouseCursor(true);
+				Input::CenterMouseCursor();
+			}
 
-		if (is_alt_held == false && GameTime::IsPaused() == false) {
-			const DirectX::XMFLOAT2 cursor_delta = Input::GetClientCursorDelta();
-			yaw   += cursor_delta.x * m_MouseRotationSpeed;
-			pitch += cursor_delta.y * m_MouseRotationSpeed;
-			Input::CenterMouseCursor();
+			if (is_alt_held == false && GameTime::IsPaused() == false) {
+				const DirectX::XMFLOAT2 cursor_delta = Input::GetClientCursorDelta();
+				yaw   += cursor_delta.x * m_MouseRotationSpeed;
+				pitch += cursor_delta.y * m_MouseRotationSpeed;
+				Input::CenterMouseCursor();
+			}
 		}
 	}
 

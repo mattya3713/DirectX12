@@ -10,17 +10,15 @@ BoxCollider::BoxCollider(const Transform* pOwnerTransform) noexcept
 {
 }
 
-// XMMatrixRotationYのX/Z基底と同じ結果をsin/cos1回で出す(旧実装は軸ごとに行列を生成していた).
+// Yawだけなので、両軸のsin/cosを共用する.
 void BoxCollider::GetLocalAxes(DirectX::XMVECTOR& AxisX, DirectX::XMVECTOR& AxisZ) const noexcept
 {
-	using namespace DirectX;
-
 	const float yaw   = m_pOwnerTransform->Rotation.y;
 	const float sin_y = std::sin(yaw);
 	const float cos_y = std::cos(yaw);
 
-	AxisX = XMVectorSet(cos_y, 0.0f, -sin_y, 0.0f);
-	AxisZ = XMVectorSet(sin_y, 0.0f,  cos_y, 0.0f);
+	AxisX = DirectX::XMVectorSet(cos_y, 0.0f, -sin_y, 0.0f);
+	AxisZ = DirectX::XMVectorSet(sin_y, 0.0f,  cos_y, 0.0f);
 }
 
 DirectX::XMVECTOR BoxCollider::GetLocalAxisX() const noexcept
@@ -40,7 +38,6 @@ DirectX::XMVECTOR BoxCollider::GetLocalAxisZ() const noexcept
 // Yaw回転での最大半径は半対角線長で押さえられる.
 float BoxCollider::GetBoundRadius() const noexcept
 {
-	using namespace DirectX;
 	const float half_x = m_Size.x * 0.5f;
 	const float half_y = m_Size.y * 0.5f;
 	const float half_z = m_Size.z * 0.5f;

@@ -3,6 +3,7 @@
 #include <filesystem>
 
 #include "json/json.hpp"
+#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeRootMotion.h"
 
 /**********************************************************************************
 * @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
@@ -21,17 +22,19 @@ struct CombatTuningData
 	float HitPushDistance     = 0.4f;  // ヒット成立時の前進食い込み距離(最終段のみ適用、単発).
 	float ComboSpeedPerCombo  = 0.01f; // コンボ数あたりの速度補正.
 	float ComboSpeedMaxBonus  = 0.2f;  // 速度補正の上限.
+	float AttackBaseSpeed     = 1.6f;  // 通常攻撃の再生基準倍率.
+	float ComboRushPhaseRatio = 1.0f;  // 突進を前寄せする割合.
 	float Attack0Amount       = 25.0f; // AttackCombo_0 攻撃力.
 	float Attack1Amount       = 30.0f; // AttackCombo_1 攻撃力.
 	float Attack2Amount       = 40.0f; // AttackCombo_2 攻撃力.
 
 	// ----- Player防御 -----
 	float ParryMaxWaitTime = 1.5f;     // パリィ構えの最大持続(秒).
-	float DodgeDistance    = 25.0f;    // 回避移動距離.
-	float DodgeDuration    = 1.7f;     // 回避移動時間(秒).
+	float DodgeDistance    = DodgeRootMotion::Distance; // PlayerのScale1.36での移動距離.
+	float DodgeDuration    = DodgeRootMotion::Duration; // 回避移動時間(秒).
 
 	// ----- パリィ成立報酬(Boss硬直延長) -----
-	float ParryStaggerExtraDuration  = 0.4f;  // パリィ成立後、Boss硬直をPlayer反応時間からさらに延長する時間(秒).
+	float ParryStaggerExtraDuration  = 0.5f; // パリィ成立後、Boss硬直をPlayer反応時間からさらに延長する時間(秒).
 	float ParryStaggerKnockBackSpeed = 10.0f; // 硬直中のBossへ攻撃を命中させた時の吹き飛び初速.
 
 	// ----- 演出(時間スケール) -----
@@ -44,9 +47,9 @@ struct CombatTuningData
 	float JustDodgeRadius = 2.2f;      // 回避中に敵攻撃判定がこの距離内を通るとJust成立(接触半径1.5+猶予分).
 
 	// ----- Boss攻撃1(boss_attack1) -----
-	float Boss1Windup   = 0.6f;
-	float Boss1Active   = 0.3f;
-	float Boss1Recovery = 0.8f;
+	float Boss1Windup   = 0.874f;
+	float Boss1Active   = 0.658f;
+	float Boss1Recovery = 3.15f / 7.644f;
 	float Boss1Amount   = 25.0f;
 
 	// ----- Boss攻撃2(boss_attack2. 大振り高威力) -----
@@ -56,24 +59,25 @@ struct CombatTuningData
 	float Boss2Amount   = 40.0f;
 
 	// ----- Bossビーム(boss_beem1) -----
-	float BeamWindup   = 1.1f;
-	float BeamActive   = 0.3f;
-	float BeamRecovery = 0.7f;
+	float BeamWindup   = 1.0f;
+	float BeamActive   = 0.6f;
+	float BeamRecovery = 3.4166667f;
 	float BeamAmount   = 15.0f;
 
 	// ----- Boss跳躍攻撃(boss_jump_attack1. 空中構造のため項目が異なる) -----
-	float JumpCrouch              = 0.4f;  // しゃがみ込み(予備動作).
-	float JumpAirTime             = 0.9f;  // 滞空時間.
-	float JumpHeight              = 1.8f;  // 最大跳躍高度.
-	float JumpLandingActiveBefore = 0.1f;  // 着地の何秒前から判定を出すか.
-	float JumpLandingActiveAfter  = 0.15f; // 着地後に判定が残る時間.
-	float JumpRecovery            = 0.6f;  // 着地後の硬直.
+	float JumpCrouch              = 1.343f + (4.25f - 1.343f * 1.829f) / 1.5f;
+	float JumpAirTime             = 0.8f; // 横移動の上限. クリップ終端なら先に止まる.
+	float JumpHeight              = 10.0f * (1.36f / 3.0f);
+	// 旧プリセット互換用. 接地の一撃には使用しない.
+	float JumpLandingActiveBefore = (1.343f + (4.25f - 1.343f * 1.829f) / 1.5f) + 0.25f + 0.189f - 2.661f;
+	float JumpLandingActiveAfter  = 0.95f / 1.5f - 0.25f - 0.189f;
+	float JumpRecovery            = 3.85f / 1.5f;
 	float JumpAmount              = 30.0f;
 
 	// ----- Boss回転攻撃(boss_spin_attack1) -----
-	float SpinWindup   = 0.5f;
-	float SpinActive   = 0.9f;
-	float SpinRecovery = 0.7f;
+	float SpinWindup   = 1.574f;
+	float SpinActive   = 2.778f;
+	float SpinRecovery = 2.75f / 1.5f;
 	float SpinAmount   = 20.0f;
 };
 

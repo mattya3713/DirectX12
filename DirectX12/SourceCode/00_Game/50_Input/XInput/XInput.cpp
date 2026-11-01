@@ -178,6 +178,16 @@ const float XInput::GetRightTrigger() const noexcept
 	return static_cast<float>(m_State.Gamepad.bRightTrigger) / 255.0f;
 }
 
+const float XInput::GetPastLeftTrigger() const noexcept
+{
+	return static_cast<float>(m_PastState.Gamepad.bLeftTrigger) / 255.0f;
+}
+
+const float XInput::GetPastRightTrigger() const noexcept
+{
+	return static_cast<float>(m_PastState.Gamepad.bRightTrigger) / 255.0f;
+}
+
 const DirectX::XMFLOAT2 XInput::GetLStickDirection() const noexcept
 {
 	DirectX::XMFLOAT2 raw_thumb = GetLThumb();
@@ -399,6 +409,11 @@ bool XInput::UpdateStatus()
 		m_IsConnect = true;
 		return true;
 	}
+
+	// 取得失敗時の出力は有効入力ではないため、残留させず未入力へ戻す.
+	m_State = {};
+	m_LStickState = StickState::None;
+	m_RStickState = StickState::None;
 	return false;
 }
 

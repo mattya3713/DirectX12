@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <chrono>
+#include <memory>
 
 /************************
 *   タイムクラス.
@@ -8,6 +9,21 @@
 class GameTime final
 {
 public:
+	class ScopedDeltaScale final
+	{
+	public:
+		explicit ScopedDeltaScale(float Scale) noexcept;
+		~ScopedDeltaScale() noexcept;
+
+		ScopedDeltaScale(const ScopedDeltaScale&) = delete;
+		ScopedDeltaScale& operator=(const ScopedDeltaScale&) = delete;
+		ScopedDeltaScale(ScopedDeltaScale&&) = delete;
+		ScopedDeltaScale& operator=(ScopedDeltaScale&&) = delete;
+
+	private:
+		float m_PreviousScale;
+	};
+
 	GameTime();
 	~GameTime();
 
@@ -22,6 +38,8 @@ public:
 
 	// デルタタイムを取得.
 	static const float GetDeltaTime();
+	// 全体スローに巻き込まない演出用.
+	static const float GetUnscaledDeltaTime();
 
 	// 一時停止状態を設定する.
 	static void SetPaused(const bool IsPaused);
@@ -35,13 +53,28 @@ public:
 
 	// 現在の時間スケールを取得する.
 	static const float GetTimeScale();
+#if _DEBUG
+	// 撮影負荷に影響されない再現用. 0で実時間へ戻す.
+	static void SetDebugFixedDeltaTime(float Seconds, bool FixTimeScaleDuration = false);
+	static float GetDebugTimeScaleRemaining();
+#endif
 private:
+	static thread_local float s_DeltaScale;
+
 	// 前フレームの時間.
 	std::chrono::time_point<std::chrono::high_resolution_clock> m_PreviousTime;
+
+	// 次フレームの予定時刻.
+	std::chrono::time_point<std::chrono::high_resolution_clock> m_NextFrameTime;
 
 	float m_TargetFrameTime;// 目標フレーム時間(秒).
 	float m_DeltaTime;		// フレーム間の時間差(実時間. 時間スケールはGetDeltaTimeで乗算).
 	bool m_IsPaused;		// 一時停止中か.
 	float m_TimeScale = 1.0f;         // 現在の時間スケール(1=通常速度).
 	float m_TimeScaleRemaining = 0.0f;// 時間スケールの残り時間(秒. 実時間で減算).
+#if _DEBUG
+	float m_DebugFixedDeltaTime = 0.0f;
+	bool m_DebugFixedTimeScaleDuration = false;
+#endif
+	std::unique_ptr<void, void(*)(void*)> m_FrameWaitTimer;
 };

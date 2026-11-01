@@ -7,9 +7,7 @@ namespace BossState {
 	/**********************************************************************************
 	* @author    : mattya3713.
 	* @date      : 2026/08/13.
-	* @brief     : Bossの接近ステート. ターゲットへ直進する. AttackRange以内でAttackへ、
-	*            : LoseRangeを超えたらIdleへ戻る(Enemy::Chaseと同じ役割.
-	*            : 将来ここが複数攻撃パターンの選択役も兼ねる想定のためMoveと命名している).
+	* @brief     : 間合いを調整し、距離に応じて次の行動を選ぶ.
 	**********************************************************************************/
 
 	class Move final : public BossStateBase
@@ -22,6 +20,19 @@ namespace BossState {
 
 		void Enter() override;
 		void Update() override;
+		void Exit() override;
+
+	private:
+		enum class ePhase { Start, Run, Stop, Strafe };
+		void PlayMovementClip(const char* Name, bool Loop, float Speed) const;
+		bool IsClipFinished() const;
+		void FaceTarget() const;
+
+		ePhase m_Phase = ePhase::Start;
+		float m_AttackDecisionElapsed = 0.0f;
+		float m_BaseAngle = 0.0f;
+		float m_RotationAngle = 0.0f;
+		float m_RotationDirection = 1.0f;
 	};
 
 } // namespace BossState

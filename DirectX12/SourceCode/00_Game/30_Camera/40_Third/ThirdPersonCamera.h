@@ -24,6 +24,8 @@ public:
 
 	// 追従対象の座標を設定(毎フレーム呼び出す想定).
 	void SetTargetPosition(const DirectX::XMFLOAT3& Position) noexcept;
+	// actor移動後の差分だけ平行移動する(回転・シェイクは触らない).
+	bool RefreshFollowTarget(const DirectX::XMFLOAT3& Position) noexcept;
 	// 注視点オフセットの設定.
 	void SetLookOffset(const DirectX::XMFLOAT3& Offset) noexcept;
 	// 追従距離の設定.

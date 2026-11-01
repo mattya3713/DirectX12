@@ -12,6 +12,7 @@
 
 namespace {
 	constexpr float INPUT_EPSILON_SQ = 1e-4f; // 入力を「無し」とみなす閾値(2乗).
+	constexpr float RUN_CLIP_SPEED = 8.0f; // player_run_speed8_stride_v4の接地速度.
 
 #if _DEBUG
 	// カメラ相対移動の診断ログ間隔(フレーム. ログ量を抑えるため).
@@ -28,7 +29,11 @@ Run::Run(Player* pOwner) noexcept
 
 void Run::Enter()
 {
-	ApplyNamedClip("player_run");
+	ApplyNamedClip("player_run_speed8_stride_v4");
+	GetPlayer()->SetAnimPlaybackSpeed(1.0f); // 前Stateの倍率を持ち越さない.
+#if _DEBUG
+	GetPlayer()->SetDebugRunAnimSpeed(1.0f);
+#endif
 }
 
 void Run::Update()
@@ -40,13 +45,58 @@ void Run::Update()
 
 void Run::LateUpdate()
 {
+	Player* p_player = GetPlayer();
+	if (!p_player || p_player->GetCurrentStateID() != PlayerState::eID::Run) { return; }
+
+	// 不正な移動が向きへ波及しないよう先に弾く.
+	const DirectX::XMFLOAT3& move = p_player->GetMoveVec();
+	if (!std::isfinite(move.x) || !std::isfinite(move.z)) {
+		p_player->SetAnimPlaybackSpeed(0.0f);
+#if _DEBUG
+		p_player->SetDebugRunAnimSpeed(0.0f);
+#endif
+		return;
+	}
+
 	PlayerStateBase::LateUpdate(); // 移動方向へ向きをラープ回転させる.
 
-	GetPlayer()->AddPosition(GetPlayer()->GetMoveVec());
+#if _DEBUG
+	if (!p_player->IsRunAutoAnimSpeed()) {
+		const float manual = p_player->GetRunManualAnimSpeed();
+		p_player->SetAnimPlaybackSpeed(manual);
+		p_player->SetDebugRunAnimSpeed(manual);
+		p_player->AddPosition(move);
+		return;
+	}
+#endif
+
+	const float delta_time = GameTime::GetDeltaTime();
+	const float distance = std::hypot(move.x, move.z);
+	if (!std::isfinite(delta_time) || delta_time <= 1e-6f) {
+		p_player->AddPosition(move);
+		return;
+	}
+	const float speed = (distance <= 1e-6f) ? 0.0f : (distance / (delta_time * RUN_CLIP_SPEED));
+	p_player->SetAnimPlaybackSpeed(speed);
+#if _DEBUG
+	p_player->SetDebugRunAnimSpeed(speed);
+#endif
+
+	p_player->AddPosition(move);
+}
+
+void Run::Exit()
+{
+	GetPlayer()->SetAnimPlaybackSpeed(1.0f); // 攻撃・回避クリップに倍率を持ち越さない.
+#if _DEBUG
+	GetPlayer()->SetDebugRunAnimSpeed(1.0f);
+#endif
 }
 
 void Run::CalculateMoveVec()
 {
+	GetPlayer()->SetMoveVec({}, PlayerAccess::MovementKey{});
+
 	VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>();
 	if (!p_pad) { return; }
 
@@ -64,9 +114,10 @@ void Run::CalculateMoveVec()
 	if (!p_active_camera) { return; }
 
 	// カメラの前・右方向をXZ平面へ投影して正規化(Y成分を移動に含めないため).
-	// LookAtで視点を作るカメラ(ThirdPerson/LockOn)に合わせ、ビュー行列由来のGetForward/GetRightを使う.
-	DirectX::XMFLOAT3 camera_forward = p_active_camera->GetForward();
-	DirectX::XMFLOAT3 camera_right   = p_active_camera->GetRight();
+	// シェイクで移動方向まで揺れないよう、揺れを含まない基準を使う.
+	DirectX::XMFLOAT3 camera_forward = {};
+	DirectX::XMFLOAT3 camera_right   = {};
+	p_active_camera->GetMovementBasis(camera_forward, camera_right);
 	DirectX::XMVECTOR v_forward = DirectX::XMLoadFloat3(&camera_forward);
 	DirectX::XMVECTOR v_right   = DirectX::XMLoadFloat3(&camera_right);
 	v_forward = DirectX::XMVector3Normalize(DirectX::XMVectorSetY(v_forward, 0.0f));
@@ -92,6 +143,10 @@ void Run::CalculateMoveVec()
 	DirectX::XMVECTOR v_move = DirectX::XMVectorAdd(
 		DirectX::XMVectorScale(v_forward, input_vec.y),
 		DirectX::XMVectorScale(v_right, input_vec.x));
+	const float move_length_sq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_move));
+	if (move_length_sq > 1.0f) {
+		v_move = DirectX::XMVectorScale(v_move, 1.0f / std::sqrt(move_length_sq));
+	}
 
 	const float speed_and_delta = GetPlayer()->GetRunMoveSpeed() * GameTime::GetDeltaTime();
 	v_move = DirectX::XMVectorScale(v_move, speed_and_delta);
@@ -115,6 +170,7 @@ void Run::CalculateMoveVec()
 #endif
 
 	GetPlayer()->SetMoveVec(move_vec, PlayerAccess::MovementKey{});
+
 }
 
 } // namespace PlayerState

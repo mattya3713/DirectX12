@@ -72,6 +72,10 @@ public:
 	// 現在ステートが存在するか.
 	operator bool() const noexcept { return m_spCurrentState != nullptr; }
 
+#if _DEBUG
+	const StateBase<FSM_Owner>* GetDebugCurrentState() const noexcept { return m_spCurrentState.get(); }
+#endif
+
 private:
 	FSM_Owner*                            m_pOwner;			// 所有者(非所有).
 	std::shared_ptr<StateBase<FSM_Owner>> m_spCurrentState;	// 現在のステート.

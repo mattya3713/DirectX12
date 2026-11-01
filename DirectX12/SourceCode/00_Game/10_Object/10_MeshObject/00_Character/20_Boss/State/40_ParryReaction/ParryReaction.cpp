@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
 #include "00_Game/00_GameLoop/Time/Time.h"
@@ -17,19 +18,36 @@ namespace {
 
 namespace BossState {
 
-ParryReaction::ParryReaction(Boss* pOwner, const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration) noexcept
+ParryReaction::ParryReaction(Boss* pOwner, const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration,
+	bool DelayedReaction, const char* pPauseClip, float PauseSeconds) noexcept
 	: BossStateBase(pOwner)
 	, m_TargetPosition { TargetPosition }
 	, m_TargetYawDeg   { TargetYawDeg }
 	, m_Duration       { Duration }
+	, m_IsDelayedReaction { DelayedReaction }
+	, m_pPauseClip { pPauseClip }
+	, m_PauseSeconds { PauseSeconds }
 {
 }
 
 void ParryReaction::Enter()
 {
-	ApplyNamedClip("boss_take_damage");
 	m_ElapsedTime   = 0.0f;
 	m_StartPosition = GetBoss()->GetPosition();
+	m_Phase = Phase::Freeze;
+	m_PhaseElapsed = 0.0f;
+	if (m_pPauseClip) { BeginAttackClip(m_pPauseClip); }
+	else { m_PauseSeconds = GetBoss()->GetCurrentAnimationSeconds(); }
+	const float duration = GetBoss()->GetCurrentAnimationDurationSeconds();
+	if (!std::isfinite(duration) || duration <= 0.0f || !std::isfinite(m_PauseSeconds)) {
+		throw std::runtime_error("Parry contact clip unavailable.");
+	}
+	GetBoss()->SetAnimationLooping(false);
+	GetBoss()->SetAnimPlaybackSpeed(0.0f);
+	GetBoss()->SetCurrentFrame(std::clamp(m_PauseSeconds, 0.0f, duration) * 30.0f);
+
+	// 前状態のExitで確定した高さを維持する.
+	m_TargetPosition.y = m_StartPosition.y;
 
 	GetBoss()->SetAttackColliderActive(false); // パリィされた硬直中は攻撃判定を出さない.
 }
@@ -40,7 +58,10 @@ void ParryReaction::Update()
 	GetBoss()->SetAttackColliderActive(false);
 
 	const float delta_time = GameTime::GetDeltaTime();
+	const float animation_delta = GameTime::GetUnscaledDeltaTime();
+	if (!std::isfinite(delta_time) || delta_time < 0.0f || !std::isfinite(animation_delta) || animation_delta < 0.0f) { return; }
 	m_ElapsedTime += delta_time;
+	UpdateAnimation(animation_delta);
 
 	// 硬直中に攻撃を命中させた分の吹き飛び(Boss::OnDamagedが積んだ要求を消費する).
 	const DirectX::XMFLOAT3 knock_back = GetBoss()->ConsumePendingStaggerKnockBack();
@@ -63,11 +84,67 @@ void ParryReaction::Update()
 	m_KnockBackVelocity.x *= damp;
 	m_KnockBackVelocity.z *= damp;
 
-	if (m_ElapsedTime >= m_Duration)
+	if (m_Phase == Phase::Finished && m_ElapsedTime >= m_Duration)
 	{
-		const bool target_in_range = DistanceSqToTargetXZ() <= GetBoss()->GetLoseRange() * GetBoss()->GetLoseRange();
-		GetBoss()->ChangeState(target_in_range ? BossState::eID::Move : BossState::eID::Idle);
+		GetBoss()->ChangeState(BossState::eID::Idle);
 	}
+}
+
+void ParryReaction::SelectAnimation(const char* pClipName, float Speed)
+{
+	BeginAttackClip(pClipName);
+	m_AnimationDuration = GetBoss()->GetCurrentAnimationDurationSeconds();
+	if (!std::isfinite(m_AnimationDuration) || m_AnimationDuration <= 0.0f) {
+		throw std::runtime_error("Parry reaction clip unavailable.");
+	}
+	m_AnimationSpeed = Speed;
+}
+
+void ParryReaction::UpdateAnimation(float Delta)
+{
+	float remaining = Delta;
+	// 旧Boss個別時計の.03秒(.1倍)は、実時間では.3秒の静止.
+	for (unsigned int transition = 0; transition < 4 && m_Phase != Phase::Finished; ++transition)
+	{
+		const float duration = m_Phase == Phase::Freeze ? 0.3f : m_AnimationDuration / m_AnimationSpeed;
+		const float step = (std::min)(remaining, (std::max)(0.0f, duration - m_PhaseElapsed));
+		m_PhaseElapsed += step;
+		remaining -= step;
+		if (m_Phase != Phase::Freeze) {
+			GetBoss()->SetCurrentFrame((std::min)(m_PhaseElapsed * m_AnimationSpeed, m_AnimationDuration) * 30.0f);
+		}
+		if (m_PhaseElapsed < duration) { break; }
+		m_PhaseElapsed = 0.0f;
+		switch (m_Phase)
+		{
+		case Phase::Freeze:
+			m_Phase = Phase::Impact;
+			SelectAnimation(m_IsDelayedReaction ? "boss_down1" : "boss_take_damage", m_IsDelayedReaction ? 2.0f : 1.0f);
+			break;
+		case Phase::Impact:
+			if (m_IsDelayedReaction) {
+				m_Phase = Phase::Stagger;
+				SelectAnimation("boss_down2", 4.0f);
+			}
+			else { m_Phase = Phase::Finished; }
+			break;
+		case Phase::Stagger:
+			m_Phase = Phase::Recover;
+			SelectAnimation("boss_down3", 3.0f);
+			break;
+		case Phase::Recover:
+			m_Phase = Phase::Finished;
+			break;
+		default: break;
+		}
+		if (remaining <= 0.0f) { break; }
+	}
+}
+
+void ParryReaction::Exit()
+{
+	GetBoss()->SetAttackColliderActive(false);
+	GetBoss()->SetAnimPlaybackSpeed(1.0f);
 }
 
 } // namespace BossState

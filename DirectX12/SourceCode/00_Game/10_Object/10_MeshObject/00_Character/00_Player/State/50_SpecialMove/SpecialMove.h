@@ -1,16 +1,11 @@
 ﻿#pragma once
 
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateBase.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.h"
 
 namespace PlayerState {
 
-	/**********************************************************************************
-	* @author    : Coder 玄武(閃斬 Production Loop).
-	* @date      : 2026-08-23.
-	* @brief     : 【仮実装】必殺技ステート(special_move1〜3を順に再生するだけの骨格).
-	*            : 撃破シーケンス基盤の成立判定(ゲージMAX中にBossへヒット)のための
-	*            : 暫定トリガーであり、正式な必殺技システムは別Featureで上書きする.
-	**********************************************************************************/
+	// 攻撃ヒットによる撃破シーケンスの入口。判定はMainScene側で行う。
 
 	class SpecialMove final : public PlayerStateBase
 	{
@@ -22,11 +17,17 @@ namespace PlayerState {
 
 		void Enter() override;
 		void Update() override;
+		void LateUpdate() override;
 		void Exit() override;
 
 	private:
 		float m_ElapsedTime = 0.0f; // Enterからの経過時間(秒).
-		int   m_ClipPhase   = 0;    // 再生中のクリップ段階(0〜2).
+		float m_PreviousClipTime = 0.0f;
+		float m_CurrentClipTime = 0.0f;
+		float m_TraceFrameDelta = 0.0f;
+		Transform m_TraceFrameStart{};
+		std::array<ColliderWindow, 1> m_ContactWindows{};
+		std::string m_AnimationClip = "dual_sword_ue_special_combo5_fk_v1";
 	};
 
 } // namespace PlayerState

@@ -9,14 +9,7 @@ namespace PlayerState {
 	/**********************************************************************************
 	* @author    : mattya3713.
 	* @date      : 2026/08/11.
-	* @brief     : パリィ. 一定時間、通常の被弾判定を無効化する(無敵)構え.
-	*            : 構え中はm_DamageColliderの代わりにPlayer::m_ParryCollider(PlayerParryマスク)
-	*            : を有効化し、EnemyAttackを検出したら成立とみなしてCombatCoordinator::
-	*            : OnParrySuccess()を呼ぶ. 成立するとPlayer::HasParryReactionTarget()が立ち、
-	*            : 目標位置・向きへ遷移するリアクションをこのステート自身が消費する
-	*            : (BossState::ParryReactionと対になる. 詳細はCombatCoordinator参照).
-	*            : SenzanのParry::Enter()はCombat::Enter()を呼んでおらずm_CurrentTimeが
-	*            : リセットされない状態依存のバグに見えたため、こちらでは正しく呼ぶ.
+	* @brief     : 元の構えと成功後の切り返し. 成立した攻撃だけ被弾を無視する.
 	**********************************************************************************/
 
 	class Parry final : public Combat
@@ -34,6 +27,9 @@ namespace PlayerState {
 
 	private:
 		float m_ElapsedTime = 0.0f; // 構えてからの経過時間.
+		float m_ClipDuration = 0.0f;
+		bool m_IsReleasing = false;
+		float m_ReleaseElapsed = 0.0f;
 
 		// パリィ成立リアクション用(Player::HasParryReactionTarget()がtrueの間だけ使う).
 		bool              m_IsReacting         = false;

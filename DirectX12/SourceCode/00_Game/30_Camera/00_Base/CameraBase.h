@@ -57,6 +57,9 @@ public: // Getter・Setter.
 	// 前方向・右方向を1回の行列生成でまとめて取得する(毎フレーム両方使う移動計算用).
 	void GetBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept;
 
+	// 揺れを含まない前方向・右方向の取得(移動入力の基準用).
+	void GetMovementBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept;
+
 	// Yawの取得・設定(ラジアン).
 	float GetYaw() const noexcept;
 	void SetYaw(float Yaw) noexcept;
@@ -75,6 +78,7 @@ public: // Getter・Setter.
 	// カメラを揺らす(Intensity: 揺れ幅, Duration: 持続時間(秒)). 呼び出す度に上書きされる
 	// (時間経過で揺れ幅が0に減衰する. ViewUpdate()で毎フレーム自動的に適用される).
 	void Shake(float Intensity, float Duration) noexcept;
+	void ShakeIndependent(float Intensity, float Duration) noexcept;
 
 protected:
 
@@ -103,4 +107,5 @@ private:
 	float m_ShakeIntensity = 0.0f;	// 揺れ幅(開始時の最大値).
 	float m_ShakeDuration  = 0.0f;	// 持続時間(秒).
 	float m_ShakeElapsed   = 0.0f;	// 経過時間(秒).
+	bool m_IsShakeIndependent = false;
 };

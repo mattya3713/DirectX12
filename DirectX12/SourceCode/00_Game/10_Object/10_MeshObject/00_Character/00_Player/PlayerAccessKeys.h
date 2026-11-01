@@ -1,9 +1,11 @@
 ﻿#pragma once
 
 // 前方宣言(鍵を持てる具体クラス).
+class MainScene;
 namespace PlayerState {
 	class Idle;
 	class Run;
+	class DodgeExecute;
 	class Combat;
 	class AttackCombo_0;
 	class AttackCombo_1;
@@ -28,6 +30,8 @@ namespace PlayerAccess {
 	{
 		friend class PlayerState::Idle;
 		friend class PlayerState::Run;
+		friend class PlayerState::DodgeExecute;
+		friend class PlayerState::Parry; // 直前の移動方向を構えへ持ち越さない.
 		friend class PlayerState::KnockBack; // 吹き飛び方向を向かせるため.
 		friend class PlayerState::AttackCombo_0; // 突進方向へ向かせるため.
 		friend class PlayerState::AttackCombo_1;
@@ -36,15 +40,22 @@ namespace PlayerAccess {
 		MovementKey() {}
 	};
 
-	// コンボ数・必殺ゲージを変更してよいクラス(攻撃系Stateのみ).
+	// コンボ数・必殺ゲージを変更してよいクラス(攻撃/パリィ/ジャスト回避成立時).
 	class ComboEconomyKey
 	{
 		friend class PlayerState::AttackCombo_0;
 		friend class PlayerState::AttackCombo_1;
 		friend class PlayerState::AttackCombo_2;
 		friend class PlayerState::Parry;
+		friend class PlayerState::DodgeExecute;
 		friend class Player; // 攻撃ヒット時の加算・被弾時のリセットを行うため.
 		ComboEconomyKey() {}
+	};
+
+	class FinisherKey final
+	{
+		friend class ::MainScene;
+		FinisherKey() {}
 	};
 
 } // namespace PlayerAccess

@@ -98,6 +98,8 @@ public: // コントローラー.
 	static const float GetRTriggerRaw(const int Id = 0);
 	static const float GetLTrigger(const int Id = 0);
 	static const float GetRTrigger(const int Id = 0);
+	static const float GetPastLTrigger(const int Id = 0);
+	static const float GetPastRTrigger(const int Id = 0);
 
 private:
 	// 全てのコントローラーの更新.

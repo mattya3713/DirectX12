@@ -270,13 +270,16 @@
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\PlayerStateBase.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\00_Idle\Idle.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\10_Run\Run.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\10_Run\DirectionalRunBlend.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\20_Combat\Combat.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\20_Combat\ComboInputBuffer.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\20_Combat\00_AttackCombo_0\AttackCombo_0.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\20_Combat\10_AttackCombo_1\AttackCombo_1.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\20_Combat\20_AttackCombo_2\AttackCombo_2.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\20_Combat\30_Parry\Parry.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\30_Dodge\Dodge.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\30_Dodge\00_DodgeExecute\DodgeExecute.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\30_Dodge\DodgeRootMotion.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player\State\40_KnockBack\KnockBack.h">
       <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\00_Player</Filter>
     </ClInclude>
@@ -293,6 +296,25 @@
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\Boss.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\BossStateID.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\BossStateBase.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\LegacyBossRootMotion.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\LegacyBossSpin.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\LegacyBossStomp.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\LegacyBossLaser.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\LegacyBossShout.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\LegacyBossDecision.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\26_Shout\Shout.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\LegacyBossJumpOnly.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\27_JumpOnly\JumpOnly.h" />
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\Projectile\LegacySnowballMotion.h">
+      <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\Projectile\LegacySnowball.h">
+      <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\28_Throwing\Throwing.h">
+      <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="SourceCode\00_Game\60_Combat\AttackIdentity.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\00_Idle\Idle.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\10_Move\Move.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\20_Attack\Attack.h" />
@@ -306,6 +328,9 @@
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\24_SpinAttack\SpinAttack.h">
       <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
     </ClInclude>
+    <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\25_MoveContinue\MoveContinue.h">
+      <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
+    </ClInclude>
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\30_Dead\Dead.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\40_ParryReaction\ParryReaction.h" />
     <ClInclude Include="SourceCode\00_Game\60_Combat\CombatCoordinator.h" />
@@ -316,6 +341,7 @@
     <ClInclude Include="SourceCode\00_Game\50_Enemy\Definition\EnemyDefinitionCatalog.h" />
     <ClInclude Include="SourceCode\00_Game\80_CutScene\CutSceneData.h" />
     <ClInclude Include="SourceCode\00_Game\80_CutScene\CutScenePlayer.h" />
+    <ClInclude Include="SourceCode\00_Game\80_CutScene\FinisherChoreography.h" />
     <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\CutSceneEditor.h" />
     <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\LevelEditor.h" />
     <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\ParticleSystemEditor.h" />
@@ -488,10 +514,25 @@
     <ClCompile Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\22_BeamAttack\BeamAttack.cpp">
       <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
     </ClCompile>
+    <ClCompile Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\26_Shout\Shout.cpp">
+      <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\27_JumpOnly\JumpOnly.cpp">
+      <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\Projectile\LegacySnowball.cpp">
+      <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\28_Throwing\Throwing.cpp">
+      <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
+    </ClCompile>
     <ClCompile Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\23_JumpAttack\JumpAttack.cpp">
       <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
     </ClCompile>
     <ClCompile Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\24_SpinAttack\SpinAttack.cpp">
+      <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\25_MoveContinue\MoveContinue.cpp">
       <Filter>SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss</Filter>
     </ClCompile>
     <ClCompile Include="SourceCode\00_Game\10_Object\10_MeshObject\00_Character\20_Boss\State\30_Dead\Dead.cpp" />

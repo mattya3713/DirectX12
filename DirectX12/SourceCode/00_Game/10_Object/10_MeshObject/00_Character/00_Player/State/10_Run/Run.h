@@ -22,6 +22,7 @@ namespace PlayerState {
 		void Enter() override;
 		void Update() override;
 		void LateUpdate() override;
+		void Exit() override;
 
 	private:
 		// 入力+カメラ向きから移動ベクトルを算出しPlayerへ設定する.

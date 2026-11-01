@@ -1,6 +1,7 @@
 ﻿#include "BossStateBase.h"
 
 #include <cmath>
+#include <algorithm>
 
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
 
@@ -12,6 +13,28 @@ BossStateBase::BossStateBase(Boss* pOwner) noexcept
 void BossStateBase::ApplyNamedClip(const char* ClipName) const
 {
 	GetBoss()->PlayNamedClip(ClipName);
+}
+
+void BossStateBase::BeginAttackClip(const char* ClipName) const
+{
+	ApplyNamedClip(ClipName);
+	GetBoss()->SetAnimationLooping(false);
+	GetBoss()->SetAnimPlaybackSpeed(0.0f);
+	GetBoss()->SetCurrentFrame(0.0f);
+}
+
+void BossStateBase::DriveAttackAnimation(float Elapsed, float Windup, float Active, float Recovery, float CueStart, float CueEnd) const
+{
+	const float duration = GetBoss()->GetCurrentAnimationDurationSeconds();
+	if (!std::isfinite(duration) || duration <= 0.0f || Windup <= 0.0f || Active <= 0.0f || Recovery <= 0.0f) { return; }
+	const float start = std::clamp(CueStart, 0.0f, duration);
+	const float end = std::clamp(CueEnd, start, duration);
+	float seconds = 0.0f;
+	if (Elapsed < Windup) { seconds = start * std::clamp(Elapsed / Windup, 0.0f, 1.0f); }
+	else if (Elapsed < Windup + Active) { seconds = start + (end - start) * ((Elapsed - Windup) / Active); }
+	else { seconds = end + (duration - end) * std::clamp((Elapsed - Windup - Active) / Recovery, 0.0f, 1.0f); }
+	// 判定窓と同じ時計で、描画される振りの区間へ進める.
+	GetBoss()->SetCurrentFrame(seconds * 30.0f);
 }
 
 float BossStateBase::DistanceSqToTargetXZ() const noexcept

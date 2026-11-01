@@ -12,7 +12,12 @@ DirectX::XMFLOAT3 BossCombatView::GetPosition() const noexcept
 	return m_pBoss->GetPosition();
 }
 
-void BossCombatView::EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration) const
+DirectX::XMFLOAT4 BossCombatView::GetBodyFramingSphere() const noexcept
 {
-	m_pBoss->EnterParryReaction(TargetPosition, TargetYawDeg, Duration);
+	return m_pBoss->GetBodyFramingSphere();
+}
+
+void BossCombatView::EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration, bool IsProjectile) const
+{
+	m_pBoss->EnterParryReaction(TargetPosition, TargetYawDeg, Duration, IsProjectile);
 }

@@ -22,8 +22,10 @@ struct CollisionInfo
 
 	float AttackAmount = 0.0f; // 相手の攻撃力(CollisionDetectorが設定する).
 
-	std::uint32_t AttackActivationId = 0; // 攻撃側コライダーの有効化ID(同一スイング中の重複ヒット防止用. CollisionDetectorが設定する).
+	std::uint32_t AttackActivationId = 0; // 相手の有効化ID(同一スイング中の重複ヒット防止用. CollisionDetectorが設定する).
 
 	const ColliderBase* SelfCollider = nullptr; // 衝突に関わったコライダー.
 	const ColliderBase* OtherCollider = nullptr;
+
+	std::uint32_t SelfActivationId = 0; // 衝突検出時の自分の有効化ID.
 };
