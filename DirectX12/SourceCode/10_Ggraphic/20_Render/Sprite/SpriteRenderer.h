@@ -4,6 +4,7 @@
 #include <DirectXMath.h>
 #include <map>
 #include <memory>
+#include <vector>
 
 #include "..\\..\\..\\Data\\Library\\DirectXTex\\Common\\d3dx12.h"
 
@@ -52,6 +53,10 @@ private:
 	void CreateCommonResources();
 	// 種別ごとのパイプラインと頂点バッファを生成する.
 	void CreatePipeline(bool Is3D);
+	MyComPtr<ID3D12DescriptorHeap> CreateSrvHeap(UINT Capacity);
+	void EnsureSrvCapacity(UINT Required);
+	void WriteTextureSrv(ID3D12DescriptorHeap* pHeap, UINT Slot, ID3D12Resource* pTexture);
+	D3D12_GPU_DESCRIPTOR_HANDLE GetTextureHandle(UINT Slot) const noexcept;
 
 	// テクスチャをSRVヒープへ登録し、GPUハンドルを返す(未登録のもののみ新規作成).
 	D3D12_GPU_DESCRIPTOR_HANDLE RegisterTexture(ID3D12Resource* pTexture);
@@ -85,5 +90,12 @@ private:
 	MyComPtr<ID3D12DescriptorHeap>		m_pSrvHeap;       // 先頭=SceneCBV(3D用), 以降=テクスチャSRV.
 	UINT								m_SrvDescriptorSize = 0;
 	UINT								m_NextSrvSlot       = 1;
-	std::map<ID3D12Resource*, D3D12_GPU_DESCRIPTOR_HANDLE> m_TextureTable;
+	struct TextureEntry
+	{
+		MyComPtr<ID3D12Resource> Resource;
+		UINT Slot;
+	};
+	std::map<ID3D12Resource*, TextureEntry> m_TextureTable;
+	// 記録済みの描画が参照するため、交換前のヒープもシーン終了まで保持する.
+	std::vector<MyComPtr<ID3D12DescriptorHeap>> m_RetiredSrvHeaps;
 };

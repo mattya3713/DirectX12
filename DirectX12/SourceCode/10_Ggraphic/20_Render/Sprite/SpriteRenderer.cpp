@@ -1,6 +1,7 @@
 ﻿#include "SpriteRenderer.h"
 
 #include <cstring>
+#include <stdexcept>
 #include <d3dcompiler.h>
 
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
@@ -154,27 +155,44 @@ void SpriteRenderer::CreateCommonResources()
 		0, rootsig_blob->GetBufferPointer(), rootsig_blob->GetBufferSize(),
 		IID_PPV_ARGS(m_pRootSignature.ReleaseAndGetAddressOf()));
 
-	// SRVヒープ(先頭=SceneBuffer CBV, 以降=テクスチャSRV).
+	m_SrvDescriptorSize = m_Dx12.GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+	m_pSrvHeap = CreateSrvHeap(33);
+}
+
+MyComPtr<ID3D12DescriptorHeap> SpriteRenderer::CreateSrvHeap(UINT Capacity)
+{
+	MyComPtr<ID3D12DescriptorHeap> heap;
 	D3D12_DESCRIPTOR_HEAP_DESC heap_desc = {};
-	heap_desc.NumDescriptors = 33;
+	heap_desc.NumDescriptors = Capacity;
 	heap_desc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
 	heap_desc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 	MyAssert::IsFailed(
 		_T("スプライトSRVヒープの作成"),
 		&ID3D12Device::CreateDescriptorHeap, m_Dx12.GetDevice(),
-		&heap_desc, IID_PPV_ARGS(m_pSrvHeap.ReleaseAndGetAddressOf()));
+		&heap_desc, IID_PPV_ARGS(heap.ReleaseAndGetAddressOf()));
 
-	m_SrvDescriptorSize = m_Dx12.GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+	ID3D12Resource* p_scene_cb = m_Dx12.GetSceneConstantBuffer();
+	if (!p_scene_cb) { throw std::runtime_error("SpriteRenderer: scene constant buffer is unavailable."); }
+	D3D12_CONSTANT_BUFFER_VIEW_DESC cbv_desc{};
+	cbv_desc.BufferLocation = p_scene_cb->GetGPUVirtualAddress();
+	cbv_desc.SizeInBytes = kSceneCbvAlignedSize;
+	m_Dx12.GetDevice()->CreateConstantBufferView(&cbv_desc, heap->GetCPUDescriptorHandleForHeapStart());
+	return heap;
+}
 
-	// 先頭スロットへScene定数バッファのCBVを作成(3Dビルボードのview/proj用).
-	if (ID3D12Resource* p_scene_cb = m_Dx12.GetSceneConstantBuffer())
-	{
-		D3D12_CONSTANT_BUFFER_VIEW_DESC cbv_desc = {};
-		cbv_desc.BufferLocation = p_scene_cb->GetGPUVirtualAddress();
-		cbv_desc.SizeInBytes    = kSceneCbvAlignedSize;
-		m_Dx12.GetDevice()->CreateConstantBufferView(&cbv_desc,
-			m_pSrvHeap->GetCPUDescriptorHandleForHeapStart());
+void SpriteRenderer::EnsureSrvCapacity(UINT Required)
+{
+	const UINT capacity = m_pSrvHeap->GetDesc().NumDescriptors;
+	if (Required <= capacity) { return; }
+	constexpr UINT limit = D3D12_MAX_SHADER_VISIBLE_DESCRIPTOR_HEAP_SIZE_TIER_1;
+	if (Required > limit) { throw std::runtime_error("SpriteRenderer: device descriptor limit exceeded."); }
+	const UINT next_capacity = (std::max)(Required, capacity > limit / 2 ? limit : capacity * 2);
+	auto next_heap = CreateSrvHeap(next_capacity);
+	for (const auto& entry : m_TextureTable) {
+		WriteTextureSrv(next_heap.Get(), entry.second.Slot, entry.second.Resource.Get());
 	}
+	m_RetiredSrvHeaps.push_back(m_pSrvHeap);
+	m_pSrvHeap = std::move(next_heap);
 }
 
 // 種別ごとのパイプラインと頂点バッファを生成する.
@@ -260,22 +278,32 @@ void SpriteRenderer::CreatePipeline(bool Is3D)
 D3D12_GPU_DESCRIPTOR_HANDLE SpriteRenderer::RegisterTexture(ID3D12Resource* pTexture)
 {
 	const auto it = m_TextureTable.find(pTexture);
-	if (it != m_TextureTable.end()) { return it->second; }
+	if (it != m_TextureTable.end()) { return GetTextureHandle(it->second.Slot); }
+	EnsureSrvCapacity(m_NextSrvSlot + 1);
+	const UINT slot = m_NextSrvSlot;
+	WriteTextureSrv(m_pSrvHeap.Get(), slot, pTexture);
+	m_TextureTable.emplace(pTexture, TextureEntry{ MyComPtr<ID3D12Resource>(pTexture), slot });
+	++m_NextSrvSlot;
+	return GetTextureHandle(slot);
+}
 
-	auto cpu_handle = m_pSrvHeap->GetCPUDescriptorHandleForHeapStart();
-	cpu_handle.ptr += static_cast<UINT64>(m_NextSrvSlot) * m_SrvDescriptorSize;
+void SpriteRenderer::WriteTextureSrv(ID3D12DescriptorHeap* pHeap, UINT Slot, ID3D12Resource* pTexture)
+{
+	auto cpu_handle = pHeap->GetCPUDescriptorHandleForHeapStart();
+	cpu_handle.ptr += static_cast<UINT64>(Slot) * m_SrvDescriptorSize;
 
 	D3D12_SHADER_RESOURCE_VIEW_DESC srv_desc = {};
 	srv_desc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 	srv_desc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;
 	srv_desc.Texture2D.MipLevels     = pTexture->GetDesc().MipLevels;
 	m_Dx12.GetDevice()->CreateShaderResourceView(pTexture, &srv_desc, cpu_handle);
+}
 
+D3D12_GPU_DESCRIPTOR_HANDLE SpriteRenderer::GetTextureHandle(UINT Slot) const noexcept
+{
 	D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle = m_pSrvHeap->GetGPUDescriptorHandleForHeapStart();
-	gpu_handle.ptr += static_cast<UINT64>(m_NextSrvSlot) * m_SrvDescriptorSize;
-	++m_NextSrvSlot;
-
-	return m_TextureTable.emplace(pTexture, gpu_handle).first->second;
+	gpu_handle.ptr += static_cast<UINT64>(Slot) * m_SrvDescriptorSize;
+	return gpu_handle;
 }
 
 // 種別共通の1枚分の描画コマンドを積む.
@@ -294,6 +322,7 @@ void SpriteRenderer::DrawQuad(bool Is3D, const void* pVertices, UINT VertexSize,
 	if (last_frame != frame) { count = 0; last_frame = frame; } // フレームが変わったら書き込み位置を先頭へ戻す.
 
 	if (count >= MAX_SPRITES) { return; } // 上限到達分は破棄(デモ用途).
+	const D3D12_GPU_DESCRIPTOR_HANDLE srv_gpu = RegisterTexture(pTexture);
 
 	// 頂点4つ分をフレーム用バッファへ書き込む.
 	BYTE* p_dst = static_cast<BYTE*>(buffer.pMapped) + static_cast<UINT64>(count) * 4 * VertexSize;
@@ -307,9 +336,6 @@ void SpriteRenderer::DrawQuad(bool Is3D, const void* pVertices, UINT VertexSize,
 	ID3D12DescriptorHeap* pp_heaps[] = { m_pSrvHeap.Get() };
 	cmd_list->SetDescriptorHeaps(_countof(pp_heaps), pp_heaps);
 
-	D3D12_GPU_DESCRIPTOR_HANDLE srv_gpu = m_pSrvHeap->GetGPUDescriptorHandleForHeapStart();
-	srv_gpu.ptr += static_cast<UINT64>(RegisterTexture(pTexture).ptr -
-		m_pSrvHeap->GetGPUDescriptorHandleForHeapStart().ptr);
 	cmd_list->SetGraphicsRootDescriptorTable(0, srv_gpu);
 
 	// b0(SceneBuffer)は先頭スロットのCBV.
@@ -323,7 +349,7 @@ void SpriteRenderer::DrawQuad(bool Is3D, const void* pVertices, UINT VertexSize,
 	cmd_list->IASetIndexBuffer(&m_IndexBufferView);
 	cmd_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	cmd_list->DrawIndexedInstanced(6, 1, count * 6, 0, 0);
+	cmd_list->DrawIndexedInstanced(6, 1, 0, 0, 0);
 	++count;
 }
 
