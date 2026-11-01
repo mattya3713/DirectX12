@@ -2,34 +2,34 @@
   "elements": [
     {
       "id": "ui1", "type": "Sprite", "name": "BossHPBack",
-      "image_id": "Data\\Image\\toon01.bmp", "text": "",
-      "anchor_x": 0.5, "anchor_y": 0.04, "offset_x": -304.0, "offset_y": 14.0,
-      "width": 608.0, "height": 26.0, "rotation": 0.0, "layer": 0,
-      "color_r": 0.05, "color_g": 0.05, "color_b": 0.05, "color_a": 0.85,
+      "image_id": "Data/Image/LegacyHUD/Display/GaugeBack.png", "text": "",
+      "anchor_x": 0.0, "anchor_y": 0.0, "offset_x": 36.0, "offset_y": 29.0,
+      "width": 1000.0, "height": 34.0, "rotation": 0.0, "layer": 0,
+      "color_r": 1.0, "color_g": 1.0, "color_b": 1.0, "color_a": 1.0,
       "visible": true
     },
     {
       "id": "ui2", "type": "Sprite", "name": "BossHP",
-      "image_id": "Data\\Image\\toon01.bmp", "text": "",
-      "anchor_x": 0.5, "anchor_y": 0.04, "offset_x": -302.0, "offset_y": 16.0,
-      "width": 604.0, "height": 22.0, "rotation": 0.0, "layer": 1,
-      "color_r": 1.0, "color_g": 0.25, "color_b": 0.25, "color_a": 0.95,
+      "image_id": "Data/Image/LegacyHUD/Display/HPGauge.png", "text": "",
+      "anchor_x": 0.0, "anchor_y": 0.0, "offset_x": 36.0, "offset_y": 29.0,
+      "width": 1000.0, "height": 34.0, "rotation": 0.0, "layer": 1,
+      "color_r": 1.0, "color_g": 1.0, "color_b": 1.0, "color_a": 1.0,
       "visible": true
     },
     {
       "id": "ui3", "type": "Sprite", "name": "PlayerHPBack",
-      "image_id": "Data\\Image\\toon01.bmp", "text": "",
-      "anchor_x": 0.02, "anchor_y": 0.94, "offset_x": -2.0, "offset_y": -2.0,
-      "width": 404.0, "height": 22.0, "rotation": 0.0, "layer": 0,
-      "color_r": 0.05, "color_g": 0.05, "color_b": 0.05, "color_a": 0.85,
+      "image_id": "Data/Image/LegacyHUD/Display/GaugeBack.png", "text": "",
+      "anchor_x": 0.0, "anchor_y": 0.0, "offset_x": 36.0, "offset_y": 647.6,
+      "width": 430.0, "height": 40.8, "rotation": 0.0, "layer": 0,
+      "color_r": 1.0, "color_g": 1.0, "color_b": 1.0, "color_a": 1.0,
       "visible": true
     },
     {
       "id": "ui4", "type": "Sprite", "name": "PlayerHP",
-      "image_id": "Data\\Image\\toon01.bmp", "text": "",
-      "anchor_x": 0.02, "anchor_y": 0.94, "offset_x": 0.0, "offset_y": 0.0,
-      "width": 400.0, "height": 18.0, "rotation": 0.0, "layer": 1,
-      "color_r": 0.2, "color_g": 1.0, "color_b": 0.35, "color_a": 0.95,
+      "image_id": "Data/Image/LegacyHUD/Display/HPGauge.png", "text": "",
+      "anchor_x": 0.0, "anchor_y": 0.0, "offset_x": 36.0, "offset_y": 647.6,
+      "width": 430.0, "height": 40.8, "rotation": 0.0, "layer": 1,
+      "color_r": 1.0, "color_g": 1.0, "color_b": 1.0, "color_a": 1.0,
       "visible": true
     },
     {
@@ -37,6 +37,30 @@
       "image_id": "", "text": "TIME 00:00",
       "anchor_x": 0.98, "anchor_y": 0.02, "offset_x": -160.0, "offset_y": 12.0,
       "width": 150.0, "height": 28.0, "rotation": 0.0, "layer": 2,
+      "color_r": 1.0, "color_g": 1.0, "color_b": 1.0, "color_a": 1.0,
+      "visible": true
+    },
+    {
+      "id": "ui6", "type": "Sprite", "name": "BossHPFrame",
+      "image_id": "Data/Image/LegacyHUD/Display/BossHP.png", "text": "",
+      "anchor_x": 0.0, "anchor_y": 0.0, "offset_x": 21.0, "offset_y": 18.5,
+      "width": 1030.0, "height": 55.0, "rotation": 0.0, "layer": 2,
+      "color_r": 1.0, "color_g": 1.0, "color_b": 1.0, "color_a": 1.0,
+      "visible": true
+    },
+    {
+      "id": "ui7", "type": "Sprite", "name": "PlayerHPFrame",
+      "image_id": "Data/Image/LegacyHUD/Display/PlayerHP.png", "text": "",
+      "anchor_x": 0.0, "anchor_y": 0.0, "offset_x": 21.0, "offset_y": 636.0,
+      "width": 460.0, "height": 64.0, "rotation": 0.0, "layer": 2,
+      "color_r": 1.0, "color_g": 1.0, "color_b": 1.0, "color_a": 1.0,
+      "visible": true
+    },
+    {
+      "id": "ui8", "type": "Sprite", "name": "PlayerUltFrame",
+      "image_id": "Data/Image/LegacyHUD/Display/PlayerUlt.png", "text": "",
+      "anchor_x": 0.0, "anchor_y": 0.0, "offset_x": 22.0, "offset_y": 580.5,
+      "width": 338.0, "height": 51.0, "rotation": 0.0, "layer": 2,
       "color_r": 1.0, "color_g": 1.0, "color_b": 1.0, "color_a": 1.0,
       "visible": true
     }

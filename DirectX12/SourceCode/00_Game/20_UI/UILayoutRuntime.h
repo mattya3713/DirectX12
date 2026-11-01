@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <string>
 
@@ -43,6 +44,8 @@ public:
 		m_Model = UILayoutModel{};
 		m_BaseWidths.clear();
 		m_IsLoaded = false;
+		m_PlayerHealthTrail = {};
+		m_BossHealthTrail = {};
 
 		const nlohmann::json data = FileManager::JsonLoad(Path);
 		if (data.empty()) { return false; } // ファイル欠損/パース失敗.
@@ -62,6 +65,8 @@ public:
 
 		m_Model = UILayoutModel{};
 		m_BaseWidths.clear();
+		m_PlayerHealthTrail = {};
+		m_BossHealthTrail = {};
 
 		UIElementDesc player_bar{};
 		player_bar.Id       = "default_player_hp";
@@ -101,15 +106,19 @@ public:
 	UILayoutModel&       GetModel() noexcept { return m_Model; }
 
 	// 毎フレーム: ゲーム値をHUD要素へ反映する(Name一致要素のWidth=基準幅x比率).
-	void BindGameValues(const UIHudSnapshot& Snapshot)
+	void BindGameValues(const UIHudSnapshot& Snapshot, float DeltaTime = 0.0f)
 	{
+		UpdateHealthTrail(m_PlayerHealthTrail, Snapshot.PlayerHpRatio, DeltaTime);
+		UpdateHealthTrail(m_BossHealthTrail, Snapshot.BossHpRatio, DeltaTime);
+
 		for (UIElementDesc& element : m_Model.Elements)
 		{
-			float ratio = -1.0f;
+			float ratio = 0.0f;
 			if      (element.Name == "PlayerHP") { ratio = Snapshot.PlayerHpRatio; }
 			else if (element.Name == "BossHP")   { ratio = Snapshot.BossHpRatio; }
+			else { continue; }
 
-			if (ratio < 0.0f) { continue; }
+			if (!std::isfinite(ratio)) { continue; }
 
 			const auto it = m_BaseWidths.find(element.Id);
 			const float base_width = (it != m_BaseWidths.end()) ? it->second : element.Width;
@@ -118,9 +127,50 @@ public:
 	}
 
 	// 描画する(.cpp側で実装. D3D12/SpriteRendererへ依存).
-	void Draw(SpriteRenderer& Renderer);
+	void Draw(SpriteRenderer& Renderer, float EntranceProgress = 1.0f);
 
 private:
+	struct HealthTrail
+	{
+		bool Initialized = false;
+		float Target = 1.0f;
+		float Start = 1.0f;
+		float Ratio = 1.0f;
+		float Elapsed = 0.0f;
+	};
+
+	static void UpdateHealthTrail(HealthTrail& Trail, float Ratio, float DeltaTime) noexcept
+	{
+		if (!std::isfinite(Ratio)) { return; }
+		const float ratio = std::clamp(Ratio, 0.0f, 1.0f);
+		if (!Trail.Initialized || ratio > Trail.Target) {
+			Trail = { true, ratio, ratio, ratio, 0.0f };
+			return;
+		}
+		if (ratio < Trail.Target) {
+			Trail.Start = Trail.Ratio;
+			Trail.Target = ratio;
+			Trail.Elapsed = 0.0f;
+			return;
+		}
+		if (!std::isfinite(DeltaTime) || DeltaTime <= 0.0f) { return; }
+
+		constexpr float hold_duration = 1.0f;
+		constexpr float ease_duration = 0.5f;
+		Trail.Elapsed = (std::min)(Trail.Elapsed + DeltaTime, hold_duration + ease_duration);
+		if (Trail.Elapsed <= hold_duration) {
+			Trail.Ratio = Trail.Start;
+		}
+		else if (Trail.Elapsed >= hold_duration + ease_duration) {
+			Trail.Ratio = Trail.Target;
+		}
+		else {
+			const float t = (Trail.Elapsed - hold_duration) / ease_duration;
+			const float eased = 1.0f - std::pow(2.0f, -10.0f * t);
+			Trail.Ratio = Trail.Start + (Trail.Target - Trail.Start) * eased;
+		}
+	}
+
 	// HPバー化で幅を書き換えるため、読み込み時の基準幅を要素IDごとに記録する.
 	void CacheBaseWidths()
 	{
@@ -132,5 +182,7 @@ private:
 
 	UILayoutModel m_Model;                     // 起動時に1度だけ解析したレイアウト.
 	std::map<std::string, float> m_BaseWidths; // 要素ID→基準幅(HPバーの満タン時幅).
+	HealthTrail m_PlayerHealthTrail;
+	HealthTrail m_BossHealthTrail;
 	bool m_IsLoaded = false;                   // layout.jsonまたは既定表示のいずれかが読み込まれた.
 };
