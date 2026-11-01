@@ -7,6 +7,7 @@
 #include <iostream>
 
 #include <algorithm>
+#include <iterator>
 
 DebugBridgeServer::~DebugBridgeServer()
 {
@@ -19,6 +20,7 @@ bool DebugBridgeServer::Start(const std::wstring& PipeName)
 
 	m_Shutdown        = false;
 	m_ForceDisconnect = false;
+	m_DeferredFixedStepId.clear();
 	{
 		std::lock_guard<std::mutex> lock(m_Mutex);
 		m_RequestQueue.clear();
@@ -96,7 +98,17 @@ void DebugBridgeServer::Pump()
 
 		try
 		{
-			if (request.Command == "protocol.list_commands")
+			if (request.Command == "qa.fixed_step" && !m_DeferredFixedStepId.empty())
+			{
+				response["ok"] = false;
+				response["error"] = { { "code", "E_BUSY" }, { "message", "a step response is already pending" } };
+			}
+			else if (request.Command == "qa.fixed_step" && request.Id.empty())
+			{
+				response["ok"] = false;
+				response["error"] = { { "code", "E_INVALID_PARAMS" }, { "message", "step request id is required" } };
+			}
+			else if (request.Command == "protocol.list_commands")
 			{
 				std::cerr << "[DBG] list_commands branch entered" << std::endl;
 				nlohmann::json commands = nlohmann::json::array();
@@ -124,44 +136,99 @@ void DebugBridgeServer::Pump()
 			response["ok"] = false;
 			response["error"] = { { "code", "E_INTERNAL" }, { "message", "unexpected exception in command handler" } };
 		}
+		if (request.Command == "qa.fixed_step" && response.value("ok", false) &&
+			response["payload"].is_object() && response["payload"].value("deferred", false)) {
+			if (m_DeferredFixedStepId.empty()) {
+				m_DeferredFixedStepId = request.Id;
+				continue;
+			}
+			response["ok"] = false;
+			response["error"] = { { "code", "E_BUSY" }, { "message", "a step response is already pending" } };
+			response.erase("payload");
+		}
 
 		std::lock_guard<std::mutex> lock(m_Mutex);
 		m_ResponseQueue.push_back(response.dump() + "\n"); // 応答は1メッセージ1行.
 	}
+
+	if (!batch.empty())
+	{
+		// 処理中に届いた要求より先に、未処理分を戻す.
+		std::lock_guard<std::mutex> lock(m_Mutex);
+		m_RequestQueue.insert(m_RequestQueue.begin(),
+			std::make_move_iterator(batch.begin()), std::make_move_iterator(batch.end()));
+	}
+}
+
+void DebugBridgeServer::CompleteFixedStep(const nlohmann::json& Payload, bool Success)
+{
+	if (m_DeferredFixedStepId.empty()) { return; }
+	nlohmann::json response = {
+		{ "protocolVersion", 1 }, { "type", "response" }, { "id", m_DeferredFixedStepId }, { "ok", Success }
+	};
+	if (Success) { response["payload"] = Payload; }
+	else { response["error"] = { { "code", "E_QA_STEP" }, { "message", Payload.value("message", "step failed") } }; }
+	m_DeferredFixedStepId.clear();
+	std::lock_guard<std::mutex> lock(m_Mutex);
+	m_ResponseQueue.push_back(response.dump() + "\n");
 }
 
 // 受信した1行JSONを解析して要求キューへ積む(不正入力は握りつぶしゲームを落とさない).
 void DebugBridgeServer::EnqueueParsedLine(const std::string& Line)
 {
-	nlohmann::json parsed = nlohmann::json::parse(Line, nullptr, /*allow_exceptions=*/false);
-	if (parsed.is_discarded()) { return; }
-	if (!parsed.contains("type") || parsed["type"] != "request") { return; } // ClientはRequestのみ送る.
-
-	const int major_version = parsed.value("protocolVersion", 0);
-	if (major_version != 1)
+	std::string request_id;
+	try
 	{
-		// メジャー不一致: E_PROTOCOL_VERSION応答後に強制切断する(docs §4.2).
-		const std::string id = parsed.contains("id") && parsed["id"].is_string() ? parsed["id"].get<std::string>() : "";
-		nlohmann::json response = {
-			{ "protocolVersion", 1 },
-			{ "type", "response" },
-			{ "id", id },
-			{ "ok", false },
-			{ "error", { { "code", "E_PROTOCOL_VERSION" }, { "message", "unsupported major version" } } },
-		};
+		nlohmann::json parsed = nlohmann::json::parse(Line, nullptr, /*allow_exceptions=*/false);
+		if (parsed.is_discarded() || !parsed.is_object()) { return; }
+		if (!parsed.contains("type") || !parsed["type"].is_string() || parsed["type"] != "request") { return; } // ClientはRequestのみ送る.
+		request_id = parsed.contains("id") && parsed["id"].is_string() ? parsed["id"].get<std::string>() : "";
+
+		// 整数型と対応版を確かめてから受理する.
+		if (!parsed.contains("protocolVersion") || !parsed["protocolVersion"].is_number_integer() ||
+			parsed["protocolVersion"] != 1)
+		{
+			// メジャー不一致: E_PROTOCOL_VERSION応答後に強制切断する(docs §4.2).
+			nlohmann::json response = {
+				{ "protocolVersion", 1 },
+				{ "type", "response" },
+				{ "id", request_id },
+				{ "ok", false },
+				{ "error", { { "code", "E_PROTOCOL_VERSION" }, { "message", "unsupported major version" } } },
+			};
+			std::lock_guard<std::mutex> lock(m_Mutex);
+			m_ResponseQueue.push_back(response.dump() + "\n");
+			m_ForceDisconnect = true;
+			return;
+		}
+
+		PendingRequest request{};
+		request.Id      = request_id;
+		request.Command = parsed.contains("command") && parsed["command"].is_string() ? parsed["command"].get<std::string>() : "";
+		if (parsed.contains("payload") && parsed["payload"].is_object()) { request.Payload = parsed["payload"]; }
+
 		std::lock_guard<std::mutex> lock(m_Mutex);
-		m_ResponseQueue.push_back(response.dump() + "\n");
-		m_ForceDisconnect = true;
-		return;
+		std::cerr << "[DBG] enqueue id=" << request.Id << " cmd=" << request.Command << std::endl;
+		m_RequestQueue.push_back(std::move(request));
 	}
-
-	PendingRequest request{};
-	request.Id      = parsed.contains("id") && parsed["id"].is_string() ? parsed["id"].get<std::string>() : "";
-	request.Command = parsed.contains("command") && parsed["command"].is_string() ? parsed["command"].get<std::string>() : "";
-
-	std::lock_guard<std::mutex> lock(m_Mutex);
-	std::cerr << "[DBG] enqueue id=" << request.Id << " cmd=" << request.Command << std::endl;
-	m_RequestQueue.push_back(std::move(request));
+	catch (...)
+	{
+		// 解析例外は要求の入口で止める.
+		m_ForceDisconnect = true;
+		try
+		{
+			const nlohmann::json response = {
+				{ "protocolVersion", 1 }, { "type", "response" }, { "id", request_id }, { "ok", false },
+				{ "error", { { "code", "E_INTERNAL" }, { "message", "unexpected exception in request parser" } } }
+			};
+			std::lock_guard<std::mutex> lock(m_Mutex);
+			m_ResponseQueue.push_back(response.dump() + "\n");
+		}
+		catch (...)
+		{
+			// 応答を確保できなければ切断だけ行う.
+		}
+	}
 }
 
 // 通信スレ本体: 接続待ち→行読み取り/応答送信→切断→再接続待ちを繰り返す.
@@ -222,49 +289,59 @@ void DebugBridgeServer::ThreadMain(std::wstring PipeName)
 		DWORD read_bytes = 0;
 		bool disconnected = false;
 
-		while (!m_Shutdown && !disconnected && !m_ForceDisconnect.load())
+		while (!m_Shutdown && !disconnected)
 		{
-			DWORD available = 0;
-			if (!PeekNamedPipe(pipe, nullptr, 0, nullptr, &available, nullptr))
+			try
 			{
-				disconnected = true; // Client切断.
-				break;
-			}
-
-			// 応答の送信(入力の有無に関係なく毎回フラッシュする).
-			for (;;)
-			{
-				std::string line_to_send;
+				DWORD available = 0;
+				if (!PeekNamedPipe(pipe, nullptr, 0, nullptr, &available, nullptr))
 				{
-					std::lock_guard<std::mutex> lock(m_Mutex);
-					if (m_ResponseQueue.empty()) { break; }
-					line_to_send.swap(m_ResponseQueue.front());
-					m_ResponseQueue.pop_front();
+					disconnected = true; // Client切断.
+					break;
 				}
-				DWORD written = 0;
-				if (!WriteFile(pipe, line_to_send.data(), static_cast<DWORD>(line_to_send.size()), &written, nullptr))
+
+				// 応答の送信(入力の有無に関係なく毎回フラッシュする).
+				for (;;)
+				{
+					std::string line_to_send;
+					{
+						std::lock_guard<std::mutex> lock(m_Mutex);
+						if (m_ResponseQueue.empty()) { break; }
+						line_to_send.swap(m_ResponseQueue.front());
+						m_ResponseQueue.pop_front();
+					}
+					DWORD written = 0;
+					if (!WriteFile(pipe, line_to_send.data(), static_cast<DWORD>(line_to_send.size()), &written, nullptr))
+					{
+						disconnected = true;
+						break;
+					}
+				}
+				if (disconnected || m_ForceDisconnect.load()) { break; }
+
+				if (available == 0) { Sleep(5); continue; } // 入力無し. 少し待って再ポーリング.
+
+				if (!ReadFile(pipe, chunk, sizeof(chunk), &read_bytes, nullptr) || read_bytes == 0)
 				{
 					disconnected = true;
 					break;
 				}
+				buffer.append(chunk, read_bytes);
+
+				size_t newline_pos = 0;
+				while ((newline_pos = buffer.find('\n')) != std::string::npos)
+				{
+					std::string line = buffer.substr(0, newline_pos);
+					buffer.erase(0, newline_pos + 1);
+					if (!line.empty()) { EnqueueParsedLine(line); }
+					// エラー応答を送ってから切断する.
+					if (m_ForceDisconnect.load()) { break; }
+				}
 			}
-			if (disconnected) { break; }
-
-			if (available == 0) { Sleep(5); continue; } // 入力無し. 少し待って再ポーリング.
-
-			if (!ReadFile(pipe, chunk, sizeof(chunk), &read_bytes, nullptr) || read_bytes == 0)
+			catch (...)
 			{
+				// 受信処理の例外では接続を閉じる.
 				disconnected = true;
-				break;
-			}
-			buffer.append(chunk, read_bytes);
-
-			size_t newline_pos = 0;
-			while ((newline_pos = buffer.find('\n')) != std::string::npos)
-			{
-				std::string line = buffer.substr(0, newline_pos);
-				buffer.erase(0, newline_pos + 1);
-				if (!line.empty()) { EnqueueParsedLine(line); }
 			}
 		}
 

@@ -26,6 +26,7 @@ INT WINAPI WinMain(
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
 	std::unique_ptr<Main> pCMain = std::make_unique<Main>();	//初期化＆クラス宣言.
+	int exit_code = 1;
 
 	if (pCMain != nullptr)
 	{
@@ -40,7 +41,7 @@ INT WINAPI WinMain(
 			if( SUCCEEDED( pCMain->Create() ))
 			{
 				//メッセージループ.
-				pCMain->Loop();
+				exit_code = pCMain->Loop();
 			}
 		}
 		//終了.
@@ -48,5 +49,5 @@ INT WINAPI WinMain(
 
 	}
 
-	return 0;
+	return exit_code;
 }

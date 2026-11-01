@@ -3,6 +3,9 @@
 #include <memory>
 
 class SceneBase;
+#if _DEBUG
+class GameplayReplayScene;
+#endif
 
 /**********************************************************************************
 * @author    : mattya3713.
@@ -22,8 +25,11 @@ public:
 
 #if _DEBUG
 		AnimationTuning,	// アニメーション調整用シーン(デバッグ専用).
+		MotionCompare,	// 移動アニメーション比較用シーン.
+		AnimationSequence,
 #endif // _DEBUG.
 
+		Title,
 		MAX,
 	};
 
@@ -41,14 +47,22 @@ public:
 	// (シーン自身のUpdate()実行中に呼ばれても、自分自身を即座に破棄しないようにするため).
 	void LoadScene(eList Scene);
 
+	// 敗北後の再挑戦を一度だけ予約する.
+	void RetryMainScene();
+	int GetContinueCount() const noexcept { return m_ContinueCount; }
+	bool IsTitleActive() const noexcept;
+
 	// 毎フレーム更新(シーンのUpdate→LateUpdateの順で呼ぶ).
 	void Update();
 	// 描画.
 	void Draw();
+	void DrawTitleOverlay();
 
 #if _DEBUG
 	// 現在アニメーション調整シーンが有効かを返す.
-	bool IsAnimationTuningActive() const noexcept { return m_CurrentSceneID == eList::AnimationTuning; }
+	bool IsAnimationTuningActive() const noexcept { return m_CurrentSceneID == eList::AnimationTuning || m_CurrentSceneID == eList::MotionCompare || m_CurrentSceneID == eList::AnimationSequence; }
+	GameplayReplayScene* GetDebugFixedReplay() const noexcept;
+	bool& ScenePanelOpenRef() noexcept { return m_IsScenePanelOpen; } // Scene切替パネル表示切替.
 #endif // _DEBUG.
 
 private:
@@ -58,8 +72,10 @@ private:
 private:
 	std::unique_ptr<SceneBase> m_upScene;				// 現在のシーン.
 	eList                      m_NextSceneID = eList::MAX;	// 予約中の切り替え先(MAXなら無し).
+	int m_ContinueCount = 0;
 
 #if _DEBUG
 	eList m_CurrentSceneID = eList::MAX;	// デバッグ表示用.
+	bool m_IsScenePanelOpen = false; // Scene切替パネル表示切替(MainSceneのWindowメニュー連動).
 #endif // _DEBUG.
 };

@@ -225,6 +225,9 @@
     <ClInclude Include="SourceCode\00_Game\00_Scene\Level\LevelLint.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\10_Main\MainScene.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\AnimationTuning\AnimationTuningScene.h" />
+    <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\MotionCompareScene.h" />
+    <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\PlayerAnimationProbeScene.h" />
+    <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\GameplayReplayScene.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\00_Base\GameObject.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\10_MeshObject\MeshObject.h" />
     <ClInclude Include="SourceCode\99_Utility\HealthSystem\IHealthSystem.h" />
@@ -459,6 +462,7 @@
     <ClCompile Include="SourceCode\00_Game\00_Scene\00_Base\SceneManager.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\10_Main\MainScene.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\Ex_Test\AnimationTuning\AnimationTuningScene.cpp" />
+    <ClCompile Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\MotionCompareScene.cpp" />
     <ClCompile Include="SourceCode\00_Game\10_Object\00_Base\GameObject.cpp" />
     <ClCompile Include="SourceCode\00_Game\10_Object\20_SpriteObject\SpriteObject.cpp" />
     <ClCompile Include="SourceCode\00_Game\10_Object\30_UIObject\UIObject.cpp" />

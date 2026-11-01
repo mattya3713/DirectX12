@@ -39,7 +39,7 @@ public:
 	HRESULT LoadData();	// データロード処理.
 	void Release();		// 解放処理.
 
-	void Loop();		// メインループ.
+	int Loop();		// メインループ.
 
 	//ウィンドウ初期化関数.
 	HRESULT InitWindow(
@@ -59,6 +59,7 @@ private:
 	HWND			m_hWnd;	 // ウィンドウハンドル.
 
 	std::shared_ptr<DirectX12>		m_pDx12;			// DirectX12セットアップクラス.
+	bool m_IsGraphicsReady = false;
 
 	std::unique_ptr<CameraManager>	m_upCameraManager;	// カメラマネージャー(各シーンがカメラを登録・切り替える).
 	std::unique_ptr<GameTime>		m_upGameTime;		// ゲーム全体の時計.

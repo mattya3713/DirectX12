@@ -47,6 +47,8 @@ public:
 
 	// 受信済み要求を実行し応答を積む(毎フレーム、メインスレッドから呼ぶ).
 	void Pump();
+	void CompleteFixedStep(const nlohmann::json& Payload, bool Success);
+	bool HasDeferredFixedStep() const noexcept { return !m_DeferredFixedStepId.empty(); }
 
 	// コマンド/クエリの明示登録窓口(後続Editorはここへ登録する).
 	DebugBridgeRegistry& GetRegistry() noexcept { return m_Registry; }
@@ -73,6 +75,7 @@ private:
 	};
 	std::deque<PendingRequest> m_RequestQueue; // 通信スレッド→メインスレッド.
 	std::deque<std::string>    m_ResponseQueue; // メインスレッド→通信スレッド(送信待ち行).
+	std::string m_DeferredFixedStepId;
 	RuntimeInfoResolver m_RuntimeInfoResolver;
 	DebugBridgeRegistry m_Registry; // 登録済みコマンド/クエリ.
 	void RegisterDefaultCommands();

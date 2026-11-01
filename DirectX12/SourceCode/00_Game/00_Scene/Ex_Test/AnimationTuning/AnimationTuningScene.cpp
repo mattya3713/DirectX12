@@ -1,6 +1,7 @@
 ﻿#include "AnimationTuningScene.h"
 
 #include <cassert>
+#include <cmath>
 
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.h"
@@ -33,7 +34,12 @@ void AnimationTuningScene::Create()
 
 	// カメラを登録・有効化.
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
-		p_camera_manager->Register("Debug", std::make_unique<DebugCamera>());
+		auto up_camera = std::make_unique<DebugCamera>();
+		up_camera->SetPosition({ 0.0f, 2.0f, -6.0f });
+		up_camera->SetLook({ 0.0f, 1.0f, 0.0f });
+		up_camera->SetPitch(std::atan2(1.0f, 6.0f));
+		up_camera->UpdateViewProjection();
+		p_camera_manager->Register("Debug", std::move(up_camera));
 		p_camera_manager->SetActive("Debug");
 	}
 
