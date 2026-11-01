@@ -5,16 +5,15 @@
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/10.
-* @brief     : HPを持つオブジェクトのインターフェース. HP等の横断的関心事はこのような
-*            : 小さいインターフェースを多重継承させて乗せる方針(DESIGN.md参照).
-*            : ダメージ時・死亡時の処理はコールバック(std::function)で外部から設定できる.
+* @brief     : HPとダメージ通知のインターフェース.
 **********************************************************************************/
 
 class IHealthSystem
 {
 public:
-	using DamageCallback = std::function<void(float)>;	// 引数: 実際に与えられたダメージ量.
-	using DeathCallback  = std::function<void()>;
+	// 引数は要求されたダメージ量. HPの実減少量とは限らない.
+	typedef std::function<void(float)> DamageCallback;
+	typedef std::function<void()> DeathCallback;
 
 	virtual ~IHealthSystem() = default;
 

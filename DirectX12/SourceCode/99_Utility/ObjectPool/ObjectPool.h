@@ -5,6 +5,7 @@
 #include <limits>
 #include <memory>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 /**********************************************************************************
@@ -25,7 +26,7 @@ public:
 	ObjectPool(ObjectPool&&)                 = delete;
 	ObjectPool& operator=(ObjectPool&&)      = delete;
 
-	// 再利用時の初期化はAcquireと同じ引数のReset()へ任せる.
+	// Resetへ取得時の引数を渡し、以前の所有者参照を残さない.
 	template<typename... Args>
 	T* Acquire(Args&&... Args_)
 	{
@@ -56,7 +57,7 @@ public:
 		return p_object;
 	}
 
-	// プールへ返却する.
+	// swap & popで返すため、使用中オブジェクトの順序は変わる.
 	void Release(T* pObject)
 	{
 		if (!pObject) { return; }
@@ -84,17 +85,14 @@ public:
 		m_Free.push_back(pObject);
 	}
 
-	// プール返却デリータ付きshared_ptrとして取得する(shared_ptrの最後の参照が
-	// 切れた時点でプールへ返却される. プールはこのshared_ptrより長生きすること).
-	// 新規生成時に必要なコンストラクタ引数を渡せる(再利用時はResetへ転送される).
+	// プールは返却用デリータを持つshared_ptrより長生きさせる.
 	template<typename... Args>
 	std::shared_ptr<T> AcquireShared(Args&&... Args_)
 	{
 		return std::shared_ptr<T>(Acquire(std::forward<Args>(Args_)...), [this](T* pObject) { Release(pObject); });
 	}
 
-	// 使用中のオブジェクトだけを走査する(Update/Draw用).
-	// NOTE: 走査中にAcquire/Releaseしないこと(イテレータが無効になる).
+	// 走査中のAcquire/Releaseは禁止(イテレータが無効になる).
 	template<typename Func>
 	void ForEachActive(Func&& Func_)
 	{
@@ -104,7 +102,6 @@ public:
 		}
 	}
 
-	// 使用中のオブジェクトだけを走査する(const版).
 	template<typename Func>
 	void ForEachActive(Func&& Func_) const
 	{
@@ -114,7 +111,6 @@ public:
 		}
 	}
 
-	// デバッグ/テスト用の統計.
 	size_t GetActiveCount() const noexcept { return m_Active.size(); }
 	size_t GetFreeCount() const noexcept { return m_Free.size(); }
 	size_t GetCreatedCount() const noexcept { return m_CreatedCount; } // 累積新規生成数(再利用では増えない).
