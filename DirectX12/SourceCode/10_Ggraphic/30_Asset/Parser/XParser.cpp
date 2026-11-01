@@ -1,18 +1,18 @@
 ﻿#include "XParser.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
 #include <unordered_map>
+#include <utility>
 
 #include "99_Utility/String/FilePath/FilePath.h"
 
 namespace {
 
-	// .xファイル(テキスト形式)用の簡易トークナイザ.
-	// ';' ',' 空白は区切り文字として無視し、'{' '}' は単独トークン、
-	// '"..."' はクォートを除いた中身を1トークンとして返す(コメント// #にも対応).
+	// 空白・;・,で区切る. 波括弧は単独トークン、クォート内は分割しない.
 	class Tokenizer
 	{
 	public:
@@ -108,8 +108,17 @@ namespace {
 		size_t      m_Pos = 0;
 	};
 
-	using Face = std::vector<uint32_t>; // 面を構成する頂点(または法線)インデックス. 3つ以上(N角形).
-	using NamedMaterialTable = std::unordered_map<std::string, Model::Material>; // トップレベルの名前付きMaterial定義.
+	// ブロック種別を読み終えた位置から、名前と中身を読み飛ばす.
+	void SkipChildBlock(Tokenizer& Tok)
+	{
+		std::string next;
+		Tok.Next(next);
+		if (next != "{") { Tok.Next(next); }
+		Tok.SkipBlock();
+	}
+
+	typedef std::vector<uint32_t> Face;
+	typedef std::unordered_map<std::string, Model::Material> NamedMaterialTable;
 
 	// 1つのSkinWeightsブロック(まだボーン名を解決していない生データ).
 	struct RawSkinWeightBlock
@@ -135,14 +144,12 @@ namespace {
 		std::vector<uint32_t> FaceMaterialIndices; // Facesと同じ数、各面が使うマテリアルIndex.
 		std::vector<Model::Material> Materials;
 
-		// Frame階層(FrameTransformMatrix)から蓄積された、このMeshをワールド空間へ運ぶ変換行列.
-		// SkinWeightBlocksが空(=スキニングされない剛体パーツ)の場合のみ頂点位置へ直接焼き込む.
+		// SkinWeights無しのメッシュだけ頂点へ焼き込む.
 		DirectX::XMFLOAT4X4 Transform { 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 };
 
 		std::vector<RawSkinWeightBlock> SkinWeightBlocks; // ボーン名はまだ未解決.
 
-		// ResolveSkinning()で解決された、頂点ごとの(SkinSlot Index, ウェイト)候補一覧
-		// (Positionsと同じインデックス空間. SkinWeightBlocksが空なら空のまま).
+		// Positionsの各頂点に対応するSkinSlotと重み.
 		std::vector<std::vector<std::pair<int32_t, float>>> ResolvedInfluences;
 	};
 
@@ -248,8 +255,7 @@ namespace {
 		material.Specular.y = Tok.NextFloat();
 		material.Specular.z = Tok.NextFloat();
 
-		// emissiveColor: Model::MaterialにEmissive相当のフィールドが無いため、
-		// 素の黒(0,0,0)より見た目が近くなるようAmbientへ流用する(厳密な等価ではない).
+		// Emissiveを持たないためAmbientへ読み込む.
 		material.Ambient.x = Tok.NextFloat();
 		material.Ambient.y = Tok.NextFloat();
 		material.Ambient.z = Tok.NextFloat();
@@ -326,11 +332,7 @@ namespace {
 				continue;
 			}
 
-			// 未知の子オブジェクト. 名前付きインスタンスの可能性を考慮してから読み飛ばす.
-			std::string next;
-			Tok.Next(next);
-			if (next != "{") { Tok.Next(next); }
-			Tok.SkipBlock();
+			SkipChildBlock(Tok);
 		}
 	}
 
@@ -466,10 +468,7 @@ namespace {
 				continue;
 			}
 
-			std::string next;
-			Tok.Next(next);
-			if (next != "{") { Tok.Next(next); }
-			Tok.SkipBlock();
+			SkipChildBlock(Tok);
 		}
 
 		OutAnimations.push_back(std::move(raw));
@@ -498,21 +497,14 @@ namespace {
 				continue;
 			}
 
-			std::string next;
-			Tok.Next(next);
-			if (next != "{") { Tok.Next(next); }
-			Tok.SkipBlock();
+			SkipChildBlock(Tok);
 		}
 
 		OutClips.push_back(std::move(clip));
 	}
 
-	// トップレベル(またはFrame内)を再帰的に走査する.
-	// ParentTransformはこのブロックの親から蓄積されたワールド変換(スキニングされない剛体パーツ用).
-	// ParentBoneIndexはこのブロック自身に対応するCtx.Bones内のIndex(名前無しFrame/トップレベルなら
-	// 呼び出し元からそのまま引き継いだ値、無ければ-1).
-	// NamedMaterials/Bonesは出現順に蓄積されるため、参照(Mesh→Material、SkinWeights/Animation→Bone名)は
-	// 全体を1回走査し終えてから解決する(トップレベルの並び順に依存しないようにするため).
+	// ボーン名の参照は走査後に解決する.
+	// 名前付きMaterialは、参照より前に定義されている必要がある.
 	void ParseChildren(
 		Tokenizer& Tok,
 		ParseContext& Ctx,
@@ -610,9 +602,7 @@ namespace {
 		}
 	}
 
-	// SkinWeightsのボーン名を解決し、頂点ごとの(SkinSlot Index,ウェイト)候補を確定する.
-	// matrixOffsetは実際には(メッシュ,ボーン)の組ごとに値が異なりうるため、ボーンではなく
-	// このSkinWeightsブロック1件ごとに新しいSkinSlotを割り当てる(詳細はMMdlSkeletonData.h参照).
+	// オフセットはボーン単位でなく、メッシュとボーンの組ごとに保持する.
 	void ResolveSkinning(ParseContext& Ctx)
 	{
 		for (RawMesh& mesh : Ctx.Meshes)
@@ -675,8 +665,7 @@ namespace {
 		}
 	}
 
-	// 解析済みのRawMesh群を、マテリアルごとに面をグルーピングしながらModel::ModelDataへ変換する.
-	// (PMX/PMD同様、IndicesはMaterialのNumFaceCountぶんずつ連続した区間になっている必要があるため).
+	// マテリアルごとの連続したインデックス区間を作る.
 	void BuildModelData(const std::vector<RawMesh>& RawMeshes, Model::ModelData& OutData,
 		std::vector<DirectX::XMFLOAT4X4>& OutVertexTransforms)
 	{
@@ -704,9 +693,7 @@ namespace {
 						const uint32_t position_index = face[corner];
 
 						Model::Vertex vertex{};
-						// 既定でボーン無し(スキニング無し)を明示する. Model::Vertexの既定値
-						// (BoneWeights[0]=1.0)のままだと「ボーン0に全ウェイト」という意味に
-						// なってしまうため、明示的に0クリアする(スキニングされる場合は下で上書きする).
+						// スキニング無しの頂点を、既定のボーン0へ結び付けない.
 						vertex.BoneWeights[0] = 0.0f;
 
 						if (position_index < raw_mesh.Positions.size())
@@ -731,8 +718,6 @@ namespace {
 
 						if (is_skinned && position_index < raw_mesh.ResolvedInfluences.size())
 						{
-							// 重み降順に最大4つまで採用し、合計が1になるよう正規化する
-							// (XSkinMeshHeaderの実測ではnMaxSkinWeightsPerVertex<=3だったため通常は超過しない).
 							std::vector<std::pair<int32_t, float>> influences = raw_mesh.ResolvedInfluences[position_index];
 							std::sort(influences.begin(), influences.end(),
 								[](const auto& a, const auto& b) { return a.second > b.second; });
