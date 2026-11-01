@@ -80,7 +80,7 @@ void ModelPreviewPanel::LoadModel(int Index)
 	try {
 		m_upActor = std::make_unique<MmdlActor>(std::filesystem::path{ model.FilePath }, m_Renderer);
 		const float local_height = m_upActor->GetLocalHeight();
-		const float preview_scale = local_height > 0.0001f ? std::clamp(20.0f / local_height, 0.1f, 100.0f) : 1.0f;
+		const float preview_scale = local_height > 0.0001f ? std::clamp(2.0f / local_height, 0.1f, 100.0f) : 1.0f;
 		m_upActor->SetWorldMatrix(DirectX::XMMatrixScaling(preview_scale, preview_scale, preview_scale));
 		const auto& clips = m_upActor->GetClips();
 		if (!clips.empty()) {

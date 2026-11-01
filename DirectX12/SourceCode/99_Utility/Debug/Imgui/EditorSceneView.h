@@ -3,9 +3,7 @@
 /**********************************************************************************
 * @author    : Coder(閃斬 Game View / Scene View同時表示).
 * @date      : 2026/09/06.
-* @brief     : DebugCamera視点の2系統目オフスクリーンテクスチャをImGuiパネル内に
-*            : 表示する(UnityのSceneビューに相当. GameViewと対).
-*            : パネル上のホバー状態を公開し、MainScene側がDebugCameraの入力有無に使う.
+* @brief     : 編集用カメラの描画結果を表示するパネル.
 **********************************************************************************/
 
 #include "ImGui/imgui.h"
@@ -16,11 +14,10 @@ public:
 	EditorSceneView() = default;
 	~EditorSceneView() = default;
 
-	// 毎フレーム描画(ImGuiManager::NewFrame()〜Render()の間.
-	// オフスクリーンバッファがPIXEL_SHADER_RESOURCE状態になっている必要があるため).
+	// テクスチャをPIXEL_SHADER_RESOURCEへ遷移させた後に呼ぶ.
 	static void Draw();
 
-	// Draw()で計測したパネル表示可能領域のサイズ(px)を返す.
+	// 画像の表示サイズ(px).
 	static ImVec2 GetContentSize() noexcept;
 
 	// 画像部分がホバーされているか(DebugCameraの入力有無に使う. 閉じている間はfalse).

@@ -28,7 +28,7 @@ public:
 	// コマンドを登録する(Nameは小文字推奨. 実行時の引数はArgs[0]=コマンド名).
 	void RegisterCommand(const std::string& Name, CommandHandler Handler);
 
-	// コンソールの表示/非表示を切り替える(F4. 入力欄のみ. ウィンドウ自体の開閉とは別).
+	// 開いている間のF4は入力欄のみを切り替える(閉じている時は入力欄つきで開く).
 	void ToggleVisible() noexcept { m_IsVisible = !m_IsVisible; }
 
 	// ウィンドウ自体の表示状態への参照(Window一覧メニューのチェックボックスから直接束縛する).
@@ -46,5 +46,5 @@ private:
 	bool                                            m_IsVisible = false;          // 入力欄の表示状態.
 	bool                                            m_IsBuiltinsRegistered = false; // ビルトイン登録済み.
 
-	static bool ms_bWindowOpen; // ウィンドウ自体が表示中か(既定は表示. Windowメニューから切り替える).
+	static bool ms_bWindowOpen; // ウィンドウ自体が表示中か(既定は非表示. Windowメニューから切り替える).
 };

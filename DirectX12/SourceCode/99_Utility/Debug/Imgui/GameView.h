@@ -3,8 +3,7 @@
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/14.
-* @brief     : ゲームカメラ視点のオフスクリーンテクスチャをImGuiパネル内に表示する
-*            : (UnityのGameビューに相当. 旧SceneViewの改名).
+* @brief     : ゲームカメラの描画結果を表示するパネル.
 **********************************************************************************/
 
 #include "ImGui/imgui.h"
@@ -15,11 +14,10 @@ public:
 	GameView() = default;
 	~GameView() = default;
 
-	// 毎フレーム描画(ImGuiManager::NewFrame()〜Render()の間.
-	// オフスクリーンバッファがPIXEL_SHADER_RESOURCE状態になっている必要があるため).
+	// テクスチャをPIXEL_SHADER_RESOURCEへ遷移させた後に呼ぶ.
 	static void Draw();
 
-	// Draw()で計測したパネル表示可能領域のサイズ(px)を返す.
+	// 画像の表示サイズ(px).
 	static ImVec2 GetContentSize() noexcept;
 
 	// 表示中か.

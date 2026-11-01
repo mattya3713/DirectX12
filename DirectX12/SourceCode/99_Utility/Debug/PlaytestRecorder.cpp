@@ -205,8 +205,9 @@ bool PlaytestRecorder::SaveToCsv()
 
 void PlaytestRecorder::DrawImGui()
 {
+	if (!m_IsOpen) { return; }
 	ImGui::SetNextWindowPos(ImVec2(20.0f, 480.0f), ImGuiCond_FirstUseEver);
-	if (!ImGui::Begin(IMGUI_JP("Playtest Recorder"))) { ImGui::End(); return; }
+	if (!ImGui::Begin(IMGUI_JP("Playtest Recorder"), &m_IsOpen)) { ImGui::End(); return; }
 
 	ImGui::TextColored(
 		m_IsRecording ? ImVec4(1.0f, 0.3f, 0.3f, 1.0f) : ImVec4(0.6f, 0.6f, 0.6f, 1.0f),

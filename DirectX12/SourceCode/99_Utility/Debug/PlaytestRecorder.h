@@ -24,6 +24,7 @@ public:
 	// 記録開始/停止をトグルする(停止時にCSVへ保存する).
 	void Toggle();
 	bool IsRecording() const noexcept { return m_IsRecording; }
+	bool& OpenRef() noexcept { return m_IsOpen; } // 表示切替(Windowメニュー連動).
 
 	// 毎フレーム呼ぶ(MainScene::Updateの_DEBUGブロックから呼ぶ想定).
 	void Tick();
@@ -53,6 +54,7 @@ private:
 	std::string m_PrevBossState   = "?";
 	std::string m_LastSavePath;            // 最後に保存したCSVパス(表示用).
 	bool   m_IsRecording   = false;
+	bool   m_IsOpen        = false; // 表示切替(初期は閉じる).
 };
 
 #endif // _DEBUG

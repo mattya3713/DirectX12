@@ -77,8 +77,8 @@ void AnimationEditor::Draw(MmdlActor& Actor)
 {
 	if (!m_IsActive) { return; }
 
-	// 常に同じ初期位置に置き、他のデバッグウィンドウと重ならないようにする(初回起動時のみ).
-	ImGui::SetNextWindowPos(ImVec2(500.0f, 110.0f), ImGuiCond_FirstUseEver);
+	// モデルを隠さないよう、開いたときだけ右へ寄せる.
+	ImGui::SetNextWindowPos(ImVec2(900.0f, 110.0f), ImGuiCond_Appearing);
 	ImGui::Begin("Animation Editor");
 
 	ImGuiManager::Text("クリップを選ぶと再生します(常時再生).");

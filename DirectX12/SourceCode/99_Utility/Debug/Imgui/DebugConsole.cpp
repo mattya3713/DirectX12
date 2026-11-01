@@ -28,7 +28,7 @@ namespace {
 	}
 }
 
-bool DebugConsole::ms_bWindowOpen = true;
+bool DebugConsole::ms_bWindowOpen = false;
 
 // ログ表示+コマンド入力欄の描画(_DEBUG限定. 入力欄はF4でトグル).
 void DebugConsole::Draw()
@@ -43,8 +43,17 @@ void DebugConsole::Draw()
 
 	console.EnsureBuiltinCommands();
 
+	bool is_opened_by_shortcut = false;
 	if (Input::IsKeyDown(kToggleKey)) {
-		console.ToggleVisible();
+		if (!ms_bWindowOpen) {
+			// 閉じている間のF4は入力欄を出した状態で開く.
+			ms_bWindowOpen = true;
+			console.m_IsVisible = true;
+			is_opened_by_shortcut = true;
+		}
+		else {
+			console.ToggleVisible();
+		}
 	}
 
 	if (!ms_bWindowOpen) { return; }
@@ -56,9 +65,15 @@ void DebugConsole::Draw()
 	}
 
 	// Debug HUDとSceneManagerの初期位置を避ける.
+	if (is_opened_by_shortcut) { ImGui::SetNextWindowCollapsed(false, ImGuiCond_Always); }
 	ImGui::SetNextWindowPos(ImVec2(20.0f, 330.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(500.0f, 300.0f), ImGuiCond_FirstUseEver);
-	ImGui::Begin("Console", &ms_bWindowOpen);
+	if (!ImGui::Begin("Console", &ms_bWindowOpen))
+	{
+		// BeginがfalseでもEndは必ず呼ぶ.
+		ImGui::End();
+		return;
+	}
 
 	if (ImGui::Button("Clear"))
 	{
