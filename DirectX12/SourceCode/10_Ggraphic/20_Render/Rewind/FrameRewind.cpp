@@ -20,14 +20,12 @@ FrameRewind::FrameRewind(DirectX12& Dx12)
 
 void FrameRewind::Create()
 {
-	// ---- リングテクスチャ(R8G8B8A8_UNORM固定の縮小解像度) ----
 	m_Ring.resize(REWIND_FRAME_COUNT);
 	for (UINT i = 0; i < REWIND_FRAME_COUNT; ++i)
 	{
 		CreateRingTexture(i);
 	}
 
-	// ---- RTVヒープ(リング1枚につき1ビュー) ----
 	D3D12_DESCRIPTOR_HEAP_DESC rtv_heap_desc = {};
 	rtv_heap_desc.NumDescriptors = REWIND_FRAME_COUNT;
 	rtv_heap_desc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
@@ -47,7 +45,6 @@ void FrameRewind::Create()
 		rtv_cpu.ptr += m_Dx12.GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 	}
 
-	// ---- SRVヒープ(先頭2個=バックバッファ, 続くN個=リング) ----
 	D3D12_DESCRIPTOR_HEAP_DESC srv_heap_desc = {};
 	srv_heap_desc.NumDescriptors = 2 + REWIND_FRAME_COUNT; // バックバッファ数はスワップチェーンと同一.
 	srv_heap_desc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
@@ -93,7 +90,6 @@ void FrameRewind::CreateRingTexture(UINT Index)
 
 void FrameRewind::CreatePipeline()
 {
-	// ---- ルートシグネチャ(t0+スタティックサンプラーs0のみ) ----
 	CD3DX12_DESCRIPTOR_RANGE srv_range = {};
 	srv_range.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 0);
 
@@ -122,7 +118,6 @@ void FrameRewind::CreatePipeline()
 		0, rootsig_blob->GetBufferPointer(), rootsig_blob->GetBufferSize(),
 		IID_PPV_ARGS(m_pRootSignature.ReleaseAndGetAddressOf()));
 
-	// ---- パイプライン(VS/PSともData\Shader\Rewind\Rewind.hlsl) ----
 	MyComPtr<ID3DBlob> vs_blob(nullptr);
 	MyComPtr<ID3DBlob> ps_blob(nullptr);
 #if _DEBUG
@@ -187,14 +182,12 @@ void FrameRewind::RefreshBackBufferSRVs()
 void FrameRewind::Capture()
 {
 	// 逆再生中は保存しない(再生中のフレームが履歴に混入するのを防ぐ).
-	if (m_State != RewindState::Capture || !m_pPipelineState.Get()) { return; }
+	if (!m_IsCaptureEnabled || m_State != RewindState::Capture || !m_pPipelineState.Get()) { return; }
 
 	ID3D12GraphicsCommandList* cmd_list = m_Dx12.GetCommandList().Get();
 
-	// キャプチャ対象は「ポストプロセス適用後の最終画」=今フレームのバックバッファ
-	// (プレイヤーが実際に見た絵をそのまま巻き戻すため. 呼び出し元はMain::DrawのPostProcess::Apply()直後).
-	// SRVヒープの先頭2枚がバックバッファ用なので、遷移させるリソースと読むSRVを必ず同じインデックスで揃える
-	// (ここが食い違うとPRESENT状態のリソースをサンプルしてGPUフォルト→デバイスロストになる).
+	// ポストプロセス後のバックバッファを保存する.
+	// 遷移対象とSRVは、同じフレームのリソースへ揃える.
 	const UINT frame_index = m_Dx12.GetFrameIndex();
 	ID3D12Resource* p_backbuffer = m_Dx12.GetBackBuffer(frame_index);
 	if (!p_backbuffer) { return; }
@@ -239,8 +232,7 @@ void FrameRewind::Capture()
 		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
 	cmd_list->ResourceBarrier(1, &to_rtv);
 
-	// バックバッファへ描画先を戻す(RestoreMainRenderTargets()はオフスクリーン側へ戻してしまうため使わない.
-	// この時点ではポストプロセス合成が終わっており、以降のImGuiはバックバッファへ描く).
+	// 合成後のImGuiはバックバッファへ描くため、オフスクリーンへ戻さない.
 	auto backbuffer_rtv = m_Dx12.GetBackBufferRtvHandle(frame_index);
 	cmd_list->OMSetRenderTargets(1, &backbuffer_rtv, false, nullptr);
 	cmd_list->RSSetViewports(1, m_Dx12.GetMainViewport());
@@ -283,7 +275,7 @@ void FrameRewind::DrawPlaybackFrame()
 	cmd_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	cmd_list->DrawInstanced(3, 1, 0, 0);
 
-	// 古い方向へ再生位置を進める(2倍速. カクつきは演出として許容).
+	// 保存フレームを2枚ずつ戻す.
 	m_PlayIndex   = (m_PlayIndex + REWIND_FRAME_COUNT - REWIND_PLAYBACK_SPEED) % REWIND_FRAME_COUNT;
 	m_FramesShown += REWIND_PLAYBACK_SPEED;
 

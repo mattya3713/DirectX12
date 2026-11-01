@@ -4,14 +4,12 @@
 #include <cassert>
 #include <cmath>
 #include <cstring>
+#include <stdexcept>
 #include <d3dcompiler.h>
 #include <tchar.h>
 
 #include "d3dx12.h"
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
-#include "00_Game/30_Camera/00_Base/CameraBase.h"
-#include "00_Game/30_Camera/99_Manager/CameraManager.h"
-#include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace
 {
@@ -37,6 +35,10 @@ namespace
 
 	// 同時登録できる線分数の上限(ギズモ3軸 x 軸線+矢印2本=9本程度のため十分な余裕を持たせる).
 	constexpr int MAX_LINE_COUNT = 64;
+
+	constexpr UINT kColliderPassCount = 2;
+
+	constexpr UINT kColliderConstantStride = (sizeof(DirectX::XMMATRIX) + 255u) & ~255u;
 
 	// カプセル1本あたりの頂点数を超えた分は無視する旨のアサート用メッセージ.
 	constexpr TCHAR OVERFLOW_MESSAGE[] = _T("DebugColliderRenderer: 同時登録カプセル数が上限(MAX_CAPSULE_COUNT)を超えました。");
@@ -122,13 +124,20 @@ DebugColliderRenderer::DebugColliderRenderer(DirectX12& Dx12)
 {
 	CreatePipeline();
 
+	DXGI_SWAP_CHAIN_DESC1 swap_chain_desc{};
+	if (FAILED(m_Dx12.GetSwapChain()->GetDesc1(&swap_chain_desc)) || swap_chain_desc.BufferCount == 0) {
+		throw std::runtime_error("DebugColliderRenderer: failed to get swap chain buffer count.");
+	}
+	const UINT bank_count = swap_chain_desc.BufferCount * kColliderPassCount;
+
 	const D3D12_HEAP_PROPERTIES upload_heap_properties = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_UPLOAD);
 
 	// 全カプセル分を1枚にまとめて積めるよう固定長で確保する(実行中の再確保・解放を避ける).
 	// 線分(RegisterLine分)も同じバッファの後半へ積む.
 	const UINT vertex_buffer_size = static_cast<UINT>(
 		(MAX_CAPSULE_COUNT * CAPSULE_VERTEX_COUNT + MAX_LINE_COUNT * 2) * sizeof(LineVertex));
-	const D3D12_RESOURCE_DESC vertex_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(vertex_buffer_size);
+	const D3D12_RESOURCE_DESC vertex_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(
+		static_cast<UINT64>(vertex_buffer_size) * bank_count);
 	MyAssert::IsFailed(_T("DebugColliderRendererの頂点バッファ作成"), &ID3D12Device::CreateCommittedResource,
 		m_Dx12.GetDevice(), &upload_heap_properties, D3D12_HEAP_FLAG_NONE, &vertex_buffer_desc,
 		D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(m_pVertexBuffer.ReleaseAndGetAddressOf()));
@@ -139,8 +148,8 @@ DebugColliderRenderer::DebugColliderRenderer(DirectX12& Dx12)
 	m_VertexBufferView.SizeInBytes    = vertex_buffer_size;
 	m_VertexBufferView.StrideInBytes  = sizeof(LineVertex);
 
-	const UINT constant_buffer_size = (sizeof(DirectX::XMMATRIX) + 255u) & ~255u;
-	const D3D12_RESOURCE_DESC constant_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(constant_buffer_size);
+	const D3D12_RESOURCE_DESC constant_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(
+		static_cast<UINT64>(kColliderConstantStride) * bank_count);
 	MyAssert::IsFailed(_T("DebugColliderRendererの定数バッファ作成"), &ID3D12Device::CreateCommittedResource,
 		m_Dx12.GetDevice(), &upload_heap_properties, D3D12_HEAP_FLAG_NONE, &constant_buffer_desc,
 		D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
@@ -247,20 +256,21 @@ void DebugColliderRenderer::Draw()
 {
 	if (m_PendingCapsules.empty() && m_PendingLines.empty()) { return; }
 
-	CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>();
-	CameraBase* p_active_camera = p_camera_manager != nullptr ? p_camera_manager->GetActive() : nullptr;
-	if (p_active_camera == nullptr || m_pMappedConstantBuffer == nullptr || m_pMappedVertexBuffer == nullptr) {
+	const DirectX12::SceneData* p_scene = m_Dx12.GetMappedSceneData();
+	if (p_scene == nullptr || m_pMappedConstantBuffer == nullptr || m_pMappedVertexBuffer == nullptr) {
 		m_PendingCapsules.clear();
 		m_PendingLines.clear();
 		return;
 	}
 
-	// 全カプセル分の頂点を1枚の頂点バッファへまとめて書き込み、DrawInstancedは1回だけ発行する
-	// (呼び出しごとに同じバッファへ上書きすると、GPU実行時には最後の内容しか残らず描画が消える).
+	// GPUが参照中の領域を別フレームから上書きしない.
+	const UINT bank_index = m_Dx12.GetFrameIndex() * kColliderPassCount + (m_Dx12.IsDrawingEditorPass() ? 1u : 0u);
+
 	// 一時vectorを作らずマップ済みバッファへ直接書く(毎フレームのアロケーション回避).
 	// 線分はカプセルの後ろへ続けて積む(同じLINELISTのため分割描画は不要).
 	size_t vertex_count = 0;
-	LineVertex* p_vertices = static_cast<LineVertex*>(static_cast<void*>(m_pMappedVertexBuffer));
+	LineVertex* p_vertices = reinterpret_cast<LineVertex*>(
+		static_cast<unsigned char*>(m_pMappedVertexBuffer) + static_cast<size_t>(bank_index) * m_VertexBufferView.SizeInBytes);
 	for (const CapsuleRequest& request : m_PendingCapsules)
 	{
 		BuildCapsuleVertices(p_vertices + vertex_count, request.SegStart, request.SegEnd, request.Radius, request.Color);
@@ -272,14 +282,21 @@ void DebugColliderRenderer::Draw()
 		p_vertices[vertex_count++] = { request.End, request.Color };
 	}
 
-	*m_pMappedConstantBuffer = p_active_camera->GetViewProjMatrix();
+	DirectX::XMMATRIX* p_constant = reinterpret_cast<DirectX::XMMATRIX*>(
+		reinterpret_cast<unsigned char*>(m_pMappedConstantBuffer) + static_cast<size_t>(bank_index) * kColliderConstantStride);
+	// 検証用カメラの上書きも含め、モデルと同じ視点で描く.
+	*p_constant = p_scene->view * p_scene->proj;
+
+	D3D12_VERTEX_BUFFER_VIEW vertex_buffer_view = m_VertexBufferView;
+	vertex_buffer_view.BufferLocation += static_cast<UINT64>(bank_index) * m_VertexBufferView.SizeInBytes;
 
 	ID3D12GraphicsCommandList* p_command_list = m_Dx12.GetCommandList().Get();
 	p_command_list->SetGraphicsRootSignature(m_pRootSignature.Get());
 	p_command_list->SetPipelineState(m_pPipelineState.Get());
-	p_command_list->IASetVertexBuffers(0, 1, &m_VertexBufferView);
+	p_command_list->IASetVertexBuffers(0, 1, &vertex_buffer_view);
 	p_command_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
-	p_command_list->SetGraphicsRootConstantBufferView(0, m_pConstantBuffer->GetGPUVirtualAddress());
+	p_command_list->SetGraphicsRootConstantBufferView(0,
+		m_pConstantBuffer->GetGPUVirtualAddress() + static_cast<UINT64>(bank_index) * kColliderConstantStride);
 	p_command_list->DrawInstanced(static_cast<UINT>(vertex_count), 1, 0, 0);
 
 	m_PendingCapsules.clear();

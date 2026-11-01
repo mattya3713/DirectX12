@@ -4,12 +4,14 @@
 #include <cmath>
 #include <d3dcompiler.h>
 #include <tchar.h>
+#include <stdexcept>
 
 #include "d3dx12.h"
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
 
 namespace
 {
+	constexpr UINT kPrimitivePassCount = 2;
 	int MeshIndex(ePrimitiveShape Shape) noexcept { return static_cast<int>(Shape); }
 	void AddQuad(std::vector<std::uint16_t>& Indices, std::uint16_t A, std::uint16_t B, std::uint16_t C, std::uint16_t D)
 	{
@@ -22,7 +24,11 @@ PrimitiveMeshRenderer::PrimitiveMeshRenderer(DirectX12& Dx12) : m_Dx12{ Dx12 }
 	CreatePipeline();
 	CreateMeshes();
 	m_ConstantStride = (sizeof(ConstantData) + 255u) & ~255u;
-	const UINT buffer_size = m_ConstantStride * kMaxInstances;
+	DXGI_SWAP_CHAIN_DESC1 swap_chain_desc{};
+	if (FAILED(m_Dx12.GetSwapChain()->GetDesc1(&swap_chain_desc)) || swap_chain_desc.BufferCount == 0) {
+		throw std::runtime_error("Primitive constant buffer: swapchain description unavailable");
+	}
+	const UINT buffer_size = m_ConstantStride * kMaxInstances * swap_chain_desc.BufferCount * kPrimitivePassCount;
 	const D3D12_HEAP_PROPERTIES heap = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_UPLOAD);
 	const D3D12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Buffer(buffer_size);
 	MyAssert::IsFailed(_T("PrimitiveMeshRendererの定数バッファ作成"), &ID3D12Device::CreateCommittedResource,
@@ -41,6 +47,7 @@ void PrimitiveMeshRenderer::CreatePipeline()
 {
 	MyComPtr<ID3DBlob> vs;
 	MyComPtr<ID3DBlob> ps;
+#if _DEBUG
 	MyComPtr<ID3DBlob> errors;
 	HRESULT result = D3DCompileFromFile(L"Data\\Shader\\Primitive\\PrimitiveVertex.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE,
 		"main", "vs_5_0", D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION, 0, vs.ReleaseAndGetAddressOf(), errors.ReleaseAndGetAddressOf());
@@ -48,6 +55,12 @@ void PrimitiveMeshRenderer::CreatePipeline()
 	result = D3DCompileFromFile(L"Data\\Shader\\Primitive\\PrimitiveColorPixel.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE,
 		"main", "ps_5_0", D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION, 0, ps.ReleaseAndGetAddressOf(), errors.ReleaseAndGetAddressOf());
 	MyAssert::ErrorBlob(result, errors.Detach());
+#else
+	MyAssert::IsFailed(_T("PrimitiveMeshRendererの頂点シェーダー読み込み"), D3DReadFileToBlob,
+		L"Data\\Shader\\Primitive\\PrimitiveVertex.cso", vs.ReleaseAndGetAddressOf());
+	MyAssert::IsFailed(_T("PrimitiveMeshRendererのピクセルシェーダー読み込み"), D3DReadFileToBlob,
+		L"Data\\Shader\\Primitive\\PrimitiveColorPixel.cso", ps.ReleaseAndGetAddressOf());
+#endif
 	CD3DX12_ROOT_PARAMETER parameter;
 	parameter.InitAsConstantBufferView(0);
 	const CD3DX12_ROOT_SIGNATURE_DESC root_desc{ 1, &parameter, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT };
@@ -88,10 +101,10 @@ void PrimitiveMeshRenderer::CreateMesh(ePrimitiveShape Shape, const std::vector<
 	const D3D12_HEAP_PROPERTIES heap = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_DEFAULT);
 	const D3D12_RESOURCE_DESC vertex_desc = CD3DX12_RESOURCE_DESC::Buffer(static_cast<UINT64>(Vertices.size() * sizeof(Vertex)));
 	MyAssert::IsFailed(_T("プリミティブ頂点バッファ作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(), &heap,
-		D3D12_HEAP_FLAG_NONE, &vertex_desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(mesh.VertexBuffer.ReleaseAndGetAddressOf()));
+		D3D12_HEAP_FLAG_NONE, &vertex_desc, D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(mesh.VertexBuffer.ReleaseAndGetAddressOf()));
 	const D3D12_RESOURCE_DESC index_desc = CD3DX12_RESOURCE_DESC::Buffer(static_cast<UINT64>(Indices.size() * sizeof(std::uint16_t)));
 	MyAssert::IsFailed(_T("プリミティブインデックスバッファ作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(), &heap,
-		D3D12_HEAP_FLAG_NONE, &index_desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(mesh.IndexBuffer.ReleaseAndGetAddressOf()));
+		D3D12_HEAP_FLAG_NONE, &index_desc, D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(mesh.IndexBuffer.ReleaseAndGetAddressOf()));
 
 	UploadRequests.push_back({ mesh.VertexBuffer.Get(), Vertices.data(), Vertices.size() * sizeof(Vertex), D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER });
 	UploadRequests.push_back({ mesh.IndexBuffer.Get(), Indices.data(), Indices.size() * sizeof(std::uint16_t), D3D12_RESOURCE_STATE_INDEX_BUFFER });
@@ -156,20 +169,23 @@ void PrimitiveMeshRenderer::Draw(const DirectX::XMMATRIX& ViewProj)
 	// 先に全て終わるため、GPU実行時には最後の内容しか残らない).
 	const DirectX::XMMATRIX view_proj = ViewProj;
 	const D3D12_GPU_VIRTUAL_ADDRESS base_address = m_pConstantBuffer->GetGPUVirtualAddress();
+	// フレーム×パスごとに書き込み先を分ける(別フレーム/パスが同じスロットを上書きしないため).
+	const UINT bank_offset =
+		(m_Dx12.GetFrameIndex() * kPrimitivePassCount + (m_Dx12.IsDrawingEditorPass() ? 1u : 0u)) * kMaxInstances * m_ConstantStride;
 
 	ID3D12GraphicsCommandList* p_command_list = m_Dx12.GetCommandList().Get();
 	p_command_list->SetGraphicsRootSignature(m_pRootSignature.Get());
 	p_command_list->SetPipelineState(m_pPipelineState.Get());
-	p_command_list->RSSetViewports(1, m_Dx12.GetMainViewport());
-	p_command_list->RSSetScissorRects(1, m_Dx12.GetMainScissorRect());
+	// Game View/Scene Viewの描画先サイズを使う.
+	m_Dx12.RestoreMainRenderTargets();
 	p_command_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	for (size_t i = 0; i < m_Pending.size(); ++i) {
 		const Request& request = m_Pending[i];
-		ConstantData* p_slot = reinterpret_cast<ConstantData*>(m_pMappedConstantBuffer + i * m_ConstantStride);
+		ConstantData* p_slot = reinterpret_cast<ConstantData*>(m_pMappedConstantBuffer + bank_offset + i * m_ConstantStride);
 		DirectX::XMStoreFloat4x4(&p_slot->WorldViewProj, DirectX::XMMatrixTranspose(request.World * view_proj));
 		p_slot->Color = request.Color;
 
-		p_command_list->SetGraphicsRootConstantBufferView(0, base_address + i * m_ConstantStride);
+		p_command_list->SetGraphicsRootConstantBufferView(0, base_address + bank_offset + i * m_ConstantStride);
 		const Mesh& mesh = m_Meshes[MeshIndex(request.Shape)];
 		p_command_list->IASetVertexBuffers(0, 1, &mesh.VertexView);
 		p_command_list->IASetIndexBuffer(&mesh.IndexView);

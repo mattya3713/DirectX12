@@ -36,10 +36,8 @@ public:
 	void SetCurrentFrame(float ActionFrame) override {}
 	float GetCurrentAnimationSeconds() const override { return 0.0f; }
 
-#if _DEBUG
 	// バインドポーズでのY軸方向の高さは静的メッシュでは未実装(0を返す).
 	float GetLocalHeight() const override { return 0.0f; }
-#endif
 
 private:
 	std::unique_ptr<MstcActor> m_upActor; // 実体(描画・ワールド変換を持つ).

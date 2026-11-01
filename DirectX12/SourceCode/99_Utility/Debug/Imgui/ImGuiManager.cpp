@@ -1,6 +1,7 @@
 ﻿#include "ImGuiManager.h"
 
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
+#include "99_Utility/Profiling/Profiler.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 #include "ImGui/imgui_impl_win32.h"
@@ -161,15 +162,41 @@ HRESULT ImGuiManager::Init(HWND hWnd, DirectX12& Dx12)
 	if (ImGui_ImplWin32_Init(hWnd) == false) { return E_FAIL; }
 
 	auto device = Dx12.GetDevice();
+	ID3D12Resource* p_back_buffer = Dx12.GetBackBuffer(0);
+	if (p_back_buffer == nullptr) { return E_FAIL; }
 	bool is_dx12_init = ImGui_ImplDX12_Init(
 		device.Get(),
 		FRAME_COUNT,
-		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+		p_back_buffer->GetDesc().Format,
 		m_cpSrvHeap.Get(),
 		m_cpSrvHeap->GetCPUDescriptorHandleForHeapStart(),
 		m_cpSrvHeap->GetGPUDescriptorHandleForHeapStart());
 
 	if (!is_dx12_init) { return E_FAIL; }
+
+	// 初回描画の準備をゲームループ前に済ませる.
+	char prewarm_env[2] = {};
+	const DWORD prewarm_len = GetEnvironmentVariableA("SENZAN_IMGUI_PREWARM_COMPARE", prewarm_env, static_cast<DWORD>(sizeof(prewarm_env)));
+	const bool is_prewarm = (prewarm_len == 0 || (prewarm_len == 1 && prewarm_env[0] == '1'));
+	if (prewarm_len >= static_cast<DWORD>(sizeof(prewarm_env)))
+	{
+		OutputDebugStringA("SENZAN_IMGUI_PREWARM_COMPARE is too long; prewarm disabled.\n");
+	}
+	else if (prewarm_len == 1 && prewarm_env[0] != '1' && prewarm_env[0] != '0')
+	{
+		OutputDebugStringA("SENZAN_IMGUI_PREWARM_COMPARE must be 0 or 1; prewarm disabled.\n");
+	}
+
+	if (is_prewarm && !ImGui_ImplDX12_CreateDeviceObjects())
+	{
+		// Shutdown()はini保存を伴うため、ここでは初期化済みバックエンドだけを巻き戻す.
+		ImGui_ImplDX12_Shutdown();
+		ImGui_ImplWin32_Shutdown();
+		ImGui::DestroyContext();
+		m_cpSrvHeap.Reset();
+		m_pDx12 = nullptr;
+		return E_FAIL;
+	}
 
 	m_IsInitialized = true;
 	return S_OK;
@@ -239,9 +266,18 @@ void ImGuiManager::NewFrame()
 	ImGuiManager* p_instance = ServiceLocator::Get<ImGuiManager>();
 	if (!p_instance || !p_instance->m_IsInitialized) { return; }
 
-	ImGui_ImplDX12_NewFrame();
-	ImGui_ImplWin32_NewFrame();
-	ImGui::NewFrame();
+	{
+		Profiler::TraceScope scope(Profiler::eTraceStage::ImGuiDx12NewFrame);
+		ImGui_ImplDX12_NewFrame();
+	}
+	{
+		Profiler::TraceScope scope(Profiler::eTraceStage::ImGuiWin32NewFrame);
+		ImGui_ImplWin32_NewFrame();
+	}
+	{
+		Profiler::TraceScope scope(Profiler::eTraceStage::ImGuiCoreNewFrame);
+		ImGui::NewFrame();
+	}
 }
 
 void ImGuiManager::Render()

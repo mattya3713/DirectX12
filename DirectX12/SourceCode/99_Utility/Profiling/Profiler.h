@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <array>
 #include <chrono>
 #include <map>
 #include <string>
@@ -27,17 +28,73 @@ public:
 
 	private:
 		const char* m_pLabel;
-		std::chrono::high_resolution_clock::time_point m_Start;
+		std::chrono::steady_clock::time_point m_Start;
+	};
+
+	// 区間計測の対象(MainSceneのUpdate内訳用).
+	enum class eTraceStage
+	{
+		DeviceUpdate,
+		AttachPlayer,
+		AttachBoss,
+		PlayerUpdate,
+		BossUpdate,
+		AttachCpuCopy,
+		AttachMotionInit,
+		AttachResources,
+		FramePreparation,
+		DebugBridgePump,
+		DockHost,
+		SceneManagerUpdate,
+		CollisionDetection,
+		SoundUpdate,
+		AiCommandPoll,
+		TimeUpdate,
+		InputUpdate,
+		ImGuiNewFrame,
+		ImGuiDx12NewFrame,
+		ImGuiWin32NewFrame,
+		ImGuiCoreNewFrame,
+		InputKeyboard,
+		InputMouse,
+		InputControllers,
+		Count
+	};
+
+	class TraceScope final
+	{
+	public:
+		explicit TraceScope(eTraceStage Stage) noexcept;
+		~TraceScope() noexcept;
+
+		TraceScope(const TraceScope&)            = delete;
+		TraceScope& operator=(const TraceScope&) = delete;
+
+	private:
+		eTraceStage m_Stage;
+		std::chrono::steady_clock::time_point m_Start {};
+		bool m_Active = false;
+		unsigned long long m_PreparationStartCycles = 0;
+		unsigned long m_PreparationStartFaults = 0;
+		bool m_HasPreparationCycles = false;
+		bool m_HasPreparationFaults = false;
 	};
 
 	// シングルトン取得(ServiceLocatorには登録せず、計測専用として直接参照する).
 	static Profiler& Instance();
 
-	// フレームの先頭で呼ぶ(CPU計測結果をクリアし、GPUスロット割当をリセットする).
+	// フレームの先頭で呼ぶ(前フレームのCPU結果と実時間を保存する).
 	void BeginFrame();
+
+	// フレーム末尾で呼ぶ(待ち時間を渡して任意トレースへ1行足す).
+	void EndFrame(float ResourceWaitMs, float FramePacingMs);
 
 	// CPU計測結果を記録する(ScopedTimerから呼ぶ).
 	void RecordCpuMilliseconds(const char* pLabel, float Milliseconds);
+
+	bool IsTraceEnabled() const noexcept;
+
+	void RecordTraceStage(eTraceStage Stage, float Milliseconds) noexcept;
 
 	// GPUスコープの開始/終了(DirectX12のタイムスタンプクエリを積む).
 	// 同じラベルは同じスロットに対応づけられる.
@@ -51,7 +108,7 @@ public:
 	bool& OpenRef() noexcept { return m_bOpen; }
 
 private:
-	Profiler() = default;
+	Profiler();
 	~Profiler() = default;
 
 	Profiler(const Profiler&)            = delete;
@@ -61,12 +118,22 @@ private:
 
 private:
 	static constexpr float kDisplayRefreshInterval = 0.5f; // 表示スナップショットの更新間隔.
+	float m_TraceGpuMilliseconds = 0.0f;
+	bool m_HasTraceGpuSample = false;
 
+	std::chrono::steady_clock::time_point m_PreviousFrameTime {};
+	bool m_IsFrameTimeStarted = false;
+	float m_FrameIntervalMs = -1.0f; // 開始間隔の実測値(初回は-1).
+	unsigned int m_DisplayFrameCount = 0;
+	std::map<std::string, float> m_PreviousCpuMilliseconds;
 	std::map<std::string, float> m_CpuMilliseconds; // CPU計測結果(ラベル→ms).
-	bool m_bOpen = true; // 表示中か(既定は表示. Windowメニューから切り替える).
-	float m_DisplayRefreshTimer = kDisplayRefreshInterval; // 表示更新用の積算時間(初回は即更新する).
+	std::array<float, static_cast<size_t>(eTraceStage::Count)> m_TraceStages{}; // 区間計測結果(今フレーム分. 未計測は-1. BeginFrameで-1埋め).
+	long long m_PreparationThreadCycles = -1; // PreparationのスレッドCPUサイクル数(生値. 未計測は-1).
+	long long m_PreparationProcessFaults = -1; // 他スレッドのPageFaultも含む(未計測は-1).
+	bool m_bOpen = false; // 表示中か(既定はDebugのみ表示. Windowメニューから切り替える).
+	float m_DisplayRefreshTimer = 0.0f; // 表示更新用の実経過時間.
 	float m_DisplayFps = 0.0f; // 表示用FPS(スナップショット).
 	float m_DisplayDeltaMs = 0.0f; // 表示用デルタタイム(ms. スナップショット).
 	std::map<std::string, float> m_DisplayCpuMilliseconds; // 表示用CPU計測結果(ラベル→ms).
-	std::map<std::string, float> m_DisplayGpuMilliseconds; // 表示用GPU計測結果(ラベル→ms. 負値は計測中).
+	std::map<std::string, float> m_DisplayGpuMilliseconds; // 表示用GPU計測結果(ラベル→ms. 負値はDirectX12::GpuTiming定数).
 };

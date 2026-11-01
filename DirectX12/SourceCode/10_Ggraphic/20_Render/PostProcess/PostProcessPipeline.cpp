@@ -1,6 +1,7 @@
 ﻿#include "PostProcessPipeline.h"
 
 #include <algorithm>
+#include <cmath>
 #include <d3dcompiler.h>
 
 #include "d3dx12.h"
@@ -12,6 +13,8 @@ namespace {
 
 	// ブラーのテクセルオフセット倍率(大きいほど滲む. 仮値).
 	constexpr float kBlurRadiusScale = 2.0f;
+
+	constexpr float kCircleMaxRadius = 1.5f;
 }
 
 bool PostProcessPipeline::Create(DirectX12& Dx12)
@@ -24,6 +27,38 @@ bool PostProcessPipeline::Create(DirectX12& Dx12)
 	if (!m_pWhiteTex) { return false; }
 
 	return true;
+}
+
+void PostProcessPipeline::StartJustDodgeCircle() noexcept
+{
+	m_CircleExpandDuration = 0.2f;
+	m_CircleHoldDuration = 1.5f;
+	m_CircleRestoreDuration = 0.5f;
+	m_JustDodgeCircleElapsed = 0.0f;
+}
+
+void PostProcessPipeline::StartParryCircle() noexcept
+{
+	m_CircleExpandDuration = 0.0f;
+	m_CircleHoldDuration = 0.016f * 10.0f;
+	m_CircleRestoreDuration = 0.016f * 2.0f;
+	m_JustDodgeCircleElapsed = 0.0f;
+}
+
+void PostProcessPipeline::ClearJustDodgeCircle() noexcept
+{
+	m_JustDodgeCircleElapsed = -1.0f;
+}
+
+void PostProcessPipeline::Update(float DeltaTime) noexcept
+{
+	if (m_JustDodgeCircleElapsed < 0.0f || !std::isfinite(DeltaTime) || DeltaTime <= 0.0f) { return; }
+
+	m_JustDodgeCircleElapsed += DeltaTime;
+	const float duration = m_CircleExpandDuration + m_CircleHoldDuration + m_CircleRestoreDuration;
+	if (m_JustDodgeCircleElapsed >= duration) {
+		ClearJustDodgeCircle();
+	}
 }
 
 ID3D12Resource* PostProcessPipeline::CreateWhiteTexture()
@@ -175,9 +210,9 @@ void PostProcessPipeline::CreateIntermediateTargets(UINT Width, UINT Height)
 		&ID3D12Device::CreateDescriptorHeap, p_device,
 		&rtv_heap_desc, IID_PPV_ARGS(m_pRtvHeap.ReleaseAndGetAddressOf()));
 
-	// SRVヒープ(scene/bright/A/B+白の5個)を作り直す.
+	// SRVヒープ(scene/bright/A/B/白 + フレーム別バックバッファ)を作り直す.
 	D3D12_DESCRIPTOR_HEAP_DESC srv_heap_desc = {};
-	srv_heap_desc.NumDescriptors = 5;
+	srv_heap_desc.NumDescriptors = 5 + DirectX12::FrameBufferCount;
 	srv_heap_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
 	srv_heap_desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 	MyAssert::IsFailed(_T("PostProcess: SRVヒープの作成"),
@@ -392,11 +427,72 @@ void PostProcessPipeline::Apply()
 
 	// ===== Pass 4: 合成(シーン+Bloom→バックバッファ) =====
 	{
+		float circle_radius = 0.0f;
+		float circle_mode = 0.0f;
+		if (m_JustDodgeCircleElapsed >= 0.0f) {
+			const float restore_start = m_CircleExpandDuration + m_CircleHoldDuration;
+			if (m_CircleExpandDuration > 0.0f && m_JustDodgeCircleElapsed < m_CircleExpandDuration) {
+				circle_radius = kCircleMaxRadius * m_JustDodgeCircleElapsed / m_CircleExpandDuration;
+				circle_mode = 1.0f;
+			}
+			else if (m_JustDodgeCircleElapsed < restore_start) {
+				circle_radius = kCircleMaxRadius;
+				circle_mode = 1.0f;
+			}
+			else {
+				circle_radius = kCircleMaxRadius * (m_JustDodgeCircleElapsed - restore_start) / m_CircleRestoreDuration;
+				circle_mode = -1.0f;
+			}
+		}
+		const float aspect = static_cast<float>(swap_desc.Width) / static_cast<float>(swap_desc.Height);
 		begin_pass(m_pCompositePso.Get(), backbuffer_rtv,
 			swap_desc.Width, swap_desc.Height,
 			gpu_scene, gpu_blur_b,
-			0.0f, m_Intensity, 0.0f, 0.0f);
+			circle_radius, m_Intensity, circle_mode, aspect);
 	}
+
+#if _DEBUG
+	// Game Viewが参照するSceneColorへ最終合成を戻す.
+	{
+		const UINT frame_index = m_pDx12->GetFrameIndex();
+		ID3D12Resource* const p_backbuffer = m_pDx12->GetBackBuffer(frame_index);
+		const INT backbuffer_srv_index = static_cast<INT>(5 + frame_index);
+		CD3DX12_CPU_DESCRIPTOR_HANDLE srv_backbuffer(srv_cpu);
+		srv_backbuffer.Offset(backbuffer_srv_index, srv_size);
+		CD3DX12_GPU_DESCRIPTOR_HANDLE gpu_backbuffer(gpu_scene);
+		gpu_backbuffer.Offset(backbuffer_srv_index, srv_size);
+
+		// BeginDrawで使用完了を待った現フレームのスロットだけ更新する.
+		D3D12_SHADER_RESOURCE_VIEW_DESC backbuffer_srv_desc = {};
+		backbuffer_srv_desc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+		backbuffer_srv_desc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+		backbuffer_srv_desc.Format = p_backbuffer->GetDesc().Format;
+		backbuffer_srv_desc.Texture2D.MipLevels = 1;
+		p_device->CreateShaderResourceView(p_backbuffer, &backbuffer_srv_desc, srv_backbuffer);
+
+		const D3D12_RESOURCE_BARRIER to_scene[] = {
+			CD3DX12_RESOURCE_BARRIER::Transition(p_backbuffer,
+				D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE),
+			CD3DX12_RESOURCE_BARRIER::Transition(p_scene,
+				D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET)
+		};
+		cmd_list->ResourceBarrier(_countof(to_scene), to_scene);
+
+		const D3D12_RESOURCE_DESC scene_desc = p_scene->GetDesc();
+		begin_pass(m_pCompositePso.Get(), m_pDx12->GetSceneColorRtvHandle(),
+			static_cast<UINT>(scene_desc.Width), scene_desc.Height,
+			gpu_backbuffer, gpu_white, 0.0f, 0.0f, 0.0f, 0.0f);
+
+		const D3D12_RESOURCE_BARRIER to_backbuffer[] = {
+			CD3DX12_RESOURCE_BARRIER::Transition(p_scene,
+				D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE),
+			CD3DX12_RESOURCE_BARRIER::Transition(p_backbuffer,
+				D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET)
+		};
+		cmd_list->ResourceBarrier(_countof(to_backbuffer), to_backbuffer);
+		cmd_list->OMSetRenderTargets(1, &backbuffer_rtv, false, nullptr);
+	}
+#endif
 
 	// メインパスのビューポート・シザーへ復帰させる(続くImGui描画用).
 	if (const D3D12_VIEWPORT* main_viewport = m_pDx12->GetMainViewport())

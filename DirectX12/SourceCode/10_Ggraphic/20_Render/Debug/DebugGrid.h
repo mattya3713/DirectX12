@@ -26,6 +26,7 @@ public:
 
 	// 現在のアクティブカメラのView-Projectionでグリッドを描画する.
 	void Draw();
+	void SetOffsetZ(float Offset) noexcept { m_OffsetZ = Offset; }
 
 private:
 	void CreatePipeline();
@@ -43,4 +44,5 @@ private:
 
 	MyComPtr<ID3D12Resource> m_pConstantBuffer;
 	DirectX::XMMATRIX* m_pMappedConstantBuffer = nullptr;
+	float m_OffsetZ = 0.0f;
 };

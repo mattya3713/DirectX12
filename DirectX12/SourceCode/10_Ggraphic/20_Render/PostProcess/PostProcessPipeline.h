@@ -29,6 +29,13 @@ public:
 	// シーン描画完了後に呼ぶ. Bloomを適用してバックバッファへ出力する.
 	void Apply();
 
+	void StartJustDodgeCircle() noexcept;
+	void StartParryCircle() noexcept;
+	void ClearJustDodgeCircle() noexcept;
+
+	// 描画回数で演出時間が変わらないよう、更新側から進める.
+	void Update(float DeltaTime) noexcept;
+
 private:
 	// ルートシグネチャとPSO群を作成する.
 	void CreateRootSignatureAndPso();
@@ -65,4 +72,8 @@ private:
 
 	float m_Threshold  = 0.6f; // 輝度しきい値(仮値. Playtestで調整).
 	float m_Intensity  = 0.8f; // Bloom強度(仮値).
+	float m_CircleExpandDuration = 0.2f;
+	float m_CircleHoldDuration = 1.5f;
+	float m_CircleRestoreDuration = 0.5f;
+	float m_JustDodgeCircleElapsed = -1.0f; // 負値は停止中.
 };

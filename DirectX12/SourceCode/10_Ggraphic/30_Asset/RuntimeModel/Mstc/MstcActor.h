@@ -1,9 +1,11 @@
 ﻿#pragma once
 
+#include<array>
 #include<d3d12.h>
 #include<DirectXMath.h>
 #include<filesystem>
 #include<string>
+#include<vector>
 
 // 前方宣言.
 class DirectX12;
@@ -37,7 +39,13 @@ public:
 	void Draw();
 
 	// ワールド行列を設定する(Transformの反映用. 即GPUから参照される).
-	void SetWorldMatrix(const DirectX::XMMATRIX& World) noexcept { if (m_pMappedTransformCB) { m_pMappedTransformCB->World = World; } }
+	void SetWorldMatrix(const DirectX::XMMATRIX& World) noexcept
+	{
+		m_WorldMatrix = World;
+		if (m_pMappedTransformCB) { m_pMappedTransformCB->World = World; }
+	}
+
+	void AppendWorldTriangles(std::vector<std::array<DirectX::XMFLOAT3, 3>>& Out) const;
 
 private:
 	// .mstcと参照先.mmatの読み込みとGPUリソースの生成.
@@ -69,4 +77,7 @@ private:
 	MyComPtr<ID3D12Resource> m_pNormalMapTexture;  // オブジェクト空間法線マップ(無ければ白).
 
 	std::uint32_t m_IndexCount = 0; // 描画インデックス数.
+
+	std::vector<std::array<DirectX::XMFLOAT3, 3>> m_LocalTriangles;
+	DirectX::XMMATRIX m_WorldMatrix = DirectX::XMMatrixIdentity();
 };

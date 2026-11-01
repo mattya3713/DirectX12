@@ -1,13 +1,739 @@
 ﻿#include "DirectX12.h"
 
 #include "10_Ggraphic/20_Render/Compute/AsyncComputeDemo.h"
+#include "10_Ggraphic/30_Asset/Texture/CpuTextureData.h"
 #include "99_Utility/String/FilePath/FilePath.h"
 #include "99_Utility/Debug/Imgui/ImGuiManager.h"
 #include "10_Ggraphic/20_Render/Rewind/FrameRewind.h"
 
+#include "99_Utility/Profiling/Profiler.h"
+
 #include <cstring>
 #include <cstdio>
 #include <exception>
+#include <stdexcept>
+
+#if _DEBUG
+#include "CookedTextureCache.h"
+#endif
+
+#if _DEBUG
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <fstream>
+#include <iomanip>
+#include <locale>
+#include <sstream>
+
+namespace {
+std::atomic<unsigned long long> s_TextureLoadIndex{ 0 };
+
+void AppendTextureLoadTrace(
+	const char* p_path,
+	unsigned long long load_index,
+	double total_ms,
+	double decode_ms,
+	double prepare_ms,
+	double submit_ms,
+	double wait_ms,
+	double finalize_ms,
+	unsigned long long width,
+	unsigned long long height,
+	unsigned long long array_size,
+	unsigned long long mip_levels,
+	unsigned long long decoded_bytes,
+	unsigned long long upload_bytes,
+	unsigned long long cooked_cache_hit,
+	double default_alloc_ms,
+	double footprints_ms,
+	double upload_alloc_ms,
+	double command_setup_ms,
+	double update_subresources_ms,
+	double barrier_close_ms) noexcept
+{
+	const auto warn_once = []() noexcept {
+		static std::atomic_flag warned = ATOMIC_FLAG_INIT;
+		if (!warned.test_and_set(std::memory_order_relaxed)) {
+			::OutputDebugStringA("Texture load trace write failed.\n");
+		}
+	};
+	try {
+		bool needs_header = true;
+		{
+			std::ifstream probe(p_path, std::ios::binary);
+			if (probe) {
+				probe.seekg(0, std::ios::end);
+				if (probe.tellg() > 0) {
+					needs_header = false;
+				}
+			}
+		}
+		std::ofstream out(p_path, std::ios::out | std::ios::app | std::ios::binary);
+		if (!out) {
+			warn_once();
+			return;
+		}
+		out.imbue(std::locale::classic());
+		if (needs_header) {
+			out << "load_index,total_ms,decode_ms,prepare_ms,submit_ms,wait_ms,finalize_ms,width,height,array_size,mip_levels,decoded_bytes,upload_bytes,cooked_cache_hit,default_alloc_ms,footprints_ms,upload_alloc_ms,command_setup_ms,update_subresources_ms,barrier_close_ms\n";
+		}
+		out << load_index << ','
+			<< std::fixed << std::setprecision(3)
+			<< total_ms << ',' << decode_ms << ',' << prepare_ms << ',' << submit_ms << ',' << wait_ms << ',' << finalize_ms
+			<< std::defaultfloat
+			<< ',' << width << ',' << height << ',' << array_size << ',' << mip_levels << ',' << decoded_bytes << ',' << upload_bytes << ',' << (cooked_cache_hit ? 1 : 0)
+			<< std::fixed << std::setprecision(3)
+			<< ',' << default_alloc_ms << ',' << footprints_ms << ',' << upload_alloc_ms << ',' << command_setup_ms << ',' << update_subresources_ms << ',' << barrier_close_ms << '\n';
+		out.flush();
+		out.close();
+		if (!out) {
+			warn_once();
+		}
+	}
+	catch (...) {
+		warn_once();
+	}
+}
+
+// 描画スレッド専用.
+class PresentWaitTrace final {
+public:
+	PresentWaitTrace() noexcept
+		: m_File{ INVALID_HANDLE_VALUE }
+		, m_NextIndex{ 0 }
+		, m_RowCount{ 0 }
+		, m_RowLimit{ 2400 }
+		, m_Frequency{}
+		, m_Enabled{ false }
+		, m_Warned{ false } {
+		try {
+			char path[1024] = {};
+			const DWORD len = ::GetEnvironmentVariableA("SENZAN_PRESENT_WAIT_TRACE", path, sizeof(path));
+			if (len == 0 || len >= sizeof(path)) { return; }
+			// 通常の観測では記録量を増やさない.
+			char limit[4] = {};
+			const DWORD limit_len = ::GetEnvironmentVariableA("SENZAN_PRESENT_WAIT_TRACE_LONG", limit, sizeof(limit));
+			if (limit_len >= sizeof(limit)) { WarnOnce("Present wait trace row limit is too long; trace disabled.\n"); return; }
+			if (limit_len != 0 && std::strcmp(limit, "0") != 0) {
+				if (std::strcmp(limit, "1") == 0) { m_RowLimit = 24000; }
+				else { WarnOnce("Present wait trace row limit is invalid; trace disabled.\n"); return; }
+			}
+			// 行ごとの時計読みを増やさないため、周波数はここで1度だけ取る.
+			if (!::QueryPerformanceFrequency(&m_Frequency) || m_Frequency.QuadPart <= 0) {
+				WarnOnce("Present wait trace frequency query failed; trace disabled.\n");
+				return;
+			}
+			HANDLE file = ::CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+			if (file == INVALID_HANDLE_VALUE) { WarnOnce(); return; }
+			const char header[] = "event_index,event,slot,elapsed_ms,target_fence,completed_before,completed_after,present_hr,signal_hr,qpc_begin,qpc_end,qpc_frequency,qpc_valid\n";
+			DWORD written = 0;
+			if (!::WriteFile(file, header, sizeof(header) - 1, &written, nullptr) || written != sizeof(header) - 1) {
+				::CloseHandle(file);
+				WarnOnce();
+				return;
+			}
+			m_File = file;
+			m_Enabled = true;
+		}
+		catch (...) {
+			WarnOnce();
+		}
+	}
+
+	~PresentWaitTrace() noexcept {
+		if (m_File != INVALID_HANDLE_VALUE) { ::CloseHandle(m_File); }
+	}
+	PresentWaitTrace(const PresentWaitTrace&) = delete;
+	PresentWaitTrace& operator=(const PresentWaitTrace&) = delete;
+	PresentWaitTrace(PresentWaitTrace&&) = delete;
+	PresentWaitTrace& operator=(PresentWaitTrace&&) = delete;
+
+	bool IsEnabled() const noexcept { return m_Enabled; }
+
+	void Append(const char* event, unsigned long long slot, double elapsed_ms, unsigned long long target, unsigned long long before, unsigned long long after, long long present_hr, long long signal_hr,
+		long long qpc_begin = 0, long long qpc_end = 0) noexcept {
+		try {
+			if (!m_Enabled) { return; }
+			if (m_RowCount >= m_RowLimit) { Close(); return; }
+			if (event == nullptr) { return; }
+			double ms = elapsed_ms;
+			if (!std::isfinite(ms) || ms < 0.0) { ms = 0.0; }
+			// ticksが無い行はqpc_valid=0のままにして、推測値は書かない.
+			const unsigned long long qpc_valid = (qpc_begin > 0 && qpc_end > 0 && qpc_end >= qpc_begin && m_Frequency.QuadPart > 0) ? 1 : 0;
+			std::ostringstream line;
+			line.imbue(std::locale::classic());
+			line << m_NextIndex << ',' << event << ',' << slot << ',' << std::fixed << std::setprecision(3)
+				<< ms << ',' << target << ',' << before << ',' << after << ',' << present_hr << ',' << signal_hr
+				<< ',' << qpc_begin << ',' << qpc_end << ',' << static_cast<long long>(m_Frequency.QuadPart) << ',' << qpc_valid << '\n';
+			const std::string text = line.str();
+			if (!line || text.empty() || text.size() >= 512) { WarnOnce(); Close(); return; }
+			DWORD written = 0;
+			if (!::WriteFile(m_File, text.data(), static_cast<DWORD>(text.size()), &written, nullptr) || written != static_cast<DWORD>(text.size())) {
+				WarnOnce();
+				Close();
+				return;
+			}
+			++m_RowCount;
+			++m_NextIndex;
+			if (m_RowCount >= m_RowLimit) { Close(); }
+		}
+		catch (...) {
+			WarnOnce();
+			Close();
+		}
+	}
+
+private:
+	void WarnOnce(const char* message = "Present wait trace write failed.\n") noexcept {
+		if (!m_Warned) {
+			m_Warned = true;
+			::OutputDebugStringA(message);
+		}
+	}
+
+	void Close() noexcept {
+		if (m_File != INVALID_HANDLE_VALUE) { ::CloseHandle(m_File); m_File = INVALID_HANDLE_VALUE; }
+		m_Enabled = false;
+	}
+
+	HANDLE m_File;
+	unsigned long long m_NextIndex;
+	unsigned long long m_RowCount;
+	unsigned long long m_RowLimit;
+	LARGE_INTEGER m_Frequency;
+	bool m_Enabled;
+	bool m_Warned;
+};
+
+PresentWaitTrace& GetPresentWaitTrace() {
+	static PresentWaitTrace s_Trace;
+	return s_Trace;
+}
+
+// 描画スレッド専用. 登録API/イベント待機/CPU復帰遅延の内訳を整数だけで残す.
+class FenceWaitDetailTrace final {
+public:
+	static constexpr unsigned long long kRowLimit = 12000;
+
+	FenceWaitDetailTrace() noexcept
+		: m_File{ INVALID_HANDLE_VALUE }
+		, m_Frequency{}
+		, m_CycleBegin{ 0 }
+		, m_NextIndex{ 0 }
+		, m_RowCount{ 0 }
+		, m_Enabled{ false }
+		, m_CycleActive{ false }
+		, m_Warned{ false } {
+		try {
+			char path[1024] = {};
+			const DWORD len = ::GetEnvironmentVariableA("SENZAN_FENCE_WAIT_DETAIL_TRACE", path, sizeof(path));
+			if (len == 0 || len >= sizeof(path)) { return; }
+			if (!::QueryPerformanceFrequency(&m_Frequency) || m_Frequency.QuadPart <= 0) { return; }
+			// 既存ファイルは上書きしない(試行ごとに別ファイルとして残す).
+			HANDLE file = ::CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+			if (file == INVALID_HANDLE_VALUE) { WarnOnce(); return; }
+			const char header[] = "event_index,target_fence,register_begin_tick,register_end_tick,wait_end_tick,qpc_frequency,thread_cycles,cycles_valid,wait_calls,wait_result,register_hr\n";
+			DWORD written = 0;
+			if (!::WriteFile(file, header, sizeof(header) - 1, &written, nullptr) || written != sizeof(header) - 1) {
+				::CloseHandle(file);
+				WarnOnce();
+				return;
+			}
+			m_File = file;
+			m_Enabled = true;
+		}
+		catch (...) {
+			WarnOnce();
+		}
+	}
+
+	~FenceWaitDetailTrace() noexcept {
+		if (m_File != INVALID_HANDLE_VALUE) { ::CloseHandle(m_File); }
+	}
+	FenceWaitDetailTrace(const FenceWaitDetailTrace&) = delete;
+	FenceWaitDetailTrace& operator=(const FenceWaitDetailTrace&) = delete;
+	FenceWaitDetailTrace(FenceWaitDetailTrace&&) = delete;
+	FenceWaitDetailTrace& operator=(FenceWaitDetailTrace&&) = delete;
+
+	bool IsEnabled() const noexcept { return m_Enabled; }
+
+	// 登録APIの直前に1度だけ呼ぶ. 無効時はどの時計も読まない.
+	long long BeginRegister() noexcept {
+		if (!m_Enabled) { return 0; }
+		ULONG64 cycles = 0;
+		m_CycleActive = ::QueryThreadCycleTime(::GetCurrentThread(), &cycles) != FALSE;
+		m_CycleBegin = m_CycleActive ? cycles : 0;
+		LARGE_INTEGER now = {};
+		if (!::QueryPerformanceCounter(&now)) { return 0; }
+		return now.QuadPart;
+	}
+
+	long long EndRegister() noexcept {
+		if (!m_Enabled) { return 0; }
+		LARGE_INTEGER now = {};
+		if (!::QueryPerformanceCounter(&now)) { return 0; }
+		return now.QuadPart;
+	}
+
+	// 全待機が終わってから1度だけ呼ぶ. ここで待機終了の時計を取り、1行書く.
+	void Record(unsigned long long target, long long register_begin_tick, long long register_end_tick,
+		unsigned long long wait_calls, long long wait_result, long long register_hr) noexcept {
+		try {
+			if (!m_Enabled) { return; }
+			if (m_RowCount >= kRowLimit) { Close(); return; }
+			LARGE_INTEGER wait_end = {};
+			if (!::QueryPerformanceCounter(&wait_end)) { WarnOnce("Fence wait detail clock failed.\n"); Close(); return; }
+
+			ULONG64 cycles = 0;
+			const bool cycle_end_ok = ::QueryThreadCycleTime(::GetCurrentThread(), &cycles) != FALSE;
+			unsigned long long cycles_valid = 0;
+			unsigned long long thread_cycles = 0;
+			if (m_CycleActive && cycle_end_ok && cycles >= m_CycleBegin) {
+				cycles_valid = 1;
+				thread_cycles = static_cast<unsigned long long>(cycles - m_CycleBegin);
+			}
+
+			// 時系列が崩れたticksは書かない(壊れた行で内訳を誤読しないため).
+			if (register_begin_tick <= 0 || register_end_tick < register_begin_tick || wait_end.QuadPart < register_end_tick) {
+				WarnOnce("Fence wait detail clock invalid.\n");
+				Close();
+				return;
+			}
+
+			char line[256] = {};
+			const int length = snprintf(line, sizeof(line), "%llu,%llu,%lld,%lld,%lld,%lld,%llu,%llu,%llu,%lld,%lld\n",
+				m_NextIndex, target, register_begin_tick, register_end_tick, wait_end.QuadPart,
+				static_cast<long long>(m_Frequency.QuadPart), thread_cycles, cycles_valid, wait_calls, wait_result, register_hr);
+			if (length <= 0 || static_cast<std::size_t>(length) >= sizeof(line)) { WarnOnce(); Close(); return; }
+			DWORD written = 0;
+			if (!::WriteFile(m_File, line, static_cast<DWORD>(length), &written, nullptr) || written != static_cast<DWORD>(length)) {
+				WarnOnce();
+				Close();
+				return;
+			}
+			++m_RowCount;
+			++m_NextIndex;
+			if (m_RowCount >= kRowLimit) { Close(); }
+		}
+		catch (...) {
+			WarnOnce();
+			Close();
+		}
+	}
+
+private:
+	void WarnOnce(const char* message = "Fence wait detail trace write failed.\n") noexcept {
+		if (!m_Warned) {
+			m_Warned = true;
+			::OutputDebugStringA(message);
+		}
+	}
+
+	void Close() noexcept {
+		if (m_File != INVALID_HANDLE_VALUE) { ::CloseHandle(m_File); m_File = INVALID_HANDLE_VALUE; }
+		m_Enabled = false;
+	}
+
+	HANDLE m_File;
+	LARGE_INTEGER m_Frequency;
+	ULONG64 m_CycleBegin;
+	unsigned long long m_NextIndex;
+	unsigned long long m_RowCount;
+	bool m_Enabled;
+	bool m_CycleActive;
+	bool m_Warned;
+};
+
+FenceWaitDetailTrace& GetFenceWaitDetailTrace() {
+	static FenceWaitDetailTrace s_Trace;
+	return s_Trace;
+}
+
+// GPUクロックはアイドル中に止まり得るため、記録した比を固定値として扱わない.
+class GpuClockCorrelationTrace final {
+public:
+	static constexpr unsigned long long kRowLimit = 12000;
+	static constexpr unsigned int kSlotCount = 2; // FrameBufferCountと同じ.
+
+	GpuClockCorrelationTrace() noexcept
+		: m_File{ INVALID_HANDLE_VALUE }
+		, m_QpcFrequency{}
+		, m_NextIndex{ 0 }
+		, m_RowCount{ 0 }
+		, m_Enabled{ false }
+		, m_Warned{ false } {
+		try {
+			wchar_t path[512] = {};
+			const DWORD len = ::GetEnvironmentVariableW(L"SENZAN_GPU_CLOCK_CORRELATION_TRACE", path, 512);
+			if (len == 0 || len >= 512) { return; }
+			if (!::QueryPerformanceFrequency(&m_QpcFrequency) || m_QpcFrequency.QuadPart <= 0) { return; }
+			HANDLE file = ::CreateFileW(path, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+			if (file == INVALID_HANDLE_VALUE) { WarnOnce("GPU clock correlation trace open failed.\n"); return; }
+			const char header[] = "event_index,slot,frame_fence,completed_fence,start_index,end_index,gpu_start_tick,gpu_end_tick,gpu_frequency,calibration_gpu_tick,calibration_cpu_tick,calibration_qpc_begin,calibration_qpc_end,qpc_frequency,calibration_hr,calibration_valid\n";
+			DWORD written = 0;
+			if (!::WriteFile(file, header, sizeof(header) - 1, &written, nullptr) || written != sizeof(header) - 1) {
+				::CloseHandle(file);
+				WarnOnce();
+				return;
+			}
+			m_File = file;
+			m_Enabled = true;
+		}
+		catch (...) {
+			WarnOnce();
+		}
+	}
+
+	~GpuClockCorrelationTrace() noexcept {
+		if (m_File != INVALID_HANDLE_VALUE) { ::CloseHandle(m_File); }
+	}
+	GpuClockCorrelationTrace(const GpuClockCorrelationTrace&) = delete;
+	GpuClockCorrelationTrace& operator=(const GpuClockCorrelationTrace&) = delete;
+	GpuClockCorrelationTrace(GpuClockCorrelationTrace&&) = delete;
+	GpuClockCorrelationTrace& operator=(GpuClockCorrelationTrace&&) = delete;
+
+	bool IsEnabled() const noexcept { return m_Enabled; }
+
+	void Record(ID3D12CommandQueue* p_queue, unsigned int slot, unsigned long long frame_fence, unsigned long long completed_fence,
+		unsigned int start_index, unsigned int end_index, unsigned long long gpu_start, unsigned long long gpu_end,
+		unsigned long long gpu_frequency) noexcept {
+		try {
+			if (!m_Enabled) { return; }
+			if (m_RowCount >= kRowLimit) { Close(); return; }
+			if (p_queue == nullptr || gpu_frequency == 0 || slot >= kSlotCount || start_index >= 16 || end_index >= 16 || start_index == end_index) { WarnOnce("GPU clock correlation invalid sample.\n"); Close(); return; }
+			SlotState& slot_state = m_Slots[slot];
+			if (slot_state.Fence != frame_fence) {
+				slot_state = SlotState{};
+				slot_state.Fence = frame_fence;
+			}
+			if (slot_state.EmittedPairs[start_index][end_index]) { return; }
+
+			if (slot_state.Calibrated == 0) {
+				LARGE_INTEGER qpc_begin = {};
+				if (!::QueryPerformanceCounter(&qpc_begin)) { WarnOnce("GPU clock correlation QPC failed.\n"); Close(); return; }
+				UINT64 gpu_clock = 0;
+				UINT64 cpu_clock = 0;
+				const HRESULT hr = p_queue->GetClockCalibration(&gpu_clock, &cpu_clock);
+				LARGE_INTEGER qpc_end = {};
+				if (!::QueryPerformanceCounter(&qpc_end)) { WarnOnce("GPU clock correlation QPC failed.\n"); Close(); return; }
+				if (qpc_begin.QuadPart < 0 || qpc_end.QuadPart < qpc_begin.QuadPart) { WarnOnce("GPU clock correlation QPC reversed.\n"); Close(); return; }
+				slot_state.Calibrated = 1;
+				slot_state.QpcBegin = qpc_begin.QuadPart;
+				slot_state.QpcEnd = qpc_end.QuadPart;
+				slot_state.Hr = static_cast<long>(hr);
+				if (SUCCEEDED(hr)) {
+					slot_state.Valid = 1;
+					slot_state.GpuClock = static_cast<unsigned long long>(gpu_clock);
+					slot_state.CpuClock = static_cast<unsigned long long>(cpu_clock);
+				}
+			}
+
+			char line[512] = {};
+			const int length = snprintf(line, sizeof(line), "%llu,%u,%llu,%llu,%u,%u,%llu,%llu,%llu,%llu,%llu,%lld,%lld,%lld,%ld,%u\n",
+				m_NextIndex, slot, frame_fence, completed_fence, start_index, end_index, gpu_start, gpu_end, gpu_frequency,
+				slot_state.GpuClock, slot_state.CpuClock, slot_state.QpcBegin, slot_state.QpcEnd,
+				static_cast<long long>(m_QpcFrequency.QuadPart), slot_state.Hr, slot_state.Valid);
+			if (length <= 0 || static_cast<std::size_t>(length) >= sizeof(line)) { WarnOnce(); Close(); return; }
+			DWORD written = 0;
+			if (!::WriteFile(m_File, line, static_cast<DWORD>(length), &written, nullptr) || written != static_cast<DWORD>(length)) {
+				WarnOnce();
+				Close();
+				return;
+			}
+			slot_state.EmittedPairs[start_index][end_index] = true;
+			++m_RowCount;
+			++m_NextIndex;
+			if (m_RowCount >= kRowLimit) { Close(); }
+		}
+		catch (...) {
+			WarnOnce();
+			Close();
+		}
+	}
+
+private:
+	struct SlotState {
+		unsigned long long Fence = 0;
+		bool EmittedPairs[16][16] {};
+		unsigned int Calibrated = 0;
+		unsigned int Valid = 0;
+		long Hr = 0;
+		unsigned long long GpuClock = 0;
+		unsigned long long CpuClock = 0;
+		long long QpcBegin = 0;
+		long long QpcEnd = 0;
+	};
+
+	void WarnOnce(const char* p_message = "GPU clock correlation trace write failed.\n") noexcept {
+		if (!m_Warned) {
+			m_Warned = true;
+			::OutputDebugStringA(p_message);
+		}
+	}
+
+	void Close() noexcept {
+		if (m_File != INVALID_HANDLE_VALUE) { ::CloseHandle(m_File); m_File = INVALID_HANDLE_VALUE; }
+		m_Enabled = false;
+	}
+
+	HANDLE m_File;
+	LARGE_INTEGER m_QpcFrequency;
+	SlotState m_Slots[2];
+	unsigned long long m_NextIndex;
+	unsigned long long m_RowCount;
+	bool m_Enabled;
+	bool m_Warned;
+};
+
+GpuClockCorrelationTrace& GetGpuClockCorrelationTrace() {
+	static GpuClockCorrelationTrace s_Trace;
+	return s_Trace;
+}
+} // namespace
+#endif
+
+#if _DEBUG
+namespace {
+
+// 計測データは終了まで保持し、フレーム中の書き込みを避ける.
+class ComputeCpuTrace final {
+public:
+	static constexpr unsigned int kCapacity = 4096;
+
+	bool IsEnabled() const noexcept { return m_Enabled; }
+
+	void Append(const char* stage, unsigned long long frame, long long begin_tick, long long end_tick, long long hr, long long result_value) noexcept {
+		try {
+			if (!m_Enabled) { return; }
+			if (m_RowCount >= kCapacity) { ++m_Dropped; return; }
+			if (begin_tick <= 0 || end_tick < begin_tick) { RecordError(); return; }
+			double ms = 0.0;
+			if (m_Frequency.QuadPart > 0) {
+				ms = static_cast<double>(end_tick - begin_tick) / static_cast<double>(m_Frequency.QuadPart) * 1000.0;
+			}
+			if (!(ms >= 0.0) || !std::isfinite(ms)) { ms = 0.0; }
+			Row& row = m_Rows[m_RowCount];
+			row.Frame = frame;
+			row.Stage = (stage != nullptr) ? stage : "";
+			row.BeginTick = begin_tick;
+			row.EndTick = end_tick;
+			row.DurationMs = ms;
+			row.Hr = hr;
+			row.ResultValue = result_value;
+			++m_RowCount;
+		}
+		catch (...) {
+			WarnOnce();
+		}
+	}
+
+	// 1区間の計測. 無効時は時計を読まない.
+	class Scope final {
+	public:
+		Scope(ComputeCpuTrace& trace, const char* stage, unsigned long long frame) noexcept
+			: m_Trace{ trace }
+			, m_Stage{ stage }
+			, m_Frame{ frame }
+			, m_Begin{ 0 }
+			, m_Hr{ -1 }
+			, m_Result{ -1 }
+			, m_Active{ trace.IsEnabled() } {
+			if (m_Active) {
+				LARGE_INTEGER now = {};
+				if (!::QueryPerformanceCounter(&now)) { m_Active = false; m_Trace.RecordError(); return; }
+				m_Begin = now.QuadPart;
+			}
+		}
+
+		~Scope() noexcept {
+			if (!m_Active) { return; }
+			LARGE_INTEGER now = {};
+			if (!::QueryPerformanceCounter(&now)) { m_Trace.RecordError(); return; }
+			m_Trace.Append(m_Stage, m_Frame, m_Begin, now.QuadPart, m_Hr, m_Result);
+		}
+
+		Scope(const Scope&) = delete;
+		Scope& operator=(const Scope&) = delete;
+		Scope(Scope&&) = delete;
+		Scope& operator=(Scope&&) = delete;
+
+		// HRESULTを持たない区間は-1のままにする.
+		void SetHr(long long hr) noexcept { m_Hr = hr; }
+		// boolやフェンス値などHRESULTでない値はこちらへ入れる.
+		void SetResult(long long result_value) noexcept { m_Result = result_value; }
+
+	private:
+		ComputeCpuTrace&  m_Trace;
+		const char*       m_Stage;
+		unsigned long long m_Frame;
+		long long         m_Begin;
+		long long         m_Hr;
+		long long         m_Result;
+		bool              m_Active;
+	};
+
+	explicit ComputeCpuTrace(const char* suffix) noexcept
+		: m_File{ INVALID_HANDLE_VALUE }
+		, m_Frequency{}
+		, m_RowCount{ 0 }
+		, m_Dropped{ 0 }
+		, m_Error{ 0 }
+		, m_Enabled{ false }
+		, m_Warned{ false } {
+		try {
+			char base_path[1024] = {};
+			const DWORD length = ::GetEnvironmentVariableA("SENZAN_COMPUTE_CPU_TRACE", base_path, sizeof(base_path));
+			if (length == 0) { return; }
+			if (length >= sizeof(base_path)) { WarnOnce(); return; }
+			if (!::QueryPerformanceFrequency(&m_Frequency) || m_Frequency.QuadPart <= 0) { WarnOnce(); return; }
+
+			char path[1200] = {};
+			if (!BuildPath(base_path, length, suffix, path, sizeof(path))) { WarnOnce(); return; }
+
+			// 既存ファイルは上書きしない(試行ごとに別ファイルとして残す).
+			HANDLE file = ::CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+			if (file == INVALID_HANDLE_VALUE) { WarnOnce(); return; }
+
+			const char header[] = "frame,stage,begin_tick,end_tick,duration_ms,hr,result_value,frequency\n";
+			DWORD written = 0;
+			if (!::WriteFile(file, header, sizeof(header) - 1, &written, nullptr) || written != sizeof(header) - 1) {
+				::CloseHandle(file);
+				WarnOnce();
+				return;
+			}
+			m_File = file;
+			m_Enabled = true;
+		}
+		catch (...) {
+			WarnOnce();
+		}
+	}
+
+	~ComputeCpuTrace() noexcept {
+		if (m_File == INVALID_HANDLE_VALUE) { return; }
+		try {
+			// 毎フレームは書かず、自然終了時にまとめて吐く(強制終了時はここが走らず取りこぼす).
+			for (unsigned int i = 0; i < m_RowCount; ++i) {
+				const Row& row = m_Rows[i];
+				char line[256] = {};
+				const int length = sprintf_s(line, sizeof(line), "%llu,%s,%lld,%lld,%.3f,%lld,%lld,%lld\n",
+					row.Frame, row.Stage, row.BeginTick, row.EndTick, row.DurationMs, row.Hr, row.ResultValue, m_Frequency.QuadPart);
+				if (length <= 0) { RecordError(); continue; }
+				DWORD written = 0;
+				if (!::WriteFile(m_File, line, static_cast<DWORD>(length), &written, nullptr) || written != static_cast<DWORD>(length)) {
+					RecordError();
+				}
+			}
+
+			char trailer[128] = {};
+			const int length = sprintf_s(trailer, sizeof(trailer), "#rows=%u,capacity=%u,dropped=%u,error=%u\n",
+				m_RowCount, kCapacity, m_Dropped, m_Error);
+			if (length > 0) {
+				DWORD written = 0;
+				if (!::WriteFile(m_File, trailer, static_cast<DWORD>(length), &written, nullptr) || written != static_cast<DWORD>(length)) {
+					RecordError();
+				}
+			}
+			else { RecordError(); }
+		}
+		catch (...) { RecordError(); }
+		if (!::CloseHandle(m_File)) { RecordError(); }
+		m_File = INVALID_HANDLE_VALUE;
+	}
+
+	ComputeCpuTrace(const ComputeCpuTrace&) = delete;
+	ComputeCpuTrace& operator=(const ComputeCpuTrace&) = delete;
+	ComputeCpuTrace(ComputeCpuTrace&&) = delete;
+	ComputeCpuTrace& operator=(ComputeCpuTrace&&) = delete;
+	void RecordError() noexcept { ++m_Error; WarnOnce(); }
+
+private:
+	struct Row {
+		unsigned long long Frame;
+		const char*        Stage;
+		long long          BeginTick;
+		long long          EndTick;
+		double             DurationMs;
+		long long          Hr;
+		long long          ResultValue;
+	};
+
+	static bool BuildPath(const char* base, size_t base_length, const char* suffix, char* out, size_t out_size) noexcept {
+		const size_t suffix_length = std::strlen(suffix);
+		if (base_length + suffix_length + 1 > out_size) { return false; }
+		std::memcpy(out, base, base_length);
+		std::memcpy(out + base_length, suffix, suffix_length);
+		out[base_length + suffix_length] = '\0';
+		return true;
+	}
+
+	void WarnOnce() noexcept {
+		if (!m_Warned) {
+			m_Warned = true;
+			::OutputDebugStringA("Compute CPU trace unavailable.\n");
+		}
+	}
+
+	HANDLE            m_File;
+	LARGE_INTEGER     m_Frequency;
+	unsigned int      m_RowCount;
+	unsigned int      m_Dropped;
+	unsigned int      m_Error;
+	bool              m_Enabled;
+	bool              m_Warned;
+	Row               m_Rows[kCapacity];
+};
+
+ComputeCpuTrace& GetComputeCpuTrace() {
+	static ComputeCpuTrace s_Trace(".device.csv");
+	return s_Trace;
+}
+
+} // namespace
+#endif
+
+namespace {
+
+// 既定はSyncInterval=1のまま、比較実行のときだけ0へ切り替える(プロセス内で1度だけ読む).
+UINT GetPresentSyncIntervalForCompare() noexcept
+{
+	static const UINT s_Interval = []() noexcept -> UINT {
+		char value[2] = {};
+		const DWORD length = ::GetEnvironmentVariableA("SENZAN_PRESENT_SYNC_COMPARE", value, sizeof(value));
+		if (length == 0) { return 1; }
+		if (length >= sizeof(value)) {
+			::OutputDebugStringA("Present sync compare value is too long; using SyncInterval=1.\n");
+			return 1;
+		}
+		if (value[0] == '1') { return 1; }
+		if (value[0] == '0') { return 0; }
+		::OutputDebugStringA("Present sync compare value is invalid; using SyncInterval=1.\n");
+		return 1;
+	}();
+	return s_Interval;
+}
+
+// 入力取得後の描画再開を早めるため、既定で待機可能スワップチェーンを使う(プロセス内で1度だけ読む).
+bool IsPresentWaitableCompareEnabled() noexcept
+{
+	static const bool s_Enabled = []() noexcept -> bool {
+		char value[2] = {};
+		const DWORD length = ::GetEnvironmentVariableA("SENZAN_PRESENT_WAITABLE_COMPARE", value, sizeof(value));
+		if (length == 0) { return true; }
+		if (length >= sizeof(value)) {
+			::OutputDebugStringA("Present waitable compare value is too long; using disabled.\n");
+			return false;
+		}
+		if (value[0] == '0') { return false; }
+		if (value[0] == '1') { return true; }
+		::OutputDebugStringA("Present waitable compare value is invalid; using disabled.\n");
+		return false;
+	}();
+	return s_Enabled;
+}
+
+} // namespace
 
 // このスレッドが並列記録中に使う専用コマンドリスト(nullptrならメインリスト側).
 // ワーカースレッドは1フレームでjoinされるため、この領域がフレームを跨いで残ることは無い.
@@ -68,6 +794,11 @@ DirectX12::~DirectX12()
 	{
 		CloseHandle(m_hFenceEvent);
 		m_hFenceEvent = nullptr;
+	}
+	if (m_hFrameLatencyWaitable != nullptr)
+	{
+		CloseHandle(m_hFrameLatencyWaitable);
+		m_hFrameLatencyWaitable = nullptr;
 	}
 }
 
@@ -159,7 +890,19 @@ void DirectX12::SetLight(
 // 更新
 void DirectX12::Update()
 {
-	UpdateSceneBuffer(); // 更新
+#if _DEBUG
+	ComputeCpuTrace& trace = GetComputeCpuTrace();
+	static unsigned long long s_trace_frame = 0;
+	++s_trace_frame;
+	ComputeCpuTrace::Scope update_scope(trace, "update.total", s_trace_frame);
+#endif
+
+	{
+#if _DEBUG
+		ComputeCpuTrace::Scope scene_scope(trace, "scene_buffer", s_trace_frame);
+#endif
+		UpdateSceneBuffer(); // 更新
+	}
 
 	// Async Computeデモ(180フレームごとにコンピュートキューで検証計算を実行し、
 	// フェンス同期後にCPUで結果を読み戻して検証する).
@@ -167,9 +910,24 @@ void DirectX12::Update()
 	static bool s_demo_initialized = false;
 	if (!s_demo_initialized)
 	{
-		s_demo_initialized = s_async_compute_demo.Initialize(m_pDevice12.Get(), *this);
+		{
+#if _DEBUG
+			ComputeCpuTrace::Scope init_scope(trace, "compute.initialize", s_trace_frame);
+#endif
+			const bool demo_ok = s_async_compute_demo.Initialize(m_pDevice12.Get(), *this);
+#if _DEBUG
+			init_scope.SetResult(demo_ok ? 1 : 0);
+#endif
+			s_demo_initialized = demo_ok;
+		}
 	}
-	if (s_demo_initialized) { s_async_compute_demo.Tick(*this); }
+	if (s_demo_initialized)
+	{
+#if _DEBUG
+		ComputeCpuTrace::Scope tick_scope(trace, "compute.tick", s_trace_frame);
+#endif
+		s_async_compute_demo.Tick(*this);
+	}
 }
 
 void DirectX12::UpdateSceneBuffer()
@@ -228,6 +986,135 @@ void DirectX12::UpdateEditorSceneBuffer(const DirectX::XMMATRIX& View, const Dir
 	}
 }
 
+// 比較用スワップチェーンの準備完了待ち. タイムアウトは描画失敗ではなく「まだ描かない」の合図.
+bool DirectX12::WaitForPresentReady()
+{
+	if (m_hFrameLatencyWaitable == nullptr) { return true; }
+
+	const HANDLE waitable = m_hFrameLatencyWaitable;
+	// メッセージ/デバイス異常を拾う上限で、固定の遅延待ちではない.
+	constexpr DWORD kPollTimeoutMs = 100;
+
+#if _DEBUG
+	PresentWaitTrace& trace = GetPresentWaitTrace();
+	const bool trace_on = trace.IsEnabled();
+	std::chrono::steady_clock::time_point begin{};
+	std::chrono::steady_clock::time_point end{};
+	LARGE_INTEGER qpc_begin = {};
+	LARGE_INTEGER qpc_end = {};
+	unsigned long long completed_before = 0;
+	if (trace_on) {
+		begin = std::chrono::steady_clock::now();
+		if (m_pFence.Get() != nullptr) { completed_before = m_pFence->GetCompletedValue(); }
+		if (!::QueryPerformanceCounter(&qpc_begin)) { qpc_begin.QuadPart = 0; }
+	}
+#endif
+
+	const DWORD wait_result = ::MsgWaitForMultipleObjectsEx(1, &waitable, kPollTimeoutMs, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+	const DWORD wait_error = (wait_result == WAIT_FAILED) ? ::GetLastError() : 0;
+
+#if _DEBUG
+	if (trace_on) {
+		end = std::chrono::steady_clock::now();
+		if (!::QueryPerformanceCounter(&qpc_end)) { qpc_end.QuadPart = 0; }
+	}
+	const auto append_trace = [&](const char* event) {
+		if (!trace_on) { return; }
+		unsigned long long completed_after = 0;
+		if (m_pFence.Get() != nullptr) { completed_after = m_pFence->GetCompletedValue(); }
+		const double ms = std::chrono::duration<double, std::milli>(end - begin).count();
+		// 次フレームのフェンス値ではなく、最後に投入済みの値を残す.
+		trace.Append(event, static_cast<unsigned long long>(GetCurrentBackBufferIndex()), ms,
+			static_cast<unsigned long long>(m_FenceValue), completed_before, completed_after, -1, -1,
+			qpc_begin.QuadPart, qpc_end.QuadPart);
+	};
+#endif
+
+	if (wait_result == WAIT_OBJECT_0)
+	{
+#if _DEBUG
+		append_trace("present_ready");
+#endif
+		return true;
+	}
+
+	if (wait_result == WAIT_OBJECT_0 + 1)
+	{
+#if _DEBUG
+		append_trace("present_ready_message");
+#endif
+		return false;
+	}
+
+	if (wait_result == WAIT_TIMEOUT)
+	{
+#if _DEBUG
+		append_trace("present_ready_timeout");
+#endif
+		const HRESULT device_removed_reason = m_pDevice12->GetDeviceRemovedReason();
+		if (device_removed_reason != S_OK)
+		{
+			char message[256] = {};
+			sprintf_s(message, "WaitForPresentReady: GPU device removed. DeviceRemovedReason=0x%08lX\n",
+				static_cast<unsigned long>(device_removed_reason));
+			throw std::runtime_error(message);
+		}
+		return false;
+	}
+
+#if _DEBUG
+	append_trace("present_ready_failed");
+#endif
+	char message[256] = {};
+	sprintf_s(message, "WaitForPresentReady: unexpected wait result. Result=0x%08lX LastError=0x%08lX\n",
+		static_cast<unsigned long>(wait_result), static_cast<unsigned long>(wait_error));
+	throw std::runtime_error(message);
+}
+
+void DirectX12::WaitForFrameResources()
+{
+#if _DEBUG
+	// 関数全体の経過(純粋な待ち時間とは限らない). 高速時は待たずに戻る.
+	const bool trace_on = GetPresentWaitTrace().IsEnabled();
+	std::chrono::steady_clock::time_point begin{};
+	unsigned long long completed_before = 0;
+	if (trace_on) { begin = std::chrono::steady_clock::now(); }
+	const UINT frame_index = GetCurrentBackBufferIndex();
+	const unsigned long long target = static_cast<unsigned long long>(m_FrameFenceValues[frame_index]);
+	if (trace_on && m_pFence.Get() != nullptr) { completed_before = m_pFence->GetCompletedValue(); }
+	if (m_pFence->GetCompletedValue() < m_FrameFenceValues[frame_index]) {
+		WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FrameFenceValues[frame_index]);
+	}
+	if (trace_on) {
+		unsigned long long completed_after = 0;
+		if (m_pFence.Get() != nullptr) { completed_after = m_pFence->GetCompletedValue(); }
+		const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count();
+		GetPresentWaitTrace().Append("frame_resources", static_cast<unsigned long long>(frame_index), ms, target, completed_before, completed_after, -1, -1);
+	}
+#else
+	const UINT frame_index = GetCurrentBackBufferIndex();
+	if (m_pFence->GetCompletedValue() < m_FrameFenceValues[frame_index]) {
+		WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FrameFenceValues[frame_index]);
+	}
+#endif
+}
+
+#if _DEBUG
+void DirectX12::TraceInputPollEnd()
+{
+	PresentWaitTrace& trace = GetPresentWaitTrace();
+	// 無効時はスロットやフェンスにも触らない.
+	if (!trace.IsEnabled()) { return; }
+
+	LARGE_INTEGER tick = {};
+	// 取れなかった場合は0のまま出し、有効な時刻として扱わせない.
+	if (!::QueryPerformanceCounter(&tick)) { tick.QuadPart = 0; }
+
+	trace.Append("input_poll_end", static_cast<unsigned long long>(GetCurrentBackBufferIndex()), 0.0,
+		static_cast<unsigned long long>(m_FenceValue), 0, 0, -1, -1, tick.QuadPart, tick.QuadPart);
+}
+#endif
+
 void DirectX12::BeginDraw(bool UseOffscreenScene)
 {
 	if (m_SceneColorResizeRequested)
@@ -240,6 +1127,8 @@ void DirectX12::BeginDraw(bool UseOffscreenScene)
 	// このフレームで使うバックバッファのインデックス(EndDraw()まで使い回す).
 	m_FrameIndex = m_pSwapChain->GetCurrentBackBufferIndex();
 	m_bUseOffscreenScene = UseOffscreenScene;
+	m_GpuTimestampMask = 0;
+	m_GpuDuplicateTimestampMask = 0;
 
 	// このバックバッファ用のアロケータをGPUがまだ使用中でないか確認してからReset()する.
 	// (Reset()は「そのアロケータから確保したコマンドの実行がGPU側で全て終わっている」場合のみ有効.
@@ -247,9 +1136,7 @@ void DirectX12::BeginDraw(bool UseOffscreenScene)
 	// これによりPresentの直後に毎回GPUの完了を待つ必要がなくなり、CPUとGPUが並行して動ける).
 	// メイン3本+並列スロット全てが同一フレームの同一フェンス値で実行されるため、
 	// 1つのフェンス値で全部のアロケータの再利用可否を管理できる).
-	if (m_pFence->GetCompletedValue() < m_FrameFenceValues[m_FrameIndex]) {
-		WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FrameFenceValues[m_FrameIndex]);
-	}
+	WaitForFrameResources();
 
 	// メインリスト(前半/後半/終端)と並列記録スロットをフレーム先頭でまとめて初期化する.
 	for (UINT i = 0; i < MainListCount; ++i) {
@@ -358,6 +1245,16 @@ void DirectX12::RestoreMainRenderTargets()
 void DirectX12::CaptureForRewind()
 {
 	if (m_upFrameRewind) { m_upFrameRewind->Capture(); }
+}
+
+void DirectX12::ResetRewindHistory() noexcept
+{
+	if (m_upFrameRewind) { m_upFrameRewind->ResetHistory(); }
+}
+
+void DirectX12::SetRewindCaptureEnabled(bool Enabled) noexcept
+{
+	if (m_upFrameRewind) { m_upFrameRewind->SetCaptureEnabled(Enabled); }
 }
 
 // 巻き戻り逆再生を開始する.
@@ -537,6 +1434,9 @@ void DirectX12::OnWindowResize(UINT Width, UINT Height)
 		FrameBufferCount, Width, Height,
 		m_SwapChainDesc.Format, m_SwapChainDesc.Flags);
 
+	m_SwapChainDesc.Width = Width;
+	m_SwapChainDesc.Height = Height;
+
 	CreateRenderTarget(m_pRenderTargetViewHeap, m_pBackBuffer);
 	CreateDepthDesc(m_pDepthBuffer, m_pDepthHeap, m_pDepthSRVHeap);
 
@@ -550,11 +1450,11 @@ void DirectX12::ResizeSceneColorTarget(UINT Width, UINT Height)
 
 
 	D3D12_RESOURCE_DESC ColorResourceDesc = CD3DX12_RESOURCE_DESC::Tex2D(
-		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, Width, Height, 1, 1, 1, 0,
+		DXGI_FORMAT_R8G8B8A8_UNORM, Width, Height, 1, 1, 1, 0,
 		D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
 
 	D3D12_CLEAR_VALUE ColorClearValue = {};
-	ColorClearValue.Format    = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	ColorClearValue.Format    = DXGI_FORMAT_R8G8B8A8_UNORM;
 	ColorClearValue.Color[0]  = 0.0f;
 	ColorClearValue.Color[1]  = 0.0f;
 	ColorClearValue.Color[2]  = 0.0f;
@@ -589,7 +1489,7 @@ void DirectX12::ResizeSceneColorTarget(UINT Width, UINT Height)
 		IID_PPV_ARGS(m_pSceneColorRTVHeap.ReleaseAndGetAddressOf()));
 
 	D3D12_RENDER_TARGET_VIEW_DESC ColorRtvDesc = {};
-	ColorRtvDesc.Format        = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	ColorRtvDesc.Format        = DXGI_FORMAT_R8G8B8A8_UNORM;
 	ColorRtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
 
 	m_pDevice12->CreateRenderTargetView(
@@ -602,7 +1502,7 @@ void DirectX12::ResizeSceneColorTarget(UINT Width, UINT Height)
 
 	// ImGuiのSRVヒープ(スロット1)へ直接SRVを作成する(ImGui::Image()から参照できるようにするため).
 	D3D12_SHADER_RESOURCE_VIEW_DESC ColorSrvDesc = {};
-	ColorSrvDesc.Format                    = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	ColorSrvDesc.Format                    = DXGI_FORMAT_R8G8B8A8_UNORM;
 	ColorSrvDesc.ViewDimension              = D3D12_SRV_DIMENSION_TEXTURE2D;
 	ColorSrvDesc.Texture2D.MipLevels        = 1;
 	ColorSrvDesc.Shader4ComponentMapping    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
@@ -621,11 +1521,11 @@ void DirectX12::ResizeEditorSceneColorTarget(UINT Width, UINT Height)
 	m_pEditorSceneColorBuffer.Reset();
 
 	D3D12_RESOURCE_DESC ColorResourceDesc = CD3DX12_RESOURCE_DESC::Tex2D(
-		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, Width, Height, 1, 1, 1, 0,
+		DXGI_FORMAT_R8G8B8A8_UNORM, Width, Height, 1, 1, 1, 0,
 		D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
 
 	D3D12_CLEAR_VALUE ColorClearValue = {};
-	ColorClearValue.Format    = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	ColorClearValue.Format    = DXGI_FORMAT_R8G8B8A8_UNORM;
 	ColorClearValue.Color[0]  = 0.0f;
 	ColorClearValue.Color[1]  = 0.0f;
 	ColorClearValue.Color[2]  = 0.0f;
@@ -659,7 +1559,7 @@ void DirectX12::ResizeEditorSceneColorTarget(UINT Width, UINT Height)
 		IID_PPV_ARGS(m_pEditorSceneColorRTVHeap.ReleaseAndGetAddressOf()));
 
 	D3D12_RENDER_TARGET_VIEW_DESC ColorRtvDesc = {};
-	ColorRtvDesc.Format        = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	ColorRtvDesc.Format        = DXGI_FORMAT_R8G8B8A8_UNORM;
 	ColorRtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
 
 	m_pDevice12->CreateRenderTargetView(
@@ -672,7 +1572,7 @@ void DirectX12::ResizeEditorSceneColorTarget(UINT Width, UINT Height)
 
 	// ImGuiのSRVヒープ(スロット2)へ直接SRVを作成する(ImGui::Image()から参照できるようにするため).
 	D3D12_SHADER_RESOURCE_VIEW_DESC ColorSrvDesc = {};
-	ColorSrvDesc.Format                    = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	ColorSrvDesc.Format                    = DXGI_FORMAT_R8G8B8A8_UNORM;
 	ColorSrvDesc.ViewDimension              = D3D12_SRV_DIMENSION_TEXTURE2D;
 	ColorSrvDesc.Texture2D.MipLevels        = 1;
 	ColorSrvDesc.Shader4ComponentMapping    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
@@ -796,6 +1696,8 @@ void DirectX12::EndDraw()
 {
 	// 終端リストへPRESENT遷移とクエリ解決を記録する(全リストの中で最後に実行される).
 	ID3D12GraphicsCommandList* p_final_list = m_pCmdLists[RenderBatchOrder::MainFinal].Get();
+	m_ActiveMainListIndex = RenderBatchOrder::MainFinal;
+	Profiler::Instance().GpuEnd("GPU:Frame");
 
 	auto barrier = CD3DX12_RESOURCE_BARRIER::Transition(m_pBackBuffer[m_FrameIndex].Get(),
 		D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
@@ -818,6 +1720,14 @@ void DirectX12::EndDraw()
 		}
 	}
 
+	// 記録しなかったリストも、次フレームのReset前に閉じる.
+	for (UINT slot = 0; slot < ParallelRecordSlotCount; ++slot) {
+		if (!m_bParallelSlotClosed[slot]) {
+			MyAssert::IsFailed(_T("未使用の並列コマンドリストを閉じる"),
+				&ID3D12GraphicsCommandList::Close, m_pParallelCmdLists[slot].Get());
+		}
+	}
+
 	// 全コマンドリストを実行順(RenderBatchOrder::Build()の規則)に並べ、
 	// 1回のExecuteCommandLists()へまとめて渡す(仕様: 待ち合わせ後に一括実行).
 	const std::vector<UINT> ExecuteOrder = RenderBatchOrder::Build(m_bParallelSlotClosed, ParallelRecordSlotCount);
@@ -835,16 +1745,99 @@ void DirectX12::EndDraw()
 		}
 	}
 
+	// 完了フェンスを発行できない場合は待機へ進ませない.
+	const auto terminate_graphics_submission = [this](const char* p_operation, HRESULT result)
+	{
+		const HRESULT device_removed_reason = m_pDevice12->GetDeviceRemovedReason();
+		char message[256] = {};
+		sprintf_s(message, "DirectX12::EndDraw %s failed. HRESULT=0x%08lX Slot=%u FenceValue=%llu DeviceRemovedReason=0x%08lX\n",
+			p_operation,
+			static_cast<unsigned long>(result),
+			static_cast<unsigned int>(m_FrameIndex),
+			static_cast<unsigned long long>(m_FenceValue),
+			static_cast<unsigned long>(device_removed_reason));
+		OutputDebugStringA(message);
+		std::terminate();
+	};
+
+#if _DEBUG
+	// 3行は1フレームの計測組で、単独の完了時刻ではない.
+	const bool present_trace_on = GetPresentWaitTrace().IsEnabled();
+	const unsigned int present_trace_slot = m_FrameIndex;
+	std::chrono::steady_clock::time_point exec_begin{};
+	std::chrono::steady_clock::time_point exec_end{};
+	std::chrono::steady_clock::time_point present_end{};
+	std::chrono::steady_clock::time_point signal_end{};
+	LARGE_INTEGER qpc_execute_begin = {};
+	LARGE_INTEGER qpc_execute_end = {};
+	LARGE_INTEGER qpc_present_end = {};
+	LARGE_INTEGER qpc_signal_end = {};
+	unsigned long long present_completed_before = 0;
+	if (present_trace_on) {
+		exec_begin = std::chrono::steady_clock::now();
+		if (m_pFence.Get() != nullptr) { present_completed_before = m_pFence->GetCompletedValue(); }
+		if (!::QueryPerformanceCounter(&qpc_execute_begin)) { qpc_execute_begin.QuadPart = 0; }
+	}
+	m_pCmdQueue->ExecuteCommandLists(NumLists, CmdListsToExecute);
+	if (present_trace_on) {
+		exec_end = std::chrono::steady_clock::now();
+		if (!::QueryPerformanceCounter(&qpc_execute_end)) { qpc_execute_end.QuadPart = 0; }
+	}
+	// SwapChain の Present を呼び出す (ここで一度だけ行われる)
+	HRESULT present_trace_hr = m_pSwapChain->Present(GetPresentSyncIntervalForCompare(), 0);
+	if (present_trace_on) {
+		present_end = std::chrono::steady_clock::now();
+		if (!::QueryPerformanceCounter(&qpc_present_end)) { qpc_present_end.QuadPart = 0; }
+	}
+	if (FAILED(present_trace_hr)) {
+		terminate_graphics_submission("Present", present_trace_hr);
+	}
+	// このフレームの完了を示すフェンス値を発行するだけで、ここでは待たない.
+	// (待つのは次にこのバックバッファ番号(m_FrameIndex)を使うBeginDraw()の役目.
+	// そちらは通常FrameBufferCountフレーム分後なので、実質待たずに済むことがほとんど).
+	HRESULT signal_trace_hr = m_pCmdQueue->Signal(m_pFence.Get(), ++m_FenceValue);
+	if (present_trace_on) {
+		signal_end = std::chrono::steady_clock::now();
+		if (!::QueryPerformanceCounter(&qpc_signal_end)) { qpc_signal_end.QuadPart = 0; }
+	}
+	if (FAILED(signal_trace_hr)) {
+		terminate_graphics_submission("Signal", signal_trace_hr);
+	}
+	m_FrameFenceValues[m_FrameIndex] = m_FenceValue;
+	if (present_trace_on) {
+		unsigned long long present_completed_after = 0;
+		if (m_pFence.Get() != nullptr) { present_completed_after = m_pFence->GetCompletedValue(); }
+		const unsigned long long trace_slot = static_cast<unsigned long long>(present_trace_slot);
+		const unsigned long long trace_target = static_cast<unsigned long long>(m_FenceValue);
+		const double exec_ms = std::chrono::duration<double, std::milli>(exec_end - exec_begin).count();
+		const double present_ms = std::chrono::duration<double, std::milli>(present_end - exec_end).count();
+		const double signal_ms = std::chrono::duration<double, std::milli>(signal_end - present_end).count();
+		PresentWaitTrace& trace = GetPresentWaitTrace();
+		trace.Append("queue_execute", trace_slot, exec_ms, trace_target, present_completed_before, present_completed_after, -1, -1,
+			qpc_execute_begin.QuadPart, qpc_execute_end.QuadPart);
+		trace.Append("present", trace_slot, present_ms, trace_target, present_completed_before, present_completed_after, static_cast<long long>(present_trace_hr), -1,
+			qpc_execute_end.QuadPart, qpc_present_end.QuadPart);
+		trace.Append("frame_signal", trace_slot, signal_ms, trace_target, present_completed_before, present_completed_after, -1, static_cast<long long>(signal_trace_hr),
+			qpc_present_end.QuadPart, qpc_signal_end.QuadPart);
+	}
+#else
 	m_pCmdQueue->ExecuteCommandLists(NumLists, CmdListsToExecute);
 
 	// SwapChain の Present を呼び出す (ここで一度だけ行われる)
-	m_pSwapChain->Present(1, 0);
+	const HRESULT present_hr = m_pSwapChain->Present(GetPresentSyncIntervalForCompare(), 0);
+	if (FAILED(present_hr)) {
+		terminate_graphics_submission("Present", present_hr);
+	}
 
 	// このフレームの完了を示すフェンス値を発行するだけで、ここでは待たない.
 	// (待つのは次にこのバックバッファ番号(m_FrameIndex)を使うBeginDraw()の役目.
 	// そちらは通常FrameBufferCountフレーム分後なので、実質待たずに済むことがほとんど).
-	m_pCmdQueue->Signal(m_pFence.Get(), ++m_FenceValue);
+	const HRESULT signal_hr = m_pCmdQueue->Signal(m_pFence.Get(), ++m_FenceValue);
+	if (FAILED(signal_hr)) {
+		terminate_graphics_submission("Signal", signal_hr);
+	}
 	m_FrameFenceValues[m_FrameIndex] = m_FenceValue;
+#endif
 }
 
 // スワップチェーンを取得.
@@ -883,41 +1876,67 @@ void DirectX12::CreateGpuQueryResources()
 		return;
 	}
 
-	m_pCmdQueue->GetTimestampFrequency(&m_GpuTimestampFrequency);
+	if (FAILED(m_pCmdQueue->GetTimestampFrequency(&m_GpuTimestampFrequency))) {
+		m_GpuTimestampFrequency = 0;
+	}
 }
 
 // タイムスタンプの記録を積む.
 void DirectX12::WriteGpuTimestamp(UINT IndexInFrame)
 {
-	if (!m_pGpuQueryHeap || IndexInFrame >= MaxGpuTimestamps) { return; }
+	if (!IsGpuProfilingAvailable() || IndexInFrame >= MaxGpuTimestamps) { return; }
+	const UINT bit = 1u << IndexInFrame;
+	if ((m_GpuTimestampMask & bit) != 0) {
+		m_GpuDuplicateTimestampMask |= bit;
+		return;
+	}
 	CurrentMainCmdList()->EndQuery(m_pGpuQueryHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP,
 		m_FrameIndex * MaxGpuTimestamps + IndexInFrame);
+	m_GpuTimestampMask |= bit;
 }
 
-// 記録したクエリ結果を読み取りバッファへ解決する.
+// 未記録のクエリは解決しない. 出力先オフセットは要素数ではなくバイト数.
 void DirectX12::ResolveGpuQueries()
 {
-	if (!m_pGpuQueryHeap || !m_pGpuQueryReadback) { return; }
-
-	CurrentMainCmdList()->ResolveQueryData(m_pGpuQueryHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP,
-		m_FrameIndex * MaxGpuTimestamps, MaxGpuTimestamps,
-		m_pGpuQueryReadback.Get(), m_FrameIndex * MaxGpuTimestamps);
+	if (!IsGpuProfilingAvailable()) { return; }
+	for (UINT index = 0; index < MaxGpuTimestamps; ++index) {
+		if ((m_GpuTimestampMask & (1u << index)) == 0) { continue; }
+		const UINT query_index = m_FrameIndex * MaxGpuTimestamps + index;
+		CurrentMainCmdList()->ResolveQueryData(m_pGpuQueryHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP,
+			query_index, 1, m_pGpuQueryReadback.Get(),
+			static_cast<UINT64>(query_index) * sizeof(std::uint64_t));
+	}
+	m_ResolvedGpuTimestampMasks[m_FrameIndex] = m_GpuTimestampMask;
+	m_ResolvedGpuDuplicateMasks[m_FrameIndex] = m_GpuDuplicateTimestampMask;
 }
 
-// 完了済みフレームのタイムスタンプ差分をミリ秒で取得する.
+// BeginDraw後、次のGPU投入前に前回の同じバックバッファの結果を読む.
 float DirectX12::ReadGpuMilliseconds(UINT StartIndexInFrame, UINT EndIndexInFrame) const
 {
-	if (!m_pMappedGpuQueries || m_GpuTimestampFrequency == 0 ||
-		StartIndexInFrame >= MaxGpuTimestamps || EndIndexInFrame >= MaxGpuTimestamps) { return -1.0f; }
-
-	// 現在のバックバッファインデックス領域はBeginDraw()でフェンス待ち済み(2フレーム前完了)のため安全に読める.
+	if (!IsGpuProfilingAvailable()) { return GpuTimingUnavailable; }
+	if (StartIndexInFrame >= MaxGpuTimestamps || EndIndexInFrame >= MaxGpuTimestamps ||
+		StartIndexInFrame == EndIndexInFrame) { return GpuTimingInvalid; }
+	const UINT64 completed = m_pFence->GetCompletedValue();
+	if (completed == UINT64_MAX) { return GpuTimingInvalid; }
+	if (m_FrameFenceValues[m_FrameIndex] == 0 || completed < m_FrameFenceValues[m_FrameIndex]) {
+		return GpuTimingPending;
+	}
+	const UINT pair_mask = (1u << StartIndexInFrame) | (1u << EndIndexInFrame);
+	const UINT recorded = m_ResolvedGpuTimestampMasks[m_FrameIndex] & pair_mask;
+	if (recorded == 0) { return GpuTimingNotRecorded; }
+	if (recorded != pair_mask || (m_ResolvedGpuDuplicateMasks[m_FrameIndex] & pair_mask) != 0) {
+		return GpuTimingInvalid;
+	}
 	const std::uint64_t start = m_pMappedGpuQueries[m_FrameIndex * MaxGpuTimestamps + StartIndexInFrame];
-	const std::uint64_t end   = m_pMappedGpuQueries[m_FrameIndex * MaxGpuTimestamps + EndIndexInFrame];
-	if (end <= start) { return -1.0f; } // 未記録 or 同一フレーム未完了.
-
+	const std::uint64_t end = m_pMappedGpuQueries[m_FrameIndex * MaxGpuTimestamps + EndIndexInFrame];
+	if (start == 0 || end < start) { return GpuTimingInvalid; }
+#if _DEBUG
+	GetGpuClockCorrelationTrace().Record(m_pCmdQueue.Get(), m_FrameIndex, m_FrameFenceValues[m_FrameIndex], completed,
+		StartIndexInFrame, EndIndexInFrame, static_cast<unsigned long long>(start), static_cast<unsigned long long>(end),
+		m_GpuTimestampFrequency);
+#endif
 	return static_cast<float>(static_cast<double>(end - start) / static_cast<double>(m_GpuTimestampFrequency) * 1000.0);
 }
-
 // DirectX12デバイスを取得.
 const MyComPtr<ID3D12Device> DirectX12::GetDevice()
 {
@@ -934,7 +1953,7 @@ const MyComPtr<ID3D12GraphicsCommandList> DirectX12::GetCommandList()
 }
 
 // テクスチャを取得.
-MyComPtr<ID3D12Resource> DirectX12::GetTextureByPath(const char* texpath)
+MyComPtr<ID3D12Resource> DirectX12::GetTextureByPath(const char* texpath, const CpuTextureData* Prepared)
 {
 	// リソーステーブル内を検索.
 	auto [iterator, Result] = m_ResourceTable.emplace(
@@ -944,7 +1963,7 @@ MyComPtr<ID3D12Resource> DirectX12::GetTextureByPath(const char* texpath)
 
 	if (Result) {
 		// パスが未定義だった場合生成する.
-		iterator->second = CreateTextureFromFile(texpath);
+		iterator->second = CreateTextureFromFile(texpath, Prepared);
 	}
 
 	// マップ内のリソースを返す
@@ -978,43 +1997,131 @@ void DirectX12::GraphicsWaitComputeFence(UINT64 Value)
 // GPUの完了待ち.
 void DirectX12::WaitForGPU()
 {
+#if _DEBUG
+	// slotは直近のm_FrameIndexで、BeginDraw前の現行番号とは限らない.
+	const bool trace_on = GetPresentWaitTrace().IsEnabled();
+	const unsigned int trace_slot = m_FrameIndex;
+	std::chrono::steady_clock::time_point begin{};
+	unsigned long long completed_before = 0;
+	if (trace_on) {
+		begin = std::chrono::steady_clock::now();
+		if (m_pFence.Get() != nullptr) { completed_before = m_pFence->GetCompletedValue(); }
+	}
+	HRESULT signal_hr_value = m_pCmdQueue->Signal(m_pFence.Get(), ++m_FenceValue);
+	if (m_pFence->GetCompletedValue() < m_FenceValue) {
+		WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FenceValue);
+	}
+	if (trace_on) {
+		unsigned long long completed_after = 0;
+		if (m_pFence.Get() != nullptr) { completed_after = m_pFence->GetCompletedValue(); }
+		const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count();
+		GetPresentWaitTrace().Append("explicit_gpu", static_cast<unsigned long long>(trace_slot), ms,
+			static_cast<unsigned long long>(m_FenceValue), completed_before, completed_after, -1, static_cast<long long>(signal_hr_value));
+	}
+#else
 	m_pCmdQueue->Signal(m_pFence.Get(), ++m_FenceValue);
 
 	if (m_pFence->GetCompletedValue() < m_FenceValue) {
 		WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FenceValue);
 	}
+#endif
 }
 
 // FenceがTargetValueへ到達するまで待つ(BeginDraw/WaitForGPU/UploadBufferSync共通. 詳細はヘッダのコメント参照).
 void DirectX12::WaitFenceOrTerminateOnDeviceLoss(ID3D12Fence* Fence, HANDLE Event, UINT64 TargetValue)
 {
-	if (Event == nullptr) {
-		OutputDebugString(L"Failed to create event!\n");
-		return;
+	// 完了確認できない場合は資源を再利用しない.
+	if (Fence == nullptr || Event == nullptr || Event == INVALID_HANDLE_VALUE) {
+		char message[256] = {};
+		sprintf_s(message, "WaitFenceOrTerminateOnDeviceLoss: invalid fence/event. Fence=%p Event=%p Target=%llu\n",
+			static_cast<const void*>(Fence), Event, static_cast<unsigned long long>(TargetValue));
+		OutputDebugStringA(message);
+		std::terminate();
 	}
 
-	Fence->SetEventOnCompletion(TargetValue, Event);
+#if _DEBUG
+	// 関数全体の時間だけでは登録API/イベント待機/CPU復帰遅延を分離できないため、その区間も残す.
+	FenceWaitDetailTrace& fence_detail = GetFenceWaitDetailTrace();
+	const bool fence_detail_on = fence_detail.IsEnabled();
+	long long fence_register_begin = 0;
+	long long fence_register_end = 0;
+	if (fence_detail_on) { fence_register_begin = fence_detail.BeginRegister(); }
+	const HRESULT fence_register_hr = Fence->SetEventOnCompletion(TargetValue, Event);
+	if (fence_detail_on) { fence_register_end = fence_detail.EndRegister(); }
+#else
+	const HRESULT fence_register_hr = Fence->SetEventOnCompletion(TargetValue, Event);
+#endif
+
+	if (FAILED(fence_register_hr)) {
+		char message[256] = {};
+		sprintf_s(message, "WaitFenceOrTerminateOnDeviceLoss: SetEventOnCompletion failed. Target=%llu HRESULT=0x%08lX\n",
+			static_cast<unsigned long long>(TargetValue), static_cast<unsigned long>(fence_register_hr));
+		OutputDebugStringA(message);
+#if _DEBUG
+		if (fence_detail_on) {
+			fence_detail.Record(TargetValue, fence_register_begin, fence_register_end,
+				0, static_cast<long long>(WAIT_FAILED), static_cast<long long>(fence_register_hr));
+		}
+#endif
+		std::terminate();
+	}
 
 	constexpr DWORD kFenceWaitTimeoutMs = 5000;
-	while (WaitForSingleObject(Event, kFenceWaitTimeoutMs) == WAIT_TIMEOUT)
+	DWORD fence_wait_result = WAIT_OBJECT_0;
+#if _DEBUG
+	unsigned long long fence_wait_calls = 0;
+#endif
+	for (;;)
 	{
-		const HRESULT device_removed_reason = m_pDevice12->GetDeviceRemovedReason();
-		if (device_removed_reason != S_OK)
-		{
-			char message[256] = {};
-			sprintf_s(message, "WaitFenceOrTerminateOnDeviceLoss: GPU device removed. DeviceRemovedReason=0x%08lX\n",
-				static_cast<unsigned long>(device_removed_reason));
-			OutputDebugStringA(message);
+#if _DEBUG
+		++fence_wait_calls;
+#endif
+		fence_wait_result = WaitForSingleObject(Event, kFenceWaitTimeoutMs);
+		if (fence_wait_result == WAIT_OBJECT_0) { break; }
 
-			// 通常のフェンス値はデバイスロスト後は二度と到達しないため、
-			// INFINITEで待ち続けると無応答のまま永久ハングする(実際に発生した既知の不具合).
-			// 復旧処理は未実装のため、既存のCrashDumpHandlerでダンプを残して終了する.
-			std::terminate();
+		if (fence_wait_result == WAIT_TIMEOUT)
+		{
+			const HRESULT device_removed_reason = m_pDevice12->GetDeviceRemovedReason();
+			if (device_removed_reason != S_OK)
+			{
+				char message[256] = {};
+				sprintf_s(message, "WaitFenceOrTerminateOnDeviceLoss: GPU device removed. DeviceRemovedReason=0x%08lX\n",
+					static_cast<unsigned long>(device_removed_reason));
+				OutputDebugStringA(message);
+
+				// 通常のフェンス値はデバイスロスト後は二度と到達しないため、
+				// INFINITEで待ち続けると無応答のまま永久ハングする(実際に発生した既知の不具合).
+				// 復旧処理は未実装のため、既存のCrashDumpHandlerでダンプを残して終了する.
+				std::terminate();
+			}
+
+			// デバイスは生きているが単に重い(GPU負荷/ドライバ処理待ち)場合は待ち直す.
+			OutputDebugString(L"WaitFenceOrTerminateOnDeviceLoss: fence wait exceeded 5s, device alive, retrying...\n");
+			continue;
 		}
 
-		// デバイスは生きているが単に重い(GPU負荷/ドライバ処理待ち)場合は待ち直す.
-		OutputDebugString(L"WaitFenceOrTerminateOnDeviceLoss: fence wait exceeded 5s, device alive, retrying...\n");
+		// 他のAPIで上書きされる前に退避する.
+		DWORD wait_error = 0;
+		if (fence_wait_result == WAIT_FAILED) { wait_error = GetLastError(); }
+		char message[256] = {};
+		sprintf_s(message, "WaitFenceOrTerminateOnDeviceLoss: fence wait did not complete. Target=%llu WaitResult=0x%08lX LastError=0x%08lX\n",
+			static_cast<unsigned long long>(TargetValue), static_cast<unsigned long>(fence_wait_result), static_cast<unsigned long>(wait_error));
+		OutputDebugStringA(message);
+#if _DEBUG
+		if (fence_detail_on) {
+			fence_detail.Record(TargetValue, fence_register_begin, fence_register_end,
+				fence_wait_calls, static_cast<long long>(fence_wait_result), static_cast<long long>(fence_register_hr));
+		}
+#endif
+		std::terminate();
 	}
+
+#if _DEBUG
+	if (fence_detail_on) {
+		fence_detail.Record(TargetValue, fence_register_begin, fence_register_end,
+			fence_wait_calls, static_cast<long long>(fence_wait_result), static_cast<long long>(fence_register_hr));
+	}
+#endif
 }
 
 // DXGIの生成.
@@ -1104,6 +2211,8 @@ void DirectX12::CreateCommandObject(
 			m_pCmdAllocators[0][ListIdx].Get(),	// アロケータへのポインタ(最初のフレームで使う分).
 			nullptr,							// ダミーの初期パイプラインが設定される?
 			IID_PPV_ARGS(m_pCmdLists[ListIdx].ReleaseAndGetAddressOf()));				// (Out) コマンドリスト.
+		MyAssert::IsFailed(_T("初回コマンドリストを閉じる(メイン)"),
+			&ID3D12GraphicsCommandList::Close, m_pCmdLists[ListIdx].Get());
 	}
 
 	for (UINT Slot = 0; Slot < ParallelRecordSlotCount; ++Slot) {
@@ -1115,6 +2224,8 @@ void DirectX12::CreateCommandObject(
 			m_pParallelCmdAllocators[0][Slot].Get(),
 			nullptr,
 			IID_PPV_ARGS(m_pParallelCmdLists[Slot].ReleaseAndGetAddressOf()));
+		MyAssert::IsFailed(_T("初回コマンドリストを閉じる(並列)"),
+			&ID3D12GraphicsCommandList::Close, m_pParallelCmdLists[Slot].Get());
 	}
 
 	// コマンドキュー構造体の作成.
@@ -1146,6 +2257,13 @@ void DirectX12::CreateCommandObject(
 // スワップチェーンの作成.
 void DirectX12::CreateSwapChain(MyComPtr<IDXGISwapChain4>& SwapChain)
 {
+	const bool waitable_compare = IsPresentWaitableCompareEnabled();
+	// 待機オブジェクトを有効にするとフレームレイテンシ上限が効くため、SyncInterval=1のときだけ比較する.
+	if (waitable_compare && GetPresentSyncIntervalForCompare() != 1)
+	{
+		throw std::invalid_argument("SENZAN_PRESENT_WAITABLE_COMPARE requires SENZAN_PRESENT_SYNC_COMPARE=1 or unset.");
+	}
+
 	// スワップ チェーン構造体の設定.
 	DXGI_SWAP_CHAIN_DESC1 SwapChainDesc = {};
 	SwapChainDesc.Width = WND_W;									//  画面の幅.
@@ -1154,12 +2272,16 @@ void DirectX12::CreateSwapChain(MyComPtr<IDXGISwapChain4>& SwapChain)
 	SwapChainDesc.Stereo = false;									//  全画面モードかどうか.
 	SwapChainDesc.SampleDesc.Count = 1;								//  ピクセル当たりのマルチサンプルの数.
 	SwapChainDesc.SampleDesc.Quality = 0;							//  品質レベル(0~1).
-	SwapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;	//  ﾊﾞｯｸﾊﾞｯﾌｧのメモリ量.
+	SwapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT | DXGI_USAGE_SHADER_INPUT; // 合成結果をシェーダーから読む.
 	SwapChainDesc.BufferCount = FrameBufferCount;					//  ﾊﾞｯｸﾊﾞｯﾌｧの数(コマンドアロケータの数と合わせる).
 	SwapChainDesc.Scaling = DXGI_SCALING_STRETCH;					//  ﾊﾞｯｸﾊﾞｯﾌｧのｻｲｽﾞがﾀｰｹﾞｯﾄと等しくない場合のｻｲｽﾞ変更の動作.
 	SwapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;		//  ﾌﾘｯﾌﾟ後は素早く破棄.
 	SwapChainDesc.AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;			//  ｽﾜｯﾌﾟﾁｪｰﾝ,ﾊﾞｯｸﾊﾞｯﾌｧの透過性の動作
 	SwapChainDesc.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH;	//  ｽﾜｯﾌﾟﾁｪｰﾝ動作のｵﾌﾟｼｮﾝ(ｳｨﾝﾄﾞｳﾌﾙｽｸ切り替え可能ﾓｰﾄﾞ).
+	if (waitable_compare)
+	{
+		SwapChainDesc.Flags |= DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
+	}
 
 	MyAssert::IsFailed(
 		_T("スワップチェーンの作成"),
@@ -1175,6 +2297,37 @@ void DirectX12::CreateSwapChain(MyComPtr<IDXGISwapChain4>& SwapChain)
 		_T("スワップチェーンディスクリプションの取得"),
 		&IDXGISwapChain1::GetDesc1, SwapChain.Get(),
 		&m_SwapChainDesc); // m_SwapChainDesc に格納
+
+	if (waitable_compare)
+	{
+		// 作成時のインターフェースがv4とは限らないため、待機オブジェクト用に別途取り直す.
+		MyComPtr<IDXGISwapChain2> swap_chain2;
+		const HRESULT query_hr = SwapChain->QueryInterface(IID_PPV_ARGS(swap_chain2.ReleaseAndGetAddressOf()));
+		if (FAILED(query_hr))
+		{
+			char message[256] = {};
+			sprintf_s(message, "Present waitable compare: IDXGISwapChain2 query failed. HRESULT=0x%08lX\n", static_cast<unsigned long>(query_hr));
+			throw std::runtime_error(message);
+		}
+
+		const HRESULT latency_hr = swap_chain2->SetMaximumFrameLatency(1);
+		if (FAILED(latency_hr))
+		{
+			char message[256] = {};
+			sprintf_s(message, "Present waitable compare: SetMaximumFrameLatency(1) failed. HRESULT=0x%08lX\n", static_cast<unsigned long>(latency_hr));
+			throw std::runtime_error(message);
+		}
+
+		// ハンドルは1度だけ受け取り、nullなら有効化に失敗したものとして扱う.
+		if (m_hFrameLatencyWaitable == nullptr)
+		{
+			m_hFrameLatencyWaitable = swap_chain2->GetFrameLatencyWaitableObject();
+			if (m_hFrameLatencyWaitable == nullptr)
+			{
+				throw std::runtime_error("Present waitable compare: GetFrameLatencyWaitableObject returned null.");
+			}
+		}
+	}
 }
 
 // レンダーターゲットの作成.
@@ -1211,9 +2364,9 @@ void DirectX12::CreateRenderTarget(
 	// バックバッファをヒープの数分宣言.
 	BackBuffer.resize(SwcDesc.BufferCount);
 
-	// SRGBレンダーターゲットビュー設定.
+	// 描画パイプラインとビューの形式を揃える.
 	D3D12_RENDER_TARGET_VIEW_DESC RTVDesc = {};
-	RTVDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	RTVDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 	RTVDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
 
 	// バックバファの数分.
@@ -1589,32 +2742,118 @@ void DirectX12::UploadBuffersSync(const std::vector<DX12BufferUploadRequest>& Re
 }
 
 // テクスチャ名からテクスチャバッファ作成、中身をコピーする.
-MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath)
+MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath, const CpuTextureData* Prepared)
 {
-	std::string TexPath = Texpath;
-	DirectX::TexMetadata Metadata = {};
-	DirectX::ScratchImage ScratchImg = {};
+#if _DEBUG
+	// 無効時は時刻も取らない.
+	char trace_path[1024] = {};
+	const DWORD trace_path_length = GetEnvironmentVariableA("SENZAN_TEXTURE_LOAD_TRACE", trace_path, sizeof(trace_path));
+	const bool trace_enabled = trace_path_length > 0 && trace_path_length < sizeof(trace_path);
+	std::chrono::steady_clock::time_point trace_begin{};
+	std::chrono::steady_clock::time_point trace_decode_end{};
+	std::chrono::steady_clock::time_point trace_default_alloc_end{};
+	std::chrono::steady_clock::time_point trace_footprints_end{};
+	std::chrono::steady_clock::time_point trace_upload_alloc_end{};
+	std::chrono::steady_clock::time_point trace_command_setup_end{};
+	std::chrono::steady_clock::time_point trace_update_subresources_end{};
+	std::chrono::steady_clock::time_point trace_prepare_end{};
+	std::chrono::steady_clock::time_point trace_submit_end{};
+	std::chrono::steady_clock::time_point trace_wait_end{};
+	std::chrono::steady_clock::time_point trace_finalize_end{};
+	if (trace_enabled) {
+		trace_begin = std::chrono::steady_clock::now();
+	}
+#endif
 
-	std::wstring wTexPath = MyString::StringToWString(TexPath);
-	auto Extension = MyFilePath::GetExtension(TexPath);
+	// 先読み画像は所有者を残したまま、転送完了まで参照する.
+	const DirectX::TexMetadata* p_metadata = nullptr;
+	const DirectX::ScratchImage* p_image = nullptr;
+	DirectX::TexMetadata decoded_metadata = {};
+	DirectX::ScratchImage decoded_image = {};
 
-	HRESULT Result = m_LoadLambdaTable[Extension](wTexPath, &Metadata, ScratchImg);
+#if _DEBUG
+	// 既定OFF、明示時のみ照合する.
+	unsigned long long cooked_cache_hit = 0;
+#endif
+	HRESULT Result = E_FAIL;
 
-	if (FAILED(Result)) {
-		// テクスチャ1枚の欠損でアプリ全体をブロックしないよう、モーダル表示はせず
-		// ログのみに留める(呼び出し側がnullptrを見てデフォルトテクスチャへフォールバックする).
-		std::string_view ErrorMessage = MyAssert::HResultToJapanese(Result);
-		std::cerr << "Texture Load Error(" << TexPath << "): " << ErrorMessage << std::endl;
-		return MyComPtr<ID3D12Resource>();
+	if (Prepared != nullptr)
+	{
+		p_metadata = &Prepared->GetMetadata();
+		p_image = &Prepared->GetImage();
+	}
+	else
+	{
+		const std::string TexPath = Texpath;
+		const std::wstring wTexPath = MyString::StringToWString(TexPath);
+		const std::string Extension = MyFilePath::GetExtension(TexPath);
+
+#if _DEBUG
+		bool cooked_enabled = false;
+		wchar_t cooked_dir[1024] = {};
+		{
+			char compare_flag[8] = {};
+			const DWORD flag_len = GetEnvironmentVariableA("SENZAN_TEXTURE_COOK_COMPARE", compare_flag, sizeof(compare_flag));
+			if (flag_len == 1 && compare_flag[0] == '1') {
+				const DWORD dir_len = GetEnvironmentVariableW(L"SENZAN_TEXTURE_COOK_DIR", cooked_dir, 1024);
+				if (dir_len > 0 && dir_len < 1024) {
+					bool is_abs = false;
+					if (dir_len >= 3) {
+						const wchar_t c0 = cooked_dir[0];
+						const wchar_t c1 = cooked_dir[1];
+						const wchar_t c2 = cooked_dir[2];
+						if (((c0 >= L'A' && c0 <= L'Z') || (c0 >= L'a' && c0 <= L'z')) && c1 == L':' && (c2 == L'\\' || c2 == L'/')) {
+							is_abs = true;
+						}
+						else if (c0 == L'\\' && c1 == L'\\') {
+							is_abs = true;
+						}
+					}
+					if (is_abs) {
+						cooked_enabled = true;
+					}
+				}
+			}
+		}
+		if (cooked_enabled) {
+			if (CookedTextureCache::TryLoad(wTexPath.c_str(), cooked_dir, decoded_metadata, decoded_image)) {
+				Result = S_OK;
+				cooked_cache_hit = 1;
+			}
+			else {
+				Result = m_LoadLambdaTable[Extension](wTexPath, &decoded_metadata, decoded_image);
+			}
+		}
+		else {
+			Result = m_LoadLambdaTable[Extension](wTexPath, &decoded_metadata, decoded_image);
+		}
+#else
+		Result = m_LoadLambdaTable[Extension](wTexPath, &decoded_metadata, decoded_image);
+#endif
+
+		if (FAILED(Result)) {
+			// テクスチャ1枚の欠損でアプリ全体をブロックしないよう、モーダル表示はせず
+			// ログのみに留める(呼び出し側がnullptrを見てデフォルトテクスチャへフォールバックする).
+			std::string_view ErrorMessage = MyAssert::HResultToJapanese(Result);
+			std::cerr << "Texture Load Error(" << TexPath << "): " << ErrorMessage << std::endl;
+			return MyComPtr<ID3D12Resource>();
+		}
+		p_metadata = &decoded_metadata;
+		p_image = &decoded_image;
 	}
 
+#if _DEBUG
+	if (trace_enabled) {
+		trace_decode_end = std::chrono::steady_clock::now();
+	}
+#endif
 	// --- 1. GPUがシェーダーから読み取るためのデフォルトヒープ上のテクスチャリソースを作成 ---
 	D3D12_RESOURCE_DESC TexResDesc = CD3DX12_RESOURCE_DESC::Tex2D(
-		Metadata.format,
-		Metadata.width,
-		static_cast<UINT>(Metadata.height),
-		static_cast<UINT16>(Metadata.arraySize),
-		static_cast<UINT16>(Metadata.mipLevels)
+		p_metadata->format,
+		p_metadata->width,
+		static_cast<UINT>(p_metadata->height),
+		static_cast<UINT16>(p_metadata->arraySize),
+		static_cast<UINT16>(p_metadata->mipLevels)
 	);
 
 	MyComPtr<ID3D12Resource> textureResource = {};
@@ -1633,14 +2872,17 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath)
 	}
 
 	// --- 2. CPUからGPUへのデータ転送用の中間アップロードリソースを作成 ---
+#if _DEBUG
+	if (trace_enabled) { trace_default_alloc_end = std::chrono::steady_clock::now(); }
+#endif
 	UINT64 uploadBufferSize = 0;
 	std::vector<D3D12_SUBRESOURCE_DATA> subresources;
 
-	for (size_t arraySlice = 0; arraySlice < Metadata.arraySize; ++arraySlice)
+	for (size_t arraySlice = 0; arraySlice < p_metadata->arraySize; ++arraySlice)
 	{
-		for (size_t mipLevel = 0; mipLevel < Metadata.mipLevels; ++mipLevel)
+		for (size_t mipLevel = 0; mipLevel < p_metadata->mipLevels; ++mipLevel)
 		{
-			const DirectX::Image* img = ScratchImg.GetImage(mipLevel, arraySlice, 0);
+			const DirectX::Image* img = p_image->GetImage(mipLevel, arraySlice, 0);
 			if (!img) {
 				return MyComPtr<ID3D12Resource>();
 			}
@@ -1664,6 +2906,9 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath)
 		&uploadBufferSize
 	);
 
+#if _DEBUG
+	if (trace_enabled) { trace_footprints_end = std::chrono::steady_clock::now(); }
+#endif
 	MyComPtr<ID3D12Resource> textureUploadHeap = {}; // ローカル変数として MyComPtr を宣言
 
 	CD3DX12_HEAP_PROPERTIES heapPropsUpload(D3D12_HEAP_TYPE_UPLOAD);
@@ -1682,6 +2927,9 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath)
 	}
 
 	// --- 3. コマンドリストにコピーとバリアコマンドを追加 ---
+#if _DEBUG
+	if (trace_enabled) { trace_upload_alloc_end = std::chrono::steady_clock::now(); }
+#endif
 	// テクスチャロード専用の一時コマンドリストとアロケータを使用する
 	MyComPtr<ID3D12CommandAllocator> tempCmdAllocator;
 	MyComPtr<ID3D12GraphicsCommandList> tempCmdList;
@@ -1701,10 +2949,10 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath)
 		nullptr,
 		IID_PPV_ARGS(tempCmdList.ReleaseAndGetAddressOf()));
 
-	// 初期状態はクローズなので、リセットして開く
-	tempCmdList->Reset(tempCmdAllocator.Get(), nullptr);
-
 	// UpdateSubresources は CopyCommandList を引数に取る
+#if _DEBUG
+	if (trace_enabled) { trace_command_setup_end = std::chrono::steady_clock::now(); }
+#endif
 	UpdateSubresources(
 		tempCmdList.Get(), // tempCmdList を使用
 		textureResource.Get(),
@@ -1716,6 +2964,9 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath)
 	);
 
 	// テクスチャリソースをシェーダーリソース状態に遷移
+#if _DEBUG
+	if (trace_enabled) { trace_update_subresources_end = std::chrono::steady_clock::now(); }
+#endif
 	CD3DX12_RESOURCE_BARRIER textureBarrier = CD3DX12_RESOURCE_BARRIER::Transition(
 		textureResource.Get(),
 		D3D12_RESOURCE_STATE_COPY_DEST,
@@ -1725,6 +2976,11 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath)
 
 	tempCmdList->Close(); // コマンドリストを閉じる
 
+#if _DEBUG
+	if (trace_enabled) {
+		trace_prepare_end = std::chrono::steady_clock::now();
+	}
+#endif
 	// --- 4. コマンドリストを実行し、GPUの完了を待機 ---
 	ID3D12CommandList* ppCommandLists[] = { tempCmdList.Get() };
 	m_pCmdQueue->ExecuteCommandLists(_countof(ppCommandLists), ppCommandLists); // メインのキューで実行
@@ -1744,11 +3000,21 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath)
 	// キューにシグナルコマンドを積む
 	m_pCmdQueue->Signal(uploadFence.Get(), ++fenceValueForUpload);
 
+#if _DEBUG
+	if (trace_enabled) {
+		trace_submit_end = std::chrono::steady_clock::now();
+	}
+#endif
 	// イベントがシグナルされるまで待つ(INFINITEはGPUデバイスロスト時に無応答のまま
 	// 永久ハングするため使わない. BeginDraw/WaitForGPUと同じ理由).
 	if (uploadFence->GetCompletedValue() < fenceValueForUpload) {
 		WaitFenceOrTerminateOnDeviceLoss(uploadFence.Get(), uploadFenceEvent, fenceValueForUpload);
 	}
+#if _DEBUG
+	if (trace_enabled) {
+		trace_wait_end = std::chrono::steady_clock::now();
+	}
+#endif
 	// イベントハンドルをクローズ
 	if (uploadFenceEvent != nullptr) {
 		CloseHandle(uploadFenceEvent);
@@ -1759,6 +3025,39 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath)
 	// リソースを保持するために m_ResourceTable に追加する
 	m_ResourceTable[Texpath] = textureResource;
 
+#if _DEBUG
+	if (trace_enabled) {
+		trace_finalize_end = std::chrono::steady_clock::now();
+		auto to_ms = [](std::chrono::steady_clock::duration d) -> double {
+			double ms = std::chrono::duration<double, std::milli>(d).count();
+			if (ms < 0.0 || !std::isfinite(ms)) {
+				ms = 0.0;
+			}
+			return ms;
+		};
+		double decode_ms = to_ms(trace_decode_end - trace_begin);
+		double prepare_ms = to_ms(trace_prepare_end - trace_decode_end);
+		double submit_ms = to_ms(trace_submit_end - trace_prepare_end);
+		double wait_ms = to_ms(trace_wait_end - trace_submit_end);
+		double finalize_ms = to_ms(trace_finalize_end - trace_wait_end);
+		double total_ms = to_ms(trace_finalize_end - trace_begin);
+		unsigned long long load_index = s_TextureLoadIndex.fetch_add(1, std::memory_order_relaxed);
+		AppendTextureLoadTrace(trace_path, load_index, total_ms, decode_ms, prepare_ms, submit_ms, wait_ms, finalize_ms,
+			static_cast<unsigned long long>(p_metadata->width),
+			static_cast<unsigned long long>(p_metadata->height),
+			static_cast<unsigned long long>(p_metadata->arraySize),
+			static_cast<unsigned long long>(p_metadata->mipLevels),
+			static_cast<unsigned long long>(p_image->GetPixelsSize()),
+			static_cast<unsigned long long>(uploadBufferSize),
+			cooked_cache_hit,
+			to_ms(trace_default_alloc_end - trace_decode_end),
+			to_ms(trace_footprints_end - trace_default_alloc_end),
+			to_ms(trace_upload_alloc_end - trace_footprints_end),
+			to_ms(trace_command_setup_end - trace_upload_alloc_end),
+			to_ms(trace_update_subresources_end - trace_command_setup_end),
+			to_ms(trace_prepare_end - trace_update_subresources_end));
+	}
+#endif
 	return textureResource;
 }
 

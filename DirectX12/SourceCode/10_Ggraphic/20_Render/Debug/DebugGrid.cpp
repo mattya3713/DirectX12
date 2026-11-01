@@ -96,7 +96,7 @@ void DebugGrid::CreatePipeline()
 	pipeline_desc.InputLayout = { input_layout, _countof(input_layout) };
 	pipeline_desc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_LINE;
 	pipeline_desc.NumRenderTargets = 1;
-	pipeline_desc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	pipeline_desc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
 	pipeline_desc.DSVFormat = DXGI_FORMAT_D32_FLOAT;
 	pipeline_desc.SampleDesc.Count = 1;
 	MyAssert::IsFailed(_T("DebugGridのパイプライン作成"), &ID3D12Device::CreateGraphicsPipelineState,
@@ -146,7 +146,7 @@ void DebugGrid::Draw()
 	if (p_active_camera == nullptr || m_pMappedConstantBuffer == nullptr) {
 		return;
 	}
-	*m_pMappedConstantBuffer = p_active_camera->GetViewProjMatrix();
+	*m_pMappedConstantBuffer = DirectX::XMMatrixTranslation(0.0f, 0.0f, m_OffsetZ) * p_active_camera->GetViewProjMatrix();
 
 	ID3D12GraphicsCommandList* p_command_list = m_Dx12.GetCommandList().Get();
 	p_command_list->SetGraphicsRootSignature(m_pRootSignature.Get());

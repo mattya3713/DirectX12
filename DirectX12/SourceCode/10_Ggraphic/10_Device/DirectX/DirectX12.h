@@ -26,6 +26,7 @@
 constexpr size_t PmdVertexSize = 38;
 
 class ImGuiManager;
+class CpuTextureData;
 
 // DirectX12::UploadBuffersSync()へまとめて渡す1件分(詳細は同メソッドの宣言コメント参照).
 // PrimitiveMeshRenderer等、DirectX12.hをフルインクルードせず前方宣言だけで使う側があるため
@@ -47,6 +48,11 @@ struct DX12BufferUploadRequest
 class DirectX12
 {
 public:
+
+	// バックバッファの数(スワップチェーンのBufferCountと一致させる).
+	// コマンドアロケータをこの数だけ用意し、フレームごとに使い回すことで、
+	// Present直後に毎回GPU完了を待つ必要をなくす(CPU/GPUのパイプライニング).
+	static constexpr UINT FrameBufferCount = 2;
 
 	// シェーダ側に投げられるマテリアルデータ.
 	struct MaterialForHlsl {
@@ -129,6 +135,12 @@ public:
 		const DirectX::XMFLOAT4& Color);
 
 	// UseOffscreenSceneがtrueならシーンカラーバッファへ、falseならバックバッファへ直接描画する.
+	// Updateでフレーム別バッファを書き換える前にGPUの使用完了を待つ.
+	void WaitForFrameResources();
+
+	// 比較用スワップチェーンの準備完了まで待つ(無効時は即true).
+	// falseなら呼び出し側がメッセージを捌いてから再試行する(メッセージはここでは消費しない).
+	bool WaitForPresentReady();
 	void BeginDraw(bool UseOffscreenScene);
 	void EndDraw();
 
@@ -171,6 +183,8 @@ public:
 
 	// 毎フレームの描画結果を縮小リングバッファへ1枚保存する(MainScene::Drawの描画完了位置で呼ぶ).
 	void CaptureForRewind();
+	void ResetRewindHistory() noexcept;
+	void SetRewindCaptureEnabled(bool Enabled) noexcept;
 
 	// 巻き戻り逆再生を開始する(保存フレームが無い場合はfalseで何もしない).
 	bool StartRewindPlayback();
@@ -204,15 +218,10 @@ public:
 	// 並列記録完了後、メインパス後半のコマンドリストへ記録先を切り替える(フレーム中盤で1回呼ぶ).
 	void SwitchToDeferredMainList();
 
-	// テクスチャを取得.
-	MyComPtr<ID3D12Resource> GetTextureByPath(const char* texpath);
+	// Preparedが無ければ通常ロードする.
+	MyComPtr<ID3D12Resource> GetTextureByPath(const char* texpath, const CpuTextureData* Prepared = nullptr);
 
-	// CPUデータをDestResource(既定ヒープ, 事前にD3D12_RESOURCE_STATE_COPY_DESTで作成済みのもの)へ
-	// 同期的にアップロードする(専用の一時コマンドリストでコピー+StateAfterへの遷移を行い、GPU完了を
-	// フェンス待機してから戻る. CreateTextureFromFile()と同じ「一時コマンドリスト+フェンス待機」パターン
-	// を汎用化したもの. アップロード用の中間バッファはこの関数の中だけで完結して破棄されるため、呼び出し側が
-	// GPU完了を待たずに解放してしまう心配が無い. 毎フレームのコマンドリストとは独立しているため、
-	// 描画中でも安全に呼べるが、同期待ちが発生するのでロード処理(初期化時)専用. 毎フレーム呼ばないこと).
+	// COMMONまたはCOPY_DESTの既定ヒープバッファへ同期アップロードする. ロード時専用.
 	void UploadBufferSync(ID3D12Resource* DestResource, const void* SrcData, UINT64 Size, D3D12_RESOURCE_STATES StateAfter);
 
 	// UploadBufferSync()の複数件まとめ版. 1件ずつ呼ぶと同期GPU往復(コマンドリスト実行+フェンス待機)を
@@ -225,6 +234,12 @@ public:
 	// エディターScene Viewの2パス目記録中は2系統目を返す).
 	ID3D12Resource* GetSceneConstantBuffer() const noexcept { return m_bDrawingEditorPass ? m_pEditorSceneConstBuff[m_FrameIndex].Get() : m_pSceneConstBuff[m_FrameIndex].Get(); }
 	SceneData* GetMappedSceneData() const noexcept { return m_bDrawingEditorPass ? m_pEditorMappedSceneData[m_FrameIndex] : m_pMappedSceneData[m_FrameIndex]; }
+	ID3D12Resource* GetSceneConstantBufferForFrame(UINT Index, bool EditorPass) const noexcept
+	{
+		if (Index >= FrameBufferCount) { return nullptr; }
+		return EditorPass ? m_pEditorSceneConstBuff[Index].Get() : m_pSceneConstBuff[Index].Get();
+	}
+	bool IsDrawingEditorPass() const noexcept { return m_bDrawingEditorPass; }
 
 	// 現在描画中フレーム(m_FrameIndex)のバックバッファとインデックスを返す(巻き戻り演出等の特殊パス用).
 	ID3D12Resource* GetBackBuffer(UINT Index) const noexcept
@@ -232,6 +247,14 @@ public:
 		return (Index < m_pBackBuffer.size()) ? m_pBackBuffer[Index].Get() : nullptr;
 	}
 	UINT GetFrameIndex() const noexcept { return m_FrameIndex; }
+#if _DEBUG
+	UINT64 GetUploadRequiredFence(UINT Slot) const noexcept { return Slot < FrameBufferCount ? m_FrameFenceValues[Slot] : 0; }
+	UINT64 GetUploadCompletedFence() const noexcept { return m_pFence ? m_pFence->GetCompletedValue() : 0; }
+	UINT64 GetSubmittedFrameFence() const noexcept { return m_FenceValue; }
+
+	// 入力ポーリング終了時点の時刻をPresent待機トレースへ1行残す(入力内容は書かない).
+	void TraceInputPollEnd();
+#endif
 
 	// Update()時点(その回のBeginDraw()より前)でも安全に使える「今フレームのバックバッファIndex」.
 	// m_FrameIndex(GetFrameIndex())は前フレームの値のままなので、Update()中の書き込み先スロット
@@ -245,6 +268,7 @@ public:
 
 	// オフスクリーンのシーンカラーバッファを返す(ポストプロセス等の特殊パス用. 無ければnullptr).
 	ID3D12Resource* GetSceneColorBuffer() const noexcept { return m_pSceneColorBuffer.Get(); }
+	D3D12_CPU_DESCRIPTOR_HANDLE GetSceneColorRtvHandle() const noexcept { return m_pSceneColorRTVHeap->GetCPUDescriptorHandleForHeapStart(); }
 
 	// エディターScene View用の2系統目カラーバッファを返す(無ければnullptr).
 	ID3D12Resource* GetEditorSceneColorBuffer() const noexcept { return m_pEditorSceneColorBuffer.Get(); }
@@ -281,11 +305,6 @@ private:// 作っていくんだよねぇ~.
 	// GetDeviceRemovedReason()を確認する. 実際にロストしていればクラッシュダンプを残して終了し、
 	// 単に重いだけ(ロストしていない)なら待ち直す.
 	void WaitFenceOrTerminateOnDeviceLoss(ID3D12Fence* Fence, HANDLE Event, UINT64 TargetValue);
-
-	// バックバッファの数(スワップチェーンのBufferCountと一致させる).
-	// コマンドアロケータをこの数だけ用意し、フレームごとに使い回すことで、
-	// Present直後に毎回GPU完了を待つ必要をなくす(CPU/GPUのパイプライニング).
-	static constexpr UINT FrameBufferCount = 2;
 
 	// メインスレッド側のコマンドリスト数(0=前半/1=後半/2=終端PRESENT遷移専用.
 	// 前半と後半に分けることで、並列記録したリストを1つのExecuteCommandLists()内に
@@ -352,9 +371,10 @@ private:
 	/*******************************************
 	* @brief	テクスチャ名からテクスチャバッファ作成、中身をコピーする.
 	* @param	ファイルパス.
+	* @param	デコード済みCPUデータ(あればデコードを省略).
 	* @param	リソースのポインタを返す.
 	*******************************************/
-	MyComPtr<ID3D12Resource> CreateTextureFromFile(const char* Texpath);
+	MyComPtr<ID3D12Resource> CreateTextureFromFile(const char* Texpath, const CpuTextureData* Prepared = nullptr);
 
 	/*******************************************
 	* @brief	 テクスチャロードテーブルの作成.
@@ -434,7 +454,12 @@ private:
 
 public:
 	// GPUタイムスタンプ計測が利用可能か(初期化成功後はtrue).
-	bool IsGpuProfilingAvailable() const noexcept { return m_pGpuQueryHeap != nullptr; }
+	bool IsGpuProfilingAvailable() const noexcept { return m_pMappedGpuQueries != nullptr && m_GpuTimestampFrequency != 0; }
+
+	static constexpr float GpuTimingPending = -1.0f;
+	static constexpr float GpuTimingNotRecorded = -2.0f;
+	static constexpr float GpuTimingInvalid = -3.0f;
+	static constexpr float GpuTimingUnavailable = -4.0f;
 
 	// タイムスタンプの記録を積む(コマンドリスト記録中に呼ぶ. IndexInFrameは0〜MaxGpuTimestamps-1).
 	void WriteGpuTimestamp(UINT IndexInFrame);
@@ -443,6 +468,7 @@ public:
 	void ResolveGpuQueries();
 
 	// 完了済みフレームのタイムスタンプ差分をミリ秒で取得する(開始/終了インデックスを指定).
+	// 負値は上記GpuTiming定数で状態を返す. 0msは有効な計測値.
 	float ReadGpuMilliseconds(UINT StartIndexInFrame, UINT EndIndexInFrame) const;
 
 private:
@@ -464,6 +490,7 @@ private:
 	MyComPtr<ID3D12Fence>					m_pFence;				// 処理待ち柵.
 	UINT64									m_FenceValue;			// 処理カウンター.
 	HANDLE									m_hFenceEvent;			// フェンスイベントハンドル.
+	HANDLE									m_hFrameLatencyWaitable = nullptr;	// フレームレイテンシ待機オブジェクト(比較用. 無効時はnull).
 	UINT64									m_FrameFenceValues[FrameBufferCount] {}; // 各アロケータスロットについて「ここまで完了していれば再利用してよい」フェンス値.
 
 	// 描画周りの設定.
@@ -487,5 +514,9 @@ private:
 	MyComPtr<ID3D12Resource>	m_pGpuQueryReadback; // 解決結果の読み取りバッファ(マップ済み).
 	std::uint64_t*				m_pMappedGpuQueries = nullptr; // マップ済み読み取りポインタ.
 	std::uint64_t				m_GpuTimestampFrequency = 0;   // キューのタイムスタンプ周波数(Hz).
+	UINT m_GpuTimestampMask = 0;
+	UINT m_GpuDuplicateTimestampMask = 0;
+	UINT m_ResolvedGpuTimestampMasks[FrameBufferCount] {};
+	UINT m_ResolvedGpuDuplicateMasks[FrameBufferCount] {};
 
 };
