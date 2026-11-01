@@ -6,6 +6,8 @@
 #include "99_Utility/FileManager/FileManager.h"
 #include "99_Utility/String/String.h"
 
+#include <utility>
+
 FontRegistry::LoaderFn FontRegistry::s_Loader = nullptr;
 
 namespace {
@@ -15,20 +17,19 @@ namespace {
 		return table;
 	}
 
-	// フォントファイルをプロセスへプライベート登録する(成功: 1, 失敗: 0).
+	// フォントはプロセス内だけへ登録する.
 	bool InstallPrivateFont(const std::filesystem::path& FilePath)
 	{
 		return AddFontResourceExW(FilePath.c_str(), FR_PRIVATE, nullptr) != 0;
 	}
 } // namespace
 
-// コードから直接登録する.
 int FontRegistry::Register(const std::string& Id, const std::string& File,
 	const std::wstring& Family, int PixelHeight)
 {
 	for (const FontRegistry::Entry& entry : Table())
 	{
-		if (entry.Id == Id) { return entry.LoaderFontId; } // 二重登録は既存を返す.
+		if (entry.Id == Id) { return entry.LoaderFontId; }
 	}
 
 	Entry entry{};
@@ -41,7 +42,6 @@ int FontRegistry::Register(const std::string& Id, const std::string& File,
 	return -1; // 未解決(Resolve時に初回ロード).
 }
 
-// レジストリJSONを読み込んで登録する.
 int FontRegistry::LoadRegistry(const std::filesystem::path& JsonPath)
 {
 	const nlohmann::json data = FileManager::JsonLoad(JsonPath);
@@ -63,13 +63,12 @@ int FontRegistry::LoadRegistry(const std::filesystem::path& JsonPath)
 	return registered;
 }
 
-// 指定IDをFontLoaderのフォントIDへ解決する.
 int FontRegistry::Resolve(const std::string& Id)
 {
 	for (FontRegistry::Entry& entry : Table())
 	{
 		if (entry.Id != Id) { continue; }
-		if (entry.LoaderFontId >= 0) { return entry.LoaderFontId; } // キャッシュ済み.
+		if (entry.LoaderFontId >= 0) { return entry.LoaderFontId; }
 
 		std::filesystem::path file_path(entry.File);
 		const bool file_exists = !entry.File.empty() && std::filesystem::exists(file_path);
@@ -87,13 +86,11 @@ int FontRegistry::Resolve(const std::string& Id)
 	return -1; // 未登録ID.
 }
 
-// 登録エントリ一覧.
 const std::vector<FontRegistry::Entry>& FontRegistry::Entries()
 {
 	return Table();
 }
 
-// 登録を全消去する.
 void FontRegistry::Clear()
 {
 	Table().clear();

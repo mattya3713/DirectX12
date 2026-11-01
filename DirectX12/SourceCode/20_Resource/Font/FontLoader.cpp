@@ -20,7 +20,7 @@ namespace {
 	MyComPtr<ID3D12Resource> CreateAtlasPage(DirectX12* pDx12)
 	{
 		D3D12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Tex2D(
-			DXGI_FORMAT_R8G8B8A8_UNORM, ATLAS_W, ATLAS_H);
+			DXGI_FORMAT_R8G8B8A8_UNORM, ATLAS_W, ATLAS_H, 1, 1);
 		// D3D12はUPLOADヒープにテクスチャを置けない(バッファのみ)ため、CPUから直接
 		// WriteToSubresource()できるCUSTOMヒープ(WRITE_BACK/L0)で作る
 		// (グリフを随時書き足す用途のため、ステージング経由ではなく常時CPU書き込み可能にしておく).
@@ -87,7 +87,7 @@ int FontLoader::CreateCache(const std::wstring& FaceName, int PixelHeight)
 
 	// 動作確認を兼ねて「M」がラスタライズできるかでフォントの有効性を判定する.
 	GLYPHMETRICS probe{};
-	MAT2 mat = { { 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 2 } }; // 単位行列(16.16固定小数).
+	MAT2 mat = { { 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 1 } }; // 単位行列(16.16固定小数).
 	const UINT probe_size = GetGlyphOutlineW(dc, L'M', GGO_GRAY8_BITMAP, &probe, 0, nullptr, &mat);
 	if (probe_size == GDI_ERROR || probe_size == 0)
 	{
@@ -101,9 +101,10 @@ int FontLoader::CreateCache(const std::wstring& FaceName, int PixelHeight)
 	GetTextMetricsW(dc, &tm);
 
 	FontCache cache{};
-	cache.FaceName  = FaceName;
-	cache.LineHeight = static_cast<float>(tm.tmHeight);
-	cache.Ascent     = static_cast<float>(tm.tmAscent);
+	cache.FaceName    = FaceName;
+	cache.LineHeight  = static_cast<float>(tm.tmHeight);
+	cache.Ascent      = static_cast<float>(tm.tmAscent);
+	cache.PixelHeight = PixelHeight;
 
 	// ---- アトラス(UPLOADヒープのRGBA8. CPUからグリフビットマップを直接書き込む) ----
 	D3D12_RESOURCE_DESC atlas_desc = CD3DX12_RESOURCE_DESC::Tex2D(
@@ -142,13 +143,13 @@ const FontLoader::Glyph* FontLoader::GetGlyph(int FontId, wchar_t Char)
 	if (!dc) { return nullptr; }
 
 	HFONT font = CreateFontW(
-		-static_cast<int>(p_cache->LineHeight), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+		-p_cache->PixelHeight, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
 		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
 		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE,
 		p_cache->FaceName.c_str()); // キャッシュ生成時と同じフェイスでラスタライズする.
 	HGDIOBJ old_font = SelectObject(dc, font);
 
-	MAT2 mat = { { 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 2 } };
+	MAT2 mat = { { 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 1 } };
 	GLYPHMETRICS gm{};
 	UINT size = GetGlyphOutlineW(dc, Char, GGO_GRAY8_BITMAP, &gm, 0, nullptr, &mat);
 

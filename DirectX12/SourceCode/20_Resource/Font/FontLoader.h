@@ -71,6 +71,7 @@ public:
 		std::vector<wchar_t>           Chars;
 		float                          LineHeight  = 0.0f;
 		float                          Ascent      = 0.0f;
+		int                            PixelHeight = 0;       // 読み込み時に要求した高さ(グリフ生成に使う).
 		UINT                           CursorX     = 0;       // アトラス内の書き込み位置(shelf packing).
 		UINT                           CursorY     = 0;
 		DebugStats                     Stats       = {};

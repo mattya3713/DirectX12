@@ -33,7 +33,6 @@ bool MeshManager::LoadPMDMesh(DirectX12& pDx12, PMDRenderer& Renderer)
 			const std::string	FileName  = Entry.path().stem().string();		// ファイル名.
 			const std::wstring	FilePath  = Entry.path().wstring();				// ファイルパス.
 
-			// 拡張子が".x"でない場合読み込まない.
 			if (Extension != ".pmd" && Extension != ".PMD") { return; }
 
 			const std::string FilePathA = MyString::WStringToString(FilePath);
@@ -60,11 +59,9 @@ bool MeshManager::LoadPMDMesh(DirectX12& pDx12, PMDRenderer& Renderer)
 
 PMDActor* MeshManager::GetPMDMesh(const std::string& Name)
 {
-	// 指定したモデルを返す..
-	for (auto& Model : ServiceLocator::Get<MeshManager>()->m_PMDMesh)
-	{
-		if (Model.first == Name) { return Model.second.get(); }
-	}
+	const MeshManager* cp_manager = ServiceLocator::Get<MeshManager>();
+	const auto model_it = cp_manager->m_PMDMesh.find(Name);
+	if (model_it != cp_manager->m_PMDMesh.end()) { return model_it->second.get(); }
 	_ASSERT_EXPR(false, L"Not Error Message");
 	return nullptr;
 }

@@ -6,16 +6,12 @@
 
 /**********************************************************************************
 * @date      : 2026-08-23.
-* @brief     : 外部フォント資産の登録・選択レジストリ.
-*            : Data/Font/fonts.json(ID/file/family/size)を読み込んでID付きで
-*            : 登録し、Resolve()でFontLoaderのフォントIDへ解決する。
-*            * 同一設定の二重ロードはせず、欠損ファイルはMeiryoへフォールバック.
+* @brief     : IDからフォントを選ぶレジストリ.
 **********************************************************************************/
 
 class FontRegistry final
 {
 public:
-	// 登録エントリ(DEBUG表示・単体テスト用).
 	struct Entry
 	{
 		std::string Id;
@@ -23,27 +19,26 @@ public:
 		std::wstring Family;
 		int         PixelHeight = 32;
 		int         LoaderFontId = -1; // FontLoaderが返したID(-1=未解決).
-		bool        Fallback     = false; // ファイル欠損等で既定フォントへ落ちたか.
+		bool        Fallback     = false; // 解決時にファイルが無い、または読み込みに失敗.
 	};
 
-	// レジストリJSONを読み込んで登録する(重複IDは既存優先). 成功した登録数を返す.
+	// JSONのfonts配列(id/file/family/size)を登録する. 戻り値は重複を含む有効IDの件数.
 	static int LoadRegistry(const std::filesystem::path& JsonPath);
 
-	// コードから直接登録する(テスト・プログラム側定義用). 重複IDは既存を返す.
+	// 同じIDは既存優先. 新規登録は未解決(-1)のままにする.
 	static int Register(const std::string& Id, const std::string& File,
 		const std::wstring& Family, int PixelHeight);
 
-	// 指定IDをFontLoaderのフォントIDへ解決する(未登録なら-1. 二度目以降はキャッシュ).
+	// 成功した解決結果をキャッシュする. 未登録や読み込み失敗は-1.
 	static int Resolve(const std::string& Id);
 
-	// 登録エントリ一覧(DEBUG表示用).
 	static const std::vector<Entry>& Entries();
 
-	// 登録を全消去する(単体テスト用).
+	// 登録だけを消す. FontLoaderのキャッシュは残る.
 	static void Clear();
 
-	// 単体テスト用: 実ロード処理の差し替え(File/Family/Height→FontLoader ID).
-	using LoaderFn = int (*)(const std::string& File, const std::wstring& Family, int PixelHeight);
+	// テスト時に読み込み処理を差し替える.
+	typedef int (*LoaderFn)(const std::string& File, const std::wstring& Family, int PixelHeight);
 	static void SetLoaderForTest(LoaderFn Fn) noexcept { s_Loader = Fn; }
 
 private:
