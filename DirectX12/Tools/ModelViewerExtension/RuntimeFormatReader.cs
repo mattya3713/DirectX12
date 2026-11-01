@@ -37,6 +37,31 @@ public sealed class RuntimeSkinModel
     public required IReadOnlyList<RuntimeMaterial?> Materials { get; init; }
     public required float FrontCompositeOpacity { get; init; }
     public required float FrontCompositeMaxDistance { get; init; }
+
+    // Z反転は表示側で行う.
+    internal Vector3 ApplyBindPose(RuntimeSkinVertex vertex)
+    {
+        Vector3 result = Vector3.Zero;
+        float total = 0;
+        for (int i = 0; i < vertex.BoneWeights.Length; ++i)
+        {
+            float weight = vertex.BoneWeights[i];
+            if (weight <= 0.00001f) { continue; }
+            int slotIndex = vertex.BoneIndices[i];
+            if (slotIndex >= SkinSlots.Count) { continue; }
+            Matrix4x4 world = GetBindWorld(SkinSlots[slotIndex].BoneIndex);
+            result += Vector3.Transform(vertex.Position, SkinSlots[slotIndex].OffsetMatrix * world) * weight;
+            total += weight;
+        }
+        return total > 0.00001f ? result / total : vertex.Position;
+    }
+
+    private Matrix4x4 GetBindWorld(int boneIndex)
+    {
+        Matrix4x4 world = Matrix4x4.CreateScale(Bones[boneIndex].BindScale) * Matrix4x4.CreateFromQuaternion(Bones[boneIndex].BindRotation) * Matrix4x4.CreateTranslation(Bones[boneIndex].BindPosition);
+        int parent = Bones[boneIndex].ParentIndex;
+        return parent >= 0 ? world * GetBindWorld(parent) : world;
+    }
 }
 
 public static class RuntimeFormatReader

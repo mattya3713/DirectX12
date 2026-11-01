@@ -74,7 +74,7 @@ public partial class MainWindow : Window
         PointCollection textureCoordinates = new();
         foreach (RuntimeSkinVertex vertex in model.Vertices)
         {
-            Vector3 position = ApplyBindPose(vertex, model);
+            Vector3 position = model.ApplyBindPose(vertex);
             positions.Add(new Point3D(position.X, position.Y, -position.Z));
             normals.Add(new Vector3D(vertex.Normal.X, vertex.Normal.Y, -vertex.Normal.Z));
             textureCoordinates.Add(new System.Windows.Point(vertex.UV.X, 1.0 - vertex.UV.Y));
@@ -94,30 +94,6 @@ public partial class MainWindow : Window
             index_offset += checked((int)submesh.IndexCount);
         }
         return group;
-    }
-
-    private static Vector3 ApplyBindPose(RuntimeSkinVertex vertex, RuntimeSkinModel model)
-    {
-        Vector3 result = Vector3.Zero;
-        float total = 0;
-        for (int i = 0; i < vertex.BoneWeights.Length; ++i)
-        {
-            float weight = vertex.BoneWeights[i];
-            if (weight <= 0.00001f) { continue; }
-            int slotIndex = vertex.BoneIndices[i];
-            if (slotIndex >= model.SkinSlots.Count) { continue; }
-            Matrix4x4 world = GetBindWorld(model, model.SkinSlots[slotIndex].BoneIndex);
-            result += Vector3.Transform(vertex.Position, model.SkinSlots[slotIndex].OffsetMatrix * world) * weight;
-            total += weight;
-        }
-        return total > 0.00001f ? result / total : vertex.Position;
-    }
-
-    private static Matrix4x4 GetBindWorld(RuntimeSkinModel model, int boneIndex)
-    {
-        Matrix4x4 world = Matrix4x4.CreateScale(model.Bones[boneIndex].BindScale) * Matrix4x4.CreateFromQuaternion(model.Bones[boneIndex].BindRotation) * Matrix4x4.CreateTranslation(model.Bones[boneIndex].BindPosition);
-        int parent = model.Bones[boneIndex].ParentIndex;
-        return parent >= 0 ? world * GetBindWorld(model, parent) : world;
     }
 
     private FrameworkElement CreateMaterialPanel(RuntimeMaterial material, string sourcePath)
