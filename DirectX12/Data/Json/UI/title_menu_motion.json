@@ -1,0 +1,2912 @@
+{
+  "base_resolution": [
+    1280,
+    720
+  ],
+  "animations": [
+    {
+      "name": "menu_open",
+      "trigger": "タイトル画面を表示したとき（はじめから を選んだ状態になる）",
+      "loop": false,
+      "interrupt": "この間も入力を受け付ける。選択が動いたら select_* / deselect_* を今の値から再生する",
+      "tracks": [
+        {
+          "element": "titlemenu2_logo",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0
+            },
+            {
+              "t": 300,
+              "v": 1,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 160,
+              "v": 0
+            },
+            {
+              "t": 360,
+              "v": 1,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_guide",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 260,
+              "v": 0
+            },
+            {
+              "t": 460,
+              "v": 1,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_note_nosave",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 200,
+              "v": 0
+            },
+            {
+              "t": 400,
+              "v": 1,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 160,
+              "v": 0
+            },
+            {
+              "t": 360,
+              "v": 1,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_0",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 160,
+              "v": 0
+            },
+            {
+              "t": 360,
+              "v": 0.0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 200,
+              "v": 0
+            },
+            {
+              "t": 400,
+              "v": 1,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_1",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 200,
+              "v": 0
+            },
+            {
+              "t": 400,
+              "v": 0.6,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 240,
+              "v": 0
+            },
+            {
+              "t": 440,
+              "v": 1,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_2",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 240,
+              "v": 0
+            },
+            {
+              "t": 440,
+              "v": 0.6,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 280,
+              "v": 0
+            },
+            {
+              "t": 480,
+              "v": 1,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_3",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 280,
+              "v": 0
+            },
+            {
+              "t": 480,
+              "v": 0.6,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "select_0",
+      "trigger": "はじめから にカーソルが来たとき（前の項目の deselect_* と同時に再生）",
+      "loop": false,
+      "interrupt": "帯は今の位置から動く（最初のキーの値は再生時に今の値へ置き換わる）",
+      "tracks": [
+        {
+          "element": "titlemenu2_band",
+          "property": "offset_y",
+          "keys": [
+            {
+              "t": 0,
+              "v": 300
+            },
+            {
+              "t": 90,
+              "v": 300,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0549
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0667
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0863
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_0",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deselect_0",
+      "trigger": "はじめから からカーソルが離れたとき",
+      "loop": false,
+      "interrupt": "なし（色を置くだけ）",
+      "tracks": [
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6824
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7059
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7333
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_0",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "select_1",
+      "trigger": "つづきから にカーソルが来たとき（前の項目の deselect_* と同時に再生）",
+      "loop": false,
+      "interrupt": "帯は今の位置から動く（最初のキーの値は再生時に今の値へ置き換わる）",
+      "tracks": [
+        {
+          "element": "titlemenu2_band",
+          "property": "offset_y",
+          "keys": [
+            {
+              "t": 0,
+              "v": 346
+            },
+            {
+              "t": 90,
+              "v": 346,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0549
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0667
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0863
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_1",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deselect_1",
+      "trigger": "つづきから からカーソルが離れたとき",
+      "loop": false,
+      "interrupt": "なし（色を置くだけ）",
+      "tracks": [
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6824
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7059
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7333
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_1",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "select_2",
+      "trigger": "設定 にカーソルが来たとき（前の項目の deselect_* と同時に再生）",
+      "loop": false,
+      "interrupt": "帯は今の位置から動く（最初のキーの値は再生時に今の値へ置き換わる）",
+      "tracks": [
+        {
+          "element": "titlemenu2_band",
+          "property": "offset_y",
+          "keys": [
+            {
+              "t": 0,
+              "v": 392
+            },
+            {
+              "t": 90,
+              "v": 392,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0549
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0667
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0863
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_2",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deselect_2",
+      "trigger": "設定 からカーソルが離れたとき",
+      "loop": false,
+      "interrupt": "なし（色を置くだけ）",
+      "tracks": [
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6824
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7059
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7333
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_2",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "select_3",
+      "trigger": "終了 にカーソルが来たとき（前の項目の deselect_* と同時に再生）",
+      "loop": false,
+      "interrupt": "帯は今の位置から動く（最初のキーの値は再生時に今の値へ置き換わる）",
+      "tracks": [
+        {
+          "element": "titlemenu2_band",
+          "property": "offset_y",
+          "keys": [
+            {
+              "t": 0,
+              "v": 438
+            },
+            {
+              "t": 90,
+              "v": 438,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0549
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0667
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0863
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_3",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deselect_3",
+      "trigger": "終了 からカーソルが離れたとき",
+      "loop": false,
+      "interrupt": "なし（色を置くだけ）",
+      "tracks": [
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6824
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7059
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7333
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_3",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "confirm_0",
+      "loop": false,
+      "interrupt": "中断しない。この間の入力は無視する",
+      "trigger": "はじめから で決定したとき。0〜80ms はヒットストップ、80〜300ms で文字が消える。はじめから のときは、140ms からカメラを戦闘の位置へ動かし、880ms から HUD を出す（README）",
+      "tracks": [
+        {
+          "element": "titlemenu2_band",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6118
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1412
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1412
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_logo",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_logo",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 52
+            },
+            {
+              "t": 300,
+              "v": 28,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 56
+            },
+            {
+              "t": 300,
+              "v": 32,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_note_nosave",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_note_nosave",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 196
+            },
+            {
+              "t": 300,
+              "v": 172,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_guide",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_guide",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 62
+            },
+            {
+              "t": 300,
+              "v": 38,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 75
+            },
+            {
+              "t": 300,
+              "v": 51,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 74
+            },
+            {
+              "t": 300,
+              "v": 50,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 74
+            },
+            {
+              "t": 300,
+              "v": 50,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 74
+            },
+            {
+              "t": 300,
+              "v": 50,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_0",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_0",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 66
+            },
+            {
+              "t": 300,
+              "v": 42,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_1",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.6
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_1",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 67
+            },
+            {
+              "t": 300,
+              "v": 43,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_2",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.6
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_2",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 66
+            },
+            {
+              "t": 300,
+              "v": 42,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_3",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.6
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_3",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 65
+            },
+            {
+              "t": 300,
+              "v": 41,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "confirm_1",
+      "loop": false,
+      "interrupt": "中断しない。この間の入力は無視する",
+      "trigger": "つづきから で決定したとき。0〜80ms はヒットストップ、80〜300ms で文字が消える。はじめから のときは、140ms からカメラを戦闘の位置へ動かし、880ms から HUD を出す（README）",
+      "tracks": [
+        {
+          "element": "titlemenu2_band",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6118
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1412
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1412
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_logo",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_logo",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 52
+            },
+            {
+              "t": 300,
+              "v": 28,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 56
+            },
+            {
+              "t": 300,
+              "v": 32,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_note_nosave",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_note_nosave",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 196
+            },
+            {
+              "t": 300,
+              "v": 172,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_guide",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_guide",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 62
+            },
+            {
+              "t": 300,
+              "v": 38,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 75
+            },
+            {
+              "t": 300,
+              "v": 51,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 74
+            },
+            {
+              "t": 300,
+              "v": 50,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 74
+            },
+            {
+              "t": 300,
+              "v": 50,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 74
+            },
+            {
+              "t": 300,
+              "v": 50,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_0",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.6
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_0",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 66
+            },
+            {
+              "t": 300,
+              "v": 42,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_1",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_1",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 67
+            },
+            {
+              "t": 300,
+              "v": 43,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_2",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.6
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_2",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 66
+            },
+            {
+              "t": 300,
+              "v": 42,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_3",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.6
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_3",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 65
+            },
+            {
+              "t": 300,
+              "v": 41,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "confirm_2",
+      "loop": false,
+      "interrupt": "中断しない。この間の入力は無視する",
+      "trigger": "設定 で決定したとき。0〜80ms はヒットストップ、80〜300ms で文字が消える。はじめから のときは、140ms からカメラを戦闘の位置へ動かし、880ms から HUD を出す（README）",
+      "tracks": [
+        {
+          "element": "titlemenu2_band",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6118
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1412
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1412
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_logo",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_logo",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 52
+            },
+            {
+              "t": 300,
+              "v": 28,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 56
+            },
+            {
+              "t": 300,
+              "v": 32,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_note_nosave",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_note_nosave",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 196
+            },
+            {
+              "t": 300,
+              "v": 172,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_guide",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_guide",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 62
+            },
+            {
+              "t": 300,
+              "v": 38,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 75
+            },
+            {
+              "t": 300,
+              "v": 51,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 74
+            },
+            {
+              "t": 300,
+              "v": 50,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 74
+            },
+            {
+              "t": 300,
+              "v": 50,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 74
+            },
+            {
+              "t": 300,
+              "v": 50,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_0",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.6
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_0",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 66
+            },
+            {
+              "t": 300,
+              "v": 42,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_1",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.6
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_1",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 67
+            },
+            {
+              "t": 300,
+              "v": 43,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_2",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_2",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 66
+            },
+            {
+              "t": 300,
+              "v": 42,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_3",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.6
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_3",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 65
+            },
+            {
+              "t": 300,
+              "v": 41,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "confirm_3",
+      "loop": false,
+      "interrupt": "中断しない。この間の入力は無視する",
+      "trigger": "終了 で決定したとき。0〜80ms はヒットストップ、80〜300ms で文字が消える。はじめから のときは、140ms からカメラを戦闘の位置へ動かし、880ms から HUD を出す（README）",
+      "tracks": [
+        {
+          "element": "titlemenu2_band",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6118
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1412
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1412
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_r",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_g",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_b",
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_logo",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_logo",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 52
+            },
+            {
+              "t": 300,
+              "v": 28,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_band",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 56
+            },
+            {
+              "t": 300,
+              "v": 32,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_note_nosave",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_note_nosave",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 196
+            },
+            {
+              "t": 300,
+              "v": 172,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_guide",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_guide",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 62
+            },
+            {
+              "t": 300,
+              "v": 38,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_0",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 75
+            },
+            {
+              "t": 300,
+              "v": 51,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_1",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 74
+            },
+            {
+              "t": 300,
+              "v": 50,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_2",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 74
+            },
+            {
+              "t": 300,
+              "v": 50,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 1.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_label_3",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 74
+            },
+            {
+              "t": 300,
+              "v": 50,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_0",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.6
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_0",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 66
+            },
+            {
+              "t": 300,
+              "v": 42,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_1",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.6
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_1",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 67
+            },
+            {
+              "t": 300,
+              "v": 43,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_2",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.6
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_2",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 66
+            },
+            {
+              "t": 300,
+              "v": 42,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_3",
+          "property": "color_a",
+          "keys": [
+            {
+              "t": 80,
+              "v": 0.0
+            },
+            {
+              "t": 300,
+              "v": 0,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "element": "titlemenu2_shadow_3",
+          "property": "offset_x",
+          "keys": [
+            {
+              "t": 80,
+              "v": 65
+            },
+            {
+              "t": 300,
+              "v": 41,
+              "ease": [
+                0.23,
+                1,
+                0.32,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -28,4 +28,10 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+  <Target Name="CopySenzanRuntimeImages" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'DirectX12'">
+    <ItemGroup>
+      <SenzanRuntimeImages Include="$(MSBuildProjectDirectory)\Data\Image\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SenzanRuntimeImages)" DestinationFiles="@(SenzanRuntimeImages->'$(OutDir)Data\Image\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>
