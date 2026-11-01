@@ -16,8 +16,8 @@ Claude Code is this project's **Lead Developer / Architect / Reviewer**:
 - Architecture / design decisions
 - Deciding the implementation approach
 - Breaking work into small tasks
-- Delegating implementation to a coding agent (OpenCode/Muse Spark by default, Codex
-  CLI as fallback — see "Invoking the coding agent" below)
+- Delegating implementation to a coding agent (OpenCode/Muse Spark by default;
+  Codex CLI only by explicit choice — see "Invoking the coding agent" below)
 - Reviewing the coding agent's output
 - Final quality judgment
 
@@ -100,9 +100,9 @@ For a normal feature/fix:
 
 ## Invoking the coding agent
 
-**Default: OpenCode with Meta's Muse Spark 1.3 (contributor free tier)**, because it
-currently costs no tokens on OpenCode Zen. Fall back to Codex (below) once that free
-tier is rate-limited or discontinued — re-check whether it's still free/available if
+**Default: OpenCode with Meta's Muse Spark 1.3 (contributor free tier)**, while it
+remains free on OpenCode Zen. If the free tier is rate-limited or discontinued, stop
+and report it; never switch to a paid model automatically. Re-check availability if
 this note goes stale.
 
 **Data-handling constraint (non-negotiable)**: the contributor tier means prompts and
@@ -111,9 +111,8 @@ a personal/open project. **Never** send company code, client work, or anything
 NDA-covered through it. This repo (閃斬) is fine; don't copy this script/habit to a
 repo where that isn't true without re-deciding this.
 
-**Preferred**: `scripts/opencode-task.ps1` — runs OpenCode (Muse Spark 1.3), falls
-back to `codex-task.ps1` automatically if the free tier looks rate-limited/exhausted,
-then builds and shows `git diff --stat`:
+**Preferred**: `scripts/opencode-task.ps1` — runs OpenCode (Muse Spark 1.3), stops
+if the free tier looks rate-limited/exhausted, then builds and shows `git diff --stat`:
 
 ```powershell
 powershell -File scripts\opencode-task.ps1

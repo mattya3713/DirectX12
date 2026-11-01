@@ -1,6 +1,6 @@
 ﻿# opencode-task.ps1 — run the current delegated task via OpenCode's free
-# "Muse Spark 1.3 (contributor tier)" model, falling back to Codex if that free
-# tier is unavailable/rate-limited. Then build, then show the diff — same
+# "Muse Spark 1.3 (contributor tier)" model. Stop if the free tier is
+# unavailable/rate-limited; never switch to a paid model. Then build and show the diff.
 # three-step shape as scripts\codex-task.ps1.
 #
 # Why this exists: while Meta's Muse Spark 1.3 is offered free of token cost on
@@ -24,6 +24,7 @@ param(
     [string]$Configuration = 'Debug',
     [ValidateSet('x64', 'Win32')]
     [string]$Platform = 'x64',
+    [ValidateSet('opencode/muse-spark-1.3-contributor-free')]
     [string]$Model = 'opencode/muse-spark-1.3-contributor-free'
 )
 
@@ -34,6 +35,21 @@ Set-Location $repoRoot
 $taskFile = Join-Path $repoRoot 'tasks\current.md'
 if (-not (Test-Path $taskFile)) {
     Write-Error "tasks\current.md not found. Write the task before invoking the coding agent."
+    exit 1
+}
+
+# セッション名生成などの軽量処理にも無料モデルを使う.
+try {
+    $inlineConfig = if ($env:OPENCODE_CONFIG_CONTENT) {
+        $env:OPENCODE_CONFIG_CONTENT | ConvertFrom-Json
+    } else {
+        New-Object PSObject
+    }
+    $inlineConfig | Add-Member -NotePropertyName model -NotePropertyValue $Model -Force
+    $inlineConfig | Add-Member -NotePropertyName small_model -NotePropertyValue $Model -Force
+    $env:OPENCODE_CONFIG_CONTENT = $inlineConfig | ConvertTo-Json -Depth 20 -Compress
+} catch {
+    Write-Error 'OpenCode inline config could not be parsed. Stopping before invoking a model.'
     exit 1
 }
 
@@ -76,11 +92,8 @@ foreach ($pattern in $rateLimitPatterns) {
 }
 
 if ($hitRateLimit) {
-    Write-Host ''
-    Write-Host '=== Muse Spark 1.3 free tier unavailable/rate-limited — falling back to Codex ==='
-    Write-Host ''
-    & (Join-Path $PSScriptRoot 'codex-task.ps1') -SkipBuild:$SkipBuild -Configuration $Configuration -Platform $Platform
-    exit $LASTEXITCODE
+    Write-Error 'Free model unavailable or rate-limited. Stopping without a paid-model fallback.'
+    exit 1
 }
 
 if ($SkipBuild) {
@@ -104,3 +117,4 @@ Write-Host '--- Summary ---'
 Write-Host "Model used:      $Model"
 Write-Host "OpenCode exit:   $openCodeExit"
 if (-not $SkipBuild) { Write-Host "Build exit code: $buildExit" }
+if (-not $SkipBuild -and $buildExit -ne 0) { exit $buildExit }
