@@ -1,0 +1,2476 @@
+{
+  "archive_sha256": "88a408de93fd9ba3732069324aa0325ab1c1a021080b8f7e03c1d0129d966dbc",
+  "clips": [
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Idle_IP.fbx",
+      "sha256": "41fcbbb4a9060326716459461c4f9aa52d1c41e32a90ae586e2adbacb75ff079",
+      "clip": "dual_sword_ue_idle_fk_v1",
+      "mode": "IP",
+      "duration": 1.2999999523162842,
+      "frames": 40,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Run_Fw_IP.fbx",
+      "sha256": "4144d19a4eecdf368cbf37ce4ff11cd60e72858d27c471786395460796bab380",
+      "clip": "dual_sword_ue_run_fk_v1",
+      "mode": "IP",
+      "duration": 0.7333333492279053,
+      "frames": 23,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Run_Bw_IP.fbx",
+      "sha256": "69e6d2f4a68e5f51255a67c53fe660a88f6fa3bebc85a86c999235f3b6da48bc",
+      "clip": "dual_sword_ue_run_bw_sync_v1",
+      "mode": "IP",
+      "duration": 0.7333333492279053,
+      "frames": 23,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Run_L_FacingFw_IP.fbx",
+      "sha256": "5ffd43bd5e038e95bd129684a245fd3fc3ab6d27dedd6308d9d40445896b938f",
+      "clip": "dual_sword_ue_run_l_facingfw_sync_v1",
+      "mode": "IP",
+      "duration": 0.7333333492279053,
+      "frames": 23,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Run_R_FacingFw_IP.fbx",
+      "sha256": "ae7a9b1d76e9193100a80212d7e9cd9af967ac6330c31aebc2cd0c9c6e86a574",
+      "clip": "dual_sword_ue_run_r_facingfw_sync_v1",
+      "mode": "IP",
+      "duration": 0.7333333492279053,
+      "frames": 23,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo1_Stage1_IP.fbx",
+      "sha256": "1d5b5946147a25f3459865f5585c5f692bb758822f4ecfbcee44d082f407f304",
+      "clip": "dual_sword_ue_attack_stage1_clearance_v1",
+      "mode": "IP",
+      "duration": 1.3666666746139526,
+      "frames": 41,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo1_Stage2_IP.fbx",
+      "sha256": "9ff4e4f19430a3cedfc46a54baf732cae10e2d9509fa1f9680fdcf1789d45d26",
+      "clip": "dual_sword_ue_attack_stage2_fk_v1",
+      "mode": "IP",
+      "duration": 1.2666666507720947,
+      "frames": 38,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo1_Stage3_IP.fbx",
+      "sha256": "cbe18230133cebf6c5e5a5a971bd571cd425c72f6f30425112e22832d7203d88",
+      "clip": "dual_sword_ue_attack_stage3_clearance_v1",
+      "mode": "IP",
+      "duration": 3.2333333492279053,
+      "frames": 97,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo4_IP.fbx",
+      "sha256": "cda8b44589d654f013d046eddd3f93f526acf903ce3e010cdd29dcfc8efa9592",
+      "clip": "dual_sword_ue_attack_combo4_fk_v1",
+      "mode": "IP",
+      "duration": 2.433333396911621,
+      "frames": 73,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo6_IP.fbx",
+      "sha256": "c052a050bb660ed493f8a45275c8c7828ac3554c00d7a748f1b23ef8056f9d53",
+      "clip": "dual_sword_ue_attack_combo6_clearance_v1",
+      "mode": "IP",
+      "duration": 5.366666793823242,
+      "frames": 161,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Dash_Fw_RM.fbx",
+      "sha256": "0e70c093a096ed06634766b75568d94fe710818f73ffab6e4cfdd76ce42a3a8f",
+      "clip": "dual_sword_ue_dash_fw_fk_v1",
+      "mode": "RM",
+      "duration": 1.1333333253860474,
+      "frames": 34,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Block_IP.fbx",
+      "sha256": "22ad050b1ab09e5faaa20b8b3779eb78e824380ffc57e16435d8ffac27e9791d",
+      "clip": "dual_sword_ue_block_fk_v1",
+      "mode": "IP",
+      "duration": 3.2333333492279053,
+      "frames": 97,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_BlockOnce_IP.fbx",
+      "sha256": "9cac979268a722d16573f5a526893483cad5836b8164ee4de28e7703797d1c22",
+      "clip": "dual_sword_ue_block_once_fk_v1",
+      "mode": "IP",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_BlockConstant_IP.fbx",
+      "sha256": "3e80325b3b675e23183b6fe50b6b085f747f24232488c493cd93a0f94bcaf609",
+      "clip": "dual_sword_ue_block_constant_fk_v1",
+      "mode": "IP",
+      "duration": 2.9000000953674316,
+      "frames": 88,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Hit_RM.fbx",
+      "sha256": "6efc86bf6392a1ad51fc484d2b08e44712d7436d3e1bda60cc2f6af526511989",
+      "clip": "dual_sword_ue_hit_fk_v1",
+      "mode": "RM",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo5_IP.fbx",
+      "sha256": "f613362541a2797308f60b0f2b8ec8349ab420087d7a2a754ed40d315ff59760",
+      "clip": "dual_sword_ue_special_combo5_fk_v1",
+      "mode": "IP",
+      "duration": 2.866666555404663,
+      "frames": 86,
+      "adopted": true,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo10_IP.fbx",
+      "sha256": "caa52236cf01b41ecae70bafa31b0853a4525726409322ed78880f3c1625e933",
+      "clip": "dual_sword_pack_attackcombo10_ip_v1",
+      "mode": "IP",
+      "duration": 5.0333333015441895,
+      "frames": 151,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo10_Stage1_Back_IP.fbx",
+      "sha256": "9c341ed2b5cfaa1aedfda0445553b8eaedd1deacb8527552d3a277c86b629b9b",
+      "clip": "dual_sword_pack_attackcombo10_stage1_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo10_Stage1_Complete_IP.fbx",
+      "sha256": "70aa2aad35c1494cde6dbf43c059b14346b4185fb9563ef573a0fe4291c62491",
+      "clip": "dual_sword_pack_attackcombo10_stage1_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.9333332777023315,
+      "frames": 58,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo10_Stage1_IP.fbx",
+      "sha256": "4aefacc2de870248dcf392f5623e604eae7c5f1059ee40c8cd3a97a8e91b7c84",
+      "clip": "dual_sword_pack_attackcombo10_stage1_ip_v1",
+      "mode": "IP",
+      "duration": 1.1666666269302368,
+      "frames": 35,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo10_Stage2_Back_IP.fbx",
+      "sha256": "aec5a004b5ccaaa662c8f835730ecfd9635c16b06d8252dfcf2ad0512911ca61",
+      "clip": "dual_sword_pack_attackcombo10_stage2_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.6333333253860474,
+      "frames": 19,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo10_Stage2_Complete_IP.fbx",
+      "sha256": "b2e1b2477b2839b75724ea2d5a210ee7ed2938d6d62cb9f7ac1c698dc869dbb0",
+      "clip": "dual_sword_pack_attackcombo10_stage2_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.899999976158142,
+      "frames": 57,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo10_Stage2_IP.fbx",
+      "sha256": "6f8bab23c58362bff26b62179784a7d01daa8c3f3eb131fd8485eb2dbfa7c8fb",
+      "clip": "dual_sword_pack_attackcombo10_stage2_ip_v1",
+      "mode": "IP",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo10_Stage3_Complete_IP.fbx",
+      "sha256": "01487dcc2c07865b1cc20de6a198e20dd2519ff2acbe2ec29866b0bbb8ba4e57",
+      "clip": "dual_sword_pack_attackcombo10_stage3_complete_ip_v1",
+      "mode": "IP",
+      "duration": 3.2666666507720947,
+      "frames": 98,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo10_Stage3_IP.fbx",
+      "sha256": "b7b90576f0eebc5c55d5017ef6056f42fa53122da18a94b8c21dc3d7fb9f7285",
+      "clip": "dual_sword_pack_attackcombo10_stage3_ip_v1",
+      "mode": "IP",
+      "duration": 3.0999999046325684,
+      "frames": 93,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo1_IP.fbx",
+      "sha256": "ebe3ad2f489f512194379c66f0620671416066f96695bc1e0f60d7b2ad8cb552",
+      "clip": "dual_sword_pack_attackcombo1_ip_v1",
+      "mode": "IP",
+      "duration": 5.866666793823242,
+      "frames": 176,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo1_Stage1_Back_IP.fbx",
+      "sha256": "14b0b589d86b32589c8ff1435a211da40a61e69408f310f40e878db54eef5430",
+      "clip": "dual_sword_pack_attackcombo1_stage1_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.5333333611488342,
+      "frames": 16,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo1_Stage1_Complete_IP.fbx",
+      "sha256": "4e2cacb26b66a11886d8863cc74881d534efee9597b2a39ebee9ea942c38ec45",
+      "clip": "dual_sword_pack_attackcombo1_stage1_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.899999976158142,
+      "frames": 57,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo1_Stage2_Back_IP.fbx",
+      "sha256": "c6aafb4d7c15f6fa09bb804dbf5e798e2d9078d64021bb817e880a4269478731",
+      "clip": "dual_sword_pack_attackcombo1_stage2_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.800000011920929,
+      "frames": 24,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo1_Stage2_Complete_IP.fbx",
+      "sha256": "a6a01bafec77c36f953938054c9a60d68f113993ff780543c9f1ec28c631cf4a",
+      "clip": "dual_sword_pack_attackcombo1_stage2_complete_ip_v1",
+      "mode": "IP",
+      "duration": 2.9666666984558105,
+      "frames": 89,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo1_Stage3_Complete_IP.fbx",
+      "sha256": "e7f6cb8dc03308c6764f25947630fb74b64aed687222281ce6fa87c041549d05",
+      "clip": "dual_sword_pack_attackcombo1_stage3_complete_ip_v1",
+      "mode": "IP",
+      "duration": 3.933333396911621,
+      "frames": 118,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_IP.fbx",
+      "sha256": "7dec25020b81adef3a7a12b56b760f245cc6f624748b02745ebf473b7cc2f297",
+      "clip": "dual_sword_pack_attackcombo2_ip_v1",
+      "mode": "IP",
+      "duration": 5.800000190734863,
+      "frames": 174,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage1_Back_IP.fbx",
+      "sha256": "ae257d96b77680d6bc1e21a331130895dc981860cd042fd164b75873ad9a86a1",
+      "clip": "dual_sword_pack_attackcombo2_stage1_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage1_Complete_IP.fbx",
+      "sha256": "756b951ff9609f6bd1b479e66b2b02b500908bbc8bda4faefc4fe7898ee14bc8",
+      "clip": "dual_sword_pack_attackcombo2_stage1_complete_ip_v1",
+      "mode": "IP",
+      "duration": 2.0333333015441895,
+      "frames": 61,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage1_IP.fbx",
+      "sha256": "5667805d0fae9413210c92d0890d92c84b1c19c0c91c79b7a905dca563866704",
+      "clip": "dual_sword_pack_attackcombo2_stage1_ip_v1",
+      "mode": "IP",
+      "duration": 1.100000023841858,
+      "frames": 33,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage2_Back_IP.fbx",
+      "sha256": "f8c5dbd72fd49de4df6d632fdce9f5a8e4f1b2ed2bff6f8465ef7a7ed766ec8a",
+      "clip": "dual_sword_pack_attackcombo2_stage2_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage2_Complete_IP.fbx",
+      "sha256": "0e339154283af6e29cd0a56864923ff409e7d46ecdd6238ca77fe79ff50fe792",
+      "clip": "dual_sword_pack_attackcombo2_stage2_complete_ip_v1",
+      "mode": "IP",
+      "duration": 2.1666667461395264,
+      "frames": 65,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage2_IP.fbx",
+      "sha256": "009243316ba3eacb23f4860798d0bea05fee2ade19956742f284b3cea7436418",
+      "clip": "dual_sword_pack_attackcombo2_stage2_ip_v1",
+      "mode": "IP",
+      "duration": 0.7333333492279053,
+      "frames": 22,
+      "adopted": false,
+      "head_sword_review": true
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage3_Back_IP.fbx",
+      "sha256": "e862e474e6ec9280c96cabd0e2954e2fa042b51c4ebc43d9d11147d73dff55d8",
+      "clip": "dual_sword_pack_attackcombo2_stage3_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.7333333492279053,
+      "frames": 22,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage3_Complete_IP.fbx",
+      "sha256": "b3f84921bad354df96d563671d821b33bd4accd241c7f045016cdd9fbd5de5b0",
+      "clip": "dual_sword_pack_attackcombo2_stage3_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.8333333730697632,
+      "frames": 55,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage3_IP.fbx",
+      "sha256": "c2f2ceeadc2d81a41305b440ecc704bb31409abe63c88cdcda5c575bebcfd310",
+      "clip": "dual_sword_pack_attackcombo2_stage3_ip_v1",
+      "mode": "IP",
+      "duration": 0.6333333253860474,
+      "frames": 19,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage4_Back_IP.fbx",
+      "sha256": "4b4ef1ee1d1c721b70e4739ae146f28fc75747861c072c1f42da44d380eac584",
+      "clip": "dual_sword_pack_attackcombo2_stage4_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.5666666626930237,
+      "frames": 17,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage4_Complete_IP.fbx",
+      "sha256": "8628b03ea61d09367c94d4a22f96819bf0cd102ab87dc853c607d4323a613c53",
+      "clip": "dual_sword_pack_attackcombo2_stage4_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.8666666746139526,
+      "frames": 56,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage4_IP.fbx",
+      "sha256": "1dd6bc6c1dfd7e590c23eb1aa0163562106f052d7a50338f38d12680895f9ab0",
+      "clip": "dual_sword_pack_attackcombo2_stage4_ip_v1",
+      "mode": "IP",
+      "duration": 0.8333333134651184,
+      "frames": 25,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage5_Complete_IP.fbx",
+      "sha256": "5dff2afa2e5e79e3f1b6c616bbc04300bddd39f9ca441f3ebca6ff8144eeb109",
+      "clip": "dual_sword_pack_attackcombo2_stage5_complete_ip_v1",
+      "mode": "IP",
+      "duration": 2.9000000953674316,
+      "frames": 87,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo2_Stage5_IP.fbx",
+      "sha256": "619e4798044ed668c0232343edf4e621337b2fb86741b89c6a49910922d6f28b",
+      "clip": "dual_sword_pack_attackcombo2_stage5_ip_v1",
+      "mode": "IP",
+      "duration": 2.5,
+      "frames": 75,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo3_IP.fbx",
+      "sha256": "67102b6a0b7decae4b42963d4bc26a7db5e929f31f2cc12c5061e91c69049bfa",
+      "clip": "dual_sword_pack_attackcombo3_ip_v1",
+      "mode": "IP",
+      "duration": 4.5,
+      "frames": 135,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo3_Stage1_Back_IP.fbx",
+      "sha256": "9b38d543959a154cad5c9e51ad639698c4654b709845bdd85d80f9da40c6d9aa",
+      "clip": "dual_sword_pack_attackcombo3_stage1_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo3_Stage1_Complete_IP.fbx",
+      "sha256": "fd68c93333147421cfaad61e594f74ff6cd7454cab3e548208c6dab75d76a839",
+      "clip": "dual_sword_pack_attackcombo3_stage1_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.6333333253860474,
+      "frames": 49,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo3_Stage1_IP.fbx",
+      "sha256": "ee5e654fc0bb98c37c534fd9875fc284246e63d8a8982ce870b00c0c3380c439",
+      "clip": "dual_sword_pack_attackcombo3_stage1_ip_v1",
+      "mode": "IP",
+      "duration": 0.699999988079071,
+      "frames": 21,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo3_Stage2_Back_IP.fbx",
+      "sha256": "6879ac98fc9d21ade3a8dc9e15342d617481a53f862febb406058213e15a0e70",
+      "clip": "dual_sword_pack_attackcombo3_stage2_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.8999999761581421,
+      "frames": 27,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo3_Stage2_Complete_IP.fbx",
+      "sha256": "0f35012cb9e3ada6edf4b16008ef6fea5a518f7664a8caa5bca08264c6eccf1a",
+      "clip": "dual_sword_pack_attackcombo3_stage2_complete_ip_v1",
+      "mode": "IP",
+      "duration": 2.3333332538604736,
+      "frames": 70,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo3_Stage2_IP.fbx",
+      "sha256": "e52e8e2273f93a60a3333893dbfd752a18013bad6889259740e4740913acf58a",
+      "clip": "dual_sword_pack_attackcombo3_stage2_ip_v1",
+      "mode": "IP",
+      "duration": 1.0,
+      "frames": 30,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo3_Stage3_Complete_IP.fbx",
+      "sha256": "6b302031408efb04fe437c29239451d5c12995edd6dd0ea355d3077061b35326",
+      "clip": "dual_sword_pack_attackcombo3_stage3_complete_ip_v1",
+      "mode": "IP",
+      "duration": 3.299999952316284,
+      "frames": 99,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo3_Stage3_IP.fbx",
+      "sha256": "7fd29bcd1037c5207add8767f5df1aa2304d511be70337ae1f5e751aa8b042f9",
+      "clip": "dual_sword_pack_attackcombo3_stage3_ip_v1",
+      "mode": "IP",
+      "duration": 2.799999952316284,
+      "frames": 84,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo4_Stage1_Back_IP.fbx",
+      "sha256": "f5587a8d83ba8c272d2fe3ace0fa4020673b773ee8daef7d6068adfbbdf2fa18",
+      "clip": "dual_sword_pack_attackcombo4_stage1_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo4_Stage1_Complete_IP.fbx",
+      "sha256": "1d1f1f74dd3a4ea909a679d08273cac151c15261661507516671230051658e91",
+      "clip": "dual_sword_pack_attackcombo4_stage1_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.7666666507720947,
+      "frames": 53,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo4_Stage1_IP.fbx",
+      "sha256": "e5370d04ff1fa427f173239f8663d4c681dfd1013c4959bd020f48432ea6d858",
+      "clip": "dual_sword_pack_attackcombo4_stage1_ip_v1",
+      "mode": "IP",
+      "duration": 1.0,
+      "frames": 30,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo4_Stage2_Complete_IP.fbx",
+      "sha256": "2809c71c8d83f8d1531ff39217dd309d0ec932b52c12712cc0c0a6bb4dde8ca7",
+      "clip": "dual_sword_pack_attackcombo4_stage2_complete_ip_v1",
+      "mode": "IP",
+      "duration": 2.0,
+      "frames": 60,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo4_Stage2_IP.fbx",
+      "sha256": "bd2a26b7c342df39c579da7d9358e52c5ee4b134574d7d152ca518196646c726",
+      "clip": "dual_sword_pack_attackcombo4_stage2_ip_v1",
+      "mode": "IP",
+      "duration": 1.4333332777023315,
+      "frames": 43,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo5_Stage1_Back_IP.fbx",
+      "sha256": "4062d1dd2f36204dfda3ed36cf41d54de1d59eed85d662e932919354ab1eaf2a",
+      "clip": "dual_sword_pack_attackcombo5_stage1_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.5666666626930237,
+      "frames": 17,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo5_Stage1_Complete_IP.fbx",
+      "sha256": "7d649c45f7e8d5c2c04dfbff35363d8c574a66a5032afbc1e6e5d9c220690c85",
+      "clip": "dual_sword_pack_attackcombo5_stage1_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.1333333253860474,
+      "frames": 34,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo5_Stage1_IP.fbx",
+      "sha256": "c9bbc518c0fa9214ba8377f0f8190fc4ac389d90b882f529f9324ff6ccf51780",
+      "clip": "dual_sword_pack_attackcombo5_stage1_ip_v1",
+      "mode": "IP",
+      "duration": 0.5666666626930237,
+      "frames": 17,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo5_Stage2_Complete_IP.fbx",
+      "sha256": "dc75b668dafb72336bf623993eaf2896d3906e50f806780dd4ec9afd86ea4d6d",
+      "clip": "dual_sword_pack_attackcombo5_stage2_complete_ip_v1",
+      "mode": "IP",
+      "duration": 2.2666666507720947,
+      "frames": 68,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo5_Stage2_IP.fbx",
+      "sha256": "30fc08b67c315d3d38337267c2c0d148f031b9e43b38a0226a63ab81dcb15896",
+      "clip": "dual_sword_pack_attackcombo5_stage2_ip_v1",
+      "mode": "IP",
+      "duration": 2.299999952316284,
+      "frames": 69,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo6_Stage1_Back_IP.fbx",
+      "sha256": "a20cd821e38d2119a98b36b10eba96762c9155381470d961a7d80f8f76406c65",
+      "clip": "dual_sword_pack_attackcombo6_stage1_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo6_Stage1_Complete_IP.fbx",
+      "sha256": "c2450907f7e428bb5e7ff6c2590f5c19a78e070fc4f995139961bf57f67be417",
+      "clip": "dual_sword_pack_attackcombo6_stage1_complete_ip_v1",
+      "mode": "IP",
+      "duration": 2.8333332538604736,
+      "frames": 85,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo6_Stage1_IP.fbx",
+      "sha256": "f569c784581d0cc39ea8b44676d3e85d549ae7192a46911e8a2a5ef19059a8c5",
+      "clip": "dual_sword_pack_attackcombo6_stage1_ip_v1",
+      "mode": "IP",
+      "duration": 1.899999976158142,
+      "frames": 57,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo6_Stage2_Complete_IP.fbx",
+      "sha256": "606621e653cd061955399dd1371fc07afc302d89380f909d6803c8aa75d9d123",
+      "clip": "dual_sword_pack_attackcombo6_stage2_complete_ip_v1",
+      "mode": "IP",
+      "duration": 3.9666666984558105,
+      "frames": 119,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo6_Stage2_IP.fbx",
+      "sha256": "6b2fe8ff685a12d6de63f6e5ebf29308b2a4ab3a486b3619d15d77f35104e73d",
+      "clip": "dual_sword_pack_attackcombo6_stage2_ip_v1",
+      "mode": "IP",
+      "duration": 3.4666666984558105,
+      "frames": 104,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo7_IP.fbx",
+      "sha256": "4e6c7c3f3fc225538e0f7af36feda20ca46207ea1cdb983b4ada9f94e45866cb",
+      "clip": "dual_sword_pack_attackcombo7_ip_v1",
+      "mode": "IP",
+      "duration": 5.333333492279053,
+      "frames": 160,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo7_Stage1_Back_IP.fbx",
+      "sha256": "abc46b2303fc9321f519a82506ffd9e11e494a31b8729c4ef20732d8e1109fc0",
+      "clip": "dual_sword_pack_attackcombo7_stage1_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.699999988079071,
+      "frames": 21,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo7_Stage1_Complete_IP.fbx",
+      "sha256": "f42291f0d3047797ffeb8c91fc0e0e30893af13e4f2a93248337f45d86995b2c",
+      "clip": "dual_sword_pack_attackcombo7_stage1_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.8666666746139526,
+      "frames": 56,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo7_Stage1_IP.fbx",
+      "sha256": "0dc3ed185240a501426a72321c84e0f25aad918e863dc26dc9525cf0086f1a72",
+      "clip": "dual_sword_pack_attackcombo7_stage1_ip_v1",
+      "mode": "IP",
+      "duration": 1.1666666269302368,
+      "frames": 35,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo7_Stage2_Back_IP.fbx",
+      "sha256": "ab5f335166c6a28cb0313a6910dff09079918bcadf49d9e637e527e1ccb26efd",
+      "clip": "dual_sword_pack_attackcombo7_stage2_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.9666666388511658,
+      "frames": 29,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo7_Stage2_Complete_IP.fbx",
+      "sha256": "9404aabd678f8d5ec5357bab86dbc3daf8ed566fd12507e56258693defff609c",
+      "clip": "dual_sword_pack_attackcombo7_stage2_complete_ip_v1",
+      "mode": "IP",
+      "duration": 2.0333333015441895,
+      "frames": 61,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo7_Stage2_IP.fbx",
+      "sha256": "ef30ace0c4ec5b5dc4b630a0535577acb09370057a0d1a8903b5d8a13318d25d",
+      "clip": "dual_sword_pack_attackcombo7_stage2_ip_v1",
+      "mode": "IP",
+      "duration": 1.0666667222976685,
+      "frames": 32,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo7_Stage3_Back_IP.fbx",
+      "sha256": "5c88fe19c55e6917bb2600355caaffd3e9fd0f4aa4ad0cdab4fd98dfe35fd9ad",
+      "clip": "dual_sword_pack_attackcombo7_stage3_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.5,
+      "frames": 15,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo7_Stage3_Complete_IP.fbx",
+      "sha256": "5a1bbfd235b52bbe56c923093d3d556ccb12a98a6086cf665a17f3d9578c79b1",
+      "clip": "dual_sword_pack_attackcombo7_stage3_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.7333333492279053,
+      "frames": 52,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo7_Stage3_IP.fbx",
+      "sha256": "6e9ba1c7dd8dcfc7bc0ed746c245756da3a4a1b3653aeddc8120bd97874aeda6",
+      "clip": "dual_sword_pack_attackcombo7_stage3_ip_v1",
+      "mode": "IP",
+      "duration": 1.0,
+      "frames": 30,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo7_Stage4_Complete_IP.fbx",
+      "sha256": "b39322a0710b9f18bde9bd733443e81ecdd556a865051f8e7a4ebe205c986c1f",
+      "clip": "dual_sword_pack_attackcombo7_stage4_complete_ip_v1",
+      "mode": "IP",
+      "duration": 2.133333444595337,
+      "frames": 64,
+      "adopted": false,
+      "head_sword_review": true
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo7_Stage4_IP.fbx",
+      "sha256": "4a3aae3cc176d7a09a13868b659bb6a3381485f7befbcd91b8b22e0e3bcf13b3",
+      "clip": "dual_sword_pack_attackcombo7_stage4_ip_v1",
+      "mode": "IP",
+      "duration": 2.0999999046325684,
+      "frames": 63,
+      "adopted": false,
+      "head_sword_review": true
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo8_IP.fbx",
+      "sha256": "fbd07b50d51f26aac77b7df7060ef19d71f1b9a19c0315b731f2f1211b5361ac",
+      "clip": "dual_sword_pack_attackcombo8_ip_v1",
+      "mode": "IP",
+      "duration": 4.4666666984558105,
+      "frames": 134,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo8_Stage1_Back_IP.fbx",
+      "sha256": "5a582aebd1cf5135eecac3fccc1915c265aa9699843ebba77878a966af12f2e8",
+      "clip": "dual_sword_pack_attackcombo8_stage1_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.5,
+      "frames": 15,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo8_Stage1_Complete_IP.fbx",
+      "sha256": "4b6b038f5fee10f664cbe0c118db2d09bd177cf9c2d7a9e724a97814da429037",
+      "clip": "dual_sword_pack_attackcombo8_stage1_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.5333333015441895,
+      "frames": 46,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo8_Stage1_IP.fbx",
+      "sha256": "0fe279fbb6735da5c7b0636e36b60a94fa8d77008094ce415e735c315d4fecae",
+      "clip": "dual_sword_pack_attackcombo8_stage1_ip_v1",
+      "mode": "IP",
+      "duration": 1.0333333015441895,
+      "frames": 31,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo8_Stage2_Back_IP.fbx",
+      "sha256": "b66730d062f6690c65381a875c6c0dd9ecaf2701c328f2b5e0457a8a5758c661",
+      "clip": "dual_sword_pack_attackcombo8_stage2_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.46666666865348816,
+      "frames": 14,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo8_Stage2_Complete_IP.fbx",
+      "sha256": "64fdcdb41aa8d07754138d5aa4ae949ace77b0eae439b5f9fb9ed4b184b22ddb",
+      "clip": "dual_sword_pack_attackcombo8_stage2_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.5333333015441895,
+      "frames": 46,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo8_Stage2_IP.fbx",
+      "sha256": "0ed4a6c84eafa5ea53c165bcdd8243b6b97fab23b7972d3f75367fc21aeecf48",
+      "clip": "dual_sword_pack_attackcombo8_stage2_ip_v1",
+      "mode": "IP",
+      "duration": 0.6333333253860474,
+      "frames": 19,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo8_Stage3_Complete_IP.fbx",
+      "sha256": "a18063e63c8074c5ecab6654aebc0a0d8d96c8f26fdfd188c2030d03d66edabb",
+      "clip": "dual_sword_pack_attackcombo8_stage3_complete_ip_v1",
+      "mode": "IP",
+      "duration": 3.366666555404663,
+      "frames": 101,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo8_Stage3_IP.fbx",
+      "sha256": "ca7efa267aee16116d5ab9203cec4e52d00ac2c3e8cf16b36008144bc0967a94",
+      "clip": "dual_sword_pack_attackcombo8_stage3_ip_v1",
+      "mode": "IP",
+      "duration": 2.799999952316284,
+      "frames": 84,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo9_IP.fbx",
+      "sha256": "572b38391d0130a272ef4227ca09ca36201ecd1837388d10b9b462275a098be3",
+      "clip": "dual_sword_pack_attackcombo9_ip_v1",
+      "mode": "IP",
+      "duration": 4.866666793823242,
+      "frames": 146,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo9_Stage1_Back_IP.fbx",
+      "sha256": "9ba34a3aea9e5b8bc206c14f67c94f5973f28e420245e754a57771e4d242bd65",
+      "clip": "dual_sword_pack_attackcombo9_stage1_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.8333333134651184,
+      "frames": 25,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo9_Stage1_Complete_IP.fbx",
+      "sha256": "5a80467e9722d9b0b5f8b72cb59eef504246b5849b90f007c52c6dfc14b8b44c",
+      "clip": "dual_sword_pack_attackcombo9_stage1_complete_ip_v1",
+      "mode": "IP",
+      "duration": 1.5,
+      "frames": 45,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo9_Stage1_IP.fbx",
+      "sha256": "d4c96656017317deb3e900065e51bbf165d41f9c1b67a6f132bb1af4d2670f7a",
+      "clip": "dual_sword_pack_attackcombo9_stage1_ip_v1",
+      "mode": "IP",
+      "duration": 0.6666666865348816,
+      "frames": 20,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo9_Stage2_Back_IP.fbx",
+      "sha256": "90264f2e4df6b833d493129e46fd19ab1219e41d0f119129cd38d7500e6c9a79",
+      "clip": "dual_sword_pack_attackcombo9_stage2_back_ip_v1",
+      "mode": "IP",
+      "duration": 0.699999988079071,
+      "frames": 21,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo9_Stage2_Complete_IP.fbx",
+      "sha256": "c0c1efe6fe99e29caaa6f8f44ed4a2efabac951c506562b93f29ce5eac4bbc2a",
+      "clip": "dual_sword_pack_attackcombo9_stage2_complete_ip_v1",
+      "mode": "IP",
+      "duration": 2.5333333015441895,
+      "frames": 76,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo9_Stage2_IP.fbx",
+      "sha256": "4e6b2f1926cfd6dfd9cd391816d8431c717e5596d9803b4b0190571a14328c3d",
+      "clip": "dual_sword_pack_attackcombo9_stage2_ip_v1",
+      "mode": "IP",
+      "duration": 1.3666666746139526,
+      "frames": 41,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo9_Stage3_Complete_IP.fbx",
+      "sha256": "e3fc9cedf64d1452f05601f8d3658685b44a6283e2bb184841bfd23ec2bfcdce",
+      "clip": "dual_sword_pack_attackcombo9_stage3_complete_ip_v1",
+      "mode": "IP",
+      "duration": 3.700000047683716,
+      "frames": 111,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_AttackCombo9_Stage3_IP.fbx",
+      "sha256": "c843247ffb70a175540c124232c89306478bac377a58e3d2cb02d1082466790f",
+      "clip": "dual_sword_pack_attackcombo9_stage3_ip_v1",
+      "mode": "IP",
+      "duration": 2.8333332538604736,
+      "frames": 85,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_BlockDeath_IP.fbx",
+      "sha256": "b36549f5571d881582d609904334565d1d6815caa621afa7726a217aa164c49a",
+      "clip": "dual_sword_pack_blockdeath_ip_v1",
+      "mode": "IP",
+      "duration": 0.6000000238418579,
+      "frames": 18,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_BlockHit_IP.fbx",
+      "sha256": "1848523240436263277c37d6621c07199fd99a398dc70b06c29cf11eaf228c53",
+      "clip": "dual_sword_pack_blockhit_ip_v1",
+      "mode": "IP",
+      "duration": 0.800000011920929,
+      "frames": 24,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Death_IP.fbx",
+      "sha256": "a8e051c75bc046720fa441d77f0a6f18603ff6648632682187d301cf139138ad",
+      "clip": "dual_sword_pack_death_ip_v1",
+      "mode": "IP",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Jump_IP.fbx",
+      "sha256": "ef4d4677929a74ce08be114301db46fd1c3b2cb0efe5e681191e76095911f138",
+      "clip": "dual_sword_pack_jump_ip_v1",
+      "mode": "IP",
+      "duration": 1.2666666507720947,
+      "frames": 38,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Run_BL_IP.fbx",
+      "sha256": "fa4d8d27ea4471e1c2c6710a2db3da79de0f44c1fef91722e0074baa1932c50d",
+      "clip": "dual_sword_pack_run_bl_ip_v1",
+      "mode": "IP",
+      "duration": 0.46666666865348816,
+      "frames": 14,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Run_BR_IP.fbx",
+      "sha256": "4aeffee198ee52735d90f54eb20b4c15525ac47bf8a0e88b30cba1f7cde0d979",
+      "clip": "dual_sword_pack_run_br_ip_v1",
+      "mode": "IP",
+      "duration": 0.46666666865348816,
+      "frames": 14,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Run_FL_IP.fbx",
+      "sha256": "217114c50800b702a00189d73f3b9e70c68c89f16fed5994e843aa5eb49ba388",
+      "clip": "dual_sword_pack_run_fl_ip_v1",
+      "mode": "IP",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Run_FR_IP.fbx",
+      "sha256": "8735287f5f92f3361657b2d676c20fee5e4e543609054236da4bc7ee67bdb66c",
+      "clip": "dual_sword_pack_run_fr_ip_v1",
+      "mode": "IP",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Run_L_IP.fbx",
+      "sha256": "7fc15a1d64f4fd3e0478339dda42ee606ad89bca0f317b034d74092836ea8788",
+      "clip": "dual_sword_pack_run_l_ip_v1",
+      "mode": "IP",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Run_R_IP.fbx",
+      "sha256": "e88ffdc869b51cedc2286b0c92c4d169f5a4acd6c112e97f768eb1479dfefe54",
+      "clip": "dual_sword_pack_run_r_ip_v1",
+      "mode": "IP",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Shield_IP.fbx",
+      "sha256": "ea944d8fcbc43d80a92ddcae8cbd86013595f3b0837a8237dc70e505e811da5d",
+      "clip": "dual_sword_pack_shield_ip_v1",
+      "mode": "IP",
+      "duration": 1.0333333015441895,
+      "frames": 31,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Unshield_IP.fbx",
+      "sha256": "37b255545ffbaf07b988fcf4e4fcfe049d51405002d8fb06ea38b47b403b2873",
+      "clip": "dual_sword_pack_unshield_ip_v1",
+      "mode": "IP",
+      "duration": 1.0333333015441895,
+      "frames": 31,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Walk_BL_IP.fbx",
+      "sha256": "93696445b201fe491b09d76257ed17945c70ea07da57a236b38a1d3f3106da79",
+      "clip": "dual_sword_pack_walk_bl_ip_v1",
+      "mode": "IP",
+      "duration": 0.800000011920929,
+      "frames": 24,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Walk_BR_IP.fbx",
+      "sha256": "27cf48330d8e28bcef21012bd7b2fba50ed5648d24840b41030101153bc2ca23",
+      "clip": "dual_sword_pack_walk_br_ip_v1",
+      "mode": "IP",
+      "duration": 0.800000011920929,
+      "frames": 24,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Walk_Bw_IP.fbx",
+      "sha256": "975bcaf31b355b2175223d1d636a93579216d6e0d834ab76d80482df623aab14",
+      "clip": "dual_sword_pack_walk_bw_ip_v1",
+      "mode": "IP",
+      "duration": 0.800000011920929,
+      "frames": 24,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Walk_FL_IP.fbx",
+      "sha256": "7ceefff2d78e5305bd16618728297be2891b3026a5bfb6202a9efd4c74767578",
+      "clip": "dual_sword_pack_walk_fl_ip_v1",
+      "mode": "IP",
+      "duration": 0.8999999761581421,
+      "frames": 27,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Walk_FR_IP.fbx",
+      "sha256": "a6a6806db68e28b8eb0fae3dc31c5f816bd75da745d6da4e6cbe6a8fc68f94d4",
+      "clip": "dual_sword_pack_walk_fr_ip_v1",
+      "mode": "IP",
+      "duration": 0.8999999761581421,
+      "frames": 27,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Walk_Fw_IP.fbx",
+      "sha256": "75862c4e1b79fd3d43f7147531191bbf369c8d69da9fc29784b598d79597462d",
+      "clip": "dual_sword_pack_walk_fw_ip_v1",
+      "mode": "IP",
+      "duration": 0.8999999761581421,
+      "frames": 27,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Walk_L_FacingFw_IP.fbx",
+      "sha256": "9909a9d1438eeb73d25dc157e1574a9e283852fc5d278d10346ef8206e7b3f1d",
+      "clip": "dual_sword_pack_walk_l_facingfw_ip_v1",
+      "mode": "IP",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Walk_L_IP.fbx",
+      "sha256": "86bcec0485a294fa2909ca75067d2d6b139277e4ca8451c9ee71cdae46decb46",
+      "clip": "dual_sword_pack_walk_l_ip_v1",
+      "mode": "IP",
+      "duration": 0.8999999761581421,
+      "frames": 27,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Walk_R_FacingFw_IP.fbx",
+      "sha256": "b7e99062fd4541bec2567b44471d9a6a49f21885423ffde1941ab0b8900cfed1",
+      "clip": "dual_sword_pack_walk_r_facingfw_ip_v1",
+      "mode": "IP",
+      "duration": 1.2000000476837158,
+      "frames": 36,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/IP/A_DualSwordAnimationV4_Walk_R_IP.fbx",
+      "sha256": "674f1eb5463fec92cc7e155970b5fd866e0699ed19a4b16fb7f07892b73ce10b",
+      "clip": "dual_sword_pack_walk_r_ip_v1",
+      "mode": "IP",
+      "duration": 0.8999999761581421,
+      "frames": 27,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo10_RM.fbx",
+      "sha256": "0b010aeed741fc253a7d22b59e2e241c38327b7473cd816b6b0c905b21ed4715",
+      "clip": "dual_sword_pack_attackcombo10_rm_v1",
+      "mode": "RM",
+      "duration": 5.0333333015441895,
+      "frames": 151,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo10_Stage1_Back_RM.fbx",
+      "sha256": "e32dd243f63e260d4fd06f3049908500751ca4558a6e1a9066cb48c4be08eb03",
+      "clip": "dual_sword_pack_attackcombo10_stage1_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo10_Stage1_Complete_RM.fbx",
+      "sha256": "39ce080c6d3983575af8ba1e2e16aa3d01f5180857edbee9aa043d2420363ece",
+      "clip": "dual_sword_pack_attackcombo10_stage1_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.9333332777023315,
+      "frames": 58,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo10_Stage1_RM.fbx",
+      "sha256": "a768ed1b906a9f0a3257ceb356c8383d3862599432de768cb3c0e6e84041e840",
+      "clip": "dual_sword_pack_attackcombo10_stage1_rm_v1",
+      "mode": "RM",
+      "duration": 1.1666666269302368,
+      "frames": 35,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo10_Stage2_Back_RM.fbx",
+      "sha256": "f790f67846315b9955328ddbe2a553cbb690980d654e1609b47e7e634eae4263",
+      "clip": "dual_sword_pack_attackcombo10_stage2_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.6333333253860474,
+      "frames": 19,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo10_Stage2_Complete_RM.fbx",
+      "sha256": "3fa8623cb6fa168603b60280a48190a8b85baa2bcd2ae18740edf81932f25c44",
+      "clip": "dual_sword_pack_attackcombo10_stage2_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.899999976158142,
+      "frames": 57,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo10_Stage2_RM.fbx",
+      "sha256": "d82715eec567622bb5b60dc30972e1a17994851cf8537b479d96085aaa6cc961",
+      "clip": "dual_sword_pack_attackcombo10_stage2_rm_v1",
+      "mode": "RM",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo10_Stage3_Complete_RM.fbx",
+      "sha256": "3f73afcd05dc9a3a67b10b8a12e91d0ec46a5085bd2069c122fb049a6d57a6f7",
+      "clip": "dual_sword_pack_attackcombo10_stage3_complete_rm_v1",
+      "mode": "RM",
+      "duration": 3.2666666507720947,
+      "frames": 98,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo10_Stage3_RM.fbx",
+      "sha256": "a53b7f99fcf9767d0e35733716672dbc025a21809dd6f871650b2d057114e28c",
+      "clip": "dual_sword_pack_attackcombo10_stage3_rm_v1",
+      "mode": "RM",
+      "duration": 3.0999999046325684,
+      "frames": 93,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo1_RM.fbx",
+      "sha256": "08e051d21738c6e2da0f9596a872ea92bbb928f647360429619eb7a6274da33c",
+      "clip": "dual_sword_pack_attackcombo1_rm_v1",
+      "mode": "RM",
+      "duration": 5.866666793823242,
+      "frames": 176,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo1_Stage1_Back_RM.fbx",
+      "sha256": "2774308377f1ec9e4b5859ed75e0dee2044c5719397fe5a3ad4edfad80f0ccc2",
+      "clip": "dual_sword_pack_attackcombo1_stage1_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.5333333611488342,
+      "frames": 16,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo1_Stage1_Complete_RM.fbx",
+      "sha256": "24d996bf197c13dfbab45b623ba9ba5e4b5ad826f33e3a7312ace05f336223d4",
+      "clip": "dual_sword_pack_attackcombo1_stage1_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.899999976158142,
+      "frames": 57,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo1_Stage1_RM.fbx",
+      "sha256": "a935c23e578c4948f89f5fae086ebbef9999c31cf9cd602cac461a06f233c1f3",
+      "clip": "dual_sword_pack_attackcombo1_stage1_rm_v1",
+      "mode": "RM",
+      "duration": 1.3666666746139526,
+      "frames": 41,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo1_Stage2_Back_RM.fbx",
+      "sha256": "8c0f4681acc8dcd2e5461a2e55ac90f53ad8e85bfd5657a9fc792c3f5a831f9d",
+      "clip": "dual_sword_pack_attackcombo1_stage2_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.800000011920929,
+      "frames": 24,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo1_Stage2_Complete_RM.fbx",
+      "sha256": "a492f000ee7cebb114c55b40502e67ac6c13fc6ac0eaaa3dca5e5b495246a7ce",
+      "clip": "dual_sword_pack_attackcombo1_stage2_complete_rm_v1",
+      "mode": "RM",
+      "duration": 2.9666666984558105,
+      "frames": 89,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo1_Stage2_RM.fbx",
+      "sha256": "3430f735363b093de121e13ce02cb23678cecef12e3c9058c62d33312bbc9cfa",
+      "clip": "dual_sword_pack_attackcombo1_stage2_rm_v1",
+      "mode": "RM",
+      "duration": 1.2666666507720947,
+      "frames": 38,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo1_Stage3_Complete_RM.fbx",
+      "sha256": "fe634c9f6700d37e7d8f3b61f48fa485974495b2d3f5658635c4640d1798fb02",
+      "clip": "dual_sword_pack_attackcombo1_stage3_complete_rm_v1",
+      "mode": "RM",
+      "duration": 3.933333396911621,
+      "frames": 118,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo1_Stage3_RM.fbx",
+      "sha256": "508877f317a33f8cc10947d63f2133df2088f71272653e86ab944a1afbb2d543",
+      "clip": "dual_sword_pack_attackcombo1_stage3_rm_v1",
+      "mode": "RM",
+      "duration": 3.2333333492279053,
+      "frames": 97,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_RM.fbx",
+      "sha256": "2c9d70ba1a57826116832cd955745c43fd3e8214dc6510bf31a70ee283c286a9",
+      "clip": "dual_sword_pack_attackcombo2_rm_v1",
+      "mode": "RM",
+      "duration": 5.800000190734863,
+      "frames": 174,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage1_Back_RM.fbx",
+      "sha256": "97f398a6bfda72ce565008ec32ee5b869e46a66942467af56ea1e61bb3cbb544",
+      "clip": "dual_sword_pack_attackcombo2_stage1_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage1_Complete_RM.fbx",
+      "sha256": "d4fbb08014df1ca0accccc9aea204af9f79697c9a39c47bfcf297b83ec476bc2",
+      "clip": "dual_sword_pack_attackcombo2_stage1_complete_rm_v1",
+      "mode": "RM",
+      "duration": 2.0333333015441895,
+      "frames": 61,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage1_RM.fbx",
+      "sha256": "fac25e51803e69c21bde68235a9401172d813505492ebe51e009744c0c6f81d1",
+      "clip": "dual_sword_pack_attackcombo2_stage1_rm_v1",
+      "mode": "RM",
+      "duration": 1.100000023841858,
+      "frames": 33,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage2_Back_RM.fbx",
+      "sha256": "294754de14c9742788ecc3e9f752fcd8f4eeba9e8aae220bb05b00b01e9f434f",
+      "clip": "dual_sword_pack_attackcombo2_stage2_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage2_Complete_RM.fbx",
+      "sha256": "1573f250e1c74962871da87dcbb7afd0944e539fa1aebb65a1a4c317ed0c20a8",
+      "clip": "dual_sword_pack_attackcombo2_stage2_complete_rm_v1",
+      "mode": "RM",
+      "duration": 2.1666667461395264,
+      "frames": 65,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage2_RM.fbx",
+      "sha256": "8b96de2fda258f6adb1daca60db6ccedab5a8af65fee475fdb726e30bf50d647",
+      "clip": "dual_sword_pack_attackcombo2_stage2_rm_v1",
+      "mode": "RM",
+      "duration": 0.7333333492279053,
+      "frames": 22,
+      "adopted": false,
+      "head_sword_review": true
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage3_Back_RM.fbx",
+      "sha256": "8d7419c14f9c5de3cdf537659c9b5d741b887643fc7a9ab68de639397591a244",
+      "clip": "dual_sword_pack_attackcombo2_stage3_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.7333333492279053,
+      "frames": 22,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage3_Complete_RM.fbx",
+      "sha256": "7d81228f445eb172b33c60fb257762c82c038fd9928b8f7314299773703814da",
+      "clip": "dual_sword_pack_attackcombo2_stage3_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.8333333730697632,
+      "frames": 55,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage3_RM.fbx",
+      "sha256": "a2a984b7e9022f607700fd2a3e77703411719abc52a923d3dfd1697e990efc60",
+      "clip": "dual_sword_pack_attackcombo2_stage3_rm_v1",
+      "mode": "RM",
+      "duration": 0.6333333253860474,
+      "frames": 19,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage4_Back_RM.fbx",
+      "sha256": "f204b038f1db34ca2b0a2d20d8a027dba19658635aec48fb7c7c8d403bf7ae75",
+      "clip": "dual_sword_pack_attackcombo2_stage4_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.5666666626930237,
+      "frames": 17,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage4_Complete_RM.fbx",
+      "sha256": "ff54123bfc20cddd78d1cb4b0656b409c020bf41f8e657df62cb9d813c46108e",
+      "clip": "dual_sword_pack_attackcombo2_stage4_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.8666666746139526,
+      "frames": 56,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage4_RM.fbx",
+      "sha256": "06a04052ad3568d9de29bdbe71bb8b07d36e401a3a2e57778da4d3ca3ff61d8e",
+      "clip": "dual_sword_pack_attackcombo2_stage4_rm_v1",
+      "mode": "RM",
+      "duration": 0.8333333134651184,
+      "frames": 25,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage5_Complete_RM.fbx",
+      "sha256": "99286baef8e28234db4040ee8b12ddf571afccee7e4badcdfe09f6987ac8622d",
+      "clip": "dual_sword_pack_attackcombo2_stage5_complete_rm_v1",
+      "mode": "RM",
+      "duration": 2.9000000953674316,
+      "frames": 87,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo2_Stage5_RM.fbx",
+      "sha256": "6aecbae348df0bc7242de4908b67da5515e7ea957d228386f3c88c4a05da5ccf",
+      "clip": "dual_sword_pack_attackcombo2_stage5_rm_v1",
+      "mode": "RM",
+      "duration": 2.5,
+      "frames": 75,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo3_RM.fbx",
+      "sha256": "427754eb4818a4cf70e19d1b3f897cd1f25d51e4fbad69067384413b8b501a89",
+      "clip": "dual_sword_pack_attackcombo3_rm_v1",
+      "mode": "RM",
+      "duration": 4.5,
+      "frames": 135,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo3_Stage1_Back_RM.fbx",
+      "sha256": "4d4c6c44bb2987f7b71e545194cd9d28c7ca4880641160ad032dc2095c89301b",
+      "clip": "dual_sword_pack_attackcombo3_stage1_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo3_Stage1_Complete_RM.fbx",
+      "sha256": "d5ea7b3b7eec02f07f8d38aaf85481e638b8bcfc8cfe1746b5413e1b8ca7a624",
+      "clip": "dual_sword_pack_attackcombo3_stage1_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.6333333253860474,
+      "frames": 49,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo3_Stage1_RM.fbx",
+      "sha256": "86a1a70d51587cd9e04d2478ffea0ef10c5ac63be6658e9dbbd93bf059997968",
+      "clip": "dual_sword_pack_attackcombo3_stage1_rm_v1",
+      "mode": "RM",
+      "duration": 0.699999988079071,
+      "frames": 21,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo3_Stage2_Back_RM.fbx",
+      "sha256": "32c487349d2bfad40c64cc73b570de3f2933f492886e8c27a0eecfc5cea0b8ca",
+      "clip": "dual_sword_pack_attackcombo3_stage2_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.8999999761581421,
+      "frames": 27,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo3_Stage2_Complete_RM.fbx",
+      "sha256": "3ea33e9e50c806fd6f2b2bb278e9748e90a0367f60aa7d209290a0bfdf7c9cbd",
+      "clip": "dual_sword_pack_attackcombo3_stage2_complete_rm_v1",
+      "mode": "RM",
+      "duration": 2.3333332538604736,
+      "frames": 70,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo3_Stage2_RM.fbx",
+      "sha256": "2b8d82dea123906336f25cf512ad383fb86cfa1e17dac59632e3a7d70d108d14",
+      "clip": "dual_sword_pack_attackcombo3_stage2_rm_v1",
+      "mode": "RM",
+      "duration": 1.0,
+      "frames": 30,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo3_Stage3_Complete_RM.fbx",
+      "sha256": "a6e65bbffb7296d3df59aae6d3ba1007df11ee225c91201a5dcc6b6cf45ce4fb",
+      "clip": "dual_sword_pack_attackcombo3_stage3_complete_rm_v1",
+      "mode": "RM",
+      "duration": 3.299999952316284,
+      "frames": 99,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo3_Stage3_RM.fbx",
+      "sha256": "90c6e0ca43ff7d9766fd4339e1a0da46fe690de6b8ee07e1d9083cd408642a67",
+      "clip": "dual_sword_pack_attackcombo3_stage3_rm_v1",
+      "mode": "RM",
+      "duration": 2.799999952316284,
+      "frames": 84,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo4_RM.fbx",
+      "sha256": "a8ba5a02eb872335f41060964644234f642bee074d6d85f2fd3e2393be6a3b2f",
+      "clip": "dual_sword_pack_attackcombo4_rm_v1",
+      "mode": "RM",
+      "duration": 2.433333396911621,
+      "frames": 73,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo4_Stage1_Back_RM.fbx",
+      "sha256": "fb42728640da6b208ebd4a4aa1820402aeb6baccf70fab4425b8cd0e878aa6f8",
+      "clip": "dual_sword_pack_attackcombo4_stage1_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.7666666507720947,
+      "frames": 23,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo4_Stage1_Complete_RM.fbx",
+      "sha256": "3ed595de5959cbc2e203be2d79f99d499842c38dcecda11fef1fb7059a09e878",
+      "clip": "dual_sword_pack_attackcombo4_stage1_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.7666666507720947,
+      "frames": 53,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo4_Stage1_RM.fbx",
+      "sha256": "bd7d05a2cb7a34c5a3af4498dfe86c760f0c0feab30abff17350563ce6cf8d8b",
+      "clip": "dual_sword_pack_attackcombo4_stage1_rm_v1",
+      "mode": "RM",
+      "duration": 1.0,
+      "frames": 30,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo4_Stage2_Complete_RM.fbx",
+      "sha256": "37b54ae97c0990b2f525ad3bc13653dd701750a542400c56fda28ff7515cc358",
+      "clip": "dual_sword_pack_attackcombo4_stage2_complete_rm_v1",
+      "mode": "RM",
+      "duration": 2.0,
+      "frames": 60,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo4_Stage2_RM.fbx",
+      "sha256": "78a13e0a911a39ff06521d89dd35d9d049442bdf688caadd36f61662f866e8bf",
+      "clip": "dual_sword_pack_attackcombo4_stage2_rm_v1",
+      "mode": "RM",
+      "duration": 1.4333332777023315,
+      "frames": 43,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo5_RM.fbx",
+      "sha256": "e5fbb31ceb8c9c11339cbbed6bd8477a5303e061a1108f619765fd782c7d6952",
+      "clip": "dual_sword_pack_attackcombo5_rm_v1",
+      "mode": "RM",
+      "duration": 2.866666555404663,
+      "frames": 86,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo5_Stage1_Back_RM.fbx",
+      "sha256": "049726ce9e7fd1a6c69976fc06d96566b77424a1d366ba15316127a72f7a720d",
+      "clip": "dual_sword_pack_attackcombo5_stage1_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.5666666626930237,
+      "frames": 17,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo5_Stage1_Complete_RM.fbx",
+      "sha256": "72df58a9152a9d6c929002b0f0af147cf4fa4d200d2c97b3ddc8dbe7dfc50b12",
+      "clip": "dual_sword_pack_attackcombo5_stage1_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.1333333253860474,
+      "frames": 34,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo5_Stage1_RM.fbx",
+      "sha256": "32e2e7a1b7b6ab1f1b524157a8fbe2d0991ec59cf4263e51b0c0741f7c1bf361",
+      "clip": "dual_sword_pack_attackcombo5_stage1_rm_v1",
+      "mode": "RM",
+      "duration": 0.5666666626930237,
+      "frames": 17,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo5_Stage2_Complete_RM.fbx",
+      "sha256": "26e030930f9d007a8021f56cd8c07d153675e02d99e2d6b4430494389ef0e67e",
+      "clip": "dual_sword_pack_attackcombo5_stage2_complete_rm_v1",
+      "mode": "RM",
+      "duration": 2.2666666507720947,
+      "frames": 68,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo5_Stage2_RM.fbx",
+      "sha256": "042233d1124d5e300bd5943bd8abe33e45504b916c3006c455dc55652ceb5176",
+      "clip": "dual_sword_pack_attackcombo5_stage2_rm_v1",
+      "mode": "RM",
+      "duration": 2.299999952316284,
+      "frames": 69,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo6_RM.fbx",
+      "sha256": "36e3fa9c056a04f1b7797757cae702c388d6b879e04b38ef68bc9903cda27510",
+      "clip": "dual_sword_pack_attackcombo6_rm_v1",
+      "mode": "RM",
+      "duration": 5.366666793823242,
+      "frames": 161,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo6_Stage1_Back_RM.fbx",
+      "sha256": "b3340ff9be2f702d280dfedfe66786745adcb8536fe342d9669e325125c005a7",
+      "clip": "dual_sword_pack_attackcombo6_stage1_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo6_Stage1_Complete_RM.fbx",
+      "sha256": "0f35c42acf019f4f114cde8a85604ba3a7f042c2a6a9ca54b4d2b5437e1ed8af",
+      "clip": "dual_sword_pack_attackcombo6_stage1_complete_rm_v1",
+      "mode": "RM",
+      "duration": 2.8333332538604736,
+      "frames": 85,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo6_Stage1_RM.fbx",
+      "sha256": "71ecfa081e81307f65f870acfd2d98ff8984af1dcf400fd46ae99a234ec33d31",
+      "clip": "dual_sword_pack_attackcombo6_stage1_rm_v1",
+      "mode": "RM",
+      "duration": 1.899999976158142,
+      "frames": 57,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo6_Stage2_Complete_RM.fbx",
+      "sha256": "a27a123edcb3c3618233187e8e54fb83bb0b311ad1b84875398f1741029dde87",
+      "clip": "dual_sword_pack_attackcombo6_stage2_complete_rm_v1",
+      "mode": "RM",
+      "duration": 3.9666666984558105,
+      "frames": 119,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo6_Stage2_RM.fbx",
+      "sha256": "3da4010b3cab3034f93811f032dd1e673539aa32839543b1001e9f4b15a621fd",
+      "clip": "dual_sword_pack_attackcombo6_stage2_rm_v1",
+      "mode": "RM",
+      "duration": 3.4666666984558105,
+      "frames": 104,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo7_RM.fbx",
+      "sha256": "a79856805e8f3b15a433e66e1bbb655f23e0bbb4195639fd07926fe3941185c2",
+      "clip": "dual_sword_pack_attackcombo7_rm_v1",
+      "mode": "RM",
+      "duration": 5.333333492279053,
+      "frames": 160,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo7_Stage1_Back_RM.fbx",
+      "sha256": "9f482b9a4b9b4e853fc1457b14e4f92de42c11222328aba2a74e186dc5b46db4",
+      "clip": "dual_sword_pack_attackcombo7_stage1_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.699999988079071,
+      "frames": 21,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo7_Stage1_Complete_RM.fbx",
+      "sha256": "aeb4dc41b0d0bad7fb3e6cce7aba935bbd486453f49de19082a69081241208c7",
+      "clip": "dual_sword_pack_attackcombo7_stage1_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.8666666746139526,
+      "frames": 56,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo7_Stage1_RM.fbx",
+      "sha256": "4da7d99d607a1c9cf2784da1d74ad5d8cf53278780fd6b8b907e92e91e993b84",
+      "clip": "dual_sword_pack_attackcombo7_stage1_rm_v1",
+      "mode": "RM",
+      "duration": 1.1666666269302368,
+      "frames": 35,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo7_Stage2_Back_RM.fbx",
+      "sha256": "a274d9cc865a261ca4618d8f34e61aa693fe1db5798563173b3277fcfd0054ed",
+      "clip": "dual_sword_pack_attackcombo7_stage2_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.9666666388511658,
+      "frames": 29,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo7_Stage2_Complete_RM.fbx",
+      "sha256": "641ddad53eee6dd529f21c92a8406f30c1dc59b99499525eb92ed76cd2b70969",
+      "clip": "dual_sword_pack_attackcombo7_stage2_complete_rm_v1",
+      "mode": "RM",
+      "duration": 2.0333333015441895,
+      "frames": 61,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo7_Stage2_RM.fbx",
+      "sha256": "704805a776b80c6fa640d5bb9455c638f493151e63e266de46970660c790b778",
+      "clip": "dual_sword_pack_attackcombo7_stage2_rm_v1",
+      "mode": "RM",
+      "duration": 1.0666667222976685,
+      "frames": 32,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo7_Stage3_Back_RM.fbx",
+      "sha256": "ce8453ac5d635f031d58e50c5ec4fc61400957438c91d394e42202ebad50b976",
+      "clip": "dual_sword_pack_attackcombo7_stage3_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.5,
+      "frames": 15,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo7_Stage3_Complete_RM.fbx",
+      "sha256": "50e24470ca79ae88168d9d4b837aeacf86aed8b105f1eb212a8fd12018195a85",
+      "clip": "dual_sword_pack_attackcombo7_stage3_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.7333333492279053,
+      "frames": 52,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo7_Stage3_RM.fbx",
+      "sha256": "fcda48caf6b7fdc512ce2a95b188f746d0d7aa2486b232d76ae00091cbb1cb4b",
+      "clip": "dual_sword_pack_attackcombo7_stage3_rm_v1",
+      "mode": "RM",
+      "duration": 1.0,
+      "frames": 30,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo7_Stage4_Complete_RM.fbx",
+      "sha256": "a69c2c58f2e9b9f25c1c8812689f7346fcd8874eb5f1c9f2d5c1eb1a823cc4cb",
+      "clip": "dual_sword_pack_attackcombo7_stage4_complete_rm_v1",
+      "mode": "RM",
+      "duration": 2.133333444595337,
+      "frames": 64,
+      "adopted": false,
+      "head_sword_review": true
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo7_Stage4_RM.fbx",
+      "sha256": "9aa6ffe1173ce3bc73bc62996a3ba0ca2bec1a7be16cde202c85505a7f1ad558",
+      "clip": "dual_sword_pack_attackcombo7_stage4_rm_v1",
+      "mode": "RM",
+      "duration": 2.0999999046325684,
+      "frames": 63,
+      "adopted": false,
+      "head_sword_review": true
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo8_RM.fbx",
+      "sha256": "d379c44bdb1b7d04e2cd9222e337bd2734e6c373286d97fecb20c84476c0ab11",
+      "clip": "dual_sword_pack_attackcombo8_rm_v1",
+      "mode": "RM",
+      "duration": 4.4666666984558105,
+      "frames": 134,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo8_Stage1_Back_RM.fbx",
+      "sha256": "caa30601d51299b65b56615ca522c356a5dbc944117c79a10dfdc80e7409e0b3",
+      "clip": "dual_sword_pack_attackcombo8_stage1_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.5,
+      "frames": 15,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo8_Stage1_Complete_RM.fbx",
+      "sha256": "bd4c6ba692da8b6c9fc7efbba6256a768d00fb9035b60b4b7c2bad244bcb306b",
+      "clip": "dual_sword_pack_attackcombo8_stage1_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.5333333015441895,
+      "frames": 46,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo8_Stage1_RM.fbx",
+      "sha256": "c543a6cabe550a943384b92a771407a617a05c2a33efbd469f0e79109375adf4",
+      "clip": "dual_sword_pack_attackcombo8_stage1_rm_v1",
+      "mode": "RM",
+      "duration": 1.0333333015441895,
+      "frames": 31,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo8_Stage2_Back_RM.fbx",
+      "sha256": "124488f9c9eaa8844ba3d8f6206cf695cc96a0cf1fa0c5d2d29ce79ce3f60c6a",
+      "clip": "dual_sword_pack_attackcombo8_stage2_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.46666666865348816,
+      "frames": 14,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo8_Stage2_Complete_RM.fbx",
+      "sha256": "3fc04398d30f6d20f36dcec1e8449a36c5aa981361c75515774375ea839ec7d2",
+      "clip": "dual_sword_pack_attackcombo8_stage2_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.5333333015441895,
+      "frames": 46,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo8_Stage2_RM.fbx",
+      "sha256": "745537692c9e2ee4a79e1e48b9c758f40657e6234265c91d511500aa2aaa95aa",
+      "clip": "dual_sword_pack_attackcombo8_stage2_rm_v1",
+      "mode": "RM",
+      "duration": 0.6333333253860474,
+      "frames": 19,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo8_Stage3_Complete_RM.fbx",
+      "sha256": "98df8e7d35833586cdc301ed9b6881885774a8012621dd4726fceba09d62a058",
+      "clip": "dual_sword_pack_attackcombo8_stage3_complete_rm_v1",
+      "mode": "RM",
+      "duration": 3.366666555404663,
+      "frames": 101,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo8_Stage3_RM.fbx",
+      "sha256": "f97b0ac8d66a05b4a1e673fe6d32916e6b73a842633efda7e6cf0ff2b6355adf",
+      "clip": "dual_sword_pack_attackcombo8_stage3_rm_v1",
+      "mode": "RM",
+      "duration": 2.799999952316284,
+      "frames": 84,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo9_RM.fbx",
+      "sha256": "e11a8c6b844a5928d15bc27d177ad2d00989c4b66db6b0322fd52d4408951456",
+      "clip": "dual_sword_pack_attackcombo9_rm_v1",
+      "mode": "RM",
+      "duration": 4.866666793823242,
+      "frames": 146,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo9_Stage1_Back_RM.fbx",
+      "sha256": "2bcb9b00478ba5041c8b3d76934ae1a932a210563c7f491e468fa2ce9a2959a0",
+      "clip": "dual_sword_pack_attackcombo9_stage1_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.8333333134651184,
+      "frames": 25,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo9_Stage1_Complete_RM.fbx",
+      "sha256": "22a934f1556dd22c040e4fc55a845613573b3ec49a9070fbcd032690fcdc0715",
+      "clip": "dual_sword_pack_attackcombo9_stage1_complete_rm_v1",
+      "mode": "RM",
+      "duration": 1.5,
+      "frames": 45,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo9_Stage1_RM.fbx",
+      "sha256": "9f8e82d2b0b8ade586fc670ce163d39aedf9e7328555dfec54a5eec028dc9338",
+      "clip": "dual_sword_pack_attackcombo9_stage1_rm_v1",
+      "mode": "RM",
+      "duration": 0.6666666865348816,
+      "frames": 20,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo9_Stage2_Back_RM.fbx",
+      "sha256": "2ac71701df06423d39f47c517276aa76011615a91b701099c6144ccbe84993e5",
+      "clip": "dual_sword_pack_attackcombo9_stage2_back_rm_v1",
+      "mode": "RM",
+      "duration": 0.699999988079071,
+      "frames": 21,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo9_Stage2_Complete_RM.fbx",
+      "sha256": "9b414c261842f68f742be052630034409042c98c20342af0a204661f70a74e25",
+      "clip": "dual_sword_pack_attackcombo9_stage2_complete_rm_v1",
+      "mode": "RM",
+      "duration": 2.5333333015441895,
+      "frames": 76,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo9_Stage2_RM.fbx",
+      "sha256": "72f0d1febdf40febba5ecd2ce940aedde4903bac754a7828da65c56d176510ce",
+      "clip": "dual_sword_pack_attackcombo9_stage2_rm_v1",
+      "mode": "RM",
+      "duration": 1.3666666746139526,
+      "frames": 41,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo9_Stage3_Complete_RM.fbx",
+      "sha256": "b542ee153de7f7a1c2eb46a7b1e4d2f1b7946b937ed5446c03a727464ef13361",
+      "clip": "dual_sword_pack_attackcombo9_stage3_complete_rm_v1",
+      "mode": "RM",
+      "duration": 3.700000047683716,
+      "frames": 111,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_AttackCombo9_Stage3_RM.fbx",
+      "sha256": "9a1e527f60346d8032a9900afe580f5c96b56c198ec774085e17806892df802a",
+      "clip": "dual_sword_pack_attackcombo9_stage3_rm_v1",
+      "mode": "RM",
+      "duration": 2.8333332538604736,
+      "frames": 85,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Dash_FL_RM.fbx",
+      "sha256": "8964b702dbcbfc62253c6b964bc53317770b14f927324ad3ef87e86bac8b2302",
+      "clip": "dual_sword_pack_dash_fl_rm_v1",
+      "mode": "RM",
+      "duration": 1.1333333253860474,
+      "frames": 34,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Dash_FR_RM.fbx",
+      "sha256": "3a817df36b22d66fe86f63efe72cbde1e104ba62e6c5b39240545161a7e25758",
+      "clip": "dual_sword_pack_dash_fr_rm_v1",
+      "mode": "RM",
+      "duration": 1.1333333253860474,
+      "frames": 34,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Dodge_BL_RM.fbx",
+      "sha256": "c6bb706ac212e51bf7138edf7c1f004136827eea2eff93c035b2c21e225e28a5",
+      "clip": "dual_sword_pack_dodge_bl_rm_v1",
+      "mode": "RM",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Dodge_BR_RM.fbx",
+      "sha256": "e5c9eaef67125514b97ca603819b6560fb90e9f03180108bf0932f203236d3e7",
+      "clip": "dual_sword_pack_dodge_br_rm_v1",
+      "mode": "RM",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Dodge_Bw_RM.fbx",
+      "sha256": "32e98ab1a74332e1622d7c0d53402822198ed4e92ac1d6d2cb898e8e532e7a92",
+      "clip": "dual_sword_pack_dodge_bw_rm_v1",
+      "mode": "RM",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Dodge_L_RM.fbx",
+      "sha256": "e59b621731d560618f6e014ba65c2f64b5cff133541f5f2133a42cb95c3bb0d3",
+      "clip": "dual_sword_pack_dodge_l_rm_v1",
+      "mode": "RM",
+      "duration": 0.699999988079071,
+      "frames": 21,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Dodge_R_RM.fbx",
+      "sha256": "021a73811048905d2919cd40f40a52de8d4cdc6d24ee344c798c0ada6fe2d499",
+      "clip": "dual_sword_pack_dodge_r_rm_v1",
+      "mode": "RM",
+      "duration": 0.6333333253860474,
+      "frames": 19,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Roll_BL_RM.fbx",
+      "sha256": "8a5cbb53d7f35c2892ce76963a7e447b65674f1380617908eed50322905621ed",
+      "clip": "dual_sword_pack_roll_bl_rm_v1",
+      "mode": "RM",
+      "duration": 1.2333333492279053,
+      "frames": 37,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Roll_BR_RM.fbx",
+      "sha256": "a38659b0b46c8e0a285f6833bb2bd198d16060cab0f60f5354e1a65170c6d6e9",
+      "clip": "dual_sword_pack_roll_br_rm_v1",
+      "mode": "RM",
+      "duration": 1.1333333253860474,
+      "frames": 34,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Roll_Bw_RM.fbx",
+      "sha256": "2391d3c2485211a67586d9c58dd2ee7a056a12bb755731fd6d635c790d7c55fe",
+      "clip": "dual_sword_pack_roll_bw_rm_v1",
+      "mode": "RM",
+      "duration": 1.2333333492279053,
+      "frames": 37,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Roll_FL_RM.fbx",
+      "sha256": "2002487851cbabed5c46746f0c9831671717cb8c83c9b3af591db7ea8461ef68",
+      "clip": "dual_sword_pack_roll_fl_rm_v1",
+      "mode": "RM",
+      "duration": 1.0,
+      "frames": 30,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Roll_FR_RM.fbx",
+      "sha256": "e6419cd06c0079c9e7c946ebd3245df8ce837ddcdff9f0f48e1eaba13d3d6d99",
+      "clip": "dual_sword_pack_roll_fr_rm_v1",
+      "mode": "RM",
+      "duration": 1.0,
+      "frames": 30,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Roll_Fw_RM.fbx",
+      "sha256": "88f52aa0ada7f638dae8842d3390aa4f6c71cd69edaaafd15bfe98252d52fff4",
+      "clip": "dual_sword_pack_roll_fw_rm_v1",
+      "mode": "RM",
+      "duration": 0.9333333373069763,
+      "frames": 28,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Roll_L_RM.fbx",
+      "sha256": "549ee7ca0b810fba2156a321d08e9572a51f71ed1d084f1276f7cd4683cae475",
+      "clip": "dual_sword_pack_roll_l_rm_v1",
+      "mode": "RM",
+      "duration": 1.0,
+      "frames": 30,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Roll_R_RM.fbx",
+      "sha256": "124226217cfb48f4750039ba2ecdd8ee6097b5c1fc626b63f23bdc11b688ed49",
+      "clip": "dual_sword_pack_roll_r_rm_v1",
+      "mode": "RM",
+      "duration": 1.0,
+      "frames": 30,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Run_BL_RM.fbx",
+      "sha256": "224dfb7a91342a336b29bbc601c10e3284244bac81aa779a229364d65847ac68",
+      "clip": "dual_sword_pack_run_bl_rm_v1",
+      "mode": "RM",
+      "duration": 0.9666666388511658,
+      "frames": 29,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Run_BR_RM.fbx",
+      "sha256": "241e350d11566a97ad8748677173c2dc78032679fde17a8d345ef67747267e43",
+      "clip": "dual_sword_pack_run_br_rm_v1",
+      "mode": "RM",
+      "duration": 0.9666666388511658,
+      "frames": 29,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Run_Bw_RM.fbx",
+      "sha256": "5fe22226c3170c333ece1d0d7d9604fb2138198f57b265e66906f423d7f2f6d2",
+      "clip": "dual_sword_pack_run_bw_rm_v1",
+      "mode": "RM",
+      "duration": 0.9666666388511658,
+      "frames": 29,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Run_FL_RM.fbx",
+      "sha256": "670f7b37f964494ebf19ae9c3d15e1a35cb65e539e25b225cf03d2d91377f302",
+      "clip": "dual_sword_pack_run_fl_rm_v1",
+      "mode": "RM",
+      "duration": 1.5,
+      "frames": 45,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Run_FR_RM.fbx",
+      "sha256": "0ad2a8b870b27e788457dabcf8cb185730a23de7171c0c9327ba7be982b994e4",
+      "clip": "dual_sword_pack_run_fr_rm_v1",
+      "mode": "RM",
+      "duration": 1.5,
+      "frames": 45,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Run_Fw_RM.fbx",
+      "sha256": "d3d5093e8e16cbab759b147d1490110ca8d4c44403c935de0f91d9bc0c45d493",
+      "clip": "dual_sword_pack_run_fw_rm_v1",
+      "mode": "RM",
+      "duration": 1.5,
+      "frames": 45,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Run_L_FacingFw_RM.fbx",
+      "sha256": "9f3296535931bafbb73fe9a22444e75ae1fa67594cc5e1cb03952073b6d60939",
+      "clip": "dual_sword_pack_run_l_facingfw_rm_v1",
+      "mode": "RM",
+      "duration": 1.3333333730697632,
+      "frames": 40,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Run_L_RM.fbx",
+      "sha256": "fee40cf3c67882b64290b18a3275ab60d35027bf1b3ddd055d56e0130dbf3960",
+      "clip": "dual_sword_pack_run_l_rm_v1",
+      "mode": "RM",
+      "duration": 1.5,
+      "frames": 45,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Run_R_FacingFw_RM.fbx",
+      "sha256": "4712bad4490d78fe03d33259c28161854eac7875c3456b999bf5768d11c87ac5",
+      "clip": "dual_sword_pack_run_r_facingfw_rm_v1",
+      "mode": "RM",
+      "duration": 1.2000000476837158,
+      "frames": 36,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Run_R_RM.fbx",
+      "sha256": "b1f12e652356ca55d3eb9eaa07b670a6712b32e1f9dfdf48d615a2504dbf3f70",
+      "clip": "dual_sword_pack_run_r_rm_v1",
+      "mode": "RM",
+      "duration": 1.5,
+      "frames": 45,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Walk_BL_RM.fbx",
+      "sha256": "2e2ebe854d4f87c304140f5ee56703a60e6f0dfb33dd33bb5874a50e0e12bc6b",
+      "clip": "dual_sword_pack_walk_bl_rm_v1",
+      "mode": "RM",
+      "duration": 1.5,
+      "frames": 45,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Walk_BR_RM.fbx",
+      "sha256": "f95300c5b3322782a98c7e2b6b0863292b46ba56a612e090d1b0f77b08ec4927",
+      "clip": "dual_sword_pack_walk_br_rm_v1",
+      "mode": "RM",
+      "duration": 1.5,
+      "frames": 45,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Walk_Bw_RM.fbx",
+      "sha256": "cde2ae8a57d68bdb74d09cf882f2b3dfbb9b0f414bb84d09cecbfdd4025d7b0e",
+      "clip": "dual_sword_pack_walk_bw_rm_v1",
+      "mode": "RM",
+      "duration": 1.5,
+      "frames": 45,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Walk_FL_RM.fbx",
+      "sha256": "5a583f6f7174097881e80c6848441f0749c2b97fa6216105ce3fe2b0901a0c6f",
+      "clip": "dual_sword_pack_walk_fl_rm_v1",
+      "mode": "RM",
+      "duration": 1.8333333730697632,
+      "frames": 55,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Walk_FR_RM.fbx",
+      "sha256": "3a83f20fa68c9dc0c645db60af8c5a7878d7ccfe3856fa3f9ea75aca8273dec4",
+      "clip": "dual_sword_pack_walk_fr_rm_v1",
+      "mode": "RM",
+      "duration": 1.8333333730697632,
+      "frames": 55,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Walk_Fw_RM.fbx",
+      "sha256": "f63d57b232c481475daa3fd3625da3de347bef3f5e580d454cf9913a4ad3ced1",
+      "clip": "dual_sword_pack_walk_fw_rm_v1",
+      "mode": "RM",
+      "duration": 1.8333333730697632,
+      "frames": 55,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Walk_L_FacingFw_RM.fbx",
+      "sha256": "a53b8a8cb0c206e7969a6712cc1c086c65cf0f614dab6027370c8ad4a1cb0002",
+      "clip": "dual_sword_pack_walk_l_facingfw_rm_v1",
+      "mode": "RM",
+      "duration": 3.633333444595337,
+      "frames": 109,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Walk_L_RM.fbx",
+      "sha256": "f4feca9a700e220f694d9ddac4fba335e3a1dd8fef037615f043440e0e0fa1cb",
+      "clip": "dual_sword_pack_walk_l_rm_v1",
+      "mode": "RM",
+      "duration": 1.8333333730697632,
+      "frames": 55,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Walk_R_FacingFw_RM.fbx",
+      "sha256": "ae8106f29ad9168d40b05d482326ce9efcea1b5fb62042756d833768f723f6b9",
+      "clip": "dual_sword_pack_walk_r_facingfw_rm_v1",
+      "mode": "RM",
+      "duration": 4.699999809265137,
+      "frames": 141,
+      "adopted": false,
+      "head_sword_review": false
+    },
+    {
+      "source": "Dual Sword Aimation V4 FBX/RM/A_DualSwordAnimationV4_Walk_R_RM.fbx",
+      "sha256": "4eaca221d27ff41256baeef039851c02dcfda9644fffbd32c6392f45436716d2",
+      "clip": "dual_sword_pack_walk_r_rm_v1",
+      "mode": "RM",
+      "duration": 1.8333333730697632,
+      "frames": 55,
+      "adopted": false,
+      "head_sword_review": false
+    }
+  ],
+  "head_sword_check_scope": "First/middle/last pose only; not full-motion collision proof."
+}
