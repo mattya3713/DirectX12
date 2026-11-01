@@ -218,6 +218,7 @@ exit /b %errorlevel%</Command>
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Debug\DebugGrid.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Debug\DebugColliderRenderer.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Primitive\PrimitiveMeshRenderer.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Stage\AstralStageRenderer.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Particle\ParticleSystem.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Light\DirectionLight.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Rewind\FrameRewind.h" />
@@ -428,6 +429,7 @@ exit /b %errorlevel%</Command>
     <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Debug\DebugGrid.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Debug\DebugColliderRenderer.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Primitive\PrimitiveMeshRenderer.cpp" />
+    <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Stage\AstralStageRenderer.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Particle\ParticleSystem.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Light\DirectionLight.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Rewind\FrameRewind.cpp" />

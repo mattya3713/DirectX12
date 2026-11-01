@@ -1,0 +1,29 @@
+{
+  "Objects": [
+    {
+      "Mstc": "LegacySky.mstc",
+      "Position": [0.0, 0.0, 0.0],
+      "RotationDeg": [0.0, 0.0, 0.0],
+      "Scale": [0.2, 0.2, 0.2]
+    },
+    {
+      "Mstc": "LegacyGround.mstc",
+      "Position": [0.0, -0.01, 0.0],
+      "RotationDeg": [0.0, 0.0, 0.0],
+      "Scale": [2.0, 1.0, 2.0]
+    }
+  ],
+  "EnemySpawns": [],
+  "Primitives": [
+    {
+      "Shape": "Plane",
+      "Position": [0.0, -0.02, 0.0],
+      "RotationDeg": [0.0, 0.0, 0.0],
+      "Scale": [100.0, 1.0, 100.0],
+      "Color": [0.25, 0.27, 0.30, 1.0],
+      "HasCollision": false
+    }
+  ],
+  "PlayerSpawn": { "Position": [0.0, 0.0, 0.0], "YawDeg": 0.0 },
+  "BossSpawn": { "Position": [0.0, 0.0, 8.0], "YawDeg": 180.0 }
+}

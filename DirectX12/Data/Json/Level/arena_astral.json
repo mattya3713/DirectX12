@@ -1,0 +1,7 @@
+{
+  "Objects": [],
+  "Primitives": [],
+  "EnemySpawns": [],
+  "PlayerSpawn": { "Position": [0.0, 0.0, 0.0], "YawDeg": 0.0 },
+  "BossSpawn": { "Position": [0.0, 0.0, 8.0], "YawDeg": 180.0 }
+}

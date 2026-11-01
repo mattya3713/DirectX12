@@ -7,7 +7,7 @@ set "PROJECT_DIR=%~1"
 set "SHADER_DIR=%PROJECT_DIR%Data\Shader"
 set "OUTPUT_DIR=%~2Data\Shader"
 
-for %%D in (PMX Mstc PostProcess Rewind Sprite Particle Compute) do (
+for %%D in (PMX Mstc PostProcess Rewind Sprite Particle Compute Primitive Stage) do (
 	if not exist "%OUTPUT_DIR%\%%D" mkdir "%OUTPUT_DIR%\%%D" || exit /b 1
 )
 
@@ -29,6 +29,10 @@ call :compile "Sprite\Sprite3D.hlsl" "Sprite\Sprite3D_PS.cso" PS ps_5_0 || exit 
 call :compile "Particle\ParticleVS.hlsl" "Particle\ParticleVS.cso" main vs_5_0 || exit /b 1
 call :compile "Particle\ParticlePS.hlsl" "Particle\ParticlePS.cso" main ps_5_0 || exit /b 1
 call :compile "Compute\TestCompute.hlsl" "Compute\TestCompute.cso" main cs_5_0 || exit /b 1
+call :compile "Primitive\PrimitiveVertex.hlsl" "Primitive\PrimitiveVertex.cso" main vs_5_0 || exit /b 1
+call :compile "Primitive\PrimitiveColorPixel.hlsl" "Primitive\PrimitiveColorPixel.cso" main ps_5_0 || exit /b 1
+call :compile "Stage\Astral.hlsl" "Stage\Astral_VS.cso" VS vs_5_0 || exit /b 1
+call :compile "Stage\Astral.hlsl" "Stage\Astral_PS.cso" PS ps_5_0 || exit /b 1
 
 exit /b 0
 
