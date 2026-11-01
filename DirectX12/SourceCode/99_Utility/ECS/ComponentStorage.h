@@ -107,7 +107,9 @@ namespace ECS {
 		{
 			if (!Entity.IsValid() || Entity.Index >= m_SparseToDense.size()) { return -1; }
 			const std::uint32_t dense = m_SparseToDense[Entity.Index];
-			return (dense == kInvalidDense) ? -1 : static_cast<std::int32_t>(dense);
+			// 再利用されたIndexでも、古い世代からは参照させない.
+			if (dense == kInvalidDense || m_DenseEntities[dense] != Entity) { return -1; }
+			return static_cast<std::int32_t>(dense);
 		}
 
 		void GrowFor(std::uint32_t Index)
