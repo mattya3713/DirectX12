@@ -615,3 +615,11 @@ Reset()が存在するか」をコンパイル時に判定するため、引数�
 される`Player`等)のライフタイムと組み合わせる場合、「再利用時に所有者参照を
 正しく更新できているか」を必ず確認すること。`Poolable`conceptのような「引数無し
 Reset()」を前提にした設計は、所有者を引数として渡す使い方と相性が悪い典型例。
+
+## mmdlのCPUデータ共有
+
+`MmdlResource`は一時データへ解析し、成功した結果だけ公開する。`HasCpuData()`は公開完了を示す。成功後の`LoadFromFiles`/`StoreCpuData`は既存データを変更せず、失敗時は同じインスタンスで再試行できる。CPU getterは公開完了後に使う。これでAssetManagerやGPU操作全体まで並行安全になるわけではない。
+
+`MmdlActor`はResourceを強所有し、骨階層・SkinSlots・Clips等のSkeletonをconst参照で共有する。再生時刻、ポーズ、足補正、停止・旋回履歴はActorごとに持つ。クリップ内要素への参照を保持するため、公開済みデータの追記やhot reloadは行わない。変更版を使う場合は別Resourceとして読み込む。ModelDataの値コピーとGPU経路は今回の共有対象外。
+
+通常Debug/Releaseは共有。Debugの`SENZAN_SHARE_SKELETON_COMPARE=0`で従来のコピーへ戻せる。未指定/空/1は共有、不正な非空値はコピーへ戻す。Releaseはこの環境変数を使わない。代表的なDebug実機回帰とRelease起動は確認済みだが、Release実モーション・長時間の全クリップ再生は未確認。

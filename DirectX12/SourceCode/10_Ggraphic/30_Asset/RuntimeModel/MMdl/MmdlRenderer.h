@@ -34,6 +34,7 @@ public:
 	void BeginShadowPass();
 	// シャドウ深度パスを終了する(シャドウマップをSRV状態へ遷移しメインパスのレンダーターゲットを復帰させる).
 	void EndShadowPass();
+	bool IsShadowPassActive() const noexcept { return m_IsShadowPass; }
 	// シャドウマップテクスチャの取得(Actorがピクセルシェーダー用SRVを作るのに使う. 未初期化時はnullptr).
 	ID3D12Resource* GetShadowMapResource() const noexcept { return m_pShadowMap.Get(); }
 	
@@ -102,6 +103,7 @@ private:
 	MyComPtr<ID3D12DescriptorHeap>	m_pShadowDSVHeap;					// シャドウマップ用DSVヒープ(1ディスクリプタ).
 	MyComPtr<ID3D12PipelineState>	m_pShadowPipelineState;				// 深度専用パイプライン(VS_Shadow+PS無し).
 	bool							m_ShadowMapInShaderResourceState = false; // シャドウマップの現在リソース状態(DEPTH_WRITE=false).
+	bool m_IsShadowPass = false;
 
 	//PMX用共通テクスチャ.
 	MyComPtr<ID3D12Resource>		m_pAlphaTex;			// 透明のテクスチャ.

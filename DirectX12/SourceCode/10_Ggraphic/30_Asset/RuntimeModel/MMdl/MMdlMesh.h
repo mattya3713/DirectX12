@@ -31,13 +31,15 @@ public:
 	void SetCurrentFrame(float ActionFrame) override;
 	float GetCurrentAnimationSeconds() const override;
 	void SetPlaybackSpeed(float Speed) override;
+	void SetAnimationLooping(bool Loop) override;
+	bool SetAnimationBlend(const std::string& First, const std::string& Second, float Weight) override;
 	void SetFootIKEnabled(bool Enabled) override;
 
 	// ラグドール等の外部参照用(所有Actorへの直接アクセス).
 	MmdlActor* GetActor() noexcept { return m_upActor.get(); }
 
-#if _DEBUG
 	float GetLocalHeight() const override;
+#if _DEBUG
 	void DrawFootIKDebug() const override;
 #endif
 

@@ -525,6 +525,7 @@ void PMXActor::CreateResources()
 	if (m_pMappedTransformCB != nullptr) {
 		m_pMappedTransformCB->World = DirectX::XMMatrixScaling(1.f, 1.f, 1.f);
 		m_pMappedTransformCB->BoneCount = static_cast<UINT>(m_ModelData.Bones.size());
+		m_pMappedTransformCB->Padding = {};
 	}
 	// Transform CBは頻繁に更新されるため、Mapしっぱなしが一般的。Unmapはデストラクタで行う。
 

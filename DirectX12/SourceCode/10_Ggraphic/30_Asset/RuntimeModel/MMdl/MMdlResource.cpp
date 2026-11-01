@@ -1,6 +1,19 @@
 ﻿#include "MmdlResource.h"
+#include "10_Ggraphic/30_Asset/Texture/CpuTextureData.h"
 #include "10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.h"
+#include "MotionDatabase.h"
+#include "StopSoleSelection.h"
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
+#include <objbase.h>
+
 #include <algorithm>
+#include <new>
+#include <stdexcept>
+#include <type_traits>
 #include <DirectXMath.h>
 
 MmdlResource::MmdlResource(const std::filesystem::path& FilePath)
@@ -12,13 +25,48 @@ void MmdlResource::StoreCpuData(Model::ModelData ModelData, XSkeleton::SkeletalD
 	float LocalHeight, std::vector<RuntimeFormat::SkinSubmeshRole> SubmeshRoles,
 	float FrontCompositeOpacity, float FrontCompositeMaxDistance)
 {
-	if (HasCpuData()) { return; }
-	m_ModelData = std::move(ModelData);
-	m_Skeleton = std::move(Skeleton);
-	m_LocalHeight = LocalHeight;
-	m_SkinSubmeshRoles = std::move(SubmeshRoles);
-	m_FrontCompositeOpacity = FrontCompositeOpacity;
-	m_FrontCompositeMaxDistance = FrontCompositeMaxDistance;
+	std::lock_guard<std::mutex> lock{ m_CpuMutex };
+	if (m_IsCpuReady.load(std::memory_order_acquire)) { return; }
+	if (ModelData.Vertices.empty())
+	{
+		throw std::invalid_argument("空の頂点データは公開できない: " + m_FilePath.string());
+	}
+	MmdlResource pending{ m_FilePath };
+	pending.m_ModelData = std::move(ModelData);
+	pending.m_Skeleton = std::move(Skeleton);
+	pending.m_LocalHeight = LocalHeight;
+	pending.m_SkinSubmeshRoles = std::move(SubmeshRoles);
+	pending.m_FrontCompositeOpacity = FrontCompositeOpacity;
+	pending.m_FrontCompositeMaxDistance = FrontCompositeMaxDistance;
+	pending.PrepareMotionDatabase();
+	pending.PrepareStopSoleSelection();
+	PublishCpuData(pending);
+}
+
+void MmdlResource::PublishCpuData(MmdlResource& Source) noexcept
+{
+	static_assert(std::is_nothrow_move_assignable<Model::ModelData>::value, "ModelDataのmoveは失敗しない想定.");
+	static_assert(std::is_nothrow_move_assignable<XSkeleton::SkeletalData>::value, "SkeletalDataのmoveは失敗しない想定.");
+	static_assert(std::is_nothrow_move_assignable<std::vector<RuntimeFormat::SkinSubmeshRole>>::value, "役割配列のmoveは失敗しない想定.");
+	static_assert(std::is_nothrow_move_assignable<std::string>::value, "エラー文のmoveは失敗しない想定.");
+	static_assert(std::is_nothrow_move_assignable<std::shared_ptr<const MotionDatabase>>::value, "DB共有所有権のmoveは失敗しない想定.");
+	static_assert(std::is_nothrow_move_assignable<std::vector<int>>::value, "靴底頂点のmoveは失敗しない想定.");
+	m_ModelData = std::move(Source.m_ModelData);
+	m_Skeleton = std::move(Source.m_Skeleton);
+	m_LocalHeight = Source.m_LocalHeight;
+	m_SkinSubmeshRoles = std::move(Source.m_SkinSubmeshRoles);
+	m_FrontCompositeOpacity = Source.m_FrontCompositeOpacity;
+	m_FrontCompositeMaxDistance = Source.m_FrontCompositeMaxDistance;
+	m_spMotionDatabase = std::move(Source.m_spMotionDatabase);
+	m_MotionDatabaseError = std::move(Source.m_MotionDatabaseError);
+	m_StopSoleVertices[0] = std::move(Source.m_StopSoleVertices[0]);
+	m_StopSoleVertices[1] = std::move(Source.m_StopSoleVertices[1]);
+	m_StopSoleAnkle[0] = Source.m_StopSoleAnkle[0];
+	m_StopSoleAnkle[1] = Source.m_StopSoleAnkle[1];
+	m_StopSoleToe[0] = Source.m_StopSoleToe[0];
+	m_StopSoleToe[1] = Source.m_StopSoleToe[1];
+	m_StopSoleValid = Source.m_StopSoleValid;
+	m_IsCpuReady.store(true, std::memory_order_release);
 }
 
 void MmdlResource::StoreGpuResources(MyComPtr<ID3D12Resource> VertexBuffer, MyComPtr<ID3D12Resource> IndexBuffer,
@@ -33,9 +81,21 @@ void MmdlResource::StoreGpuResources(MyComPtr<ID3D12Resource> VertexBuffer, MyCo
 	m_pBaseTextureResources = std::move(BaseTextureResources);
 	m_pToonTextureResources = std::move(ToonTextureResources);
 	m_pSphereTextureResources = std::move(SphereTextureResources);
+	// 初回転送が完了したのでCPU画像は解放する.
+	m_PreparedTextures.clear();
 }
 
 void MmdlResource::LoadFromFiles()
+{
+	std::lock_guard<std::mutex> lock{ m_CpuMutex };
+	if (m_IsCpuReady.load(std::memory_order_acquire)) { return; }
+	MmdlResource pending{ m_FilePath };
+	pending.LoadCpuDataFromFiles();
+	pending.PrepareStopSoleSelection();
+	PublishCpuData(pending);
+}
+
+void MmdlResource::LoadCpuDataFromFiles()
 {
 	RuntimeFormat::MsknData mskn{};
 	if (!RuntimeFormatIO::ReadMskn(m_FilePath, mskn))
@@ -186,4 +246,213 @@ void MmdlResource::LoadFromFiles()
 	}
 	// クリップが無いモデルはバインドポーズで描画する(VMDなしPMXを許可する).
 	m_Skeleton.TicksPerSecond = 4800;
+	PrepareMotionDatabase();
+}
+
+namespace {
+
+	// S_FALSEでも、この呼び出し分のCoUninitializeが必要.
+	class ScopedComApartment final
+	{
+	public:
+		ScopedComApartment() noexcept
+			: m_Result{ ::CoInitializeEx(nullptr, COINIT_MULTITHREADED) }
+			, m_IsInitialized{ m_Result == S_OK || m_Result == S_FALSE }
+		{
+		}
+
+		~ScopedComApartment() noexcept
+		{
+			if (m_IsInitialized) { ::CoUninitialize(); }
+		}
+
+		ScopedComApartment(const ScopedComApartment&) = delete;
+		ScopedComApartment& operator=(const ScopedComApartment&) = delete;
+
+		bool IsReady() const noexcept { return m_IsInitialized; }
+
+	private:
+		HRESULT m_Result;
+		bool    m_IsInitialized;
+	};
+
+	// 明示0で従来のActor側選別へ戻す.
+	bool IsStopSoleCpuPrepareEnabled()
+	{
+		static const bool s_Enabled = []() -> bool {
+			char value[2]{};
+			const DWORD length = GetEnvironmentVariableA("SENZAN_SOLE_CPU_PREPARE_COMPARE", value, sizeof(value));
+			if (length == 0) { return true; }
+			if (length == 1 && value[0] == '1') { return true; }
+			if (length == 1 && value[0] == '0') { return false; }
+			OutputDebugStringA("SENZAN_SOLE_CPU_PREPARE_COMPARE is invalid; using 0.\n");
+			return false;
+		}();
+		return s_Enabled;
+	}
+
+	std::string GetLowerExtension(const std::string& Path)
+	{
+		const std::size_t dot = Path.find_last_of('.');
+		if (dot == std::string::npos) { return std::string(); }
+		std::string extension = Path.substr(dot + 1);
+		for (char& character : extension)
+		{
+			if (character >= 'A' && character <= 'Z') { character = static_cast<char>(character - 'A' + 'a'); }
+		}
+		return extension;
+	}
+
+	bool IsWicExtension(const std::string& Extension)
+	{
+		return Extension == "bmp" || Extension == "png" || Extension == "jpg" ||
+			Extension == "sph" || Extension == "spa";
+	}
+
+} // namespace
+
+void MmdlResource::PrepareTextures()
+{
+	ScopedComApartment apartment;
+	// 先読みできなくても、メイン側の通常ロードは残す.
+	if (!apartment.IsReady()) { return; }
+
+	std::vector<std::string> attempted;
+	const auto prepare = [this, &attempted](const std::filesystem::path& TexturePath)
+	{
+		const std::string key = TexturePath.string();
+		if (key.empty()) { return; }
+		if (std::find(attempted.begin(), attempted.end(), key) != attempted.end()) { return; }
+		attempted.push_back(key);
+
+		try
+		{
+			const std::string extension = GetLowerExtension(key);
+			if (!IsWicExtension(extension) && extension != "tga" && extension != "dds") { return; }
+
+			const std::wstring w_path = TexturePath.wstring();
+			DirectX::TexMetadata metadata{};
+			DirectX::ScratchImage image{};
+			HRESULT result = E_FAIL;
+			if (IsWicExtension(extension))
+			{
+				result = DirectX::LoadFromWICFile(w_path.c_str(), DirectX::WIC_FLAGS_NONE, &metadata, image);
+			}
+			else if (extension == "tga")
+			{
+				result = DirectX::LoadFromTGAFile(w_path.c_str(), &metadata, image);
+			}
+			else
+			{
+				result = DirectX::LoadFromDDSFile(w_path.c_str(), DirectX::DDS_FLAGS_NONE, &metadata, image);
+			}
+			if (FAILED(result)) { return; }
+			if (image.GetImage(0, 0, 0) == nullptr) { return; }
+			m_PreparedTextures.emplace(key, std::make_shared<CpuTextureData>(metadata, std::move(image)));
+		}
+		catch (...)
+		{
+			// 先読み失敗は通常ロードへ回す.
+		}
+	};
+
+	for (const Model::Material& material : m_ModelData.Materials)
+	{
+		prepare(material.Textures.BaseTexture);
+		prepare(material.Textures.ToonTexture);
+		prepare(material.Textures.SphereTexture);
+	}
+}
+
+const CpuTextureData* MmdlResource::FindPreparedTexture(const std::string& Path) const noexcept
+{
+	const auto found = m_PreparedTextures.find(Path);
+	return found != m_PreparedTextures.end() ? found->second.get() : nullptr;
+}
+
+void MmdlResource::PrepareMotionDatabase()
+{
+	m_spMotionDatabase.reset();
+	m_MotionDatabaseError.clear();
+	if (m_Skeleton.FindBoneIndex("player_Wast") < 0 ||
+		m_Skeleton.FindBoneIndex("player_Foot_L") < 0 ||
+		m_Skeleton.FindBoneIndex("player_Foot_R") < 0) { return; }
+	try
+	{
+		std::shared_ptr<MotionDatabase> database = std::make_shared<MotionDatabase>();
+		database->Load("Data/Json/Debug/PlayerMotionDatabase.json");
+		m_spMotionDatabase = database;
+	}
+	catch (const std::exception& error)
+	{
+		m_MotionDatabaseError = error.what();
+	}
+}
+
+const std::vector<int>* MmdlResource::FindPreparedStopSoleVertices(int Side, int Ankle, int Toe) const noexcept
+{
+	// 公開前の配列は読まない.
+	if (!HasCpuData()) { return nullptr; }
+	if (Side < 0 || Side > 1) { return nullptr; }
+	if (!m_StopSoleValid) { return nullptr; }
+	if (m_StopSoleAnkle[Side] != Ankle || m_StopSoleToe[Side] != Toe) { return nullptr; }
+	return &m_StopSoleVertices[Side];
+}
+
+void MmdlResource::PrepareStopSoleSelection() noexcept
+{
+	if (!IsStopSoleCpuPrepareEnabled()) { return; }
+	m_StopSoleVertices[0].clear();
+	m_StopSoleVertices[1].clear();
+	m_StopSoleValid = false;
+	const size_t bone_count = m_Skeleton.Bones.size();
+	const size_t slot_count = m_Skeleton.SkinSlots.size();
+	if (bone_count == 0 || slot_count == 0) { return; }
+	for (size_t i = 0; i < bone_count; ++i)
+	{
+		const int32_t parent = m_Skeleton.Bones[i].ParentIndex;
+		if (parent < -1 || (parent >= 0 && static_cast<size_t>(parent) >= i)) { return; }
+	}
+	// noexcept区間なので、骨名検索で一時stringを確保しない.
+	const auto find_bone = [this](const char* Name) noexcept -> int32_t {
+		for (size_t i = 0; i < m_Skeleton.Bones.size(); ++i)
+		{
+			if (m_Skeleton.Bones[i].Name == Name) { return static_cast<int32_t>(i); }
+		}
+		return -1;
+	};
+	const int32_t upper[2] = {find_bone("player_UpperLeg_L"), find_bone("player_UpperLeg_R")};
+	const int32_t lower[2] = {find_bone("player_Foreleg_L"), find_bone("player_Foreleg_R")};
+	const int32_t ankle[2] = {find_bone("player_Foot_L"), find_bone("player_Foot_R")};
+	const int32_t toe[2] = {find_bone("player_Toe_L"), find_bone("player_Toe_R")};
+	for (int side = 0; side < 2; ++side)
+	{
+		if (upper[side] < 0 || lower[side] < 0 || ankle[side] < 0 || toe[side] < 0) { return; }
+		if (static_cast<size_t>(upper[side]) >= bone_count || static_cast<size_t>(lower[side]) >= bone_count ||
+			static_cast<size_t>(ankle[side]) >= bone_count || static_cast<size_t>(toe[side]) >= bone_count) { return; }
+		if (m_Skeleton.Bones[static_cast<size_t>(lower[side])].ParentIndex != upper[side] ||
+			m_Skeleton.Bones[static_cast<size_t>(ankle[side])].ParentIndex != lower[side] ||
+			m_Skeleton.Bones[static_cast<size_t>(toe[side])].ParentIndex != ankle[side]) { return; }
+	}
+	const auto discard = [this]() noexcept {
+		m_StopSoleVertices[0].clear();
+		m_StopSoleVertices[1].clear();
+		m_StopSoleValid = false;
+		OutputDebugStringA("Stop sole CPU preparation failed; legacy selection stays.\n");
+	};
+	try
+	{
+		std::vector<int> vertices[2];
+		if (!StopSoleSelection::Build(m_ModelData, m_Skeleton,
+			ankle[0], toe[0], ankle[1], toe[1], vertices)) { return; }
+		m_StopSoleVertices[0] = std::move(vertices[0]);
+		m_StopSoleVertices[1] = std::move(vertices[1]);
+		m_StopSoleAnkle[0] = ankle[0];
+		m_StopSoleAnkle[1] = ankle[1];
+		m_StopSoleToe[0] = toe[0];
+		m_StopSoleToe[1] = toe[1];
+		m_StopSoleValid = true;
+	}
+	catch (const std::bad_alloc&) { discard(); }
+	catch (const std::length_error&) { discard(); }
 }

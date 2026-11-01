@@ -1,6 +1,27 @@
 ﻿#include "MeshObject.h"
 
 #include "10_Ggraphic/30_Asset/Parser/IMesh.h"
+#include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlMesh.h"
+#include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h"
+
+#include <cmath>
+
+MmdlActor* MeshObject::GetMmdlActor() const noexcept
+{
+	MMdlMesh* p_mesh = dynamic_cast<MMdlMesh*>(m_spMesh.get());
+	return p_mesh ? p_mesh->GetActor() : nullptr;
+}
+
+void MeshObject::AttachMesh(std::shared_ptr<IMesh> pMesh)
+{
+	m_spMesh = std::move(pMesh);
+	if (!m_spMesh) { return; }
+	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->SetFootMatchedStopEnabled(m_FootMatchedStopEnabled); }
+	if (m_AnimationClip.empty()) { return; }
+	m_spMesh->PlayNamedClip(m_AnimationClip);
+	m_spMesh->SetPlaybackSpeed(m_AnimationSpeed);
+	m_spMesh->SetAnimationLooping(m_AnimationLooping);
+}
 
 void MeshObject::Update()
 {
@@ -19,12 +40,154 @@ void MeshObject::Draw()
 
 void MeshObject::PlayNamedClip(const std::string& ClipName)
 {
+	m_AnimationClip = ClipName;
+	m_AnimationLooping = true;
 	if (!m_spMesh) { return; }
 
 	m_spMesh->PlayNamedClip(ClipName);
+	// ファサードで未知クリップが拒否された場合も予約を持ち越さない.
+	SetNextUpperBodyBlendDuration(-1.0f);
+	SetNextAnimationBlendDuration(-1.0f);
 }
 
 void MeshObject::SetCurrentFrame(float ActionFrame) noexcept
 {
 	if (m_spMesh) { m_spMesh->SetCurrentFrame(ActionFrame); }
 }
+
+float MeshObject::GetCurrentAnimationDurationSeconds() const noexcept
+{
+	MmdlActor* p_actor = GetMmdlActor();
+	if (!p_actor) { return 0.0f; }
+	return p_actor->GetCurrentAnimationDurationSeconds();
+}
+
+void MeshObject::SetFootMatchedStopEnabled(bool Enabled)
+{
+	m_FootMatchedStopEnabled = Enabled;
+	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->SetFootMatchedStopEnabled(Enabled); }
+}
+
+void MeshObject::SetBlendFootClearance(bool Enabled, float GroundY)
+{
+	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->SetBlendFootClearance(Enabled, GroundY); }
+}
+
+void MeshObject::SkipNextAnimationAdvance() noexcept
+{
+	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->SkipNextAnimationAdvance(); }
+}
+
+void MeshObject::SetNextUpperBodyBlendDuration(float Seconds) noexcept
+{
+	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->SetNextUpperBodyBlendDuration(Seconds); }
+}
+
+void MeshObject::SetNextAnimationBlendDuration(float Seconds) noexcept
+{
+	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->SetNextAnimationBlendDuration(Seconds); }
+}
+
+void MeshObject::ClearAnimationCrossFade() noexcept
+{
+	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->ClearAnimationCrossFade(); }
+}
+
+bool MeshObject::SetMotionMatchingVelocity(const DirectX::XMFLOAT3& WorldVelocity)
+{
+	MmdlActor* p_actor = GetMmdlActor();
+	return p_actor && p_actor->SetMotionMatchingVelocity(WorldVelocity);
+}
+
+bool MeshObject::TryGetBoneWorldPoint(const std::string& BoneName, const DirectX::XMFLOAT3& LocalPoint, DirectX::XMFLOAT3& Out) const
+{
+	MmdlActor* p_actor = GetMmdlActor();
+	DirectX::XMFLOAT3 point{};
+	if (!p_actor || !p_actor->TryGetBoneModelPoint(BoneName, LocalPoint, point)) { return false; }
+	DirectX::XMStoreFloat3(&Out, DirectX::XMVector3TransformCoord(
+		DirectX::XMLoadFloat3(&point), GetMeshWorldTransform().GetMatrix()));
+	return true;
+}
+
+bool MeshObject::TrySampleUnblendedBoneWorldSegment(const std::string& ClipName, const std::string& BoneName, float Seconds,
+	const Transform& OwnerPose, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
+	DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const
+{
+	MmdlActor* p_actor = GetMmdlActor();
+	DirectX::XMFLOAT3 start{}, end{};
+	if (!p_actor || !p_actor->TrySampleUnblendedBoneSegment(ClipName,BoneName,Seconds,Start,End,start,end)) { return false; }
+	return TryTransformBoneSegment(OwnerPose, start, end, OutStart, OutEnd);
+}
+
+bool MeshObject::TrySampleCrossFadedBoneWorldSegment(const std::string& ClipName, const std::string& BoneName,
+	float Seconds, float BlendOffsetSeconds, const Transform& OwnerPose,
+	const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
+	DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const
+{
+	MmdlActor* p_actor = GetMmdlActor();
+	DirectX::XMFLOAT3 start{}, end{};
+	if (!p_actor || !p_actor->TrySampleCrossFadedBoneSegment(ClipName, BoneName, Seconds, BlendOffsetSeconds, Start, End, start, end)) { return false; }
+	return TryTransformBoneSegment(OwnerPose, start, end, OutStart, OutEnd);
+}
+
+bool MeshObject::TryTransformBoneSegment(const Transform& OwnerPose, const DirectX::XMFLOAT3& Start,
+	const DirectX::XMFLOAT3& End, DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const
+{
+	DirectX::XMVECTOR determinant{};
+	const DirectX::XMMATRIX inverse_owner = DirectX::XMMatrixInverse(&determinant, GetTransform().GetMatrix());
+	const float det = DirectX::XMVectorGetX(determinant);
+	if (!std::isfinite(det) || std::fabs(det) < 1e-8f) { return false; }
+	// モデル固有の正面補正は描画と同じものを使う.
+	const DirectX::XMMATRIX world = GetMeshWorldTransform().GetMatrix() * inverse_owner * OwnerPose.GetMatrix();
+	DirectX::XMFLOAT3 start = Start, end = End;
+	DirectX::XMStoreFloat3(&start, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&start), world));
+	DirectX::XMStoreFloat3(&end, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&end), world));
+	if (!std::isfinite(start.x) || !std::isfinite(start.y) || !std::isfinite(start.z) ||
+		!std::isfinite(end.x) || !std::isfinite(end.y) || !std::isfinite(end.z)) { return false; }
+	OutStart = start; OutEnd = end;
+	return true;
+}
+
+bool MeshObject::TryGetBoneWorldPosition(const std::string& BoneName, DirectX::XMFLOAT3& Out) const
+{
+	MmdlActor* p_actor = GetMmdlActor();
+	if (!p_actor) { return false; }
+	DirectX::XMFLOAT3 local{};
+	if (!p_actor->TryGetBoneWorldPosition(BoneName, local)) { return false; }
+	DirectX::XMMATRIX world = GetMeshWorldTransform().GetMatrix();
+	DirectX::XMVECTOR point = DirectX::XMLoadFloat3(&local);
+	point = DirectX::XMVector3TransformCoord(point, world);
+	DirectX::XMStoreFloat3(&Out, point);
+	return true;
+}
+
+#if _DEBUG
+int MeshObject::GetDebugStopSupportMask() const noexcept
+{
+	MmdlActor* p_actor = GetMmdlActor();
+	if (!p_actor) { return 0; }
+	return p_actor->GetDebugStopSupportMask();
+}
+
+float MeshObject::GetDebugStopPlacementTime() const noexcept
+{
+	MmdlActor* p_actor = GetMmdlActor();
+	if (!p_actor) { return -1.0f; }
+	return p_actor->GetDebugStopPlacementTime();
+}
+
+bool MeshObject::ResetDebugAnimationStart(const std::string& ClipName)
+{
+	MmdlActor* p_actor = GetMmdlActor();
+	if (!p_actor) { return false; }
+	bool known = false;
+	for (const XSkeleton::AnimationClip& clip : p_actor->GetClips()) {
+		if (clip.Name == ClipName) { known = true; break; }
+	}
+	if (!known) { return false; }
+	PlayNamedClip(ClipName);
+	// 直前のクロスフェード元姿勢と足ブレンド履歴を残さない.
+	p_actor->ClearAnimationCrossFade();
+	return p_actor->GetCurrentAnimationSeconds() == 0.0f;
+}
+#endif

@@ -71,17 +71,27 @@ void MMdlMesh::SetPlaybackSpeed(float Speed)
 	m_upActor->SetPlaybackSpeed(Speed);
 }
 
+void MMdlMesh::SetAnimationLooping(bool Loop)
+{
+	m_upActor->SetAnimationLooping(Loop);
+}
+
+bool MMdlMesh::SetAnimationBlend(const std::string& First, const std::string& Second, float Weight)
+{
+	return m_upActor->SetAnimationBlend(First, Second, Weight);
+}
+
 void MMdlMesh::SetFootIKEnabled(bool Enabled)
 {
 	m_upActor->SetFootIKEnabled(Enabled);
 }
 
-#if _DEBUG
 float MMdlMesh::GetLocalHeight() const
 {
 	return m_upActor->GetLocalHeight();
 }
 
+#if _DEBUG
 void MMdlMesh::DrawFootIKDebug() const
 {
 	m_upActor->DrawFootIKDebug();

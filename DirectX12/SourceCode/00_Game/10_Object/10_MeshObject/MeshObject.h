@@ -6,12 +6,12 @@
 #include "00_Game/10_Object/00_Base/GameObject.h"
 #include "10_Ggraphic/30_Asset/Parser/IMesh.h"
 
+class MmdlActor;
+
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/10.
-* @brief     : メッシュ(PMXMesh)を保持するゲームオブジェクト基底クラス.
-*            : Update()でGameObjectのTransformをメッシュへ反映してから更新し、
-*            : Draw()で描画を委譲する. メッシュ未アタッチなら何もしない.
+* @brief     : メッシュを保持するゲームオブジェクトの基底クラス.
 **********************************************************************************/
 
 class MeshObject : public GameObject
@@ -25,26 +25,73 @@ public:
 
 public:
 	// メッシュをアタッチする.
-	void AttachMesh(std::shared_ptr<IMesh> pMesh) noexcept { m_spMesh = std::move(pMesh); }
+	void AttachMesh(std::shared_ptr<IMesh> pMesh);
 
-	// アニメーションの再生範囲・速度をまとめて適用する(メッシュ未アタッチなら何もしない).
+	// 未接続でもクリップ名を保存し、接続時に再生する.
 	void PlayNamedClip(const std::string& ClipName);
+	bool SetMotionMatchingVelocity(const DirectX::XMFLOAT3& WorldVelocity);
 
 	// アタッチ中のメッシュへActionFrameを直接指定する.
 	void SetCurrentFrame(float ActionFrame) noexcept;
 
+	// 接地推定付き停止ブレンドのopt-in(未接続でも保存しAttachMeshで引き継ぐ).
+	void SetFootMatchedStopEnabled(bool Enabled);
+
+	// 足先クリアランス補正のopt-in(毎フレーム呼ぶ前提のため保存しない).
+	void SetBlendFootClearance(bool Enabled, float GroundY);
+
+	// 遷移先の移動tickと再生時計を合わせる.
+	void SkipNextAnimationAdvance() noexcept;
+	void SetNextUpperBodyBlendDuration(float Seconds) noexcept;
+	void SetNextAnimationBlendDuration(float Seconds) noexcept;
+	void ClearAnimationCrossFade() noexcept;
+
 	// アタッチ中のメッシュの現在のアニメーション内再生位置を秒で取得する.
 	float GetCurrentAnimationSeconds() const noexcept { return m_spMesh ? m_spMesh->GetCurrentAnimationSeconds() : 0.0f; }
 
-	// アタッチ中のメッシュのアニメーション再生速度倍率を設定する(未対応メッシュは無視される).
-	void SetAnimPlaybackSpeed(float Speed) noexcept { if (m_spMesh) { m_spMesh->SetPlaybackSpeed(Speed); } }
+	// アタッチ中のメッシュの現在クリップの再生長を秒で取得する(未対応・未再生は0).
+	float GetCurrentAnimationDurationSeconds() const noexcept;
 
-#if _DEBUG
-	// アタッチ中のメッシュのローカル高さを取得する(Debugビルドのみ).
+	// アタッチ中のメッシュのアニメーション再生速度倍率を設定する(未対応メッシュは無視される).
+	void SetAnimPlaybackSpeed(float Speed) noexcept { m_AnimationSpeed = Speed; if (m_spMesh) { m_spMesh->SetPlaybackSpeed(Speed); } }
+	float GetAnimPlaybackSpeed() const noexcept { return m_AnimationSpeed; }
+	void SetAnimationLooping(bool Loop) noexcept { m_AnimationLooping = Loop; if (m_spMesh) { m_spMesh->SetAnimationLooping(Loop); } }
+	bool SetAnimationBlend(const std::string& First, const std::string& Second, float Weight) { return m_spMesh && m_spMesh->SetAnimationBlend(First, Second, Weight); }
+
+	// ボーン位置の参照用(計測のみ、姿勢は変えない).
+	bool TryGetBoneWorldPosition(const std::string& BoneName, DirectX::XMFLOAT3& Out) const;
+	bool TryGetBoneWorldPoint(const std::string& BoneName, const DirectX::XMFLOAT3& LocalPoint, DirectX::XMFLOAT3& Out) const;
+	bool TrySampleUnblendedBoneWorldSegment(const std::string& ClipName, const std::string& BoneName, float Seconds,
+		const Transform& OwnerPose, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
+		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
+	bool TrySampleCrossFadedBoneWorldSegment(const std::string& ClipName, const std::string& BoneName,
+		float Seconds, float BlendOffsetSeconds, const Transform& OwnerPose,
+		const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
+		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
+
 	float GetLocalHeight() const noexcept { return m_spMesh ? m_spMesh->GetLocalHeight() : 0.0f; }
+#if _DEBUG
+	bool TryGetDebugBoneWorldPosition(const std::string& BoneName, DirectX::XMFLOAT3& Out) const { return TryGetBoneWorldPosition(BoneName, Out); }
+	// 停止時の支持足比較の参照用(計測のみ).
+	int GetDebugStopSupportMask() const noexcept;
+	float GetDebugStopPlacementTime() const noexcept;
+	// 比較開始時だけ待機クリップを先頭へ戻す(未知クリップは何も変えずfalse).
+	bool ResetDebugAnimationStart(const std::string& ClipName);
 #endif
 
 protected:
+	// アタッチ中のActorへの非所有参照. メッシュ差し替え後へ持ち越さない.
+	MmdlActor* GetMmdlActor() const noexcept;
 	virtual Transform GetMeshWorldTransform() const { return GetTransform(); }
 	std::shared_ptr<IMesh> m_spMesh; // アタッチ中のメッシュ.
+
+private:
+	bool TryTransformBoneSegment(const Transform& OwnerPose, const DirectX::XMFLOAT3& Start,
+		const DirectX::XMFLOAT3& End, DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
+
+	// 非同期ロード前に入ったStateの再生要求を保持する.
+	std::string m_AnimationClip;
+	float m_AnimationSpeed = 1.0f;
+	bool m_AnimationLooping = true;
+	bool m_FootMatchedStopEnabled = false;
 };

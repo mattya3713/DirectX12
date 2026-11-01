@@ -2,6 +2,26 @@
 #include "AsyncModelLoader.h"
 
 #include <deque>
+#include <stdexcept>
+#include <string>
+
+namespace {
+	// Debugの比較用. 通常は先読みを使う.
+	bool IsTexturePredecodeEnabled()
+	{
+#if _DEBUG
+		char value[8]{};
+		const DWORD length = GetEnvironmentVariableA("SENZAN_MODEL_TEXTURE_PREDECODE", value, sizeof(value));
+		if (length == 0) { return true; }
+		if (length >= sizeof(value)) { throw std::runtime_error(std::string("SENZAN_MODEL_TEXTURE_PREDECODEの値が長すぎます")); }
+		if (length == 1 && value[0] == '1') { return true; }
+		if (length == 1 && value[0] == '0') { return false; }
+		throw std::runtime_error(std::string("SENZAN_MODEL_TEXTURE_PREDECODEの値が不正です: ") + value);
+#else
+		return true;
+#endif
+	}
+}
 
 // ワーカーループ(キュージョブを順番に処理する).
 void AsyncModelLoader::WorkerLoop()
@@ -24,6 +44,7 @@ void AsyncModelLoader::WorkerLoop()
 		{
 			auto resource = std::make_shared<MmdlResource>(job->GetPath());
 			resource->LoadFromFiles(); // CPUパースのみ(GPUリソース生成はメインスレッドで行う).
+			if (IsTexturePredecodeEnabled()) { resource->PrepareTextures(); }
 			job->Complete(resource);
 		}
 		catch (const std::exception& e)

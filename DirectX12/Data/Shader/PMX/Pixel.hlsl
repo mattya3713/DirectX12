@@ -37,5 +37,9 @@ float4 PS(Output input) : SV_TARGET
 		+ float4(specularB * specular.rgb, 1) //スペキュラー
 		+ float4(texColor.xyz * ambient * 0.5, 1); //アンビエント(明るくなりすぎるので0.5にしてます)
 	color.a = saturate(diffuse.a * texColor.a);
+	if (Padding.x < 0.0f)
+	{
+		color.a *= saturate(-Padding.x);
+	}
 	return color;
 }

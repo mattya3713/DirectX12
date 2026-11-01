@@ -1,6 +1,11 @@
 ﻿#pragma once
 
+#include <atomic>
 #include <filesystem>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
 #include <vector>
 
 #include "30_Asset/Parser/ModelData.h"
@@ -9,6 +14,8 @@
 #include "99_Utility/ComPtr/ComPtr.h"
 
 struct ID3D12Resource;
+class MotionDatabase;
+class CpuTextureData;
 
 /**********************************************************************************
 * @author    : mattya3713.
@@ -23,20 +30,31 @@ public:
 	// MSKN/MCLPファイルからCPUデータ(頂点/ボーン/クリップ)を読み込む(非同期ロードのワーカーからも呼ばれる).
 	void LoadFromFiles();
 
+	// ワーカー専用. 要求を公開する前に呼ぶ.
+	void PrepareTextures();
+
+	// 未準備なら通常ロードへ戻す.
+	const CpuTextureData* FindPreparedTexture(const std::string& Path) const noexcept;
+
 	MmdlResource(const MmdlResource&) = delete;
 	MmdlResource& operator=(const MmdlResource&) = delete;
 
 	const std::filesystem::path& GetFilePath() const noexcept { return m_FilePath; }
-	bool HasCpuData() const noexcept { return !m_ModelData.Vertices.empty(); }
+	bool HasCpuData() const noexcept { return m_IsCpuReady.load(std::memory_order_acquire); }
 	void StoreCpuData(Model::ModelData ModelData, XSkeleton::SkeletalData Skeleton,
 		float LocalHeight, std::vector<RuntimeFormat::SkinSubmeshRole> SubmeshRoles,
 		float FrontCompositeOpacity, float FrontCompositeMaxDistance);
+	// CPUデータはHasCpuData()がtrueになってから参照する.
 	const Model::ModelData& GetModelData() const noexcept { return m_ModelData; }
 	const XSkeleton::SkeletalData& GetSkeleton() const noexcept { return m_Skeleton; }
 	float GetLocalHeight() const noexcept { return m_LocalHeight; }
 	const std::vector<RuntimeFormat::SkinSubmeshRole>& GetSubmeshRoles() const noexcept { return m_SkinSubmeshRoles; }
 	float GetFrontCompositeOpacity() const noexcept { return m_FrontCompositeOpacity; }
 	float GetFrontCompositeMaxDistance() const noexcept { return m_FrontCompositeMaxDistance; }
+	const std::shared_ptr<const MotionDatabase>& GetMotionDatabase() const noexcept { return m_spMotionDatabase; }
+	const std::string& GetMotionDatabaseError() const noexcept { return m_MotionDatabaseError; }
+	// CPU公開前に選んだ靴底頂点. 対応しない側や未準備ならnullptr.
+	const std::vector<int>* FindPreparedStopSoleVertices(int Side, int Ankle, int Toe) const noexcept;
 
 	const MyComPtr<ID3D12Resource>& GetVertexBuffer() const noexcept { return m_pVertexBuffer; }
 	const MyComPtr<ID3D12Resource>& GetIndexBuffer() const noexcept { return m_pIndexBuffer; }
@@ -63,4 +81,18 @@ private:
 	std::vector<MyComPtr<ID3D12Resource>> m_pBaseTextureResources; // 全インスタンスが参照するベーステクスチャ.
 	std::vector<MyComPtr<ID3D12Resource>> m_pToonTextureResources; // 全インスタンスが参照するトゥーンテクスチャ.
 	std::vector<MyComPtr<ID3D12Resource>> m_pSphereTextureResources; // 全インスタンスが参照するスフィアテクスチャ.
+	std::map<std::string, std::shared_ptr<const CpuTextureData>> m_PreparedTextures; // ワーカーでデコード済みの画像(初回アップロードを使い切ったら消す).
+	std::shared_ptr<const MotionDatabase> m_spMotionDatabase; // CPUロード時に準備したモーションDB(任意).
+	std::string m_MotionDatabaseError; // DB準備失敗時の理由(空なら非対象か未試行).
+	std::vector<int> m_StopSoleVertices[2]; // CPU公開前に確定させた靴底補正用の頂点.
+	int m_StopSoleAnkle[2]{ -1, -1 }; // 選んだときの足首ボーン.
+	int m_StopSoleToe[2]{ -1, -1 }; // 選んだときのつま先ボーン.
+	bool m_StopSoleValid = false; // 公開済みの頂点が使えるならtrue.
+	std::atomic<bool> m_IsCpuReady{ false }; // 公開済みならtrue(最後にreleaseで立てる).
+	std::mutex m_CpuMutex; // CPU公開の書き込み直列化用.
+
+	void LoadCpuDataFromFiles(); // 一時側でパースだけ行う(公開側では呼ばない).
+	void PublishCpuData(MmdlResource& Source) noexcept; // 一時側のCPU結果を公開側へ移す.
+	void PrepareMotionDatabase(); // 対応骨格だけJSONを読む(失敗してもモデルは使う).
+	void PrepareStopSoleSelection() noexcept; // 靴底頂点をCPU公開前に選ぶ(比較用).
 };

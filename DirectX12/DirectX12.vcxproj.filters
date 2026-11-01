@@ -139,6 +139,9 @@
     <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\X\XMesh.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\X\XSkeletonData.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\RuntimeModel\MMdl\MMdlActor.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\RuntimeModel\MMdl\MotionDatabase.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\RuntimeModel\MMdl\StopSoleSelection.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\RuntimeModel\MMdl\AnimationPlayback.h" />
 	<ClInclude Include="SourceCode\10_Ggraphic\30_Asset\RuntimeModel\MMdl\MMdlMesh.h" />
 	<ClInclude Include="SourceCode\10_Ggraphic\30_Asset\RuntimeModel\MMdl\MMdlResource.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\Texture\CpuTextureData.h" />

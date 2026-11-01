@@ -159,11 +159,13 @@ void MmdlRenderer::BeginShadowPass()
 	auto dsv_handle = m_pShadowDSVHeap->GetCPUDescriptorHandleForHeapStart();
 	cmdList->ClearDepthStencilView(dsv_handle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 	cmdList->OMSetRenderTargets(0, nullptr, false, &dsv_handle);
+	m_IsShadowPass = true;
 }
 
 // シャドウ深度パスを終了する.
 void MmdlRenderer::EndShadowPass()
 {
+	m_IsShadowPass = false;
 	auto cmdList = m_pDx12.GetCommandList();
 
 	auto barrier = CD3DX12_RESOURCE_BARRIER::Transition(m_pShadowMap.Get(),

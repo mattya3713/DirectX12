@@ -1,0 +1,92 @@
+﻿#pragma once
+#include "99_Utility/FileManager/FileManager.h"
+#include <array>
+#include <cmath>
+#include <limits>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+class MotionDatabase final
+{
+public:
+	struct Sample { int Clip = -1; float Time = 0; std::array<float, 32> Values{}; };
+	struct Clip { std::string Name; float End = 0; bool Idle = false; };
+	void Load(const std::filesystem::path& Path)
+	{
+		const auto data = FileManager::JsonLoad(Path);
+		if (data.at("version").get<int>() != 1 || data.at("dimensions").get<int>() != 32) { throw std::runtime_error("Unsupported motion database"); }
+		m_Scale = data.at("scale").get<std::array<float, 32>>();
+		m_Weights = data.at("weights").get<std::array<float, 32>>();
+		m_Horizons = data.at("horizons").get<std::array<float, 3>>();
+		m_PlayerScale = data.at("player_scale").get<float>();
+		for (size_t i = 0; i < 32; ++i) {
+			if (!std::isfinite(m_Scale[i]) || m_Scale[i] <= 0 || !std::isfinite(m_Weights[i]) || m_Weights[i] <= 0) { throw std::runtime_error("Invalid motion normalization"); }
+		}
+		for (float h : m_Horizons) { if (!std::isfinite(h) || h <= 0) { throw std::runtime_error("Invalid motion horizon"); } }
+		if (!std::isfinite(m_PlayerScale) || m_PlayerScale <= 0) { throw std::runtime_error("Invalid motion scale"); }
+		for (const auto& entry : data.at("clips")) {
+			Clip clip{entry.at("clip").get<std::string>(), entry.at("valid_end").get<float>(), entry.at("kind").get<std::string>() == "idle"};
+			if (!std::isfinite(clip.End) || clip.End <= 0) { throw std::runtime_error("Invalid motion range"); }
+			for (const Clip& old : m_Clips) { if (old.Name == clip.Name) { throw std::runtime_error("Duplicate motion clip"); } }
+			float previous = -1;
+			for (const auto& row : entry.at("samples")) {
+				Sample sample{static_cast<int>(m_Clips.size()), row.at("time").get<float>(), row.at("values").get<std::array<float, 32>>()};
+				if (!std::isfinite(sample.Time) || sample.Time <= previous || sample.Time > clip.End + 1e-5f) { throw std::runtime_error("Invalid motion time"); }
+				for (float v : sample.Values) { if (!std::isfinite(v)) { throw std::runtime_error("Invalid motion feature"); } }
+				previous = sample.Time; m_Samples.push_back(sample);
+			}
+			if (previous < 0) { throw std::runtime_error("Empty motion clip"); }
+			m_Clips.push_back(std::move(clip));
+		}
+		if (m_Samples.empty() || m_Samples.size() != data.at("sample_count").get<size_t>()) { throw std::runtime_error("Incomplete motion database"); }
+		m_Forward = data.at("clips").at(0).at("canonical_forward_xz").get<std::array<float, 2>>();
+		if (!std::isfinite(m_Forward[0]) || !std::isfinite(m_Forward[1]) || std::hypot(m_Forward[0], m_Forward[1]) < 1e-5f) { throw std::runtime_error("Invalid motion forward"); }
+	}
+	void SetTrajectory(std::array<float, 32>& Query, float X, float Z) const noexcept
+	{
+		Query[18] = X; Query[19] = Z;
+		for (size_t i = 0; i < 3; ++i) {
+			Query[20 + i * 4] = X * m_Horizons[i]; Query[21 + i * 4] = Z * m_Horizons[i];
+			Query[22 + i * 4] = m_Forward[0]; Query[23 + i * 4] = m_Forward[1];
+		}
+	}
+	float Cost(const Sample& Row, const std::array<float, 32>& Query) const noexcept
+	{
+		float cost = 0;
+		for (size_t i = 0; i < 32; ++i) { const float d = (Row.Values[i] - Query[i]) / m_Scale[i]; cost += m_Weights[i] * d * d; }
+		return cost;
+	}
+	const Sample* Search(const std::array<float, 32>& Query, bool Idle) const noexcept
+	{
+		for (float v : Query) { if (!std::isfinite(v)) { return nullptr; } }
+		const Sample* p_best = nullptr; float best = std::numeric_limits<float>::max();
+		for (const Sample& row : m_Samples) {
+			if (m_Clips[row.Clip].Idle != Idle) { continue; }
+			// 再生直後に検索範囲の終端へ達する候補は避ける.
+			if (!Idle && row.Time + 0.15f > m_Clips[row.Clip].End) { continue; }
+			const float cost = Cost(row, Query);
+			if (cost < best) { best = cost; p_best = &row; }
+		}
+		return p_best;
+	}
+	const Sample* Nearest(int ClipIndex, float Time) const noexcept
+	{
+		const Sample* p_best = nullptr; float distance = std::numeric_limits<float>::max();
+		for (const Sample& row : m_Samples) {
+			const float next = std::fabs(row.Time - Time);
+			if (row.Clip == ClipIndex && next < distance) { p_best = &row; distance = next; }
+		}
+		return p_best;
+	}
+	const std::vector<Clip>& GetClips() const noexcept { return m_Clips; }
+	const std::vector<Sample>& GetSamples() const noexcept { return m_Samples; }
+	float GetPlayerScale() const noexcept { return m_PlayerScale; }
+private:
+	std::vector<Clip> m_Clips;
+	std::vector<Sample> m_Samples;
+	std::array<float, 32> m_Scale{}, m_Weights{};
+	std::array<float, 3> m_Horizons{};
+	std::array<float, 2> m_Forward{};
+	float m_PlayerScale = 1.36f;
+};
