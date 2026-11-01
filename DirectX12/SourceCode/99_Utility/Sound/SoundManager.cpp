@@ -5,6 +5,12 @@
 #include <filesystem>
 #include <fstream>
 
+namespace
+{
+	// SEを再開するときはtrueにする.
+	constexpr bool kIsSePlaybackEnabled = false;
+}
+
 SoundManager::SoundManager()
 {
 	if (FAILED(XAudio2Create(m_cpXAudio2.ReleaseAndGetAddressOf(), 0, XAUDIO2_DEFAULT_PROCESSOR)))
@@ -114,6 +120,7 @@ void SoundManager::Play(const std::string& Name, bool IsLoop, float Volume)
 
 void SoundManager::PlayEx(const std::string& Name, float Volume, float Pitch, bool IsLoop)
 {
+	if (!kIsSePlaybackEnabled) { return; }
 	if (!m_cpXAudio2) { return; }
 
 	const auto it = m_Clips.find(Name);
