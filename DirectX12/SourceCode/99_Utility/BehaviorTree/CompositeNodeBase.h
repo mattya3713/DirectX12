@@ -2,14 +2,13 @@
 
 #include <memory>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 #include "99_Utility/BehaviorTree/NodeBase.h"
 
 /**********************************************************************************
-* @brief     : 子ノードを複数持つ複合ノードの基底クラス(抽象).
-*            : Selector/Sequenceがこれを継承し、子の順次評価とRunning再開位置の
-*            : 記憶を共通実装する。
+* @brief     : 複合ノードの基底クラス.
 * @pattern   : Composite.
 **********************************************************************************/
 
@@ -18,13 +17,13 @@ class CompositeNodeBase : public NodeBase
 public:
 	~CompositeNodeBase() override = default;
 
-	// 生成済みの子ノードを末尾へ接続する(BT Editor等、外部で生成したノードの取り込み用).
+	// 子ノードを追加する.
 	void AdoptChild(std::unique_ptr<NodeBase> upChild)
 	{
 		if (upChild) { m_upChildren.push_back(std::move(upChild)); }
 	}
 
-	// 子ノードを末尾へ生成追加し、追加したノードへの参照を返す.
+	// 子ノードを生成する.
 	template<typename T, typename... TArgs>
 	T& AddChild(TArgs&&... Args)
 	{
@@ -49,6 +48,26 @@ public:
 	}
 
 protected:
+	// Running中は同じ子から再開する.
+	NodeStatus TickChildren(NodeStatus StopStatus, NodeStatus CompletedStatus)
+	{
+		while (m_ActiveIndex < m_upChildren.size())
+		{
+			const NodeStatus status{ m_upChildren[m_ActiveIndex]->Tick() };
+			if (status == NodeStatus::Running) { return status; }
+			if (status == StopStatus)
+			{
+				m_ActiveIndex = 0u;
+				return status;
+			}
+
+			++m_ActiveIndex;
+		}
+
+		m_ActiveIndex = 0u;
+		return CompletedStatus;
+	}
+
 	// 現在評価中の子のインデックス(Running時の再開位置).
 	std::size_t m_ActiveIndex = 0u;
 
