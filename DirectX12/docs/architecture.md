@@ -8,6 +8,9 @@
 > **Read `DESIGN.md` before making structural decisions.** This file just tells you
 > where things live and how the major pieces fit together, so `DESIGN.md` is easier
 > to navigate.
+>
+> `DESIGN.md` also records earlier implementation phases. Check current code before
+> treating an old path or "not implemented" note as the current state.
 
 ## What this project is
 
@@ -21,14 +24,17 @@ before/after comparisons, e.g. `CombatCoordinator`, the `Enemy`/`Boss` split).
 
 - `SourceCode/00_Game/00_GameLoop/WinMain.cpp` → `Main` class (`Main.h/.cpp` in the
   same folder).
-- `Main::Create()` constructs the engine-level singletons/managers in a fixed order
+- `Main::Create()` owns the engine managers in a fixed order
   (`GameTime`, `MeshManager`, input devices, `DirectX12`, `ImGuiManager`,
   `CameraManager`, `SoundManager`, `CollisionDetector`, `CombatCoordinator`,
-  `SceneManager`) and registers each with `ServiceLocator` (see below).
-- `Main::Loop()` runs the Win32 message pump; each idle tick calls
-  `GameTime::Update()` → `Input::Update()` → `Main::Update()` → `Main::Draw()`.
-- `Main::Release()` tears everything down in reverse-ish order, unregistering from
-  `ServiceLocator` before destroying.
+  `SceneManager`) and registers them with `ServiceLocator`. It also owns the event
+  bus, post-process pipeline and Debug-only tools. Normal startup selects `Title`.
+- `Main::Loop()` drains Win32 messages, waits for presentation and the frame's GPU
+  resources, then prepares time/input/ImGui and calls `Main::Update()` →
+  `Main::Draw()`. Diagnostic modes have additional readiness gates. Keep the frame
+  resource wait before animation and mapped-buffer writes, not only before drawing.
+- `Main::Release()` stops the Debug bridge first and waits for the GPU before
+  destroying scenes. Scenes are released before their renderer/camera services.
 
 ## Core patterns used throughout
 
@@ -85,24 +91,38 @@ what was/wasn't ported from Senzan and why.
   the top of the *next* `SceneManager::Update()`, so a scene can never destroy itself
   mid-`Update()`).
 - `SourceCode/00_Game/00_Scene/10_Main/MainScene.*` — the main gameplay scene.
+- `SourceCode/00_Game/00_Scene/00_Title/TitleScene.h` — title menu and its UI motion.
+  Its layout and motion data live in `Data/Json/UI/title_menu_layout.json` and
+  `Data/Json/UI/title_menu_motion.json`.
 - `SourceCode/00_Game/00_Scene/Ex_Test/AnimationTuning/AnimationTuningScene.*` —
   `_DEBUG`-only scene for animation tuning, reachable via F1 from `MainScene`.
 
-  **Unknown / Needs investigation**: as of the last check, `MainScene` had its
-  `Player`/`Enemy` member pointers declared but not constructed anywhere (an
-  in-progress reorganization by the project owner). Confirm current state before
-  assuming actors are wired into the scene.
+  `SceneManager` also exposes Debug motion-comparison/sequence scenes; their code
+  and replay/probe diagnostics are under
+  `SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/`.
+
+`MainScene::Create()` constructs `Player` and `Boss`, starts their asynchronous
+model loads and initializes the combat views. CPU parsing runs on the model loader's
+worker; `MainScene::AttachReadyModels()` attaches the completed models on the main
+thread. `SceneManager::Update()` waits for the GPU before destroying the old scene,
+including on retry of the same scene.
 
 ## Rendering
 
-- `SourceCode/10_Ggraphic/` — `DirectX12` (device/swapchain/command-list setup,
-  frame-in-flight pipelining), `PMXRenderer`/`PMXActor`/`PMXMesh` (MikuMikuDance model
-  pipeline, the primary model format in use), `PMDActor`/`PMDRenderer` (older format),
-  `XActor`/`XParser` (DirectX legacy `.x` format support).
-- Shaders: Debug config compiles `.hlsl` at runtime (`D3DCompileFromFile`, fast
-  iteration); Release precompiles to `.cso` via `fxc.exe` in a `PostBuildEvent` and
-  loads via `D3DReadFileToBlob` (no shader source ships in Release builds). See
-  `DESIGN.md`'s shader-distribution section.
+- `SourceCode/10_Ggraphic/10_Device/DirectX/` — device, swapchain, command lists,
+  frame resources and GPU synchronization.
+- `SourceCode/10_Ggraphic/20_Render/` — sprite, particle, light, post-process,
+  rewind, primitive and debug rendering.
+- `SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/` — the gameplay model path:
+  `MMdlMesh`, `MmdlActor`, `MmdlResource`, `MmdlRenderer` and animation sampling.
+  Static runtime models are under `SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/`.
+- `SourceCode/10_Ggraphic/30_Asset/Parser/` — model parsers, including `XParser`.
+  PMX/PMD runtime code is retained under `SourceCode/10_Ggraphic/90_Legacy/`; it is
+  not the Player/Boss model path in `MainScene`.
+- Runtime shaders under `Data/Shader/` use source compilation in Debug and
+  precompiled `.cso` files in Release. `scripts/compile-shaders.cmd` is called by
+  the Release post-build event. Legacy `.hlsl` under `SourceCode/` is still copied
+  in both configurations; do not assume the entire Release output is source-free.
 
 ## Cameras
 
@@ -115,37 +135,40 @@ previous camera automatically when it finishes.
 
 ## Combat mediation
 
-`SourceCode/00_Game/60_Combat/CombatCoordinator.h/.cpp` — mediates interactions that
+`SourceCode/00_Game/60_Combat/CombatCoordinator.h` and its `.cpp` mediate interactions that
 need to read/write both `Player` and `Boss` at once (currently: parry reaction
-positioning). Deliberately redesigned from Senzan's original (see `DESIGN.md`):
-it only *computes* choreography data and *triggers* state transitions; each actor's
-own state is what actually writes to its Transform, so there is never more than one
-writer touching a given Transform in the same frame.
+positioning). It computes parry choreography and triggers the actor reactions and
+camera. Parry placement is applied by the actors' states, not written directly by
+the coordinator (see `DESIGN.md`).
 
 `CombatCoordinator` receives `PlayerCombatView` / `BossCombatView` values rather
 than concrete actor pointers. Each view wraps a non-owning actor pointer and exposes
-only position queries and the matching parry-reaction entry point, without adding
-interface inheritance to either actor. Ownership remains exclusively with
+position/framing queries and the matching parry-reaction entry point, without adding
+interface inheritance to either actor. `PlayerCombatView` also supplies presentation
+scale. Ownership remains exclusively with
 `MainScene`, which clears the views before destroying its actors.
 
 ## Debug tooling (`_DEBUG` only)
 
-`SourceCode/99_Utility/Debug/Imgui/` — vendored Dear ImGui
-(`ImGuiManager`), plus `DebugHud` (FPS/camera info), `AnimationEditor`,
+`SourceCode/99_Utility/Debug/Imgui/` — ImGui integration (`ImGuiManager`),
+plus `DebugHud` (FPS/camera info), `AnimationEditor`,
 `ModelPreviewPanel` (Unity-Editor-style always-available model preview, independent
-of the active scene).
+of the active scene). The vendored Dear ImGui library is under `Data/Library/ImGui/`.
 
 ## Build system
 
 - MSBuild (`DirectX12.vcxproj`), 4 configs: Debug/Release × Win32/x64 (x64 is the one
   actually used/verified this project cycle).
-- `Directory.Build.targets` copies `Data\Shader`/`Data\Model`/`Data\Sound`/`Data\Font`
-  into the output directory post-build (`xcopy /D`, skips unchanged files).
+- The x64 post-build events in `DirectX12.vcxproj` copy models, sound, fonts and
+  JSON (`xcopy /D`). Debug also copies `Data/Shader/`; Release calls the shader
+  precompile script. `Directory.Build.targets` handles `.hlsl` content rules and
+  copies `Data/Image/` into the output.
 - `Data/Library/DirectXTex` is a vendored git submodule.
-- **No automated test suite exists** (no test project, no test folder, confirmed by
-  search). Verification this project relies on is: build with zero warnings, then
-  manual in-app testing (see `docs/coding-rules.md` / `AGENTS.md` for what "Build" and
-  "Test" mean here in practice).
+- There is no registered unit/integration test project. Task-specific native CPU
+  fixtures exist under `../.ai-project/technical/dispatch/`; these compare selected
+  code paths and are not whole-game or rendered-pixel coverage. Build with zero
+  warnings and verify in-app behavior when authorized; state runtime limitations
+  explicitly (see `docs/coding-rules.md` / `AGENTS.md`).
 
 ## Project records worth knowing about
 

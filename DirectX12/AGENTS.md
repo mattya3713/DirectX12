@@ -44,9 +44,9 @@ completion report so Claude can fix the docs if it's actually a docs error.
 - Build after implementing, whenever possible: `powershell -File scripts\build.ps1`
   (Debug|x64 by default; see the script's own header comment for other configs).
   Zero warnings is the bar, not just zero errors — see `docs/coding-rules.md`.
-- Run tests if any exist for the touched area (this project currently has **no
-  automated test suite** — see `docs/coding-rules.md`; treat "test" as "manually
-  verify the behavior you changed, where that's feasible for you to do").
+- Run the existing tests for the touched area. CPU and offline QA tests live in
+  `Tools/DebugBridge`, `Tools/Graphify` and `scripts`; they do not replace visual
+  verification of the game. See `docs/coding-rules.md`.
 - Fix compile errors you introduced.
 - Fix any test failure caused by your own change.
 

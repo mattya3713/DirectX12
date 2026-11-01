@@ -115,13 +115,13 @@
 - 変更履歴・正当化・教科書調の長文や、`// ==== 改善点 ==== ` のような飾りの区切りは不要。昔の誤記、不正確な説明、コメントアウトしたコードはまねしない。
 - 既存分の整理は、その処理を変更するときに行う。コメント数や比率を目標にしない。
 
-## Verification (there is no automated test suite)
+## Verification
 
 - "Build" means: MSBuild, Debug|x64 at minimum (Release|x64 too for anything touching
   shared headers, build config, or shader code), with **zero warnings** — this
   project has previously done a full pass to eliminate all compiler warnings and
   intends to stay at zero, not just "no errors."
-- "Test" means: no unit/integration test project exists. Verification is manual —
-  running the app and exercising the changed behavior. If a change can't reasonably
-  be manually verified in the time available, say so explicitly rather than claiming
-  it works.
+- Run the relevant existing CPU and offline tests in `Tools/DebugBridge`,
+  `Tools/Graphify` and `scripts`. Record their scope and results separately from
+  a game run. Screenshots and gameplay checks are still needed for visual changes;
+  when they have not been performed, say so explicitly.
