@@ -111,8 +111,8 @@ Player::Player(float Speed)
 
 ```cpp
 // Speedの設定.
-inline float GetSpeed() const noexcept { return m_Speed; }
-inline void SetSpeed(float Speed) noexcept { m_Speed = Speed; }
+float GetSpeed() const noexcept { return m_Speed; }
+void SetSpeed(float Speed) noexcept { m_Speed = Speed; }
 ```
 
 `noexcept`は例外を外へ出さないと保証できる場合に付ける。片方だけが必要な場合は、対になる関数を機械的に追加しない。
