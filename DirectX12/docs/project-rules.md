@@ -73,7 +73,7 @@ ALIASES += pattern="\par Design Pattern:^^"
 
 ### 関数コメント
 
-引数のない関数には、宣言の直前に`// 処理の説明.`を置く。引数のある公開関数はDoxygen形式で概要と引数を記し、戻り値がある場合はその意味も記す。Getter・Setterは既定の対の共通コメントを使う。引数のある非公開関数の形式は未確定。
+引数のない関数には、宣言の直前に`// 処理の説明.`を置く。ただし`Update`や`Draw`など名前と役割から内容が明らかな場合は省略する。引数のある公開関数はDoxygen形式で概要と引数を記し、戻り値がある場合はその意味も記す。Getter・Setterは既定の対の共通コメントを使う。引数のある非公開関数の形式は未確定。
 
 ```cpp
 // 更新.
@@ -111,8 +111,8 @@ Player::Player(float Speed)
 
 ```cpp
 // Speedの設定.
-float GetSpeed() const noexcept { return m_Speed; }
-void SetSpeed(float Speed) noexcept { m_Speed = Speed; }
+inline float GetSpeed() const noexcept { return m_Speed; }
+inline void SetSpeed(float Speed) noexcept { m_Speed = Speed; }
 ```
 
 `noexcept`は例外を外へ出さないと保証できる場合に付ける。片方だけが必要な場合は、対になる関数を機械的に追加しない。
