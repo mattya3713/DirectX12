@@ -70,6 +70,18 @@ ALIASES += pattern="\par Design Pattern:^^"
 
 関数・メンバのコメント形式と、クラス内の宣言順は別に決める。今回の作業では文書だけを更新し、既存コードのクラスコメントは書き換えない。
 
+### GetterとSetter
+
+同じ変数のGetterとSetterは、Getterを先、Setterを後にして隣に並べる。直前に変数名の設定を示す共通コメントを1つ置く。
+
+```cpp
+// Speedの設定.
+float GetSpeed() const noexcept { return m_Speed; }
+void SetSpeed(float Speed) noexcept { m_Speed = Speed; }
+```
+
+`noexcept`は例外を外へ出さないと保証できる場合に付ける。片方だけが必要な場合は、対になる関数を機械的に追加しない。
+
 ## 本人が確定した変更
 
 以下は2026-11-02の本人の回答。AIの提案だけでは採用済みにしない。
