@@ -69,7 +69,22 @@ ALIASES += pattern="\par Design Pattern:^^"
 
 根拠: [Doxygen公式のCustom Commands](https://www.doxygen.nl/manual/custcmd.html)。タグの意味と、生成器側の設定を区別する。
 
-関数のコメント形式と、クラス内の宣言順は別に決める。今回の作業では文書だけを更新し、既存コードのコメントは書き換えない。
+今回の作業では文書だけを更新し、既存コードのコメントは書き換えない。
+
+### 関数コメント
+
+引数のない関数には、宣言の直前に`// 処理の説明.`を置く。引数のある公開関数はDoxygen形式で概要と引数を記し、戻り値がある場合はその意味も記す。Getter・Setterは既定の対の共通コメントを使う。引数のある非公開関数の形式は未確定。
+
+```cpp
+// 更新.
+void Update();
+
+/**
+ * @brief ダメージを与える.
+ * @param Damage ダメージ量.
+ */
+void ApplyDamage(float Damage);
+```
 
 ### メンバ変数
 
