@@ -4,12 +4,11 @@
 
 namespace PlayerState {
 
-	/**********************************************************************************
-	* @author    : mattya3713.
-	* @date      : 2026/08/10.
-	* @brief     : プレイヤーの走りステート. カメラ相対の移動入力をワールド移動量へ変換する.
-	*            : 移動入力が無くなるとIdleへ遷移する.
-	**********************************************************************************/
+	/**
+	 * @brief プレイヤーの走りステート.
+	 * @author mattya3713.
+	 * @date 2026/08/10.
+	 */
 
 	class Run final : public PlayerStateBase
 	{
@@ -25,7 +24,7 @@ namespace PlayerState {
 		void Exit() override;
 
 	private:
-		// 入力+カメラ向きから移動ベクトルを算出しPlayerへ設定する.
+		// カメラ基準の入力から移動量を算出.
 		void CalculateMoveVec();
 	};
 

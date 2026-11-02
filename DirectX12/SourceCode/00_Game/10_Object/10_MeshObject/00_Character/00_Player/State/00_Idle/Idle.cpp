@@ -10,14 +10,16 @@ namespace {
 
 namespace PlayerState {
 
+// 初期化.
 Idle::Idle(Player* pOwner) noexcept
 	: PlayerStateBase(pOwner)
 {
 }
 
+// 待機開始.
 void Idle::Enter()
 {
-	// 待機状態では移動ベクトルをクリアする(攻撃後などに向きが残らないように).
+	// 前ステートの移動量を持ち越さない.
 	GetPlayer()->SetMoveVec({}, PlayerAccess::MovementKey{});
 
 	ApplyNamedClip("dual_sword_ue_idle_fk_v1");
@@ -26,6 +28,7 @@ void Idle::Enter()
 	m_PreviousBobOffset = 0.0f;
 }
 
+// 待機中の入力を確認.
 void Idle::Update()
 {
 	if (TryStartCombatAction()) { return; }
@@ -35,6 +38,7 @@ void Idle::Update()
 
 	const DirectX::XMFLOAT2 input_vec = p_pad->GetAxisInput(VirtualPad::eGameAxisAction::Move);
 
+	// 移動入力があれば走りへ遷移.
 	if (input_vec.x * input_vec.x + input_vec.y * input_vec.y > INPUT_EPSILON_SQ)
 	{
 		GetPlayer()->ChangeState(PlayerState::eID::Run);

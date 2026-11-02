@@ -15,11 +15,13 @@ namespace {
 
 namespace PlayerState {
 
+// 初期化.
 Dodge::Dodge(Player* pOwner) noexcept
 	: PlayerStateBase(pOwner)
 {
 }
 
+// 回避方向を決め、被弾判定を無効化.
 void Dodge::Enter()
 {
 	m_CurrentTime = 0.0f;
@@ -34,7 +36,7 @@ void Dodge::Enter()
 
 	if (input_vec.x * input_vec.x + input_vec.y * input_vec.y <= INPUT_EPSILON_SQ)
 	{
-		// 移動入力が無ければ、現在の正面方向へ回避する.
+		// 移動入力がなければ正面へ回避.
 		const float yaw = GetPlayer()->GetTransform().Rotation.y;
 		v_move_dir = DirectX::XMVectorSet(std::sinf(yaw), 0.0f, std::cosf(yaw), 0.0f);
 	}
@@ -45,8 +47,7 @@ void Dodge::Enter()
 
 		if (p_active_camera)
 		{
-			// カメラの前・右方向をXZ平面へ投影して入力と合成する(Runの移動計算と同じ考え方).
-			// シェイクで移動方向まで揺れないよう、揺れを含まない基準を使う.
+			// シェイクが回避方向に影響しないよう、揺れを含まない基準を使う.
 			DirectX::XMFLOAT3 camera_forward = {};
 			DirectX::XMFLOAT3 camera_right   = {};
 			p_active_camera->GetMovementBasis(camera_forward, camera_right);
@@ -55,9 +56,7 @@ void Dodge::Enter()
 			v_forward = DirectX::XMVector3Normalize(DirectX::XMVectorSetY(v_forward, 0.0f));
 			v_right   = DirectX::XMVector3Normalize(DirectX::XMVectorSetY(v_right, 0.0f));
 
-			// XZ投影後にゼロ長・非有限になった場合(真上/真下を向く等)の安全化(Runと同じ考え方).
-			// これが無いと以降のNormalize/atan2fがNaNを返し、RotateToTarget経由で
-			// Rotation.yがNaNのまま固定されキャラの見た目が破綻し続ける.
+			// 不正な水平基準を使うと、回避方向と向きがNaNになるため除く.
 			const float forward_len_sq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_forward));
 			const float right_len_sq   = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_right));
 			const bool basis_is_valid =
@@ -74,7 +73,7 @@ void Dodge::Enter()
 			}
 			else
 			{
-				// カメラ基準が使えない場合は現在の正面方向へ回避する(Enter冒頭の入力無し分岐と同じ).
+				// カメラ基準が使えなければ正面へ回避.
 				const float yaw = GetPlayer()->GetTransform().Rotation.y;
 				v_move_dir = DirectX::XMVectorSet(std::sinf(yaw), 0.0f, std::cosf(yaw), 0.0f);
 			}
@@ -91,12 +90,13 @@ void Dodge::Enter()
 	DirectX::XMStoreFloat3(&move_dir3, v_move_dir);
 	m_InputVec = { move_dir3.x, move_dir3.z };
 
-	// 回避方向へ向きを合わせる(atan2f(x, z): 0度 = +Z軸方向を正面とする).
+	// +Zを正面として回避方向へ向ける.
 	const float target_angle_rad = std::atan2f(move_dir3.x, move_dir3.z);
 	const float target_angle_deg = target_angle_rad * (180.0f / DirectX::XM_PI);
 	GetPlayer()->RotateToTarget(target_angle_deg, INSTANT_ROTATE_SPEED);
 }
 
+// 被弾判定と再生速度を戻す.
 void Dodge::Exit()
 {
 	GetPlayer()->SetDamageColliderActive(true);

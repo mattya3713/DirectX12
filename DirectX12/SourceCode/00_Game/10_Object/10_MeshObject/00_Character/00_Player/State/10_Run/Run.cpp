@@ -12,21 +12,23 @@
 
 namespace {
 	constexpr float INPUT_EPSILON_SQ = 1e-4f; // 入力を「無し」とみなす閾値(2乗).
-	constexpr float RUN_CLIP_SPEED = 8.0f; // player_run_speed8_stride_v4の接地速度.
+	constexpr float RUN_CLIP_SPEED = 8.0f; // 走りモーションの接地速度(単位/秒).
 
 #if _DEBUG
-	// カメラ相対移動の診断ログ間隔(フレーム. ログ量を抑えるため).
+	// 移動診断の出力間隔(フレーム).
 	constexpr int kMoveDebugLogInterval = 30;
 #endif
 }
 
 namespace PlayerState {
 
+// 初期化.
 Run::Run(Player* pOwner) noexcept
 	: PlayerStateBase(pOwner)
 {
 }
 
+// 走り開始.
 void Run::Enter()
 {
 	ApplyNamedClip("player_run_speed8_stride_v4");
@@ -36,6 +38,7 @@ void Run::Enter()
 #endif
 }
 
+// 走り中の入力を確認.
 void Run::Update()
 {
 	if (TryStartCombatAction()) { return; }
@@ -43,6 +46,7 @@ void Run::Update()
 	CalculateMoveVec();
 }
 
+// 移動量に合わせて向きと再生速度を更新.
 void Run::LateUpdate()
 {
 	Player* p_player = GetPlayer();
@@ -58,7 +62,7 @@ void Run::LateUpdate()
 		return;
 	}
 
-	PlayerStateBase::LateUpdate(); // 移動方向へ向きをラープ回転させる.
+	PlayerStateBase::LateUpdate();
 
 #if _DEBUG
 	if (!p_player->IsRunAutoAnimSpeed()) {
@@ -76,6 +80,7 @@ void Run::LateUpdate()
 		p_player->AddPosition(move);
 		return;
 	}
+	// 実際の移動速度をモーションの接地速度に合わせる.
 	const float speed = (distance <= 1e-6f) ? 0.0f : (distance / (delta_time * RUN_CLIP_SPEED));
 	p_player->SetAnimPlaybackSpeed(speed);
 #if _DEBUG
@@ -85,6 +90,7 @@ void Run::LateUpdate()
 	p_player->AddPosition(move);
 }
 
+// 走り終了.
 void Run::Exit()
 {
 	GetPlayer()->SetAnimPlaybackSpeed(1.0f); // 攻撃・回避クリップに倍率を持ち越さない.
@@ -93,6 +99,7 @@ void Run::Exit()
 #endif
 }
 
+// カメラ基準の入力から移動量を算出.
 void Run::CalculateMoveVec()
 {
 	GetPlayer()->SetMoveVec({}, PlayerAccess::MovementKey{});
@@ -113,8 +120,7 @@ void Run::CalculateMoveVec()
 	CameraBase* p_active_camera = p_camera_manager ? p_camera_manager->GetActive() : nullptr;
 	if (!p_active_camera) { return; }
 
-	// カメラの前・右方向をXZ平面へ投影して正規化(Y成分を移動に含めないため).
-	// シェイクで移動方向まで揺れないよう、揺れを含まない基準を使う.
+	// シェイクが移動方向に影響しないよう、揺れを含まない基準を使う.
 	DirectX::XMFLOAT3 camera_forward = {};
 	DirectX::XMFLOAT3 camera_right   = {};
 	p_active_camera->GetMovementBasis(camera_forward, camera_right);
@@ -123,7 +129,7 @@ void Run::CalculateMoveVec()
 	v_forward = DirectX::XMVector3Normalize(DirectX::XMVectorSetY(v_forward, 0.0f));
 	v_right   = DirectX::XMVector3Normalize(DirectX::XMVectorSetY(v_right, 0.0f));
 
-	// XZ投影後にゼロ長・非有限になった場合(真上/真下を向く等)は移動を停止して安全化.
+	// 真上・真下を向くなど、水平な移動方向を求められない場合を除く.
 	const float forward_len_sq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_forward));
 	const float right_len_sq   = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_right));
 	const bool basis_is_valid =
@@ -134,12 +140,12 @@ void Run::CalculateMoveVec()
 
 	if (!basis_is_valid)
 	{
-		// カメラ基準が使えない場合は移動を止める(ワールド固定へフォールバックしない).
+		// カメラ基準が使えなければ移動を止める.
 		GetPlayer()->SetMoveVec({}, PlayerAccess::MovementKey{});
 		return;
 	}
 
-	// 入力とカメラ方向を合成.
+	// カメラ基準で移動方向を算出.
 	DirectX::XMVECTOR v_move = DirectX::XMVectorAdd(
 		DirectX::XMVectorScale(v_forward, input_vec.y),
 		DirectX::XMVectorScale(v_right, input_vec.x));
@@ -155,7 +161,7 @@ void Run::CalculateMoveVec()
 	DirectX::XMStoreFloat3(&move_vec, v_move);
 
 #if _DEBUG
-	// カメラ相対移動の診断ログ(ActiveカメラのBasis→入力→MoveVecの因果確認用).
+	// 移動方向を追えるよう、カメラ・入力・移動量を記録.
 	static int s_debug_log_frame = 0;
 	if (++s_debug_log_frame % kMoveDebugLogInterval == 0)
 	{

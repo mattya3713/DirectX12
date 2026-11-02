@@ -4,11 +4,11 @@
 
 namespace PlayerState {
 
-	/**********************************************************************************
-	* @author    : mattya3713.
-	* @date      : 2026/08/10.
-	* @brief     : プレイヤーの待機ステート. 移動入力が入るとRunへ遷移する.
-	**********************************************************************************/
+	/**
+	 * @brief プレイヤーの待機ステート.
+	 * @author mattya3713.
+	 * @date 2026/08/10.
+	 */
 
 	class Idle final : public PlayerStateBase
 	{
@@ -22,8 +22,8 @@ namespace PlayerState {
 		void Update() override;
 
 	private:
-		float m_ElapsedTime = 0.0f; // Idle突入からの経過時間(秒).
-		float m_PreviousBobOffset = 0.0f; // 直前フレームで加えたY方向の揺れ量(差分計算用).
+		float m_ElapsedTime = 0.0f; // 待機開始からの経過時間(秒).
+		float m_PreviousBobOffset = 0.0f; // 前フレームで加えた上下の揺れ量.
 	};
 
 } // namespace PlayerState
