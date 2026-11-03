@@ -712,7 +712,7 @@
         "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: SpecialMoveの初期化とコメントを整理"
+        "3fec9f5"
       ],
       "exceptions": [
         "String construction already occurred under noexcept constructor; no additional exception guarantee introduced",
@@ -738,13 +738,16 @@
         "Debug x64 ClCompile: exit 0, no compiler diagnostics",
         "Release x64 ClCompile: exit 0, no compiler diagnostics",
         "Implementation code unchanged after comments/whitespace removal; header method declarations and definitions manually reviewed",
-        "Full link and runtime not verified"
+        "Full link and runtime not verified",
+        "Follow-up: all 9 concrete state getters inspected, literal enum returns declared noexcept",
+        "Follow-up: base GetStateID noexcept added; Debug/Release x64 ClCompile exit 0 without compiler warnings or errors",
+        "Follow-up: standalone base header /W3 /WX without PCH passed, BOM and diff --check passed"
       ],
       "commits": [
-        "1fd5709"
+        "1fd5709",
+        "subject: refactor: PlayerStateBaseのID取得をnoexceptへ統一"
       ],
       "exceptions": [
-        "Pure virtual GetStateID keeps its existing exception contract until all derived implementations are reviewed",
         "GetPlayer returns a mutable non-owning pointer for existing state operations"
       ]
     },
@@ -759,7 +762,9 @@
       "reviewed_classes": [],
       "verification": [],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "Observed while finishing Player states: SpecialMove enum comment still claims placeholder special_move1-3 sequence; actual clip and FinisherChoreography integration differ. Review this comment in the ID unit."
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/Enemy.h",

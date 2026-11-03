@@ -21,7 +21,7 @@ public:
 	void LateUpdate() override;
 
 	// StateIDの設定.
-	virtual PlayerState::eID GetStateID() const = 0;
+	virtual PlayerState::eID GetStateID() const noexcept = 0;
 
 protected:
 	// 名前を指定してアニメーションを再生.
