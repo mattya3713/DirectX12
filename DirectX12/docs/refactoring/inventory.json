@@ -5194,9 +5194,9 @@
       "discovery": "SystemScheduler; registration order and timing reviewed",
       "status": "in_progress",
       "reviewed_classes": ["SystemScheduler"],
-      "verification": ["World standalone Debug/Release test checks registration order and timing", "Debug/Release x64 ClCompile; game link and runtime not verified"],
-      "commits": ["subject: SystemSchedulerの初期化とコメントを整理"],
-      "exceptions": ["Entry retains aggregate initialization", "Adding or clearing systems from a running callback can invalidate iteration; investigation pending"]
+      "verification": ["World standalone Debug/Release test checks registration order, timing, mutation rejection and recovery after exceptions", "Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "commits": ["subject: SystemSchedulerの初期化とコメントを整理", "subject: System実行中の再入と登録変更を拒否"],
+      "exceptions": ["Entry retains aggregate initialization", "System mutation and recursive execution during Run now throw logic_error", "Copy and move disabled; no project callers copy the scheduler"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/World.h",

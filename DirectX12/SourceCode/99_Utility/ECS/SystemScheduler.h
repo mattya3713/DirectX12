@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstddef>
 #include <functional>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -22,27 +23,38 @@ namespace ECS {
 		using SystemFn = std::function<void(World&, float)>;
 
 	public:
-		SystemScheduler() : m_Systems{ } {}
+		SystemScheduler() : m_Systems{ }, m_IsRunning{ false } {}
+		SystemScheduler(const SystemScheduler&) = delete;
+		SystemScheduler& operator=(const SystemScheduler&) = delete;
 
 		/**********************************************************
-		* @brief     : Systemを登録する.
+		* @brief     : Systemを登録する. 実行中は例外を送出する.
 		* @param[in] : Name   System名.
 		* @param[in] : System 実行する処理.
 		* @return    : 登録順のインデックス.
 		**********************************************************/
 		std::size_t Add(const std::string& Name, SystemFn System)
 		{
+			if (m_IsRunning) { throw std::logic_error("Cannot add a system while running"); }
 			m_Systems.push_back({ Name, std::move(System), std::chrono::duration<float>::zero() });
 			return m_Systems.size() - 1;
 		}
 
 		/**********************************************************
-		* @brief        : 登録順にSystemを実行し、実行時間を記録する.
+		* @brief        : 登録順に実行する. 再入時は例外を送出する.
 		* @param[in,out]: World 更新するWorld.
 		* @param[in]    : DeltaTime 経過時間(秒).
 		**********************************************************/
 		void Run(World& World, float DeltaTime)
 		{
+			if (m_IsRunning) { throw std::logic_error("System scheduler is already running"); }
+			struct RunGuard final
+			{
+				bool& IsRunning;
+				~RunGuard() { IsRunning = false; }
+			};
+			m_IsRunning = true;
+			RunGuard guard{ m_IsRunning };
 			for (Entry& entry : m_Systems)
 			{
 				if (!entry.System) { continue; }
@@ -55,8 +67,12 @@ namespace ECS {
 			}
 		}
 
-		// 全Systemを解放する(WorldのShutdown時に呼ぶ).
-		void Shutdown() { m_Systems.clear(); }
+		// 全Systemを解放する. 実行中は例外を送出する.
+		void Shutdown()
+		{
+			if (m_IsRunning) { throw std::logic_error("Cannot clear systems while running"); }
+			m_Systems.clear();
+		}
 
 		std::size_t Count() const noexcept { return m_Systems.size(); }
 
@@ -77,6 +93,7 @@ namespace ECS {
 		};
 
 		std::vector<Entry> m_Systems;
+		bool m_IsRunning; // Systemを実行中か.
 	};
 
 } // namespace ECS

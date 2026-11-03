@@ -25,5 +25,25 @@ int main()
 	world.RunSystems(0.25f);
 	if (order != 12 || world.GetSystemCount() != 2 || world.GetSystemName(1) != "second") { return 6; }
 	if (world.GetSystemExecutionSeconds(0) < 0.0f) { return 7; }
+	ECS::World guarded{};
+	int rejected{ 0 };
+	guarded.AddSystem("guard", [&rejected](ECS::World& Current, float) {
+		try { Current.AddSystem("nested", {}); }
+		catch (const std::logic_error&) { ++rejected; }
+		try { Current.Shutdown(); }
+		catch (const std::logic_error&) { ++rejected; }
+		try { Current.RunSystems(0.0f); }
+		catch (const std::logic_error&) { ++rejected; }
+	});
+	guarded.RunSystems(0.0f);
+	if (rejected != 3 || guarded.GetSystemCount() != 1) { return 8; }
+	guarded.AddSystem("after", {});
+	guarded.Shutdown();
+	if (guarded.GetSystemCount() != 0) { return 9; }
+	ECS::World throws{};
+	throws.AddSystem("throw", [](ECS::World&, float) { throw std::runtime_error("test"); });
+	try { throws.RunSystems(0.0f); return 10; }
+	catch (const std::runtime_error&) {}
+	throws.Shutdown();
 	return 0;
 }
