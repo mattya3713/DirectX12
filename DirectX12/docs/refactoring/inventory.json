@@ -5777,12 +5777,12 @@
         "DirectX12/Tools/Tests/FilePathTest.cpp"
       ],
       "declarations": [],
-      "discovery": "Inline path helpers and texture parser callers reviewed; remaining style review required",
-      "status": "in_progress",
-      "reviewed_classes": [],
-      "verification": ["Standalone Debug /W4 /WX test covers slash variants, path with no separator, split, extension, and slash replacement; Debug/Release x64 ClCompile passed"],
-      "commits": ["subject: テクスチャパスの区切り位置を安全に扱う"],
-      "exceptions": ["No-separator ModelPath continues to be concatenated with texture path to preserve existing behavior", "Large paths exceeding int range not allocated in tests; game runtime and full link not verified", "Other path functions and header comments still require detailed review"]
+      "discovery": "Inline path helper declarations, implementations and texture parser callers reviewed",
+      "status": "committed",
+      "reviewed_classes": ["MyFilePath functions"],
+      "verification": ["Standalone Debug /W4 /WX test covers slash variants, path with no separator, split, extension, and slash replacement; Debug/Release x64 ClCompile passed", "After simplifying helpers and comments, expanded standalone Debug/Release /W4 /WX tests cover split boundaries, custom separator, wide extension and null replacement; Debug/Release x64 ClCompile passed"],
+      "commits": ["subject: テクスチャパスの区切り位置を安全に扱う", "subject: パス操作の分割処理とコメントを整理"],
+      "exceptions": ["No-separator ModelPath continues to be concatenated with texture path to preserve existing behavior", "GetExtension keeps its existing last-dot behavior, including dots in directory names; GetTexPath still requires a non-null texture path", "Large paths exceeding int range not allocated in tests; game runtime and full link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/String/String.h",
