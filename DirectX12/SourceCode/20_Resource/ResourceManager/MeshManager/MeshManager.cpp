@@ -6,20 +6,16 @@
 
 static constexpr char DEFORECONVERSIONFILEPATH[]	= "In";
 
+// 初期化.
 MeshManager::MeshManager()
-	: m_PMDMesh			()
-	, m_PMDMeshList		()
+	: m_PMDMesh{ }
+	, m_PMDMeshList{ }
 {	
 }
 
+// 終了.
 MeshManager::~MeshManager()
 {
-}
-
-// PMDメッシュの取得.
-std::vector<std::string> MeshManager::GetPMDMeshList()
-{
-	return ServiceLocator::Get<MeshManager>()->m_PMDMeshList;
 }
 
 // PMDメッシュの読み込み.
@@ -64,4 +60,10 @@ PMDActor* MeshManager::GetPMDMesh(const std::string& Name)
 	if (model_it != cp_manager->m_PMDMesh.end()) { return model_it->second.get(); }
 	_ASSERT_EXPR(false, L"Not Error Message");
 	return nullptr;
+}
+
+// PMDメッシュ名の一覧を取得.
+std::vector<std::string> MeshManager::GetPMDMeshList()
+{
+	return ServiceLocator::Get<MeshManager>()->m_PMDMeshList;
 }

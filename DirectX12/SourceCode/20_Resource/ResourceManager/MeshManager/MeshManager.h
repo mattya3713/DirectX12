@@ -6,10 +6,11 @@
 #include <unordered_map>
 #include <vector>
 
-/*****************************
-* メッシュマネージャークラス.
-* ServiceLocatorへ登録して使う想定(Mainが所有・登録する).
-*****************************/
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2025/05/12.
+* @brief     : PMDメッシュを管理する.
+**********************************************************************************/
 class MeshManager final
 {
 public:
@@ -19,7 +20,12 @@ public:
 	MeshManager(const MeshManager&)            = delete;
 	MeshManager& operator=(const MeshManager&) = delete;
 
-	// メッシュの読み込み.
+	/**********************************************************
+	* @brief     : PMDメッシュを読み込む.
+	* @param[in] : pDx12    DirectXの描画基盤.
+	* @param[in] : Renderer PMD描画処理.
+	* @return    : bool     読み込みを完了した場合はtrue.
+	**********************************************************/
 	static bool LoadPMDMesh(DirectX12& pDx12, PMDRenderer& Renderer);
 
 	// PMDメッシュの取得.
@@ -27,8 +33,9 @@ public:
 
 	// PMDメッシュ名の一覧を取得.
 	static std::vector<std::string> GetPMDMeshList();
-private:
-	std::unordered_map<std::string, std::unique_ptr<PMDActor>>	m_PMDMesh;	// PMDメッシュ.
 
-	std::vector<std::string> m_PMDMeshList;	// PMDメッシュ名の一覧.
+private:
+	std::unordered_map<std::string, std::unique_ptr<PMDActor>> m_PMDMesh; // PMDメッシュ.
+
+	std::vector<std::string> m_PMDMeshList; // PMDメッシュ名の一覧.
 };

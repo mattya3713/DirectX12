@@ -4148,11 +4148,11 @@
         "MeshManager"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["MeshManager"],
+      "verification": ["Debug/Release x64 ClCompile passed; no current calls to static loading or lookup functions found"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Legacy PMD loading not executed; missing ServiceLocator registration can dereference null and repeated loads can duplicate names; investigate before behavior changes", "Class date inferred from earliest tracked revision"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Asset/AssetManager.h",
