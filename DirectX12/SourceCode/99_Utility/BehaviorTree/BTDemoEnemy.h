@@ -1,100 +1,98 @@
 ﻿#pragma once
 
+#include <cstdint>
 #include <memory>
 
 #include <DirectXMath.h>
 
-#include "99_Utility/BehaviorTree/NodeBase.h"
 #include "99_Utility/BehaviorTree/NodeStatus.h"
 
-/**********************************************************************************
-* @brief     : Behavior Tree動作確認用のデモAI。既存Enemy(Idle/Chase/AttackのFSM)と
-*            : 同じ意思決定(索敵範囲で追跡開始/ロスト範囲で諦め/攻撃範囲で攻撃/
-*            : 攻撃中は中断なし)をStateMachineを使わずBTのみで再構成したもの。
-*            : 置き換えではなくデモであり、Enemy/Boss/Player本体には一切触れない。
-*            : フェーズ切替時はOutputDebugStringへログを出すのでFSMとの比較が可能。
-* @pattern   : Behavior Tree (Selector + Sequence + Action + 条件判定).
-**********************************************************************************/
+class NodeBase;
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : Behavior Treeで索敵・追跡・攻撃を試すデモAI.
+* @pattern   : Behavior Tree.
+**********************************************************************************/
 class BTDemoEnemy final
 {
 public:
-	// FSMのIdle/Chase/Attackに対応する行動フェーズ.
-	enum class ePhase
+	enum class ePhase : uint8_t
 	{
-		Idle,
-		Chase,
-		Attack,
+		Idle   = 0, // 待機.
+		Chase  = 1, // 追跡.
+		Attack = 2, // 攻撃.
+		_MAX   = 3, // 行動フェーズの数.
 	};
 
+public:
 	BTDemoEnemy();
-	~BTDemoEnemy();
+	~BTDemoEnemy() noexcept;
 
-	// BTを1回Tickする(実機ではGameTime::GetDeltaTime()を渡す想定).
+	BTDemoEnemy(const BTDemoEnemy&) = delete;
+	BTDemoEnemy& operator=(const BTDemoEnemy&) = delete;
+	BTDemoEnemy(BTDemoEnemy&&) = delete;
+	BTDemoEnemy& operator=(BTDemoEnemy&&) = delete;
+
+	// 指定秒数だけツリーを進める.
 	void Update(float DeltaTime);
 
-public: // Getter・Setter.
-
-	// ターゲット(Player相当)の位置.
+	// ターゲット位置の設定.
 	void SetTargetPos(const DirectX::XMFLOAT3& TargetPos) noexcept { m_TargetPos = TargetPos; }
 
-	// 自身の位置.
+	// 自身の位置の設定.
 	const DirectX::XMFLOAT3& GetPosition() const noexcept { return m_Position; }
 
-	// 現在フェーズ(FSMの現在ステートIDに対応).
+	// 現在フェーズの設定.
 	ePhase GetPhase() const noexcept { return m_Phase; }
 
-	// 攻撃判定相当が有効な期間か(AttackステートのActiveWindowに対応).
-	bool IsAttackActiveWindow() const noexcept { return m_AttackElapsed >= ATTACK_WINDUP_TIME && m_AttackElapsed < ATTACK_WINDUP_TIME + ATTACK_ACTIVE_TIME; }
+	// 攻撃有効期間の設定.
+	bool IsAttackActiveWindow() const noexcept;
 
 private:
-	// Selector/Sequence/Action/Decoratorでツリーを構築する.
+	// 攻撃・追跡・待機の順にツリーを構築.
 	void BuildTree();
 
-	// 待機アクション(常にSuccessを返し毎フレーム再評価させる).
-	NodeStatus TickIdle();
+	// 待機して再評価へ進む.
+	NodeStatus TickIdle() noexcept;
 
-	// 追跡アクション(1フレーム分の旋回・前進を行いSuccessを返す).
-	NodeStatus TickChase();
+	// 旋回・前進して再評価へ進む.
+	NodeStatus TickChase() noexcept;
 
-	// 攻撃アクション(攻撃中はRunningで中断されず、完了時にChase/Idleへ復帰先を決める).
-	NodeStatus TickAttack();
+	// 攻撃終了までRunningを返す.
+	NodeStatus TickAttack() noexcept;
 
-	// 条件ノード: ターゲットが攻撃範囲内か.
-	NodeStatus CondInAttackRange();
+	// ターゲットが攻撃範囲内かを評価.
+	NodeStatus CondInAttackRange() noexcept;
 
-	// 条件ノード: 追跡を継続/開始できるか(追跡中はロスト範囲、未追跡なら索敵範囲で判定).
-	NodeStatus CondCanChase();
+	// 索敵範囲・ロスト範囲から追跡を評価.
+	NodeStatus CondCanChase() noexcept;
 
-	// ターゲットまでのXZ距離の2乗.
+	// ターゲットまでのXZ距離の2乗を算出.
 	float DistanceSqToTargetXZ() const noexcept;
 
-	// ターゲットへの角度(度). 0度=+Z前方.
+	// ターゲットへの角度を算出(度、0度は+Z).
 	float AngleToTargetDeg() const noexcept;
 
-	// 目標角度へ最短経路で旋回する(GameObject::RotateToTargetと同じ規約).
+	/**
+	 * @brief 最短方向へ旋回する.
+	 * @param TargetAngleDeg : 目標角度(度).
+	 * @param SpeedDegPerSec : 旋回速度(度/秒).
+	 */
 	void RotateToTarget(float TargetAngleDeg, float SpeedDegPerSec) noexcept;
 
-	// フェーズを変更し、切替ログを出力する.
-	void ChangePhase(ePhase NextPhase);
+	// フェーズを切り替えてログ出力.
+	void ChangePhase(ePhase NextPhase) noexcept;
 
 private:
-	static constexpr float MOVE_SPEED        = 4.0f;   // 追跡移動速度(単位/秒). Enemyの既定値と同じ.
-	static constexpr float AGGRO_RANGE       = 10.0f;  // この距離以内でIdle→Chase.
-	static constexpr float ATTACK_RANGE      = 2.5f;   // この距離以内でChase→Attack.
-	static constexpr float LOSE_RANGE        = 20.0f;  // この距離を超えたら追跡を諦めてIdleへ戻る.
-	static constexpr float CHASE_ROTATE_SPEED = 360.0f; // 度/秒.
-	static constexpr float ATTACK_WINDUP_TIME   = 0.4f; // 予備動作(この間は攻撃判定なし).
-	static constexpr float ATTACK_ACTIVE_TIME   = 0.2f; // 攻撃判定が有効な時間.
-	static constexpr float ATTACK_RECOVERY_TIME = 0.5f; // 硬直(この間は動けない).
-	static constexpr float ATTACK_TOTAL_TIME    = ATTACK_WINDUP_TIME + ATTACK_ACTIVE_TIME + ATTACK_RECOVERY_TIME;
-	static constexpr float ATTACK_ROTATE_SPEED  = 720.0f; // 度/秒.
+	std::unique_ptr<NodeBase> m_upRoot; // 所有するBTルート.
 
-	std::unique_ptr<NodeBase> m_upRoot;                                              // BTルート(所有).
-	DirectX::XMFLOAT3         m_Position      { 0.0f, 0.0f, 0.0f };                 // 自身の位置.
-	DirectX::XMFLOAT3         m_TargetPos     { 0.0f, 0.0f, 0.0f };                 // ターゲットの位置.
-	float                     m_YawRad        = 0.0f;                               // 自身の向き(Yaw, ラジアン).
-	float                     m_DeltaTime     = 0.0f;                               // 直近Updateのデルタタイム.
-	float                     m_AttackElapsed = 0.0f;                               // 攻撃経過時間.
-	ePhase                    m_Phase         = ePhase::Idle;                       // 現在フェーズ.
+	DirectX::XMFLOAT3 m_Position;  // 自身の位置.
+	DirectX::XMFLOAT3 m_TargetPos; // ターゲットの位置.
+
+	float  m_YawRad;        // 向き(ラジアン).
+	float  m_DeltaTime;     // 更新の経過秒数.
+	float  m_AttackElapsed; // 攻撃の経過秒数.
+	ePhase m_Phase;         // 現在フェーズ.
 };

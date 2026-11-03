@@ -7,18 +7,29 @@
 #include <windows.h>
 #endif
 
+#include "99_Utility/BehaviorTree/NodeBase.h"
 #include "99_Utility/BehaviorTree/ActionNode.h"
 #include "99_Utility/BehaviorTree/RootNode.h"
 #include "99_Utility/BehaviorTree/SelectorNode.h"
 #include "99_Utility/BehaviorTree/SequenceNode.h"
 
 namespace {
+	constexpr float MOVE_SPEED           = 4.0f;   // 追跡速度(単位/秒).
+	constexpr float AGGRO_RANGE          = 10.0f;  // 索敵範囲.
+	constexpr float ATTACK_RANGE         = 2.5f;   // 攻撃範囲.
+	constexpr float LOSE_RANGE           = 20.0f;  // 追跡を諦める範囲.
+	constexpr float CHASE_ROTATE_SPEED   = 360.0f; // 追跡時の旋回速度(度/秒).
+	constexpr float ATTACK_WINDUP_TIME   = 0.4f;   // 予備動作の秒数.
+	constexpr float ATTACK_ACTIVE_TIME   = 0.2f;   // 攻撃有効期間の秒数.
+	constexpr float ATTACK_RECOVERY_TIME = 0.5f;   // 硬直の秒数.
+	constexpr float ATTACK_TOTAL_TIME    = ATTACK_WINDUP_TIME + ATTACK_ACTIVE_TIME + ATTACK_RECOVERY_TIME; // 攻撃全体の秒数.
+	constexpr float ATTACK_ROTATE_SPEED  = 720.0f; // 攻撃時の旋回速度(度/秒).
 
-	// フェーズの切替ログを出力する(実機ではデバッグ出力/ImGuiログでFSMと比較する用).
-	void OutputPhaseLog(const char* pFrom, const char* pTo)
+	// フェーズ切替をログ出力.
+	void OutputPhaseLog(const char* From, const char* To) noexcept
 	{
-		char text[96];
-		std::snprintf(text, sizeof(text), "[BTDemoEnemy] Phase: %s -> %s\n", pFrom, pTo);
+		char text[96]{};
+		std::snprintf(text, sizeof(text), "[BTDemoEnemy] Phase: %s -> %s\n", From, To);
 
 #ifdef _WIN32
 		OutputDebugStringA(text);
@@ -42,13 +53,23 @@ namespace {
 
 }
 
+// 初期化.
 BTDemoEnemy::BTDemoEnemy()
+	: m_upRoot			{ }
+	, m_Position		{ 0.0f, 0.0f, 0.0f }
+	, m_TargetPos		{ 0.0f, 0.0f, 0.0f }
+	, m_YawRad			{ 0.0f }
+	, m_DeltaTime		{ 0.0f }
+	, m_AttackElapsed	{ 0.0f }
+	, m_Phase			{ ePhase::Idle }
 {
 	BuildTree();
 }
 
-BTDemoEnemy::~BTDemoEnemy() = default;
+// 終了.
+BTDemoEnemy::~BTDemoEnemy() noexcept = default;
 
+// ツリーの更新.
 void BTDemoEnemy::Update(float DeltaTime)
 {
 	m_DeltaTime = DeltaTime;
@@ -56,46 +77,52 @@ void BTDemoEnemy::Update(float DeltaTime)
 	m_upRoot->Tick();
 }
 
+// 攻撃有効期間か.
+bool BTDemoEnemy::IsAttackActiveWindow() const noexcept
+{
+	return m_AttackElapsed >= ATTACK_WINDUP_TIME && m_AttackElapsed < ATTACK_WINDUP_TIME + ATTACK_ACTIVE_TIME;
+}
+
+// ツリーの構築.
 void BTDemoEnemy::BuildTree()
 {
 	m_upRoot = std::make_unique<RootNode>();
 
-	// 優先度順: 攻撃 → 追跡 → 待機(FSMの遷移規約と同じ優先度).
-	RootNode& Root = *static_cast<RootNode*>(m_upRoot.get());
+	// 攻撃・追跡・待機の順に評価する.
+	RootNode& root = *static_cast<RootNode*>(m_upRoot.get());
 
-	SelectorNode& Selector = Root.AddChild<SelectorNode>();
+	SelectorNode& selector = root.AddChild<SelectorNode>();
 
-	// Attackブランチ: 攻撃範囲内なら攻撃へ. 攻撃中はActionがRunningを返し
-	// Selectorがその子から再開するため、範囲外へ離れても中断されない.
-	SequenceNode& SeqAttack = Selector.AddChild<SequenceNode>();
-	SeqAttack.AddChild<ActionNode>([this] { return CondInAttackRange(); });
-	SeqAttack.AddChild<ActionNode>([this] { return TickAttack(); });
+	// 攻撃中はRunningで再開位置を保つため、範囲外でも中断しない.
+	SequenceNode& seq_attack = selector.AddChild<SequenceNode>();
+	seq_attack.AddChild<ActionNode>([this] { return CondInAttackRange(); });
+	seq_attack.AddChild<ActionNode>([this] { return TickAttack(); });
 
-	// Chaseブランチ: 未追跡なら索敵範囲、追跡中はロスト範囲を満たす間追跡する.
-	// Chase自体は毎フレームSuccessで完了させ、ツリー全体を再評価させる
-	// (FSMのChaseが毎フレーム攻撃範囲/ロスト範囲を再判定する挙動に合わせる).
-	SequenceNode& SeqChase = Selector.AddChild<SequenceNode>();
-	SeqChase.AddChild<ActionNode>([this] { return CondCanChase(); });
-	SeqChase.AddChild<ActionNode>([this] { return TickChase(); });
+	// 追跡は毎回完了させ、次の更新で攻撃範囲を再評価する.
+	SequenceNode& seq_chase = selector.AddChild<SequenceNode>();
+	seq_chase.AddChild<ActionNode>([this] { return CondCanChase(); });
+	seq_chase.AddChild<ActionNode>([this] { return TickChase(); });
 
-	// Idleフォールバック: どのブランチも成立しなければ待機.
-	Selector.AddChild<ActionNode>([this] { return TickIdle(); });
+	// 条件に当てはまらなければ待機.
+	selector.AddChild<ActionNode>([this] { return TickIdle(); });
 }
 
-NodeStatus BTDemoEnemy::TickIdle()
+// 待機の評価.
+NodeStatus BTDemoEnemy::TickIdle() noexcept
 {
 	ChangePhase(ePhase::Idle);
 
 	return NodeStatus::Success;
 }
 
-NodeStatus BTDemoEnemy::TickChase()
+// 追跡の評価.
+NodeStatus BTDemoEnemy::TickChase() noexcept
 {
 	ChangePhase(ePhase::Chase);
 
 	RotateToTarget(AngleToTargetDeg(), CHASE_ROTATE_SPEED);
 
-	// 向いている方向(Yaw)へそのまま前進する(Chaseステートと同じ移動).
+	// 向いている方向へ前進.
 	const float speed_and_delta = MOVE_SPEED * m_DeltaTime;
 	m_Position.x += std::sinf(m_YawRad) * speed_and_delta;
 	m_Position.z += std::cosf(m_YawRad) * speed_and_delta;
@@ -103,7 +130,8 @@ NodeStatus BTDemoEnemy::TickChase()
 	return NodeStatus::Success;
 }
 
-NodeStatus BTDemoEnemy::TickAttack()
+// 攻撃の評価.
+NodeStatus BTDemoEnemy::TickAttack() noexcept
 {
 	if (m_Phase != ePhase::Attack)
 	{
@@ -116,7 +144,7 @@ NodeStatus BTDemoEnemy::TickAttack()
 
 	RotateToTarget(AngleToTargetDeg(), ATTACK_ROTATE_SPEED);
 
-	// 完了したらFSMのAttackと同じく、ロスト範囲内ならChase、範囲外ならIdleへ復帰する.
+	// 攻撃終了後、ロスト範囲内なら追跡、範囲外なら待機へ戻る.
 	if (m_AttackElapsed >= ATTACK_TOTAL_TIME)
 	{
 		ChangePhase(DistanceSqToTargetXZ() <= LOSE_RANGE * LOSE_RANGE ? ePhase::Chase : ePhase::Idle);
@@ -127,15 +155,16 @@ NodeStatus BTDemoEnemy::TickAttack()
 	return NodeStatus::Running;
 }
 
-NodeStatus BTDemoEnemy::CondInAttackRange()
+// 攻撃範囲の評価.
+NodeStatus BTDemoEnemy::CondInAttackRange() noexcept
 {
 	return DistanceSqToTargetXZ() <= ATTACK_RANGE * ATTACK_RANGE ? NodeStatus::Success : NodeStatus::Failure;
 }
 
-NodeStatus BTDemoEnemy::CondCanChase()
+// 追跡範囲の評価.
+NodeStatus BTDemoEnemy::CondCanChase() noexcept
 {
-	// FSMはIdleからの再索敵が索敵範囲、Chase継続判定がロスト範囲という
-	// ヒステリシスを持つため、それを現在フェーズ込みの条件で再現する.
+	// 追跡中だけロスト範囲まで追い、それ以外は索敵範囲で判断する.
 	const float distance_sq = DistanceSqToTargetXZ();
 
 	if (distance_sq <= AGGRO_RANGE * AGGRO_RANGE) { return NodeStatus::Success; }
@@ -144,6 +173,7 @@ NodeStatus BTDemoEnemy::CondCanChase()
 	return NodeStatus::Failure;
 }
 
+// XZ距離の2乗を算出.
 float BTDemoEnemy::DistanceSqToTargetXZ() const noexcept
 {
 	const float dx = m_TargetPos.x - m_Position.x;
@@ -152,20 +182,22 @@ float BTDemoEnemy::DistanceSqToTargetXZ() const noexcept
 	return dx * dx + dz * dz;
 }
 
+// ターゲットへの角度を算出.
 float BTDemoEnemy::AngleToTargetDeg() const noexcept
 {
 	const float dx = m_TargetPos.x - m_Position.x;
 	const float dz = m_TargetPos.z - m_Position.z;
 
-	// atan2f(x, z): 0度=+Z前方(EnemyStateBaseと同じ規約).
+	// +Zを0度として角度を求める.
 	return std::atan2f(dx, dz) * (180.0f / DirectX::XM_PI);
 }
 
+// 最短方向への旋回.
 void BTDemoEnemy::RotateToTarget(float TargetAngleDeg, float SpeedDegPerSec) noexcept
 {
 	const float target_rad = DirectX::XMConvertToRadians(TargetAngleDeg);
 
-	// 角度差を[-π, π]へ正規化し、最短経路で回転する(GameObject::RotateToTargetと同じ).
+	// 角度差を[-π, π]へ収める.
 	float diff_rad = std::fmodf(target_rad - m_YawRad + DirectX::XM_PI, DirectX::XM_2PI);
 	if (diff_rad < 0.0f) { diff_rad += DirectX::XM_2PI; }
 	diff_rad -= DirectX::XM_PI;
@@ -180,7 +212,8 @@ void BTDemoEnemy::RotateToTarget(float TargetAngleDeg, float SpeedDegPerSec) noe
 	}
 }
 
-void BTDemoEnemy::ChangePhase(ePhase NextPhase)
+// フェーズの切替.
+void BTDemoEnemy::ChangePhase(ePhase NextPhase) noexcept
 {
 	if (m_Phase == NextPhase) { return; }
 

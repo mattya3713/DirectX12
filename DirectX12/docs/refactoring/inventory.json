@@ -3463,11 +3463,32 @@
         "BTDemoEnemy"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BTDemoEnemy",
+        "BTDemoEnemy::ePhase"
+      ],
+      "verification": [
+        "Final Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; initial missing constant migration caught and corrected before final checks",
+        "All 11 original method computations/order unchanged after local names and verified noexcept normalization; all 10 private constant expressions preserved in anonymous implementation namespace",
+        "Debug and optimized Release CPU comparisons each match 193 rows: 11 behavioral checks, layout/traits and 180 mixed-delta updates with bit-identical positions, phases and active-window flags",
+        "CPU checks include aggro/loss hysteresis, attack windup/active/recovery boundaries, attack continuity out of range and stationary attack position",
+        "All 7 members explicitly initialized in declaration order with exact former defaults; layout remains 48/8 and constructor/copy/move/destructor traits match baseline",
+        "ePhase saved meanings Idle/Chase/Attack remain 0/1/2, width explicitly uint8_t and unused _MAX=3; tracked references limited to this demo implementation, no serialized/external usage found",
+        "Attack active-window getter expression unchanged when moved to implementation with its private time constants; NodeBase forward-declared and destructor remains out of line",
+        "Missing author/date completed from introduction 1330402 (2026/08/23); short comments replace obsolete assurances about current FSM equivalence; function definitions follow header order",
+        "UTF-8 BOM and git diff --check passed; CPU executables link successfully, full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BTDemoEnemyの初期化と内部定数を整理"
+      ],
+      "exceptions": [
+        "Phase enum width changes int to uint8_t; all tracked consumers rebuilt, no binary ABI compatibility claim despite unchanged object size",
+        "Construction/BuildTree allocate and Update crosses virtual/function callback boundaries; their potentially-throwing contracts retained",
+        "GetPosition retains existing const reference API despite 12-byte value size; no mechanical 16-byte rewrite",
+        "This is the standalone demo AI, not a behavioral replacement or verification of production Enemy/Boss combat",
+        "No allocation profiling or actual gameplay/visual validation performed"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/BTEditorModel.h",
@@ -3544,7 +3565,7 @@
         "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: DecoratorNodeの初期化と再試行コメントを統一"
+        "f262519"
       ],
       "exceptions": [
         "Retry deliberately retains failure count across Success, Running, child replacement and detachment; only Reset clears it, preserving existing behavior",
