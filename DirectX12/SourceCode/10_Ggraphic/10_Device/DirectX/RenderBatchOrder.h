@@ -1,54 +1,51 @@
 ﻿#pragma once
 
-//ヘッダ読込.
 #include <cstdint>
 #include <vector>
 
-/**********************************************************
-* @author      : 白虎(びゃっこ).
-* @date        : 2026/08/24.
-* @brief       : マルチスレッド記録したコマンドリストの実行順を組み立てる純粋関数群.
-*              : GPU依存が無いためDirectX12本体と単体テストの両方から使える.
-**********************************************************/
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/24.
+* @brief     : 描画コマンドリストの実行順を組み立てる.
+**********************************************************************************/
 
 class RenderBatchOrder final
 {
 public:
+	static constexpr uint32_t MainFirst    = 0; // 前半.
+	static constexpr uint32_t MainDeferred = 1; // 後半.
+	static constexpr uint32_t MainFinal    = 2; // 終端.
+	static constexpr uint32_t ParallelBase = 3; // 並列スロットの起点.
+
+public:
 	RenderBatchOrder() = delete;
 
-	// リスト種別ID(メイン0=前半/1=後半/2=終端. 並列スロットはParallelBase+スロット番号).
-	static constexpr uint32_t MainFirst    = 0;	// 前半(シャドウパス〜セットアップ).
-	static constexpr uint32_t MainDeferred = 1;	// 後半(スプライト/テキスト/静的レベル/パーティクル).
-	static constexpr uint32_t MainFinal    = 2;	// 終端(PRESENT遷移とクエリ解決専用).
-	static constexpr uint32_t ParallelBase = 3;	// 並列スロットIDの起点.
-
-	// 並列スロットのClose済みフラグ配列から実行順ID列を返す.
-	// 順序規則: 前半 → 並列スロット0〜N-2 → 後半 → 最終スロット(N-1) → 終端.
-	// (最終スロットだけ後半より後ろに置くことで、コライダー等の追加描画が
-	//  終端リストのPRESENT遷移より前に描かれることを保証する).
+	/**
+	 * @brief : Close済みのリストを実行順に並べる.
+	 * @param pParallelSlotClosed : 並列スロットのClose済みフラグ. nullptrなら並列リストなし.
+	 * @param SlotCount : 並列スロット数.
+	 * @return : 実行順のリストID.
+	 */
 	static std::vector<uint32_t> Build(const bool* pParallelSlotClosed, uint32_t SlotCount)
 	{
-		std::vector<uint32_t> Order;
-		Order.reserve(3 + SlotCount);
+		std::vector<uint32_t> order{};
+		order.reserve(3 + SlotCount);
+		order.push_back(MainFirst);
 
-		Order.push_back(MainFirst);
-
-		if (pParallelSlotClosed != nullptr)
-		{
-			for (uint32_t Slot = 0; Slot + 1 < SlotCount; ++Slot)
-			{
-				if (pParallelSlotClosed[Slot]) { Order.push_back(ParallelBase + Slot); }
+		if (pParallelSlotClosed != nullptr) {
+			for (uint32_t slot{}; slot + 1 < SlotCount; ++slot) {
+				if (pParallelSlotClosed[slot]) { order.push_back(ParallelBase + slot); }
 			}
 		}
 
-		Order.push_back(MainDeferred);
+		order.push_back(MainDeferred);
 
-		if (pParallelSlotClosed != nullptr && SlotCount > 0 && pParallelSlotClosed[SlotCount - 1])
-		{
-			Order.push_back(ParallelBase + (SlotCount - 1));
+		// 最後の並列リストは後半の後、PRESENT遷移の前に実行する.
+		if (pParallelSlotClosed != nullptr && SlotCount > 0 && pParallelSlotClosed[SlotCount - 1]) {
+			order.push_back(ParallelBase + (SlotCount - 1));
 		}
 
-		Order.push_back(MainFinal);
-		return Order;
+		order.push_back(MainFinal);
+		return order;
 	}
 };

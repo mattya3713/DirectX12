@@ -3167,17 +3167,24 @@
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/RenderBatchOrder.h",
       "files": [
-        "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/RenderBatchOrder.h"
+        "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/RenderBatchOrder.h",
+        "DirectX12/Tools/Tests/RenderBatchOrderTest.cpp"
       ],
       "declarations": [
         "RenderBatchOrder"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Command list execution ordering and DirectX12 callers reviewed",
+      "status": "committed",
+      "reviewed_classes": ["RenderBatchOrder"],
+      "verification": [
+        "Standalone CPU ordering tests passed for null, empty, one, mixed, and closed slots",
+        "Debug/Release x64 ClCompile passed; game link and GPU execution not tested"
+      ],
+      "commits": ["subject: 描画コマンドの実行順を整理"],
+      "exceptions": [
+        "Existing public constant names retained to avoid unrelated API changes",
+        "Per-frame vector allocation retained; performance not measured"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Compute/AsyncComputeDemo.h",
