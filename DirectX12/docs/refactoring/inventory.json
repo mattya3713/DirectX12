@@ -1854,7 +1854,7 @@
         "UTF-8 BOM on all 14 touched C++ files and diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: CapsuleColliderの初期化とAPIを整理"
+        "188ad1d"
       ],
       "exceptions": [
         "Pose/SegmentSample definitions and aggregate defaults unchanged; separate pending data-unit review preserves initialization contract",
@@ -1984,11 +1984,28 @@
         "CollisionDetector"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "CollisionDetector"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; all dependent scene/gameplay units rebuilt",
+        "Detection method logic identical after local Entry/const-pointer/lambda parameter naming and explicit static vector construction",
+        "29-row old/current CPU probe identical: event order, normals, amounts, activation IDs, extra sampled activations, disabled/removed/empty registry behavior",
+        "Constructor explicitly initializes empty registry; only member/type/order unchanged; deleted copying retained",
+        "UnregisterCollider noexcept verified: raw pointer comparison/move and pointer-vector erase, no allocation",
+        "Service Locator integration verified at Main.cpp Provide call; existing date/author preserved",
+        "Standalone header without PCH /std:c++20 /W3 /WX passed",
+        "UTF-8 BOM on both files and git diff --check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: CollisionDetectorの初期化とコメントを整理"
+      ],
+      "exceptions": [
+        "Existing function-static scratch vector retained; shared between instances and single-threaded/non-reentrant",
+        "Per-frame reserve/push_back growth and collision event allocation remain unmeasured, not approved as allocation-free",
+        "CPU comparisons cover selected scenarios, not exhaustive collisions or visual QA"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/50_Enemy/Definition/EnemyDefinition.h",

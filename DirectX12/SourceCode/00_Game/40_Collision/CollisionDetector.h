@@ -7,30 +7,29 @@ class ColliderBase;
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/11.
-* @brief     : 登録された全Colliderの総当たり判定を毎フレーム実行するマネージャー.
-*            : ServiceLocator経由で利用する(Mainが所有・登録する想定. Senzanでは
-*            : シングルトンだったが、本プロジェクトの方針(マネージャーはサービス
-*            : ロケーター経由)に合わせた).
-* @pattern   : ServiceLocator.
+* @brief     : 登録した判定を総当たりし、双方へ衝突結果を渡す.
+* @pattern   : Service Locator.
 **********************************************************************************/
 
 class CollisionDetector final
 {
 public:
-	CollisionDetector()  = default;
-	~CollisionDetector() = default;
+	CollisionDetector() noexcept;
+	~CollisionDetector() noexcept = default;
 
 	CollisionDetector(const CollisionDetector&)            = delete;
 	CollisionDetector& operator=(const CollisionDetector&) = delete;
 
-	// 毎フレーム呼び出し、登録済みColliderの総当たり判定を実行する.
+	// 登録した判定の衝突検出を実行.
 	void ExecuteCollisionDetection();
 
-	// コライダーの登録・解除(所有権は移らない).
+	// 判定を登録. 所有権は移さない.
 	void RegisterCollider(ColliderBase& Collider);
-	void UnregisterCollider(ColliderBase* pCollider);
 
-	// 登録済みコライダー一覧の取得(非所有・読み取り専用. 無敵中の至近距離判定など特殊判定用).
+	// 判定の登録を解除. nullptrなら何もしない.
+	void UnregisterCollider(ColliderBase* pCollider) noexcept;
+
+	// 登録済み判定の設定. 非所有の一覧.
 	const std::vector<ColliderBase*>& GetColliders() const noexcept { return m_Colliders; }
 
 private:
