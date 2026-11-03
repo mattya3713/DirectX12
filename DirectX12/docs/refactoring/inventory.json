@@ -1683,18 +1683,32 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossShout.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossShout.h"
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossShout.h",
+        "DirectX12/Tools/Tests/LegacyBossShoutTest.cpp"
       ],
       "declarations": [
         "LegacyBossShout",
         "Shape"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacyBossShout",
+        "LegacyBossShout::Shape"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "LegacyBossShoutTest passed MSVC /Od and /O2 with /W4 /WX; invalid input, time boundaries and radius growth covered",
+        "BOM and diff check passed; actual collision and rendering not verified"
+      ],
+      "commits": [
+        "dc865c3",
+        "subject: refactor: 咆哮判定計算を整理"
+      ],
+      "exceptions": [
+        "Timing and radius formulas retained for gameplay compatibility",
+        "Nested Shape aggregate defaults retained"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h",
@@ -6255,11 +6269,10 @@
         "BOM and diff check passed; collision runtime and linking not verified"
       ],
       "commits": [
-        "subject: refactor: 咆哮判定の形状を整理"
+        "dc865c3"
       ],
       "exceptions": [
-        "Default member initializers retained to preserve aggregate initialization semantics",
-        "Enclosing shout sampling calculation remains pending"
+        "Default member initializers retained to preserve aggregate initialization semantics"
       ]
     }
   ]
