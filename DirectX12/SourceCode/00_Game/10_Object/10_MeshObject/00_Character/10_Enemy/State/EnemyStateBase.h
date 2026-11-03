@@ -19,7 +19,7 @@ public:
 	~EnemyStateBase() override = default;
 
 	// StateIDの設定.
-	virtual EnemyState::eID GetStateID() const = 0;
+	virtual EnemyState::eID GetStateID() const noexcept = 0;
 
 protected:
 	// ターゲットまでの水平距離.

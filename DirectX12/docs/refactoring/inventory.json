@@ -700,7 +700,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: EnemyのDeadステートを規約へ統一"
+        "9e83038"
       ],
       "exceptions": []
     },
@@ -723,13 +723,14 @@
         "Release x64 ClCompile: exit 0, no compiler diagnostics",
         "All four implementation definitions match after removing comments/whitespace and ignoring definition order",
         "Header declarations and dependencies manually reviewed",
-        "Full link and runtime not verified"
+        "Full link and runtime not verified",
+        "GetStateID noexcept confirmed across all four concrete EnemyStateBase subclasses; Debug/Release ClCompile passed after base contract update"
       ],
       "commits": [
-        "e4d3cb3"
+        "e4d3cb3",
+        "subject: refactor: Enemy基底のStateID取得をnoexceptへ統一"
       ],
       "exceptions": [
-        "Pure virtual GetStateID keeps its existing exception contract until derived implementations are reviewed",
         "GetEnemy retains mutable non-owning pointer for existing state operations"
       ]
     },
