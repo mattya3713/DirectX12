@@ -22,5 +22,22 @@ int main()
 	if (matrices.size() != 2 || std::fabs(matrices[0]._42 - bodies[0].Position.y) > 0.0001f) { return 4; }
 	if (!component.Deactivate() || component.Deactivate() || component.IsActive() || !component.GetBodyStates().empty()) { return 5; }
 	component.Reset();
+	RagdollDefinition changed_definition{ definition };
+	RagdollComponent reference{};
+	RagdollComponent changed{};
+	reference.SetDefinition(&definition);
+	changed.SetDefinition(&changed_definition);
+	const std::vector<DirectX::XMFLOAT3> near_ground{ { 0.0f, 0.1f, 0.0f }, { 0.0f, 1.1f, 0.0f } };
+	if (!reference.Activate(near_ground) || !changed.Activate(near_ground)) { return 6; }
+	changed_definition.Bones[1].ParentIndex = -1;
+	reference.Update(0.1f);
+	changed.Update(0.1f);
+	if (std::fabs(reference.GetBodyStates()[1].Position.y - changed.GetBodyStates()[1].Position.y) > 0.0001f) { return 7; }
+	changed_definition.Bones.push_back(RagdollBoneDesc{ "extra", 0 });
+	reference.Update(0.1f);
+	changed.Update(0.1f);
+	if (changed.GetBodyStates().size() != 2 ||
+		std::fabs(reference.GetBodyStates()[1].Position.y - changed.GetBodyStates()[1].Position.y) > 0.0001f) { return 8; }
+	if (!changed.Deactivate() || !changed.Activate(near_ground) || changed.GetBodyStates().size() != 3) { return 9; }
 	return 0;
 }

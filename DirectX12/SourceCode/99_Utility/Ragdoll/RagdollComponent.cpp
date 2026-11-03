@@ -10,6 +10,7 @@ RagdollComponent::RagdollComponent() noexcept
 	, m_State{ eState::Inactive }
 	, m_Bodies{}
 	, m_RestLengths{}
+	, m_ParentIndices{}
 {
 }
 
@@ -29,6 +30,7 @@ bool RagdollComponent::Activate(const std::vector<DirectX::XMFLOAT3>& BoneWorldP
 	if (!m_pDefinition || m_pDefinition->IsEmpty()) { return false; }
 
 	m_Bodies.clear();
+	m_ParentIndices.clear();
 	for (size_t index{ 0 }; index < m_pDefinition->Bones.size(); ++index)
 	{
 		BodyState state{};
@@ -37,13 +39,14 @@ bool RagdollComponent::Activate(const std::vector<DirectX::XMFLOAT3>& BoneWorldP
 			: DirectX::XMFLOAT3{ 0.0f, 0.0f, 0.0f };
 		state.Velocity = { 0.0f, 0.0f, 0.0f };
 		m_Bodies.push_back(state);
+		m_ParentIndices.push_back(m_pDefinition->Bones[index].ParentIndex);
 	}
 
 	// 親子間の初期距離を制約の静止長として記録する.
 	m_RestLengths.assign(m_Bodies.size(), 0.0f);
-	for (size_t i = 0; i < m_pDefinition->Bones.size(); ++i)
+	for (size_t i = 0; i < m_ParentIndices.size(); ++i)
 	{
-		const int parent = m_pDefinition->Bones[i].ParentIndex;
+		const int parent = m_ParentIndices[i];
 		if (parent < 0 || parent >= static_cast<int>(m_Bodies.size())) { continue; }
 
 		const DirectX::XMFLOAT3& child  = m_Bodies[i].Position;
@@ -64,6 +67,7 @@ bool RagdollComponent::Deactivate()
 	if (m_State != eState::Active) { return false; }
 
 	m_Bodies.clear();
+	m_ParentIndices.clear();
 	m_State = eState::Inactive;
 	return true;
 }
@@ -72,6 +76,7 @@ bool RagdollComponent::Deactivate()
 void RagdollComponent::Reset()
 {
 	m_Bodies.clear();
+	m_ParentIndices.clear();
 	m_State = eState::Inactive;
 }
 
@@ -107,8 +112,6 @@ void RagdollComponent::Update(float DeltaTime, float Gravity, float DampingRate)
 // 親子間の距離を初期長へ保つ位置ベース制約を解決する(2反復).
 void RagdollComponent::SolveConstraints()
 {
-	if (!m_pDefinition) { return; }
-
 	const auto distance = [](const DirectX::XMFLOAT3& A, const DirectX::XMFLOAT3& B) {
 		const float dx = B.x - A.x, dy = B.y - A.y, dz = B.z - A.z;
 		return std::sqrt(dx * dx + dy * dy + dz * dz);
@@ -116,9 +119,9 @@ void RagdollComponent::SolveConstraints()
 
 	for (int iteration = 0; iteration < 2; ++iteration)
 	{
-		for (size_t i = 0; i < m_pDefinition->Bones.size(); ++i)
+		for (size_t i = 0; i < m_ParentIndices.size(); ++i)
 		{
-			const int parent = m_pDefinition->Bones[i].ParentIndex;
+			const int parent = m_ParentIndices[i];
 			if (parent < 0 || parent >= static_cast<int>(m_Bodies.size())) { continue; }
 
 			BodyState& child  = m_Bodies[i];

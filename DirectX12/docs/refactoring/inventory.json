@@ -5555,9 +5555,9 @@
       "discovery": "Ragdoll component lifecycle, initialization and constraints partially reviewed",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Standalone Debug/Release /W4 /WX tests cover activation, gravity, parent distance, translation matrices and deactivation; Debug/Release x64 ClCompile passed"],
-      "commits": ["subject: ラグドール状態の初期化と説明を整理"],
-      "exceptions": ["BodyState retains member initializers to preserve aggregate initialization", "Caller retains definition ownership; externally changing its bones while active may invalidate cached body sizes and needs investigation", "Activate coordinate-space wording and actual game use need review; game runtime and full link not tested"]
+      "verification": ["Standalone Debug/Release /W4 /WX tests cover activation, gravity, parent distance, translation matrices and deactivation; Debug/Release x64 ClCompile passed", "Active parent changes reproduced differing physics before fix; snapshot tests cover parent changes, bone addition and reactivation in Debug/Release; project Debug/Release ClCompile passed"],
+      "commits": ["subject: ラグドール状態の初期化と説明を整理", "subject: ラグドール活性中の親子関係を保持"],
+      "exceptions": ["BodyState retains member initializers to preserve aggregate initialization", "Definition remains non-owning and must stay alive when accessed or reactivated", "Boss::ActivateDeathRagdoll passes model-space positions where fallback uses world-space position; investigate and test coordinate conversion separately", "Game runtime and full link not tested"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollDefinition.h",

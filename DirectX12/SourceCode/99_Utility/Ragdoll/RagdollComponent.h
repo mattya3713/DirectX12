@@ -27,7 +27,7 @@ public:
 public:
 	RagdollComponent() noexcept;
 
-	// 定義を設定する(所有は呼び出し側. 生存期間はComponentより長くすること).
+	// 定義を設定する(非所有. 生存期間は呼び出し側で管理し、親子関係は活性化時に記録する).
 	void SetDefinition(const RagdollDefinition* pDefinition);
 
 	const RagdollDefinition* GetDefinition() const noexcept { return m_pDefinition; }
@@ -72,4 +72,5 @@ private:
 	eState                   m_State;       // 活性状態.
 	std::vector<BodyState>   m_Bodies;      // Definition.Bonesと同じ順序.
 	std::vector<float>       m_RestLengths; // 親子間の静止距離(Activate時に記録).
+	std::vector<int>         m_ParentIndices; // 活性化時の親ボーン番号.
 };
