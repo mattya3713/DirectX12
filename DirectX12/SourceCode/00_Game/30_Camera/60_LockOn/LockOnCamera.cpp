@@ -275,10 +275,16 @@ void LockOnCamera::Update()
 		return;
 	}
 
+	// 不正な入力では直前の構図を保つ.
+	if (!IsFinitePosition(m_PlayerPosition) || !IsFinitePosition(m_BossPosition) ||
+		!IsFinitePosition(m_LookOffset) || !std::isfinite(m_Distance) ||
+		!std::isfinite(m_Height) || !std::isfinite(m_FollowSpeed)) { return; }
+
 	// Bossを画面内に収めるため、PlayerからBossへ向う水平方向の逆側にカメラを置く.
 	const float to_boss_x = m_BossPosition.x - m_PlayerPosition.x;
 	const float to_boss_z = m_BossPosition.z - m_PlayerPosition.z;
 	const float separation_sq = to_boss_x * to_boss_x + to_boss_z * to_boss_z;
+	if (!std::isfinite(separation_sq)) { return; }
 
 	// 同位置に重なって向きが決まらないフレームは、直前の向きをそのまま使う.
 	float dir_x = m_LastDirection.x;
@@ -301,6 +307,7 @@ void LockOnCamera::Update()
 	look_pos.x = m_PlayerPosition.x + (m_BossPosition.x - m_PlayerPosition.x) * m_LookLerp + m_LookOffset.x;
 	look_pos.y = m_PlayerPosition.y + (m_BossPosition.y - m_PlayerPosition.y) * m_LookLerp + m_LookOffset.y;
 	look_pos.z = m_PlayerPosition.z + (m_BossPosition.z - m_PlayerPosition.z) * m_LookLerp + m_LookOffset.z;
+	if (!IsValidView(desired_position, look_pos)) { return; }
 	bool airborne_framing = false;
 	if (m_BossPosition.y > m_PlayerPosition.y + 0.05f && m_PlayerHeight > 0.0f && m_BossHeight > 0.0f)
 	{
