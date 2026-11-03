@@ -8,8 +8,6 @@
 - `DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h`
 - `DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/Enemy.h`
-- `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossDecision.h`
-- `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossJumpOnly.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossLaser.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossRootMotion.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossShout.h`
