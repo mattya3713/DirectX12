@@ -6,10 +6,11 @@
 
 namespace
 {
-	ImVec2 s_ContentSize = { 0.0f, 0.0f };
-	bool s_IsOpen = true;
+	ImVec2 s_ContentSize{ 0.0f, 0.0f };
+	bool s_IsOpen{ true };
 }
 
+// ゲーム画面を表示.
 void GameView::Draw()
 {
 	if (!s_IsOpen) { return; }
@@ -31,12 +32,10 @@ void GameView::Draw()
 		ImVec2 fit_size = available;
 		if (panel_aspect > TARGET_ASPECT)
 		{
-			fit_size.y = available.y;
 			fit_size.x = available.y * TARGET_ASPECT;
 		}
 		else
 		{
-			fit_size.x = available.x;
 			fit_size.y = available.x / TARGET_ASPECT;
 		}
 
@@ -68,16 +67,19 @@ void GameView::Draw()
 	ImGui::End();
 }
 
+// 画像の表示サイズを取得.
 ImVec2 GameView::GetContentSize() noexcept
 {
 	return s_ContentSize;
 }
 
+// パネルの表示状態を取得.
 bool GameView::IsOpen() noexcept
 {
 	return s_IsOpen;
 }
 
+// メニュー操作用の表示状態を取得.
 bool& GameView::OpenRef() noexcept
 {
 	return s_IsOpen;
