@@ -2420,11 +2420,20 @@
         "CollisionInfo"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "CollisionInfo"
+      ],
+      "verification": [
+        "Reviewed CollisionDetector forward and reverse event handling; field order, types and initializers retained for aggregate and copy behavior",
+        "Debug/Release x64 ClCompile exit 0 including collision and character consumers; full link and gameplay runtime not tested"
+      ],
+      "commits": [
+        "subject: docs: 衝突情報の各項目を整理"
+      ],
+      "exceptions": [
+        "Field initializers retained to preserve aggregate initialization and default collision state"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Core/CollisionMath.h",

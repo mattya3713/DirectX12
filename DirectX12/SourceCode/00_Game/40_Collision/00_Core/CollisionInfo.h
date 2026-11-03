@@ -1,31 +1,29 @@
 ﻿#pragma once
 
-#include <DirectXMath.h>
 #include <cstdint>
+#include <DirectXMath.h>
 
 class ColliderBase;
 
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/11.
-* @brief     : 衝突判定の結果. SelfCollider/OtherColliderは「誰から見た結果か」で
-*            : 意味が変わる(CollisionDetectorが両者それぞれの視点の値を配る).
+* @brief     : 一方のコライダーから見た衝突結果.
 **********************************************************************************/
 
 struct CollisionInfo
 {
-	bool IsHit = false; // 衝突が発生したか.
+	bool IsHit = false; // 衝突したか.
 
-	DirectX::XMFLOAT3 Normal = {};			// 衝突法線(SelfCollider→OtherCollider方向).
-	float PenetrationDepth = 0.0f;			// めり込みの深さ.
-	DirectX::XMFLOAT3 ContactPoint = {};	// 接触点(ワールド座標).
+	DirectX::XMFLOAT3 Normal = {};       // 自分から相手への法線.
+	float PenetrationDepth = 0.0f;       // めり込みの深さ.
+	DirectX::XMFLOAT3 ContactPoint = {}; // ワールド座標の接触点.
 
-	float AttackAmount = 0.0f; // 相手の攻撃力(CollisionDetectorが設定する).
+	float AttackAmount = 0.0f;            // 相手の攻撃力.
+	std::uint32_t AttackActivationId = 0; // 相手の有効化ID(重複ヒット防止).
 
-	std::uint32_t AttackActivationId = 0; // 相手の有効化ID(同一スイング中の重複ヒット防止用. CollisionDetectorが設定する).
+	const ColliderBase* SelfCollider = nullptr;  // 自分のコライダー.
+	const ColliderBase* OtherCollider = nullptr; // 相手のコライダー.
 
-	const ColliderBase* SelfCollider = nullptr; // 衝突に関わったコライダー.
-	const ColliderBase* OtherCollider = nullptr;
-
-	std::uint32_t SelfActivationId = 0; // 衝突検出時の自分の有効化ID.
+	std::uint32_t SelfActivationId = 0; // 自分の有効化ID.
 };
