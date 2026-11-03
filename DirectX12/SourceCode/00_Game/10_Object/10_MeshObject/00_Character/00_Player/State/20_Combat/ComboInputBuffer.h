@@ -17,11 +17,11 @@ public:
 	}
 	~ComboInputBuffer() noexcept = default;
 
-	/**
-	 * @brief 先行入力の保留時間を更新.
-	 * @param DeltaTime : ゲーム時間の経過秒.
-	 * @param IsPressed : 今フレームに押されたか.
-	 */
+	/**********************************************************
+	* @brief     : 先行入力の保留時間を更新.
+	* @param[in] : DeltaTime ゲーム時間の経過秒.
+	* @param[in] : IsPressed 今フレームに押されたか.
+	**********************************************************/
 	void Update(float DeltaTime, bool IsPressed) noexcept
 	{
 		if (!std::isfinite(DeltaTime) || DeltaTime < 0.0f || DeltaTime > 0.25f)
