@@ -38,12 +38,12 @@ struct EnemySpawnPlanEntry final
 **********************************************************************************/
 struct EnemySpawnIssue final
 {
-	/**
-	 * @brief 除外情報を初期化する.
-	 * @param Index      : 元の配置番号.
-	 * @param Id         : 敵定義のID.
-	 * @param ReasonText : 除外理由.
-	 */
+	/**********************************************************
+	* @brief     : 除外情報を初期化する.
+	* @param[in] : Index      元の配置番号.
+	* @param[in] : Id         敵定義のID.
+	* @param[in] : ReasonText 除外理由.
+	**********************************************************/
 	EnemySpawnIssue(size_t Index = 0, std::string Id = {}, std::string ReasonText = {})
 		: SourceIndex	{ Index }
 		, DefinitionId	{ std::move(Id) }
@@ -151,13 +151,13 @@ private:
 		return std::isfinite(Value.x) && std::isfinite(Value.y) && std::isfinite(Value.z);
 	}
 
-	/**
-	 * @brief 配置のTransformを作る.
-	 * @param Position    : 位置.
-	 * @param RotationDeg : 回転角(度).
-	 * @param Scale       : 拡大率.
-	 * @return 生成したTransform.
-	 */
+	/**********************************************************
+	* @brief     : 配置のTransformを作る.
+	* @param[in] : Position    位置.
+	* @param[in] : RotationDeg 回転角(度).
+	* @param[in] : Scale       拡大率.
+	* @return    : Transform   生成したTransform.
+	**********************************************************/
 	static Transform MakeTransform(
 		const DirectX::XMFLOAT3& Position,
 		const DirectX::XMFLOAT3& RotationDeg,
