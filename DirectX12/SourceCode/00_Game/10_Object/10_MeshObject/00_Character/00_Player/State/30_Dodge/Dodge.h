@@ -23,9 +23,9 @@ namespace PlayerState {
 
 	protected:
 		DirectX::XMFLOAT2 m_InputVec; // 回避方向(XZ平面、正規化済み).
-		float m_Distance; // 回避距離. 派生ステートで設定する.
-		float m_MaxTime; // 回避時間(秒). 派生ステートで設定する.
-		float m_CurrentTime; // 回避開始からの経過時間(秒).
+		float m_Distance;             // 回避距離. 派生ステートで設定する.
+		float m_MaxTime;              // 回避時間(秒). 派生ステートで設定する.
+		float m_CurrentTime;          // 回避開始からの経過時間(秒).
 	};
 
 } // namespace PlayerState
