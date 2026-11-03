@@ -7,24 +7,23 @@
 #include "99_Utility/BehaviorTree/NodeStatus.h"
 
 /**********************************************************************************
-* @brief     : アクションノード(末端の実行ノード).
-*            : 任意の処理をstd::function<NodeStatus()>として渡して使う。
-*            : 所有側(Enemy等)の状態へラムダキャプチャすることでFSMと同等の
-*            : 行動を表現できる。
-* @pattern   : Behavior Tree.
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 登録した処理を実行する末端ノード.
+* @pattern   : Composite.
 **********************************************************************************/
 
 class ActionNode final : public NodeBase
 {
 public:
 	explicit ActionNode(std::function<NodeStatus()> Func) noexcept
-		: m_Func{ std::move(Func) }
+		: m_Func	{ std::move(Func) }
 	{
 	}
 
-	~ActionNode() override = default;
+	~ActionNode() noexcept override = default;
 
-	// 登録された処理を実行し、その結果を返す(未登録ならFailure).
+	// 処理を実行し、未登録ならFailureを返す.
 	NodeStatus Tick() override
 	{
 		if (!m_Func) { return NodeStatus::Failure; }

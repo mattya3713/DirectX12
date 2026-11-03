@@ -3434,11 +3434,24 @@
         "ActionNode"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "ActionNode"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; BTTreeEditor and BTDemoEnemy rebuilt",
+        "Non-comment code identical except explicit noexcept on defaulted destructor, preserving existing implicit contract; move construction of function and null-handler Failure unchanged",
+        "final/explicit, existing callback ownership, base copy/move restrictions and member initialization retained",
+        "Missing metadata completed from introduction 0ac0fb3 (2026/08/23); author mattya3713 and Composite leaf role recorded",
+        "UTF-8 BOM and git diff --check passed; game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: ActionNodeのクラスコメントを統一"
+      ],
+      "exceptions": [
+        "Callback remains passed by value then moved into owning std::function; no mechanical 16-byte reference conversion",
+        "Tick may execute a throwing callback and keeps its original potentially-throwing contract"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/BTDemoEnemy.h",
@@ -3611,7 +3624,7 @@
         "UTF-8 BOM verified and git diff --check passed; no game link/runtime verification"
       ],
       "commits": [
-        "subject: refactor: SelectorNodeのクラスコメントを統一"
+        "e842f8d"
       ],
       "exceptions": [
         "Tick may invoke throwing child callbacks, so its original potentially-throwing contract is retained"
