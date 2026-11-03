@@ -5111,12 +5111,12 @@
         "DirectX12/SourceCode/99_Utility/Diagnostics/MemoryLeakDetector.cpp"
       ],
       "declarations": [],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Memory leak check functions and Main create/release call order reviewed",
+      "status": "committed",
+      "reviewed_classes": ["Diagnostics memory leak functions"],
+      "verification": ["Equivalent aggregate initialization and comment changes verified against prior source; Debug/Release x64 ClCompile passed; BOM and diff checked"],
+      "commits": ["subject: メモリリーク診断の初期化を整理"],
+      "exceptions": ["CRT report mode and file are process-global and remain changed after a detected leak, as before", "Game link and actual leak reporting behavior not verified"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/DirectXMath/DirectXMathExpansion.h",
