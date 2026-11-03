@@ -58,7 +58,7 @@ struct CutSceneTrack
 
 	std::vector<CutSceneKeyframe> Keyframes;
 
-	// 最終キーフレームの時刻(キーフレームが無ければ0).
+	// 最も遅いキーフレームの時刻(キーフレームが無ければ0).
 	float EndTime() const noexcept;
 };
 

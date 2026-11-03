@@ -3090,7 +3090,7 @@
       "reviewed_classes": ["CutSceneKeyframe", "CutSceneTrack", "CutSceneEvent"],
       "verification": ["Comment-only diff inspected; Debug/Release x64 ClCompile passed"],
       "commits": [],
-      "exceptions": ["Aggregate member defaults preserved for existing initialization", "Editor allows out-of-order keyframe times while EndTime and playback assume ordered frames; potential issue requires reproduction and handling of equal times", "JSON malformed type handling not yet verified"]
+      "exceptions": ["Aggregate member defaults preserved for existing initialization", "Out-of-order keyframe duration reproduced and fixed; playback interpolation and equal-time order still require verification", "JSON malformed type handling not yet verified"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.h",
@@ -4801,7 +4801,7 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": ["CutSceneEditor"],
-      "verification": ["Debug/Release x64 ClCompile passed", "Duration recalculation test passed with Debug and Release objects; editor constructor and declarations compiled in Debug and Release"],
+      "verification": ["Debug/Release x64 ClCompile passed", "Duration test originally linked stale objects; repeated successfully against current Debug and Release objects after EndTime fix; editor GUI path not tested"],
       "commits": [],
       "exceptions": ["GUI preview and save not tested at runtime; unsorted keyframe handling remains unresolved"]
     },

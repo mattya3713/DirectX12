@@ -58,7 +58,11 @@ namespace {
 float CutSceneTrack::EndTime() const noexcept
 {
 	if (Keyframes.empty()) { return 0.0f; }
-	return Keyframes.back().Time;
+	float end_time{ Keyframes.front().Time };
+	for (const CutSceneKeyframe& frame : Keyframes) {
+		if (frame.Time > end_time) { end_time = frame.Time; }
+	}
+	return end_time;
 }
 
 void CutSceneEvent::RecalculateDuration() noexcept
