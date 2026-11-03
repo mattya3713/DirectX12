@@ -25,11 +25,11 @@ public:
 	CameraManager(const CameraManager&)            = delete;
 	CameraManager& operator=(const CameraManager&) = delete;
 
-	/**
-	 * @brief : カメラを名前で登録する.
-	 * @param Name : 登録名.
-	 * @param upCamera : 登録するカメラ(nullの場合は例外).
-	 */
+	/**********************************************************
+	* @brief     : カメラを名前で登録する.
+	* @param[in] : Name     登録名.
+	* @param[in] : upCamera 登録するカメラ(nullの場合は例外).
+	**********************************************************/
 	void Register(std::string_view Name, std::unique_ptr<CameraBase> upCamera);
 
 	// アクティブカメラを切り替える.
@@ -45,12 +45,12 @@ public:
 	// アクティブカメラのUpdateを呼び出す.
 	void Update();
 
-	/**
-	 * @brief : 演出カメラを再生し、戻り先があれば終了後に戻す.
-	 * @param Name : 演出カメラの登録名.
-	 * @param Keyframes : 再生するキーフレーム列.
-	 * @param IsRelativeToFirst : 先頭以外を相対座標として扱うか.
-	 */
+	/**********************************************************
+	* @brief     : 演出カメラを再生し、戻り先があれば終了後に戻す.
+	* @param[in] : Name              演出カメラの登録名.
+	* @param[in] : Keyframes         再生するキーフレーム列.
+	* @param[in] : IsRelativeToFirst 先頭以外を相対座標として扱うか.
+	**********************************************************/
 	void PlayOneShot(std::string_view Name, std::vector<CameraKeyframe> Keyframes, bool IsRelativeToFirst = false);
 
 private:
