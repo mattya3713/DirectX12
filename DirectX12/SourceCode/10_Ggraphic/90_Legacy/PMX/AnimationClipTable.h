@@ -27,11 +27,11 @@ public:
 	AnimationClipTable() noexcept : m_Clips{} {}
 	~AnimationClipTable() = default;
 
-	/**
-	 * @brief : クリップを登録・上書きする.
-	 * @param ClipName : クリップ名.
-	 * @param Data     : 再生範囲と速度.
-	 */
+	/**********************************************************
+	* @brief     : クリップを登録・上書きする.
+	* @param[in] : ClipName クリップ名.
+	* @param[in] : Data     再生範囲と速度.
+	**********************************************************/
 	void Set(const std::string& ClipName, const AnimationClipData& Data);
 
 	// クリップを取得する(未登録ならnullptr).
