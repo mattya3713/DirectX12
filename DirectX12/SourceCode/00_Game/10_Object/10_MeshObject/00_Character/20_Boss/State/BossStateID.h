@@ -22,10 +22,10 @@ namespace BossState {
 		SpinAttack,    // 二段の踏み込み斬撃.
 		ParryReaction, // パリィされた直後のリアクション(Boss::EnterParryReaction経由でのみ入る. 汎用ChangeStateのswitchには無い).
 		Dead,          // 死亡(HPが0になった後. その場に残り続ける).
-		MoveContinue,
-		Shout,
-		JumpOnly,
-		Throwing,
+		MoveContinue,  // 移動の継続.
+		Shout,         // 咆哮.
+		JumpOnly,      // 跳躍と着地.
+		Throwing,      // 投擲.
 
 		_Max
 	};
