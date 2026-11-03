@@ -528,11 +528,27 @@
         "DodgeBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerState::DodgeBase"
+      ],
+      "verification": [
+        "2026-11-03 re-audit under unified public/private comment rule 57392fc",
+        "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics in current shared-header rebuild; DodgeExecute reference also compiled",
+        "Isolated header compile without PCH under normal and _DEBUG conditions: /W3 /WX passed",
+        "No function-level Doxygen requiring conversion; class metadata, aligned 4-member declarations and aligned constructor defaults reviewed",
+        "Input direction local explicitly zero-initialized; shared thresholds and camera fallback/finite-vector paths reviewed without changes",
+        "Inherited copy prohibition and virtual destructor retained; full link and runtime not verified"
+      ],
+      "commits": [
+        "cd3d0d2",
+        "1dde4c9",
+        "6580693",
+        "subject: docs: DodgeBaseの再確認結果を記録"
+      ],
+      "exceptions": [
+        "Virtual lifecycle exception contract retained until derived DodgeExecute lifecycle is fully reviewed; no blanket noexcept added"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeRootMotion.h",
