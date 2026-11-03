@@ -1348,7 +1348,7 @@ private:
 					const CapsuleCollider::Pose begin = p_capsule->GetMotionStart();
 					entry["sweep_begin"] = { { "center", point(begin.Center) }, { "radius", begin.Radius }, { "height", begin.Height } };
 				}
-				entry["has_trace"] = p_capsule->HasSampledTrace();
+				entry["has_trace"] = p_capsule->IsSampledTraceSet();
 				entry["trace_pending"] = p_capsule->IsSampledTracePending();
 				entry["trace"] = nlohmann::json::array();
 				for (const CapsuleCollider::SegmentSample& sample : p_capsule->GetSampledTrace()) {
@@ -2341,7 +2341,7 @@ private:
 			}
 			if (!cp_source) { return; }
 			DirectX::XMFLOAT3 center = cp_source->GetPosition();
-			if (cp_source->HasSampledTrace()) {
+			if (cp_source->IsSampledTraceSet()) {
 				const auto trace = cp_source->GetSampledTrace();
 				if (trace.empty()) { return; }
 				center = {(trace.front().Start.x + trace.front().End.x) * 0.5f,

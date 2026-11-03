@@ -107,8 +107,8 @@ namespace BossState {
 		GetBoss()->SetCurrentFrame(std::clamp(clip_time, 0.0f, duration) * 30.0f);
 
 		// 着地を跨ぐフレームでも、接地時の判定を残す.
-		std::array<LegacyBossStomp::TimeSample, CapsuleCollider::MaximumTraceSamples> times{};
-		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MaximumTraceSamples> samples{};
+		std::array<LegacyBossStomp::TimeSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> times{};
+		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> samples{};
 		std::size_t count = 0;
 		bool trace_queued = false;
 		if (m_IsTargetCaptured && LegacyBossStomp::BuildTimeSamples(previous, m_ElapsedTime, windup, air_time, m_AirClipSeconds,

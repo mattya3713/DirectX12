@@ -134,7 +134,7 @@ bool Character::QueueBossSpinTrace(std::span<const CapsuleCollider::SegmentSampl
 {
 	SetAttackProfile(AttackProfile::BossSpin);
 	SetAttackColliderActive(true);
-	if (Samples.empty() || Samples.size() > CapsuleCollider::MaximumTraceSamples) {
+	if (Samples.empty() || Samples.size() > CapsuleCollider::MAXIMUM_TRACE_SAMPLES) {
 		SetAttackColliderActive(false);
 		return false;
 	}
@@ -174,7 +174,7 @@ bool Character::QueuePlayerSwordTrace(std::span<const CapsuleCollider::SegmentSa
 {
 	SetAttackProfile(AttackProfile::PlayerSwords);
 	SetAttackColliderActive(true);
-	bool valid = !Right.empty() && Right.size() == Left.size() && Right.size() <= CapsuleCollider::MaximumTraceSamples;
+	bool valid = !Right.empty() && Right.size() == Left.size() && Right.size() <= CapsuleCollider::MAXIMUM_TRACE_SAMPLES;
 	std::uint32_t previous_id = 0;
 	for (size_t index = 0; valid && index < Right.size(); ++index)
 	{
@@ -298,7 +298,7 @@ void Character::UpdateWeaponColliders()
 			GetPosition().y-m_AttackTraceEndPosition.y,GetPosition().z-m_AttackTraceEndPosition.z};
 		if (shift.x!=0.0f || shift.y!=0.0f || shift.z!=0.0f)
 		{
-			std::array<CapsuleCollider::SegmentSample,CapsuleCollider::MaximumTraceSamples> corrected{};
+			std::array<CapsuleCollider::SegmentSample,CapsuleCollider::MAXIMUM_TRACE_SAMPLES> corrected{};
 			const auto samples=p_collider->GetSampledTrace();
 			for (std::size_t index=0; index<samples.size(); ++index)
 			{
@@ -354,7 +354,7 @@ void Character::DrawColliderDebug(const CapsuleCollider& Collider, const DirectX
 
 	DebugColliderRenderer* p_collider_renderer = ServiceLocator::Get<DebugColliderRenderer>();
 	if (p_collider_renderer == nullptr) { return; }
-	if (Collider.HasSampledTrace())
+	if (Collider.IsSampledTraceSet())
 	{
 		const auto samples=Collider.GetSampledTrace();
 		const std::size_t stride=(std::max)(std::size_t{1},(samples.size()+7)/8);

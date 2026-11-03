@@ -73,8 +73,8 @@ namespace PlayerState {
 	{
 		PlayerStateBase::LateUpdate();
 		Player* p_player = GetPlayer();
-		std::array<SwordTraceTimeSample, CapsuleCollider::MaximumTraceSamples> times{};
-		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MaximumTraceSamples> right{}, left{};
+		std::array<SwordTraceTimeSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> times{};
+		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> right{}, left{};
 		size_t count = 0;
 		if (!std::isfinite(m_TraceFrameDelta) || m_TraceFrameDelta <= 0.0f ||
 			!BuildSwordTraceTimeSamples(m_ContactWindows, m_PreviousClipTime, m_CurrentClipTime, 1.0f, times, count) || count == 0)

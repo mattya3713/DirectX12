@@ -142,8 +142,8 @@ void LegacySnowball::Update()
 		const float end = (std::min)(m_Elapsed, LegacySnowballMotion::FlightSeconds);
 		// 全飛翔を48分割すると、放物線と弦の高さ差は0.001未満になる.
 		const int intervals = (std::max)(1, static_cast<int>(std::ceil((end-begin) / LegacySnowballMotion::FlightSeconds * 48.0f)));
-		std::array<float, CapsuleCollider::MaximumTraceSamples> times{};
-		static_assert(CapsuleCollider::MaximumTraceSamples >= 51);
+		std::array<float, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> times{};
+		static_assert(CapsuleCollider::MAXIMUM_TRACE_SAMPLES >= 51);
 		std::size_t count = 0;
 		for (int index = 0; index <= intervals; ++index)
 		{
@@ -163,7 +163,7 @@ void LegacySnowball::Update()
 		}
 		std::sort(times.begin(),times.begin()+count);
 		count = static_cast<std::size_t>(std::unique(times.begin(),times.begin()+count)-times.begin());
-		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MaximumTraceSamples> samples{};
+		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> samples{};
 		for (std::size_t index = 0; index < count; ++index)
 		{
 			const float elapsed = times[index];

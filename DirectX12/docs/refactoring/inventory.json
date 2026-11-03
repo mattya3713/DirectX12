@@ -1835,16 +1835,33 @@
         "DirectX12/SourceCode/00_Game/40_Collision/00_Capsule/CapsuleCollider.cpp"
       ],
       "declarations": [
-        "CapsuleCollider",
-        "Pose",
-        "SegmentSample"
+        "CapsuleCollider"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "CapsuleCollider class; nested trace data types tracked separately",
+      "status": "committed",
+      "reviewed_classes": [
+        "CapsuleCollider"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; collision and gameplay consumers rebuilt",
+        "All 21 out-of-line method bodies match after names and explicit SIMD local initialization; definitions match header order",
+        "All 20 original member defaults preserved in constructor and declaration order, including value-initialized trace array with nested defaults",
+        "17-row old/current CPU differential probe identical: layout, sweep distance, activation discontinuity, teleport interpolation/contact, trace consumption, invalid sample and axis handling",
+        "12 consumer files only rename public constant/queries; trace capacity remains 64",
+        "Standalone header without PCH /std:c++20 /W3 /WX passed",
+        "Existing date/author and final/explicit retained; Visitor double dispatch confirmed; inherited copying prohibition retained",
+        "SIMD ref outputs and computed pose values retained; no references to temporary values introduced",
+        "UTF-8 BOM on all 14 touched C++ files and diff --check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: CapsuleColliderの初期化とAPIを整理"
+      ],
+      "exceptions": [
+        "Pose/SegmentSample definitions and aggregate defaults unchanged; separate pending data-unit review preserves initialization contract",
+        "CanReceiveSweep retained as a computed permission query rather than direct bool member getter",
+        "Original collision dispatch exception contracts retained pending CollisionMath review",
+        "CPU probe is bounded evidence, not exhaustive collision correctness or game visual QA"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Core/ColliderBase.h",
@@ -1951,7 +1968,7 @@
         "UTF-8 BOM on both sources and diff --check passed; full link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: SphereColliderの初期化と宣言順を整理"
+        "21d0c27"
       ],
       "exceptions": [
         "Collision dispatch exception specifications retained pending CollisionMath review"
@@ -4621,6 +4638,26 @@
       "commits": [],
       "exceptions": [
         "Bitmask all-bits value is not an enum count; preserve 32-bit masks"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Capsule/CapsuleCollider.h#TraceData",
+      "files": [
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Capsule/CapsuleCollider.h"
+      ],
+      "declarations": [
+        "CapsuleCollider::Pose",
+        "CapsuleCollider::SegmentSample"
+      ],
+      "discovery": "Nested aggregate trace data separated from CapsuleCollider class review",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [
+        "Aggregate declarations/defaults unchanged during owning class refactor"
+      ],
+      "commits": [],
+      "exceptions": [
+        "Preserve brace initialization and SegmentSample FrameFraction default=1 when reviewing"
       ]
     }
   ]

@@ -96,7 +96,7 @@ void Attack::Update()
 		const float clip_first = windup * CHARGE_SPEED + (first - windup) * ATTACK_SPEED;
 		const float clip_last = windup * CHARGE_SPEED + (last - windup) * ATTACK_SPEED;
 		const std::size_t intervals = static_cast<std::size_t>(std::ceil((clip_last - clip_first) * 240.0f));
-		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MaximumTraceSamples> samples{};
+		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> samples{};
 		bool valid = intervals < samples.size();
 		for (std::size_t index = 0; valid && index <= intervals; ++index)
 		{

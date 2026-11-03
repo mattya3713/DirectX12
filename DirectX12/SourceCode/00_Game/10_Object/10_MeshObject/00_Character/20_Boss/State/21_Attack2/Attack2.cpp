@@ -67,7 +67,7 @@ void Attack2::Update()
 		const float cue_end = std::clamp(2.78f, cue_start, duration);
 		const float clip_first = cue_start + (cue_end - cue_start) * ((first - windup) / active);
 		const float clip_last = cue_start + (cue_end - cue_start) * ((last - windup) / active);
-		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MaximumTraceSamples> samples{};
+		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> samples{};
 		const std::size_t intervals = static_cast<std::size_t>((std::min)(
 			static_cast<float>(samples.size() - 1), std::ceil((clip_last - clip_first) * 240.0f)));
 		const float yaw_delta = std::remainder(GetBoss()->GetTransform().Rotation.y - frame_start.Rotation.y, DirectX::XM_2PI);

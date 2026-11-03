@@ -193,7 +193,7 @@ void Combat::ProcessColliderWindows()
 		&& std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f;
 	if (is_configured_attack)
 	{
-		std::array<SwordTraceTimeSample, CapsuleCollider::MaximumTraceSamples> times{};
+		std::array<SwordTraceTimeSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> times{};
 		size_t count = 0;
 		m_IsColliderWindowJustStarted = BuildSwordTraceTimeSamples(m_ColliderWindows, m_PreviousTime, m_CurrentTime,
 			m_AnimationSpeed, times, count) && count > 0;
@@ -236,8 +236,8 @@ void Combat::ProcessColliderWindows()
 void Combat::QueueSwordTrace()
 {
 	Player* p_player = GetPlayer();
-	std::array<SwordTraceTimeSample, CapsuleCollider::MaximumTraceSamples> times{};
-	std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MaximumTraceSamples> right{}, left{};
+	std::array<SwordTraceTimeSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> times{};
+	std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> right{}, left{};
 	size_t count = 0;
 	if (!std::isfinite(m_TraceFrameDelta) || m_TraceFrameDelta <= 0.0f ||
 		!BuildSwordTraceTimeSamples(m_ColliderWindows, m_PreviousTime, m_CurrentTime, m_AnimationSpeed, times, count) || count == 0)

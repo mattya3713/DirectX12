@@ -100,8 +100,8 @@ namespace BossState {
 		}
 		GetBoss()->SetCurrentFrame(std::clamp(clip_time, 0.0f, GetBoss()->GetCurrentAnimationDurationSeconds()) * 30.0f);
 		// 2つの判定区間を別IDでサンプルし、同じ段の重複ヒットを防ぐ.
-		std::array<LegacyBossSpin::TimeSample, CapsuleCollider::MaximumTraceSamples> times{};
-		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MaximumTraceSamples> samples{};
+		std::array<LegacyBossSpin::TimeSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> times{};
+		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> samples{};
 		std::size_t count = 0;
 		bool trace_queued = false;
 		if (LegacyBossSpin::BuildTimeSamples(previous, m_ElapsedTime, windup, active, times, count) && count > 0)

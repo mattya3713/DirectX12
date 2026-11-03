@@ -107,7 +107,7 @@ CollisionInfo TestSampledCapsule(const CapsuleCollider& Weapon, const ColliderBa
 	if (!Weapon.IsSampledTracePending()) { return {}; }
 	const CapsuleCollider* p_receiver = Receiver.GetShapeType() == ColliderBase::eShapeType::Capsule ?
 		static_cast<const CapsuleCollider*>(&Receiver) : nullptr;
-	if (p_receiver && p_receiver->HasSampledTrace()) { return {}; }
+	if (p_receiver && p_receiver->IsSampledTraceSet()) { return {}; }
 	Transform weapon_owner{}, receiver_owner{};
 	CapsuleCollider weapon{&weapon_owner}, receiver{&receiver_owner};
 	const auto samples = Weapon.GetSampledTrace();
@@ -131,7 +131,7 @@ CollisionInfo TestSampledCapsule(const CapsuleCollider& Weapon, const ColliderBa
 			receiver.SetRadius(receiver_end.Radius);
 			receiver.SetHeight(receiver_end.Height);
 			receiver.SetVerticalSweep(p_receiver->GetMotionPose(previous.FrameFraction));
-			if (p_receiver->HasMotionBreak() && previous.FrameFraction < p_receiver->GetMotionBreakFraction() &&
+			if (p_receiver->IsMotionBreakSet() && previous.FrameFraction < p_receiver->GetMotionBreakFraction() &&
 				sample.FrameFraction >= p_receiver->GetMotionBreakFraction())
 			{
 				receiver.SetMotionBreak(p_receiver->GetBeforeMotionBreak(), p_receiver->GetAfterMotionBreak(),
@@ -283,12 +283,12 @@ CollisionInfo TestLinearVerticalSweep(const CapsuleCollider& A, const CapsuleCol
 
 CollisionInfo TestVerticalSweep(const CapsuleCollider& A, const CapsuleCollider& B)
 {
-	if (!A.HasMotionBreak() && !B.HasMotionBreak()) { return TestLinearVerticalSweep(A,B); }
+	if (!A.IsMotionBreakSet() && !B.IsMotionBreakSet()) { return TestLinearVerticalSweep(A,B); }
 	std::array<float,4> cuts{0.0f,1.0f};
 	std::size_t count = 2;
 	for (const CapsuleCollider* p_collider : {&A,&B})
 	{
-		if (p_collider->HasMotionBreak()) { cuts[count++] = p_collider->GetMotionBreakFraction(); }
+		if (p_collider->IsMotionBreakSet()) { cuts[count++] = p_collider->GetMotionBreakFraction(); }
 	}
 	std::sort(cuts.begin(),cuts.begin()+count);
 	Transform a_owner{}, b_owner{};
@@ -306,8 +306,8 @@ CollisionInfo TestVerticalSweep(const CapsuleCollider& A, const CapsuleCollider&
 	for (std::size_t part=1; part<count; ++part)
 	{
 		if (cuts[part] <= cuts[part-1]) { continue; }
-		const bool ends_at_break = (A.HasMotionBreak() && cuts[part] == A.GetMotionBreakFraction()) ||
-			(B.HasMotionBreak() && cuts[part] == B.GetMotionBreakFraction());
+		const bool ends_at_break = (A.IsMotionBreakSet() && cuts[part] == A.GetMotionBreakFraction()) ||
+			(B.IsMotionBreakSet() && cuts[part] == B.GetMotionBreakFraction());
 		const float end = ends_at_break ? std::nextafter(cuts[part],cuts[part-1]) : cuts[part];
 		const CollisionInfo info = test_interval(cuts[part-1],end);
 		if (info.IsHit) { return info; }
@@ -326,8 +326,8 @@ CollisionInfo TestSampledCapsuleActivation(const CapsuleCollider& Weapon, const 
 
 CollisionInfo TestCapsuleVsCapsule(const CapsuleCollider& A, const CapsuleCollider& B)
 {
-	if (A.HasSampledTrace()) { return TestSampledCapsule(A,B); }
-	if (B.HasSampledTrace()) { return ReverseTraceInfo(TestSampledCapsule(B,A)); }
+	if (A.IsSampledTraceSet()) { return TestSampledCapsule(A,B); }
+	if (B.IsSampledTraceSet()) { return ReverseTraceInfo(TestSampledCapsule(B,A)); }
 	if ((A.IsVerticalSweepActive() || B.IsVerticalSweepActive()) && A.IsVertical() && B.IsVertical() &&
 		(A.IsVerticalSweepActive() || A.CanReceiveSweep()) && (B.IsVerticalSweepActive() || B.CanReceiveSweep()))
 	{
@@ -413,7 +413,7 @@ CollisionInfo TestCapsuleVsCapsule(const CapsuleCollider& A, const CapsuleCollid
 
 CollisionInfo TestCapsuleVsSphere(const CapsuleCollider& Capsule, const SphereCollider& Sphere)
 {
-	if (Capsule.HasSampledTrace()) { return TestSampledCapsule(Capsule,Sphere); }
+	if (Capsule.IsSampledTraceSet()) { return TestSampledCapsule(Capsule,Sphere); }
 	CollisionInfo info{};
 
 	DirectX::XMVECTOR p1, p2;
@@ -604,7 +604,7 @@ CollisionInfo TestBoxVsSphere(const BoxCollider& Box, const SphereCollider& Sphe
 
 CollisionInfo TestBoxVsCapsule(const BoxCollider& Box, const CapsuleCollider& Capsule)
 {
-	if (Capsule.HasSampledTrace()) { return ReverseTraceInfo(TestSampledCapsule(Capsule,Box)); }
+	if (Capsule.IsSampledTraceSet()) { return ReverseTraceInfo(TestSampledCapsule(Capsule,Box)); }
 	CollisionInfo info{};
 
 	// 通常の実体判定は鉛直カプセル. 武器軌道は上の専用経路で扱う.

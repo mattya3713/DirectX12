@@ -33,7 +33,7 @@ struct LegacyBossSpin final
 		const auto windows = Windows(Windup, Active);
 		std::array<Window, 2> spans{};
 		std::array<std::size_t, 2> points{};
-		const std::size_t capacity = (std::min)(Output.size(), CapsuleCollider::MaximumTraceSamples);
+		const std::size_t capacity = (std::min)(Output.size(), CapsuleCollider::MAXIMUM_TRACE_SAMPLES);
 		std::size_t total = 0;
 		for (std::size_t index = 0; index < windows.size(); ++index)
 		{

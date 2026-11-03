@@ -39,7 +39,7 @@ namespace PlayerState {
 		if (!std::isfinite(Previous) || !std::isfinite(Current) || Previous < 0.0f || Current < Previous ||
 			!std::isfinite(AnimationSpeed) || AnimationSpeed <= 0.0f) { return false; }
 		if (Previous == Current) { return true; }
-		const size_t capacity = (std::min)(Out.size(), CapsuleCollider::MaximumTraceSamples);
+		const size_t capacity = (std::min)(Out.size(), CapsuleCollider::MAXIMUM_TRACE_SAMPLES);
 		size_t window_count = 0, needed = 0;
 		float total_span = 0.0f, previous_end = 0.0f;
 		for (const ColliderWindow& window : Windows)
