@@ -1628,7 +1628,7 @@
       ],
       "commits": [
         "31a750f",
-        "subject: refactor: ボス跳躍計算を整理"
+        "e3f3b20"
       ],
       "exceptions": [
         "Public timing constants and phase representation retained for compatibility",
@@ -6195,6 +6195,32 @@
       ],
       "exceptions": [
         "Default member initializers retained to preserve aggregate and partial initialization semantics"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossLaser.h#Shape",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossLaser.h"
+      ],
+      "declarations": [
+        "LegacyBossLaser::Shape"
+      ],
+      "discovery": "Laser shape separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacyBossLaser::Shape"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Field values and initialization retained",
+        "BOM and diff check passed; collision runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: レーザー判定の形状を整理"
+      ],
+      "exceptions": [
+        "Default member initializers retained to preserve aggregate initialization semantics",
+        "Enclosing laser sampling calculation remains pending"
       ]
     }
   ]

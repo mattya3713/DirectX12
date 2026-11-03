@@ -4,12 +4,17 @@
 
 struct LegacyBossLaser final
 {
-	struct Shape
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : レーザーの攻撃判定の形状.
+	**********************************************************************************/
+	struct Shape final
 	{
-		float Radius = 0.0f;
-		float Height = 0.0f;
-		float ForwardOffset = 0.0f;
-		bool Active = false;
+		float Radius = 0.0f;        // 判定の半径.
+		float Height = 0.0f;        // 判定の高さ.
+		float ForwardOffset = 0.0f; // 正面方向のオフセット.
+		bool Active = false;        // 判定の有効状態.
 	};
 
 	static Shape Sample(float FireElapsed, float FireDuration, bool IncludeBoundaries = false) noexcept
