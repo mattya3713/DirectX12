@@ -4,12 +4,7 @@
 #include <deque>
 #include <string>
 
-/**********************************************************************************
-* @author    : mattya3713.
-* @date      : 2026/08/14.
-* @brief     : ImGui表示と標準出力に共有する実行時ログを保持する.
-* @pattern   : ServiceLocator経由でMainが所有するサービス.
-**********************************************************************************/
+
 
 // ログの重要度.
 enum class LogLevel
@@ -26,10 +21,16 @@ struct LogEntry
 	std::string Message;
 };
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/14.
+* @brief     : ImGui表示と標準出力に共有する実行時ログを保持する.
+* @pattern   : ServiceLocator経由でMainが所有するサービス.
+**********************************************************************************/
 class DebugLog final
 {
 public:
-	DebugLog() = default;
+	DebugLog();
 	~DebugLog() = default;
 
 	DebugLog(const DebugLog&)            = delete;
@@ -50,11 +51,15 @@ public:
 	void Clear() noexcept { m_Entries.clear(); }
 
 private:
-	// ログを保持し、標準出力にも転送する.
+	/**********************************************************
+	* @brief     : ログを保持し、出力する.
+	* @param[in] : Level   ログの重要度.
+	* @param[in] : Message ログの内容.
+	**********************************************************/
 	void AddEntry(LogLevel Level, const std::string& Message);
 
 private:
-	std::deque<LogEntry> m_Entries;
+	std::deque<LogEntry> m_Entries; // 保持中のログ.
 
 	static constexpr std::size_t MAX_ENTRIES = 500;
 };
