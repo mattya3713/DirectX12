@@ -1901,7 +1901,8 @@
         "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.cpp",
         "DirectX12/SourceCode/00_Game/20_UI/UILayoutRuntime.h",
         "DirectX12/SourceCode/99_Utility/Debug/Imgui/UILayoutEditor.cpp",
-        "DirectX12/Tools/Tests/UILayoutModelTest.cpp"
+        "DirectX12/Tools/Tests/UILayoutModelTest.cpp",
+        "DirectX12/Tools/Tests/UILayoutRuntimeLoadTest.cpp"
       ],
       "declarations": [
         "UIElementDesc",
@@ -1920,19 +1921,22 @@
         "After function comment and include cleanup, Debug/Release x64 ClCompile succeeded with no warnings reported",
         "Alignment and local initialization changes: UI layout standalone test passed, Debug/Release ClCompile exit 0",
         "Standalone test reproduced missing array, missing ID, default fields and type_error leaving partially loaded elements",
-        "After malformed JSON handling fix: standalone layout test passed with /W4 /WX; Debug and Release x64 ClCompile passed"
+        "After malformed JSON handling fix: standalone layout test passed with /W4 /WX; Debug and Release x64 ClCompile passed",
+        "Runtime load test linked real FileManager and verified valid file, malformed field rejection and default layout; MSVC /FI Windows.h required for existing String.cpp dependency"
       ],
       "commits": [
         "b28e685",
         "4079dc2",
         "4bf36ca",
         "56fa758",
-        "subject: fix: 不正なUI配置の読み込みを拒否"
+        "b958cfc",
+        "subject: test: UI配置のファイル読込と代替表示を確認"
       ],
       "exceptions": [
         "UIElementDesc default member initializers retained to preserve aggregate initialization",
         "UILayoutModel public Elements retained for editor and runtime compatibility",
-        "Runtime fallback and editor status are compiled but not exercised in game or GUI"
+        "Editor status and game rendering not verified interactively",
+        "String.cpp standalone compilation relies on forced Windows.h include; investigate under String unit"
       ]
     },
     {
