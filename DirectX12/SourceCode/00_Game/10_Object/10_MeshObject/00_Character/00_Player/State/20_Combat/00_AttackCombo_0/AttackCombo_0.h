@@ -8,6 +8,7 @@ namespace PlayerState {
 	* @author    : mattya3713.
 	* @date      : 2026/08/11.
 	* @brief     : 攻撃コンボ1段目.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class AttackCombo_0 final : public Combat
@@ -16,11 +17,14 @@ namespace PlayerState {
 		explicit AttackCombo_0(Player* pOwner) noexcept;
 		~AttackCombo_0() override = default;
 
-		PlayerState::eID GetStateID() const override { return PlayerState::eID::AttackCombo_0; }
-		std::string GetSettingsFileName() const override { return "Data\\Json\\Player\\AttackCombo\\AttackCombo_0.json"; }
-
 		void Enter() override;
 		void Update() override;
+
+		// ステートIDの設定.
+		PlayerState::eID GetStateID() const noexcept override { return PlayerState::eID::AttackCombo_0; }
+
+		// 設定ファイル名の設定.
+		std::string GetSettingsFileName() const override { return "Data\\Json\\Player\\AttackCombo\\AttackCombo_0.json"; }
 	};
 
 } // namespace PlayerState

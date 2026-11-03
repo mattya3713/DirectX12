@@ -415,11 +415,24 @@
         "AttackCombo_0"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerState::AttackCombo_0"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player reference rebuilt",
+        "cpp non-comment code identical; no state flow, clip path, speed or damage changed",
+        "Existing date/author preserved; State pattern, getter position and literal GetStateID noexcept reviewed",
+        "No own members; final/explicit and inherited virtual destruction/copy prohibition already correct",
+        "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: AttackCombo_0のコメントと宣言順を整理"
+      ],
+      "exceptions": [
+        "Settings filename constructs std::string and may allocate; noexcept not added",
+        "Header-only compile inherits known ColliderBase Windows macro prerequisite"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/10_AttackCombo_1/AttackCombo_1.h",
