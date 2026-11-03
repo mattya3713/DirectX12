@@ -25,8 +25,13 @@ namespace PlayerState {
 
 namespace PlayerAccess {
 
-	// Player::SetMoveVec()を呼んでよいクラス(移動を制御するStateのみ).
-	class MovementKey
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/10.
+	* @brief     : プレイヤーの移動方向を変更できるクラスを制限する.
+	* @pattern   : Passkey.
+	**********************************************************************************/
+	class MovementKey final
 	{
 		friend class PlayerState::Idle;
 		friend class PlayerState::Run;

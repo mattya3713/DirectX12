@@ -5993,10 +5993,36 @@
         "BOM and diff check passed; runtime and full game linking not verified"
       ],
       "commits": [
-        "subject: refactor: 走行方向の合成計算を整理"
+        "1065c35"
       ],
       "exceptions": [
         "Header-level inline is required for multiple translation units"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h#MovementKey",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h"
+      ],
+      "declarations": [
+        "PlayerAccess::MovementKey"
+      ],
+      "discovery": "Passkey class separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerAccess::MovementKey"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Friend list and constructor access preserved",
+        "BOM and diff check passed; runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: MovementKeyを整理"
+      ],
+      "exceptions": [
+        "Friends are required for the passkey access restriction",
+        "Other passkeys in this header remain pending"
       ]
     }
   ]
