@@ -23,6 +23,7 @@ namespace {
 
 } // namespace
 
+// 要素を探す.
 const UIElementDesc* UILayoutModel::Find(const std::string& Id) const
 {
 	for (const UIElementDesc& element : Elements)
@@ -33,6 +34,7 @@ const UIElementDesc* UILayoutModel::Find(const std::string& Id) const
 	return nullptr;
 }
 
+// 要素を探す.
 UIElementDesc* UILayoutModel::Find(const std::string& Id)
 {
 	for (UIElementDesc& element : Elements)
@@ -43,6 +45,7 @@ UIElementDesc* UILayoutModel::Find(const std::string& Id)
 	return nullptr;
 }
 
+// 要素を追加する.
 std::string UILayoutModel::AddElement(const std::string& Type, const std::string& Name)
 {
 	UIElementDesc desc {};
@@ -65,6 +68,7 @@ std::string UILayoutModel::AddElement(const std::string& Type, const std::string
 	return Elements.back().Id;
 }
 
+// 要素を削除する.
 bool UILayoutModel::RemoveElement(const std::string& Id)
 {
 	for (std::size_t i = 0; i < Elements.size(); ++i)
@@ -80,6 +84,7 @@ bool UILayoutModel::RemoveElement(const std::string& Id)
 	return false;
 }
 
+// 要素を複製する.
 std::string UILayoutModel::DuplicateElement(const std::string& Id)
 {
 	const UIElementDesc* p_source = Find(Id);
@@ -96,12 +101,14 @@ std::string UILayoutModel::DuplicateElement(const std::string& Id)
 	return Elements.back().Id;
 }
 
+// 画面上の位置を求める.
 void UILayoutModel::GetPosition(const UIElementDesc& Element, float ScreenWidth, float ScreenHeight, float& OutX, float& OutY)
 {
 	OutX = Element.AnchorX * ScreenWidth + Element.OffsetX;
 	OutY = Element.AnchorY * ScreenHeight + Element.OffsetY;
 }
 
+// レイヤー順にIDを取得する.
 std::vector<std::string> UILayoutModel::GetSortedIdsByLayer() const
 {
 	std::vector<const UIElementDesc*> sorted;
@@ -119,6 +126,7 @@ std::vector<std::string> UILayoutModel::GetSortedIdsByLayer() const
 	return ids;
 }
 
+// JSONに変換する.
 nlohmann::json UILayoutModel::ToJson() const
 {
 	nlohmann::json array = nlohmann::json::array();
@@ -150,6 +158,7 @@ nlohmann::json UILayoutModel::ToJson() const
 	return { { "elements", array } };
 }
 
+// JSONから読み込む.
 void UILayoutModel::FromJson(const nlohmann::json& Data)
 {
 	Elements.clear();
@@ -183,6 +192,7 @@ void UILayoutModel::FromJson(const nlohmann::json& Data)
 	}
 }
 
+// モデルを比較する.
 bool UILayoutModel::Equal(const UILayoutModel& A, const UILayoutModel& B)
 {
 	if (A.Elements.size() != B.Elements.size()) { return false; }

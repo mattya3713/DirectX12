@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -67,7 +66,12 @@ public:
 	const UIElementDesc* Find(const std::string& Id) const;
 	UIElementDesc*       Find(const std::string& Id);
 
-	// 新規要素を追加する(IDは自動採番). 追加したIDを返す.
+	/**
+	 * @brief : 新規要素を追加する.
+	 * @param Type : 要素の種類.
+	 * @param Name : 表示名. 空の場合はIDを使う.
+	 * @return : 採番したID.
+	 */
 	std::string AddElement(const std::string& Type, const std::string& Name);
 
 	// 指定要素を削除する(存在しなければfalse).
@@ -76,7 +80,14 @@ public:
 	// 指定要素を複製する(新IDを採番し、少し右へずらす). 成功時は複製IDを返す.
 	std::string DuplicateElement(const std::string& Id);
 
-	// アンカー＋オフセットから画面上の描画位置(px)を計算する.
+	/**
+	 * @brief : アンカーとオフセットから描画位置を求める.
+	 * @param Element : 対象の要素.
+	 * @param ScreenWidth : 画面の幅(px).
+	 * @param ScreenHeight : 画面の高さ(px).
+	 * @param OutX : 計算したX座標(px).
+	 * @param OutY : 計算したY座標(px).
+	 */
 	static void GetPosition(const UIElementDesc& Element, float ScreenWidth, float ScreenHeight, float& OutX, float& OutY);
 
 	// レイヤー昇順(同値は登録順)に並べ替えた要素IDリストを返す.
@@ -86,6 +97,11 @@ public:
 	nlohmann::json ToJson() const;
 	void           FromJson(const nlohmann::json& Data);
 
-	// モデル全体の同値比較(Undo履歴判定用).
+	/**
+	 * @brief : Undo履歴用にモデルを比較する.
+	 * @param A : 比較するモデル.
+	 * @param B : 比較するモデル.
+	 * @return : 全要素が等しければtrue.
+	 */
 	static bool Equal(const UILayoutModel& A, const UILayoutModel& B);
 };
