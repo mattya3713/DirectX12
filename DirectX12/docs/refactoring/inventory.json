@@ -456,7 +456,7 @@
         "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: AttackCombo_1のコメントと宣言順を整理"
+        "e3d4c67"
       ],
       "exceptions": [
         "Settings filename constructs std::string and may allocate; noexcept not added",
@@ -473,11 +473,25 @@
         "AttackCombo_2"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerState::AttackCombo_2"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player reference rebuilt",
+        "Enter/Update non-comment code unchanged; first-hit push gate and transition order retained",
+        "Only own bool member default false moved to constructor; layout/member order unchanged",
+        "Existing date/author retained, State pattern and literal GetStateID noexcept verified",
+        "final/explicit and inherited virtual destruction/copy prohibition retained",
+        "Both C++ files UTF-8 BOM and diff --check passed; full link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: AttackCombo_2の初期化とコメントを整理"
+      ],
+      "exceptions": [
+        "Settings filename returns an allocating std::string; noexcept not added",
+        "Header-only compile inherits known ColliderBase Windows macro prerequisite"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/30_Parry/Parry.h",

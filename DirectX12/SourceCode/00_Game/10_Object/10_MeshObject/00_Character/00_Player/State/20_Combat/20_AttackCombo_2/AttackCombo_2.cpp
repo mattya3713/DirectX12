@@ -5,11 +5,14 @@
 
 namespace PlayerState {
 
+// 初期化.
 AttackCombo_2::AttackCombo_2(Player* pOwner) noexcept
-	: Combat(pOwner)
+	: Combat			( pOwner )
+	, m_IsHitPushDone	{ false }
 {
 }
 
+// 3段目の攻撃を開始.
 void AttackCombo_2::Enter()
 {
 	Combat::Enter();
@@ -17,13 +20,15 @@ void AttackCombo_2::Enter()
 	m_IsHitPushDone = false;
 
 	ApplyComboSpeedToAnimation();
-	DecideRushDirection(true); // 最終段のみ移動入力による方向転換を許可(無入力ならBoss方向).
+	// 最終段は入力方向へ向き直る. 無入力なら相手へ踏み込む.
+	DecideRushDirection(true);
 
 	ApplyNamedAttackClip("dual_sword_ue_attack_stage3_clearance_v1");
 	GetPlayer()->SetAnimationLooping(false);
 	GetPlayer()->SetAttackAmount(CombatTuning::Get().Attack2Amount);
 }
 
+// 防御入力と命中後の押し込みを更新.
 void AttackCombo_2::Update()
 {
 	// 防御へ抜けた後は旧攻撃の判定/突進/コンボを走らせない.
@@ -31,7 +36,7 @@ void AttackCombo_2::Update()
 
 	Combat::Update();
 
-	// ヒット成立時、突進方向へ瞬間的に食い込む(手応え演出. 単発).
+	// 最初の命中時だけ突進方向へ押し込む.
 	if (!m_IsHitPushDone)
 	{
 		for (const CollisionInfo& info : GetPlayer()->GetAttackCollisionEvents())
