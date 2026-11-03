@@ -11,13 +11,27 @@
 #include "30_Asset/Parser/ModelData.h"
 #include "MMdlSkeletonData.h"
 
-// 靴底補正に使う頂点を、CPU公開前に1回だけ選ぶ.
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/02.
+* @brief     : 停止時の靴底補正に使う頂点を選ぶ.
+**********************************************************************************/
 class StopSoleSelection final
 {
 public:
 	StopSoleSelection() = delete;
 
-	// MmdlActorの旧選択処理と同じ順序・同じ判定で選ぶ.
+	/**
+	 * @brief : 左右の足に影響される頂点を選ぶ.
+	 * @param Model       : 選択対象の頂点とインデックス.
+	 * @param Skeleton    : ボーンとスキンスロット.
+	 * @param LeftAnkle   : 左足首のボーン番号.
+	 * @param LeftToe     : 左つま先のボーン番号.
+	 * @param RightAnkle  : 右足首のボーン番号.
+	 * @param RightToe    : 右つま先のボーン番号.
+	 * @param OutVertices : 左右それぞれの頂点番号.
+	 * @return : 両足の頂点を選択できた場合はtrue.
+	 */
 	static bool Build(const Model::ModelData& Model, const XSkeleton::SkeletalData& Skeleton,
 		int LeftAnkle, int LeftToe, int RightAnkle, int RightToe, std::vector<int>(&OutVertices)[2])
 	{

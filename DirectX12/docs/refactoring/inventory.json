@@ -3775,16 +3775,20 @@
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/StopSoleSelection.h",
       "files": [
-        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/StopSoleSelection.h"
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/StopSoleSelection.h",
+        "DirectX12/Tools/Tests/StopSoleSelectionTest.cpp"
       ],
       "declarations": [
         "StopSoleSelection"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
+      "discovery": "Selection and both callers reviewed",
+      "status": "committed",
+      "reviewed_classes": ["StopSoleSelection"],
+      "verification": [
+        "Comment-only source change reviewed; standalone test passed left/right selection, duplicate vertices and invalid inputs",
+        "Debug/Release x64 ClCompile passed; game link and visual runtime not tested"
+      ],
+      "commits": ["subject: 停止時の足裏頂点選択を整理"],
       "exceptions": []
     },
     {
