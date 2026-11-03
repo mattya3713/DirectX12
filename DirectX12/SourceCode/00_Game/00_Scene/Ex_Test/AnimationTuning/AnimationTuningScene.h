@@ -13,11 +13,7 @@ class DebugGrid;
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/10.
-* @brief     : アニメーション調整用シーン(デバッグ専用). 中身はModelPreviewPanel(モデル
-*            : 選択+AnimationEditor)そのもので、専用カメラを持つ以外の役割はほぼ無い.
-*            : MainSceneにも同じModelPreviewPanelを常駐させているため、通常はF1等で
-*            : わざわざこのシーンへ切り替えなくてもモデル確認ができる(Unityのシーン
-*            : ビュー/ゲームビューのように、ゲーム本体を止めずに確認できるのが狙い).
+* @brief     : モデルとアニメーションの調整用シーン.
 **********************************************************************************/
 
 class AnimationTuningScene final : public SceneBase
@@ -33,9 +29,9 @@ public:
 	void Draw() override;
 
 private:
-	std::shared_ptr<MmdlRenderer>       m_pMmdlRenderer;
-	std::unique_ptr<ModelPreviewPanel> m_upModelPreviewPanel;
+	std::shared_ptr<MmdlRenderer>      m_pMmdlRenderer;       // モデル描画.
+	std::unique_ptr<ModelPreviewPanel> m_upModelPreviewPanel; // モデルのプレビュー.
 #if _DEBUG
-	std::unique_ptr<DebugGrid> m_upDebugGrid;
+	std::unique_ptr<DebugGrid> m_upDebugGrid; // 座標確認用のグリッド.
 #endif
 };

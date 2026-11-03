@@ -1,6 +1,5 @@
 ﻿#include "AnimationTuningScene.h"
 
-#include <cassert>
 #include <cmath>
 
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
@@ -16,21 +15,30 @@
 #include "99_Utility/Debug/Imgui/ModelPreviewPanel.h"
 #include "00_Game/00_Scene/SceneManager.h"
 
+// 初期化.
 AnimationTuningScene::AnimationTuningScene()
+	: m_pMmdlRenderer       {}
+	, m_upModelPreviewPanel {}
+#if _DEBUG
+	, m_upDebugGrid         {}
+#endif
 {
 }
 
+// 終了.
 AnimationTuningScene::~AnimationTuningScene()
 {
 }
 
+// 初期化.
 void AnimationTuningScene::Initialize()
 {
 }
 
+// シーンの生成.
 void AnimationTuningScene::Create()
 {
-	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+	DirectX12* p_dx12{ ServiceLocator::Get<DirectX12>() };
 
 	// カメラを登録・有効化.
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
@@ -50,6 +58,7 @@ void AnimationTuningScene::Create()
 	m_upModelPreviewPanel = std::make_unique<ModelPreviewPanel>(*m_pMmdlRenderer);
 }
 
+// 更新.
 void AnimationTuningScene::Update()
 {
 #if _DEBUG
@@ -62,7 +71,7 @@ void AnimationTuningScene::Update()
 	}
 #endif // _DEBUG.
 
-	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+	DirectX12* p_dx12{ ServiceLocator::Get<DirectX12>() };
 
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
 		p_camera_manager->Update();
@@ -84,13 +93,15 @@ void AnimationTuningScene::Update()
 	}
 }
 
+// 更新後処理.
 void AnimationTuningScene::LateUpdate()
 {
 }
 
+// 描画.
 void AnimationTuningScene::Draw()
 {
-	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+	DirectX12* p_dx12{ ServiceLocator::Get<DirectX12>() };
 	if (!p_dx12) { return; }
 
 #if _DEBUG

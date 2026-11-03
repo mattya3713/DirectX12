@@ -220,11 +220,21 @@
         "AnimationTuningScene"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "AnimationTuningScene"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Constructor member initialization and update/draw order reviewed",
+        "BOM and diff check passed; scene runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: AnimationTuningSceneを整理"
+      ],
+      "exceptions": [
+        "Existing DirectX12 null dereference possibility in Update and Create is unchanged and requires separate bug investigation"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/GameplayReplayScene.h",
@@ -2214,7 +2224,7 @@
         "BOM and diff check passed; runtime and linking not verified"
       ],
       "commits": [
-        "subject: refactor: PooledEnemyFactoryを整理"
+        "01d2cc0"
       ],
       "exceptions": [
         "Nested Stats reviewed separately in 4be1d07",
