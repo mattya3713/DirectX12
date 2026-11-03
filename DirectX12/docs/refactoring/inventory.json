@@ -5514,10 +5514,36 @@
         "Diff check passed; camera runtime not verified"
       ],
       "commits": [
-        "subject: refactor: パリィカメラ補助関数のコメントを整理"
+        "e3f0445"
       ],
       "exceptions": [
         "Camera-fit runtime behavior not tested; calculation code unchanged"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatTuning.h#CombatTuningData",
+      "files": [
+        "DirectX12/SourceCode/00_Game/60_Combat/CombatTuning.h"
+      ],
+      "declarations": [
+        "CombatTuningData"
+      ],
+      "discovery": "Combat tuning data separated from service review",
+      "status": "committed",
+      "reviewed_classes": [
+        "CombatTuningData"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; combat consumers rebuilt",
+        "Compared all 42 initializer expressions and declaration order against HEAD",
+        "BOM and diff check passed; combat runtime and JSON preset load not verified"
+      ],
+      "commits": [
+        "subject: refactor: CombatTuningDataの初期化を明示"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; tracked callers use default construction",
+        "CombatTuning service and JSON conversion remain pending"
       ]
     }
   ]
