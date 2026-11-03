@@ -98,6 +98,7 @@ namespace LevelLint {
 
 namespace {
 
+	// 検証結果に指摘を追加.
 	inline void AddIssue(LevelLintReport& Report, bool IsError, std::string Path, std::string Message)
 	{
 		Report.Issues.push_back({ IsError, std::move(Path), std::move(Message) });
@@ -140,7 +141,7 @@ namespace {
 		float x = 0.0f, y = 0.0f, z = 0.0f;
 
 		for (const char* key : { "Position", "RotationDeg", "Scale" }) {
-			std::string reason;
+			std::string reason{};
 			if (!GetVec3(Entry, key, x, y, z, reason)) {
 				AddIssue(Report, true, BasePath + "." + key, reason);
 				continue;
@@ -163,7 +164,7 @@ inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 		return report;
 	}
 
-	// ----- 静的オブジェクト -----
+	// 静的オブジェクトのファイルと配置を検証.
 	if (Root.contains("Objects")) {
 		const nlohmann::json& objects = Root["Objects"];
 		if (!objects.is_array()) {
@@ -194,7 +195,7 @@ inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 		}
 	}
 
-	// ----- 敵スポーン -----
+	// 敵の定義と配置を検証.
 	if (Root.contains("EnemySpawns")) {
 		const nlohmann::json& spawns = Root["EnemySpawns"];
 		if (!spawns.is_array()) {
@@ -248,7 +249,7 @@ inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 		}
 	}
 
-	// ----- Player/Bossスポーン -----
+	// PlayerとBossの開始位置を検証.
 	for (const char* key : { "PlayerSpawn", "BossSpawn" }) {
 		if (!Root.contains(key)) { continue; }
 

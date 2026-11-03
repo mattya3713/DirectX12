@@ -329,11 +329,24 @@
         "Options"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "LevelLintIssue",
+        "LevelLintReport",
+        "LevelLint::Options"
+      ],
+      "verification": [
+        "Each data type and lint functions tracked separately"
+      ],
+      "commits": [
+        "4832bfd",
+        "bc33524",
+        "850bb75",
+        "subject: refactor: レベル検証処理のコメントを整理"
+      ],
+      "exceptions": [
+        "Runtime editor and full link not verified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/SceneManager.h",
@@ -5853,11 +5866,32 @@
         "Catalog pointer, path and distance threshold defaults retained; BOM and diff check passed"
       ],
       "commits": [
-        "subject: refactor: LevelLintの検証条件を整理"
+        "850bb75"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked editor uses default construction",
         "Lint free functions remain pending; editor runtime not verified"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h#Functions",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h"
+      ],
+      "declarations": [],
+      "discovery": "Level JSON lint free functions",
+      "status": "committed",
+      "reviewed_classes": [],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors",
+        "CPU lint fixture checked invalid root and result counts",
+        "Validation conditions unchanged; BOM and diff check passed"
+      ],
+      "commits": [
+        "subject: refactor: レベル検証処理のコメントを整理"
+      ],
+      "exceptions": [
+        "Editor runtime not verified"
       ]
     }
   ]
