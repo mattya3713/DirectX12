@@ -1858,7 +1858,7 @@
         "fddeec0",
         "89222a3",
         "8b03b63",
-        "subject: docs: メッシュ接続時の設定を明示"
+        "82c6d6a"
       ],
       "exceptions": [
         "AttachMesh applies saved playback speed and looping only with a nonempty clip; changing this could affect a preconfigured mesh, so behavior remains unchanged pending targeted test",
@@ -1869,17 +1869,30 @@
       "id": "DirectX12/SourceCode/00_Game/10_Object/20_SpriteObject/SpriteObject.h",
       "files": [
         "DirectX12/SourceCode/00_Game/10_Object/20_SpriteObject/SpriteObject.h",
-        "DirectX12/SourceCode/00_Game/10_Object/20_SpriteObject/SpriteObject.cpp"
+        "DirectX12/SourceCode/00_Game/10_Object/20_SpriteObject/SpriteObject.cpp",
+        "DirectX12/Tools/Tests/SpriteObjectTest.cpp"
       ],
       "declarations": [
         "SpriteObject"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "SpriteObject"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "SpriteObjectTest linked and passed using MSVC /W4 /WX; initial values and setters checked",
+        "BOM and diff check passed; game rendering and full game link not verified"
+      ],
+      "commits": [
+        "subject: refactor: SpriteObjectの初期化を整理"
+      ],
+      "exceptions": [
+        "SetImageId no longer noexcept because std::string copy may allocate and throw",
+        "Standalone compilation required /FI limits due to existing DirectXMathExpansion.h missing limits include; separate issue",
+        "Billboard enum representation retained"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.h",
