@@ -5246,12 +5246,34 @@
         "DirectX12/SourceCode/99_Utility/FileManager/FileManager.cpp"
       ],
       "declarations": [],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
+      "discovery": "FileManager JSON read/write and editor/cutscene callers reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["FileManager JSON functions"],
+      "verification": ["Pre-fix test reproduced existing JSON truncation; Debug/Release test verifies preserved data on serialization or replacement failure and matching JSON output including files over 1MB", "Debug/Release x64 ClCompile passed; full game link and runtime not verified"],
+      "commits": ["subject: JSON保存時の既存データを保護"],
+      "exceptions": ["Replacing a file may affect metadata, permissions and symbolic links; storage failures and power loss not injected", "JsonLoad filesystem errors and debug assertions require separate review"]
+    },
+    {
+      "id": "DirectX12/Tools/Tests/FileManagerSaveTest.cpp",
+      "files": ["DirectX12/Tools/Tests/FileManagerSaveTest.cpp"],
+      "declarations": [],
+      "discovery": "FileManager JSON save data preservation regression test",
+      "status": "committed",
+      "reviewed_classes": ["main"],
+      "verification": ["Pre-fix test reproduced truncation; Debug/Release tests pass for serialized output, invalid UTF-8, locked destination, temporary cleanup and data larger than 1MB"],
+      "commits": ["subject: JSON保存時の既存データを保護"],
       "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/FileManager/JsonFileWriter.h",
+      "files": ["DirectX12/SourceCode/99_Utility/FileManager/JsonFileWriter.h"],
+      "declarations": ["JsonFileWriter::TemporaryFile", "JsonFileWriter::Write"],
+      "discovery": "Shared JSON temporary-file writer extracted from SaveLoadManager",
+      "status": "committed",
+      "reviewed_classes": ["JsonFileWriter::TemporaryFile", "JsonFileWriter::Write"],
+      "verification": ["Writer body compared with prior SaveLoadManager source; Debug/Release FileManager and SaveLoadManager tests passed; Debug/Release x64 ClCompile passed"],
+      "commits": ["subject: JSON保存時の既存データを保護"],
+      "exceptions": ["FileManager and SaveLoadManager changes committed together because both depend on the extracted writer", "File replacement may alter metadata, permissions and symbolic link behavior; disk-full and power-loss cases not injected"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/HashedString/HashedString.h",
@@ -5536,7 +5558,7 @@
       "status": "committed",
       "reviewed_classes": ["SaveLoadManager"],
       "verification": ["Debug/Release standalone tests cover round-trip, invalid UTF-8, inaccessible path and locked-destination replacement failure preserving original data and cleaning the temporary file", "Debug/Release multi-object tests cover missing keys, null objects and preservation of unrelated entries", "Debug/Release x64 ClCompile; BOM and diff checked; game link and runtime not verified"],
-      "commits": ["subject: SaveLoadManagerの書込結果を確認", "subject: JSON変換失敗時の保存データを保護", "subject: 保存時の一時ファイル置換で元データを保護", "subject: 複数オブジェクトの保存と復元を検証", "subject: SaveLoadManagerの依存と初期化を整理"],
+      "commits": ["subject: SaveLoadManagerの書込結果を確認", "subject: JSON変換失敗時の保存データを保護", "subject: 保存時の一時ファイル置換で元データを保護", "subject: 複数オブジェクトの保存と復元を検証", "subject: SaveLoadManagerの依存と初期化を整理", "subject: JSON保存時の既存データを保護"],
       "exceptions": ["The temporary-file test failed on initial save inside the restricted execution environment but passed outside it; cause not isolated", "Disk exhaustion, power loss and write/flush failure were not injected; durability depends on filesystem semantics", "Replacing a file may affect its metadata and permissions", "Original behavior treats invalid or unreadable JSON as an empty object; concurrent saves are not synchronized"]
     },
     {

@@ -263,6 +263,7 @@ exit /b %errorlevel%</Command>
     <ClInclude Include="SourceCode\99_Utility\Buffer\Buffer.h" />
     <ClInclude Include="SourceCode\99_Utility\ComPtr\ComPtr.h" />
     <ClInclude Include="SourceCode\99_Utility\FileManager\FileManager.h" />
+    <ClInclude Include="SourceCode\99_Utility\FileManager\JsonFileWriter.h" />
     <ClInclude Include="SourceCode\99_Utility\Sound\SoundManager.h" />
     <ClInclude Include="Data\Library\json\json.hpp" />
     <ClInclude Include="SourceCode\99_Utility\CustomSTL\pair\Pair.h" />

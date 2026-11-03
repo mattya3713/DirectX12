@@ -96,6 +96,7 @@
     <ClInclude Include="SourceCode\99_Utility\String\FilePath\FilePath.h" />
     <ClInclude Include="SourceCode\99_Utility\ComPtr\ComPtr.h" />
     <ClInclude Include="SourceCode\99_Utility\FileManager\FileManager.h" />
+    <ClInclude Include="SourceCode\99_Utility\FileManager\JsonFileWriter.h" />
     <ClInclude Include="SourceCode\99_Utility\Sound\SoundManager.h" />
     <ClInclude Include="SourceCode\99_Utility\Serialization\ISerializable.h" />
     <ClInclude Include="SourceCode\99_Utility\Ragdoll\RagdollDefinition.h" />

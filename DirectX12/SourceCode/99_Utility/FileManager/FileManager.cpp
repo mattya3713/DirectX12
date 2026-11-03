@@ -1,8 +1,7 @@
 ﻿#include "FileManager.h"
 
 #include <fstream>
-#include <iomanip>
-
+#include "JsonFileWriter.h"
 #include "99_Utility/String/String.h"
 
 nlohmann::json FileManager::JsonLoad(const std::filesystem::path& FilePath)
@@ -40,12 +39,5 @@ nlohmann::json FileManager::JsonLoad(const std::filesystem::path& FilePath)
 
 bool FileManager::JsonSave(const std::filesystem::path& FilePath, const nlohmann::json& JsonData)
 {
-	std::ofstream file(FilePath);
-	if (!file.is_open())
-	{
-		return false;
-	}
-
-	file << std::setw(2) << JsonData << std::endl;
-	return true;
+	return JsonFileWriter::Write(FilePath, JsonData);
 }

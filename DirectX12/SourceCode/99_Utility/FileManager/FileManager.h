@@ -15,7 +15,12 @@ namespace FileManager {
 	// JSON形式のファイルを開いてJSONデータを返す(存在しない・空・開けない場合は空のJSONを返す).
 	nlohmann::json JsonLoad(const std::filesystem::path& FilePath);
 
-	// JSONデータをJSON形式でファイルに書き込む.
+	/**********************************************************
+	* @brief     : JSONデータをファイルに保存する.
+	* @param[in] : FilePath 保存先.
+	* @param[in] : JsonData 保存するデータ.
+	* @return    : 保存に成功したらtrue.
+	**********************************************************/
 	bool JsonSave(const std::filesystem::path& FilePath, const nlohmann::json& JsonData);
 
 } // namespace FileManager
