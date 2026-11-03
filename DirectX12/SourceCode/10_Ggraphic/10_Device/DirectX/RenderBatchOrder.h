@@ -20,12 +20,12 @@ public:
 public:
 	RenderBatchOrder() = delete;
 
-	/**
-	 * @brief : Close済みのリストを実行順に並べる.
-	 * @param pParallelSlotClosed : 並列スロットのClose済みフラグ. nullptrなら並列リストなし.
-	 * @param SlotCount : 並列スロット数.
-	 * @return : 実行順のリストID.
-	 */
+	/**********************************************************
+	* @brief     : Close済みのリストを実行順に並べる.
+	* @param[in] : pParallelSlotClosed Close済みフラグ. nullptrなら並列リストなし.
+	* @param[in] : SlotCount           並列スロット数.
+	* @return    : std::vector<uint32_t> 実行順のリストID.
+	**********************************************************/
 	static std::vector<uint32_t> Build(const bool* pParallelSlotClosed, uint32_t SlotCount)
 	{
 		std::vector<uint32_t> order{};
