@@ -4219,12 +4219,14 @@
         "Debug/Release x64 ClCompile exit 0 after changes",
         "No full game link or runtime validation",
         "AnySafetyTest /MDd /W4 /WX and Debug/Release ClCompile passed after final on private holders",
-        "AnySafetyTest /MDd /W4 /WX passed for const value access and rejecting pointer-holder via Get<int*>; Debug/Release x64 ClCompile exit 0"
+        "AnySafetyTest /MDd /W4 /WX passed for const value access and rejecting pointer-holder via Get<int*>; Debug/Release x64 ClCompile exit 0",
+        "AnySafetyTest /MDd /W4 /WX passed and Debug/Release ClCompile passed after internal constructors changed"
       ],
       "commits": [
         "67001ca",
         "06ec920",
-        "subject: fix: Anyの保持形式を確認して値を取得"
+        "25530d4",
+        "subject: refactor: Any内部の初期化を整理"
       ],
       "exceptions": [
         "Public const getters retain mutable access for Buffer::GetBuffer compatibility; class ordering and comments remain under review",

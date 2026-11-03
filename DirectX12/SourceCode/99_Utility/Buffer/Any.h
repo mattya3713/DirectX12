@@ -27,7 +27,7 @@ private:
     template<typename T>
     struct Holder final : Base
     {
-        Holder(T value) : value(std::move(value)) {}
+        explicit Holder(T value) : value { std::move(value) } {}
         std::unique_ptr<Base> Clone() const override
         {
             return std::make_unique<Holder<T>>(*this);
@@ -37,15 +37,15 @@ private:
             return typeid(T);
         }
 
-        // 実際の値.
+        // 保持する値.
         T value; 
     };
 
-    // 生ポを保持するホルダー.
+    // ポインタを非所有で保持する.
     template<typename T>
     struct PtrHolder final : Base
     {
-        PtrHolder(T* value) : value(value) {}
+        explicit PtrHolder(T* value) noexcept : value { value } {}
         std::unique_ptr<Base> Clone() const override
         {
             return std::make_unique<PtrHolder<T>>(value);
@@ -55,7 +55,7 @@ private:
             return typeid(T*);
         }
 
-        // 生ポで保持された値.
+        // 非所有ポインタ.
         T* value;
     };
 
@@ -63,7 +63,7 @@ private:
     template<typename T>
     struct UniquePtrHolder final : Base
     {
-        UniquePtrHolder(std::unique_ptr<T> value) : value(std::move(value)) {}
+        explicit UniquePtrHolder(std::unique_ptr<T> value) noexcept : value { std::move(value) } {}
         std::unique_ptr<Base> Clone() const override
         {
             return std::make_unique<UniquePtrHolder<T>>(value ? std::make_unique<T>(*value) : nullptr);
@@ -81,7 +81,7 @@ private:
     template<typename T>
     struct VectorUniquePtrHolder final : Base
     {
-        VectorUniquePtrHolder(std::vector<std::unique_ptr<T>> value) : value(std::move(value)) {}
+        explicit VectorUniquePtrHolder(std::vector<std::unique_ptr<T>> value) noexcept : value { std::move(value) } {}
 
         std::unique_ptr<Base> Clone() const override
         {
