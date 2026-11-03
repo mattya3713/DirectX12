@@ -5211,7 +5211,7 @@
         "Full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: EnemySpawnIssueの初期化を明示"
+        "26386f0"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; defaults and existing three-argument brace use retained",
@@ -5228,11 +5228,22 @@
         "EnemySpawnPlan"
       ],
       "discovery": "Aggregate data separated from planner review",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "EnemySpawnPlan"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; MainScene rebuilt",
+        "Existing planner CPU fixture passed valid spawn and exclusion checks",
+        "UTF-8 BOM and diff check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: EnemySpawnPlanの初期化を明示"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; tracked callers use default initialization",
+        "Existing Empty and Count names retained to preserve interface"
+      ]
     }
   ]
 }

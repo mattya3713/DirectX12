@@ -56,12 +56,25 @@ struct EnemySpawnIssue final
 	std::string Reason; // "unknown_definition" / "invalid_transform" / "duplicate_instance_name".
 };
 
-struct EnemySpawnPlan
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 敵の生成予定と除外情報を保持する.
+**********************************************************************************/
+struct EnemySpawnPlan final
 {
+	EnemySpawnPlan()
+		: Entries { }
+		, Issues  { }
+	{
+	}
+
 	std::vector<EnemySpawnPlanEntry> Entries; // 生成可能なスポーン(Level順序を保持).
 	std::vector<EnemySpawnIssue>     Issues;  // 除外されたスポーンと理由.
 
+	// 生成予定が空か.
 	bool Empty() const noexcept { return Entries.empty(); }
+	// 生成予定数の取得.
 	size_t Count() const noexcept { return Entries.size(); }
 };
 
