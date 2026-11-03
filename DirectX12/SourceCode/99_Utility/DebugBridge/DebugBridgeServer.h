@@ -28,7 +28,7 @@
 class DebugBridgeServer final
 {
 public:
-	DebugBridgeServer() = default;
+	DebugBridgeServer();
 	~DebugBridgeServer();
 
 	DebugBridgeServer(const DebugBridgeServer&)            = delete;
@@ -62,9 +62,10 @@ private:
 	std::string ExecuteCommand(const std::string& Id, const std::string& Command);
 
 	std::thread        m_Thread;
-	std::atomic<bool>  m_Shutdown{ false };
-	std::atomic<bool>  m_Running{ false };
-	std::atomic<bool>  m_ForceDisconnect{ false }; // プロトコル違反時の強制切断要求.
+	std::atomic<bool>  m_Shutdown;
+	std::atomic<bool>  m_Running;
+	std::atomic<bool>  m_ForceDisconnect; // プロトコル違反時の強制切断要求.
+	bool               m_DefaultCommandsRegistered; // 既定コマンドの登録済み状態.
 
 	std::mutex m_Mutex;
 	struct PendingRequest

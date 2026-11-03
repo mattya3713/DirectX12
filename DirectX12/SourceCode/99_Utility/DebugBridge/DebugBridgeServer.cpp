@@ -9,6 +9,22 @@
 #include <algorithm>
 #include <iterator>
 
+// 初期化.
+DebugBridgeServer::DebugBridgeServer()
+	: m_Thread                    {}
+	, m_Shutdown                  { false }
+	, m_Running                   { false }
+	, m_ForceDisconnect           { false }
+	, m_DefaultCommandsRegistered { false }
+	, m_Mutex                     {}
+	, m_RequestQueue              {}
+	, m_ResponseQueue             {}
+	, m_DeferredFixedStepId       {}
+	, m_RuntimeInfoResolver       {}
+	, m_Registry                  {}
+{
+}
+
 DebugBridgeServer::~DebugBridgeServer()
 {
 	Stop();
@@ -17,6 +33,7 @@ DebugBridgeServer::~DebugBridgeServer()
 bool DebugBridgeServer::Start(const std::wstring& PipeName)
 {
 	if (m_Running) { return true; }
+	if (m_Thread.joinable()) { m_Thread.join(); }
 
 	m_Shutdown        = false;
 	m_ForceDisconnect = false;
@@ -27,18 +44,28 @@ bool DebugBridgeServer::Start(const std::wstring& PipeName)
 		m_ResponseQueue.clear();
 	}
 
-	RegisterDefaultCommands();
+	if (!m_DefaultCommandsRegistered)
+	{
+		RegisterDefaultCommands();
+		m_DefaultCommandsRegistered = true;
+	}
 
 	// パイプ名はスレッドへ値渡しする(lifetimeを共有しないため).
-	m_Thread = std::thread(&DebugBridgeServer::ThreadMain, this, PipeName);
 	m_Running = true;
+	try
+	{
+		m_Thread = std::thread(&DebugBridgeServer::ThreadMain, this, PipeName);
+	}
+	catch (...)
+	{
+		m_Running = false;
+		throw;
+	}
 	return true;
 }
 
 void DebugBridgeServer::Stop()
 {
-	if (!m_Running) { return; }
-
 	m_Shutdown = true;
 	if (m_Thread.joinable()) { m_Thread.join(); }
 	m_Running = false;

@@ -5083,12 +5083,23 @@
         "DebugBridgeServer",
         "PendingRequest"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "DebugBridgeServer lifecycle and default command registration reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["DebugBridgeServer"],
+      "verification": ["Pre-fix standalone Debug tests reproduced duplicate-registration assertion and terminate after failed pipe creation", "Post-fix Debug test covers restart, repeated Stop, custom registration preservation and recovery after invalid pipe name; registry test and Debug/Release x64 ClCompile passed"],
+      "commits": ["subject: DebugBridgeの再起動と失敗後終了を修正"],
+      "exceptions": ["Header and implementation style review remains", "Pipe creation remains asynchronous; Start can return true before creation failure becomes visible through IsRunning", "Thread-construction failure, named pipe request/response, concurrent lifecycle calls and game runtime not tested"]
+    },
+    {
+      "id": "DirectX12/Tools/Tests/DebugBridgeServerRestartTest.cpp",
+      "files": ["DirectX12/Tools/Tests/DebugBridgeServerRestartTest.cpp"],
+      "declarations": [],
+      "discovery": "DebugBridge server restart and failed-creation regression test",
+      "status": "committed",
+      "reviewed_classes": ["main"],
+      "verification": ["Standalone Debug build and test passed; pre-fix assertion and terminate reproduced without a UI dialog"],
+      "commits": ["subject: DebugBridgeの再起動と失敗後終了を修正"],
+      "exceptions": ["Test exercises lifecycle in a standalone process, not live game or request/response traffic"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Diagnostics/CrashDumpHandler.h",
