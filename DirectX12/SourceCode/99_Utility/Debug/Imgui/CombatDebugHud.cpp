@@ -13,7 +13,7 @@
 namespace {
 
 	// PlayerState::eIDの表示名.
-	const char* ToString(PlayerState::eID Id)
+	const char* ToString(PlayerState::eID Id) noexcept
 	{
 		switch (Id)
 		{
@@ -32,7 +32,7 @@ namespace {
 	}
 
 	// BossState::eIDの表示名.
-	const char* ToString(BossState::eID Id)
+	const char* ToString(BossState::eID Id) noexcept
 	{
 		switch (Id)
 		{
@@ -54,7 +54,13 @@ namespace {
 		}
 	}
 
-	// コライダー3種のON/OFFを1行で表示する.
+	/**********************************************************
+	* @brief     : コライダーの有効状態を表示する.
+	* @param[in] : Attack   攻撃判定が有効か.
+	* @param[in] : Damage   被弾判定が有効か.
+	* @param[in] : HasParry パリィ判定を表示するか.
+	* @param[in] : Parry    パリィ判定が有効か.
+	**********************************************************/
 	void DrawColliderRow(bool Attack, bool Damage, bool HasParry, bool Parry)
 	{
 		ImGui::Text("  Collider: Atk[%s] Dmg[%s]%s",
@@ -67,6 +73,7 @@ namespace {
 
 bool CombatDebugHud::ms_bOpen = false;
 
+// 戦闘状態を表示.
 void CombatDebugHud::Draw(const Player* p_player, const Boss* p_boss)
 {
 	if (!ms_bOpen) { return; }

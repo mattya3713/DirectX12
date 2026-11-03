@@ -1,5 +1,12 @@
 ﻿#pragma once
 
+
+
+class Player;
+class Boss;
+
+#if _DEBUG
+
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/23.
@@ -8,12 +15,6 @@
 *            : GameTimeのTimeScale・Attack/Damage/Parryコライダーの有効状態を
 *            : ImGui一覧表示する。Releaseビルドでは完全に無効(何も残らない).
 **********************************************************************************/
-
-class Player;
-class Boss;
-
-#if _DEBUG
-
 class CombatDebugHud final
 {
 public:
