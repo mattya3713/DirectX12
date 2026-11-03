@@ -44,12 +44,12 @@ public:
 	EnemyFactory(const EnemyFactory&)            = delete;
 	EnemyFactory& operator=(const EnemyFactory&) = delete;
 
-	/**
-	 * @brief 敵定義から生成要求を組み立てる.
-	 * @param DefinitionId : 敵定義のID.
-	 * @param OutRequest   : 生成要求の出力先.
-	 * @return 定義が有効ならtrue.
-	 */
+	/**********************************************************
+	* @brief         : 敵定義から生成要求を組み立てる.
+	* @param[in]     : DefinitionId 敵定義のID.
+	* @param[in,out] : OutRequest   定義を設定する要求. Transformは維持する.
+	* @return        : bool         定義が有効ならtrue.
+	**********************************************************/
 	bool TryBuildRequest(const std::string& DefinitionId, EnemySpawnRequest& OutRequest) const noexcept
 	{
 		const EnemyDefinition* cp_definition = m_Catalog.Find(DefinitionId);

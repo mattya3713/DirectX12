@@ -2717,6 +2717,7 @@
         "01d2cc0"
       ],
       "exceptions": [
+        "Reinitialize is noexcept but Enemy::ChangeState allocates; exception may terminate and Spawn rollback needs review",
         "Nested Stats reviewed separately in 4be1d07",
         "Existing noexcept specifications retained without changing behavior"
       ]
