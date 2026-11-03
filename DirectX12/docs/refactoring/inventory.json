@@ -2285,11 +2285,22 @@
         "AttackIdentity"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "AttackIdentity"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; player and combat consumers rebuilt",
+        "Compared From, Matches and MatchesThrough expressions against original; matching conditions unchanged",
+        "BOM and diff check passed; combat runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: AttackIdentityの初期化を明示"
+      ],
+      "exceptions": [
+        "Constructor removes aggregate status; existing default and two-argument brace construction retained",
+        "No runtime collision or parry test performed"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/60_Combat/BossCombatView.h",
@@ -2387,7 +2398,7 @@
         "BOM and diff check passed; full link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: PlayerCombatViewの宣言とコメントを整理"
+        "265cde4"
       ],
       "exceptions": [
         "Copy retained because CombatCoordinator stores the view by value"
