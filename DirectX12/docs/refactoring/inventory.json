@@ -2295,7 +2295,7 @@
         "BOM and diff check passed; combat runtime not verified"
       ],
       "commits": [
-        "subject: refactor: AttackIdentityの初期化を明示"
+        "2de6abe"
       ],
       "exceptions": [
         "Constructor removes aggregate status; existing default and two-argument brace construction retained",
@@ -5398,6 +5398,32 @@
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked usage default constructs the track",
         "TitleScene remains pending"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatEvents.h#CombatHitEvent",
+      "files": [
+        "DirectX12/SourceCode/00_Game/60_Combat/CombatEvents.h"
+      ],
+      "declarations": [
+        "CombatHitEvent"
+      ],
+      "discovery": "Combat event separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "CombatHitEvent"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; publishers and subscribers rebuilt",
+        "Default and two-argument event construction preserve victim pointer and world contact position",
+        "BOM and diff check passed; combat runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: CombatHitEventの初期化を明示"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; tracked default and two-argument forms remain supported",
+        "Other combat event types remain pending"
       ]
     }
   ]
