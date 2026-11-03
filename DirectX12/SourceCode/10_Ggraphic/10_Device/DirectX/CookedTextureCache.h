@@ -295,22 +295,28 @@ private:
 		return done == total;
 	}
 
+	/**********************************************************
+	* @brief      : 拡張子から画像形式を判定する.
+	* @param[in]  : path 画像のパス.
+	* @param[out] : kind WIC形式は1、TGA形式は2.
+	* @return     : 対応形式の場合はtrue.
+	**********************************************************/
 	static bool ExtensionKind(const wchar_t* path, int& kind)
 	{
 		kind = 0;
 		if (path == nullptr) {
 			return false;
 		}
-		std::size_t len = 0;
+		std::size_t len{ 0 };
 		while (len < 32768 && path[len] != L'\0') {
 			++len;
 		}
 		if (len == 0 || len >= 32768) {
 			return false;
 		}
-		std::size_t dot = len;
-		for (std::size_t i = len; i > 0; --i) {
-			wchar_t c = path[i - 1];
+		std::size_t dot{ len };
+		for (std::size_t i{ len }; i > 0; --i) {
+			const wchar_t c{ path[i - 1] };
 			if (c == L'.') {
 				dot = i - 1;
 				break;
@@ -323,12 +329,12 @@ private:
 			return false;
 		}
 		wchar_t ext[16]{};
-		std::size_t n = len - (dot + 1);
+		const std::size_t n{ len - (dot + 1) };
 		if (n == 0 || n >= 16) {
 			return false;
 		}
-		for (std::size_t i = 0; i < n; ++i) {
-			wchar_t c = path[dot + 1 + i];
+		for (std::size_t i{ 0 }; i < n; ++i) {
+			wchar_t c{ path[dot + 1 + i] };
 			if (c >= L'A' && c <= L'Z') {
 				c = static_cast<wchar_t>(c + (L'a' - L'A'));
 			}
@@ -336,14 +342,14 @@ private:
 		}
 		ext[n] = L'\0';
 		auto same = [&](const wchar_t* v) noexcept -> bool {
-			std::size_t m = 0;
+			std::size_t m{ 0 };
 			while (m < 16 && v[m] != L'\0') {
 				++m;
 			}
 			if (m != n) {
 				return false;
 			}
-			for (std::size_t i = 0; i < n; ++i) {
+			for (std::size_t i{ 0 }; i < n; ++i) {
 				if (ext[i] != v[i]) {
 					return false;
 				}
@@ -361,12 +367,21 @@ private:
 		return false;
 	}
 
+	/**********************************************************
+	* @brief      : メモリ上の画像を読み込む.
+	* @param[in]  : kind 画像形式.
+	* @param[in]  : data 画像データ.
+	* @param[in]  : size 画像データのサイズ(バイト).
+	* @param[out] : meta 画像情報.
+	* @param[out] : img  読み込んだ画像.
+	* @return     : 読み込めた場合はtrue.
+	**********************************************************/
 	static bool DecodeMemory(int kind, const unsigned char* data, std::size_t size, DirectX::TexMetadata& meta, DirectX::ScratchImage& img)
 	{
 		if (data == nullptr || size == 0) {
 			return false;
 		}
-		HRESULT hr = E_FAIL;
+		HRESULT hr{ E_FAIL };
 		if (kind == 1) {
 			hr = DirectX::LoadFromWICMemory(data, size, DirectX::WIC_FLAGS_NONE, &meta, img);
 		}
@@ -379,6 +394,12 @@ private:
 		return SUCCEEDED(hr);
 	}
 
+	/**********************************************************
+	* @brief     : 画像情報が一致するか調べる.
+	* @param[in] : a 比較する画像情報.
+	* @param[in] : b 比較先の画像情報.
+	* @return    : 一致する場合はtrue.
+	**********************************************************/
 	static bool MetaEqual(const DirectX::TexMetadata& a, const DirectX::TexMetadata& b) noexcept
 	{
 		if (a.width != b.width) {
@@ -411,19 +432,25 @@ private:
 		return true;
 	}
 
+	/**********************************************************
+	* @brief     : 画像の構成と画素が一致するか調べる.
+	* @param[in] : a 比較する画像.
+	* @param[in] : b 比較先の画像.
+	* @return    : 一致する場合はtrue.
+	**********************************************************/
 	static bool ImagesEqual(const DirectX::ScratchImage& a, const DirectX::ScratchImage& b) noexcept
 	{
-		std::size_t na = a.GetImageCount();
-		std::size_t nb = b.GetImageCount();
+		const std::size_t na{ a.GetImageCount() };
+		const std::size_t nb{ b.GetImageCount() };
 		if (na == 0 || na != nb) {
 			return false;
 		}
-		const DirectX::Image* pa = a.GetImages();
-		const DirectX::Image* pb = b.GetImages();
+		const DirectX::Image* pa{ a.GetImages() };
+		const DirectX::Image* pb{ b.GetImages() };
 		if (pa == nullptr || pb == nullptr) {
 			return false;
 		}
-		for (std::size_t i = 0; i < na; ++i) {
+		for (std::size_t i{ 0 }; i < na; ++i) {
 			if (pa[i].width != pb[i].width) {
 				return false;
 			}
@@ -453,10 +480,15 @@ private:
 		return true;
 	}
 
+	/**********************************************************
+	* @brief      : ハッシュを小文字の16進数に変換する.
+	* @param[in]  : in32  32バイトのハッシュ.
+	* @param[out] : out64 64文字の出力先(終端文字なし).
+	**********************************************************/
 	static void ToHexLower(const unsigned char in32[32], wchar_t out64[64]) noexcept
 	{
 		static const wchar_t digits[16] = { L'0', L'1', L'2', L'3', L'4', L'5', L'6', L'7', L'8', L'9', L'a', L'b', L'c', L'd', L'e', L'f' };
-		for (int i = 0; i < 32; ++i) {
+		for (int i{ 0 }; i < 32; ++i) {
 			out64[i * 2] = digits[(in32[i] >> 4) & 0xF];
 			out64[i * 2 + 1] = digits[in32[i] & 0xF];
 		}
