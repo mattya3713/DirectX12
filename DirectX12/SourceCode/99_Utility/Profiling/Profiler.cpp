@@ -676,6 +676,10 @@ Profiler::TraceScope::TraceScope(eTraceStage Stage) noexcept
 	: m_Stage{ Stage }
 	, m_Start{}
 	, m_Active{ false }
+	, m_PreparationStartCycles{ 0 }
+	, m_PreparationStartFaults{ 0 }
+	, m_HasPreparationCycles{ false }
+	, m_HasPreparationFaults{ false }
 {
 	if (!Instance().IsTraceEnabled()) { return; }
 	m_Start = std::chrono::steady_clock::now();

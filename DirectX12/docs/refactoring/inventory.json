@@ -5533,12 +5533,12 @@
         "ScopedTimer",
         "TraceScope"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Profiler and scope timer initialization reviewed; frame and GPU paths still require review",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["TraceScope default values moved to constructor in declaration order; Debug/Release x64 ClCompile passed"],
+      "commits": ["subject: プロファイラの計測スコープを整理"],
+      "exceptions": ["TraceScope date derived from introduction commit 2026/11/02", "ScopedTimer destructor records into a map and may terminate on allocation failure; exception-handling policy and test require review", "Frame and GPU paths, runtime measurements and full link remain unverified"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollComponent.h",

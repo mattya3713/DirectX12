@@ -6,7 +6,7 @@
 #include <string>
 
 /**********************************************************************************
-* @author    : Coder(閃斬 Production Loop).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : CPU/GPUフレームタイム計測(簡易プロファイラ).
 *            : CPUはRAIIのScopedTimer、GPUはDirectX12が持つタイムスタンプクエリを
@@ -16,7 +16,12 @@
 class Profiler final
 {
 public:
-	// CPU計測用のRAIIタイマ(スコープを抜けたら結果を記録する).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : スコープ内のCPU時間を計測する.
+	* @pattern   : RAII.
+	**********************************************************************************/
 	class ScopedTimer final
 	{
 	public:
@@ -61,6 +66,12 @@ public:
 		Count
 	};
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : スコープ内の区間時間を計測する.
+	* @pattern   : RAII.
+	**********************************************************************************/
 	class TraceScope final
 	{
 	public:
@@ -71,13 +82,13 @@ public:
 		TraceScope& operator=(const TraceScope&) = delete;
 
 	private:
-		eTraceStage m_Stage;
-		std::chrono::steady_clock::time_point m_Start {};
-		bool m_Active = false;
-		unsigned long long m_PreparationStartCycles = 0;
-		unsigned long m_PreparationStartFaults = 0;
-		bool m_HasPreparationCycles = false;
-		bool m_HasPreparationFaults = false;
+		eTraceStage m_Stage;                         // 計測対象.
+		std::chrono::steady_clock::time_point m_Start; // 開始時刻.
+		bool m_Active;                               // 計測中.
+		unsigned long long m_PreparationStartCycles; // 開始時のCPUサイクル.
+		unsigned long m_PreparationStartFaults;      // 開始時のページフォルト数.
+		bool m_HasPreparationCycles;                 // CPUサイクル取得済み.
+		bool m_HasPreparationFaults;                 // ページフォルト数取得済み.
 	};
 
 	// シングルトン取得(ServiceLocatorには登録せず、計測専用として直接参照する).
