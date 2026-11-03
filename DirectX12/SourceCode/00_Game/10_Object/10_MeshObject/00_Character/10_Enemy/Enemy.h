@@ -24,11 +24,11 @@ public:
 	// ステートを変更する(EnemyState::eIDから対応するステートを生成しStateMachineへ渡す).
 	void ChangeState(EnemyState::eID Id);
 
-	/**
-	 * @brief : 敵の移動速度とHPを設定する.
-	 * @param MoveSpeed : 移動速度.
-	 * @param MaxHP : 最大HP.
-	 */
+	/**********************************************************
+	* @brief     : 敵の移動速度とHPを設定する.
+	* @param[in] : MoveSpeed 移動速度.
+	* @param[in] : MaxHP     最大HP.
+	**********************************************************/
 	void ApplyTuning(float MoveSpeed, float MaxHP) noexcept
 	{
 		m_MoveSpeed = MoveSpeed;
@@ -51,13 +51,13 @@ public: // Getter・Setter.
 	EnemyState::eID GetCurrentStateID() const noexcept { return m_CurrentStateID; }
 
 protected:
-	/**
-	 * @brief : 索敵範囲と移動速度を指定して初期化する.
-	 * @param MoveSpeed : 移動速度.
-	 * @param AggroRange : 追跡を始める距離.
-	 * @param AttackRange : 攻撃を始める距離.
-	 * @param LoseRange : 追跡をやめる距離.
-	 */
+	/**********************************************************
+	* @brief     : 索敵範囲と移動速度を指定して初期化する.
+	* @param[in] : MoveSpeed   移動速度.
+	* @param[in] : AggroRange  追跡を始める距離.
+	* @param[in] : AttackRange 攻撃を始める距離.
+	* @param[in] : LoseRange   追跡をやめる距離.
+	**********************************************************/
 	Enemy(float MoveSpeed, float AggroRange, float AttackRange, float LoseRange);
 
 private:
