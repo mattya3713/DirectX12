@@ -4210,7 +4210,7 @@
         "VectorUniquePtrHolder"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "Any"
       ],
@@ -4224,7 +4224,9 @@
         "AnySafetyTest /MDd /W4 /WX and Debug/Release ClCompile passed after private member rename",
         "AnySafetyTest /MDd /W4 /WX passed implicit conversion, copy assignment, self-assignment and empty assignment; Debug/Release ClCompile exit 0",
         "AnySafetyTest /MDd /W4 /WX and Debug/Release x64 ClCompile passed after declaration reorder",
-        "Diff inspected with whitespace ignored: only comments and indentation changed; previous AnySafetyTest and Debug/Release ClCompile passed"
+        "Diff inspected with whitespace ignored: only comments and indentation changed; previous AnySafetyTest and Debug/Release ClCompile passed",
+        "Internal type comments only; dates checked against 2b97567; diff checked",
+        "Prior AnySafetyTest and Debug/Release ClCompile passed"
       ],
       "commits": [
         "67001ca",
@@ -4234,11 +4236,11 @@
         "f3bcfb8",
         "4b82e01",
         "e6c87f1",
-        "subject: docs: Any内部のコメントと書式を整理"
+        "d482bbb",
+        "subject: docs: Anyの内部保持型を明記"
       ],
       "exceptions": [
-        "Public const getters retain mutable access for Buffer::GetBuffer compatibility",
-        "Nested holder type documentation and remaining naming conventions need review",
+        "Public const getters retain mutable access because Buffer::GetBuffer returns const Any&",
         "No full game link or runtime validation"
       ]
     },
