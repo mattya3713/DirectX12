@@ -30,7 +30,8 @@ namespace {
 		if (!file) { return false; }
 
 		file << std::setw(2) << Root << std::endl;
-		return true;
+		file.close();
+		return !file.fail();
 	}
 
 } // namespace

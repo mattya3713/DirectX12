@@ -5498,12 +5498,12 @@
       "declarations": [
         "SaveLoadManager"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "SaveLoadManager; write result and basic save/load reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["SaveLoadManager"],
+      "verification": ["Debug/Release standalone tests cover round-trip, preservation of other keys and inaccessible path", "Debug/Release x64 ClCompile; BOM and diff checked; game link and runtime not verified"],
+      "commits": ["subject: SaveLoadManagerの書込結果を確認"],
+      "exceptions": ["Failure during an already-open write or close was not injected in tests", "Save overwrites the existing file directly; atomic recovery from interrupted writes remains a separate issue", "Remaining style and multi-object methods require further review"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ServiceLocator/ServiceLocator.h",
