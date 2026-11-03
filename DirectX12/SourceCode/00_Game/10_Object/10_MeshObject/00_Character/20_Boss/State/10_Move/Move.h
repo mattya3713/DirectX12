@@ -36,12 +36,12 @@ namespace BossState {
 			_MAX
 		};
 
-		/**
-		 * @brief 移動アニメーションの再生条件を設定.
-		 * @param Name  : クリップ名.
-		 * @param Loop  : ループ再生するか.
-		 * @param Speed : 再生速度の倍率.
-		 */
+		/**********************************************************
+		* @brief     : 移動アニメーションの再生条件を設定.
+		* @param[in] : Name  クリップ名.
+		* @param[in] : Loop  ループ再生するか.
+		* @param[in] : Speed 再生速度の倍率.
+		**********************************************************/
 		void PlayMovementClip(const char* Name, bool Loop, float Speed) const;
 
 		// 再生中のクリップが終端に達したか.
