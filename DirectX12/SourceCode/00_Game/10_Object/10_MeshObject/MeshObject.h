@@ -37,7 +37,11 @@ public:
 	// 接地推定付き停止ブレンドのopt-in(未接続でも保存しAttachMeshで引き継ぐ).
 	void SetFootMatchedStopEnabled(bool Enabled);
 
-	// 足先クリアランス補正のopt-in(毎フレーム呼ぶ前提のため保存しない).
+	/**
+	 * @brief 足先クリアランス補正を設定する.
+	 * @param Enabled : 補正を有効にするか.
+	 * @param GroundY : 床の高さ.
+	 */
 	void SetBlendFootClearance(bool Enabled, float GroundY);
 
 	// 遷移先の移動tickと再生時計を合わせる.
@@ -46,15 +50,17 @@ public:
 	void SetNextAnimationBlendDuration(float Seconds) noexcept;
 	void ClearAnimationCrossFade() noexcept;
 
-	// アタッチ中のメッシュの現在のアニメーション内再生位置を秒で取得する.
+	// アニメーション再生位置の設定.
 	float GetCurrentAnimationSeconds() const noexcept { return m_spMesh ? m_spMesh->GetCurrentAnimationSeconds() : 0.0f; }
 
-	// アタッチ中のメッシュの現在クリップの再生長を秒で取得する(未対応・未再生は0).
+	// アニメーション再生時間の設定(未対応・未再生は0).
 	float GetCurrentAnimationDurationSeconds() const noexcept;
 
-	// アタッチ中のメッシュのアニメーション再生速度倍率を設定する(未対応メッシュは無視される).
-	void SetAnimPlaybackSpeed(float Speed) noexcept { m_AnimationSpeed = Speed; if (m_spMesh) { m_spMesh->SetPlaybackSpeed(Speed); } }
+	// アニメーション再生速度の設定.
 	float GetAnimPlaybackSpeed() const noexcept { return m_AnimationSpeed; }
+	void SetAnimPlaybackSpeed(float Speed) noexcept { m_AnimationSpeed = Speed; if (m_spMesh) { m_spMesh->SetPlaybackSpeed(Speed); } }
+
+	// アニメーションのループ設定.
 	void SetAnimationLooping(bool Loop) noexcept { m_AnimationLooping = Loop; if (m_spMesh) { m_spMesh->SetAnimationLooping(Loop); } }
 	bool SetAnimationBlend(const std::string& First, const std::string& Second, float Weight) { return m_spMesh && m_spMesh->SetAnimationBlend(First, Second, Weight); }
 
