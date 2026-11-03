@@ -2,14 +2,11 @@
 
 #include <cstdint>
 
-/**********************************************************************************
-* @brief     : Behavior Treeのノード評価結果.
-*            : Success/Failureは即確定、Runningは処理継続中(次Tickで再評価)を表す。
-**********************************************************************************/
-
-enum class NodeStatus : std::uint8_t
+// Behavior Treeのノード評価結果.
+enum class NodeStatus : uint8_t
 {
-	Success, // 成功(条件成立・行動完了).
-	Failure, // 失敗(条件不成立・行動不能).
-	Running, // 継続中(次のTickでも同じノードを再評価する).
+	Success = 0, // 成功.
+	Failure = 1, // 失敗.
+	Running = 2, // 次のTickで再評価.
+	_MAX    = 3, // 評価結果の数.
 };

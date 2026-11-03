@@ -3525,7 +3525,7 @@
         "UTF-8 BOM verified and git diff --check passed; no new behavior test needed for comments and equivalent exception declarations; game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: NodeBaseのコメントと例外指定を統一"
+        "dc2c093"
       ],
       "exceptions": [
         "Tick/Reset retain potentially-throwing contracts because derived actions and reset callbacks may throw; noexcept not added to virtual evaluation functions"
@@ -3536,13 +3536,27 @@
       "files": [
         "DirectX12/SourceCode/99_Utility/BehaviorTree/NodeStatus.h"
       ],
-      "declarations": [],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "declarations": [
+        "NodeStatus"
+      ],
+      "discovery": "Behavior-tree evaluation result enum, tracked as a shared role",
+      "status": "committed",
+      "reviewed_classes": [
+        "NodeStatus"
+      ],
+      "verification": [
+        "All 12 tracked NodeStatus consumer files inspected; runtime evaluation uses named values, no persistence/layout use found",
+        "Existing Success/Failure/Running values remain 0/1/2; uint8_t names the same underlying type as prior std::uint8_t on the target; unused count sentinel _MAX=3 added",
+        "Enum comment uses a short line comment; class-only metadata frame removed from this non-class declaration",
+        "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; BTTreeEditor and BTDemoEnemy rebuilt",
+        "UTF-8 BOM verified; git diff --check passed; game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BehaviorTree評価結果の値と終端を明示"
+      ],
+      "exceptions": [
+        "_MAX is a count sentinel only; no evaluation path publishes it; existing enum retained because it expresses the shared polymorphic evaluation protocol"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/RootNode.h",
