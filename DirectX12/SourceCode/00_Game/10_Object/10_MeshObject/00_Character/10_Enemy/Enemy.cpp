@@ -5,17 +5,21 @@
 #include "00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/20_Attack/Attack.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/30_Dead/Dead.h"
 
+// 初期化.
 Enemy::Enemy()
 	: Enemy(4.0f, 10.0f, 2.5f, 20.0f) // 既定の索敵AI調整値(コメント参照).
 {
 }
 
+// 索敵範囲と移動速度を指定して初期化.
 Enemy::Enemy(float MoveSpeed, float AggroRange, float AttackRange, float LoseRange)
-	: m_StateMachine { this }
-	, m_MoveSpeed    { MoveSpeed }
-	, m_AggroRange   { AggroRange }
-	, m_AttackRange  { AttackRange }
-	, m_LoseRange    { LoseRange }
+	: m_StateMachine   { this }
+	, m_TargetPos      { 0.0f, 0.0f, 0.0f }
+	, m_CurrentStateID { EnemyState::eID::None }
+	, m_MoveSpeed      { MoveSpeed }
+	, m_AggroRange     { AggroRange }
+	, m_AttackRange    { AttackRange }
+	, m_LoseRange      { LoseRange }
 {
 	m_DamageCollider.SetMyMask(eCollisionGroup::EnemyDamage);
 	m_DamageCollider.SetTargetMask(eCollisionGroup::PlayerAttack);
@@ -34,8 +38,10 @@ Enemy::Enemy(float MoveSpeed, float AggroRange, float AttackRange, float LoseRan
 	ChangeState(EnemyState::eID::Idle);
 }
 
+// 終了.
 Enemy::~Enemy() = default;
 
+// 更新.
 void Enemy::Update()
 {
 	m_StateMachine.Update();
@@ -44,6 +50,7 @@ void Enemy::Update()
 	Character::Update(); // Transform確定後にメッシュへ反映しつつ、被弾判定も処理する.
 }
 
+// ステートを変更する.
 void Enemy::ChangeState(EnemyState::eID Id)
 {
 	switch (Id)

@@ -940,11 +940,21 @@
         "Enemy"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "Enemy"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile completed without reported warnings or errors",
+        "Constructor initial values preserved; state changes and collision setup unchanged",
+        "Full game link and combat runtime not tested"
+      ],
+      "commits": [
+        "subject: refactor: 敵の初期化と引数説明を整理"
+      ],
+      "exceptions": [
+        "Remaining declaration order, comments, and class behavior review pending"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/00_Idle/Idle.h",

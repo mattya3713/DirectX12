@@ -25,7 +25,13 @@ public:
 	void Update() override;
 
 protected:
-	// 派生クラス(Boss等)が索敵AI用の調整値を変えたい場合に使う.
+	/**
+	 * @brief : 索敵範囲と移動速度を指定して初期化する.
+	 * @param MoveSpeed : 移動速度.
+	 * @param AggroRange : 追跡を始める距離.
+	 * @param AttackRange : 攻撃を始める距離.
+	 * @param LoseRange : 追跡をやめる距離.
+	 */
 	Enemy(float MoveSpeed, float AggroRange, float AttackRange, float LoseRange);
 
 public: // Getter・Setter.
@@ -40,8 +46,11 @@ public: // Getter・Setter.
 	float GetAttackRange() const noexcept { return m_AttackRange; }
 	float GetLoseRange() const noexcept { return m_LoseRange; }
 
-	// 敵定義カタログ(EnemyDefinition)由来のチューニングを適用する(EnemyFactory用.
-	// 構築直後に1度呼ぶことを想定. Aggro/Attack/Lose範囲は既定値を維持する).
+	/**
+	 * @brief : 敵の移動速度とHPを設定する.
+	 * @param MoveSpeed : 移動速度.
+	 * @param MaxHP : 最大HP.
+	 */
 	void ApplyTuning(float MoveSpeed, float MaxHP) noexcept
 	{
 		m_MoveSpeed = MoveSpeed;
@@ -57,8 +66,8 @@ public:
 
 private:
 	StateMachine<Enemy> m_StateMachine;                          // 現在ステートの保持・更新.
-	DirectX::XMFLOAT3    m_TargetPos      { 0.0f, 0.0f, 0.0f };  // ターゲット(Player)の位置.
-	EnemyState::eID       m_CurrentStateID = EnemyState::eID::None;
+	DirectX::XMFLOAT3  m_TargetPos;      // ターゲットの位置.
+	EnemyState::eID    m_CurrentStateID; // 現在のステートID.
 
 	float m_MoveSpeed;   // 追跡移動速度(単位/秒). 既定値はコンストラクタ参照.
 	float m_AggroRange;  // この距離以内でIdle→Chase.
