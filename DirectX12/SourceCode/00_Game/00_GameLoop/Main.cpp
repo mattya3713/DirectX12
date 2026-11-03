@@ -45,40 +45,37 @@
 // ウィンドウを画面中央で起動を有効にする.
 #define ENABLE_WINDOWS_CENTERING
 
-//=================================================
-// 定数.
-//=================================================
 const TCHAR WND_TITLE[] = _T("DirectX12");
 const TCHAR APP_NAME[]  = _T("DirectX12");
 
-//=================================================
-// コンストラクタ.
-//=================================================
+// 初期化.
 Main::Main()
-    : m_hWnd            { nullptr }
-    , m_pDx12           { nullptr }
-    , m_upCameraManager { nullptr }
-    , m_upGameTime      { nullptr }
-    , m_upMeshManager   { nullptr }
-    , m_upKeyInput      { nullptr }
-    , m_upMouse         { nullptr }
-    , m_upInput         { nullptr }
-    , m_upVirtualPad    { nullptr }
-    , m_upImGuiManager  { nullptr }
-    , m_upDebugLog      { nullptr }
-    , m_upSceneManager  { nullptr }
-    , m_upSoundManager  { nullptr }
-    , m_upCollisionDetector { nullptr }
-    , m_upCombatCoordinator { nullptr }
+	: m_hWnd                    { nullptr }
+	, m_pDx12                   { nullptr }
+	, m_IsGraphicsReady         { false }
+	, m_upCameraManager         { nullptr }
+	, m_upGameTime              { nullptr }
+	, m_upMeshManager           { nullptr }
+	, m_upKeyInput              { nullptr }
+	, m_upMouse                 { nullptr }
+	, m_upInput                 { nullptr }
+	, m_upVirtualPad            { nullptr }
+	, m_upImGuiManager          { nullptr }
+	, m_upDebugLog              { nullptr }
+	, m_upSceneManager          { nullptr }
+	, m_upPostProcess           { nullptr }
+	, m_upSoundManager          { nullptr }
+	, m_upCollisionDetector     { nullptr }
+	, m_upCombatCoordinator     { nullptr }
+	, m_upEventBus              { nullptr }
 #if _DEBUG
-    , m_upDebugColliderRenderer { nullptr }
+	, m_upDebugBridgeServer     { nullptr }
+	, m_upDebugColliderRenderer { nullptr }
 #endif
 {
 }
 
-//=================================================
-// デストラクタ.
-//=================================================
+// 終了.
 Main::~Main()
 {
 }
@@ -138,8 +135,7 @@ HRESULT Main::Create()
         return E_FAIL;
     }
 
-	// 3Dシーンをオフスクリーンへレンダリングするためのカラーバッファを作成する
-	// (Scene ViewパネルがImGui::Image()で表示する. ImGuiManager初期化済みである必要がある).
+	// ImGui初期化後にシーン表示用のカラーバッファを作成.
 	m_pDx12->CreateSceneColorTarget(*m_upImGuiManager);
 	m_pDx12->CreateEditorSceneColorTarget(*m_upImGuiManager);
 
@@ -176,34 +172,11 @@ HRESULT Main::Create()
     ServiceLocator::Provide<EventBus>(m_upEventBus.get());
 
 #if _DEBUG
-    // DebugBridgeサーバーを起動(外部EditorとのNamed Pipe通信. _DEBUG限定).
-    m_upDebugBridgeServer = std::make_unique<DebugBridgeServer>();
-    m_upDebugBridgeServer->SetRuntimeInfoResolver([]() -> nlohmann::json {
-        nlohmann::json info{};
-        if (Player* p_player = ServiceLocator::Get<Player>()) {
-            info["player"] = {
-                { "hp", p_player->GetHealth().GetHP() },
-                { "maxHp", p_player->GetHealth().GetMaxHP() },
-                { "stateId", static_cast<int>(p_player->GetCurrentStateID()) }, // State名はCombatDebugHudの対応表参照.
-                { "combo", p_player->GetCombo() },
-            };
-        }
-        if (Boss* p_boss = ServiceLocator::Get<Boss>()) {
-            info["boss"] = {
-                { "hp", p_boss->GetHealth().GetHP() },
-                { "maxHp", p_boss->GetHealth().GetMaxHP() },
-                { "stateId", static_cast<int>(p_boss->GetCurrentStateID()) },
-            };
-        }
-        info["timeScale"] = GameTime::GetTimeScale();
-        info["paused"] = GameTime::IsPaused();
-        return info;
-    });
-    m_upDebugBridgeServer->Start(L"\\\\.\\pipe\\senzan.debugbridge.control.v1");
+    StartDebugBridge();
 #endif
 
     // Combat基礎SEの購読登録(ヒット/パリィ/被弾の3種. Mainと同じアプリ寿命のため解除は不要).
-    // NOTE: 音源は暫定の生成プレースホルダー(Data\Sound\SE\*.wav. 著作権的に安全な正式素材への差し替えはユーザー判断).
+    // 音源は仮素材(Data\Sound\SE\*.wav).
     if (EventBus* p_event_bus = ServiceLocator::Get<EventBus>()) {
         p_event_bus->Subscribe<CombatHitEvent>([](const CombatHitEvent&) {
             if (SoundManager* p_sound_manager = ServiceLocator::Get<SoundManager>()) {
@@ -228,26 +201,7 @@ HRESULT Main::Create()
     m_upSceneManager->LoadData(SceneManager::eList::Title);
 
 #if _DEBUG
-    if (m_upDebugBridgeServer) {
-        m_upDebugBridgeServer->GetRegistry().Register("qa.fixed_status", "Fixed-step replay status",
-            [this](const nlohmann::json&) -> nlohmann::json {
-                GameplayReplayScene* p_replay = m_upSceneManager ? m_upSceneManager->GetDebugFixedReplay() : nullptr;
-                return p_replay ? p_replay->GetFixedQaStatus() : nlohmann::json{ { "available", false } };
-            });
-        m_upDebugBridgeServer->GetRegistry().Register("qa.fixed_step", "Run and save one fixed replay step",
-            [this](const nlohmann::json& payload) -> nlohmann::json {
-                GameplayReplayScene* p_replay = m_upSceneManager ? m_upSceneManager->GetDebugFixedReplay() : nullptr;
-                return p_replay ? p_replay->QueueFixedQaStep(payload) : nlohmann::json{ { "deferred", false }, { "reason", "fixed replay unavailable" } };
-            });
-        m_upDebugBridgeServer->GetRegistry().Register("qa.fixed_quit", "Exit a fixed-step replay",
-            [this](const nlohmann::json& payload) -> nlohmann::json {
-                GameplayReplayScene* p_replay = m_upSceneManager ? m_upSceneManager->GetDebugFixedReplay() : nullptr;
-                if (!p_replay || p_replay->IsFixedQaPending()) { return { { "accepted", false } }; }
-                const bool defer_exit = payload.value("deferExit", false);
-                if (!defer_exit) { PostQuitMessage(0); }
-                return { { "accepted", true }, { "exitDeferred", defer_exit } };
-            });
-    }
+    RegisterDebugReplay();
 #endif
 
     return S_OK;
@@ -266,23 +220,7 @@ void Main::Update()
     Profiler::ScopedTimer cpu_timer("CPU:Update");
 
 #if _DEBUG
-    // DebugBridge: 受信済み要求を実行し応答を積む(メインスレッド上でのみゲーム状態へ触れる).
-    if (m_upDebugBridgeServer) {
-        Profiler::TraceScope trace_bridge{ Profiler::eTraceStage::DebugBridgePump };
-        m_upDebugBridgeServer->Pump();
-    }
-#endif
-
-#if _DEBUG
-    // ドッキング対象のBegin()より先にホストを提出し、ImGuiのドッキング処理順を保証する.
-    // MainScene/AnimationTuningScene両方のパネルが同じドックレイアウトを共有する設計のため
-    // (DebugDockSpace.cpp参照. 両シーンは同時に存在しないので枠を奪い合わない)、
-    // シーン種別を問わず毎フレーム呼ぶ(以前はAnimationTuning限定だったため、通常プレイ中は
-    // ドッキングホストが一切提出されずLevel Editor等の全パネルが未ドッキングのまま散らばっていた).
-    if (!m_upSceneManager || !m_upSceneManager->IsTitleActive()) {
-        Profiler::TraceScope trace_dock{ Profiler::eTraceStage::DockHost };
-        DebugDockSpace::Draw();
-    }
+    UpdateDebug();
 #endif
 
     if (m_upSceneManager) {
@@ -335,20 +273,13 @@ void Main::Draw()
     constexpr bool show_rewind_in_game_view = false;
 #endif
 
-    // 全体の描画準備.
-    // ポストプロセス有効時はシーンをオフスクリーンへ描画し、後段のApply()でバックバッファへ合成する.
-    // 巻き戻り再生中はリングの保存画(既にポストプロセス適用済み)をそのまま出すため、二重掛けを避けて素通しにする.
+    // 巻き戻りの保存画にはポストプロセスを重ねない.
     const bool use_post_process = (m_upPostProcess != nullptr) && !is_rewind_frame;
     m_pDx12->BeginDraw(is_editor_scene || use_post_process || show_rewind_in_game_view);
 
-    // GPU:FrameのBeginはBeginDraw()より後で行う(BeginDraw()がこのフレーム用に
-    // コマンドリストをReset()するため、それより前に書き込んだタイムスタンプクエリは
-    // Reset()で握りつぶされ、記録されたことにならない. 結果としてGPU:Frameの開始値が
-    // 更新されず、Endだけが毎フレーム進むことで「経過時間がずっと増え続ける」ように
-    // 見えるバグになっていた).
+    // コマンドリストのリセット後にGPU計測を開始する.
     Profiler::Instance().GpuBegin("GPU:Frame");
 
-    // デバッグHUD(FPS・デルタタイム)はProfilerパネルへ統合済み(DebugHudは廃止).
 	if (!is_title_scene) {
 		DebugConsole::Draw();
 		Profiler::Instance().DrawImGui();
@@ -363,8 +294,7 @@ void Main::Draw()
     }
 
 	if (use_post_process && !is_editor_scene) {
-		// ポストプロセス(Bloom): シーンカラーを後処理してバックバッファへ出力する
-		// (内部でシーンカラー→SRV遷移・バックバッファ→RT設定まで行う. 続くImGuiはその上へ).
+		// シーンカラーを後処理してバックバッファへ出力.
 		Profiler::Instance().GpuBegin("GPU:PostProcess");
 		m_upPostProcess->Apply();
 		Profiler::Instance().GpuEnd("GPU:PostProcess");
@@ -375,8 +305,7 @@ void Main::Draw()
 	}
 	if (is_title_scene && m_upSceneManager) { m_upSceneManager->DrawTitleOverlay(); }
 
-	// 巻き戻り用にこのフレームの最終画(ポストプロセス適用後・ImGuiオーバーレイ前)をリングバッファへ保存する.
-	// バックバッファがRENDER_TARGETで最終画を保持しているこの位置でのみ正しくキャプチャできる.
+	// 後処理後、ImGui描画前の画面を巻き戻し用に保存する.
 	m_pDx12->CaptureForRewind();
 
     // ImGuiの描画コマンドを積む(他の描画がすべて終わった後、EndDraw前).
@@ -393,8 +322,7 @@ void Main::Draw()
 void Main::Release()
 {
 #if _DEBUG
-    // 通信スレッドがシーン/サービスへ触れないよう、最初にサーバーだけ停止する
-    // (DebugBridgeServerクラス自体が_DEBUG限定のためガードを揃える).
+    // シーンを解放する前に通信スレッドを停止する.
     if (m_upDebugBridgeServer) {
         m_upDebugBridgeServer->Stop();
         m_upDebugBridgeServer.reset();
@@ -465,7 +393,7 @@ void Main::Release()
 
 #if _DEBUG
     // オブジェクトの解放ミスを検出.
-    MyComPtr<ID3D12DebugDevice> debugDevice;
+    MyComPtr<ID3D12DebugDevice> debugDevice{};
     if (m_pDx12 && m_pDx12->GetDevice() &&
         SUCCEEDED(m_pDx12->GetDevice()->QueryInterface(IID_PPV_ARGS(debugDevice.GetAddressOf())))) {
         debugDevice->ReportLiveDeviceObjects(D3D12_RLDO_DETAIL);
@@ -799,13 +727,7 @@ int Main::Loop()
 #endif
     MSG msg = {};
     while (msg.message != WM_QUIT) {
-        // 溜まっているメッセージを全部先に捌いてからUpdate/Drawを1回だけ実行する.
-        // (旧実装は「メッセージが1つあれば1つ処理してUpdate/Drawを丸ごと1周スキップ」する
-        //  作りだったため、ThirdPersonCameraが毎フレーム呼ぶInput::CenterMouseCursor()の
-        //  自己発生WM_MOUSEMOVE等でメッセージが途切れないと、隔フレームでUpdate/Draw自体が
-        //  スキップされ続けていた。Present()自体は60fpsで呼ばれ続けるため計測上のFPSは
-        //  正常な60.0を示す一方、実際のワールド更新(カメラ追従位置等)は2フレームに1回しか
-        //  進まず、移動中の見た目が2:1でカクつく原因になっていた).
+        // メッセージを処理しきってから更新・描画する.
         while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
             TranslateMessage(&msg);
             DispatchMessage(&msg);
@@ -864,59 +786,14 @@ int Main::Loop()
             }
 
 #if _DEBUG
-            if (title_probe && m_upVirtualPad) {
-                const float axis = completed_frames == 16 || completed_frames == 25 ? -1.0f :
-                    (!title_exit_probe && (completed_frames == 34 || completed_frames == 37) ? 1.0f : 0.0f);
-                const VirtualPad::eGameAction held = completed_frames == 55 ? VirtualPad::eGameAction::Cancel : VirtualPad::eGameAction::None;
-                const float move_x = title_move_probe && completed_frames >= 75 ? 1.0f : 0.0f;
-                m_upVirtualPad->SetReplayInput(held, { move_x, axis });
-            }
+            if (title_probe) { SetTitleProbeInput(completed_frames, title_exit_probe, title_move_probe); }
 #endif
             Update();
             Draw();
 
 #if _DEBUG
-            if (title_probe) {
-                try {
-                    if (title_move_probe && (completed_frames == 75 || completed_frames == 91 || completed_frames == 110)) {
-                        Player* p_player = ServiceLocator::Get<Player>();
-                        if (!p_player || !m_upSceneManager) { throw std::runtime_error("Title move probe has no player"); }
-                        std::ofstream positions(title_probe_dir / "movement.csv", std::ios::app);
-                        if (completed_frames == 75) { positions << "frame,x,y,z,title\n"; }
-                        const DirectX::XMFLOAT3 position = p_player->GetPosition();
-                        positions << completed_frames << ',' << position.x << ',' << position.y << ',' << position.z << ','
-                            << (m_upSceneManager->IsTitleActive() ? 1 : 0) << '\n';
-                    }
-                    GameplayReplayScene::CaptureTitleProbe(title_probe_dir, static_cast<unsigned int>(completed_frames),
-                        static_cast<double>(completed_frames + 1) / 30.0);
-                    if (completed_frames >= (title_exit_probe ? 74 : (title_move_probe ? 110 : 96))) {
-                        PostQuitMessage(!title_exit_probe && m_upSceneManager && !m_upSceneManager->IsTitleActive() ? 0 : 1);
-                    }
-                }
-                catch (const std::exception& error) {
-                    std::ofstream error_file(title_probe_dir / "capture_error.txt");
-                    error_file << error.what();
-                    PostQuitMessage(1);
-                }
-            }
-            p_fixed_replay = m_upSceneManager ? m_upSceneManager->GetDebugFixedReplay() : nullptr;
-            if (p_fixed_replay && p_fixed_replay->IsFixedQaPending()) {
-                try {
-                    const nlohmann::json result = p_fixed_replay->FinishFixedQaStep();
-                    if (m_upDebugBridgeServer) { m_upDebugBridgeServer->CompleteFixedStep(result, true); }
-                }
-                catch (const std::exception& error) {
-                    p_fixed_replay->FailFixedQaStep(error.what());
-                    if (m_upDebugBridgeServer) { m_upDebugBridgeServer->CompleteFixedStep({ { "message", error.what() } }, false); }
-                }
-            }
-            else if (m_upDebugBridgeServer && m_upDebugBridgeServer->HasDeferredFixedStep()) {
-                m_upDebugBridgeServer->CompleteFixedStep({ { "message", "fixed replay scene changed" } }, false);
-                PostQuitMessage(1);
-            }
-            if (p_fixed_replay && !p_fixed_replay->GetFixedQaError().empty() && !p_fixed_replay->IsFixedQaReady()) {
-                PostQuitMessage(1);
-            }
+            if (title_probe) { CaptureTitleProbe(title_probe_dir, completed_frames, title_exit_probe, title_move_probe); }
+            FinishDebugReplay();
 #endif
 
             const float resource_wait_ms = std::chrono::duration<float, std::milli>(wait_end - wait_start).count();
@@ -1037,17 +914,13 @@ HRESULT Main::InitWindow(HINSTANCE hInstance, int x, int y, int width, int heigh
 // ウィンドウ関数（メッセージ毎の処理）.
 LRESULT CALLBACK Main::MsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    // hWndに関連付けられたCMainを取得.
-    // MEMO : ウィンドウが作成されるまでは nullptr になる可能性がある.
+    // ウィンドウ作成前は関連付け先がない.
     Main* pMain = reinterpret_cast<Main*>(GetWindowLongPtr(hWnd, GWLP_USERDATA));
 
     // ウィンドウが初めて作成された時.
     if (uMsg == WM_NCCREATE) {
-        // CREATESTRUCT構造体からCMainのポインタを取得.
         CREATESTRUCT* pCreateStruct = reinterpret_cast<CREATESTRUCT*>(lParam);
-        // SetWindowLongPtrを使用しhWndにCMainインスタンスを関連付ける.
         SetWindowLongPtr(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(pCreateStruct->lpCreateParams));
-        // デフォルトのウィンドウプロシージャを呼び出して処理を進める.
         return DefWindowProc(hWnd, uMsg, wParam, lParam);
     }
 
@@ -1079,9 +952,7 @@ LRESULT CALLBACK Main::MsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPara
 
             // キーボードが押されたとき.
         case WM_KEYDOWN:
-            // ESCはゲーム内ポーズ(VirtualPad::Pause)と兼用のため、単押しでは終了しない.
-            // 0.5秒以内の2連打(ダブルタップ)で終了する. 自動リピート押下は除外する
-            // (旧実装はESCを押すたびモーダル確認が出てポーズ操作と衝突していた).
+            // ポーズ操作と区別するため、ESCの0.5秒以内の2連打で終了する.
             if (wParam == VK_ESCAPE && (lParam & 0x40000000) == 0) {
                 static DWORD s_last_esc_tick = 0;
                 const DWORD now_tick = GetTickCount();
@@ -1099,3 +970,136 @@ LRESULT CALLBACK Main::MsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPara
 
     return DefWindowProc(hWnd, uMsg, wParam, lParam);
 }
+
+#if _DEBUG
+// デバッグ通信を開始.
+void Main::StartDebugBridge()
+{
+    // 外部エディタへ状態を通知する.
+    m_upDebugBridgeServer = std::make_unique<DebugBridgeServer>();
+    m_upDebugBridgeServer->SetRuntimeInfoResolver([]() -> nlohmann::json {
+        nlohmann::json info{};
+        if (Player* p_player = ServiceLocator::Get<Player>()) {
+            info["player"] = {
+                { "hp", p_player->GetHealth().GetHP() },
+                { "maxHp", p_player->GetHealth().GetMaxHP() },
+                { "stateId", static_cast<int>(p_player->GetCurrentStateID()) }, // State名はCombatDebugHudの対応表参照.
+                { "combo", p_player->GetCombo() },
+            };
+        }
+        if (Boss* p_boss = ServiceLocator::Get<Boss>()) {
+            info["boss"] = {
+                { "hp", p_boss->GetHealth().GetHP() },
+                { "maxHp", p_boss->GetHealth().GetMaxHP() },
+                { "stateId", static_cast<int>(p_boss->GetCurrentStateID()) },
+            };
+        }
+        info["timeScale"] = GameTime::GetTimeScale();
+        info["paused"] = GameTime::IsPaused();
+        return info;
+    });
+    m_upDebugBridgeServer->Start(L"\\\\.\\pipe\\senzan.debugbridge.control.v1");
+}
+
+// 固定ステップ検証用の要求を登録.
+void Main::RegisterDebugReplay()
+{
+    if (m_upDebugBridgeServer) {
+        m_upDebugBridgeServer->GetRegistry().Register("qa.fixed_status", "Fixed-step replay status",
+            [this](const nlohmann::json&) -> nlohmann::json {
+                GameplayReplayScene* p_replay = m_upSceneManager ? m_upSceneManager->GetDebugFixedReplay() : nullptr;
+                return p_replay ? p_replay->GetFixedQaStatus() : nlohmann::json{ { "available", false } };
+            });
+        m_upDebugBridgeServer->GetRegistry().Register("qa.fixed_step", "Run and save one fixed replay step",
+            [this](const nlohmann::json& payload) -> nlohmann::json {
+                GameplayReplayScene* p_replay = m_upSceneManager ? m_upSceneManager->GetDebugFixedReplay() : nullptr;
+                return p_replay ? p_replay->QueueFixedQaStep(payload) : nlohmann::json{ { "deferred", false }, { "reason", "fixed replay unavailable" } };
+            });
+        m_upDebugBridgeServer->GetRegistry().Register("qa.fixed_quit", "Exit a fixed-step replay",
+            [this](const nlohmann::json& payload) -> nlohmann::json {
+                GameplayReplayScene* p_replay = m_upSceneManager ? m_upSceneManager->GetDebugFixedReplay() : nullptr;
+                if (!p_replay || p_replay->IsFixedQaPending()) { return { { "accepted", false } }; }
+                const bool defer_exit = payload.value("deferExit", false);
+                if (!defer_exit) { PostQuitMessage(0); }
+                return { { "accepted", true }, { "exitDeferred", defer_exit } };
+            });
+    }
+}
+
+// タイトル検証用の入力を設定.
+void Main::SetTitleProbeInput(unsigned long long Frame, bool ExitProbe, bool MoveProbe)
+{
+    if (m_upVirtualPad) {
+        const float axis = Frame == 16 || Frame == 25 ? -1.0f :
+            (!ExitProbe && (Frame == 34 || Frame == 37) ? 1.0f : 0.0f);
+        const VirtualPad::eGameAction held = Frame == 55 ? VirtualPad::eGameAction::Cancel : VirtualPad::eGameAction::None;
+        const float move_x = MoveProbe && Frame >= 75 ? 1.0f : 0.0f;
+        m_upVirtualPad->SetReplayInput(held, { move_x, axis });
+    }
+}
+
+// タイトル検証の画像と移動位置を保存.
+void Main::CaptureTitleProbe(const std::filesystem::path& Directory, unsigned long long Frame, bool ExitProbe, bool MoveProbe)
+{
+    try {
+        if (MoveProbe && (Frame == 75 || Frame == 91 || Frame == 110)) {
+            Player* p_player = ServiceLocator::Get<Player>();
+            if (!p_player || !m_upSceneManager) { throw std::runtime_error("Title move probe has no player"); }
+            std::ofstream positions(Directory / "movement.csv", std::ios::app);
+            if (Frame == 75) { positions << "frame,x,y,z,title\n"; }
+            const DirectX::XMFLOAT3 position = p_player->GetPosition();
+            positions << Frame << ',' << position.x << ',' << position.y << ',' << position.z << ','
+                << (m_upSceneManager->IsTitleActive() ? 1 : 0) << '\n';
+        }
+        GameplayReplayScene::CaptureTitleProbe(Directory, static_cast<unsigned int>(Frame),
+            static_cast<double>(Frame + 1) / 30.0);
+        if (Frame >= (ExitProbe ? 74 : (MoveProbe ? 110 : 96))) {
+            PostQuitMessage(!ExitProbe && m_upSceneManager && !m_upSceneManager->IsTitleActive() ? 0 : 1);
+        }
+    }
+    catch (const std::exception& error) {
+        std::ofstream error_file(Directory / "capture_error.txt");
+        error_file << error.what();
+        PostQuitMessage(1);
+    }
+}
+
+// 固定ステップ検証の結果を通知.
+void Main::FinishDebugReplay()
+{
+    GameplayReplayScene* p_fixed_replay = m_upSceneManager ? m_upSceneManager->GetDebugFixedReplay() : nullptr;
+    if (p_fixed_replay && p_fixed_replay->IsFixedQaPending()) {
+        try {
+            const nlohmann::json result = p_fixed_replay->FinishFixedQaStep();
+            if (m_upDebugBridgeServer) { m_upDebugBridgeServer->CompleteFixedStep(result, true); }
+        }
+        catch (const std::exception& error) {
+            p_fixed_replay->FailFixedQaStep(error.what());
+            if (m_upDebugBridgeServer) { m_upDebugBridgeServer->CompleteFixedStep({ { "message", error.what() } }, false); }
+        }
+    }
+    else if (m_upDebugBridgeServer && m_upDebugBridgeServer->HasDeferredFixedStep()) {
+        m_upDebugBridgeServer->CompleteFixedStep({ { "message", "fixed replay scene changed" } }, false);
+        PostQuitMessage(1);
+    }
+    if (p_fixed_replay && !p_fixed_replay->GetFixedQaError().empty() && !p_fixed_replay->IsFixedQaReady()) {
+        PostQuitMessage(1);
+    }
+}
+
+// デバッグ要求とドッキングホストを更新.
+void Main::UpdateDebug()
+{
+    // ゲーム状態に触れる要求はメインスレッドで処理する.
+    if (m_upDebugBridgeServer) {
+        Profiler::TraceScope trace_bridge{ Profiler::eTraceStage::DebugBridgePump };
+        m_upDebugBridgeServer->Pump();
+    }
+
+    // 各パネルのBeginより先にドッキングホストを描画する.
+    if (!m_upSceneManager || !m_upSceneManager->IsTitleActive()) {
+        Profiler::TraceScope trace_dock{ Profiler::eTraceStage::DockHost };
+        DebugDockSpace::Draw();
+    }
+}
+#endif

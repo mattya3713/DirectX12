@@ -82,11 +82,23 @@
         "Main"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "Main"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; Main and WinMain compiled",
+        "Reviewed constructor member order and debug bridge/title/fixed replay ordering against original diff",
+        "BOM and diff check passed; full link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: Mainの初期化とデバッグ処理を整理"
+      ],
+      "exceptions": [
+        "Window initialization and frame-wait debug conditions remain inline to preserve early returns and display ordering; no runtime verification",
+        "WM_DESTROY assumes graphics initialization; existing behavior retained",
+        "Probe state and free function tracked separately; public InitWindow x/y currently unused and centering retained"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_GameLoop/Time/GameTime.h",
@@ -5244,6 +5256,36 @@
         "Explicit constructor removes aggregate status; tracked callers use default initialization",
         "Existing Empty and Count names retained to preserve interface"
       ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_GameLoop/Main.cpp#BackBufferResizeProbeState",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_GameLoop/Main.cpp"
+      ],
+      "declarations": [
+        "BackBufferResizeProbeState"
+      ],
+      "discovery": "Debug probe state",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_GameLoop/Main.cpp#RunBackBufferResizeProbe",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_GameLoop/Main.cpp"
+      ],
+      "declarations": [
+        "RunBackBufferResizeProbe"
+      ],
+      "discovery": "Debug probe free function",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
     }
   ]
 }
