@@ -5677,17 +5677,18 @@
     {
       "id": "DirectX12/SourceCode/99_Utility/Singleton/SingletonTemplate.h",
       "files": [
-        "DirectX12/SourceCode/99_Utility/Singleton/SingletonTemplate.h"
+        "DirectX12/SourceCode/99_Utility/Singleton/SingletonTemplate.h",
+        "DirectX12/Tools/Tests/SingletonTest.cpp"
       ],
       "declarations": [
         "Singleton"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Singleton template, derived KeyDebbuger and initialization semantics reviewed",
+      "status": "committed",
+      "reviewed_classes": ["Singleton", "TestSingleton"],
+      "verification": ["Debug/Release standalone /W4 /WX tests check concurrent first access, identity and copy prohibition; Debug/Release x64 ClCompile passed"],
+      "commits": ["subject: Singletonの宣言と検証を整理"],
+      "exceptions": ["Class date uses earliest available file history 2025/05/12", "GetInstance is not noexcept because T construction can throw; default initialization retained to preserve T semantics", "Game link and runtime not verified"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Sound/SoundManager.h",
