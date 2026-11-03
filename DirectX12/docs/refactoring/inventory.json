@@ -1830,11 +1830,18 @@
         "Character"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": [
+        "Character"
+      ],
+      "verification": [
+        "Reviewed collider registration, hit history, damage and body push paths; moved profile and trace defaults to constructor preserving values",
+        "Debug/Release x64 ClCompile succeeded without reported warnings; constructor retains existing values; no runtime or full link"
+      ],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "ApplyDamage is noexcept but invokes non-noexcept health callbacks and virtual OnDamaged; exception path needs review; game and collider runtime behavior not tested"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/CharacterAccessKeys.h",

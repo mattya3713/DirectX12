@@ -179,7 +179,7 @@ protected:
 
 	CapsuleCollider m_DamageCollider; // 被弾判定(常時CollisionDetectorに登録される).
 	CapsuleCollider m_AttackCollider; // 攻撃判定(既定で非アクティブ. 攻撃系Stateが有効/無効を切り替える).
-	CapsuleCollider m_SecondaryAttackCollider;
+	CapsuleCollider m_SecondaryAttackCollider; // 二本目の武器判定.
 	CapsuleCollider m_BodyCollider;   // 実体判定(押し出し専用. ダメージ判定とは無関係. 常時アクティブ).
 
 	// 相手コライダーごとに最後にダメージを適用した攻撃の有効化ID
@@ -187,8 +187,8 @@ protected:
 	std::map<const ColliderBase*, std::uint32_t> m_ProcessedAttackIds;
 
 private:
-	AttackProfile m_AttackProfile = AttackProfile::Default;
-	DirectX::XMFLOAT3 m_AttackTraceEndPosition{};
+	AttackProfile m_AttackProfile; // 攻撃判定の形状.
+	DirectX::XMFLOAT3 m_AttackTraceEndPosition; // 記録した武器軌跡の終点位置.
 	// 今回受理した攻撃だけを保持する。コライダーは所有しない。
 	struct AcceptedAttack
 	{

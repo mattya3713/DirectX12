@@ -43,12 +43,17 @@ namespace
 }
 #endif
 
+// 初期化.
 Character::Character()
 	: m_Health         { 100.0f }
 	, m_DamageCollider { &GetTransform() }
 	, m_AttackCollider { &GetTransform() }
 	, m_SecondaryAttackCollider { &GetTransform() }
 	, m_BodyCollider   { &GetTransform() }
+	, m_ProcessedAttackIds {}
+	, m_AttackProfile { AttackProfile::Default }
+	, m_AttackTraceEndPosition {}
+	, m_AcceptedAttacks {}
 {
 	m_DamageCollider.SetRadius(0.5f);
 	m_DamageCollider.SetHeight(2.0f);
@@ -77,6 +82,7 @@ Character::Character()
 	}
 }
 
+// 終了.
 Character::~Character()
 {
 	if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>())
@@ -88,6 +94,7 @@ Character::~Character()
 	}
 }
 
+// 更新.
 void Character::Update()
 {
 	MeshObject::Update();
