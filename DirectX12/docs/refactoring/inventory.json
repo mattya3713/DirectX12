@@ -966,11 +966,12 @@
         "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics",
         "Implementation code matches after private bool-array rename and relocating original 6 defaults; two-window IDs, sampling and exit deferral preserved",
         "Array extents and zero initialization retained; declaration order and inherited copy prohibition reviewed",
-        "Missing class date obtained from introduction commit 8b90fb0 (2026-08-13); GetStateID noexcept verified",
-        "Full link and runtime not verified"
+        "Full link and runtime not verified",
+        "2026-11-03 re-audit: metadata date corrected to class introduction dffc26f (2026-08-23), rather than older file identity followed through rename; non-comment code unchanged"
       ],
       "commits": [
-        "86df3a3"
+        "86df3a3",
+        "subject: docs: SpinAttackの作成日をクラス導入履歴へ訂正"
       ],
       "exceptions": []
     },
