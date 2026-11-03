@@ -5468,14 +5468,22 @@
         "CapsuleCollider::SegmentSample"
       ],
       "discovery": "Nested aggregate trace data separated from CapsuleCollider class review",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [
-        "Aggregate declarations/defaults unchanged during owning class refactor"
+      "status": "committed",
+      "reviewed_classes": [
+        "CapsuleCollider::Pose",
+        "CapsuleCollider::SegmentSample"
       ],
-      "commits": [],
+      "verification": [
+        "Aggregate declarations/defaults unchanged during owning class refactor",
+        "Comment and whitespace-only diff checked; member names, order, defaults and aggregate status preserved",
+        "Creation date taken from 2370ed4 introduction; owner class CPU differential probe recorded in 188ad1d"
+      ],
+      "commits": [
+        "subject: docs: カプセル判定の軌跡データを整理"
+      ],
       "exceptions": [
-        "Preserve brace initialization and SegmentSample FrameFraction default=1 when reviewing"
+        "Aggregate member initializers retained for brace initialization and frame fraction default",
+        "Collision gameplay runtime not re-tested for comment-only changes"
       ]
     },
     {

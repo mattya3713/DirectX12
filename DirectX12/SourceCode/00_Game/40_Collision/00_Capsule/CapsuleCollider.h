@@ -17,20 +17,31 @@ class CapsuleCollider final : public ColliderBase
 public:
 	static constexpr std::size_t MAXIMUM_TRACE_SAMPLES = 64;
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : カプセルの位置と形状.
+	**********************************************************************************/
 	struct Pose
 	{
-		DirectX::XMFLOAT3 Center{};
-		float Radius = 0.0f;
-		float Height = 0.0f;
+		DirectX::XMFLOAT3 Center {}; // 中心位置.
+		float Radius = 0.0f;         // 半径.
+		float Height = 0.0f;         // 両端の半球を含む全高.
 	};
+
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : フレーム内の判定軌跡の一地点.
+	**********************************************************************************/
 	struct SegmentSample
 	{
-		DirectX::XMFLOAT3 Start{};
-		DirectX::XMFLOAT3 End{};
-		float Radius = 0.0f;
-		float FrameFraction = 1.0f;
-		std::uint32_t SourceActivationId = 0;
-		bool SweepSphereFromPrevious = false;
+		DirectX::XMFLOAT3 Start {};               // 線分の始点.
+		DirectX::XMFLOAT3 End {};                 // 線分の終点.
+		float Radius = 0.0f;                      // 半径.
+		float FrameFraction = 1.0f;               // フレーム内の位置(0〜1).
+		std::uint32_t SourceActivationId = 0;     // 元の攻撃判定の有効化ID.
+		bool SweepSphereFromPrevious = false;     // 前の地点から球を連続移動させるか.
 	};
 
 public:
