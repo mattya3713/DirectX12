@@ -36,11 +36,11 @@ namespace BossState {
 		// リアクションの再生を進める.
 		void UpdateAnimation(float Delta);
 
-		/**
-		 * @brief リアクションのモーションを選択.
-		 * @param pClipName : クリップ名.
-		 * @param Speed     : 再生速度の倍率.
-		 */
+		/**********************************************************
+		* @brief     : リアクションのモーションを選択.
+		* @param[in] : pClipName クリップ名.
+		* @param[in] : Speed     再生速度の倍率.
+		**********************************************************/
 		void SelectAnimation(const char* pClipName, float Speed);
 
 	private:
