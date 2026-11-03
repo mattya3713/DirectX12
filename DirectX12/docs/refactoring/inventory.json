@@ -969,7 +969,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BossのSpinAttackステートを規約へ統一"
+        "86df3a3"
       ],
       "exceptions": []
     },
@@ -999,10 +999,20 @@
         "Shout"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
+      "status": "committed",
+      "reviewed_classes": [
+        "BossState::Shout"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "All 4 non-constructor bodies unchanged; 3 original scalar defaults retained in constructor",
+        "Clip helper definition moved to match header order; phase transition loop and deferred push interval preserved",
+        "Missing class date obtained from introduction commit 2370ed4 (2026-11-02); GetStateID noexcept verified",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BossのShoutステートを規約へ統一"
+      ],
       "exceptions": []
     },
     {
