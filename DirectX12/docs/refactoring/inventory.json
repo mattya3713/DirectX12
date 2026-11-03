@@ -496,10 +496,20 @@
         "ComboInputBuffer"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
+      "status": "committed",
+      "reviewed_classes": [
+        "ComboInputBuffer"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0, no compiler warnings or errors; Combat and Dodge consumers rebuilt",
+        "Only 0.0f member default relocated to constructor; remaining non-comment code identical",
+        "2-argument Update documented; existing author/date preserved",
+        "Value-only buffer: copying remains valid; no design pattern invented",
+        "UTF-8 BOM and git diff --check passed; link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: ComboInputBufferの初期化と引数説明を整理"
+      ],
       "exceptions": []
     },
     {
@@ -1243,7 +1253,7 @@
       ],
       "commits": [
         "1dbac6f",
-        "subject: refactor: BossStateBaseのID取得をnoexceptへ統一"
+        "eae24f4"
       ],
       "exceptions": [
         "Animation methods retain existing exception specifications; called animation operations are not proven nonthrowing"

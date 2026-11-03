@@ -11,10 +11,17 @@
 class ComboInputBuffer final
 {
 public:
-	ComboInputBuffer() noexcept = default;
+	ComboInputBuffer() noexcept
+		: m_RemainingTime	{ 0.0f }
+	{
+	}
 	~ComboInputBuffer() noexcept = default;
 
-	// 保留時間を進めて立ち上がりを記録する(ゲーム時間基準).
+	/**
+	 * @brief 先行入力の保留時間を更新.
+	 * @param DeltaTime : ゲーム時間の経過秒.
+	 * @param IsPressed : 今フレームに押されたか.
+	 */
 	void Update(float DeltaTime, bool IsPressed) noexcept
 	{
 		if (!std::isfinite(DeltaTime) || DeltaTime < 0.0f || DeltaTime > 0.25f)
@@ -44,5 +51,5 @@ public:
 	void Clear() noexcept { m_RemainingTime = 0.0f; }
 
 private:
-	float m_RemainingTime = 0.0f; // 保留の残り時間(秒).
+	float m_RemainingTime; // 保留の残り時間(秒).
 };
