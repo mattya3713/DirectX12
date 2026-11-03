@@ -1063,7 +1063,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: MoveContinueの初期化と宣言順を整理"
+        "c1a8149"
       ],
       "exceptions": [
         "Existing private phase enum retained for progression; unsigned char replaced by identical target uint8_t",
@@ -1165,11 +1165,24 @@
         "Dead"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BossState::Dead"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile exit 0, no compiler warnings or errors",
+        "cpp non-comment code unchanged; declaration order and State pattern reviewed",
+        "Existing class date and author retained; obsolete no-death-effect claim replaced with actual ragdoll behavior",
+        "GetStateID returns enum literal and is noexcept; base deletes copying",
+        "Both files UTF-8 BOM and git diff --check passed",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BossのDeadコメントと宣言を整理"
+      ],
+      "exceptions": [
+        "Enter calls animation/ragdoll operations not guaranteed noexcept; original exception contract retained"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/40_ParryReaction/ParryReaction.h",

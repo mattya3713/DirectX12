@@ -4,18 +4,20 @@
 
 namespace BossState {
 
+// 初期化.
 Dead::Dead(Boss* pOwner) noexcept
-	: BossStateBase(pOwner)
+	: BossStateBase	( pOwner )
 {
 }
 
+// 死亡モーションとラグドールを開始.
 void Dead::Enter()
 {
 	ApplyNamedClip("boss_die");
 	GetBoss()->SetAttackColliderActive(false);
 	GetBoss()->SetDamageColliderActive(false);
 
-	// Boss撃破時にラグドールを起動する(攻撃判定/AIは既に無効化済み).
+	// 攻撃・被弾判定を止めてからラグドールを起動.
 	GetBoss()->ActivateDeathRagdoll();
 }
 

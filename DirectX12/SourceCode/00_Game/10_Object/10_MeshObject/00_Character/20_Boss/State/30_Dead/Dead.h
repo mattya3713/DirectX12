@@ -7,8 +7,8 @@ namespace BossState {
 	/**********************************************************************************
 	* @author    : mattya3713.
 	* @date      : 2026/08/13.
-	* @brief     : Bossの死亡ステート. 攻撃/被弾判定を止めてその場に残り続ける
-	*            : (消滅・撃破演出・シーンクリア通知は未実装).
+	* @brief     : 攻撃・被弾判定を止めてラグドールへ移る死亡ステート.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class Dead final : public BossStateBase
@@ -17,9 +17,10 @@ namespace BossState {
 		explicit Dead(Boss* pOwner) noexcept;
 		~Dead() override = default;
 
-		BossState::eID GetStateID() const override { return BossState::eID::Dead; }
-
 		void Enter() override;
+
+		// ステートIDの設定.
+		BossState::eID GetStateID() const noexcept override { return BossState::eID::Dead; }
 	};
 
 } // namespace BossState
