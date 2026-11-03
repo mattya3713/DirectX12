@@ -816,7 +816,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BossのIdleステートを規約へ統一"
+        "e2cc1f2"
       ],
       "exceptions": []
     },
@@ -830,11 +830,25 @@
         "Move"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BossState::Move"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "All 7 method bodies compared; 5 relocated defaults retained; only noexcept, constructor initializers and empty sentinel case added",
+        "MSVC x64 static_assert probe: sizeof and alignof match legacy phase-enum/member layout",
+        "IsClipFinished noexcept confirmed from nonthrowing animation getters; phase values remain 0 through 3 with _MAX=4",
+        "No phase serialization or raw external access found in current usage; class constructed as shared_ptr by Boss",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BossのMoveステートを規約へ統一"
+      ],
+      "exceptions": [
+        "Private phase enum retained to model the existing state progression without exposing it as public API",
+        "Layout probe is a local ignored verification artifact: .ai-project/technical/refactor_move_layout_20261103.cpp"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/20_Attack/Attack.h",

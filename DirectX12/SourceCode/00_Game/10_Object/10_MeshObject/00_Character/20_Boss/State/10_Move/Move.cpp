@@ -10,6 +10,7 @@
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossDecision.h"
 
 namespace {
+	// 座標の各成分が有限か.
 	bool IsFinite(const DirectX::XMFLOAT3& Position) noexcept
 	{
 		return std::isfinite(Position.x) && std::isfinite(Position.y) && std::isfinite(Position.z);
@@ -18,11 +19,18 @@ namespace {
 
 namespace BossState {
 
+// 初期化.
 Move::Move(Boss* pOwner) noexcept
-	: BossStateBase(pOwner)
+	: BossStateBase				( pOwner )
+	, m_Phase					{ ePhase::Start }
+	, m_AttackDecisionElapsed	{ 0.0f }
+	, m_BaseAngle				{ 0.0f }
+	, m_RotationAngle			{ 0.0f }
+	, m_RotationDirection		{ 1.0f }
 {
 }
 
+// 接近を始める状態へ戻す.
 void Move::Enter()
 {
 	m_Phase = ePhase::Start;
@@ -35,29 +43,7 @@ void Move::Enter()
 	FaceTarget();
 }
 
-void Move::PlayMovementClip(const char* Name, bool Loop, float Speed) const
-{
-	ApplyNamedClip(Name);
-	GetBoss()->SetAnimationLooping(Loop);
-	GetBoss()->SetAnimPlaybackSpeed(Speed);
-}
-
-bool Move::IsClipFinished() const
-{
-	const float duration = GetBoss()->GetCurrentAnimationDurationSeconds();
-	const float seconds = GetBoss()->GetCurrentAnimationSeconds();
-	return std::isfinite(duration) && duration > 0.0f && std::isfinite(seconds) && seconds >= duration;
-}
-
-void Move::FaceTarget() const
-{
-	if (!IsFinite(GetBoss()->GetPosition()) || !IsFinite(GetBoss()->GetTargetPos()) ||
-		DistanceSqToTargetXZ() <= 1.0e-8f) { return; }
-	Transform transform = GetBoss()->GetTransform();
-	transform.Rotation.y = DirectX::XMConvertToRadians(AngleToTargetDeg());
-	GetBoss()->SetTransform(transform);
-}
-
+// 間合いを調整し、次の行動を選ぶ.
 void Move::Update()
 {
 	const float delta_time = GameTime::GetDeltaTime();
@@ -72,6 +58,7 @@ void Move::Update()
 	const double dz = static_cast<double>(target.z) - position.z;
 	const double distance = std::hypot(dx, dz);
 
+	// 接近開始・直進・停止・横移動の順に進める.
 	switch (m_Phase)
 	{
 	case ePhase::Start:
@@ -126,6 +113,8 @@ void Move::Update()
 		}
 		break;
 	}
+	case ePhase::_MAX:
+		break;
 	}
 
 	FaceTarget();
@@ -137,10 +126,37 @@ void Move::Update()
 	}
 }
 
+// 攻撃判定と再生速度を戻す.
 void Move::Exit()
 {
 	GetBoss()->SetAttackColliderActive(false);
 	GetBoss()->SetAnimPlaybackSpeed(1.0f);
+}
+
+// 移動アニメーションの再生条件を設定.
+void Move::PlayMovementClip(const char* Name, bool Loop, float Speed) const
+{
+	ApplyNamedClip(Name);
+	GetBoss()->SetAnimationLooping(Loop);
+	GetBoss()->SetAnimPlaybackSpeed(Speed);
+}
+
+// 再生中のクリップが終端に達したか.
+bool Move::IsClipFinished() const noexcept
+{
+	const float duration = GetBoss()->GetCurrentAnimationDurationSeconds();
+	const float seconds = GetBoss()->GetCurrentAnimationSeconds();
+	return std::isfinite(duration) && duration > 0.0f && std::isfinite(seconds) && seconds >= duration;
+}
+
+// ターゲットへ向き直る.
+void Move::FaceTarget() const
+{
+	if (!IsFinite(GetBoss()->GetPosition()) || !IsFinite(GetBoss()->GetTargetPos()) ||
+		DistanceSqToTargetXZ() <= 1.0e-8f) { return; }
+	Transform transform = GetBoss()->GetTransform();
+	transform.Rotation.y = DirectX::XMConvertToRadians(AngleToTargetDeg());
+	GetBoss()->SetTransform(transform);
 }
 
 } // namespace BossState
