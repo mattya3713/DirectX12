@@ -102,17 +102,26 @@ ALIASES += pattern="\par Design Pattern:^^"
 
 ### 関数コメント
 
-関数名とクラス内での役割から処理が明らかな場合、関数コメントは省略する。`Update`・`Draw`・`Clear`などが該当する。説明が必要な引数なし関数には直前に`// 処理の説明.`を置く。引数のある公開関数はDoxygen形式で概要とすべての引数を記し、戻り値がある場合は`@return`で意味を書く。各引数は`@param 引数名: 説明`の形で記す。Getter・Setterは次の共通コメント形式を使い、片方だけでも同じコメントを書く。非公開関数は引数が1個なら行コメント、2個以上ならDoxygen形式にする。コンストラクタには通常コメントを付けない。
+公開・非公開で形式を分けず、引数の数と説明の必要性で決める。Getter・Setterは下記の共通コメント形式、コンストラクタは通常コメントなしとする。
+
+- 引数なし: 必要な説明を`// 処理の説明.`で書く。`Update`・`Draw`・`Clear`など名前と役割から明らかな宣言コメントは省略する。
+- 引数1個: 引数の内容が自明なら行コメントにする。内容の補足が必要ならDoxygen形式にする。
+- 引数2個以上: Doxygen形式にする。
+- Doxygenを書く場合はすべての引数を`@param 引数名: 説明`で記し、コロンの位置を揃える。戻り値があれば`@return`で意味を書く。
 
 ```cpp
 // 更新.
 void Update();
 
+// ダメージを与える.
+void ApplyDamage(float Damage);
+
 /**
  * @brief ダメージを与える.
- * @param Damage: ダメージ量.
+ * @param Damage : ダメージ量.
+ * @param Power  : ノックバックの強さ.
  */
-void ApplyDamage(float Damage);
+void ApplyDamage(float Damage, float Power);
 
 // 方向を更新.
 void SetDirection(float Direction);
