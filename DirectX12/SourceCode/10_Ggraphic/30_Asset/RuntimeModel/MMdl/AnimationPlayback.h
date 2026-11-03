@@ -17,7 +17,7 @@ namespace MmdlPlayback {
 inline float AdvanceTime(float Current, float Duration, float Delta, bool Loop) noexcept
 {
 	if (Duration <= 0.0f) { return 0.0f; }
-	const float next = Current + (std::max)(Delta, 0.0f);
+	const float next{ Current + (std::max)(Delta, 0.0f) };
 	return Loop ? std::fmod(next, Duration) : (std::min)(next, Duration);
 }
 
@@ -35,13 +35,13 @@ inline DirectX::XMVECTOR InterpolateVector3Keys(
 	if (Time <= static_cast<float>(Keys.front().Time)) { return DirectX::XMLoadFloat3(&Keys.front().Value); }
 	if (Time >= static_cast<float>(Keys.back().Time))  { return DirectX::XMLoadFloat3(&Keys.back().Value); }
 
-	for (size_t i = 0; i + 1 < Keys.size(); ++i)
+	for (size_t i{ 0 }; i + 1 < Keys.size(); ++i)
 	{
-		const float t0 = static_cast<float>(Keys[i].Time);
-		const float t1 = static_cast<float>(Keys[i + 1].Time);
+		const float t0{ static_cast<float>(Keys[i].Time) };
+		const float t1{ static_cast<float>(Keys[i + 1].Time) };
 		if (Time < t0 || Time > t1) { continue; }
 
-		const float t = (t1 > t0) ? (Time - t0) / (t1 - t0) : 0.0f;
+		const float t{ (t1 > t0) ? (Time - t0) / (t1 - t0) : 0.0f };
 		return DirectX::XMVectorLerp(DirectX::XMLoadFloat3(&Keys[i].Value), DirectX::XMLoadFloat3(&Keys[i + 1].Value), t);
 	}
 	return DefaultValue;
@@ -61,13 +61,13 @@ inline DirectX::XMVECTOR InterpolateQuaternionKeys(
 	if (Time <= static_cast<float>(Keys.front().Time)) { return DirectX::XMLoadFloat4(&Keys.front().Value); }
 	if (Time >= static_cast<float>(Keys.back().Time))  { return DirectX::XMLoadFloat4(&Keys.back().Value); }
 
-	for (size_t i = 0; i + 1 < Keys.size(); ++i)
+	for (size_t i{ 0 }; i + 1 < Keys.size(); ++i)
 	{
-		const float t0 = static_cast<float>(Keys[i].Time);
-		const float t1 = static_cast<float>(Keys[i + 1].Time);
+		const float t0{ static_cast<float>(Keys[i].Time) };
+		const float t1{ static_cast<float>(Keys[i + 1].Time) };
 		if (Time < t0 || Time > t1) { continue; }
 
-		const float t = (t1 > t0) ? (Time - t0) / (t1 - t0) : 0.0f;
+		const float t{ (t1 > t0) ? (Time - t0) / (t1 - t0) : 0.0f };
 		return DirectX::XMQuaternionSlerp(DirectX::XMLoadFloat4(&Keys[i].Value), DirectX::XMLoadFloat4(&Keys[i + 1].Value), t);
 	}
 	return DefaultValue;
@@ -85,9 +85,9 @@ inline DirectX::XMMATRIX SampleBoneLocalTransform(const XSkeleton::Bone& Bone,
 	const XSkeleton::BoneAnimation* pAnimation, float Time) noexcept
 {
 	if (!pAnimation) { return DirectX::XMLoadFloat4x4(&Bone.LocalBindMatrix); }
-	const DirectX::XMVECTOR rotation = InterpolateQuaternionKeys(pAnimation->RotationKeys, Time, DirectX::XMQuaternionIdentity());
-	const DirectX::XMVECTOR scale = InterpolateVector3Keys(pAnimation->ScaleKeys, Time, DirectX::XMVectorSet(1.0f, 1.0f, 1.0f, 0.0f));
-	const DirectX::XMVECTOR translation = InterpolateVector3Keys(pAnimation->PositionKeys, Time, DirectX::XMVectorZero());
+	const DirectX::XMVECTOR rotation{ InterpolateQuaternionKeys(pAnimation->RotationKeys, Time, DirectX::XMQuaternionIdentity()) };
+	const DirectX::XMVECTOR scale{ InterpolateVector3Keys(pAnimation->ScaleKeys, Time, DirectX::XMVectorSet(1.0f, 1.0f, 1.0f, 0.0f)) };
+	const DirectX::XMVECTOR translation{ InterpolateVector3Keys(pAnimation->PositionKeys, Time, DirectX::XMVectorZero()) };
 	return DirectX::XMMatrixAffineTransformation(scale, DirectX::XMVectorZero(), rotation, translation);
 }
 

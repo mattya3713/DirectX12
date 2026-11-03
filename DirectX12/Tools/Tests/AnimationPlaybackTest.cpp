@@ -37,6 +37,15 @@ int main()
 		{}, {}, start, end, &blend) || std::fabs(start.y - 1.0f) > 0.0001f ||
 		std::fabs(start.x - 2.0f) > 0.0001f) { return 3; }
 
+	const unsigned char upper_mask[] { 0, 1 };
+	blend.UpperMask = upper_mask;
+	blend.UpperDuration = 0.05f;
+	if (!MmdlPlayback::TrySampleBoneSegment(skeleton, clip, 1, 5.0f,
+		{}, {}, start, end, &blend) || std::fabs(start.y - 2.0f) > 0.0001f) { return 6; }
+	blend.UpperDuration = 0.0f;
+	if (!MmdlPlayback::TrySampleBoneSegment(skeleton, clip, 1, 5.0f,
+		{}, {}, start, end, &blend) || std::fabs(start.y - 2.0f) > 0.0001f) { return 7; }
+
 	start = { 7.0f, 8.0f, 9.0f };
 	end = { 10.0f, 11.0f, 12.0f };
 	if (MmdlPlayback::TrySampleUnblendedBoneSegment(skeleton, clip, 1,
