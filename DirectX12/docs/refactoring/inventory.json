@@ -809,7 +809,9 @@
       "reviewed_classes": [],
       "verification": [],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "Existing ignored .ai-project/technical/tests/dodge_root_motion_test.cpp fails compilation: references removed DodgeRootMotion::Progress; needs separate test review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/40_KnockBack/KnockBack.h",
@@ -1118,11 +1120,22 @@
         "LegacySnowballMotion"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacySnowballMotion"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Trajectory formulas and evaluation order preserved by diff review",
+        "BOM and diff check passed; motion runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: LegacySnowballMotionを整理"
+      ],
+      "exceptions": [
+        "Public constants retain names for existing callers; operation order retained to preserve floating-point results",
+        "No behavior or performance improvement claimed"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/00_Idle/Idle.h",
@@ -6080,7 +6093,7 @@
         "BOM and diff check passed; runtime and linking not verified"
       ],
       "commits": [
-        "subject: refactor: FinisherKeyを整理"
+        "97a6c6f"
       ],
       "exceptions": [
         "Friend is necessary to restrict finisher consumption to MainScene"
