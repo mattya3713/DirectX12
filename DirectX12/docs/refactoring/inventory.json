@@ -5325,11 +5325,37 @@
         "BOM and diff check passed; title animation runtime not verified"
       ],
       "commits": [
-        "subject: refactor: TitleSceneのMotionKeyを整理"
+        "ee3b449"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked usage default constructs the key",
         "TitleScene and MotionTrack remain pending"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/00_Title/TitleScene.h#MotionTrack",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/00_Title/TitleScene.h"
+      ],
+      "declarations": [
+        "TitleScene::MotionTrack"
+      ],
+      "discovery": "Nested title animation track separated from scene review",
+      "status": "committed",
+      "reviewed_classes": [
+        "TitleScene::MotionTrack"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors",
+        "Default values and non-owning pointer retained; tracked usage default constructs then moves track",
+        "BOM and diff check passed; title animation runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: TitleSceneのMotionTrackを整理"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; tracked usage default constructs the track",
+        "TitleScene remains pending"
       ]
     }
   ]

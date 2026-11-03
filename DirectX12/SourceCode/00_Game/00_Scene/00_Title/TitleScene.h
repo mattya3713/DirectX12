@@ -169,10 +169,22 @@ private:
 		std::array<float, 4> Ease; // 補間曲線.
 		bool HasEase;              // 補間曲線の指定があるか.
 	};
-	struct MotionTrack {
-		float* pValue = nullptr;
-		float Elapsed = 0.0f;
-		std::vector<MotionKey> Keys;
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : タイトル演出の再生状態.
+	**********************************************************************************/
+	struct MotionTrack final {
+		MotionTrack()
+			: pValue  { nullptr }
+			, Elapsed { 0.0f }
+			, Keys    { }
+		{
+		}
+
+		float* pValue;               // 更新対象の非所有参照.
+		float Elapsed;               // 経過時間(ミリ秒).
+		std::vector<MotionKey> Keys; // 再生するキーフレーム.
 	};
 
 	static float* FindProperty(UIElementDesc& Element, const std::string& Property)
