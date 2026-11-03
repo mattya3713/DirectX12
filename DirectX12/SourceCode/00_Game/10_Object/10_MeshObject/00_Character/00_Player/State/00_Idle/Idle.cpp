@@ -13,6 +13,8 @@ namespace PlayerState {
 // 初期化.
 Idle::Idle(Player* pOwner) noexcept
 	: PlayerStateBase(pOwner)
+	, m_ElapsedTime{ 0.0f }
+	, m_PreviousBobOffset{ 0.0f }
 {
 }
 

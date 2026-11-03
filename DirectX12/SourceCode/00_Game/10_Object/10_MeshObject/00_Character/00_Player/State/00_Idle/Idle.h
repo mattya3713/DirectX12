@@ -22,8 +22,8 @@ namespace PlayerState {
 		void Update() override;
 
 	private:
-		float m_ElapsedTime = 0.0f; // 待機開始からの経過時間(秒).
-		float m_PreviousBobOffset = 0.0f; // 前フレームで加えた上下の揺れ量.
+		float m_ElapsedTime; // 待機開始からの経過時間(秒).
+		float m_PreviousBobOffset; // 前フレームで加えた上下の揺れ量.
 	};
 
 } // namespace PlayerState
