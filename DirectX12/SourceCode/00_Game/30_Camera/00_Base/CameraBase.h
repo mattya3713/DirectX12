@@ -54,18 +54,18 @@ public: // Getter・Setter.
 	DirectX::XMFLOAT3 GetForward() const noexcept;
 	// 右方向ベクトルの取得.
 	DirectX::XMFLOAT3 GetRight() const noexcept;
-	/**
-	 * @brief : 回転角から前方向と右方向を求める.
-	 * @param Forward : 前方向の出力先.
-	 * @param Right : 右方向の出力先.
-	 */
+	/**********************************************************
+	* @brief      : 回転角から前方向と右方向を求める.
+	* @param[out] : Forward 前方向の出力先.
+	* @param[out] : Right   右方向の出力先.
+	**********************************************************/
 	void GetBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept;
 
-	/**
-	 * @brief : 揺れを含まない移動方向を求める. 方向を作れない場合は両方ともゼロにする.
-	 * @param Forward : 前方向の出力先.
-	 * @param Right : 右方向の出力先.
-	 */
+	/**********************************************************
+	* @brief      : 揺れを含まない移動方向を求める. 方向を作れない場合は両方ともゼロにする.
+	* @param[out] : Forward 前方向の出力先.
+	* @param[out] : Right   右方向の出力先.
+	**********************************************************/
 	void GetMovementBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept;
 
 	// Yawの設定(ラジアン).
@@ -83,17 +83,17 @@ public: // Getter・Setter.
 	// アスペクト比の設定.
 	void SetAspect(float Aspect) noexcept;
 
-	/**
-	 * @brief : カメラの揺れを開始する. 既存の揺れは上書きする.
-	 * @param Intensity : 揺れ幅.
-	 * @param Duration : 持続時間(秒).
-	 */
+	/**********************************************************
+	* @brief     : カメラの揺れを開始する. 既存の揺れは上書きする.
+	* @param[in] : Intensity 揺れ幅.
+	* @param[in] : Duration  持続時間(秒).
+	**********************************************************/
 	void Shake(float Intensity, float Duration) noexcept;
-	/**
-	 * @brief : 他の乱数処理と独立した揺れを開始する.
-	 * @param Intensity : 揺れ幅.
-	 * @param Duration : 持続時間(秒).
-	 */
+	/**********************************************************
+	* @brief     : 他の乱数処理と独立した揺れを開始する.
+	* @param[in] : Intensity 揺れ幅.
+	* @param[in] : Duration  持続時間(秒).
+	**********************************************************/
 	void ShakeIndependent(float Intensity, float Duration) noexcept;
 
 protected:
