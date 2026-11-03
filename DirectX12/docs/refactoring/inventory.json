@@ -3352,11 +3352,19 @@
         "IMesh"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "IMesh"
+      ],
+      "verification": [
+        "Reviewed MMdlMesh and MstcMesh optional operation support and blend return behavior; comments only, diff and BOM checked; no new build or runtime test"
+      ],
+      "commits": [
+        "subject: docs: メッシュ共通操作の対応範囲を明記"
+      ],
+      "exceptions": [
+        "Existing IMesh includes optional default implementations although coding-rules describes interfaces as pure virtual; retained to preserve unsupported static-mesh operations and existing behavior"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/IModelParser.h",
