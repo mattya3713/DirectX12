@@ -36,5 +36,23 @@ int main()
 	editor.ApplyModel(cyclic);
 	root = editor.BuildRuntime({});
 	if (!root || root->Tick() != NodeStatus::Failure) { return 4; }
+
+	BTNodeDesc action{};
+	action.Id = "action";
+	action.Type = "Action";
+	action.Name = "run";
+	cyclic.Nodes[0].Children.push_back(action.Id);
+	cyclic.Nodes.push_back(action);
+	editor.ApplyModel(cyclic);
+	BTTreeEditor::ActionRegistry registry{};
+	registry["run"] = [&calls]() { ++calls; return NodeStatus::Success; };
+	root = editor.BuildRuntime(registry);
+	if (!root || root->Tick() != NodeStatus::Success || calls != 3) { return 5; }
+
+	cyclic.Nodes[0].Type = "Sequence";
+	cyclic.Nodes[0].Children = { action.Id, action.Id };
+	editor.ApplyModel(cyclic);
+	root = editor.BuildRuntime(registry);
+	if (!root || root->Tick() != NodeStatus::Success || calls != 5) { return 6; }
 	return 0;
 }
