@@ -2739,11 +2739,12 @@
         "Input"
       ],
       "verification": [
-        "Reviewed input delegation, ownership and controller access; GetController now rejects negative/out-of-range IDs and unregistered service; CPU bounds test and Debug/Release x64 ClCompile passed"
+        "Reviewed input delegation, ownership and controller access; GetController now rejects negative/out-of-range IDs and unregistered service; CPU bounds test and Debug/Release x64 ClCompile passed",
+        "All 19 controller button, stick and trigger queries use checked non-owning lookup; CPU test covers invalid IDs, unregistered service and idle controller; Debug/Release ClCompile passed"
       ],
       "commits": [],
       "exceptions": [
-        "Other controller query methods still index directly without validation; interactive device behavior unverified; standalone test forces Windows.h for existing XInput header dependency"
+        "Physical controller and game behavior unverified; standalone test forces Windows.h for existing XInput header dependency"
       ]
     },
     {

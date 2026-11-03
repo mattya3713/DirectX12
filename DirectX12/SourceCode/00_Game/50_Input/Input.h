@@ -102,6 +102,8 @@ public: // コントローラー.
 	static const float GetPastRTrigger(const int Id = 0);
 
 private:
+	// 指定番号のコントローラーを取得(非所有).
+	static XInput* FindController(int Id) noexcept;
 	// 全てのコントローラーの更新.
 	void UpdateForAllController();
 	// コントローラーの作成.

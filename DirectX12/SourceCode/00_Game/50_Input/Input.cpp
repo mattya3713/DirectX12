@@ -161,57 +161,79 @@ void Input::SetShowCursor(const bool& IsShowCursor)
 
 const bool Input::IsButtonDown(const XInput::Key Key, const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->IsDown(Key);
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->IsDown(Key);
 }
 
 const bool Input::IsButtonUp(const XInput::Key Key, const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->IsUp(Key);
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->IsUp(Key);
 }
 
 const bool Input::IsButtonRepeat(const XInput::Key Key, const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->IsRepeat(Key);
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->IsRepeat(Key);
 }
 
 const bool Input::IsLStickDirectionDown(const XInput::StickState Dir, const bool IsFirstPress, const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->IsLStickDirectionDown(Dir, IsFirstPress);
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->IsLStickDirectionDown(Dir, IsFirstPress);
 }
 
 const bool Input::IsRStickDirectionDown(const XInput::StickState Dir, const bool IsFirstPress, const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->IsRStickDirectionDown(Dir, IsFirstPress);
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->IsRStickDirectionDown(Dir, IsFirstPress);
 }
 
 const bool Input::IsLStickDirectionUp(const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->IsLStickDirectionUp();
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->IsLStickDirectionUp();
 }
 
 const bool Input::IsRStickDirectionUp(const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->IsRStickDirectionUp();
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->IsRStickDirectionUp();
 }
 
 const bool Input::IsLStickDirectionRepeat(const XInput::StickState Dir, const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->IsLStickDirectionRepeat(Dir);
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->IsLStickDirectionRepeat(Dir);
 }
 
 const bool Input::IsRStickDirectionRepeat(const XInput::StickState Dir, const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->IsRStickDirectionRepeat(Dir);
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->IsRStickDirectionRepeat(Dir);
 }
 
 const bool Input::IsLStickActive(const float DeadZone, const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->IsLStickActive(DeadZone);
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->IsLStickActive(DeadZone);
 }
 
 const bool Input::IsRStickActive(const float DeadZone, const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->IsRStickActive(DeadZone);
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->IsRStickActive(DeadZone);
 }
 
 const std::shared_ptr<XInput> Input::GetController(const int Id)
@@ -224,42 +246,66 @@ const std::shared_ptr<XInput> Input::GetController(const int Id)
 
 const DirectX::XMFLOAT2 Input::GetLStickDirection(const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->GetLStickDirection();
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->GetLStickDirection();
 }
 
 const DirectX::XMFLOAT2 Input::GetRStickDirection(const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->GetRStickDirection();
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->GetRStickDirection();
 }
 
 const float Input::GetLTriggerRaw(const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->GetLTriggerRaw();
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->GetLTriggerRaw();
 }
 
 const float Input::GetRTriggerRaw(const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->GetRTriggerRaw();
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->GetRTriggerRaw();
 }
 
 const float Input::GetLTrigger(const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->GetLeftTrigger();
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->GetLeftTrigger();
 }
 
 const float Input::GetRTrigger(const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->GetRightTrigger();
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->GetRightTrigger();
 }
 
 const float Input::GetPastLTrigger(const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->GetPastLeftTrigger();
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->GetPastLeftTrigger();
 }
 
 const float Input::GetPastRTrigger(const int Id)
 {
-	return ServiceLocator::Get<Input>()->m_spControllers[Id]->GetPastRightTrigger();
+	XInput* p_controller = FindController(Id);
+	if (!p_controller) { return {}; }
+	return p_controller->GetPastRightTrigger();
+}
+
+// コントローラーを取得.
+XInput* Input::FindController(int Id) noexcept
+{
+	if (Id < 0 || Id >= CONTROLLER_MAX) { return nullptr; }
+	Input* p_instance = ServiceLocator::Get<Input>();
+	return p_instance ? p_instance->m_spControllers[Id].get() : nullptr;
 }
 
 void Input::UpdateForAllController()
