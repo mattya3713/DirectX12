@@ -2821,7 +2821,8 @@
       "id": "DirectX12/SourceCode/00_Game/50_Input/VirtualPad.h",
       "files": [
         "DirectX12/SourceCode/00_Game/50_Input/VirtualPad.h",
-        "DirectX12/SourceCode/00_Game/50_Input/VirtualPad.cpp"
+        "DirectX12/SourceCode/00_Game/50_Input/VirtualPad.cpp",
+        "DirectX12/Tools/Tests/VirtualPadReplayTest.cpp"
       ],
       "declarations": [
         "ActionBinding",
@@ -2837,7 +2838,8 @@
         "Member initialization moved to constructor in declaration order; defaults and aggregate input bindings preserved",
         "Debug/Release x64 ClCompile exit 0; no gameplay input test or full link",
         "TitleScene also reads analog axis directly for navigation; its behavior cannot be inferred solely from missing button dispatch. InputBufferTime is unused and documentation corrected",
-        "Comment-only change checked against source; no new build or runtime input test"
+        "Comment-only change checked against source; no new build or runtime input test",
+        "CPU replay test passed press/down/up, two simultaneous actions, swapped action slots and move axis; test uses real VirtualPad and input classes without OS input"
       ],
       "commits": [
         "subject: refactor: 仮想パッドの初期化を明示",
@@ -2846,7 +2848,8 @@
       "exceptions": [
         "ControllerStickDir is configured for directional actions but omitted by CheckActionState; XInput Up lacks a direction argument and Repeat excludes first press, so safe Held/Down/Up handling requires input-layer design and tests",
         "InputSource and ActionBinding aggregate initializers retained for existing bindings",
-        "InputBufferTime currently unused; no gameplay behavior changed"
+        "InputBufferTime currently unused; no gameplay behavior changed",
+        "VirtualPad.cpp requires NOMINMAX in standalone build due to Windows min/max macros; existing game build defines it indirectly"
       ]
     },
     {
