@@ -37,6 +37,12 @@ int wmain(int argc, wchar_t** argv)
 		if (entry.path().extension() == L".stex") { cache_file = entry.path(); break; }
 	}
 	if (cache_file.empty()) { return 6; }
+	const std::wstring filename{ cache_file.filename().wstring() };
+	if (filename.size() != 73 || filename.substr(64) != L".wic.stex") { return 22; }
+	for (size_t i{ 0 }; i < 64; ++i) {
+		if (!((filename[i] >= L'0' && filename[i] <= L'9') ||
+			(filename[i] >= L'a' && filename[i] <= L'f'))) { return 23; }
+	}
 	{
 		std::fstream damaged{ cache_file, std::ios::binary | std::ios::in | std::ios::out };
 		if (!damaged) { return 7; }

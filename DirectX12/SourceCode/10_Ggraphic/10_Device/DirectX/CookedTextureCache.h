@@ -174,21 +174,22 @@ private:
 	static constexpr std::size_t kMaxSourceBytes = 268435456;
 	static constexpr std::size_t kHashChunk = 65536;
 
+	// キャッシュ保存先が絶対パスか調べる.
 	static bool IsAbsoluteRoot(const wchar_t* p) noexcept
 	{
 		if (p == nullptr || p[0] == L'\0') {
 			return false;
 		}
-		std::size_t len = 0;
+		std::size_t len{ 0 };
 		while (len < 32768 && p[len] != L'\0') {
 			++len;
 		}
 		if (len < 3 || len >= 32768) {
 			return false;
 		}
-		const wchar_t c0 = p[0];
-		const wchar_t c1 = p[1];
-		const wchar_t c2 = p[2];
+		const wchar_t c0{ p[0] };
+		const wchar_t c1{ p[1] };
+		const wchar_t c2{ p[2] };
 		if (((c0 >= L'A' && c0 <= L'Z') || (c0 >= L'a' && c0 <= L'z')) && c1 == L':' && (c2 == L'\\' || c2 == L'/')) {
 			return true;
 		}
@@ -494,6 +495,14 @@ private:
 		}
 	}
 
+	/**********************************************************
+	* @brief      : 元画像のハッシュからキャッシュのパスを作る.
+	* @param[in]  : root       保存先の絶対パス.
+	* @param[in]  : source_sha 元画像のハッシュ(32バイト).
+	* @param[in]  : kind       画像形式.
+	* @param[out] : out        作成したパス.
+	* @return     : 作成できた場合はtrue.
+	**********************************************************/
 	static bool BuildFinalPath(const wchar_t* root, const unsigned char source_sha[32], int kind, std::wstring& out)
 	{
 		out.clear();
@@ -503,7 +512,7 @@ private:
 		if (!IsAbsoluteRoot(root)) {
 			return false;
 		}
-		std::size_t rlen = 0;
+		std::size_t rlen{ 0 };
 		while (rlen < 32768 && root[rlen] != L'\0') {
 			++rlen;
 		}
@@ -513,11 +522,11 @@ private:
 		wchar_t hex[64]{};
 		ToHexLower(source_sha, hex);
 		out.assign(root, rlen);
-		wchar_t last = out[out.size() - 1];
+		const wchar_t last{ out[out.size() - 1] };
 		if (last != L'\\' && last != L'/') {
 			out.push_back(L'\\');
 		}
-		for (int i = 0; i < 64; ++i) {
+		for (int i{ 0 }; i < 64; ++i) {
 			out.push_back(hex[i]);
 		}
 		if (kind == 1) {
