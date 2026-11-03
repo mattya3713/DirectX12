@@ -11,7 +11,7 @@
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace {
-	constexpr float INPUT_EPSILON_SQ = 1e-4f; // 入力を「無し」とみなす閾値(2乗).
+	constexpr float INPUT_EPSILON_SQ = 1e-4f; // 入力の閾値.
 	constexpr float RUN_CLIP_SPEED = 8.0f; // 走りモーションの接地速度(単位/秒).
 
 #if _DEBUG
