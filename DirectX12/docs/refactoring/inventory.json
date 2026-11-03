@@ -2744,7 +2744,7 @@
       ],
       "commits": [],
       "exceptions": [
-        "Physical controller and game behavior unverified; standalone test forces Windows.h for existing XInput header dependency"
+        "Physical controller and game behavior unverified"
       ]
     },
     {
@@ -2835,11 +2835,13 @@
         "XInput"
       ],
       "verification": [
-        "Reviewed button conversion and VirtualPad default sentinel; None and Max now return no input without indexing outside table; bounds test and Debug/Release ClCompile passed"
+        "Reviewed button conversion and VirtualPad default sentinel; None and Max now return no input without indexing outside table; bounds test and Debug/Release ClCompile passed",
+        "Added required Windows include and explicit constructor; controller bounds test passed without forced include, Debug/Release ClCompile passed"
       ],
       "commits": [],
       "exceptions": [
-        "Other stick, trigger, connection and vibration processing not fully reviewed; no physical controller test"
+        "Other stick, trigger, connection and vibration processing not fully reviewed; no physical controller test",
+        "Direction state is computed before polling new controller state, creating a likely one-frame delay relative to button queries; no production callers found, physical controller confirmation pending"
       ]
     },
     {

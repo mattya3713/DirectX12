@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <Windows.h>
 #include <Xinput.h>
 #include <DirectXMath.h>
 
@@ -50,7 +51,7 @@ public:
 	};
 
 public:
-	XInput(DWORD PadId);
+	explicit XInput(DWORD PadId);
 	~XInput();
 
 	bool Update();

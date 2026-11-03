@@ -12,7 +12,7 @@ $files = ($units | ForEach-Object { '"' + (Join-Path $source ('00_Game\50_Input\
 $outputDir = Join-Path $env:TEMP ('senzan-input-' + [guid]::NewGuid().ToString('N'))
 [void](New-Item -ItemType Directory -Path $outputDir)
 $outputExe = Join-Path $outputDir 'InputControllerBoundsTest.exe'
-$command = 'call "{0}" >nul && cl /nologo /std:c++20 /EHsc /MDd /utf-8 /FIWindows.h /I"{1}" /I"{2}" "{3}" {4} /Fe:"{5}" /link user32.lib && "{5}"' -f $vcvars, $source, $library, $test, $files, $outputExe
+$command = 'call "{0}" >nul && cl /nologo /std:c++20 /EHsc /MDd /utf-8 /I"{1}" /I"{2}" "{3}" {4} /Fe:"{5}" /link user32.lib && "{5}"' -f $vcvars, $source, $library, $test, $files, $outputExe
 Push-Location $outputDir
 try { & cmd.exe /c $command; exit $LASTEXITCODE }
 finally { Pop-Location }
