@@ -1848,7 +1848,8 @@
         "Bone sampling documentation checked against MmdlActor implementation; code unchanged",
         "23 function definitions compared to prior revision with comments and whitespace removed; Debug/Release x64 ClCompile passed",
         "Follow-up declaration documentation only; diff and BOM checked",
-        "Follow-up local initialization passed Debug/Release x64 ClCompile"
+        "Follow-up local initialization passed Debug/Release x64 ClCompile",
+        "MainScene async attachment and MMdlMesh playback setters inspected; no-clip settings scenario remains unverified"
       ],
       "commits": [
         "154e35a",
@@ -1856,10 +1857,11 @@
         "0d84821",
         "fddeec0",
         "89222a3",
-        "subject: refactor: MeshObjectの局所変数を整理"
+        "8b03b63",
+        "subject: docs: メッシュ接続時の設定を明示"
       ],
       "exceptions": [
-        "AttachMesh applies saved playback speed and looping only when a clip is present; behavior retained pending separate verification",
+        "AttachMesh applies saved playback speed and looping only with a nonempty clip; changing this could affect a preconfigured mesh, so behavior remains unchanged pending targeted test",
         "Collision and animation runtime not verified"
       ]
     },
