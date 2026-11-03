@@ -92,7 +92,7 @@
         "BOM and diff check passed; full link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: Mainの初期化とデバッグ処理を整理"
+        "6432e4b"
       ],
       "exceptions": [
         "Window initialization and frame-wait debug conditions remain inline to preserve early returns and display ordering; no runtime verification",
@@ -5266,11 +5266,22 @@
         "BackBufferResizeProbeState"
       ],
       "discovery": "Debug probe state",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BackBufferResizeProbeState"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors",
+        "Member order and default values preserved; only static default construction used",
+        "BOM and diff check passed; resize probe runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BackBufferResizeProbeStateの初期化を明示"
+      ],
+      "exceptions": [
+        "Constructor removes aggregate status; no aggregate initialization found in tracked code",
+        "Resize probe free function remains separately pending"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_GameLoop/Main.cpp#RunBackBufferResizeProbe",

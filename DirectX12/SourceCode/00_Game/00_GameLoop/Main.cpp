@@ -440,19 +440,41 @@ void Main::Release()
 // ウィンドウを動かさず、バックバッファの再生成を確認する.
 namespace {
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/02.
+* @brief     : バックバッファのサイズ変更検証の状態.
+**********************************************************************************/
 struct BackBufferResizeProbeState final
 {
-    bool Initialized = false;
-    bool Enabled = false;
-    bool ShrinkDone = false;
-    bool RestoreDone = false;
-    unsigned int OriginalWidth = 0;
-    unsigned int OriginalHeight = 0;
-    unsigned int OriginalFlags = 0;
-    unsigned int OriginalBufferCount = 0;
-    HWND Window = nullptr;
-    std::filesystem::path CsvPath;
-    std::filesystem::path SummaryPath;
+    BackBufferResizeProbeState()
+        : Initialized         { false }
+        , Enabled             { false }
+        , ShrinkDone          { false }
+        , RestoreDone         { false }
+        , OriginalWidth       { 0 }
+        , OriginalHeight      { 0 }
+        , OriginalFlags       { 0 }
+        , OriginalBufferCount { 0 }
+        , Window              { nullptr }
+        , CsvPath             { }
+        , SummaryPath         { }
+    {
+    }
+
+    bool Initialized; // 初期設定済みか.
+    bool Enabled;     // 検証が有効か.
+    bool ShrinkDone;  // 縮小済みか.
+    bool RestoreDone; // 元のサイズに復元済みか.
+
+    unsigned int OriginalWidth;       // 元の幅.
+    unsigned int OriginalHeight;      // 元の高さ.
+    unsigned int OriginalFlags;       // 元のスワップチェーン設定.
+    unsigned int OriginalBufferCount; // 元のバッファ数.
+    HWND Window; // 検証対象のウィンドウ.
+
+    std::filesystem::path CsvPath;     // 計測結果の保存先.
+    std::filesystem::path SummaryPath; // 集計結果の保存先.
 };
 
 void RunBackBufferResizeProbe(DirectX12& Dx12, unsigned long long CompletedFrames, bool Finished)
