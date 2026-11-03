@@ -23,19 +23,19 @@ public:
 	/**
 	 * @brief : ファイルからモデルを作成.
 	 * @param FilePath : モデルファイルのパス.
-	 * @param Renderer : 描画に使うレンダラー.
+	 * @param Renderer : 描画に使うレンダラー(メッシュより長く保持する).
 	 */
 	explicit MMdlMesh(const std::string& FilePath, MmdlRenderer& Renderer);
 	/**
 	 * @brief : ファイルからモデルを作成.
 	 * @param FilePath : モデルファイルのパス.
-	 * @param Renderer : 描画に使うレンダラー.
+	 * @param Renderer : 描画に使うレンダラー(メッシュより長く保持する).
 	 */
 	explicit MMdlMesh(const std::filesystem::path& FilePath, MmdlRenderer& Renderer);
 	/**
 	 * @brief : 読み込み済みリソースからモデルを作成.
 	 * @param Resource : 共有するモデルリソース.
-	 * @param Renderer : 描画に使うレンダラー.
+	 * @param Renderer : 描画に使うレンダラー(メッシュより長く保持する).
 	 */
 	MMdlMesh(std::shared_ptr<MmdlResource> Resource, MmdlRenderer& Renderer);
 	~MMdlMesh() override;
@@ -63,7 +63,7 @@ public:
 	bool SetAnimationBlend(const std::string& First, const std::string& Second, float Weight) override;
 	void SetFootIKEnabled(bool Enabled) override;
 
-	// ラグドール等の外部参照用(所有Actorへの直接アクセス).
+	// 所有するActorを取得. 返したポインタはメッシュの破棄時に無効になる.
 	MmdlActor* GetActor() noexcept { return m_upActor.get(); }
 
 	float GetLocalHeight() const override;

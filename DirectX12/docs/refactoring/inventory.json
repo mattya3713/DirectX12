@@ -3575,14 +3575,17 @@
       ],
       "verification": [
         "Reviewed actor delegation, construction paths and missing-clip behavior; comments and explicit utility include only; Debug/Release x64 ClCompile exit 0",
-        "No game link, animation playback, GPU resource lifetime or visual runtime test"
+        "No game link, animation playback, GPU resource lifetime or visual runtime test",
+        "MmdlActor stores renderer by reference and model resource by shared_ptr; MainScene declares renderer before player/boss and SceneManager waits for GPU before scene switch; external Actor pointer follows mesh lifetime",
+        "Comment-only lifetime clarification; no new build or GPU/runtime test"
       ],
       "commits": [
-        "subject: docs: アニメーションメッシュの操作を整理"
+        "subject: docs: アニメーションメッシュの操作を整理",
+        "subject: docs: モデルメッシュの参照寿命を明記"
       ],
       "exceptions": [
         "PlayNamedClip searches clips and actor PlayAnimation searches again; impact not measured and behavior retained",
-        "Actor and renderer lifetime and remaining interface order require review"
+        "GPU completion for all non-scene mesh destruction paths not proven"
       ]
     },
     {
