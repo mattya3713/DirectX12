@@ -9,10 +9,21 @@
 #include <cmath>
 #include <stdexcept>
 
+// 初期化.
 LegacySnowball::LegacySnowball(MmdlRenderer& Renderer)
 	: m_upNormal{std::make_unique<MmdlActor>("Data/Model/mmdl/mskin/snowball_nomal.mskn", Renderer)}
 	, m_upBroken{std::make_unique<MmdlActor>("Data/Model/mmdl/mskin/snowball.mskn", Renderer)}
 	, m_AttackCollider{&GetTransform()}
+	, m_Phase{ Phase::Inactive }
+	, m_Spawn{}
+	, m_Target{}
+	, m_ReturnFrom{}
+	, m_Elapsed{ 0.0f }
+	, m_VisualElapsed{ 0.0f }
+	, m_BreakDuration{ 0.0f }
+	, m_Opacity{ 0.0f }
+	, m_IsBroken{ false }
+	, m_LandingReached{ false }
 {
 	m_upNormal->PlayAnimation("nomal");
 	m_upBroken->PlayAnimation("crash");
@@ -32,11 +43,13 @@ LegacySnowball::LegacySnowball(MmdlRenderer& Renderer)
 	if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>()) { p_detector->RegisterCollider(m_AttackCollider); }
 }
 
+// 終了.
 LegacySnowball::~LegacySnowball()
 {
 	if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>()) { p_detector->UnregisterCollider(&m_AttackCollider); }
 }
 
+// 発射.
 bool LegacySnowball::Launch(const DirectX::XMFLOAT3& Spawn, const DirectX::XMFLOAT3& Target)
 {
 	if (IsActive() || !LegacySnowballMotion::IsFinite(Spawn) || !LegacySnowballMotion::IsFinite(Target)) { return false; }
@@ -60,6 +73,7 @@ bool LegacySnowball::Launch(const DirectX::XMFLOAT3& Spawn, const DirectX::XMFLO
 	return true;
 }
 
+// 反射.
 bool LegacySnowball::TryReflect() noexcept
 {
 	if (m_Phase != Phase::Flight) { return false; }
@@ -70,6 +84,7 @@ bool LegacySnowball::TryReflect() noexcept
 	return true;
 }
 
+// 消去.
 void LegacySnowball::Cancel() noexcept
 {
 	m_Phase = Phase::Inactive;
@@ -78,44 +93,7 @@ void LegacySnowball::Cancel() noexcept
 	m_AttackCollider.ClearCollisionEvents();
 }
 
-void LegacySnowball::BeginBreak()
-{
-	m_Phase = Phase::Falling;
-	m_IsBroken = true;
-	m_Elapsed = 0.0f;
-	m_VisualElapsed = 0.0f;
-	m_AttackCollider.SetActive(false);
-	m_upBroken->PlayAnimation("crash");
-}
-
-bool LegacySnowball::ProcessContacts()
-{
-	// Playerは先に防御状態を更新する. 解除済みの接触を反射・着弾へ持ち越さない.
-	for (const CollisionInfo& info : m_AttackCollider.GetCollisionEvents()) {
-		if (!info.IsHit || !info.OtherCollider || !info.OtherCollider->IsActive()) { continue; }
-		if ((info.OtherCollider->GetMyMask() & eCollisionGroup::PlayerParry) != eCollisionGroup::None) {
-			return TryReflect();
-		}
-	}
-	for (const CollisionInfo& info : m_AttackCollider.GetCollisionEvents()) {
-		if (!info.IsHit || !info.OtherCollider || !info.OtherCollider->IsActive()) { continue; }
-		if ((info.OtherCollider->GetMyMask() & eCollisionGroup::PlayerDamage) != eCollisionGroup::None) {
-			BeginBreak();
-			return true;
-		}
-	}
-	return false;
-}
-
-void LegacySnowball::UpdateVisual()
-{
-	MmdlActor* p_actor = m_IsBroken ? m_upBroken.get() : m_upNormal.get();
-	p_actor->SetWorldMatrix(GetTransform().GetMatrix());
-	p_actor->SetOpacity(m_Opacity);
-	p_actor->SetCurrentFrame(m_IsBroken ? (std::min)(m_VisualElapsed, m_BreakDuration)*30.0f : 0.0f);
-	p_actor->Update();
-}
-
+// 更新.
 void LegacySnowball::Update()
 {
 	if (!IsActive()) { return; }
@@ -200,8 +178,50 @@ void LegacySnowball::Update()
 	if (IsActive()) { UpdateVisual(); }
 }
 
+// 描画.
 void LegacySnowball::Draw()
 {
 	if (!IsActive()) { return; }
 	(m_IsBroken ? m_upBroken : m_upNormal)->Draw();
+}
+
+// 破損開始.
+void LegacySnowball::BeginBreak()
+{
+	m_Phase = Phase::Falling;
+	m_IsBroken = true;
+	m_Elapsed = 0.0f;
+	m_VisualElapsed = 0.0f;
+	m_AttackCollider.SetActive(false);
+	m_upBroken->PlayAnimation("crash");
+}
+
+// 接触判定.
+bool LegacySnowball::ProcessContacts()
+{
+	// Playerは先に防御状態を更新する. 解除済みの接触を反射・着弾へ持ち越さない.
+	for (const CollisionInfo& info : m_AttackCollider.GetCollisionEvents()) {
+		if (!info.IsHit || !info.OtherCollider || !info.OtherCollider->IsActive()) { continue; }
+		if ((info.OtherCollider->GetMyMask() & eCollisionGroup::PlayerParry) != eCollisionGroup::None) {
+			return TryReflect();
+		}
+	}
+	for (const CollisionInfo& info : m_AttackCollider.GetCollisionEvents()) {
+		if (!info.IsHit || !info.OtherCollider || !info.OtherCollider->IsActive()) { continue; }
+		if ((info.OtherCollider->GetMyMask() & eCollisionGroup::PlayerDamage) != eCollisionGroup::None) {
+			BeginBreak();
+			return true;
+		}
+	}
+	return false;
+}
+
+// モデルの更新.
+void LegacySnowball::UpdateVisual()
+{
+	MmdlActor* p_actor = m_IsBroken ? m_upBroken.get() : m_upNormal.get();
+	p_actor->SetWorldMatrix(GetTransform().GetMatrix());
+	p_actor->SetOpacity(m_Opacity);
+	p_actor->SetCurrentFrame(m_IsBroken ? (std::min)(m_VisualElapsed, m_BreakDuration)*30.0f : 0.0f);
+	p_actor->Update();
 }

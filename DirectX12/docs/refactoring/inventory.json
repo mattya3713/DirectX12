@@ -817,7 +817,7 @@
         "BOM and diff check passed; game runtime and linking not verified"
       ],
       "commits": [
-        "subject: refactor: 回避移動曲線を検証可能にする"
+        "c25e8f0"
       ],
       "exceptions": [
         "Existing ignored .ai-project/technical/tests/dodge_root_motion_test.cpp is obsolete and still references removed Progress data; tracked test exercises current curve instead",
@@ -1116,11 +1116,22 @@
         "LegacySnowball"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacySnowball"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Initial values and collider lifetime/order reviewed; logic preserved",
+        "BOM and diff check passed; runtime, rendering and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: LegacySnowballを整理"
+      ],
+      "exceptions": [
+        "Phase enum representation and names retained for existing callers",
+        "Flight trace and contact handling deliberately retained because collision timing depends on update order"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowballMotion.h",
