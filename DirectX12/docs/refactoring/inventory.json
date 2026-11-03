@@ -3643,17 +3643,18 @@
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/AnimationPlayback.h",
       "files": [
-        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/AnimationPlayback.h"
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/AnimationPlayback.h",
+        "DirectX12/Tools/Tests/AnimationPlaybackTest.cpp"
       ],
       "declarations": [
         "LocalPoseBlend"
       ],
       "discovery": "Playback time, key interpolation and bone sampling helpers partially reviewed",
       "status": "in_progress",
-      "reviewed_classes": [],
-      "verification": ["Function comments reviewed against implementation; Debug/Release ClCompile passed"],
-      "commits": ["subject: アニメーション再生補助関数の説明を整理"],
-      "exceptions": ["LocalPoseBlend and function implementation style remain to review; runtime and full link not tested"]
+      "reviewed_classes": ["LocalPoseBlend"],
+      "verification": ["Function comments reviewed against implementation; Debug/Release ClCompile passed", "Debug/Release CPU tests cover loop, clamping, hierarchy, blend, invalid time and parent; both project configurations compile"],
+      "commits": ["subject: アニメーション再生補助関数の説明を整理", "subject: アニメーション姿勢ブレンドの検証を追加"],
+      "exceptions": ["Aggregate member initializers preserved to keep defaults and aggregate construction; function implementation style, runtime and full link remain to review"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h",

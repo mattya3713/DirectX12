@@ -1,0 +1,49 @@
+﻿#include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/AnimationPlayback.h"
+
+#include <cmath>
+#include <limits>
+#include <type_traits>
+
+static_assert(std::is_aggregate_v<MmdlPlayback::LocalPoseBlend>);
+
+int main()
+{
+	if (MmdlPlayback::AdvanceTime(9.0f, 10.0f, 2.0f, true) != 1.0f ||
+		MmdlPlayback::AdvanceTime(9.0f, 10.0f, 2.0f, false) != 10.0f ||
+		MmdlPlayback::AdvanceTime(3.0f, 10.0f, -1.0f, false) != 3.0f ||
+		MmdlPlayback::AdvanceTime(3.0f, 0.0f, 1.0f, true) != 0.0f) { return 1; }
+
+	XSkeleton::SkeletalData skeleton{};
+	skeleton.Bones.resize(2);
+	skeleton.Bones[0].LocalBindMatrix._41 = 2.0f;
+	skeleton.Bones[1].ParentIndex = 0;
+	XSkeleton::AnimationClip clip{};
+	clip.MaxTime = 10;
+	clip.BoneAnimations.resize(1);
+	clip.BoneAnimations[0].BoneIndex = 1;
+	clip.BoneAnimations[0].PositionKeys = { { 0, { 0.0f, 0.0f, 0.0f } }, { 10, { 0.0f, 4.0f, 0.0f } } };
+	DirectX::XMFLOAT3 start{}, end{};
+	if (!MmdlPlayback::TrySampleUnblendedBoneSegment(skeleton, clip, 1, 5.0f,
+		{ 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, start, end) ||
+		std::fabs(start.x - 2.0f) > 0.0001f || std::fabs(start.y - 2.0f) > 0.0001f ||
+		std::fabs(end.x - 2.0f) > 0.0001f || std::fabs(end.y - 3.0f) > 0.0001f) { return 2; }
+
+	const DirectX::XMMATRIX source[] { DirectX::XMMatrixIdentity(), DirectX::XMMatrixIdentity() };
+	MmdlPlayback::LocalPoseBlend blend{};
+	blend.SourceLocals = source;
+	blend.Elapsed = 0.1f;
+	blend.Duration = 0.2f;
+	if (!MmdlPlayback::TrySampleBoneSegment(skeleton, clip, 1, 5.0f,
+		{}, {}, start, end, &blend) || std::fabs(start.y - 1.0f) > 0.0001f ||
+		std::fabs(start.x - 2.0f) > 0.0001f) { return 3; }
+
+	start = { 7.0f, 8.0f, 9.0f };
+	end = { 10.0f, 11.0f, 12.0f };
+	if (MmdlPlayback::TrySampleUnblendedBoneSegment(skeleton, clip, 1,
+		std::numeric_limits<float>::quiet_NaN(), {}, {}, start, end) ||
+		start.x != 7.0f || end.x != 10.0f) { return 4; }
+	skeleton.Bones[1].ParentIndex = 1;
+	if (MmdlPlayback::TrySampleUnblendedBoneSegment(skeleton, clip, 1, 5.0f,
+		{}, {}, start, end) || start.x != 7.0f || end.x != 10.0f) { return 5; }
+	return 0;
+}

@@ -91,13 +91,18 @@ inline DirectX::XMMATRIX SampleBoneLocalTransform(const XSkeleton::Bone& Bone,
 	return DirectX::XMMatrixAffineTransformation(scale, DirectX::XMVectorZero(), rotation, translation);
 }
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/02.
+* @brief     : ボーン姿勢をブレンドするための参照と時間.
+**********************************************************************************/
 struct LocalPoseBlend
 {
-	std::span<const DirectX::XMMATRIX> SourceLocals;
-	std::span<const unsigned char> UpperMask;
-	float Elapsed = 0.0f;
-	float Duration = 0.2f;
-	float UpperDuration = -1.0f;
+	std::span<const DirectX::XMMATRIX> SourceLocals; // 遷移前の姿勢(非所有).
+	std::span<const unsigned char> UpperMask;         // 上半身に含まれるボーン(非所有).
+	float Elapsed       = 0.0f;  // 遷移開始からの経過時間(秒).
+	float Duration      = 0.2f;  // 全身の遷移時間(秒).
+	float UpperDuration = -1.0f; // 上半身の遷移時間(秒. 負数で全身と同じ).
 };
 
 /**********************************************************
