@@ -90,11 +90,11 @@ void RagdollComponent::Update(float DeltaTime, float Gravity, float DampingRate)
 {
 	if (m_State != eState::Active || DeltaTime <= 0.0f) { return; }
 
+	const float damping{ std::exp(-DampingRate * DeltaTime) };
 	for (BodyState& body : m_Bodies)
 	{
 		body.Velocity.y -= Gravity * DeltaTime;
 
-		const float damping = std::exp(-DampingRate * DeltaTime);
 		body.Velocity.x *= damping;
 		body.Velocity.y *= damping;
 		body.Velocity.z *= damping;
@@ -127,7 +127,7 @@ void RagdollComponent::SolveConstraints()
 		for (size_t i = 0; i < m_ParentIndices.size(); ++i)
 		{
 			const int parent = m_ParentIndices[i];
-			if (parent < 0 || parent >= static_cast<int>(m_Bodies.size())) { continue; }
+			if (parent < 0 || static_cast<size_t>(parent) >= m_Bodies.size()) { continue; }
 
 			BodyState& child  = m_Bodies[i];
 			BodyState& parent_body = m_Bodies[static_cast<size_t>(parent)];

@@ -18,6 +18,9 @@ int main()
 	const auto& bodies{ component.GetBodyStates() };
 	if (bodies.size() != 2 || bodies[0].Position.y >= 4.0f ||
 		std::fabs((bodies[1].Position.y - bodies[0].Position.y) - 1.0f) > 0.0001f) { return 3; }
+	const float expected_velocity{ -2.0f * std::exp(-0.05f) };
+	if (std::fabs(bodies[0].Velocity.y - expected_velocity) > 0.0001f ||
+		std::fabs(bodies[0].Position.y - (4.0f + expected_velocity * 0.1f)) > 0.0001f) { return 12; }
 	const auto matrices{ component.GetBodyMatrices() };
 	if (matrices.size() != 2 || std::fabs(matrices[0]._42 - bodies[0].Position.y) > 0.0001f) { return 4; }
 	if (!component.Deactivate() || component.Deactivate() || component.IsActive() || !component.GetBodyStates().empty()) { return 5; }
