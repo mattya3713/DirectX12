@@ -43,36 +43,36 @@ struct LegacyBossStomp final
 	static constexpr float FallSeconds = 0.189f;
 	static constexpr eCollisionGroup Targets = eCollisionGroup::PlayerDamage | eCollisionGroup::PlayerParry;
 
-	/**
-	 * @brief 空中モーションの再生時間を求める.
-	 * @param HorizontalSeconds : 水平移動の時間(秒).
-	 * @param ClipSeconds       : 空中モーションの長さ(秒).
-	 * @return 空中モーションの再生時間(秒).
-	 */
+	/**********************************************************
+	* @brief     : 空中モーションの再生時間を求める.
+	* @param[in] : HorizontalSeconds 水平移動の時間(秒).
+	* @param[in] : ClipSeconds       空中モーションの長さ(秒).
+	* @return    : float 空中モーションの再生時間(秒).
+	**********************************************************/
 	static float AirDuration(float HorizontalSeconds, float ClipSeconds) noexcept
 	{
 		if (!std::isfinite(HorizontalSeconds) || !std::isfinite(ClipSeconds) || HorizontalSeconds <= 0.0f || ClipSeconds <= 0.0f) { return 0.0f; }
 		return (std::min)(HorizontalSeconds, ClipSeconds / AirClipSpeed);
 	}
-	/**
-	 * @brief 跳躍開始から接地までの時間を求める.
-	 * @param HorizontalSeconds : 水平移動の時間(秒).
-	 * @param ClipSeconds       : 空中モーションの長さ(秒).
-	 * @return 接地までの時間(秒).
-	 */
+	/**********************************************************
+	* @brief     : 跳躍開始から接地までの時間を求める.
+	* @param[in] : HorizontalSeconds 水平移動の時間(秒).
+	* @param[in] : ClipSeconds       空中モーションの長さ(秒).
+	* @return    : float 接地までの時間(秒).
+	**********************************************************/
 	static float GroundDuration(float HorizontalSeconds, float ClipSeconds) noexcept
 	{
 		return (std::min)(RiseSeconds + FallSeconds, AirDuration(HorizontalSeconds, ClipSeconds));
 	}
-	/**
-	 * @brief 跳躍時の床からの高さを求める.
-	 * @param Elapsed           : 攻撃開始からの経過時間(秒).
-	 * @param Windup            : 跳躍開始までの時間(秒).
-	 * @param HorizontalSeconds : 水平移動の時間(秒).
-	 * @param ClipSeconds       : 空中モーションの長さ(秒).
-	 * @param MaxHeight         : 跳躍の最大高さ.
-	 * @return 床からの高さ.
-	 */
+	/**********************************************************
+	* @brief     : 跳躍時の床からの高さを求める.
+	* @param[in] : Elapsed           攻撃開始からの経過時間(秒).
+	* @param[in] : Windup            跳躍開始までの時間(秒).
+	* @param[in] : HorizontalSeconds 水平移動の時間(秒).
+	* @param[in] : ClipSeconds       空中モーションの長さ(秒).
+	* @param[in] : MaxHeight         跳躍の最大高さ.
+	* @return    : float 床からの高さ.
+	**********************************************************/
 	static float Vertical(float Elapsed, float Windup, float HorizontalSeconds, float ClipSeconds, float MaxHeight) noexcept
 	{
 		const float duration{ GroundDuration(HorizontalSeconds, ClipSeconds) };
@@ -84,28 +84,28 @@ struct LegacyBossStomp final
 		const float fall{ (local - rise) / (duration - rise) };
 		return MaxHeight * (1.0f - fall * fall);
 	}
-	/**
-	 * @brief 更新区間中の水平移動割合を求める.
-	 * @param Previous          : 更新前の経過時間(秒).
-	 * @param Current           : 更新後の経過時間(秒).
-	 * @param Windup            : 跳躍開始までの時間(秒).
-	 * @param HorizontalSeconds : 水平移動の時間(秒).
-	 * @param ClipSeconds       : 空中モーションの長さ(秒).
-	 * @return 更新区間中の移動割合.
-	 */
+	/**********************************************************
+	* @brief     : 更新区間中の水平移動割合を求める.
+	* @param[in] : Previous          更新前の経過時間(秒).
+	* @param[in] : Current           更新後の経過時間(秒).
+	* @param[in] : Windup            跳躍開始までの時間(秒).
+	* @param[in] : HorizontalSeconds 水平移動の時間(秒).
+	* @param[in] : ClipSeconds       空中モーションの長さ(秒).
+	* @return    : float 更新区間中の移動割合.
+	**********************************************************/
 	static float TravelDelta(float Previous, float Current, float Windup, float HorizontalSeconds, float ClipSeconds) noexcept
 	{
 		const float end{ Windup + AirDuration(HorizontalSeconds, ClipSeconds) };
 		return LegacyBossRootMotion::Delta((std::min)(Previous, end), (std::min)(Current, end), Windup,
 			HorizontalSeconds, 1.0f, MyEasing::Type::OutQuad);
 	}
-	/**
-	 * @brief 溜め動作に対応するモーション時刻を求める.
-	 * @param Elapsed     : 攻撃開始からの経過時間(秒).
-	 * @param Windup      : 跳躍開始までの時間(秒).
-	 * @param ClipSeconds : モーションの長さ(秒).
-	 * @return モーション内の時刻(秒).
-	 */
+	/**********************************************************
+	* @brief     : 溜め動作に対応するモーション時刻を求める.
+	* @param[in] : Elapsed     攻撃開始からの経過時間(秒).
+	* @param[in] : Windup      跳躍開始までの時間(秒).
+	* @param[in] : ClipSeconds モーションの長さ(秒).
+	* @return    : float モーション内の時刻(秒).
+	**********************************************************/
 	static float WindupClipTime(float Elapsed, float Windup, float ClipSeconds) noexcept
 	{
 		if (!std::isfinite(Elapsed) || !std::isfinite(Windup) || !std::isfinite(ClipSeconds) || Windup <= 0.0f || ClipSeconds <= 0.0f) { return 0.0f; }
@@ -114,16 +114,16 @@ struct LegacyBossStomp final
 		const float seconds{ (std::min)(time, 1.343f) * 1.829f + (std::max)(time - 1.343f, 0.0f) * 1.5f };
 		return std::clamp(seconds / 4.25f, 0.0f, 1.0f) * ClipSeconds;
 	}
-	/**
-	 * @brief 着地時刻を判定時刻として求める.
-	 * @param Windup            : 跳躍開始までの時間(秒).
-	 * @param HorizontalSeconds : 水平移動の時間(秒).
-	 * @param ClipSeconds       : 空中モーションの長さ(秒).
-	 * @param Before            : 判定前の余裕時間(現在は入力検証のみ).
-	 * @param After             : 判定後の余裕時間(現在は入力検証のみ).
-	 * @param Output            : 判定時刻の格納先.
-	 * @return 有効な時刻を求められた場合はtrue.
-	 */
+	/**********************************************************
+	* @brief      : 着地時刻を判定時刻として求める.
+	* @param[in]  : Windup            跳躍開始までの時間(秒).
+	* @param[in]  : HorizontalSeconds 水平移動の時間(秒).
+	* @param[in]  : ClipSeconds       空中モーションの長さ(秒).
+	* @param[in]  : Before            判定前の余裕時間(現在は入力検証のみ).
+	* @param[in]  : After             判定後の余裕時間(現在は入力検証のみ).
+	* @param[out] : Output            判定時刻の格納先.
+	* @return     : bool 有効な時刻を求められた場合はtrue.
+	**********************************************************/
 	static bool TryWindow(float Windup, float HorizontalSeconds, float ClipSeconds, float Before, float After, Window& Output) noexcept
 	{
 		const float air{ AirDuration(HorizontalSeconds, ClipSeconds) };
@@ -135,19 +135,19 @@ struct LegacyBossStomp final
 		Output = result;
 		return true;
 	}
-	/**
-	 * @brief 接地時刻をまたぐ更新で、接地判定を１回生成する.
-	 * @param Previous          : 更新前の経過時間(秒).
-	 * @param Current           : 更新後の経過時間(秒).
-	 * @param Windup            : 跳躍開始までの時間(秒).
-	 * @param HorizontalSeconds : 水平移動の時間(秒).
-	 * @param ClipSeconds       : 空中モーションの長さ(秒).
-	 * @param Before            : 判定前の余裕時間(現在は入力検証のみ).
-	 * @param After             : 判定後の余裕時間(現在は入力検証のみ).
-	 * @param Output            : 判定時刻の格納先.
-	 * @param Count             : 生成した判定時刻の数.
-	 * @return 入力と格納先が有効な場合はtrue.
-	 */
+	/**********************************************************
+	* @brief      : 接地時刻をまたぐ更新で、接地判定を１回生成する.
+	* @param[in]  : Previous          更新前の経過時間(秒).
+	* @param[in]  : Current           更新後の経過時間(秒).
+	* @param[in]  : Windup            跳躍開始までの時間(秒).
+	* @param[in]  : HorizontalSeconds 水平移動の時間(秒).
+	* @param[in]  : ClipSeconds       空中モーションの長さ(秒).
+	* @param[in]  : Before            判定前の余裕時間(現在は入力検証のみ).
+	* @param[in]  : After             判定後の余裕時間(現在は入力検証のみ).
+	* @param[out] : Output            判定時刻の格納先.
+	* @param[out] : Count             生成した判定時刻の数.
+	* @return     : bool 入力と格納先が有効な場合はtrue.
+	**********************************************************/
 	static bool BuildTimeSamples(float Previous, float Current, float Windup, float HorizontalSeconds, float ClipSeconds,
 		float Before, float After, std::span<TimeSample> Output, std::size_t& Count) noexcept
 	{
@@ -160,13 +160,13 @@ struct LegacyBossStomp final
 		Output[Count++] = { window.Begin, std::clamp((window.Begin - Previous) / (Current - Previous), 0.0f, 1.0f) };
 		return true;
 	}
-	/**
-	 * @brief 指定位置の踏みつけ判定を求める.
-	 * @param Owner         : ボスの位置.
-	 * @param Yaw           : ボスの向き(ラジアン).
-	 * @param FrameFraction : 更新区間内の位置.
-	 * @return カプセルの軌跡の１点.
-	 */
+	/**********************************************************
+	* @brief     : 指定位置の踏みつけ判定を求める.
+	* @param[in] : Owner         ボスの位置.
+	* @param[in] : Yaw           ボスの向き(ラジアン).
+	* @param[in] : FrameFraction 更新区間内の位置.
+	* @return    : CapsuleCollider::SegmentSample カプセルの軌跡の１点.
+	**********************************************************/
 	static CapsuleCollider::SegmentSample Segment(const DirectX::XMFLOAT3& Owner, float Yaw, float FrameFraction) noexcept
 	{
 		const DirectX::XMFLOAT3 center{ Owner.x + std::sin(Yaw) * ForwardOffset, Owner.y,

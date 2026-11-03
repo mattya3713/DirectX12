@@ -12,7 +12,6 @@
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossRootMotion.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossShout.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h`
-- `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossStomp.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/MeshObject.h`
 - `DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.h`
