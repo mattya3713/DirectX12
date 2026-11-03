@@ -77,12 +77,23 @@ struct LevelLintReport final
 
 namespace LevelLint {
 
-	// 検証オプション(テストから差し替え可能にするためパラメータ化).
-	struct Options
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/24.
+	* @brief     : レベル検証の条件を保持する.
+	**********************************************************************************/
+	struct Options final
 	{
-		const EnemyDefinitionCatalog* Catalog = nullptr; // nullptrなら未知ID検証をスキップ.
-		std::filesystem::path MstcDir       = "Data\\Model\\mmdl\\mstc"; // モデル存在確認の基準ディレクトリ.
-		float                 FarPositionSq = 25000000.0f; // スポーン座標の警告閾値(5000の2乗).
+		Options()
+			: Catalog       { nullptr }
+			, MstcDir       { "Data\\Model\\mmdl\\mstc" }
+			, FarPositionSq { 25000000.0f }
+		{
+		}
+
+		const EnemyDefinitionCatalog* Catalog; // nullptrなら未知ID検証をスキップ.
+		std::filesystem::path MstcDir; // モデル存在確認の基準ディレクトリ.
+		float FarPositionSq;           // スポーン座標の警告閾値の2乗.
 	};
 
 namespace {

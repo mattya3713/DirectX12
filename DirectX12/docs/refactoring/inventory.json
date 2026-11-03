@@ -5827,11 +5827,37 @@
         "BOM and diff check passed; editor runtime not verified"
       ],
       "commits": [
-        "subject: refactor: LevelLintReportの初期化を明示"
+        "bc33524"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked usage uses default construction",
         "Existing ErrorCount and WarningCount names retained for compatibility"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h#Options",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h"
+      ],
+      "declarations": [
+        "LevelLint::Options"
+      ],
+      "discovery": "Level lint options separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "LevelLint::Options"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors",
+        "CPU lint fixture passed invalid root and report counts",
+        "Catalog pointer, path and distance threshold defaults retained; BOM and diff check passed"
+      ],
+      "commits": [
+        "subject: refactor: LevelLintの検証条件を整理"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; tracked editor uses default construction",
+        "Lint free functions remain pending; editor runtime not verified"
       ]
     }
   ]
