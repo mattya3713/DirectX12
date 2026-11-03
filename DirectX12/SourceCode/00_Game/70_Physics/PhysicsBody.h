@@ -17,18 +17,18 @@ public:
 	PhysicsBody(const PhysicsBody&)            = delete;
 	PhysicsBody& operator=(const PhysicsBody&) = delete;
 
-	/**
-	 * @brief 下向きの重力を速度へ反映.
-	 * @param DeltaTime : 経過時間(秒).
-	 * @param Gravity   : 重力加速度(単位/秒^2).
-	 */
+	/**********************************************************
+	* @brief     : 下向きの重力を速度へ反映.
+	* @param[in] : DeltaTime 経過時間(秒).
+	* @param[in] : Gravity   重力加速度(単位/秒^2).
+	**********************************************************/
 	void ApplyGravity(float DeltaTime, float Gravity) noexcept;
 
-	/**
-	 * @brief 水平速度を指数減衰.
-	 * @param DeltaTime   : 経過時間(秒).
-	 * @param DampingRate : 減衰率(1/秒).
-	 */
+	/**********************************************************
+	* @brief     : 水平速度を指数減衰.
+	* @param[in] : DeltaTime   経過時間(秒).
+	* @param[in] : DampingRate 減衰率(1/秒).
+	**********************************************************/
 	void ApplyDamping(float DeltaTime, float DampingRate) noexcept;
 
 	// 経過秒から移動量を算出. 位置への反映は呼び出し側で行う.
