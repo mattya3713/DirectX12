@@ -1922,7 +1922,8 @@
         "Alignment and local initialization changes: UI layout standalone test passed, Debug/Release ClCompile exit 0",
         "Standalone test reproduced missing array, missing ID, default fields and type_error leaving partially loaded elements",
         "After malformed JSON handling fix: standalone layout test passed with /W4 /WX; Debug and Release x64 ClCompile passed",
-        "Runtime load test linked real FileManager and verified valid file, malformed field rejection and default layout; MSVC /FI Windows.h required for existing String.cpp dependency"
+        "Runtime load test linked real FileManager and verified valid file, malformed field rejection and default layout; MSVC /FI Windows.h required for existing String.cpp dependency",
+        "Runtime load test passed without forced Windows.h after String.cpp dependency fix"
       ],
       "commits": [
         "b28e685",
@@ -1935,8 +1936,7 @@
       "exceptions": [
         "UIElementDesc default member initializers retained to preserve aggregate initialization",
         "UILayoutModel public Elements retained for editor and runtime compatibility",
-        "Editor status and game rendering not verified interactively",
-        "String.cpp standalone compilation relies on forced Windows.h include; investigate under String unit"
+        "Editor status and game rendering not verified interactively"
       ]
     },
     {
@@ -5217,11 +5217,18 @@
       ],
       "declarations": [],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": [
+        "UILayoutRuntimeLoadTest linked real FileManager and String.cpp without forced Windows.h and passed",
+        "Debug/Release x64 ClCompile exit 0 with no warnings reported"
+      ],
+      "commits": [
+        "subject: fix: 文字列変換のWindows依存を明示"
+      ],
+      "exceptions": [
+        "String functions and header conventions remain to review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Transform/Transform.h",

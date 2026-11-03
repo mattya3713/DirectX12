@@ -1,4 +1,6 @@
 ﻿#include "String.h"
+
+#include <Windows.h>
 namespace MyString 
 {
 	// 値を文字列に変換する.
