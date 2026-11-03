@@ -20,6 +20,17 @@ int wmain(int argc, wchar_t** argv)
 	if (!CookedTextureCache::TryLoad(source.c_str(), cache.c_str(), metadata, image) ||
 		metadata.width == 0 || metadata.height == 0 || image.GetPixelsSize() == 0) { return 5; }
 
+	// 元画像の変更で古いキャッシュが使われないことを確認する.
+	const std::filesystem::path copied_source{ cache / L"source-copy.png" };
+	if (!std::filesystem::copy_file(source, copied_source, error) || error ||
+		!CookedTextureCache::TryLoad(copied_source.c_str(), cache.c_str(), metadata, image)) { return 18; }
+	{
+		std::ofstream changed{ copied_source, std::ios::binary | std::ios::app };
+		if (!changed) { return 19; }
+		changed.put('X');
+		if (!changed) { return 20; }
+	}
+	if (CookedTextureCache::TryLoad(copied_source.c_str(), cache.c_str(), metadata, image)) { return 21; }
 	std::filesystem::path cache_file{};
 	for (const auto& entry : std::filesystem::directory_iterator{ cache })
 	{
