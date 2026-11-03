@@ -4132,11 +4132,11 @@
         "ResourceCatalog"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["ResourceCatalog"],
+      "verification": ["Standalone resource path and catalog test passed in Debug and Release runtimes", "Debug/Release x64 ClCompile passed"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Remaining class style review pending"]
     },
     {
       "id": "DirectX12/SourceCode/20_Resource/ResourceManager/MeshManager/MeshManager.h",

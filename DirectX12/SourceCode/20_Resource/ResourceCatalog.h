@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 /**********************************************************************************
-* @author    : Coder 青龍(せいりゅう).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : リソースの論理カテゴリと正規化済みキーのカタログ(パス規約の単一窓口).
 *            : ロード処理は持たない(AssetManager<T>と責務分離。呼び出し側が
@@ -28,7 +28,7 @@ enum class eResourceCategory : std::uint32_t
 class ResourceCatalog final
 {
 public:
-	ResourceCatalog() = default;
+	ResourceCatalog() : m_Keys{} {}
 	~ResourceCatalog() = default;
 
 	ResourceCatalog(const ResourceCatalog&)            = delete;
@@ -48,9 +48,13 @@ public:
 		}
 	}
 
-	// カテゴリとIDから正規化済みキーを生成する.
-	// 失敗する条件: 不正カテゴリ/空ID/絶対パス/ドライブ文字/".."によるパス脱出.
-	// 成功する条件: 表記揺れ(./、重複スラッシュ、中間のa/../)は同一キーへ収束する.
+	/**********************************************************
+	* @brief        : カテゴリとIDから正規化済みキーを生成する.
+	* @param[in]    : Category   リソースのカテゴリ.
+	* @param[in]    : ResourceId リソースの相対パス.
+	* @param[in,out]: OutKey     成功時の出力先.
+	* @return       : bool       生成に成功したか.
+	**********************************************************/
 	static bool TryMakeKey(eResourceCategory Category, const std::string& ResourceId, std::string& OutKey)
 	{
 		const char* root = GetCategoryRoot(Category);
@@ -67,7 +71,7 @@ public:
 		const std::filesystem::path normalized = std::filesystem::path(id).lexically_normal();
 
 		if (normalized.empty()) { return false; }
-		if (normalized.is_absolute()) { return false; } // 絶対パス(C:/、/、\\サーバー等).
+		if (normalized.is_absolute() || normalized.has_root_name()) { return false; } // 絶対パスとドライブ指定を拒否.
 
 		// lexically_normal後も".."が残る=カテゴリルート外への脱出なので拒否する.
 		{
