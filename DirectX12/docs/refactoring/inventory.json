@@ -1898,18 +1898,31 @@
       "id": "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.h",
       "files": [
         "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.h",
-        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.cpp"
+        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.cpp",
+        "DirectX12/Tools/Tests/UILayoutModelTest.cpp"
       ],
       "declarations": [
         "UIElementDesc",
         "UILayoutModel"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "UIElementDesc",
+        "UILayoutModel"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "UILayoutModelTest /Od linked and passed with MSVC /W4 /WX for add, copy, ordering, position and JSON roundtrip",
+        "BOM and diff checked; full link and UI runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: UI配置モデルの基本動作を確認"
+      ],
+      "exceptions": [
+        "UIElementDesc default member initializers retained to preserve aggregate initialization",
+        "Further class and function comment and style review remains"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UIObject.h",

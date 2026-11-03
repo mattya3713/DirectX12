@@ -1,6 +1,7 @@
 ﻿#include "UILayoutModel.h"
 
 #include <algorithm>
+#include <utility>
 
 namespace {
 
@@ -44,7 +45,7 @@ UIElementDesc* UILayoutModel::Find(const std::string& Id)
 
 std::string UILayoutModel::AddElement(const std::string& Type, const std::string& Name)
 {
-	UIElementDesc desc;
+	UIElementDesc desc {};
 	desc.Id = GenerateId(*this);
 	desc.Type = Type;
 	desc.Name = Name.empty() ? desc.Id : Name;
@@ -81,7 +82,7 @@ bool UILayoutModel::RemoveElement(const std::string& Id)
 
 std::string UILayoutModel::DuplicateElement(const std::string& Id)
 {
-	UIElementDesc* p_source = Find(Id);
+	const UIElementDesc* p_source = Find(Id);
 	if (!p_source) { return ""; }
 
 	UIElementDesc copy = *p_source;
@@ -156,7 +157,7 @@ void UILayoutModel::FromJson(const nlohmann::json& Data)
 
 	for (const nlohmann::json& entry : Data["elements"])
 	{
-		UIElementDesc e;
+		UIElementDesc e {};
 		e.Id         = entry.value("id", "");
 		e.Type       = entry.value("type", kTypeSprite);
 		e.Name       = entry.value("name", "");
