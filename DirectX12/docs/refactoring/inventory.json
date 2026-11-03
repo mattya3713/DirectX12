@@ -3653,8 +3653,8 @@
       "status": "in_progress",
       "reviewed_classes": ["LocalPoseBlend"],
       "verification": ["Function comments reviewed against implementation; Debug/Release ClCompile passed", "Debug/Release CPU tests cover loop, clamping, hierarchy, blend including upper-body timing, invalid time and parent; both project configurations compile"],
-      "commits": ["subject: アニメーション再生補助関数の説明を整理", "subject: アニメーション姿勢ブレンドの検証を追加", "subject: アニメーション補間の初期化を整理"],
-      "exceptions": ["Aggregate member initializers preserved to keep defaults and aggregate construction; function implementation style, runtime and full link remain to review"]
+      "commits": ["subject: アニメーション再生補助関数の説明を整理", "subject: アニメーション姿勢ブレンドの検証を追加", "subject: アニメーション補間の初期化を整理", "subject: ボーン位置取得の初期化を整理"],
+      "exceptions": ["Aggregate member initializers preserved to keep defaults and aggregate construction; linear key search retained without performance evidence; runtime and full link remain unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h",

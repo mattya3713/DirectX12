@@ -131,27 +131,28 @@ inline bool TrySampleBoneSegment(const XSkeleton::SkeletalData& Skeleton,
 		!std::isfinite(pBlend->Duration) || pBlend->Duration <= 0.0f || !std::isfinite(pBlend->UpperDuration) ||
 		pBlend->SourceLocals.size() != Skeleton.Bones.size() ||
 		(!pBlend->UpperMask.empty() && pBlend->UpperMask.size() != Skeleton.Bones.size()))) { return false; }
-	DirectX::XMVECTOR start = DirectX::XMLoadFloat3(&Start);
-	DirectX::XMVECTOR end = DirectX::XMLoadFloat3(&End);
-	for (size_t depth = 0; depth < Skeleton.Bones.size(); ++depth)
+	DirectX::XMVECTOR start{ DirectX::XMLoadFloat3(&Start) };
+	DirectX::XMVECTOR end{ DirectX::XMLoadFloat3(&End) };
+	for (size_t depth{ 0 }; depth < Skeleton.Bones.size(); ++depth)
 	{
-		const XSkeleton::Bone& bone = Skeleton.Bones[static_cast<size_t>(BoneIndex)];
-		const XSkeleton::BoneAnimation* p_animation = nullptr;
+		const size_t bone_index{ static_cast<size_t>(BoneIndex) };
+		const XSkeleton::Bone& bone{ Skeleton.Bones[bone_index] };
+		const XSkeleton::BoneAnimation* p_animation{ nullptr };
 		for (const XSkeleton::BoneAnimation& animation : Clip.BoneAnimations)
 		{
 			if (animation.BoneIndex == BoneIndex) { p_animation = &animation; break; }
 		}
-		DirectX::XMMATRIX local = SampleBoneLocalTransform(bone, p_animation, Time);
+		DirectX::XMMATRIX local{ SampleBoneLocalTransform(bone, p_animation, Time) };
 		if (pBlend && pBlend->Elapsed < pBlend->Duration)
 		{
-			float alpha = pBlend->Elapsed / pBlend->Duration;
-			if (pBlend->UpperDuration >= 0.0f && !pBlend->UpperMask.empty() && pBlend->UpperMask[static_cast<size_t>(BoneIndex)])
+			float alpha{ pBlend->Elapsed / pBlend->Duration };
+			if (pBlend->UpperDuration >= 0.0f && !pBlend->UpperMask.empty() && pBlend->UpperMask[bone_index])
 			{
 				alpha = pBlend->UpperDuration == 0.0f ? 1.0f : std::clamp(pBlend->Elapsed / pBlend->UpperDuration, 0.0f, 1.0f);
 			}
 			DirectX::XMVECTOR src_scale{}, src_rotation{}, src_translation{};
 			DirectX::XMVECTOR dst_scale{}, dst_rotation{}, dst_translation{};
-			if (!DirectX::XMMatrixDecompose(&src_scale, &src_rotation, &src_translation, pBlend->SourceLocals[static_cast<size_t>(BoneIndex)]) ||
+			if (!DirectX::XMMatrixDecompose(&src_scale, &src_rotation, &src_translation, pBlend->SourceLocals[bone_index]) ||
 				!DirectX::XMMatrixDecompose(&dst_scale, &dst_rotation, &dst_translation, local)) { return false; }
 			local = DirectX::XMMatrixAffineTransformation(DirectX::XMVectorLerp(src_scale, dst_scale, alpha),
 				DirectX::XMVectorZero(), DirectX::XMQuaternionSlerp(DirectX::XMQuaternionNormalize(src_rotation),
