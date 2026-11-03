@@ -7,22 +7,31 @@
 #include "json/json.hpp"
 
 /**********************************************************************************
-* @date      : 2026-08-23.
-* @brief     : Behavior Tree Editorが扱うツリーのデータモデル(JSON可逆).
-*            : ランタイム(NodeBase派生)から独立した純データであり、エディタ上の
-*            : 配置・接続・削除・複製はすべてこのモデルへの操作として行う.
-*            : ノードはフラット配列+ID参照で持ち、循環・遊離は作らせない.
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : エディタで扱うノードの保存データ.
 **********************************************************************************/
 
-struct BTNodeDesc
+struct BTNodeDesc final
 {
+	BTNodeDesc()
+		: Id			{ }
+		, Type			{ }
+		, Name			{ }
+		, DecoratorMode	{ 0 }
+		, MaxRetry		{ 1 }
+		, Children		{ }
+	{
+	}
+
 	std::string Id;                      // 一意ID("n1"等. エディタが採番).
 	std::string Type;                    // "Selector" / "Sequence" / "Decorator" / "Action".
 	std::string Name;                    // 表示名(Actionは実行関数の識別子を兼ねる).
-	int         DecoratorMode = 0;       // Decorator専用(0=Invert, 1=AlwaysSucceed, 2=Retry).
-	std::uint32_t MaxRetry = 1;          // Decorator(Retry)専用.
+	int         DecoratorMode;           // Decorator専用(0=Invert, 1=AlwaysSucceed, 2=Retry).
+	std::uint32_t MaxRetry;              // Decorator(Retry)専用.
 	std::vector<std::string> Children;   // 子ノードID(Decorator/Rootは最大1件).
 
+	// ノードの内容を比較.
 	bool operator==(const BTNodeDesc& Other) const noexcept
 	{
 		return Id == Other.Id && Type == Other.Type && Name == Other.Name &&

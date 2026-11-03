@@ -3480,7 +3480,7 @@
         "UTF-8 BOM and git diff --check passed; CPU executables link successfully, full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BTDemoEnemyの初期化と内部定数を整理"
+        "fbf7981"
       ],
       "exceptions": [
         "Phase enum width changes int to uint8_t; all tracked consumers rebuilt, no binary ABI compatibility claim despite unchanged object size",
@@ -3497,10 +3497,9 @@
         "DirectX12/SourceCode/99_Utility/BehaviorTree/BTEditorModel.cpp"
       ],
       "declarations": [
-        "BTNodeDesc",
         "BTTreeModel"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
+      "discovery": "BTTreeModel; BTNodeDesc and free functions tracked separately",
       "status": "not_started",
       "reviewed_classes": [],
       "verification": [],
@@ -4999,6 +4998,50 @@
         "Existing asynchronous protocol preserved; _MAX is a count sentinel and is never published as a load state",
         "CPU worker uses a resource stub and does not prove actual model/GPU behavior"
       ]
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/BTEditorModel.h#BTNodeDesc",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/BTEditorModel.h"
+      ],
+      "declarations": [
+        "BTNodeDesc"
+      ],
+      "discovery": "Serialized node data separated for class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "BTNodeDesc"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; BTTreeEditor and BTEditorModel rebuilt",
+        "CPU JSON read/write round trip and omitted-field defaults passed; default mode 0 and retry 1 preserved",
+        "All tracked uses inspected: no positional aggregate initialization or inheritance found; member order and types preserved",
+        "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BTNodeDescの初期値とコメントを整理"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; tracked brace uses are default initialization only, and serialized field names and values remain unchanged",
+        "BTTreeModel and related free functions remain pending review"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/BTEditorModel.h#functions",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/BTEditorModel.h",
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/BTEditorModel.cpp"
+      ],
+      "declarations": [
+        "BTMaxChildren",
+        "BTValidateModel"
+      ],
+      "discovery": "Related free functions require separate review",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
     }
   ]
 }
