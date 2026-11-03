@@ -35,11 +35,11 @@ public:
 		m_Transform.Position.z += Delta.z;
 	}
 
-	/**
-	 * @brief 目標方向へ最短経路で回転する.
-	 * @param TargetAngleDeg : 目標Yaw角(度).
-	 * @param SpeedDegPerSec : 回転速度(度/秒).
-	 */
+	/**********************************************************
+	* @brief     : 目標方向へ最短経路で回転する.
+	* @param[in] : TargetAngleDeg 目標Yaw角(度).
+	* @param[in] : SpeedDegPerSec 回転速度(度/秒).
+	**********************************************************/
 	void RotateToTarget(float TargetAngleDeg, float SpeedDegPerSec) noexcept;
 
 	// Transformの設定.
