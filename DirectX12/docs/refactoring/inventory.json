@@ -650,7 +650,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: EnemyのChaseステートを規約へ統一"
+        "14d7158"
       ],
       "exceptions": []
     },
@@ -664,10 +664,19 @@
         "Attack"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
+      "status": "committed",
+      "reviewed_classes": [
+        "EnemyState::Attack"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "Implementation unchanged except relocating m_ElapsedTime=0.0f from header into constructor; initializer value and sole constructor checked",
+        "GetStateID noexcept verified from constant return; copy prohibition and no-throw boundaries reviewed",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: EnemyのAttackステートを規約へ統一"
+      ],
       "exceptions": []
     },
     {

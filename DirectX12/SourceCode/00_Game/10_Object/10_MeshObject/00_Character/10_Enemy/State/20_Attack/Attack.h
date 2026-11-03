@@ -7,8 +7,8 @@ namespace EnemyState {
 	/**********************************************************************************
 	* @author    : mattya3713.
 	* @date      : 2026/08/11.
-	* @brief     : Enemyの攻撃ステート. 予備動作→攻撃判定有効化→硬直の順に進み、
-	*            : 終わったらChase(ターゲットを見失っていればIdle)へ戻る.
+	* @brief     : 敵の攻撃ステート.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class Attack final : public EnemyStateBase
@@ -17,14 +17,15 @@ namespace EnemyState {
 		explicit Attack(Enemy* pOwner) noexcept;
 		~Attack() override = default;
 
-		EnemyState::eID GetStateID() const override { return EnemyState::eID::Attack; }
-
 		void Enter() override;
 		void Update() override;
 		void Exit() override;
 
+		// StateIDの設定.
+		EnemyState::eID GetStateID() const noexcept override { return EnemyState::eID::Attack; }
+
 	private:
-		float m_ElapsedTime = 0.0f; // Enterからの経過時間(秒).
+		float m_ElapsedTime; // 攻撃開始からの経過時間(秒).
 	};
 
 } // namespace EnemyState
