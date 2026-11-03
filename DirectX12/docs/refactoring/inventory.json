@@ -367,11 +367,27 @@
         "Run"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerState::Run"
+      ],
+      "verification": [
+        "2026-11-03 re-audit under unified public/private comment rule 57392fc",
+        "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "Isolated header builds without PCH: normal and _DEBUG conditions, /W3 /WX passed after adding DirectX struct forward declarations",
+        "Implementation unchanged apart from noexcept on SetAnimSpeed, TryApplyManualAnimSpeed and Exit; all called speed accessors are declared noexcept",
+        "Header/implementation definition order, class tags, field initialization, inherited copy prohibition, debug separation and local variable naming reviewed",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "3bedb90",
+        "6580693",
+        "subject: refactor: Runの前方宣言と例外仕様を再確認して修正"
+      ],
+      "exceptions": [
+        "UpdateAnimSpeed and gameplay transitions retain exception specifications; external timing and transition APIs are not blanket-marked noexcept",
+        "Diagnostic logging may allocate and throw; no noexcept added"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/00_AttackCombo_0/AttackCombo_0.h",

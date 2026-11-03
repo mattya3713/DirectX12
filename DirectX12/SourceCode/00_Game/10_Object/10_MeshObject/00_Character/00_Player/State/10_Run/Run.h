@@ -2,6 +2,11 @@
 
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateBase.h"
 
+namespace DirectX {
+	struct XMFLOAT2;
+	struct XMFLOAT3;
+}
+
 #if _DEBUG
 class CameraBase;
 #endif
@@ -24,7 +29,7 @@ namespace PlayerState {
 		void Enter() override;
 		void Update() override;
 		void LateUpdate() override;
-		void Exit() override;
+		void Exit() noexcept override;
 
 		// StateIDの設定.
 		PlayerState::eID GetStateID() const noexcept override { return PlayerState::eID::Run; }
@@ -37,11 +42,11 @@ namespace PlayerState {
 		void UpdateAnimSpeed(const DirectX::XMFLOAT3& Move);
 
 		// 再生速度の設定.
-		void SetAnimSpeed(float Speed);
+		void SetAnimSpeed(float Speed) noexcept;
 
 #if _DEBUG
 		// 手動設定が有効なら再生速度を設定.
-		bool TryApplyManualAnimSpeed();
+		bool TryApplyManualAnimSpeed() noexcept;
 
 		/**
 		 * @brief 移動方向の診断ログを出力.

@@ -67,7 +67,7 @@ void Run::LateUpdate()
 }
 
 // 走り終了.
-void Run::Exit()
+void Run::Exit() noexcept
 {
 	SetAnimSpeed(1.0f); // 攻撃・回避クリップに倍率を持ち越さない.
 }
@@ -157,7 +157,7 @@ void Run::UpdateAnimSpeed(const DirectX::XMFLOAT3& Move)
 }
 
 // 再生速度の設定.
-void Run::SetAnimSpeed(float Speed)
+void Run::SetAnimSpeed(float Speed) noexcept
 {
 	GetPlayer()->SetAnimPlaybackSpeed(Speed);
 #if _DEBUG
@@ -167,7 +167,7 @@ void Run::SetAnimSpeed(float Speed)
 
 #if _DEBUG
 // 手動設定が有効なら再生速度を設定.
-bool Run::TryApplyManualAnimSpeed()
+bool Run::TryApplyManualAnimSpeed() noexcept
 {
 	if (GetPlayer()->IsRunAutoAnimSpeed()) { return false; }
 	SetAnimSpeed(GetPlayer()->GetRunManualAnimSpeed());
