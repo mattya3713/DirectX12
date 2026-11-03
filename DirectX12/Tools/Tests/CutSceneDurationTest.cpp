@@ -54,5 +54,9 @@ int main()
 	CutSceneEvent decoded{};
 	if (!CutSceneEventFromJson(valid, decoded) || decoded.Name != output.Name || decoded.Tracks.size() != 1) { return 11; }
 	if (CutSceneEventFromJson(nullptr, decoded) || decoded.Name != output.Name) { return 12; }
+	if (CutSceneEventFromJson(nlohmann::json::array(), decoded) || decoded.Name != output.Name) { return 13; }
+	const nlohmann::json invalid_vector = { { "Tracks", nlohmann::json::array({ { { "Keyframes", nlohmann::json::array({ { { "Position", { 1, "bad", 3 } } } }) } } }) } };
+	if (CutSceneEventFromJson(invalid_vector, decoded) || decoded.Name != output.Name) { return 14; }
+	if (!CutSceneEventFromJson(nlohmann::json::object(), decoded) || !decoded.Tracks.empty()) { return 15; }
 	return 0;
 }
