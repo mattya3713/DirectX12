@@ -2492,11 +2492,12 @@
       "reviewed_classes": [],
       "verification": [
         "Reproduced missed box contact with vertical capsule hemisphere; fixed closest points along Y; standalone test passed upper/lower contact, side contact and corner/separated misses; Debug/Release x64 ClCompile passed",
-        "Historical blade test needs renamed APIs; temporary adapted copy reached 205740 checks, but HotPath failed identically against HEAD baseline and modified code"
+        "Historical blade test needs renamed APIs; temporary adapted copy reached 205740 checks, but HotPath failed identically against HEAD baseline and modified code",
+        "Historical blade test adapted temporarily to renamed methods passed 205740 checks and 1000 hot-path iterations with zero allocations using /MD; /MDd failed due to 2000 tracked allocations while trace/spin/stomp results all passed"
       ],
       "commits": [],
       "exceptions": [
-        "Historical blade test remains failing at trace hot path (allocation or contact not isolated), including baseline; game runtime and collision visual alignment not verified"
+        "Historical blade test source still uses pre-refactor method names; /MDd allocates in hot-path check, /MD passes; game runtime and collision visual alignment not verified"
       ]
     },
     {
