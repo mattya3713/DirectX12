@@ -4,6 +4,9 @@
 
 int main()
 {
+	assert(MyString::ToString(42).starts_with("42,"));
+	assert(MyString::FromString<int>("42") == 42);
+	assert(MyString::FromString<int>("invalid") == 0);
 	assert(MyString::ExtractAmount("42,;") == "42");
 	assert(MyString::ExtractAmount("42,int;") == "42");
 	assert(MyString::ExtractAmount("1,bool;") == "true");

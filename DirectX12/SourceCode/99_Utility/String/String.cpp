@@ -3,25 +3,6 @@
 #include <Windows.h>
 namespace MyString 
 {
-	// 値を文字列に変換する.
-	template<typename T>
-	std::string ToString(const T& value)
-	{
-		std::stringstream ss;
-		ss << value << "," << typeid(T).name() << ";";
-		return ss.str();
-	}
-
-	// 文字列から値を戻す.
-	template<typename T>
-	T FromString(const std::string& str)
-	{
-		std::stringstream ss(str);
-		T value {};
-		ss >> value;
-		return value;
-	}
-
 	// 特定の行の値を取り出す.
 	std::string ExtractAmount(const std::string& str)
 	{
