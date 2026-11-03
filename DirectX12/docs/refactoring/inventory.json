@@ -1038,7 +1038,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BossのJumpOnlyステートを規約へ統一"
+        "6981a55"
       ],
       "exceptions": [
         "LegacyBossJumpOnly header remains a required include for nested Phase member type"
@@ -1054,11 +1054,25 @@
         "Throwing"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BossState::Throwing"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics after correcting helper placement",
+        "All 4 method bodies match after private bool rename and empty sentinel case; original 3 defaults retained",
+        "MSVC x64 static_assert probe: sizeof and alignof match legacy enum/member layout",
+        "Phase values remain 0 through 2 with _MAX=3; phase is private and no external serialization found",
+        "Missing class date obtained from introduction commit 2370ed4 (2026-11-02); GetStateID noexcept verified",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BossのThrowingステートを規約へ統一"
+      ],
+      "exceptions": [
+        "Private phase enum retained for existing progression; not exposed as public API",
+        "Layout probe is a local ignored verification artifact: .ai-project/technical/refactor_throwing_layout_20261103.cpp"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/30_Dead/Dead.h",
