@@ -3,7 +3,7 @@
   "baseline": "6580693",
   "inventory_date": "2026-11-03",
   "scope": "All tracked first-party C++ headers and implementations; recheck git ls-files before completion",
-  "included_file_count": 394,
+  "included_file_count": 395,
   "excluded_files": [
     {
       "path": "DirectX12/Data/Library/ImGui/imconfig.h",
@@ -3382,7 +3382,7 @@
         "UTF-8 BOM verified; git diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: AssetManagerの初期化と関数コメントを統一"
+        "11d056d"
       ],
       "exceptions": [
         "Constructor remains potentially throwing: actual MSVC unordered_map default construction is not nothrow; no noexcept added to allocation, path conversion or loader paths",
@@ -3398,10 +3398,9 @@
         "DirectX12/SourceCode/99_Utility/Async/AsyncModelLoader.cpp"
       ],
       "declarations": [
-        "AsyncModelLoader",
-        "AsyncModelRequest"
+        "AsyncModelLoader"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
+      "discovery": "Loader class; AsyncModelRequest and shared state enum tracked separately",
       "status": "not_started",
       "reviewed_classes": [],
       "verification": [],
@@ -4784,6 +4783,53 @@
       "exceptions": [
         "Nested class retained with GameTime to encapsulate private thread_local scale"
       ]
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Async/AsyncModelRequest.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Async/AsyncModelRequest.h"
+      ],
+      "declarations": [
+        "AsyncModelRequest"
+      ],
+      "discovery": "Request class extracted from AsyncModelLoader.h for per-class review and commit",
+      "status": "committed",
+      "reviewed_classes": [
+        "AsyncModelRequest"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; loader, MainScene and MMdlActor rebuilt",
+        "All 11 request method bodies match baseline after three private-member renames; loader declaration and implementation unchanged",
+        "Debug and Release old/current real-worker CPU fixture outputs each match 17 rows: publication, failure, dedup, drain, restart, Ready guards and retained resource ownership",
+        "Request layout and default/copy/move traits identical in each configuration; 7 members explicitly initialized in original order, including former Loading/false defaults",
+        "Header compiles standalone with forward-declared MmdlResource; public snapshots stay by value to outlive mutex scope",
+        "Existing creation date 2026/08/23 from introduction 815c964 preserved; author mattya3713, required friend moved to class top",
+        "UTF-8 BOM and git diff --check passed; new header registered once in both project XML files"
+      ],
+      "commits": [
+        "subject: refactor: AsyncModelRequestを分離して初期化と命名を統一"
+      ],
+      "exceptions": [
+        "Worker CPU fixture uses a minimal MmdlResource stub; real model parsing, texture decoding, GPU creation and game runtime not tested",
+        "Mutex-locking functions remain potentially throwing; GetResource and GetError retain owning/copy snapshots rather than unsafe references",
+        "Loader and eModelLoadState remain separate pending review units; enum representation/values unchanged",
+        "Loader friendship retained to set request path before enqueue and publish completion/failure; no additional access granted"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Async/AsyncModelRequest.h#LoadState",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Async/AsyncModelRequest.h"
+      ],
+      "declarations": [
+        "eModelLoadState"
+      ],
+      "discovery": "Shared load-state enum moved verbatim with request; representation and conventions review pending",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
     }
   ]
 }
