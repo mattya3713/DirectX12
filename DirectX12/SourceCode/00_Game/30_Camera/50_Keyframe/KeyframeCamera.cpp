@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "KeyframeCamera.h"
 
+#include <algorithm>
 #include <utility>
 
 #include "00_Game/00_GameLoop/Time/GameTime.h"
@@ -59,7 +60,7 @@ void KeyframeCamera::Update()
 
 	// Duration<=0のキーフレーム(瞬間移動)は同一フレーム内で連続して読み飛ばす.
 	while (m_SegmentIndex < m_Keyframes.size() && m_SegmentElapsed >= m_Keyframes[m_SegmentIndex].Duration) {
-		m_SegmentElapsed -= m_Keyframes[m_SegmentIndex].Duration;
+		m_SegmentElapsed -= std::max(m_Keyframes[m_SegmentIndex].Duration, 0.0f);
 		++m_SegmentIndex;
 	}
 

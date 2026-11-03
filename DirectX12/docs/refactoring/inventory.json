@@ -2249,7 +2249,8 @@
       "id": "DirectX12/SourceCode/00_Game/30_Camera/50_Keyframe/KeyframeCamera.h",
       "files": [
         "DirectX12/SourceCode/00_Game/30_Camera/50_Keyframe/KeyframeCamera.h",
-        "DirectX12/SourceCode/00_Game/30_Camera/50_Keyframe/KeyframeCamera.cpp"
+        "DirectX12/SourceCode/00_Game/30_Camera/50_Keyframe/KeyframeCamera.cpp",
+        "DirectX12/Tools/Tests/KeyframeCameraDurationTest.cpp"
       ],
       "declarations": [
         "CameraKeyframe",
@@ -2262,14 +2263,17 @@
       ],
       "verification": [
         "Initial segment, elapsed time and completion state preserved in constructor; CameraKeyframe aggregate retained for existing call sites",
-        "Debug/Release x64 ClCompile exit 0, no warnings in minimal output; full link and runtime not tested"
+        "Debug/Release x64 ClCompile exit 0, no warnings in minimal output; full link and runtime not tested",
+        "CPU test reproduced incorrect elapsed time for negative duration before fix; after fix negative and zero durations skip without adding time, interpolation and one-shot completion passed",
+        "Debug x64 ClCompile exit 0 after fix; full link and visual runtime not tested"
       ],
       "commits": [
-        "subject: refactor: キーフレームカメラの初期化を整理"
+        "subject: refactor: キーフレームカメラの初期化を整理",
+        "subject: fix: カメラの負の遷移時間を瞬間切替で扱う"
       ],
       "exceptions": [
-        "Negative keyframe duration increases accumulated elapsed time when skipped; callers and intended invalid-input behavior require review",
-        "Interpolation, callbacks and effects not tested at runtime"
+        "Non-finite durations and invalid time source behavior require separate review",
+        "Cutscene camera effects not tested visually"
       ]
     },
     {
