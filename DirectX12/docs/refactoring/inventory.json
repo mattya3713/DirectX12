@@ -1846,16 +1846,18 @@
         "BOM and diff check passed; animation runtime and linking not verified",
         "Follow-up shared header change passed Debug/Release x64 ClCompile; getter/setter order only",
         "Bone sampling documentation checked against MmdlActor implementation; code unchanged",
-        "23 function definitions compared to prior revision with comments and whitespace removed; Debug/Release x64 ClCompile passed"
+        "23 function definitions compared to prior revision with comments and whitespace removed; Debug/Release x64 ClCompile passed",
+        "Follow-up declaration documentation only; diff and BOM checked"
       ],
       "commits": [
         "154e35a",
         "fdbcfa5",
         "0d84821",
-        "subject: refactor: MeshObjectの関数定義を整理"
+        "fddeec0",
+        "subject: docs: MeshObjectの診断用操作を明示"
       ],
       "exceptions": [
-        "Further review required for remaining function comments, debug processing and animation attachment behavior"
+        "Animation attachment behavior and remaining local initialization style require review"
       ]
     },
     {

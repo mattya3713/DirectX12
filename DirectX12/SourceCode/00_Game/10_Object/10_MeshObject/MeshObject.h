@@ -62,6 +62,13 @@ public:
 
 	// アニメーションのループ設定.
 	void SetAnimationLooping(bool Loop) noexcept { m_AnimationLooping = Loop; if (m_spMesh) { m_spMesh->SetAnimationLooping(Loop); } }
+	/**
+	 * @brief ２つのアニメーションの合成を設定する.
+	 * @param First  : １つ目のクリップ名.
+	 * @param Second : ２つ目のクリップ名.
+	 * @param Weight : ２つ目のクリップの重み.
+	 * @return 設定できた場合はtrue.
+	 */
 	bool SetAnimationBlend(const std::string& First, const std::string& Second, float Weight) { return m_spMesh && m_spMesh->SetAnimationBlend(First, Second, Weight); }
 
 	/**
@@ -112,11 +119,19 @@ public:
 		const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
 		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
 
+	// モデルの高さの設定.
 	float GetLocalHeight() const noexcept { return m_spMesh ? m_spMesh->GetLocalHeight() : 0.0f; }
 #if _DEBUG
+	/**
+	 * @brief ボーンのワールド位置を取得する.
+	 * @param BoneName : ボーン名.
+	 * @param Out      : 取得した位置.
+	 * @return 取得できた場合はtrue.
+	 */
 	bool TryGetDebugBoneWorldPosition(const std::string& BoneName, DirectX::XMFLOAT3& Out) const { return TryGetBoneWorldPosition(BoneName, Out); }
-	// 停止時の支持足比較の参照用(計測のみ).
+	// 停止時の支持足の設定(計測用).
 	int GetDebugStopSupportMask() const noexcept;
+	// 停止時の接地時刻の設定(計測用).
 	float GetDebugStopPlacementTime() const noexcept;
 	// 比較開始時だけ待機クリップを先頭へ戻す(未知クリップは何も変えずfalse).
 	bool ResetDebugAnimationStart(const std::string& ClipName);
@@ -129,6 +144,15 @@ protected:
 	std::shared_ptr<IMesh> m_spMesh; // アタッチ中のメッシュ.
 
 private:
+	/**
+	 * @brief ボーン上の線分を指定した姿勢のワールド座標へ変換する.
+	 * @param OwnerPose : 変換先のオブジェクトの姿勢.
+	 * @param Start     : 線分の始点.
+	 * @param End       : 線分の終点.
+	 * @param OutStart  : 変換後の始点.
+	 * @param OutEnd    : 変換後の終点.
+	 * @return 変換できた場合はtrue.
+	 */
 	bool TryTransformBoneSegment(const Transform& OwnerPose, const DirectX::XMFLOAT3& Start,
 		const DirectX::XMFLOAT3& End, DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
 
