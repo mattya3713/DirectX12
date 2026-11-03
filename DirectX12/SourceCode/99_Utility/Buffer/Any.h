@@ -108,29 +108,29 @@ public:
 
     // 値型を受け取るコンストラクタ.
     template<typename T>
-    Any(T value) : ptr(std::make_unique<Holder<T>>(std::move(value))) {}
+    Any(T value) : m_upHolder(std::make_unique<Holder<T>>(std::move(value))) {}
 
-    // 生ポを受け取るコンストラクタ.
+    // 非所有ポインタを保持する.
     template<typename T>
-    Any(T* value) : ptr(std::make_unique<PtrHolder<T>>(value)) {}
+    Any(T* value) : m_upHolder(std::make_unique<PtrHolder<T>>(value)) {}
 
     // std::unique_ptr<T> を受け取るコンストラクタ.
     template<typename T>
-    Any(std::unique_ptr<T> value) : ptr(std::make_unique<UniquePtrHolder<T>>(std::move(value))) {}
+    Any(std::unique_ptr<T> value) : m_upHolder(std::make_unique<UniquePtrHolder<T>>(std::move(value))) {}
 
     // std::vector<std::unique_ptr<T>> を受け取るコンストラクタ.
     template<typename T>
-    Any(std::vector<std::unique_ptr<T>> value) : ptr(std::make_unique<VectorUniquePtrHolder<T>>(std::move(value))) {}
+    Any(std::vector<std::unique_ptr<T>> value) : m_upHolder(std::make_unique<VectorUniquePtrHolder<T>>(std::move(value))) {}
 
     // コピーコンストラクタ.
-    Any(const Any& other) : ptr(other.ptr ? other.ptr->Clone() : nullptr) {}
+    Any(const Any& other) : m_upHolder(other.m_upHolder ? other.m_upHolder->Clone() : nullptr) {}
 
     // コピー代入演算子.
     Any& operator=(const Any& other)
     {
         if (this != &other)
         {
-            ptr = other.ptr ? other.ptr->Clone() : nullptr;
+            m_upHolder = other.m_upHolder ? other.m_upHolder->Clone() : nullptr;
         }
         return *this;
     }
@@ -140,51 +140,51 @@ public:
     // ムーブ代入演算子.
     Any& operator=(Any&&) noexcept = default;
 
-    // 値型を取得するためのメソッド.
+    // 値を取得する.
     template<typename T>
     T& Get() const
     {
-        auto* holder = dynamic_cast<Holder<std::remove_cv_t<T>>*>(ptr.get());
+        auto* holder = dynamic_cast<Holder<std::remove_cv_t<T>>*>(m_upHolder.get());
         if (!holder) { throw std::bad_cast(); }
         return holder->value;
     }
 
-    // 生ポを取得するためのメソッド.
+    // 非所有ポインタを取得する.
     template<typename T>
     T* GetPtr() const
     {
-        if (!ptr || typeid(T*) != ptr->Type())
+        if (!m_upHolder || typeid(T*) != m_upHolder->Type())
         {
             throw std::bad_cast();
         }
-        return static_cast<PtrHolder<T>*>(ptr.get())->value;
+        return static_cast<PtrHolder<T>*>(m_upHolder.get())->value;
     }
 
-    // std::unique_ptr<T> を取得するためのメソッド.
+    // 所有ポインタを取得する.
     template<typename T>
     std::unique_ptr<T>& GetUniquePtr() const
     {
-        if (!ptr || typeid(std::unique_ptr<T>) != ptr->Type())
+        if (!m_upHolder || typeid(std::unique_ptr<T>) != m_upHolder->Type())
         {
             throw std::bad_cast();
         }
-        return static_cast<UniquePtrHolder<T>*>(ptr.get())->value;
+        return static_cast<UniquePtrHolder<T>*>(m_upHolder.get())->value;
     }
 
-    // std::vector<std::unique_ptr<T>> を取得するためのメソッド.
+    // 所有ポインタの配列を取得する.
     template<typename T>
     std::vector<std::unique_ptr<T>>& GetVector() const
     {
-        if (!ptr || typeid(std::vector<std::unique_ptr<T>>) != ptr->Type())
+        if (!m_upHolder || typeid(std::vector<std::unique_ptr<T>>) != m_upHolder->Type())
         {
             throw std::bad_cast();
         }
-        return static_cast<VectorUniquePtrHolder<T>*>(ptr.get())->value;
+        return static_cast<VectorUniquePtrHolder<T>*>(m_upHolder.get())->value;
     }
 
-    // ヌルポインタかどうかを判定するメソッド.
-    bool IsNull() const noexcept { return !ptr; }
+    // 値を保持していないか.
+    bool IsNull() const noexcept { return !m_upHolder; }
 
 private:
-    std::unique_ptr<Base> ptr; // 基底クラスのポインタを保持.
+    std::unique_ptr<Base> m_upHolder; // 保持値.
 };

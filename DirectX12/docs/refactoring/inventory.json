@@ -4220,17 +4220,18 @@
         "No full game link or runtime validation",
         "AnySafetyTest /MDd /W4 /WX and Debug/Release ClCompile passed after final on private holders",
         "AnySafetyTest /MDd /W4 /WX passed for const value access and rejecting pointer-holder via Get<int*>; Debug/Release x64 ClCompile exit 0",
-        "AnySafetyTest /MDd /W4 /WX passed and Debug/Release ClCompile passed after internal constructors changed"
+        "AnySafetyTest /MDd /W4 /WX passed and Debug/Release ClCompile passed after internal constructors changed",
+        "AnySafetyTest /MDd /W4 /WX and Debug/Release ClCompile passed after private member rename"
       ],
       "commits": [
         "67001ca",
         "06ec920",
         "25530d4",
-        "subject: refactor: Any内部の初期化を整理"
+        "57198f6",
+        "subject: refactor: Anyの所有メンバ名を整理"
       ],
       "exceptions": [
-        "Public const getters retain mutable access for Buffer::GetBuffer compatibility; class ordering and comments remain under review",
-        "Copying null unique_ptr or vector entries now retains null; empty access throws bad_cast",
+        "Public const getters retain mutable access for Buffer::GetBuffer compatibility; class ordering remains under review",
         "No full game link or runtime validation"
       ]
     },
