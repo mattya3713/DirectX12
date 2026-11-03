@@ -21,7 +21,6 @@
 - `DirectX12/SourceCode/00_Game/50_Enemy/Factory/EnemyFactory.h`
 - `DirectX12/SourceCode/00_Game/50_Enemy/Factory/PooledEnemyFactory.h`
 - `DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h`
-- `DirectX12/SourceCode/00_Game/50_Input/VirtualPad.h`
 - `DirectX12/SourceCode/00_Game/60_Combat/AttackIdentity.h`
 - `DirectX12/SourceCode/00_Game/60_Combat/BossCombatView.h`
 - `DirectX12/SourceCode/00_Game/60_Combat/CombatCoordinator.h`
