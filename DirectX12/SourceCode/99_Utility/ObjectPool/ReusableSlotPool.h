@@ -70,6 +70,11 @@ public:
 		return p_instance;
 	}
 
+	// 直後の1件の返却で確保が発生しないようにする.
+	void PrepareReturn()
+	{
+		m_Free.reserve(m_Free.size() + 1);
+	}
 	// 使用済みインスタンスを返却する(false=二重返却または所有権外ポインタ. 状態は変更しない).
 	bool Return(T* pInstance)
 	{

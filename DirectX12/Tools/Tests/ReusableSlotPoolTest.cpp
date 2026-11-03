@@ -32,5 +32,11 @@ int main()
 	if (pool.ActiveCount() != 1 || !pool.Owns(reused)) { return 7; }
 	int* second = pool.Acquire([] { return std::make_unique<int>(9); });
 	if (!second || pool.Acquire([] { return std::make_unique<int>(10); }) != nullptr) { return 8; }
+	if (!pool.Return(reused)) { return 9; }
+	pool.PrepareReturn();
+	g_FailAllocation = true;
+	const bool returned = pool.Return(second);
+	g_FailAllocation = false;
+	if (!returned || pool.ActiveCount() != 0 || pool.FreeCount() != 2) { return 10; }
 	return 0;
 }
