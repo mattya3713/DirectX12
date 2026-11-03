@@ -62,19 +62,17 @@ namespace MyFilePath {
     inline std::string GetTexPath(const std::string& ModelPath, const char* TexPath) {
        
         // モデルパスの最後のスラッシュまたはバックスラッシュを探す.
-        int pathIndex1 = static_cast<int>(ModelPath.rfind('/'));
-        int pathIndex2 = static_cast<int>(ModelPath.rfind('\\'));
-        int pathIndex = std::max(pathIndex1, pathIndex2);
+        const std::string::size_type path_index{ ModelPath.find_last_of("/\\") };
 
         // モデルパスの最後がスラッシュでない場合.
-        if (pathIndex == std::string::npos) {
+        if (path_index == std::string::npos) {
 
             // テクスチャパスを追加.
             return ModelPath + TexPath;
         }
 
         // モデルパスからフォルダパスを取得し、テクスチャパスを追加.
-        auto folderPath = ModelPath.substr(0, pathIndex + 1);
+        auto folderPath = ModelPath.substr(0, path_index + 1);
         return folderPath + TexPath;
     }
 

@@ -5772,15 +5772,17 @@
     {
       "id": "DirectX12/SourceCode/99_Utility/String/FilePath/FilePath.h",
       "files": [
-        "DirectX12/SourceCode/99_Utility/String/FilePath/FilePath.h"
+        "DirectX12/SourceCode/99_Utility/String/FilePath/FilePath.h",
+        "DirectX12/SourceCode/99_Utility/String/FilePath/FilePath.inl",
+        "DirectX12/Tools/Tests/FilePathTest.cpp"
       ],
       "declarations": [],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Inline path helpers and texture parser callers reviewed; remaining style review required",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Standalone Debug /W4 /WX test covers slash variants, path with no separator, split, extension, and slash replacement; Debug/Release x64 ClCompile passed"],
+      "commits": ["subject: テクスチャパスの区切り位置を安全に扱う"],
+      "exceptions": ["No-separator ModelPath continues to be concatenated with texture path to preserve existing behavior", "Large paths exceeding int range not allocated in tests; game runtime and full link not verified", "Other path functions and header comments still require detailed review"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/String/String.h",
