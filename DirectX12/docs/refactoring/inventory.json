@@ -1658,7 +1658,7 @@
       ],
       "commits": [
         "be1f7be",
-        "subject: refactor: レーザー判定計算を整理"
+        "93ebe91"
       ],
       "exceptions": [
         "Boundary inclusion remains explicit for interval sweep; numerical formulas preserved",
@@ -6234,6 +6234,32 @@
       ],
       "exceptions": [
         "Default member initializers retained to preserve aggregate initialization semantics"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossShout.h#Shape",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossShout.h"
+      ],
+      "declarations": [
+        "LegacyBossShout::Shape"
+      ],
+      "discovery": "Shout shape separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacyBossShout::Shape"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Field values and initialization retained",
+        "BOM and diff check passed; collision runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: 咆哮判定の形状を整理"
+      ],
+      "exceptions": [
+        "Default member initializers retained to preserve aggregate initialization semantics",
+        "Enclosing shout sampling calculation remains pending"
       ]
     }
   ]

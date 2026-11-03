@@ -4,11 +4,16 @@
 
 struct LegacyBossShout final
 {
-	struct Shape
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 咆哮の攻撃判定の形状.
+	**********************************************************************************/
+	struct Shape final
 	{
-		float Radius = 0.0f;
-		float CenterHeight = 0.0f;
-		bool Active = false;
+		float Radius = 0.0f;       // 判定の半径.
+		float CenterHeight = 0.0f; // 判定中心の高さ.
+		bool Active = false;       // 判定の有効状態.
 	};
 	static Shape Sample(float Elapsed, float Duration) noexcept
 	{
