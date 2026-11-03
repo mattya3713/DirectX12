@@ -4830,12 +4830,12 @@
       "declarations": [
         "DebugDockSpace"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "DebugDockSpace; static ImGui dock layout reviewed",
+      "status": "committed",
+      "reviewed_classes": ["DebugDockSpace"],
+      "verification": ["Debug/Release x64 ClCompile; layout operations and saved-layout condition retained; BOM and diff checked", "Game runtime and visual layout not verified"],
+      "commits": ["subject: DebugDockSpaceの初期化とコメントを整理"],
+      "exceptions": ["Static-only class retains its existing construction and copy interface"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/EditorFramework/EditorCommandStack.h",
