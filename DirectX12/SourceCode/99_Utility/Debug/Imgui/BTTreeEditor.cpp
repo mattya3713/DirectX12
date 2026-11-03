@@ -41,6 +41,15 @@ namespace {
 } // namespace
 
 BTTreeEditor::BTTreeEditor()
+	: m_Model{}
+	, m_Commands{}
+	, m_SelectedId{}
+	, m_SaveStatus{}
+	, m_FilePath{ kDefaultFile }
+	, m_NewNodeType{ 0 }
+#if _DEBUG
+	, m_spLastActiveAction{ std::make_shared<std::string>() }
+#endif
 {
 	// 空の状態から始める(読込ボタンまたは子追加で構築する).
 }
@@ -262,10 +271,10 @@ void BTTreeEditor::Draw()
 	DrawSelectedPanel();
 
 #if _DEBUG
-	if (!m_LastActiveAction.empty())
+	if (!m_spLastActiveAction->empty())
 	{
 		ImGui::Separator();
-		ImGui::Text(IMGUI_JP("直近実行Action: %s"), m_LastActiveAction.c_str());
+		ImGui::Text(IMGUI_JP("直近実行Action: %s"), m_spLastActiveAction->c_str());
 	}
 #endif
 
@@ -321,10 +330,13 @@ std::unique_ptr<RootNode> BTTreeEditor::BuildRuntime(const ActionRegistry& Actio
 #if _DEBUG
 			// 実行中ノード表示のため、Action実行時に名前を記録してからレジストリ処理へ委譲する.
 			const std::string action_name = p_desc->Name;
-			std::function<NodeStatus()> wrapped = [this, action_name, &Actions]() -> NodeStatus {
-				m_LastActiveAction = action_name;
-				const auto it = Actions.find(action_name);
-				return (it != Actions.end()) ? it->second() : NodeStatus::Failure;
+			const auto it = Actions.find(action_name);
+			std::function<NodeStatus()> action = (it != Actions.end())
+				? it->second
+				: []() { return NodeStatus::Failure; };
+			std::function<NodeStatus()> wrapped = [state = m_spLastActiveAction, action_name, action = std::move(action)]() -> NodeStatus {
+				*state = action_name;
+				return action();
 			};
 			return new ActionNode(std::move(wrapped));
 #else

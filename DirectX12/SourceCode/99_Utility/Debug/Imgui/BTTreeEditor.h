@@ -10,6 +10,7 @@
 #include "BehaviorTree/RootNode.h"
 
 /**********************************************************************************
+* @author    : mattya3713.
 * @date      : 2026-08-23.
 * @brief     : Behavior Treeをコード変更なしで編集・保存するImGuiツール.
 *            : ノード配置(Selector/Sequence/Decorator/Action)・接続・削除・複製・
@@ -36,7 +37,7 @@ public:
 
 #if _DEBUG
 	// デバッグ表示用: 直近にTickされたActionノード名(実体がDEBUGビルド限定のためgetterもガードを揃える).
-	const std::string& GetLastActiveAction() const noexcept { return m_LastActiveAction; }
+	const std::string& GetLastActiveAction() const noexcept { return *m_spLastActiveAction; }
 #endif
 
 	// 編集データを一括差し替える(Undo/Redoコマンドから履歴復元に使う).
@@ -59,9 +60,9 @@ private:
 	EditorCommandStack m_Commands;      // Undo/Redo履歴(共通Editorフレームワーク).
 	std::string        m_SelectedId;    // 選択中ノードID(空=なし).
 	std::string        m_SaveStatus;    // 保存/読込の結果表示.
-	std::string        m_FilePath       = kDefaultFile;
-	int                m_NewNodeType    = 0;   // 子追加用の種別選択.
+	std::string        m_FilePath;                    // 保存先.
+	int                m_NewNodeType;   // 子追加用の種別選択.
 #if _DEBUG
-	std::string m_LastActiveAction;            // 直近に実行されたAction名.
+	std::shared_ptr<std::string> m_spLastActiveAction;            // 直近に実行されたAction名.
 #endif
 };
