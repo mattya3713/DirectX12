@@ -1,12 +1,17 @@
 ﻿#pragma once
 
-#include "00_Game/40_Collision/00_Capsule/CapsuleCollider.h"
-
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <span>
 
+#include "00_Game/40_Collision/00_Capsule/CapsuleCollider.h"
+
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/02.
+* @brief     : 回転攻撃の判定区間と軌跡を計算する.
+**********************************************************************************/
 struct LegacyBossSpin final
 {
 	/**********************************************************************************
@@ -35,6 +40,12 @@ struct LegacyBossSpin final
 	static constexpr float Height = 40.064f * Space;
 	static constexpr eCollisionGroup Targets = eCollisionGroup::PlayerDamage | eCollisionGroup::PlayerParry;
 
+	/**
+	 * @brief 回転攻撃の２つの判定時間帯を求める.
+	 * @param Windup : 攻撃開始までの時間(秒).
+	 * @param Active : 攻撃の継続時間(秒).
+	 * @return 判定時間帯.
+	 */
 	static std::array<Window, 2> Windows(float Windup, float Active) noexcept
 	{
 		// 旧BossSpinningState.jsonの2区間を、調整後の攻撃時間へ写す.
@@ -43,17 +54,27 @@ struct LegacyBossSpin final
 			 Windup + Active * ((3.333f - 1.574f) / 2.778f)}}};
 	}
 
+	/**
+	 * @brief 更新区間に含まれる判定時刻を生成する.
+	 * @param Previous : 更新前の経過時間(秒).
+	 * @param Current  : 更新後の経過時間(秒).
+	 * @param Windup   : 攻撃開始までの時間(秒).
+	 * @param Active   : 攻撃の継続時間(秒).
+	 * @param Output   : 生成した時刻の格納先.
+	 * @param Count    : 生成した時刻の数.
+	 * @return 入力と格納先が有効ならtrue.
+	 */
 	static bool BuildTimeSamples(float Previous, float Current, float Windup, float Active,
 		std::span<TimeSample> Output, std::size_t& Count) noexcept
 	{
 		Count = 0;
 		if (!std::isfinite(Previous) || !std::isfinite(Current) || !std::isfinite(Windup) ||
 			!std::isfinite(Active) || Previous < 0.0f || Current < Previous || Windup < 0.0f || Active <= 0.0f) { return false; }
-		const auto windows = Windows(Windup, Active);
+		const auto windows{ Windows(Windup, Active) };
 		std::array<Window, 2> spans{};
 		std::array<std::size_t, 2> points{};
-		const std::size_t capacity = (std::min)(Output.size(), CapsuleCollider::MAXIMUM_TRACE_SAMPLES);
-		std::size_t total = 0;
+		const std::size_t capacity{ (std::min)(Output.size(), CapsuleCollider::MAXIMUM_TRACE_SAMPLES) };
+		std::size_t total{};
 		for (std::size_t index = 0; index < windows.size(); ++index)
 		{
 			const Window& window = windows[index];
@@ -88,6 +109,13 @@ struct LegacyBossSpin final
 		return true;
 	}
 
+	/**
+	 * @brief 指定時刻のカプセル判定を求める.
+	 * @param Center        : 判定の中心位置.
+	 * @param FrameFraction : 更新区間内の位置.
+	 * @param ActivationId  : 判定区間の識別子.
+	 * @return カプセルの軌跡の１点.
+	 */
 	static CapsuleCollider::SegmentSample Segment(const DirectX::XMFLOAT3& Center, float FrameFraction,
 		std::uint32_t ActivationId) noexcept
 	{

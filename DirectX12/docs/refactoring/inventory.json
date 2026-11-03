@@ -1713,7 +1713,8 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h"
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h",
+        "DirectX12/Tools/Tests/LegacyBossSpinTest.cpp"
       ],
       "declarations": [
         "LegacyBossSpin",
@@ -1721,11 +1722,26 @@
         "Window"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacyBossSpin",
+        "LegacyBossSpin::Window",
+        "LegacyBossSpin::TimeSample"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "LegacyBossSpinTest passed MSVC /Od and /O2 with /W4 /WX; both windows, gap, invalid input and insufficient capacity covered",
+        "BOM and diff check passed; actual collision and rendering not verified"
+      ],
+      "commits": [
+        "c8b09db",
+        "edf59ae",
+        "subject: refactor: 回転攻撃の判定時刻を整理"
+      ],
+      "exceptions": [
+        "Sampling order and interval boundaries retained to avoid changing collision timing",
+        "Nested aggregate defaults retained"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossStomp.h",
@@ -6297,8 +6313,7 @@
         "c8b09db"
       ],
       "exceptions": [
-        "Default member initializers retained to preserve aggregate initialization semantics",
-        "TimeSample and enclosing calculation class remain pending"
+        "Default member initializers retained to preserve aggregate initialization semantics"
       ]
     },
     {
@@ -6320,11 +6335,10 @@
         "BOM and diff check passed; collision runtime and linking not verified"
       ],
       "commits": [
-        "subject: refactor: 回転攻撃の補間時刻を整理"
+        "edf59ae"
       ],
       "exceptions": [
-        "Default member initializers retained to preserve aggregate initialization semantics",
-        "Enclosing calculation class remains pending"
+        "Default member initializers retained to preserve aggregate initialization semantics"
       ]
     }
   ]
