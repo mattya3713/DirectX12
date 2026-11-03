@@ -3648,12 +3648,12 @@
       "declarations": [
         "LocalPoseBlend"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Playback time, key interpolation and bone sampling helpers partially reviewed",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Function comments reviewed against implementation; Debug/Release ClCompile passed"],
+      "commits": ["subject: アニメーション再生補助関数の説明を整理"],
+      "exceptions": ["LocalPoseBlend and function implementation style remain to review; runtime and full link not tested"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h",

@@ -6,6 +6,14 @@
 #include <span>
 
 namespace MmdlPlayback {
+/**********************************************************
+* @brief     : 再生時間を進め、終端で停止またはループする.
+* @param[in] : Current  現在の再生時間.
+* @param[in] : Duration クリップの長さ.
+* @param[in] : Delta    経過時間(負数は0として扱う).
+* @param[in] : Loop     ループする場合はtrue.
+* @return    : 更新後の再生時間.
+**********************************************************/
 inline float AdvanceTime(float Current, float Duration, float Delta, bool Loop) noexcept
 {
 	if (Duration <= 0.0f) { return 0.0f; }
@@ -13,6 +21,13 @@ inline float AdvanceTime(float Current, float Duration, float Delta, bool Loop) 
 	return Loop ? std::fmod(next, Duration) : (std::min)(next, Duration);
 }
 
+/**********************************************************
+* @brief     : 位置または拡縮のキーを線形補間する.
+* @param[in] : Keys         時刻順に並んだキー.
+* @param[in] : Time         サンプリング時刻.
+* @param[in] : DefaultValue キーがない場合の値.
+* @return    : 補間したベクトル.
+**********************************************************/
 inline DirectX::XMVECTOR InterpolateVector3Keys(
 	const std::vector<XSkeleton::TimedKey<DirectX::XMFLOAT3>>& Keys, float Time, DirectX::XMVECTOR DefaultValue)
 {
@@ -32,6 +47,13 @@ inline DirectX::XMVECTOR InterpolateVector3Keys(
 	return DefaultValue;
 }
 
+/**********************************************************
+* @brief     : 回転キーを球面線形補間する.
+* @param[in] : Keys         時刻順に並んだキー.
+* @param[in] : Time         サンプリング時刻.
+* @param[in] : DefaultValue キーがない場合の値.
+* @return    : 補間した回転.
+**********************************************************/
 inline DirectX::XMVECTOR InterpolateQuaternionKeys(
 	const std::vector<XSkeleton::TimedKey<DirectX::XMFLOAT4>>& Keys, float Time, DirectX::XMVECTOR DefaultValue)
 {
@@ -51,7 +73,14 @@ inline DirectX::XMVECTOR InterpolateQuaternionKeys(
 	return DefaultValue;
 }
 
-// トラックが無い時だけバインド姿勢を使い、欠落キーは各成分の既定値で補う.
+/**********************************************************
+* @brief     : ボーンのローカル姿勢を取得する.
+*              欠落キーには各成分の既定値を使う.
+* @param[in] : Bone       対象ボーン.
+* @param[in] : pAnimation クリップ内のトラック(nullならバインド姿勢).
+* @param[in] : Time       サンプリング時刻.
+* @return    : ローカル姿勢行列.
+**********************************************************/
 inline DirectX::XMMATRIX SampleBoneLocalTransform(const XSkeleton::Bone& Bone,
 	const XSkeleton::BoneAnimation* pAnimation, float Time) noexcept
 {
@@ -71,6 +100,19 @@ struct LocalPoseBlend
 	float UpperDuration = -1.0f;
 };
 
+/**********************************************************
+* @brief      : ボーンに付属する線分をモデル座標で取得する.
+* @param[in]  : Skeleton  ボーン階層.
+* @param[in]  : Clip      アニメーションクリップ.
+* @param[in]  : BoneIndex 対象ボーンの番号.
+* @param[in]  : Time      サンプリング時刻.
+* @param[in]  : Start     ボーン座標での線分の始点.
+* @param[in]  : End       ボーン座標での線分の終点.
+* @param[out] : OutStart  モデル座標での始点.
+* @param[out] : OutEnd    モデル座標での終点.
+* @param[in]  : pBlend    ブレンド情報(nullならブレンドなし).
+* @return     : 取得に成功した場合はtrue.
+**********************************************************/
 inline bool TrySampleBoneSegment(const XSkeleton::SkeletalData& Skeleton,
 	const XSkeleton::AnimationClip& Clip, int BoneIndex, float Time,
 	const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
@@ -135,7 +177,19 @@ inline bool TrySampleBoneSegment(const XSkeleton::SkeletalData& Skeleton,
 	return false;
 }
 
-// クリップの素の骨姿勢だけを読む. ブレンド・IKや再生時計は変更しない.
+/**********************************************************
+* @brief      : ブレンドせずにボーンに付属する線分を取得する.
+*               IKや再生時計は変更しない.
+* @param[in]  : Skeleton  ボーン階層.
+* @param[in]  : Clip      アニメーションクリップ.
+* @param[in]  : BoneIndex 対象ボーンの番号.
+* @param[in]  : Time      サンプリング時刻.
+* @param[in]  : Start     ボーン座標での線分の始点.
+* @param[in]  : End       ボーン座標での線分の終点.
+* @param[out] : OutStart  モデル座標での始点.
+* @param[out] : OutEnd    モデル座標での終点.
+* @return     : 取得に成功した場合はtrue.
+**********************************************************/
 inline bool TrySampleUnblendedBoneSegment(const XSkeleton::SkeletalData& Skeleton,
 	const XSkeleton::AnimationClip& Clip, int BoneIndex, float Time,
 	const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
