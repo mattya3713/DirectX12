@@ -20,8 +20,6 @@
 - `DirectX12/SourceCode/00_Game/30_Camera/50_Keyframe/KeyframeCamera.h`
 - `DirectX12/SourceCode/00_Game/30_Camera/60_LockOn/LockOnCamera.h`
 - `DirectX12/SourceCode/00_Game/30_Camera/99_Manager/CameraManager.h`
-- `DirectX12/SourceCode/00_Game/40_Collision/00_Box/BoxCollider.h`
-- `DirectX12/SourceCode/00_Game/40_Collision/00_Capsule/CapsuleCollider.h`
 - `DirectX12/SourceCode/00_Game/50_Enemy/Definition/EnemyDefinition.h`
 - `DirectX12/SourceCode/00_Game/50_Enemy/Factory/EnemyFactory.h`
 - `DirectX12/SourceCode/00_Game/50_Enemy/Factory/PooledEnemyFactory.h`
