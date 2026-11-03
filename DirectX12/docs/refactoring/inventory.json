@@ -5830,17 +5830,18 @@
     {
       "id": "DirectX12/SourceCode/99_Utility/Transform/Transform.h",
       "files": [
-        "DirectX12/SourceCode/99_Utility/Transform/Transform.h"
+        "DirectX12/SourceCode/99_Utility/Transform/Transform.h",
+        "DirectX12/Tools/Tests/TransformTest.cpp"
       ],
       "declarations": [
         "Transform"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Transform constructors, SRT order and arithmetic reviewed; remaining style and consumers require review",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Debug/Release standalone tests cover default values, span construction, SRT with rotation, arithmetic; Debug/Release x64 ClCompile passed"],
+      "commits": ["subject: Transformの初期化を整理"],
+      "exceptions": ["Original file has no creation date; earliest history is 2026/08/04", "Remaining declaration style and consumers require review; game runtime and link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/Constant.h",

@@ -6,16 +6,26 @@
 #include <DirectXMathMatrix.inl>
 #include "99_Utility\DirectXMath\DirectXMathExpansion.h"
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/04.
+* @brief     : 位置・回転・大きさをまとめる.
+**********************************************************************************/
 struct Transform
 {
-    DirectX::XMFLOAT3 Position{ 0.0f, 0.0f, 0.0f };
-    DirectX::XMFLOAT3 Rotation{ 0.0f, 0.0f, 0.0f }; // オイラー角 (Pitch, Yaw, Roll)
-    DirectX::XMFLOAT3 Scale{ 1.0f, 1.0f, 1.0f };
+    DirectX::XMFLOAT3 Position; // 位置.
+    DirectX::XMFLOAT3 Rotation; // オイラー角 (Pitch, Yaw, Roll).
+    DirectX::XMFLOAT3 Scale;    // 大きさ.
 
     // -----------------------------------------------------------
     // コンストラクタ
     // -----------------------------------------------------------
-    constexpr Transform() noexcept = default;
+    constexpr Transform() noexcept
+        : Position{ 0.0f, 0.0f, 0.0f }
+        , Rotation{ 0.0f, 0.0f, 0.0f }
+        , Scale{ 1.0f, 1.0f, 1.0f }
+    {
+    }
 
     constexpr Transform(
         const DirectX::XMFLOAT3& position,
@@ -33,10 +43,10 @@ struct Transform
         std::span<const float, 3> position,
         std::span<const float, 3> rotation,
         std::span<const float, 3> scale) noexcept
+        : Position{ position[0], position[1], position[2] }
+        , Rotation{ rotation[0], rotation[1], rotation[2] }
+        , Scale{ scale[0], scale[1], scale[2] }
     {
-        SetFromSpan(Position, position);
-        SetFromSpan(Rotation, rotation);
-        SetFromSpan(Scale, scale);
     }
 
     // -----------------------------------------------------------
