@@ -167,14 +167,14 @@ private:
 
 private:
 	// TODO(未実装): コヨーテタイム等の入力補正.
-	float m_CoyoteTimeTimer = 0.0f;
+	float m_CoyoteTimeTimer;
 
-	bool m_ProbeInputEnabled = false;
-	eGameAction m_ProbeHeld = eGameAction::None;
-	eGameAction m_ProbePrevious = eGameAction::None;
-	eGameAction m_ProbeExtraHeld = eGameAction::None;
-	eGameAction m_ProbeExtraPrevious = eGameAction::None;
-	DirectX::XMFLOAT2 m_ProbeMove{};
+	bool m_ProbeInputEnabled;
+	eGameAction m_ProbeHeld;
+	eGameAction m_ProbePrevious;
+	eGameAction m_ProbeExtraHeld;
+	eGameAction m_ProbeExtraPrevious;
+	DirectX::XMFLOAT2 m_ProbeMove;
 
 #if _DEBUG
 	std::optional<DirectX::XMFLOAT2> m_DebugMoveOverride;

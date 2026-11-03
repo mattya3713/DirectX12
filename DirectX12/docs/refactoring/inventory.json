@@ -2749,11 +2749,22 @@
         "VirtualPad"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "VirtualPad"
+      ],
+      "verification": [
+        "Member initialization moved to constructor in declaration order; defaults and aggregate input bindings preserved",
+        "Debug/Release x64 ClCompile exit 0; no gameplay input test or full link"
+      ],
+      "commits": [
+        "subject: refactor: 仮想パッドの初期化を明示"
+      ],
+      "exceptions": [
+        "ControllerStickDir appears in default directional button bindings but CheckActionState has no corresponding case; controller input behavior requires test and investigation",
+        "InputSource and ActionBinding aggregate initializers retained for existing bindings",
+        "InputBufferTime is currently unused, as noted by existing implementation"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/50_Input/XInput/XInput.h",

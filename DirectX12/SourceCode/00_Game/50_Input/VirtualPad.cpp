@@ -2,7 +2,19 @@
 #include <algorithm>
 #include <cmath>
 
+// 初期化.
 VirtualPad::VirtualPad()
+	: m_KeyMap             {}
+	, m_CoyoteTimeTimer    { 0.0f }
+	, m_ProbeInputEnabled  { false }
+	, m_ProbeHeld          { eGameAction::None }
+	, m_ProbePrevious      { eGameAction::None }
+	, m_ProbeExtraHeld     { eGameAction::None }
+	, m_ProbeExtraPrevious { eGameAction::None }
+	, m_ProbeMove          {}
+#if _DEBUG
+	, m_DebugMoveOverride  {}
+#endif
 {
 }
 
