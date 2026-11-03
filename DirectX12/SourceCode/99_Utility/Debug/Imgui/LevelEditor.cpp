@@ -143,8 +143,32 @@ namespace {
 
 }
 
+// 初期化.
 LevelEditor::LevelEditor()
-	: m_IsSaveFailed{ false }
+	: m_FileNames         {}
+	, m_SelectedFile      {}
+	, m_SelectedPath      {}
+	, m_MstcFileNames     {}
+	, m_CatalogIds        {}
+	, m_Objects           {}
+	, m_EnemySpawns       {}
+	, m_Primitives        {}
+	, m_PlayerSpawn       {}
+	, m_BossSpawn         {}
+	, m_SelectedType      { eSelectedType::None }
+	, m_SelectedIndex     { 0 }
+	, m_HoverAxis         { eGizmoAxis::None }
+	, m_DragAxis          { eGizmoAxis::None }
+	, m_DragStartPosition { 0.0f, 0.0f, 0.0f }
+	, m_DragStartAxisT    { 0.0f }
+	, m_Catalog           {}
+	, m_NewFileName       {}
+	, m_LintRan           { false }
+	, m_LintReport        {}
+	, m_OnLevelChanged    {}
+	, m_OnFocusRequested  {}
+	, m_IsSaveFailed      { false }
+	, m_bOpen             { false }
 {
 	m_Catalog.Load(kEnemyDefinitionJson); // 失敗しても空カタログとして動作する.
 

@@ -117,19 +117,19 @@ private:
 	std::vector<LevelPrimitiveDesc>   m_Primitives;       // 編集中のプリミティブ.
 	LevelSpawnDesc                    m_PlayerSpawn;      // Player初期位置.
 	LevelSpawnDesc                    m_BossSpawn;        // Boss初期位置.
-	eSelectedType                     m_SelectedType = eSelectedType::None; // ヒエラルキーで選択中の種類.
-	size_t                            m_SelectedIndex = 0; // 配列要素の選択インデックス.
+	eSelectedType                     m_SelectedType; // ヒエラルキーで選択中の種類.
+	size_t                            m_SelectedIndex; // 配列要素の選択インデックス.
 
-	eGizmoAxis                        m_HoverAxis = eGizmoAxis::None; // カーソル直下の軸(許容ピクセル内で最も近いもの).
-	eGizmoAxis                        m_DragAxis = eGizmoAxis::None; // ドラッグ固定中の軸(解放までホバーに追従しない).
-	DirectX::XMFLOAT3                 m_DragStartPosition = { 0.0f, 0.0f, 0.0f }; // ドラッグ開始時のオブジェクト位置.
-	float                             m_DragStartAxisT = 0.0f; // ドラッグ開始時の軸上パラメータ(差分移動の基準).
+	eGizmoAxis                        m_HoverAxis; // カーソル直下の軸(許容ピクセル内で最も近いもの).
+	eGizmoAxis                        m_DragAxis; // ドラッグ固定中の軸(解放までホバーに追従しない).
+	DirectX::XMFLOAT3                 m_DragStartPosition; // ドラッグ開始時のオブジェクト位置.
+	float                             m_DragStartAxisT; // ドラッグ開始時の軸上パラメータ(差分移動の基準).
 
 	EnemyDefinitionCatalog            m_Catalog;          // 敵IDのコンボ候補・未知ID検証用.
 
-	char m_NewFileName[128] = {};                    // 新規保存用のファイル名入力バッファ.
+	char m_NewFileName[128];                    // 新規保存用のファイル名入力バッファ.
 
-	bool             m_LintRan   = false; // 検証を1度でも実行したか(未実行時は「問題なし」を出さない).
+	bool             m_LintRan; // 検証を1度でも実行したか(未実行時は「問題なし」を出さない).
 	LevelLintReport  m_LintReport;        // 最新の検証結果(検証ボタン・保存/読込時に更新).
 
 	std::function<void(const std::filesystem::path&)> m_OnLevelChanged; // レベル確定時のコールバック.
@@ -137,5 +137,5 @@ private:
 
 	bool m_IsSaveFailed; // 保存失敗の表示.
 
-	bool m_bOpen = false; // 表示中か(既定は非表示. レベル編集時だけWindowメニューから開く運用にする).
+	bool m_bOpen; // 表示中か(既定は非表示. レベル編集時だけWindowメニューから開く運用にする).
 };
