@@ -12,7 +12,7 @@
 
 namespace FileManager {
 
-	// JSON形式のファイルを開いてJSONデータを返す(存在しない・空・開けない場合は空のJSONを返す).
+	// JSONを読み込む. 読めない場合は空を返し、デバッグ時は一部のエラーを通知する.
 	nlohmann::json JsonLoad(const std::filesystem::path& FilePath);
 
 	/**********************************************************

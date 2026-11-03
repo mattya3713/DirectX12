@@ -5247,11 +5247,22 @@
       ],
       "declarations": [],
       "discovery": "FileManager JSON read/write and editor/cutscene callers reviewed",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": ["FileManager JSON functions"],
-      "verification": ["Pre-fix test reproduced existing JSON truncation; Debug/Release test verifies preserved data on serialization or replacement failure and matching JSON output including files over 1MB", "Debug/Release x64 ClCompile passed; full game link and runtime not verified"],
-      "commits": ["subject: JSON保存時の既存データを保護"],
-      "exceptions": ["Replacing a file may affect metadata, permissions and symbolic links; storage failures and power loss not injected", "JsonLoad filesystem errors and debug assertions require separate review"]
+      "verification": ["Pre-fix test reproduced existing JSON truncation; Debug/Release test verifies preserved data on serialization or replacement failure and matching JSON output including files over 1MB", "Debug/Release load test covers missing, empty, directory, long path and valid JSON; both x64 ClCompile configurations passed"],
+      "commits": ["subject: JSON保存時の既存データを保護", "subject: JSON読込時のファイル状態取得を保護"],
+      "exceptions": ["Replacing a file may affect metadata, permissions and symbolic links; storage failures and power loss not injected", "No filesystem exception was reproduced with directory or long-path inputs; other OS errors were not injected", "Debug assertions on open or parse errors remain; game link and runtime not verified"]
+    },
+    {
+      "id": "DirectX12/Tools/Tests/FileManagerLoadTest.cpp",
+      "files": ["DirectX12/Tools/Tests/FileManagerLoadTest.cpp"],
+      "declarations": [],
+      "discovery": "FileManager JSON load path regression test",
+      "status": "committed",
+      "reviewed_classes": ["main"],
+      "verification": ["Debug/Release tests passed for valid input and missing, empty, directory and long-path cases"],
+      "commits": ["subject: JSON読込時のファイル状態取得を保護"],
+      "exceptions": ["Filesystem metadata failure was not force-injected; malformed JSON debug assertion not exercised"]
     },
     {
       "id": "DirectX12/Tools/Tests/FileManagerSaveTest.cpp",

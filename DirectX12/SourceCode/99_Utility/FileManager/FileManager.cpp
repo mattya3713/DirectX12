@@ -1,19 +1,24 @@
 ﻿#include "FileManager.h"
 
 #include <fstream>
+#include <system_error>
 #include "JsonFileWriter.h"
 #include "99_Utility/String/String.h"
 
+// JSONファイルを読み込む.
 nlohmann::json FileManager::JsonLoad(const std::filesystem::path& FilePath)
 {
-	nlohmann::json out;
+	nlohmann::json out{};
+	std::error_code error{};
 
-	if (!std::filesystem::exists(FilePath) || std::filesystem::file_size(FilePath) == 0)
+	if (!std::filesystem::exists(FilePath, error) || error)
 	{
 		return out;
 	}
+	const auto size{ std::filesystem::file_size(FilePath, error) };
+	if (error || size == 0) { return out; }
 
-	std::ifstream file(FilePath);
+	std::ifstream file{ FilePath };
 	if (!file.is_open())
 	{
 		const std::wstring w_message = MyString::StringToWString(FilePath.string() + "が開けませんでした。");
@@ -21,8 +26,7 @@ nlohmann::json FileManager::JsonLoad(const std::filesystem::path& FilePath)
 		return out;
 	}
 
-	// 構文エラー(壊れたJSON等)で例外を投げられても呼び出し元をクラッシュさせず、
-	// 空のJSONを返す(呼び出し側はvalue(key, default)で既定値にフォールバックする想定).
+	// 構文エラーはデバッグ時に通知し、空のJSONを返す.
 	try
 	{
 		file >> out;
@@ -37,6 +41,7 @@ nlohmann::json FileManager::JsonLoad(const std::filesystem::path& FilePath)
 	return out;
 }
 
+// JSONファイルへ保存する.
 bool FileManager::JsonSave(const std::filesystem::path& FilePath, const nlohmann::json& JsonData)
 {
 	return JsonFileWriter::Write(FilePath, JsonData);
