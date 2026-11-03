@@ -505,10 +505,9 @@
         "BOM and diff check passed; game runtime not verified"
       ],
       "commits": [
-        "subject: refactor: DirectionalRunBlendのSampleを整理"
+        "67f0c02"
       ],
       "exceptions": [
-        "The Evaluate free function remains for separate review",
         "Sample remains an aggregate to preserve existing brace initialization and default-initialization semantics"
       ]
     },
@@ -5986,11 +5985,19 @@
         "DirectionalRunBlend::Evaluate"
       ],
       "discovery": "Free function separated for role-based review",
-      "status": "not_started",
+      "status": "committed",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": [
+        "directional_run_blend_test passed with MSVC /Od and /O2, /W4 /WX",
+        "Calculation order and constants preserved by review",
+        "BOM and diff check passed; runtime and full game linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: 走行方向の合成計算を整理"
+      ],
+      "exceptions": [
+        "Header-level inline is required for multiple translation units"
+      ]
     }
   ]
 }

@@ -18,21 +18,22 @@ namespace DirectionalRunBlend {
 		float ReferenceSpeed; // 合成後の基準速度.
 	};
 
+	// 移動方向から走行モーションの合成比と基準速度を求める.
 	inline Sample Evaluate(float Angle) noexcept
 	{
-		constexpr float half_pi = 1.57079632679f;
-		// 位相同期後の接地足速度。前・右・後・左の順。
-		constexpr std::array<float, 4> speeds{ 5.0f, 2.5f, 2.3f, 3.8f };
-		if (!std::isfinite(Angle)) { return { 0, 1, 0.0f, speeds[0] }; }
-		float angle = std::fmod(Angle, half_pi * 4.0f);
-		if (angle < 0.0f) { angle += half_pi * 4.0f; }
-		const int first = static_cast<int>(angle / half_pi) % 4;
-		const int second = (first + 1) % 4;
-		const float local_angle = angle - static_cast<float>(first) * half_pi;
-		const float sine = std::sin(local_angle);
-		const float cosine = std::cos(local_angle);
-		const float denominator = speeds[second] * cosine + speeds[first] * sine;
-		return { first, second, speeds[first] * sine / denominator,
-			speeds[first] * speeds[second] / denominator };
+		constexpr float HALF_PI{ 1.57079632679f };
+		// 位相同期後の接地足速度. 前・右・後・左の順.
+		constexpr std::array<float, 4> SPEEDS{ 5.0f, 2.5f, 2.3f, 3.8f };
+		if (!std::isfinite(Angle)) { return { 0, 1, 0.0f, SPEEDS[0] }; }
+		float angle{ std::fmod(Angle, HALF_PI * 4.0f) };
+		if (angle < 0.0f) { angle += HALF_PI * 4.0f; }
+		const int first{ static_cast<int>(angle / HALF_PI) % 4 };
+		const int second{ (first + 1) % 4 };
+		const float local_angle{ angle - static_cast<float>(first) * HALF_PI };
+		const float sine{ std::sin(local_angle) };
+		const float cosine{ std::cos(local_angle) };
+		const float denominator{ SPEEDS[second] * cosine + SPEEDS[first] * sine };
+		return { first, second, SPEEDS[first] * sine / denominator,
+			SPEEDS[first] * SPEEDS[second] / denominator };
 	}
 }
