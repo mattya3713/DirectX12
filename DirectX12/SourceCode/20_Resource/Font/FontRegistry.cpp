@@ -24,24 +24,7 @@ namespace {
 	}
 } // namespace
 
-int FontRegistry::Register(const std::string& Id, const std::string& File,
-	const std::wstring& Family, int PixelHeight)
-{
-	for (const FontRegistry::Entry& entry : Table())
-	{
-		if (entry.Id == Id) { return entry.LoaderFontId; }
-	}
-
-	Entry entry{};
-	entry.Id          = Id;
-	entry.File        = File;
-	entry.Family      = Family;
-	entry.PixelHeight = PixelHeight;
-
-	Table().push_back(std::move(entry));
-	return -1; // 未解決(Resolve時に初回ロード).
-}
-
+// フォント一覧を読み込む.
 int FontRegistry::LoadRegistry(const std::filesystem::path& JsonPath)
 {
 	const nlohmann::json data = FileManager::JsonLoad(JsonPath);
@@ -63,6 +46,26 @@ int FontRegistry::LoadRegistry(const std::filesystem::path& JsonPath)
 	return registered;
 }
 
+// フォントを登録.
+int FontRegistry::Register(const std::string& Id, const std::string& File,
+	const std::wstring& Family, int PixelHeight)
+{
+	for (const FontRegistry::Entry& entry : Table())
+	{
+		if (entry.Id == Id) { return entry.LoaderFontId; }
+	}
+
+	Entry entry{};
+	entry.Id          = Id;
+	entry.File        = File;
+	entry.Family      = Family;
+	entry.PixelHeight = PixelHeight;
+
+	Table().push_back(std::move(entry));
+	return -1; // 未解決(Resolve時に初回ロード).
+}
+
+// フォントを解決.
 int FontRegistry::Resolve(const std::string& Id)
 {
 	for (FontRegistry::Entry& entry : Table())
@@ -86,11 +89,13 @@ int FontRegistry::Resolve(const std::string& Id)
 	return -1; // 未登録ID.
 }
 
+// 登録一覧を取得.
 const std::vector<FontRegistry::Entry>& FontRegistry::Entries()
 {
 	return Table();
 }
 
+// 登録を消去.
 void FontRegistry::Clear()
 {
 	Table().clear();
