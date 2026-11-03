@@ -100,6 +100,12 @@ public: // 攻撃判定の制御(攻撃系Stateから呼ぶ想定).
 	std::uint32_t BeginBossSpinTraceWindow() noexcept;
 	bool QueueBossSpinTrace(std::span<const CapsuleCollider::SegmentSample> Samples) noexcept;
 	bool QueueBossLandingTrace(std::span<const CapsuleCollider::SegmentSample> Samples) noexcept;
+	/**
+	 * @brief : 双剣の判定軌跡を登録.
+	 * @param Right : 右手の軌跡.
+	 * @param Left : 左手の軌跡.
+	 * @return : 両方の軌跡を登録できたらtrue.
+	 */
 	bool QueuePlayerSwordTrace(std::span<const CapsuleCollider::SegmentSample> Right,
 		std::span<const CapsuleCollider::SegmentSample> Left) noexcept;
 	std::uint32_t BeginPlayerSwordTraceWindow() noexcept;

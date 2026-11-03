@@ -1850,7 +1850,8 @@
       "verification": [
         "Reviewed collider registration, hit history, damage and body push paths; moved profile and trace defaults to constructor preserving values",
         "Debug/Release x64 ClCompile succeeded without reported warnings; constructor retains existing values; no runtime or full link",
-        "ApplyDamage no longer asserts noexcept while calling potentially throwing callbacks; compile-time contract test and Debug/Release x64 ClCompile passed"
+        "ApplyDamage no longer asserts noexcept while calling potentially throwing callbacks; compile-time contract test and Debug/Release x64 ClCompile passed",
+        "Simplified unchanged-profile early return preserving trace clear order; documented dual sword trace; Debug/Release x64 ClCompile passed"
       ],
       "commits": [],
       "exceptions": [

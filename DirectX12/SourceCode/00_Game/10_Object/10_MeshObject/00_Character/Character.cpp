@@ -107,8 +107,8 @@ void Character::Update()
 
 void Character::SetAttackProfile(AttackProfile Profile) noexcept
 {
-	if (m_AttackProfile != Profile) { ClearAttackTrace(); }
 	if (m_AttackProfile == Profile) { return; }
+	ClearAttackTrace();
 	m_AttackProfile = Profile;
 	m_SecondaryAttackCollider.SetActive(false);
 	if (Profile == AttackProfile::Default)
