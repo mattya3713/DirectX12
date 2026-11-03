@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include <cassert>
-#include <functional>
+#include <cstddef>
 #include <limits>
 #include <memory>
 #include <unordered_map>
@@ -9,16 +9,25 @@
 #include <vector>
 
 /**********************************************************************************
-* @author    : Coder 玄武(閃斬 Production Loop).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : シングルスレッド用の汎用オブジェクトプール.
+* @pattern   : Object Pool.
 **********************************************************************************/
 
 template<typename T>
 class ObjectPool final
 {
 public:
-	ObjectPool() = default;
+	ObjectPool()
+		: m_Owned			{ }
+		, m_Active			{ }
+		, m_Free			{ }
+		, m_OwnedIndices	{ }
+		, m_ActivePositions	{ }
+		, m_CreatedCount	{ 0 }
+	{
+	}
 	~ObjectPool() = default;
 
 	ObjectPool(const ObjectPool&)            = delete;
@@ -30,8 +39,8 @@ public:
 	template<typename... Args>
 	T* Acquire(Args&&... Args_)
 	{
-		T* p_object = nullptr;
-		const bool is_new = m_Free.empty();
+		T* p_object{ nullptr };
+		const bool is_new{ m_Free.empty() };
 
 		if (is_new)
 		{
@@ -65,6 +74,7 @@ public:
 		}
 		catch (...)
 		{
+			// 取得に失敗した場合はプールの管理状態を戻す.
 			if (is_new)
 			{
 				m_ActivePositions.pop_back();
@@ -138,9 +148,9 @@ public:
 		}
 	}
 
-	size_t GetActiveCount() const noexcept { return m_Active.size(); }
-	size_t GetFreeCount() const noexcept { return m_Free.size(); }
-	size_t GetCreatedCount() const noexcept { return m_CreatedCount; } // 累積新規生成数(再利用では増えない).
+	std::size_t GetActiveCount() const noexcept { return m_Active.size(); }
+	std::size_t GetFreeCount() const noexcept { return m_Free.size(); }
+	std::size_t GetCreatedCount() const noexcept { return m_CreatedCount; } // 累積新規生成数(再利用では増えない).
 	void ClearStats() noexcept { m_CreatedCount = 0; }
 
 private:
@@ -151,5 +161,5 @@ private:
 	std::vector<T*>                 m_Free;   // 再利用待ち.
 	std::unordered_map<T*, std::size_t> m_OwnedIndices; // ポインタから固定スロットを引く.
 	std::vector<std::size_t> m_ActivePositions; // 固定スロットごとのActive内位置.
-	size_t                          m_CreatedCount = 0; // 累積新規生成数.
+	std::size_t m_CreatedCount; // 累積新規生成数.
 };
