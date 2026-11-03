@@ -27,7 +27,7 @@ public:
 	/**
 	 * @brief : カメラを名前で登録する.
 	 * @param Name : 登録名.
-	 * @param upCamera : 登録するカメラ.
+	 * @param upCamera : 登録するカメラ(nullの場合は例外).
 	 */
 	void Register(std::string_view Name, std::unique_ptr<CameraBase> upCamera);
 

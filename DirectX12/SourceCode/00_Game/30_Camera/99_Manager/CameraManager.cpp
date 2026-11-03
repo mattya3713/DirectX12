@@ -1,6 +1,8 @@
 ﻿#include "stdafx.h"
 #include "CameraManager.h"
 
+#include <stdexcept>
+
 // 初期化.
 CameraManager::CameraManager()
 	: m_Cameras			{}
@@ -17,6 +19,8 @@ CameraManager::~CameraManager()
 // カメラの登録.
 void CameraManager::Register(std::string_view Name, std::unique_ptr<CameraBase> upCamera)
 {
+	if (!upCamera) { throw std::invalid_argument("CameraManager: camera is null."); }
+
 	auto key = std::string(Name);
 	auto it = m_Cameras.find(key);
 

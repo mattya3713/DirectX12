@@ -2296,7 +2296,8 @@
       "id": "DirectX12/SourceCode/00_Game/30_Camera/99_Manager/CameraManager.h",
       "files": [
         "DirectX12/SourceCode/00_Game/30_Camera/99_Manager/CameraManager.h",
-        "DirectX12/SourceCode/00_Game/30_Camera/99_Manager/CameraManager.cpp"
+        "DirectX12/SourceCode/00_Game/30_Camera/99_Manager/CameraManager.cpp",
+        "DirectX12/Tools/Tests/CameraManagerRegistrationTest.cpp"
       ],
       "declarations": [
         "CameraManager"
@@ -2307,14 +2308,16 @@
         "CameraManager"
       ],
       "verification": [
-        "Register, activation and one-shot callback paths reviewed; only comments changed; source diff and BOM checked; no build or runtime test"
+        "Register, activation and one-shot callback paths reviewed; only comments changed; source diff and BOM checked; no build or runtime test",
+        "CPU test reproduced null replacement before fix; invalid registration now throws before changing active state and normal registration/switch passed",
+        "Debug/Release x64 ClCompile exit 0 after change; no full link or runtime test"
       ],
       "commits": [
-        "subject: docs: カメラ管理の操作を明記"
+        "subject: docs: カメラ管理の操作を明記",
+        "subject: fix: 空のカメラ登録で既存状態を壊さない"
       ],
       "exceptions": [
-        "Register accepts null and SetActive dereferences registered camera; null handling requires caller and test review",
-        "PlayOneShot with no active camera or same name as current camera may not restore the original camera; requires lifecycle review"
+        "PlayOneShot with no active camera or same name as current camera may not restore original camera; requires lifecycle review"
       ]
     },
     {
