@@ -2,6 +2,10 @@
 
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateBase.h"
 
+#if _DEBUG
+class CameraBase;
+#endif
+
 namespace PlayerState {
 
 	/**********************************************************************************
@@ -26,6 +30,27 @@ namespace PlayerState {
 	private:
 		// カメラ基準の入力から移動量を算出.
 		void CalculateMoveVec();
+
+		// 移動量に合わせて再生速度を更新.
+		void UpdateAnimSpeed(const DirectX::XMFLOAT3& Move);
+
+		// 再生速度の設定.
+		void SetAnimSpeed(float Speed);
+
+#if _DEBUG
+		// 手動設定が有効なら再生速度を設定.
+		bool TryApplyManualAnimSpeed();
+
+		/**
+		 * @brief 移動方向の診断ログを出力.
+		 * @param Camera: 移動基準のカメラ.
+		 * @param ForwardZ: カメラ前方ベクトルのZ成分.
+		 * @param Input: 移動入力.
+		 * @param Move: ワールド移動量.
+		 */
+		void LogMovement(const CameraBase& Camera, float ForwardZ,
+			const DirectX::XMFLOAT2& Input, const DirectX::XMFLOAT3& Move);
+#endif
 	};
 
 } // namespace PlayerState

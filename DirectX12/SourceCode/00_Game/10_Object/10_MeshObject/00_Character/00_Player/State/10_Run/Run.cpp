@@ -7,8 +7,11 @@
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "00_Game/50_Input/VirtualPad.h"
 #include "00_Game/00_GameLoop/Time/Time.h"
-#include "99_Utility/Debug/Log/DebugLog.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
+
+#if _DEBUG
+#include "99_Utility/Debug/Log/DebugLog.h"
+#endif
 
 namespace {
 	constexpr float INPUT_EPSILON_SQ = 1e-4f; // 入力の閾値.
@@ -32,10 +35,7 @@ Run::Run(Player* pOwner) noexcept
 void Run::Enter()
 {
 	ApplyNamedClip("player_run_speed8_stride_v4");
-	GetPlayer()->SetAnimPlaybackSpeed(1.0f); // 前Stateの倍率を持ち越さない.
-#if _DEBUG
-	GetPlayer()->SetDebugRunAnimSpeed(1.0f);
-#endif
+	SetAnimSpeed(1.0f); // 前Stateの倍率を持ち越さない.
 }
 
 // 走り中の入力を確認.
@@ -55,49 +55,20 @@ void Run::LateUpdate()
 	// 不正な移動が向きへ波及しないよう先に弾く.
 	const DirectX::XMFLOAT3& move = p_player->GetMoveVec();
 	if (!std::isfinite(move.x) || !std::isfinite(move.z)) {
-		p_player->SetAnimPlaybackSpeed(0.0f);
-#if _DEBUG
-		p_player->SetDebugRunAnimSpeed(0.0f);
-#endif
+		SetAnimSpeed(0.0f);
 		return;
 	}
 
 	PlayerStateBase::LateUpdate();
 
-	// 走りの再生速度を手動設定.
-#if _DEBUG
-	if (!p_player->IsRunAutoAnimSpeed()) {
-		const float manual = p_player->GetRunManualAnimSpeed();
-		p_player->SetAnimPlaybackSpeed(manual);
-		p_player->SetDebugRunAnimSpeed(manual);
-		p_player->AddPosition(move);
-		return;
-	}
-#endif
-
-	const float delta_time = GameTime::GetDeltaTime();
-	const float distance = std::hypot(move.x, move.z);
-	if (!std::isfinite(delta_time) || delta_time <= 1e-6f) {
-		p_player->AddPosition(move);
-		return;
-	}
-	// 実際の移動速度をモーションの接地速度に合わせる.
-	const float speed = (distance <= 1e-6f) ? 0.0f : (distance / (delta_time * RUN_CLIP_SPEED));
-	p_player->SetAnimPlaybackSpeed(speed);
-#if _DEBUG
-	p_player->SetDebugRunAnimSpeed(speed);
-#endif
-
+	UpdateAnimSpeed(move);
 	p_player->AddPosition(move);
 }
 
 // 走り終了.
 void Run::Exit()
 {
-	GetPlayer()->SetAnimPlaybackSpeed(1.0f); // 攻撃・回避クリップに倍率を持ち越さない.
-#if _DEBUG
-	GetPlayer()->SetDebugRunAnimSpeed(1.0f);
-#endif
+	SetAnimSpeed(1.0f); // 攻撃・回避クリップに倍率を持ち越さない.
 }
 
 // カメラ基準の入力から移動量を算出.
@@ -162,22 +133,63 @@ void Run::CalculateMoveVec()
 	DirectX::XMStoreFloat3(&move_vec, v_move);
 
 #if _DEBUG
+	LogMovement(*p_active_camera, camera_forward.z, input_vec, move_vec);
+#endif
+
+	GetPlayer()->SetMoveVec(move_vec, PlayerAccess::MovementKey{});
+}
+
+// 移動量に合わせて再生速度を更新.
+void Run::UpdateAnimSpeed(const DirectX::XMFLOAT3& Move)
+{
+#if _DEBUG
+	if (TryApplyManualAnimSpeed()) { return; }
+#endif
+
+	const float delta_time = GameTime::GetDeltaTime();
+	const float distance = std::hypot(Move.x, Move.z);
+	if (!std::isfinite(delta_time) || delta_time <= 1e-6f) { return; }
+
+	// 実際の移動速度をモーションの接地速度に合わせる.
+	const float speed = (distance <= 1e-6f) ? 0.0f : (distance / (delta_time * RUN_CLIP_SPEED));
+	SetAnimSpeed(speed);
+}
+
+// 再生速度の設定.
+void Run::SetAnimSpeed(float Speed)
+{
+	GetPlayer()->SetAnimPlaybackSpeed(Speed);
+#if _DEBUG
+	GetPlayer()->SetDebugRunAnimSpeed(Speed);
+#endif
+}
+
+#if _DEBUG
+// 手動設定が有効なら再生速度を設定.
+bool Run::TryApplyManualAnimSpeed()
+{
+	if (GetPlayer()->IsRunAutoAnimSpeed()) { return false; }
+	SetAnimSpeed(GetPlayer()->GetRunManualAnimSpeed());
+	return true;
+}
+
+// 移動方向の診断ログを出力.
+void Run::LogMovement(const CameraBase& Camera, float ForwardZ,
+	const DirectX::XMFLOAT2& Input, const DirectX::XMFLOAT3& Move)
+{
 	// 移動方向を追えるよう、カメラ・入力・移動量を記録.
 	static int s_debug_log_frame = 0;
 	if (++s_debug_log_frame % kMoveDebugLogInterval == 0)
 	{
 		if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
 			p_debug_log->LogInfo(
-				"MoveDebug camYaw=" + std::to_string(p_active_camera->GetYaw() * 57.2958f) +
-				"deg camFwdZ=" + std::to_string(camera_forward.z) +
-				" in=(" + std::to_string(input_vec.x) + "," + std::to_string(input_vec.y) + ")" +
-				" move=(" + std::to_string(move_vec.x) + "," + std::to_string(move_vec.z) + ")");
+				"MoveDebug camYaw=" + std::to_string(Camera.GetYaw() * 57.2958f) +
+				"deg camFwdZ=" + std::to_string(ForwardZ) +
+				" in=(" + std::to_string(Input.x) + "," + std::to_string(Input.y) + ")" +
+				" move=(" + std::to_string(Move.x) + "," + std::to_string(Move.z) + ")");
 		}
 	}
-#endif
-
-	GetPlayer()->SetMoveVec(move_vec, PlayerAccess::MovementKey{});
-
 }
+#endif
 
 } // namespace PlayerState
