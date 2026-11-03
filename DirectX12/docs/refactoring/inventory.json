@@ -5184,7 +5184,7 @@
         "UTF-8 BOM and diff check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: EnemySpawnPlanEntryの初期化を明示"
+        "0181b32"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked callers use default initialization",
@@ -5200,11 +5200,24 @@
         "EnemySpawnIssue"
       ],
       "discovery": "Aggregate data separated from planner review",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "EnemySpawnIssue"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0; MainScene rebuilt",
+        "Existing planner CPU fixture confirmed duplicate and unknown definition reasons with original order",
+        "Default and three-argument construction retain source index and text values; BOM and diff check passed",
+        "Full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: EnemySpawnIssueの初期化を明示"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; defaults and existing three-argument brace use retained",
+        "String values remain owning copies and may allocate; constructor is not noexcept",
+        "EnemySpawnPlan remains separately pending"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h#EnemySpawnPlan",

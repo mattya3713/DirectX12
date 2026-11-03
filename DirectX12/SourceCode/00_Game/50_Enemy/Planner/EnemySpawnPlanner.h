@@ -3,6 +3,7 @@
 #include <cmath>
 #include <string>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "00_Game/00_Scene/Level/LevelData.h"
@@ -30,11 +31,28 @@ struct EnemySpawnPlanEntry final
 	size_t                 SourceIndex;          // 元Level配列での位置.
 };
 
-// 除外されたスポーンとその理由(デバッグ/テスト用).
-struct EnemySpawnIssue
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 除外されたスポーンと理由を保持する.
+**********************************************************************************/
+struct EnemySpawnIssue final
 {
-	size_t      SourceIndex  = 0;
-	std::string DefinitionId;
+	/**
+	 * @brief 除外情報を初期化する.
+	 * @param Index      : 元の配置番号.
+	 * @param Id         : 敵定義のID.
+	 * @param ReasonText : 除外理由.
+	 */
+	EnemySpawnIssue(size_t Index = 0, std::string Id = {}, std::string ReasonText = {})
+		: SourceIndex	{ Index }
+		, DefinitionId	{ std::move(Id) }
+		, Reason		{ std::move(ReasonText) }
+	{
+	}
+
+	size_t      SourceIndex;  // 元の配置番号.
+	std::string DefinitionId; // 敵定義のID.
 	std::string Reason; // "unknown_definition" / "invalid_transform" / "duplicate_instance_name".
 };
 
