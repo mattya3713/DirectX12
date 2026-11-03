@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <memory>
+#include <stdexcept>
 #include <typeindex>
 #include <unordered_map>
 #include <vector>
@@ -73,9 +74,16 @@ namespace ECS {
 		m_Storages[key] = std::move(storage);
 		return *raw;
 	}
+		/**********************************************************
+		* @brief     : コンポーネントを追加する. 破棄済みなら例外を送出する.
+		* @param[in] : Entity 追加先のEntity.
+		* @param[in] : Args_  コンポーネントの初期化引数.
+		* @return    : 追加したコンポーネントへの参照.
+		**********************************************************/
 		template<typename T, typename... Args>
 		T& AddComponent(const Entity& Entity, Args&&... Args_)
 		{
+			if (!m_Registry.IsAlive(Entity)) { throw std::invalid_argument("Entity is not alive"); }
 			return GetOrCreateStorage<T>().Add(Entity, T{ std::forward<Args>(Args_)... });
 		}
 

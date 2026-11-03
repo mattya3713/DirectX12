@@ -5164,7 +5164,7 @@
       "reviewed_classes": ["Entity"],
       "verification": ["Debug/Release EntityRegistry and ComponentStorage tests cover aggregate initialization and generation checks", "Debug/Release x64 ClCompile; game link and runtime not verified"],
       "commits": ["subject: ECSのEntity識別子コメントを整理"],
-      "exceptions": ["Default member initializers retained for aggregate initialization", "World::AddComponent does not validate liveness before storage insertion; ComponentStorage stale-generation handling requires follow-up"]
+      "exceptions": ["Default member initializers retained for aggregate initialization", "Direct ComponentStorage stale-generation handling requires follow-up"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/SampleComponents.h",
@@ -5206,12 +5206,12 @@
       "declarations": [
         "World"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "World; stale entity insertion reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["World"],
+      "verification": ["Debug/Release tests cover stale, invalid, live and pending-destruction entity insertion", "Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "commits": ["subject: Worldで破棄済みEntityへの追加を拒否"],
+      "exceptions": ["Full class review remains pending", "Direct ComponentStorage access is not protected by World liveness checks"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Event/EventBus.h",
