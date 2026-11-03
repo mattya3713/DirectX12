@@ -3,8 +3,8 @@
 #include <algorithm>
 
 HealthSystem::HealthSystem(float MaxHP) noexcept
-	: m_MaxHP    { MaxHP }
-	, m_HP       { MaxHP }
+	: m_MaxHP    { (std::max)(MaxHP, 0.0f) }
+	, m_HP       { m_MaxHP }
 	, m_OnDamage {}
 	, m_OnDeath  {}
 {

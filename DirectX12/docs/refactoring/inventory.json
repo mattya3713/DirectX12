@@ -951,7 +951,8 @@
         "Debug/Release x64 ClCompile passed after declaration reorder, including Boss and enemy state references",
         "Reviewed enemy states: no CanChangeState override found; ChangeState behavior retained",
         "ApplyTuning delegates to noexcept health setters; behavior retained",
-        "Last change comment-only and diff inspected; prior Debug/Release ClCompile passed"
+        "Last change comment-only and diff inspected; prior Debug/Release ClCompile passed",
+        "EnemyDefinition factories validate MaxHP > 0; shared HealthSystem now prevents negative maximum and inverted bounds"
       ],
       "commits": [
         "15f1113",
@@ -960,7 +961,6 @@
       ],
       "exceptions": [
         "Boss overrides Update and maintains its own state machine; retained",
-        "Invalid negative MaxHP may violate std::clamp preconditions in HealthSystem; validate definition and health system paths separately",
         "Full game link and combat runtime not verified"
       ]
     },
@@ -4828,17 +4828,28 @@
       "id": "DirectX12/SourceCode/99_Utility/HealthSystem/HealthSystem.h",
       "files": [
         "DirectX12/SourceCode/99_Utility/HealthSystem/HealthSystem.h",
-        "DirectX12/SourceCode/99_Utility/HealthSystem/HealthSystem.cpp"
+        "DirectX12/SourceCode/99_Utility/HealthSystem/HealthSystem.cpp",
+        "DirectX12/Tools/Tests/HealthSystemBoundsTest.cpp"
       ],
       "declarations": [
         "HealthSystem"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "HealthSystem"
+      ],
+      "verification": [
+        "HealthSystemBoundsTest /MDd /W4 /WX passed for normal damage/death, shrinking max, negative maximum and excessive minimum",
+        "Debug/Release x64 ClCompile exit 0 after health header change",
+        "Full game link and gameplay runtime not verified"
+      ],
+      "commits": [
+        "subject: fix: HPの下限と上限の逆転を防ぐ"
+      ],
+      "exceptions": [
+        "Class conventions and non-finite HP inputs remain to review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/HealthSystem/IHealthSystem.h",
