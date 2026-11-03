@@ -49,16 +49,16 @@ bool RagdollComponent::Activate(const std::vector<DirectX::XMFLOAT3>& BoneWorldP
 
 	// 親子間の初期距離を制約の静止長として記録する.
 	m_RestLengths.assign(count, 0.0f);
-	for (size_t i = 0; i < m_ParentIndices.size(); ++i)
+	for (size_t i{ 0 }; i < m_ParentIndices.size(); ++i)
 	{
-		const int parent = m_ParentIndices[i];
+		const int parent{ m_ParentIndices[i] };
 		if (parent < 0 || static_cast<size_t>(parent) >= m_Bodies.size()) { continue; }
 
-		const DirectX::XMFLOAT3& child  = m_Bodies[i].Position;
-		const DirectX::XMFLOAT3& parent_pos = m_Bodies[static_cast<size_t>(parent)].Position;
-		const float dx = child.x - parent_pos.x;
-		const float dy = child.y - parent_pos.y;
-		const float dz = child.z - parent_pos.z;
+		const DirectX::XMFLOAT3& child{ m_Bodies[i].Position };
+		const DirectX::XMFLOAT3& parent_pos{ m_Bodies[static_cast<size_t>(parent)].Position };
+		const float dx{ child.x - parent_pos.x };
+		const float dy{ child.y - parent_pos.y };
+		const float dz{ child.z - parent_pos.z };
 		m_RestLengths[i] = std::sqrt(dx * dx + dy * dy + dz * dz);
 	}
 
@@ -118,26 +118,28 @@ void RagdollComponent::Update(float DeltaTime, float Gravity, float DampingRate)
 void RagdollComponent::SolveConstraints()
 {
 	const auto distance = [](const DirectX::XMFLOAT3& A, const DirectX::XMFLOAT3& B) {
-		const float dx = B.x - A.x, dy = B.y - A.y, dz = B.z - A.z;
+		const float dx{ B.x - A.x };
+		const float dy{ B.y - A.y };
+		const float dz{ B.z - A.z };
 		return std::sqrt(dx * dx + dy * dy + dz * dz);
 	};
 
-	for (int iteration = 0; iteration < 2; ++iteration)
+	for (int iteration{ 0 }; iteration < 2; ++iteration)
 	{
-		for (size_t i = 0; i < m_ParentIndices.size(); ++i)
+		for (size_t i{ 0 }; i < m_ParentIndices.size(); ++i)
 		{
-			const int parent = m_ParentIndices[i];
+			const int parent{ m_ParentIndices[i] };
 			if (parent < 0 || static_cast<size_t>(parent) >= m_Bodies.size()) { continue; }
 
-			BodyState& child  = m_Bodies[i];
-			BodyState& parent_body = m_Bodies[static_cast<size_t>(parent)];
+			BodyState& child{ m_Bodies[i] };
+			BodyState& parent_body{ m_Bodies[static_cast<size_t>(parent)] };
 
-			const float current = distance(child.Position, parent_body.Position);
-			const float target  = m_RestLengths[i];
+			const float current{ distance(child.Position, parent_body.Position) };
+			const float target{ m_RestLengths[i] };
 			if (current < 1e-5f || target <= 0.0f) { continue; }
 
 			// 子を静止距離へ近づける.
-			const float diff = (current - target) / current;
+			const float diff{ (current - target) / current };
 			child.Position.x -= (child.Position.x - parent_body.Position.x) * diff * 0.8f;
 			child.Position.y -= (child.Position.y - parent_body.Position.y) * diff * 0.8f;
 			child.Position.z -= (child.Position.z - parent_body.Position.z) * diff * 0.8f;
@@ -149,10 +151,10 @@ void RagdollComponent::SolveConstraints()
 std::vector<DirectX::XMFLOAT4X4> RagdollComponent::GetBodyMatrices() const
 {
 	std::vector<DirectX::XMFLOAT4X4> matrices(m_Bodies.size());
-	for (size_t i = 0; i < m_Bodies.size(); ++i)
+	for (size_t i{ 0 }; i < m_Bodies.size(); ++i)
 	{
-		const DirectX::XMMATRIX m = DirectX::XMMatrixTranslation(
-			m_Bodies[i].Position.x, m_Bodies[i].Position.y, m_Bodies[i].Position.z);
+		const DirectX::XMMATRIX m{ DirectX::XMMatrixTranslation(
+			m_Bodies[i].Position.x, m_Bodies[i].Position.y, m_Bodies[i].Position.z) };
 		DirectX::XMStoreFloat4x4(&matrices[i], m);
 	}
 	return matrices;
