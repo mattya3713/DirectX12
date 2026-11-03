@@ -30,13 +30,13 @@ struct LegacySnowballMotion final
 	{
 		return std::isfinite(Value.x) && std::isfinite(Value.y) && std::isfinite(Value.z);
 	}
-	/**
-	 * @brief 放物線上の位置を求める.
-	 * @param Start   : 発射位置.
-	 * @param Target  : 目標位置.
-	 * @param Elapsed : 発射からの経過時間(秒).
-	 * @return 経過時間に対応する位置.
-	 */
+	/**********************************************************
+	* @brief     : 放物線上の位置を求める.
+	* @param[in] : Start   発射位置.
+	* @param[in] : Target  目標位置.
+	* @param[in] : Elapsed 発射からの経過時間(秒).
+	* @return    : DirectX::XMFLOAT3 経過時間に対応する位置.
+	**********************************************************/
 	static DirectX::XMFLOAT3 Flight(const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& Target, float Elapsed) noexcept
 	{
 		const float t{ std::clamp(Elapsed / FlightSeconds, 0.0f, 1.0f) };
@@ -50,13 +50,13 @@ struct LegacySnowballMotion final
 			u * u * Start.y + 2.0f * u * t * control.y + t * t * Target.y,
 			u * u * Start.z + 2.0f * u * t * control.z + t * t * Target.z };
 	}
-	/**
-	 * @brief 戻る途中の位置を求める.
-	 * @param From    : 戻り始めの位置.
-	 * @param Spawn   : 戻り先の位置.
-	 * @param Elapsed : 戻り始めてからの経過時間(秒).
-	 * @return 経過時間に対応する位置.
-	 */
+	/**********************************************************
+	* @brief     : 戻る途中の位置を求める.
+	* @param[in] : From    戻り始めの位置.
+	* @param[in] : Spawn   戻り先の位置.
+	* @param[in] : Elapsed 戻り始めてからの経過時間(秒).
+	* @return    : DirectX::XMFLOAT3 経過時間に対応する位置.
+	**********************************************************/
 	static DirectX::XMFLOAT3 Return(const DirectX::XMFLOAT3& From, const DirectX::XMFLOAT3& Spawn, float Elapsed) noexcept
 	{
 		const float t{ std::clamp(Elapsed / ReturnSeconds, 0.0f, 1.0f) };
