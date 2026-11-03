@@ -40,7 +40,7 @@ void ScreenText::Show(const std::string& Text,
 	float Scale,
 	const DirectX::XMFLOAT4& Color)
 {
-	if (Text.empty() || Duration <= 0.0f) { return; }
+	if (Text.empty() || !std::isfinite(Duration) || Duration <= 0.0f) { return; }
 
 	Entry entry{};
 	entry.Text      = Text;
