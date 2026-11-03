@@ -51,7 +51,12 @@ bool CutScenePlayer::PlayEvent(const CutSceneEvent& Event, std::function<void()>
 {
 	if (Event.Tracks.empty() || !std::isfinite(CameraFovDegrees) || CameraFovDegrees <= 0.0f || CameraFovDegrees >= 180.0f) { return false; }
 
-	m_Tracks        = Event.Tracks;
+	// 再生用のコピーを時刻順にする.
+	std::vector<CutSceneTrack> tracks{ Event.Tracks };
+	for (CutSceneTrack& track : tracks) {
+		if (!track.SortKeyframes()) { return false; }
+	}
+	m_Tracks        = std::move(tracks);
 	m_TrackStarted.assign(m_Tracks.size(), false);
 	m_EventName     = Event.Name;
 	m_TotalDuration = Event.TotalDuration;

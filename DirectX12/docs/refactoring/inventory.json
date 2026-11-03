@@ -3090,7 +3090,7 @@
       "reviewed_classes": ["CutSceneKeyframe", "CutSceneTrack", "CutSceneEvent"],
       "verification": ["Comment-only diff inspected; Debug/Release x64 ClCompile passed"],
       "commits": [],
-      "exceptions": ["Aggregate member defaults preserved for existing initialization", "Out-of-order keyframe duration reproduced and fixed; playback interpolation and equal-time order still require verification", "JSON malformed type handling not yet verified"]
+      "exceptions": ["Aggregate member defaults preserved for existing initialization", "Out-of-order keyframe duration fixed; copied playback tracks are stable-sorted and nonfinite times rejected; sorting tested in Debug/Release, actual playback interpolation remains unverified", "JSON malformed type handling not yet verified"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.h",
@@ -4803,7 +4803,7 @@
       "reviewed_classes": ["CutSceneEditor"],
       "verification": ["Debug/Release x64 ClCompile passed", "Duration test originally linked stale objects; repeated successfully against current Debug and Release objects after EndTime fix; editor GUI path not tested"],
       "commits": [],
-      "exceptions": ["GUI preview and save not tested at runtime; unsorted keyframe handling remains unresolved"]
+      "exceptions": ["GUI preview and save not tested at runtime; copied tracks now sort by time before playback, but visual interpolation remains unverified"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/DebugConsole.h",

@@ -1,6 +1,9 @@
 ﻿#include "stdafx.h"
 #include "CutSceneData.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include "99_Utility/FileManager/FileManager.h"
 
 namespace {
@@ -53,6 +56,17 @@ namespace {
 		return nlohmann::json::array({ Value.x, Value.y, Value.z });
 	}
 
+}
+
+// キーフレームを時刻順に並べる.
+bool CutSceneTrack::SortKeyframes()
+{
+	for (const CutSceneKeyframe& frame : Keyframes) {
+		if (!std::isfinite(frame.Time)) { return false; }
+	}
+	std::stable_sort(Keyframes.begin(), Keyframes.end(),
+		[](const CutSceneKeyframe& Left, const CutSceneKeyframe& Right) { return Left.Time < Right.Time; });
+	return true;
 }
 
 float CutSceneTrack::EndTime() const noexcept

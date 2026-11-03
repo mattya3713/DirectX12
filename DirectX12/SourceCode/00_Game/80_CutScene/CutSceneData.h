@@ -58,6 +58,9 @@ struct CutSceneTrack
 
 	std::vector<CutSceneKeyframe> Keyframes;
 
+	// キーフレームを時刻順に並べる. 非有限の時刻があればfalse.
+	bool SortKeyframes();
+
 	// 最も遅いキーフレームの時刻(キーフレームが無ければ0).
 	float EndTime() const noexcept;
 };
