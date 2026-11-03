@@ -4093,10 +4093,12 @@
         "Debug x64 ClCompile: exit 0, no compiler diagnostics",
         "Release x64 ClCompile: exit 0, no compiler diagnostics",
         "Code comparison: only template parameter rename and comments/whitespace",
-        "Full link and runtime not verified"
+        "Full link and runtime not verified",
+        "2026-11-03 re-audit: self-explanatory one-argument Reset uses line comments; owner lifetime and call ordering retained; non-comment code unchanged"
       ],
       "commits": [
-        "663bf9a"
+        "663bf9a",
+        "subject: docs: StateBaseの1引数コメントを新基準へ修正"
       ],
       "exceptions": [
         "Template definitions remain in the header for instantiation",

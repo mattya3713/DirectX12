@@ -38,10 +38,8 @@ public:
 	// ステート遷移を許可するか(既定では許可する).
 	virtual bool CanChangeState() const { return true; }
 
-	/**
-	 * @brief プール再利用時に所有者を差し替える. Enterより前に呼ぶ.
-	 * @param pOwner: 新しい所有者. このステートより長く生存すること.
-	 */
+	// 所有者を差し替える. プール再利用時、Enterより前に呼ぶ.
+	// 所有者はステートの利用中に解放しない.
 	void Reset(FsmOwner* pOwner) noexcept { m_pOwner = pOwner; }
 
 protected:
