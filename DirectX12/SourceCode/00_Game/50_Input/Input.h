@@ -86,7 +86,7 @@ public: // コントローラー.
 	static const bool IsLStickActive(const float DeadZone = 0.0f, const int Id = 0);
 	static const bool IsRStickActive(const float DeadZone = 0.0f, const int Id = 0);
 
-	// コントローラーを取得.
+	// コントローラーを取得. 番号が範囲外、または未登録なら空.
 	static const std::shared_ptr<XInput> GetController(const int Id = 0);
 
 	// スティックの入力方向を取得.

@@ -3,7 +3,7 @@
 #include "00_Game/50_Input/Mouse/Mouse.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 #include "99_Utility/Profiling/Profiler.h"
-#include <cassert>
+
 
 Input::Input()
 	: m_hWnd			{}
@@ -216,12 +216,10 @@ const bool Input::IsRStickActive(const float DeadZone, const int Id)
 
 const std::shared_ptr<XInput> Input::GetController(const int Id)
 {
-	if (Id >= CONTROLLER_MAX)
-	{
-		assert(0 && "参照出来ないコントローラーの番号です");
-	}
-
-	return ServiceLocator::Get<Input>()->m_spControllers[Id];
+	if (Id < 0 || Id >= CONTROLLER_MAX) { return {}; }
+	const Input* p_instance = ServiceLocator::Get<Input>();
+	if (!p_instance) { return {}; }
+	return p_instance->m_spControllers[Id];
 }
 
 const DirectX::XMFLOAT2 Input::GetLStickDirection(const int Id)

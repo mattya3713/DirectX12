@@ -2727,17 +2727,24 @@
       "id": "DirectX12/SourceCode/00_Game/50_Input/Input.h",
       "files": [
         "DirectX12/SourceCode/00_Game/50_Input/Input.h",
-        "DirectX12/SourceCode/00_Game/50_Input/Input.cpp"
+        "DirectX12/SourceCode/00_Game/50_Input/Input.cpp",
+        "DirectX12/Tools/Tests/InputControllerBoundsTest.cpp"
       ],
       "declarations": [
         "Input"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": [
+        "Input"
+      ],
+      "verification": [
+        "Reviewed input delegation, ownership and controller access; GetController now rejects negative/out-of-range IDs and unregistered service; CPU bounds test and Debug/Release x64 ClCompile passed"
+      ],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "Other controller query methods still index directly without validation; interactive device behavior unverified; standalone test forces Windows.h for existing XInput header dependency"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/50_Input/KeyInput/KeyInput.h",
