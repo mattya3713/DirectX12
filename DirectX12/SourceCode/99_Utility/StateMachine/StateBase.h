@@ -7,12 +7,12 @@
 * @pattern   : State.
 **********************************************************************************/
 
-template<typename FSM_Owner>
+template<typename FsmOwner>
 class StateBase
 {
 public:
-	explicit StateBase(FSM_Owner* pOwner) noexcept
-		: m_pOwner { pOwner }
+	explicit StateBase(FsmOwner* pOwner) noexcept
+		: m_pOwner	{ pOwner }
 	{
 	}
 
@@ -25,21 +25,25 @@ public:
 
 	// 状態に入った時の処理.
 	virtual void Enter() {}
-	// 更新処理.
+
 	virtual void Update() {}
-	// Updateの後に呼ばれる更新処理.
+
 	virtual void LateUpdate() {}
-	// 描画処理.
+
 	virtual void Draw() {}
+
 	// 状態から出る時の処理.
 	virtual void Exit() {}
 
 	// ステート遷移を許可するか(既定では許可する).
 	virtual bool CanChangeState() const { return true; }
 
-	// プール再利用時に所有者を差し替える(Enterより前に呼ばれる前提).
-	void Reset(FSM_Owner* pOwner) noexcept { m_pOwner = pOwner; }
+	/**
+	 * @brief プール再利用時に所有者を差し替える. Enterより前に呼ぶ.
+	 * @param pOwner: 新しい所有者. このステートより長く生存すること.
+	 */
+	void Reset(FsmOwner* pOwner) noexcept { m_pOwner = pOwner; }
 
 protected:
-	FSM_Owner* m_pOwner; // このステートの所有者(非所有).
+	FsmOwner* m_pOwner; // 所有者(非所有).
 };

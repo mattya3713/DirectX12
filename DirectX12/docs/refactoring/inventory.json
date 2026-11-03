@@ -3907,11 +3907,23 @@
         "StateBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "StateBase"
+      ],
+      "verification": [
+        "Debug x64 ClCompile: exit 0, no compiler diagnostics",
+        "Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "Code comparison: only template parameter rename and comments/whitespace",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: StateBaseの宣言とコメントを規約へ統一"
+      ],
+      "exceptions": [
+        "Template definitions remain in the header for instantiation",
+        "Virtual extension points keep their exception contract; do not add noexcept solely because the default body is empty"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/StateMachine/StateMachine.h",
