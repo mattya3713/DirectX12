@@ -2,13 +2,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #include "10_Ggraphic/20_Render/Sprite/TextRenderer.h"
 #include "20_Resource/Font/FontLoader.h"
 
 namespace {
 	// スタック表示時の行間(ピクセル).
-	constexpr float kStackLineGap = 4.0f;
+	constexpr float STACK_LINE_GAP = 4.0f;
 }
 
 // 表示データの初期化.
@@ -137,7 +138,7 @@ void ScreenText::Draw(TextRenderer& Renderer,
 
 			if (e.StackWorld) {
 				// 同じ接触点の数字が重ならないよう、スロット分だけ上へずらす.
-				const float line_spacing = FontLoader::GetLineHeight(font_id) * e.Scale + kStackLineGap;
+				const float line_spacing = FontLoader::GetLineHeight(font_id) * e.Scale + STACK_LINE_GAP;
 				const float slot_offset  = static_cast<float>(e.WorldSlot) * line_spacing;
 				pos_y -= slot_offset;
 				if (!std::isfinite(line_spacing) || !std::isfinite(pos_x) || !std::isfinite(pos_y)) { continue; }
@@ -147,6 +148,12 @@ void ScreenText::Draw(TextRenderer& Renderer,
 		const DirectX::XMFLOAT4 color{ e.BaseColor.x, e.BaseColor.y, e.BaseColor.z, CalculateAlpha(e) };
 		Renderer.DrawText2D(font_id, e.Text, pos_x, pos_y, e.Scale, color);
 	}
+}
+
+// 表示を消去.
+void ScreenText::Clear() noexcept
+{
+	m_Entries.clear();
 }
 
 // ワールド座標を画面座標へ投影.
@@ -198,15 +205,9 @@ float ScreenText::CalculateAlpha(const Entry& Item) noexcept
 	float alpha = Item.BaseColor.w;
 
 	// 残り時間が閾値を下回ったら線形フェードアウトする.
-	const float fade_start = Item.Duration * kFadeStartRatio;
+	const float fade_start = Item.Duration * FADE_START_RATIO;
 	if (Item.Remaining < fade_start && fade_start > 0.0f) {
 		alpha *= (Item.Remaining / fade_start);
 	}
 	return alpha;
-}
-
-// 表示を消去.
-void ScreenText::Clear() noexcept
-{
-	m_Entries.clear();
 }

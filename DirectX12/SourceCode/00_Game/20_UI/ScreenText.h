@@ -102,7 +102,7 @@ private:
 	static float CalculateAlpha(const Entry& Item) noexcept;
 
 	// 残り時間がこの割合を下回ったらフェードアウトを開始する.
-	static constexpr float kFadeStartRatio = 0.4f;
+	static constexpr float FADE_START_RATIO = 0.4f;
 
 	std::vector<Entry> m_Entries; // 表示中のテキスト.
 };
