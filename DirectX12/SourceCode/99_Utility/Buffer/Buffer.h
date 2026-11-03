@@ -1,26 +1,30 @@
-﻿// Buffer.h シーンをまたいでinstanceを呼び出したいときに使用.
+﻿#pragma once
 
-#pragma once
-
+#include <cstddef>
 #include <vector>
-#include <memory>
 #include "Any.h"
+
+/**********************************************************************************
+* @author	: mattya3713.
+* @date	  : 2024/09/10.
+* @brief	 : シーン間で受け渡す値の保管.
+**********************************************************************************/
 
 class Buffer
 {
 public:
-    Buffer() = default;
-    ~Buffer() = default;
+	Buffer() noexcept : m_Buffers {} {}
+	~Buffer() = default;
 
-    // バッファを追加.
-    void AddBuffer(Any buffer);
+	// バッファを追加.
+	void AddBuffer(Any buffer);
 
-    // バッファ消去.
-    void ClearBuffer();
+	// バッファ消去.
+	void ClearBuffer();
 
-    // バッファ取得.
-    const Any& GetBuffer(size_t index) const;
+	// バッファ取得.
+	const Any& GetBuffer(std::size_t index) const;
 
 private:
-    std::vector<Any> m_pBuffer;
+	std::vector<Any> m_Buffers; // 保持する値.
 };

@@ -4248,17 +4248,29 @@
       "id": "DirectX12/SourceCode/99_Utility/Buffer/Buffer.h",
       "files": [
         "DirectX12/SourceCode/99_Utility/Buffer/Buffer.h",
-        "DirectX12/SourceCode/99_Utility/Buffer/Buffer.cpp"
+        "DirectX12/SourceCode/99_Utility/Buffer/Buffer.cpp",
+        "DirectX12/Tools/Tests/BufferTest.cpp"
       ],
       "declarations": [
         "Buffer"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "Buffer"
+      ],
+      "verification": [
+        "BufferTest /MDd /W4 /WX passed add, copy, clear and out-of-range behavior",
+        "Debug/Release x64 ClCompile exit 0 without reported warnings after correcting initial constructor edit",
+        "Full game link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: 値の保管バッファを整理"
+      ],
+      "exceptions": [
+        "Copy behavior retained because Buffer stores copyable Any values",
+        "Class final and public accessor semantics still require review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ComPtr/ComPtr.h",
