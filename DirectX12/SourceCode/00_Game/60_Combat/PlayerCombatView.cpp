@@ -8,7 +8,7 @@ PlayerCombatView::PlayerCombatView(Player& Player) noexcept
 {
 }
 
-// パリィ成立時の位置と向きの補間を開始.
+// パリィ成立時の補間先と時間を設定.
 void PlayerCombatView::EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration) const noexcept
 {
 	m_pPlayer->EnterParryReaction(TargetPosition, TargetYawDeg, Duration);

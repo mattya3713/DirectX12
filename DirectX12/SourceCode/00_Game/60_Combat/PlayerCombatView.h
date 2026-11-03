@@ -16,12 +16,12 @@ public:
 	explicit PlayerCombatView(Player& Player) noexcept;
 	~PlayerCombatView() = default;
 
-	/**
-	 * @brief パリィ成立時の位置と向きの補間を開始する.
-	 * @param TargetPosition : 移動先.
-	 * @param TargetYawDeg   : 移動後の向き(度).
-	 * @param Duration       : 補間時間(秒).
-	 */
+	/**********************************************************
+	* @brief     : パリィ成立時の補間先と時間を設定する.
+	* @param[in] : TargetPosition 移動先.
+	* @param[in] : TargetYawDeg   移動後の向き(度).
+	* @param[in] : Duration       補間時間(秒).
+	**********************************************************/
 	void EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration) const noexcept;
 
 	// 位置の設定.
