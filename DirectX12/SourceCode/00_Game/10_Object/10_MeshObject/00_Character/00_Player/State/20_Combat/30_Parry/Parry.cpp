@@ -3,15 +3,16 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+
 #include <DirectXMath.h>
 
+#include "00_Game/00_GameLoop/Time/Time.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
-#include "00_Game/60_Combat/CombatCoordinator.h"
-#include "00_Game/00_GameLoop/Time/Time.h"
-#include "00_Game/50_Input/VirtualPad.h"
 #include "00_Game/30_Camera/00_Base/CameraBase.h"
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
+#include "00_Game/50_Input/VirtualPad.h"
+#include "00_Game/60_Combat/CombatCoordinator.h"
 #include "00_Game/60_Combat/CombatTuning.h"
 #include "10_Ggraphic/20_Render/Particle/ParticleSystem.h"
 #include "99_Utility/DirectXMath/DirectXMathExpansion.h"
@@ -29,11 +30,20 @@ namespace {
 
 namespace PlayerState {
 
+// 初期化.
 Parry::Parry(Player* pOwner) noexcept
-	: Combat(pOwner)
+	: Combat				( pOwner )
+	, m_ElapsedTime			{ 0.0f }
+	, m_ClipDuration			{ 0.0f }
+	, m_IsReleasing			{ false }
+	, m_ReleaseElapsed		{ 0.0f }
+	, m_IsReacting			{ false }
+	, m_ReactionElapsedTime	{ 0.0f }
+	, m_ReactionStartPos		{}
 {
 }
 
+// 構えとパリィ判定の準備.
 void Parry::Enter()
 {
 	Combat::Enter();
@@ -43,10 +53,10 @@ void Parry::Enter()
 	m_IsReleasing = false;
 	m_ReleaseElapsed = 0.0f;
 	GetPlayer()->SetMoveVec({}, PlayerAccess::MovementKey{});
-	// パリィはリスクのある一発勝負(Sekiro型)のため、構え中も被弾判定は有効のまま
-	// (SetDamageColliderActive(false)は呼ばない. 成立した攻撃のみProcessHits側で無視する).
-	GetPlayer()->SetParryColliderActive(true); // パリィ判定を有効化.
+	// 構え中も被弾する. 成立した攻撃だけダメージを無視.
+	GetPlayer()->SetParryColliderActive(true);
 
+	// 元モーションを手動再生し、構えの先頭から始める.
 	ApplyNamedClip("player_parry");
 	GetPlayer()->SetAnimationLooping(false);
 	GetPlayer()->SetAnimPlaybackSpeed(0.0f);
@@ -57,8 +67,10 @@ void Parry::Enter()
 	}
 }
 
+// 入力とパリィ成立後の切り返しを更新.
 void Parry::Update()
 {
+	// 必殺技・回避の入力を優先.
 	if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>())
 	{
 		if ((p_pad->IsActionDown(VirtualPad::eGameAction::SpecialAttack) ||
@@ -72,20 +84,19 @@ void Parry::Update()
 			return;
 		}
 	}
+	// スロー中も構えと切り返しは実時間で進める.
 	const float delta_time = GameTime::GetUnscaledDeltaTime();
 	if (!std::isfinite(delta_time) || delta_time < 0.0f) { return; }
 	Combat::Update();
 
-	// パリィ判定コライダーがEnemyAttackを検出したら成立とみなし、CombatCoordinatorへ通知する
-	// (この呼び出しでPlayer::HasParryReactionTarget()がtrueになり、下のリアクション処理へ入る).
+	// 接触した攻撃のパリィ成立を通知.
 	if (!GetPlayer()->HasParryReactionTarget())
 	{
 		for (const CollisionInfo& info : GetPlayer()->GetParryCollisionEvents())
 		{
 			if (!info.IsHit) { continue; }
 
-			// 成立した攻撃の有効化IDを記録し、同一攻撃のダメージ適用を防ぐ
-			// (パリィ構え中も被弾判定が有効なため、同じ攻撃がDamageColliderにも検出されうる).
+			// 同じ攻撃が被弾判定へ触れてもダメージを受けないよう記録.
 			GetPlayer()->NotifyParriedAttack(info.AttackActivationId, info.OtherCollider);
 
 			bool projectile = false;
@@ -106,9 +117,9 @@ void Parry::Update()
 						DirectX::XMFLOAT3 normal{};
 						DirectX::XMStoreFloat3(&normal, DirectX::XMVector3TransformNormal(
 							DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f), rotation_matrix));
-						if (const CameraManager* p_cameras = ServiceLocator::Get<CameraManager>()) {
-							if (const CameraBase* p_camera = p_cameras->GetActive()) {
-								const DirectX::XMFLOAT3& camera_pos = p_camera->GetPosition();
+						if (const CameraManager* cp_cameras = ServiceLocator::Get<CameraManager>()) {
+							if (const CameraBase* cp_camera = cp_cameras->GetActive()) {
+								const DirectX::XMFLOAT3& camera_pos = cp_camera->GetPosition();
 								const DirectX::XMFLOAT3 to_camera{
 									camera_pos.x - center.x, camera_pos.y - center.y, camera_pos.z - center.z };
 								const float length_sq = to_camera.x * to_camera.x + to_camera.y * to_camera.y + to_camera.z * to_camera.z;
@@ -136,7 +147,7 @@ void Parry::Update()
 		}
 	}
 
-	// パリィ成立リアクション中(BossState::ParryReactionと対の処理. CombatCoordinator参照).
+	// 成功後は目標位置へ合わせて切り返す.
 	if (GetPlayer()->HasParryReactionTarget())
 	{
 		if (!m_IsReacting)
@@ -169,6 +180,7 @@ void Parry::Update()
 		return; // リアクション中は下の通常タイムアウト判定を行わない.
 	}
 
+	// 解除モーションが終わったら待機へ戻る.
 	if (m_IsReleasing)
 	{
 		m_ReleaseElapsed += delta_time;
@@ -180,6 +192,7 @@ void Parry::Update()
 		return;
 	}
 
+	// 受付時間を過ぎたら構えを解除.
 	m_ElapsedTime += delta_time;
 	GetPlayer()->SetCurrentFrame((std::min)(m_ElapsedTime, PARRY_HOLD_SECONDS) * 30.0f);
 	if (m_ElapsedTime >= CombatTuning::Get().ParryMaxWaitTime)
@@ -190,11 +203,12 @@ void Parry::Update()
 	}
 }
 
+// パリィ判定と切り返しを解除.
 void Parry::Exit()
 {
 	GetPlayer()->SetParryColliderActive(false);
 
-	// リアクション未消化のまま抜けた場合に備え、次回の構えへ持ち越さないようクリアする.
+	// 途中で抜けても、次の構えへ切り返しを持ち越さない.
 	GetPlayer()->ClearParryReactionTarget();
 	m_IsReacting = false;
 
