@@ -49,14 +49,14 @@ public:
 
 private:
 	// トラックの開始処理(アニメ切替・SE再生・カメラOneShot起動).
-	void BeginTrack(CutSceneTrack& Track);
+	void BeginTrack(const CutSceneTrack& Track);
 
 	/**********************************************************
 	* @brief        : キーフレームを補間し、対象へ反映する.
-	* @param[in,out]: Track   再生中のトラック.
+	* @param[in]    : Track   再生中のトラック.
 	* @param[in]    : Elapsed タイムラインの経過時間(秒).
 	**********************************************************/
-	void ProcessSkinMeshTrack(CutSceneTrack& Track, float Elapsed);
+	void ProcessSkinMeshTrack(const CutSceneTrack& Track, float Elapsed);
 
 private:
 	std::vector<CutSceneTrack> m_Tracks;            // 再生中のトラック(コピー).

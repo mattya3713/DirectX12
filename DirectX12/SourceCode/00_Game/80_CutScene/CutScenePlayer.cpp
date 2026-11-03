@@ -87,7 +87,7 @@ void CutScenePlayer::Update(float DeltaTime)
 	m_ElapsedTime += DeltaTime;
 
 	for (size_t i = 0; i < m_Tracks.size(); ++i) {
-		CutSceneTrack& track = m_Tracks[i];
+		const CutSceneTrack& track{ m_Tracks[i] };
 
 		if (track.Keyframes.empty()) { continue; }
 
@@ -114,7 +114,7 @@ void CutScenePlayer::Update(float DeltaTime)
 }
 
 // トラックを開始.
-void CutScenePlayer::BeginTrack(CutSceneTrack& Track)
+void CutScenePlayer::BeginTrack(const CutSceneTrack& Track)
 {
 	switch (Track.Type) {
 	case eCutSceneTrackType::Camera:
@@ -123,7 +123,7 @@ void CutScenePlayer::BeginTrack(CutSceneTrack& Track)
 		// (ParryReaction演出カメラと同じ仕組み. 再生後に自動で元カメラへ戻る).
 		std::vector<CameraKeyframe> frames;
 		frames.reserve(Track.Keyframes.size());
-		float previous_time = 0.0f;
+		float previous_time{ 0.0f };
 		for (const CutSceneKeyframe& frame : Track.Keyframes) {
 			// CameraKeyframeのDurationは区間ごとの遷移時間. 先頭は未使用なので0を入れる.
 			const float duration = (frames.empty()) ? 0.0f : (frame.Time - previous_time);
@@ -167,10 +167,10 @@ void CutScenePlayer::BeginTrack(CutSceneTrack& Track)
 }
 
 // 対象の姿勢を更新.
-void CutScenePlayer::ProcessSkinMeshTrack(CutSceneTrack& Track, float LocalTime)
+void CutScenePlayer::ProcessSkinMeshTrack(const CutSceneTrack& Track, float LocalTime)
 {
 	// 実インスタンスの解決(v1はExistingInstanceのみ. SpawnedInstanceは要MmdlRenderer登録で別タスク).
-	GameObject* p_target = nullptr;
+	GameObject* p_target{ nullptr };
 	if (Track.TargetMode == eCutSceneTargetMode::ExistingInstance) {
 		if (Track.TargetKey == "Player") {
 			p_target = ServiceLocator::Get<Player>();
@@ -211,7 +211,7 @@ void CutScenePlayer::ProcessSkinMeshTrack(CutSceneTrack& Track, float LocalTime)
 
 	DirectX::XMFLOAT3 position{};
 	DirectX::XMFLOAT3 rotation{};
-	float scale = 1.0f;
+	float scale{ 1.0f };
 
 	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->Position.x, p_next->Position.x, position.x);
 	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->Position.y, p_next->Position.y, position.y);
