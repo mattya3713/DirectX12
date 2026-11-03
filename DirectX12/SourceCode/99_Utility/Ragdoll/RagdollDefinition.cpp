@@ -21,7 +21,7 @@ bool RagdollDefinition::SaveJson(const std::filesystem::path& FilePath) const
 
 	nlohmann::json out;
 	out["name"]  = Name;
-	out["bones"] = bones;
+	out["bones"] = std::move(bones);
 
 	return FileManager::JsonSave(FilePath, out);
 }
@@ -72,7 +72,7 @@ bool RagdollDefinition::LoadJson(const std::filesystem::path& FilePath)
 // Boss撃破用のサンプル定義(ボーン名は実機骨格確認後に調整).
 RagdollDefinition RagdollDefinition::CreateBossDefault()
 {
-	RagdollDefinition def;
+	RagdollDefinition def{};
 	def.Name = "boss_default";
 
 	const auto add_bone = [&def](int ParentIndex, const char* pName, float Mass) {
@@ -80,8 +80,7 @@ RagdollDefinition RagdollDefinition::CreateBossDefault()
 		bone.BoneName    = pName;
 		bone.ParentIndex = ParentIndex;
 		bone.Mass        = Mass;
-		def.Bones.push_back(bone);
-		return static_cast<int>(def.Bones.size()) - 1;
+		def.Bones.push_back(std::move(bone));
 	};
 
 	add_bone(-1, "hips",  8.0f);

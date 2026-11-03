@@ -5573,9 +5573,9 @@
       "discovery": "Ragdoll definition and aggregate use reviewed; JSON failure handling requires follow-up",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Debug/Release /W4 /WX trait compilation confirms aggregate initialization and copying remain available; Debug/Release x64 ClCompile passed", "Invalid bones object reproduced destructive load failure before fix; standalone Debug/Release tests now verify preservation for invalid object and field type plus successful load; project Debug/Release ClCompile passed"],
-      "commits": ["subject: ラグドール定義の宣言を整理", "subject: ラグドール定義の読込失敗時に状態を保護"],
-      "exceptions": ["RagdollBoneDesc retains member defaults to preserve aggregate initialization", "Malformed JSON syntax follows existing FileManager debug assertion behavior; not exercised in this test", "Remaining style review, game runtime and full link not tested"]
+      "verification": ["Debug/Release /W4 /WX trait compilation confirms aggregate initialization and copying remain available; Debug/Release x64 ClCompile passed", "Invalid bones object reproduced destructive load failure before fix; standalone Debug/Release tests now verify preservation for invalid object and field type plus successful load; project Debug/Release ClCompile passed", "Default definition JSON save/load round trip passed in Debug and Release with temporary-file replacement permitted; project Debug/Release ClCompile passed"],
+      "commits": ["subject: ラグドール定義の宣言を整理", "subject: ラグドール定義の読込失敗時に状態を保護", "subject: ラグドール定義の保存処理を整理"],
+      "exceptions": ["RagdollBoneDesc retains member defaults to preserve aggregate initialization", "Malformed JSON syntax follows existing FileManager debug assertion behavior; not exercised in this test", "Copy reduction not benchmarked; remaining style review, game runtime and full link not tested"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Serialization/ISerializable.h",

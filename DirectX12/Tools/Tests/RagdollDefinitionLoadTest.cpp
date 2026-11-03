@@ -31,5 +31,17 @@ int main(int argc, char** argv)
 	}
 	if (!definition.LoadJson(file) || definition.Name != "new" || definition.Bones.size() != 1 ||
 		definition.Bones[0].BoneName != "hip" || definition.Bones[0].Mass != 2.5f) { return 7; }
+	const RagdollDefinition original{ RagdollDefinition::CreateBossDefault() };
+	if (!original.SaveJson(file)) { return 8; }
+	RagdollDefinition restored{};
+	if (!restored.LoadJson(file) || restored.Name != original.Name || restored.Bones.size() != original.Bones.size()) { return 9; }
+	for (size_t index{ 0 }; index < original.Bones.size(); ++index) {
+		const auto& expected{ original.Bones[index] };
+		const auto& actual{ restored.Bones[index] };
+		if (actual.BoneName != expected.BoneName || actual.ParentIndex != expected.ParentIndex || actual.Mass != expected.Mass ||
+			actual.ColliderHalf.x != expected.ColliderHalf.x || actual.ColliderHalf.y != expected.ColliderHalf.y ||
+			actual.ColliderHalf.z != expected.ColliderHalf.z || actual.LocalOffset.x != expected.LocalOffset.x ||
+			actual.LocalOffset.y != expected.LocalOffset.y || actual.LocalOffset.z != expected.LocalOffset.z) { return 10; }
+	}
 	return 0;
 }
