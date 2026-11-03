@@ -6,7 +6,7 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/00_GameLoop/Time/GameTime.h"
 
 namespace {
 	// 旧PlayerのScale3を現行の1.36へ合わせる.

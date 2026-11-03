@@ -135,7 +135,7 @@
     <ClInclude Include="SourceCode\99_Utility\Buffer\Any.h" />
     <ClInclude Include="SourceCode\99_Utility\Buffer\Buffer.h" />
     <ClInclude Include="SourceCode\99_Utility\Singleton\SingletonTemplate.h" />
-    <ClInclude Include="SourceCode\00_Game\00_GameLoop\Time\Time.h" />
+    <ClInclude Include="SourceCode\00_Game\00_GameLoop\Time\GameTime.h" />
     <ClInclude Include="SourceCode\20_Resource\ResourceManager\MeshManager\MeshManager.h" />
     <ClInclude Include="SourceCode\99_Utility\Math\Easing\Easing.h" />
     <ClInclude Include="SourceCode\99_Utility\Math\Random\Random.h" />
@@ -413,7 +413,7 @@
     <ClCompile Include="SourceCode\00_Game\00_GameLoop\Main.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_GameLoop\WinMain.cpp" />
     <ClCompile Include="SourceCode\99_Utility\Buffer\Buffer.cpp" />
-    <ClCompile Include="SourceCode\00_Game\00_GameLoop\Time\Time.cpp" />
+    <ClCompile Include="SourceCode\00_Game\00_GameLoop\Time\GameTime.cpp" />
     <ClCompile Include="SourceCode\20_Resource\ResourceManager\MeshManager\MeshManager.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\90_Legacy\PMX\VMD\VMDLoader.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\90_Legacy\X\XActor.cpp" />

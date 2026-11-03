@@ -8,7 +8,7 @@
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/10_Move/Move.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/20_Attack/Attack.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/21_Attack2/Attack2.h"
-#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "99_Utility/Ragdoll/RagdollDefinition.h"
 #include "10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h"
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h"

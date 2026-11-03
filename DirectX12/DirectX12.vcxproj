@@ -274,7 +274,7 @@ exit /b %errorlevel%</Command>
     <ClInclude Include="SourceCode\99_Utility\SingleTrigger\SingleTrigger.h" />
     <ClInclude Include="SourceCode\99_Utility\String\FilePath\FilePath.h" />
     <ClInclude Include="SourceCode\99_Utility\String\String.h" />
-    <ClInclude Include="SourceCode\00_Game\00_GameLoop\Time\Time.h" />
+    <ClInclude Include="SourceCode\00_Game\00_GameLoop\Time\GameTime.h" />
     <ClInclude Include="SourceCode\99_Utility\Transform\Transform.h" />
     <ClInclude Include="SourceCode\00_Game\30_Camera\00_Base\CameraBase.h" />
     <ClInclude Include="SourceCode\00_Game\30_Camera\10_First\FirstPersonCamera.h" />
@@ -495,7 +495,7 @@ exit /b %errorlevel%</Command>
     <ClCompile Include="SourceCode\99_Utility\String\String.cpp" />
     <ClCompile Include="SourceCode\99_Utility\FileManager\FileManager.cpp" />
     <ClCompile Include="SourceCode\99_Utility\Sound\SoundManager.cpp" />
-    <ClCompile Include="SourceCode\00_Game\00_GameLoop\Time\Time.cpp" />
+    <ClCompile Include="SourceCode\00_Game\00_GameLoop\Time\GameTime.cpp" />
     <ClCompile Include="SourceCode\00_Game\30_Camera\00_Base\CameraBase.cpp" />
     <ClCompile Include="SourceCode\00_Game\30_Camera\10_First\FirstPersonCamera.cpp" />
     <ClCompile Include="SourceCode\00_Game\30_Camera\20_LookAt\LookAtCamera.cpp" />

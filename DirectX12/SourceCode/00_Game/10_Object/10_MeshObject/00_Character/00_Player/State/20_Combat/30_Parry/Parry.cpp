@@ -6,7 +6,7 @@
 
 #include <DirectXMath.h>
 
-#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
 #include "00_Game/30_Camera/00_Base/CameraBase.h"

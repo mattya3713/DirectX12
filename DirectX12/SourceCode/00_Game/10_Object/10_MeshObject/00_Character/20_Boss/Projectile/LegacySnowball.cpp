@@ -1,7 +1,7 @@
 ﻿#include "LegacySnowball.h"
 #include "LegacySnowballMotion.h"
 
-#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "00_Game/40_Collision/CollisionDetector.h"
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"

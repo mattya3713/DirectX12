@@ -13,7 +13,7 @@
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.h"
 #include "10_Device/DirectX/DirectX12.h"
 #include "10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.h"
-#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "99_Utility/Asset/AssetManager.h"
 #include "99_Utility/Debug/Log/DebugLog.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"

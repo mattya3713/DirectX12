@@ -4,7 +4,7 @@
 #include <array>
 #include <cmath>
 
-#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossStomp.h"
 #include "00_Game/40_Collision/CollisionDetector.h"

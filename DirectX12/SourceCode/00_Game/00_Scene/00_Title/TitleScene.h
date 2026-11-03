@@ -3,7 +3,7 @@
 #include "00_Game/00_Scene/00_Base/SceneBase.h"
 #include "00_Game/00_Scene/SceneManager.h"
 #include "00_Game/00_Scene/10_Main/MainScene.h"
-#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "00_Game/10_Object/30_UIObject/UILayoutModel.h"
 #include "00_Game/50_Input/VirtualPad.h"
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"

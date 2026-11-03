@@ -15,7 +15,7 @@
 #include <DirectXTex.h>
 #include <d3d12sdklayers.h>
 #include "00_Game/00_Scene/10_Main/MainScene.h"
-#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "00_Game/50_Input/VirtualPad.h"
 #include "00_Game/60_Combat/CombatTuning.h"
 #include "00_Game/30_Camera/00_Base/CameraBase.h"

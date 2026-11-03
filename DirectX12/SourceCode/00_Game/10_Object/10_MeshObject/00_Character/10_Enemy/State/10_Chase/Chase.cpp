@@ -3,7 +3,7 @@
 #include <cmath>
 
 #include "00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/Enemy.h"
-#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/00_GameLoop/Time/GameTime.h"
 
 namespace {
 	constexpr float CHASE_ROTATE_SPEED = 360.0f; // 追跡中の振り向き速度(度/秒).

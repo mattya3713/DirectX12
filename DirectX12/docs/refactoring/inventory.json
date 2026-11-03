@@ -89,20 +89,39 @@
       "exceptions": []
     },
     {
-      "id": "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.h",
+      "id": "DirectX12/SourceCode/00_Game/00_GameLoop/Time/GameTime.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.h",
-        "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.cpp"
+        "DirectX12/SourceCode/00_Game/00_GameLoop/Time/GameTime.h",
+        "DirectX12/SourceCode/00_Game/00_GameLoop/Time/GameTime.cpp"
       ],
       "declarations": [
         "GameTime"
       ],
       "discovery": "GameTime; nested ScopedDeltaScale tracked separately",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "GameTime"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; renamed GameTime and all time consumers rebuilt",
+        "All 10 original method bodies and constructor body preserve computation and order after identifier normalization",
+        "Release 8-row and Debug 10-row old/current CPU probes identical: default state/layout, scale, nested scope restore, pause flag, fixed delta and scale expiry",
+        "Original 4 conditional header defaults moved to constructor; Release 8 / Debug 10 members initialized in unchanged declaration order",
+        "TARGET_FPS remains 60; frame deadline adjustment, waitable timer flags, error fallback and RAII deleter preserved",
+        "Clock now() noexcept checked against actual standard library; getters/setters/Update use no throwing operations; MaintainFPS exception contract retained",
+        "Missing creation date from first tracked GameTime introduction 2b97567 (2026-08-04), author specified mattya3713; Service Locator integration retained",
+        "42 C++ consumer files change only include path; vcxproj/filters each register renamed header and source exactly once",
+        "UTF-8 BOM verified on current changed C++ files and git diff --check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: GameTimeの初期化と命名を統一"
+      ],
+      "exceptions": [
+        "MaintainFPS standard-library sleep path is not proven nonthrowing; noexcept not added",
+        "Timer failure fallback not forced in CPU probes; source logic preserved, real frame pacing not measured",
+        "SetPaused remains a stored flag; scaled delta behavior deliberately unchanged",
+        "Existing unique_ptr callback type retained; no new callback-placement convention introduced"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/00_Base/SceneBase.h",
@@ -4712,10 +4731,10 @@
       ]
     },
     {
-      "id": "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.h#ScopedDeltaScale",
+      "id": "DirectX12/SourceCode/00_Game/00_GameLoop/Time/GameTime.h#ScopedDeltaScale",
       "files": [
-        "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.h",
-        "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.cpp"
+        "DirectX12/SourceCode/00_Game/00_GameLoop/Time/GameTime.h",
+        "DirectX12/SourceCode/00_Game/00_GameLoop/Time/GameTime.cpp"
       ],
       "declarations": [
         "GameTime::ScopedDeltaScale"
@@ -4733,7 +4752,7 @@
         "UTF-8 BOM on both sources and diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: ScopedDeltaScaleのコメントと整列を統一"
+        "a53a9e1"
       ],
       "exceptions": [
         "Nested class retained with GameTime to encapsulate private thread_local scale",

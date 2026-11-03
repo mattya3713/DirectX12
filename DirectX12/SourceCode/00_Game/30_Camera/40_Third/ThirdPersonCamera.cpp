@@ -1,7 +1,7 @@
 ﻿#include "stdafx.h"
 #include "ThirdPersonCamera.h"
 
-#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "00_Game/50_Input/Input.h"
 #include "99_Utility/DirectXMath/DirectXMathExpansion.h"
 #include "99_Utility/Settings/Settings.h"
