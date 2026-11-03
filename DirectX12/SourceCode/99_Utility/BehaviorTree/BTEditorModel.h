@@ -40,10 +40,10 @@ struct BTNodeDesc final
 	}
 };
 
-// 子を持てる上限(Composite=複数, Decorator/Root=1).
+// 種類ごとの子ノード上限(Decorator=1、Action=0、それ以外=8).
 int BTMaxChildren(const std::string& Type);
 
-// モデル全体の妥当性検証(全ノード到達可能・子数上限・種別不明等). 問題の説明を返す(無ければ空).
+// 接続・循環・子数を検証し、問題がなければ空文字を返す.
 std::string BTValidateModel(const class BTTreeModel& Model);
 
 /**********************************************************************************

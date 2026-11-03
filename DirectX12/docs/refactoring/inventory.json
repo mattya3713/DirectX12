@@ -3511,7 +3511,7 @@
         "UTF-8 BOM and git diff --check verified; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BTTreeModelの初期化と例外指定を整理"
+        "bcfd65c"
       ],
       "exceptions": [
         "IsConnected previously declared noexcept despite allocation in validation; noexcept removed so allocation failure propagates instead of terminating",
@@ -5047,14 +5047,25 @@
       ],
       "declarations": [
         "BTMaxChildren",
-        "BTValidateModel"
+        "BTValidateModel",
+        "GenerateId",
+        "CollectSubtreeIds"
       ],
       "discovery": "Related free functions require separate review",
-      "status": "not_started",
+      "status": "committed",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors",
+        "Non-comment code unchanged; BOM and diff check passed",
+        "Corrected stale claims: Root falls through to limit 8; validation does not reject unknown types"
+      ],
+      "commits": [
+        "subject: refactor: BehaviorTree共通関数のコメントを訂正"
+      ],
+      "exceptions": [
+        "Existing limits and validation behavior retained; unknown-type rejection and Root limit are not added",
+        "Validation allocates; no noexcept promise added"
+      ]
     }
   ]
 }

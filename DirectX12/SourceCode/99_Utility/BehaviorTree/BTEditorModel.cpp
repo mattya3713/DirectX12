@@ -18,7 +18,12 @@ namespace {
 		return id;
 	}
 
-	// 部分木のID一覧を集める(自分を含む).
+	/**
+	 * @brief 部分木のIDを集める.
+	 * @param Model : 検索するツリー.
+	 * @param Id    : 部分木の根のID.
+	 * @param Out   : IDの追加先.
+	 */
 	void CollectSubtreeIds(BTTreeModel& Model, const std::string& Id, std::vector<std::string>& Out)
 	{
 		BTNodeDesc* p_node = Model.Find(Id);
@@ -33,13 +38,15 @@ namespace {
 
 } // namespace
 
+// 種類ごとの子ノード上限を取得.
 int BTMaxChildren(const std::string& Type)
 {
 	if (Type == "Decorator") { return 1; }
 	if (Type == "Action") { return 0; }
-	return 8; // Selector/Sequence(実用上の上限. 循環は接続側で禁止).
+	return 8; // その他の種類の上限.
 }
 
+// ツリー構造の検証.
 std::string BTValidateModel(const BTTreeModel& Model)
 {
 	if (Model.RootId.empty()) { return "根ノードがありません"; }
