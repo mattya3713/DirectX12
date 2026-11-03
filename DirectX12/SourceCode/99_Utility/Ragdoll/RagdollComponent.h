@@ -3,20 +3,29 @@
 #include <DirectXMath.h>
 #include <vector>
 
-#include "RagdollDefinition.h"
+class RagdollDefinition;
 
-// ラグドールのライフサイクル管理コンポーネント.
-// Definitionを指定してActivateすると物理姿勢へ切り替わり、
-// Deactivate/Resetで元の状態へ戻る。二重生成・残留状態を作らない.
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : ラグドールの状態と物理姿勢を管理する.
+**********************************************************************************/
 class RagdollComponent final
 {
 public:
-	// 1リジッドボディ分の動的状態.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : 一つのボディの位置と速度.
+	**********************************************************************************/
 	struct BodyState
 	{
 		DirectX::XMFLOAT3 Position = { 0.0f, 0.0f, 0.0f };
 		DirectX::XMFLOAT3 Velocity = { 0.0f, 0.0f, 0.0f };
 	};
+
+public:
+	RagdollComponent() noexcept;
 
 	// 定義を設定する(所有は呼び出し側. 生存期間はComponentより長くすること).
 	void SetDefinition(const RagdollDefinition* pDefinition);
@@ -35,12 +44,17 @@ public:
 
 	bool IsActive() const noexcept { return m_State == eState::Active; }
 
-	// 物理ステップを進める(重力+減衰+親子距離制約の位置ベース解決. Active時のみ).
+	/**********************************************************
+	* @brief     : 物理ステップを進める.
+	* @param[in] : DeltaTime   経過時間(秒).
+	* @param[in] : Gravity     重力加速度.
+	* @param[in] : DampingRate 速度の減衰率.
+	**********************************************************/
 	void Update(float DeltaTime, float Gravity = 20.0f, float DampingRate = 0.5f);
 
 	const std::vector<BodyState>& GetBodyStates() const noexcept { return m_Bodies; }
 
-	// 各ボディの姿勢行列を返す(DEBUG可視化・骨行列反映用. 回転は簡易: 位置差分から).
+	// 各ボディの平行移動行列を取得する.
 	std::vector<DirectX::XMFLOAT4X4> GetBodyMatrices() const;
 
 private:
@@ -53,8 +67,9 @@ private:
 	// 親子間距離を初期長へ保つ位置ベース制約を解決する.
 	void SolveConstraints();
 
-	const RagdollDefinition* m_pDefinition = nullptr;
-	eState                   m_State       = eState::Inactive;
+private:
+	const RagdollDefinition* m_pDefinition; // 定義(非所有).
+	eState                   m_State;       // 活性状態.
 	std::vector<BodyState>   m_Bodies;      // Definition.Bonesと同じ順序.
 	std::vector<float>       m_RestLengths; // 親子間の静止距離(Activate時に記録).
 };

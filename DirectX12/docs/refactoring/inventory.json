@@ -5545,18 +5545,19 @@
       "id": "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollComponent.h",
       "files": [
         "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollComponent.h",
-        "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollComponent.cpp"
+        "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollComponent.cpp",
+        "DirectX12/Tools/Tests/RagdollComponentTest.cpp"
       ],
       "declarations": [
         "BodyState",
         "RagdollComponent"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Ragdoll component lifecycle, initialization and constraints partially reviewed",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Standalone Debug/Release /W4 /WX tests cover activation, gravity, parent distance, translation matrices and deactivation; Debug/Release x64 ClCompile passed"],
+      "commits": ["subject: ラグドール状態の初期化と説明を整理"],
+      "exceptions": ["BodyState retains member initializers to preserve aggregate initialization", "Caller retains definition ownership; externally changing its bones while active may invalidate cached body sizes and needs investigation", "Activate coordinate-space wording and actual game use need review; game runtime and full link not tested"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollDefinition.h",

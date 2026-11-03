@@ -2,6 +2,17 @@
 
 #include <cmath>
 
+#include "RagdollDefinition.h"
+
+// 初期化.
+RagdollComponent::RagdollComponent() noexcept
+	: m_pDefinition{ nullptr }
+	, m_State{ eState::Inactive }
+	, m_Bodies{}
+	, m_RestLengths{}
+{
+}
+
 // 定義を設定する.
 void RagdollComponent::SetDefinition(const RagdollDefinition* pDefinition)
 {
@@ -18,11 +29,11 @@ bool RagdollComponent::Activate(const std::vector<DirectX::XMFLOAT3>& BoneWorldP
 	if (!m_pDefinition || m_pDefinition->IsEmpty()) { return false; }
 
 	m_Bodies.clear();
-	for (const RagdollBoneDesc& bone : m_pDefinition->Bones)
+	for (size_t index{ 0 }; index < m_pDefinition->Bones.size(); ++index)
 	{
-		BodyState state;
-		state.Position = (m_Bodies.size() < BoneWorldPositions.size())
-			? BoneWorldPositions[m_Bodies.size()]
+		BodyState state{};
+		state.Position = (index < BoneWorldPositions.size())
+			? BoneWorldPositions[index]
 			: DirectX::XMFLOAT3{ 0.0f, 0.0f, 0.0f };
 		state.Velocity = { 0.0f, 0.0f, 0.0f };
 		m_Bodies.push_back(state);
@@ -117,7 +128,7 @@ void RagdollComponent::SolveConstraints()
 			const float target  = m_RestLengths[i];
 			if (current < 1e-5f || target <= 0.0f) { continue; }
 
-			// 子を引き寄せる(親は質量比で僅かに引かれる).
+			// 子を静止距離へ近づける.
 			const float diff = (current - target) / current;
 			child.Position.x -= (child.Position.x - parent_body.Position.x) * diff * 0.8f;
 			child.Position.y -= (child.Position.y - parent_body.Position.y) * diff * 0.8f;
