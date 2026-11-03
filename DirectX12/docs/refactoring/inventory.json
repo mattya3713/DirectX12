@@ -4539,18 +4539,26 @@
     {
       "id": "DirectX12/SourceCode/99_Utility/CustomSTL/pair/Pair.h",
       "files": [
-        "DirectX12/SourceCode/99_Utility/CustomSTL/pair/Pair.h"
+        "DirectX12/SourceCode/99_Utility/CustomSTL/pair/Pair.h",
+        "DirectX12/Tools/Tests/PairGetTest.cpp"
       ],
       "declarations": [
         "pair",
         "second_tag"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": [
+        "pair",
+        "second_tag"
+      ],
+      "verification": [
+        "Different-type get<0> failed to compile before fix, mutable and const get<0>/get<1> and std::get passed afterwards; no current SourceCode callers found; Debug/Release ClCompile succeeded but did not compile this unused header"
+      ],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "Overloads added to namespace std and structured-binding compatibility require separate standards review; existing API retained"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Data/DataTable.h",

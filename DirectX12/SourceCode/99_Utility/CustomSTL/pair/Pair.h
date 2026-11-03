@@ -7,6 +7,11 @@
 
 namespace MyPair {
 
+    /**********************************************************************************
+    * @author    : mattya3713.
+    * @date      : 2026/08/04.
+    * @brief     : 二つの値を保持する.
+    **********************************************************************************/
     template<typename T1, typename T2>
     class pair {
     protected:
@@ -58,16 +63,16 @@ namespace MyPair {
         // std::get 互換.
         template<std::size_t I>
         constexpr decltype(auto) get() {
-            if constexpr (I == 0) return (m_pr.first);
-            else static_assert(I == 1, "Index out of bounds for pair");
-            return (m_pr.second);
+            static_assert(I < 2, "Index out of bounds for pair");
+            if constexpr (I == 0) { return (m_pr.first); }
+            else { return (m_pr.second); }
         }
 
         template<std::size_t I>
         constexpr decltype(auto) get() const {
-            if constexpr (I == 0) return (m_pr.first);
-            else static_assert(I == 1, "Index out of bounds for pair");
-            return (m_pr.second);
+            static_assert(I < 2, "Index out of bounds for pair");
+            if constexpr (I == 0) { return (m_pr.first); }
+            else { return (m_pr.second); }
         }
     };
 
