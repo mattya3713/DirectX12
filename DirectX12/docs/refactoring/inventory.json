@@ -5086,9 +5086,20 @@
       "discovery": "DebugBridgeServer lifecycle and default command registration reviewed",
       "status": "in_progress",
       "reviewed_classes": ["DebugBridgeServer"],
-      "verification": ["Pre-fix standalone Debug tests reproduced duplicate-registration assertion and terminate after failed pipe creation", "Post-fix Debug test covers restart, repeated Stop, custom registration preservation and recovery after invalid pipe name; registry test and Debug/Release x64 ClCompile passed", "Function reordering compared with prior implementation; local initializers and header layout reviewed"],
+      "verification": ["Pre-fix standalone Debug tests reproduced duplicate-registration assertion and terminate after failed pipe creation", "Post-fix Debug test covers restart, repeated Stop, custom registration preservation and recovery after invalid pipe name; registry test and Debug/Release x64 ClCompile passed", "Function reordering compared with prior implementation; local initializers and header layout reviewed", "Standalone Debug named pipe ping request and response passed"],
       "commits": ["subject: DebugBridgeの再起動と失敗後終了を修正", "subject: DebugBridgeサーバーの宣言と初期化を整理"],
-      "exceptions": ["JSON values returned by factories retain copy initialization to avoid initializer-list semantics; nested PendingRequest remains an aggregate", "Pipe creation remains asynchronous; Start can return true before creation failure becomes visible through IsRunning", "Thread-construction failure, named pipe request/response, concurrent lifecycle calls and game runtime not tested"]
+      "exceptions": ["JSON values returned by factories retain copy initialization to avoid initializer-list semantics; nested PendingRequest remains an aggregate", "Pipe creation remains asynchronous; Start can return true before creation failure becomes visible through IsRunning", "Thread-construction failure, connected-client shutdown, concurrent lifecycle calls and game runtime not tested"]
+    },
+    {
+      "id": "DirectX12/Tools/Tests/DebugBridgeServerPipeTest.cpp",
+      "files": ["DirectX12/Tools/Tests/DebugBridgeServerPipeTest.cpp"],
+      "declarations": [],
+      "discovery": "DebugBridge standalone pipe request and response test",
+      "status": "committed",
+      "reviewed_classes": ["main"],
+      "verification": ["Standalone Debug /W4 /WX compilation and ping request/response passed"],
+      "commits": ["subject: DebugBridgeの通信テストを追加"],
+      "exceptions": ["Client disconnects before server shutdown; game runtime and connected-client shutdown not tested"]
     },
     {
       "id": "DirectX12/Tools/Tests/DebugBridgeServerRestartTest.cpp",
