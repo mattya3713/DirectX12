@@ -5839,9 +5839,9 @@
       "discovery": "Transform constructors, SRT order and arithmetic reviewed; remaining style and consumers require review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Debug/Release standalone tests cover default values, span construction, SRT with rotation, arithmetic; Debug/Release x64 ClCompile passed"],
-      "commits": ["subject: Transformの初期化を整理"],
-      "exceptions": ["Original file has no creation date; earliest history is 2026/08/04", "Remaining declaration style and consumers require review; game runtime and link not verified"]
+      "verification": ["Debug/Release standalone tests cover default values, span construction, SRT with rotation, arithmetic; Debug/Release x64 ClCompile passed", "After parameter and comment cleanup, standalone tests and Debug/Release x64 ClCompile passed"],
+      "commits": ["subject: Transformの初期化を整理", "subject: Transformの引数名と説明を整理"],
+      "exceptions": ["Original file has no creation date; earliest history is 2026/08/04", "One-argument implicit construction retained for compatibility pending consumer audit", "Remaining declaration style and consumers require review; game runtime and link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/Constant.h",

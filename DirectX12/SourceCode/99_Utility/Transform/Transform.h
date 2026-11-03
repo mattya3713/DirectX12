@@ -17,9 +17,6 @@ struct Transform
     DirectX::XMFLOAT3 Rotation; // オイラー角 (Pitch, Yaw, Roll).
     DirectX::XMFLOAT3 Scale;    // 大きさ.
 
-    // -----------------------------------------------------------
-    // コンストラクタ
-    // -----------------------------------------------------------
     constexpr Transform() noexcept
         : Position{ 0.0f, 0.0f, 0.0f }
         , Rotation{ 0.0f, 0.0f, 0.0f }
@@ -27,32 +24,39 @@ struct Transform
     {
     }
 
+    /**********************************************************
+    * @brief     : 位置・回転・大きさを設定する.
+    * @param[in] : InPosition 位置.
+    * @param[in] : InRotation 回転.
+    * @param[in] : InScale    大きさ.
+    **********************************************************/
     constexpr Transform(
-        const DirectX::XMFLOAT3& position,
-        const DirectX::XMFLOAT3& rotation = { 0.0f, 0.0f, 0.0f },
-        const DirectX::XMFLOAT3& scale = { 1.0f, 1.0f, 1.0f }) noexcept
-        : Position{ position }
-        , Rotation{ rotation }
-        , Scale{ scale }
+        const DirectX::XMFLOAT3& InPosition,
+        const DirectX::XMFLOAT3& InRotation = { 0.0f, 0.0f, 0.0f },
+        const DirectX::XMFLOAT3& InScale = { 1.0f, 1.0f, 1.0f }) noexcept
+        : Position{ InPosition }
+        , Rotation{ InRotation }
+        , Scale{ InScale }
     {
     }
 
-    // std::span を使用したコンストラクタ
-    // std::array, std::vector, Cスタイル配列 (float[3]) などから直接構築可能
+    /**********************************************************
+    * @brief     : 配列から位置・回転・大きさを設定する.
+    * @param[in] : InPosition 位置.
+    * @param[in] : InRotation 回転.
+    * @param[in] : InScale    大きさ.
+    **********************************************************/
     constexpr Transform(
-        std::span<const float, 3> position,
-        std::span<const float, 3> rotation,
-        std::span<const float, 3> scale) noexcept
-        : Position{ position[0], position[1], position[2] }
-        , Rotation{ rotation[0], rotation[1], rotation[2] }
-        , Scale{ scale[0], scale[1], scale[2] }
+        std::span<const float, 3> InPosition,
+        std::span<const float, 3> InRotation,
+        std::span<const float, 3> InScale) noexcept
+        : Position{ InPosition[0], InPosition[1], InPosition[2] }
+        , Rotation{ InRotation[0], InRotation[1], InRotation[2] }
+        , Scale{ InScale[0], InScale[1], InScale[2] }
     {
     }
 
-    // -----------------------------------------------------------
-    // 行列変換（SIMD最適化）
-    // -----------------------------------------------------------
-    // SRT (Scale * Rotation * Translation) 行列の合成
+    // 拡大・回転・移動の順で行列を合成する.
     [[nodiscard]] DirectX::XMMATRIX GetMatrix() const noexcept
     {
         const DirectX::XMVECTOR p = DirectX::XMLoadFloat3(&Position);
@@ -64,112 +68,104 @@ struct Transform
             DirectX::XMMatrixTranslationFromVector(p);
     }
 
-    // -----------------------------------------------------------
-    // 演算子オーバーロード (二項演算子)
-    // -----------------------------------------------------------
-    [[nodiscard]] constexpr Transform operator+(const Transform& other) const noexcept
+    [[nodiscard]] constexpr Transform operator+(const Transform& Other) const noexcept
     {
         return Transform{
-            Position + other.Position,
-            Rotation + other.Rotation,
-            Scale + other.Scale
+            Position + Other.Position,
+            Rotation + Other.Rotation,
+            Scale + Other.Scale
         };
     }
 
-    [[nodiscard]] constexpr Transform operator-(const Transform& other) const noexcept
+    [[nodiscard]] constexpr Transform operator-(const Transform& Other) const noexcept
     {
         return Transform{
-            Position - other.Position,
-            Rotation - other.Rotation,
-            Scale - other.Scale
+            Position - Other.Position,
+            Rotation - Other.Rotation,
+            Scale - Other.Scale
         };
     }
 
-    // Transform 同士の要素ごとの乗算
-    [[nodiscard]] constexpr Transform operator*(const Transform& other) const noexcept
+    // 成分ごとに乗算する.
+    [[nodiscard]] constexpr Transform operator*(const Transform& Other) const noexcept
     {
         return Transform{
-            Position * other.Position,
-            Rotation * other.Rotation,
-            Scale * other.Scale
+            Position * Other.Position,
+            Rotation * Other.Rotation,
+            Scale * Other.Scale
         };
     }
 
-    // スカラー乗算
-    [[nodiscard]] constexpr Transform operator*(const float scalar) const noexcept
+    // 定数を乗算する.
+    [[nodiscard]] constexpr Transform operator*(const float Scalar) const noexcept
     {
         return Transform{
-            Position * scalar,
-            Rotation * scalar,
-            Scale * scalar
+            Position * Scalar,
+            Rotation * Scalar,
+            Scale * Scalar
         };
     }
 
-    // スカラー除算
-    [[nodiscard]] constexpr Transform operator/(const float scalar) const noexcept
+    // 定数で除算する.
+    [[nodiscard]] constexpr Transform operator/(const float Scalar) const noexcept
     {
         return Transform{
-            Position / scalar,
-            Rotation / scalar,
-            Scale / scalar
+            Position / Scalar,
+            Rotation / Scalar,
+            Scale / Scalar
         };
     }
 
-    // -----------------------------------------------------------
-    // 演算子オーバーロード (複合代入演算子)
-    // -----------------------------------------------------------
-    constexpr Transform& operator+=(const Transform& other) noexcept
+    constexpr Transform& operator+=(const Transform& Other) noexcept
     {
-        Position += other.Position;
-        Rotation += other.Rotation;
-        Scale += other.Scale;
+        Position += Other.Position;
+        Rotation += Other.Rotation;
+        Scale += Other.Scale;
         return *this;
     }
 
-    constexpr Transform& operator-=(const Transform& other) noexcept
+    constexpr Transform& operator-=(const Transform& Other) noexcept
     {
-        Position -= other.Position;
-        Rotation -= other.Rotation;
-        Scale -= other.Scale;
+        Position -= Other.Position;
+        Rotation -= Other.Rotation;
+        Scale -= Other.Scale;
         return *this;
     }
 
-    constexpr Transform& operator*=(const Transform& other) noexcept
+    constexpr Transform& operator*=(const Transform& Other) noexcept
     {
-        Position *= other.Position;
-        Rotation *= other.Rotation;
-        Scale *= other.Scale;
+        Position *= Other.Position;
+        Rotation *= Other.Rotation;
+        Scale *= Other.Scale;
         return *this;
     }
 
-    constexpr Transform& operator*=(const float scalar) noexcept
+    constexpr Transform& operator*=(const float Scalar) noexcept
     {
-        Position *= scalar;
-        Rotation *= scalar;
-        Scale *= scalar;
+        Position *= Scalar;
+        Rotation *= Scalar;
+        Scale *= Scalar;
         return *this;
     }
 
-    constexpr Transform& operator/=(const float scalar) noexcept
+    constexpr Transform& operator/=(const float Scalar) noexcept
     {
-        Position /= scalar;
-        Rotation /= scalar;
-        Scale /= scalar;
+        Position /= Scalar;
+        Rotation /= Scalar;
+        Scale /= Scalar;
         return *this;
     }
 
-    // -----------------------------------------------------------
-    // 比較演算子 (MathExpansion::NearlyEqual を使用)
-    // -----------------------------------------------------------
-    [[nodiscard]] constexpr bool operator==(const Transform& other) const noexcept
+    // 各成分を誤差を許して比較する.
+    [[nodiscard]] constexpr bool operator==(const Transform& Other) const noexcept
     {
-        return Position == other.Position &&
-            Rotation == other.Rotation &&
-            Scale == other.Scale;
+        return Position == Other.Position &&
+            Rotation == Other.Rotation &&
+            Scale == Other.Scale;
     }
 
-    [[nodiscard]] constexpr bool operator!=(const Transform& other) const noexcept
+    [[nodiscard]] constexpr bool operator!=(const Transform& Other) const noexcept
     {
-        return !(*this == other);
+        return !(*this == Other);
     }
 };
