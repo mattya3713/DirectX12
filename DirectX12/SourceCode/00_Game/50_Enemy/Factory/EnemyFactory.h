@@ -18,7 +18,6 @@
 *            : Transform設定→AI接続(Idleステートはctor内で初期化済み).
 *            : モデルの割り当て(AttachMesh)はGPUを要するため呼び出し側の責務.
 **********************************************************************************/
-
 // 生成要求(解決済み定義+初期Transform). Factoryが組み立てる.
 struct EnemySpawnRequest
 {
@@ -29,34 +28,44 @@ struct EnemySpawnRequest
 	bool IsValid() const noexcept { return Definition != nullptr && Definition->IsValid(); }
 };
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 敵定義からEnemyを生成する.
+* @pattern   : Factory.
+**********************************************************************************/
 class EnemyFactory final
 {
 public:
 	explicit EnemyFactory(const EnemyDefinitionCatalog& Catalog) noexcept
-		: m_Catalog(Catalog)
+		: m_Catalog{ Catalog }
 	{
 	}
 
 	EnemyFactory(const EnemyFactory&)            = delete;
 	EnemyFactory& operator=(const EnemyFactory&) = delete;
 
-	// IDから定義を解決し、生成要求を組み立てる(未知ID・不正定義はfalseで何も書き込まない).
+	/**
+	 * @brief 敵定義から生成要求を組み立てる.
+	 * @param DefinitionId : 敵定義のID.
+	 * @param OutRequest   : 生成要求の出力先.
+	 * @return 定義が有効ならtrue.
+	 */
 	bool TryBuildRequest(const std::string& DefinitionId, EnemySpawnRequest& OutRequest) const noexcept
 	{
-		const EnemyDefinition* p_definition = m_Catalog.Find(DefinitionId);
-		if (!p_definition || !p_definition->IsValid()) { return false; }
+		const EnemyDefinition* cp_definition = m_Catalog.Find(DefinitionId);
+		if (!cp_definition || !cp_definition->IsValid()) { return false; }
 
-		OutRequest.Definition = p_definition;
+		OutRequest.Definition = cp_definition;
 		return true;
 	}
 
 	// 要求からEnemyを生成する(未知ID・不正要求はnullptr. 定義適用→Transformの順で初期化).
-	std::unique_ptr<Enemy> Create(const EnemySpawnRequest& Request) const noexcept
+	std::unique_ptr<Enemy> Create(const EnemySpawnRequest& Request) const
 	{
 		if (!Request.IsValid()) { return nullptr; }
 
-		// 構築(この時点でコライダー登録とIdleステート初期化が完了する).
-		// 以降の処理はnoexceptなセッターのみのため、部分生成は発生しない.
+		// 構築時にコライダー登録とIdleステート初期化を行う.
 		auto enemy = std::make_unique<Enemy>();
 
 		// 定義適用(移動速度・最大HP).
@@ -69,5 +78,5 @@ public:
 	}
 
 private:
-	const EnemyDefinitionCatalog& m_Catalog;
+	const EnemyDefinitionCatalog& m_Catalog; // 敵定義の参照先.
 };

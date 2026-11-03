@@ -2095,7 +2095,7 @@
         "UTF-8 BOM and diff check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: EnemyDefinitionCatalogの初期化と例外指定を整理"
+        "aa451d1"
       ],
       "exceptions": [
         "Fallback creates strings and may allocate; removed noexcept from Fallback and GetOrFallback so allocation errors can propagate",
@@ -2109,15 +2109,26 @@
         "DirectX12/SourceCode/00_Game/50_Enemy/Factory/EnemyFactory.h"
       ],
       "declarations": [
-        "EnemyFactory",
-        "EnemySpawnRequest"
+        "EnemyFactory"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Factory class; request data tracked separately",
+      "status": "committed",
+      "reviewed_classes": [
+        "EnemyFactory"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0; no compiled product translation unit directly includes this header",
+        "Standalone x64 header compile succeeded with project Unicode settings; CPU fixture linked without unused DirectXTex dependency and verified valid/unknown request resolution",
+        "Create body and construction/tuning/transform order preserved; noexcept removed because make_unique may throw",
+        "UTF-8 BOM and diff check passed; full game link/runtime and actual Enemy construction not verified"
+      ],
+      "commits": [
+        "subject: refactor: EnemyFactoryのコメントと例外指定を整理"
+      ],
+      "exceptions": [
+        "Create now propagates allocation/construction exceptions rather than terminating; no allocation failure injection performed",
+        "EnemySpawnRequest remains a separate unreviewed unit; existing comment block above it is historical and will be addressed in that unit"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/50_Enemy/Factory/PooledEnemyFactory.h",
@@ -5118,6 +5129,21 @@
         "Existing limits and validation behavior retained; unknown-type rejection and Root limit are not added",
         "Validation allocates; no noexcept promise added"
       ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Enemy/Factory/EnemyFactory.h#EnemySpawnRequest",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Enemy/Factory/EnemyFactory.h"
+      ],
+      "declarations": [
+        "EnemySpawnRequest"
+      ],
+      "discovery": "Request data separated from factory review",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
     }
   ]
 }
