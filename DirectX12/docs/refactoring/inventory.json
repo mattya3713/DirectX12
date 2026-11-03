@@ -3801,11 +3801,24 @@
         "DataTable"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "DataTable"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; enemy catalog consumers rebuilt",
+        "Old/current CPU outputs match for malformed JSON, array, object and invalid key type",
+        "Constructor initializes key and empty map in original order; Size renamed GetSize with tracked consumer updated",
+        "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: DataTableの初期化とコメントを整理"
+      ],
+      "exceptions": [
+        "Original comment said all JSON syntax errors preserve the table; malformed { cleared it in both observed versions. Comment narrowed, behavior unchanged",
+        "Constructor noexcept removed because the map default constructor can throw; allocation failure now propagates",
+        "JSON validation and partial-failure behavior retained; no production asset or settings file modified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/DebugKey/KeyDebbuger.h",
@@ -4623,7 +4636,7 @@
         "BOM and git diff --check verified; full game link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: SettingsManagerの初期化と命名を整理"
+        "81ad685"
       ],
       "exceptions": [
         "Original Load comment said a missing file is not failure, but implementation returns false; comment corrected without changing behavior",

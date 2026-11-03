@@ -77,7 +77,7 @@ public:
 		return ids;
 	}
 
-	size_t Size() const noexcept { return m_Table.Size(); }
+	size_t Size() const noexcept { return m_Table.GetSize(); }
 
 private:
 	DataTable<EnemyDefinition> m_Table{ "Id" }; // キーフィールドはId.

@@ -11,7 +11,7 @@
 #include "json/json.hpp"
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : JSON形式の名前付きデータテーブル.
 **********************************************************************************/
@@ -22,8 +22,9 @@ template<typename T>
 class DataTable final
 {
 public:
-	explicit DataTable(std::string KeyField = "Name") noexcept
-		: m_KeyField(std::move(KeyField))
+	explicit DataTable(std::string KeyField = "Name")
+		: m_KeyField	{ std::move(KeyField) }
+		, m_Entries		{ }
 	{
 	}
 
@@ -32,7 +33,7 @@ public:
 	DataTable(DataTable&&)                 = default;
 	DataTable& operator=(DataTable&&)      = default;
 
-	// ファイル未取得・JSON構文エラーでは現在のテーブルを残す.
+	// ファイルを開けなければ現在のテーブルを残す.
 	bool Load(const std::filesystem::path& Path)
 	{
 		std::ifstream file(Path);
@@ -50,6 +51,7 @@ public:
 		return Parse(root);
 	}
 
+	// 配列形式で保存.
 	bool Save(const std::filesystem::path& Path) const
 	{
 		nlohmann::json array = nlohmann::json::array();
@@ -66,6 +68,7 @@ public:
 		return true;
 	}
 
+	// キーが存在するか.
 	bool Contains(const std::string& Key) const noexcept
 	{
 		return m_Entries.find(Key) != m_Entries.end();
@@ -78,7 +81,7 @@ public:
 		return (it != m_Entries.end()) ? &it->second : nullptr;
 	}
 
-	// キー欠落はassertで検出し、assert無効時は既定値を返す.
+	// データの設定. キー欠落はassertで検出し、無効時は既定値を返す.
 	const T& Get(const std::string& Key) const
 	{
 		static const T default_value{};
@@ -91,17 +94,24 @@ public:
 		return it->second;
 	}
 
+	/**
+	 * @brief 名前付きデータを設定する.
+	 * @param Key   : データのキー.
+	 * @param Value : 設定するデータ.
+	 */
 	void Set(const std::string& Key, const T& Value)
 	{
 		m_Entries[Key] = Value;
 	}
 
+	// キーに対応するデータを削除.
 	void Remove(const std::string& Key)
 	{
 		m_Entries.erase(Key);
 	}
 
-	size_t Size() const noexcept { return m_Entries.size(); }
+	// データ数の設定.
+	size_t GetSize() const noexcept { return m_Entries.size(); }
 	void Clear() noexcept { m_Entries.clear(); }
 
 	auto begin() noexcept { return m_Entries.begin(); }
@@ -110,6 +120,7 @@ public:
 	auto end() const noexcept { return m_Entries.cend(); }
 
 private:
+	// JSONからデータを読み取る.
 	bool Parse(const nlohmann::json& Root)
 	{
 		try {
@@ -143,6 +154,7 @@ private:
 	}
 
 private:
-	std::string                      m_KeyField; // 配列形式のとき、このフィールドをキーとして使う.
+	std::string m_KeyField; // 配列形式のキーフィールド.
+
 	std::unordered_map<std::string, T> m_Entries; // 名前→データ.
 };
