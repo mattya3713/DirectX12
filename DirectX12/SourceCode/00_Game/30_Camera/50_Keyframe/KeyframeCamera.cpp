@@ -1,20 +1,26 @@
 ﻿#include "stdafx.h"
 #include "KeyframeCamera.h"
 
+#include <utility>
+
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "99_Utility/DirectXMath/DirectXMathExpansion.h"
 
+// 初期化.
 KeyframeCamera::KeyframeCamera(std::vector<CameraKeyframe> Keyframes, bool IsRelativeToFirst, std::function<void()> OnFinished)
 	: CameraBase{}
-	, m_Keyframes  { std::move(Keyframes) }
-	, m_OnFinished { std::move(OnFinished) }
+	, m_Keyframes		{ std::move(Keyframes) }
+	, m_OnFinished		{ std::move(OnFinished) }
+	, m_SegmentIndex	{ 1 }
+	, m_SegmentElapsed	{ 0.0f }
+	, m_IsFinished		{ false }
 {
 	// 相対座標指定の場合、先頭キーフレーム(基準)を絶対座標のまま残し、
 	// 2番目以降のPosition/Lookをそこからのオフセットとして絶対座標へ変換しておく.
 	if (IsRelativeToFirst && !m_Keyframes.empty()) {
 		const DirectX::XMFLOAT3 base_position = m_Keyframes.front().Position;
 		const DirectX::XMFLOAT3 base_look     = m_Keyframes.front().Look;
-		for (size_t i = 1; i < m_Keyframes.size(); ++i) {
+		for (std::size_t i = 1; i < m_Keyframes.size(); ++i) {
 			m_Keyframes[i].Position = base_position + m_Keyframes[i].Position;
 			m_Keyframes[i].Look     = base_look     + m_Keyframes[i].Look;
 		}
@@ -27,10 +33,12 @@ KeyframeCamera::KeyframeCamera(std::vector<CameraKeyframe> Keyframes, bool IsRel
 	}
 }
 
+// 終了.
 KeyframeCamera::~KeyframeCamera()
 {
 }
 
+// キーフレームの再生.
 void KeyframeCamera::Update()
 {
 	if (m_IsFinished || GameTime::IsPaused()) { return; }
@@ -81,6 +89,7 @@ void KeyframeCamera::Update()
 	UpdateViewProjection();
 }
 
+// 再生の終了.
 void KeyframeCamera::Finish()
 {
 	m_IsFinished = true;

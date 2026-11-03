@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <functional>
 #include <vector>
 
@@ -27,8 +28,12 @@ class KeyframeCamera final
 	: public CameraBase
 {
 public:
-	// IsRelativeToFirstがtrueの場合、先頭以外のキーフレームのPosition/Lookは
-	// 先頭キーフレームからのオフセットとして扱う(FovYは常に絶対値).
+	/**
+	 * @brief : 再生するキーフレームを設定.
+	 * @param Keyframes : 再生するキーフレーム列.
+	 * @param IsRelativeToFirst : 先頭以外の位置と注視点を相対値として扱うか(FovYは常に絶対値).
+	 * @param OnFinished : 再生終了時の処理.
+	 */
 	KeyframeCamera(std::vector<CameraKeyframe> Keyframes, bool IsRelativeToFirst, std::function<void()> OnFinished);
 	virtual ~KeyframeCamera() override;
 
@@ -41,7 +46,7 @@ private:
 	std::vector<CameraKeyframe> m_Keyframes;
 	std::function<void()>       m_OnFinished;
 
-	size_t m_SegmentIndex   = 1;		// 再生中の区間(m_Keyframes[SegmentIndex-1] → [SegmentIndex]).
-	float  m_SegmentElapsed = 0.0f;	// 現在区間の経過時間(秒).
-	bool   m_IsFinished     = false;
+	std::size_t m_SegmentIndex;		// 再生中の区間(m_Keyframes[SegmentIndex-1] → [SegmentIndex]).
+	float       m_SegmentElapsed;	// 現在区間の経過時間(秒).
+	bool        m_IsFinished;       // 再生が終了したか.
 };

@@ -2256,11 +2256,21 @@
         "KeyframeCamera"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "KeyframeCamera"
+      ],
+      "verification": [
+        "Initial segment, elapsed time and completion state preserved in constructor; CameraKeyframe aggregate retained for existing call sites",
+        "Debug/Release x64 ClCompile exit 0, no warnings in minimal output; full link and runtime not tested"
+      ],
+      "commits": [
+        "subject: refactor: キーフレームカメラの初期化を整理"
+      ],
+      "exceptions": [
+        "Negative keyframe duration increases accumulated elapsed time when skipped; callers and intended invalid-input behavior require review",
+        "Interpolation, callbacks and effects not tested at runtime"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/30_Camera/60_LockOn/LockOnCamera.h",
