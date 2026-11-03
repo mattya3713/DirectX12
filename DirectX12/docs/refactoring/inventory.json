@@ -2090,16 +2090,19 @@
         "Full game link not performed",
         "Camera direction and shake documentation compared against implementations; comment-only changes; runtime and full link not tested",
         "Camera basis callers and implementation reviewed; definition comments revised without changing executable code; runtime and performance not measured",
-        "Reordered definitions to match header; Debug x64 ClCompile exit 0 with no warnings in minimal output; full link and runtime not tested"
+        "Reordered definitions to match header; Debug x64 ClCompile exit 0 with no warnings in minimal output; full link and runtime not tested",
+        "Header access ordering and movement basis zero-output behavior reviewed; Debug and Release x64 ClCompile exit 0, no warnings in minimal output; full link/runtime not tested"
       ],
       "commits": [
         "subject: refactor: カメラの揺れ初期化を整理",
         "subject: docs: カメラ方向と揺れの引数を明記",
         "subject: docs: カメラ基底の実装コメントを整理",
-        "subject: refactor: カメラ基底の関数定義順を整理"
+        "subject: refactor: カメラ基底の関数定義順を整理",
+        "subject: refactor: カメラ基底の宣言を整理"
       ],
       "exceptions": [
-        "Accessor contracts and camera behavior still require review"
+        "Movement basis calculation retained to avoid changing player input behavior; performance not measured",
+        "Accessor contract and remaining layout review pending"
       ]
     },
     {

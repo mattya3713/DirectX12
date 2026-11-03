@@ -62,7 +62,7 @@ public: // Getter・Setter.
 	void GetBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept;
 
 	/**
-	 * @brief : 移動入力用に揺れを含まない方向を求める.
+	 * @brief : 揺れを含まない移動方向を求める. 方向を作れない場合は両方ともゼロにする.
 	 * @param Forward : 前方向の出力先.
 	 * @param Right : 右方向の出力先.
 	 */
@@ -103,10 +103,6 @@ protected:
 	// プロジェクション(射影)変換の更新.
 	void ProjectionUpdate();
 
-private:
-	// シェイクの経過を進め、現在フレームのオフセット量を計算する.
-	DirectX::XMFLOAT3 UpdateShake() noexcept;
-
 protected:
 	std::unique_ptr<Transform> m_upTransform;	// カメラの位置・回転(RotationはX:Pitch, Y:Yawとして使用).
 	DirectX::XMFLOAT3          m_LookPos;		// 注視点.
@@ -120,8 +116,12 @@ protected:
 	float m_FarClip;	// ファークリップ.
 
 private:
+	// 画面揺れを更新し、オフセットを返す.
+	DirectX::XMFLOAT3 UpdateShake() noexcept;
+
+private:
 	float m_ShakeIntensity;	// 揺れ幅(開始時の最大値).
 	float m_ShakeDuration;	// 持続時間(秒).
 	float m_ShakeElapsed;	// 経過時間(秒).
-	bool m_IsShakeIndependent;
+	bool m_IsShakeIndependent; // 画面揺れに独立した乱数を使う.
 };
