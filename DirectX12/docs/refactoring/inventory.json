@@ -373,7 +373,7 @@
         "BOM and diff check passed; runtime not verified"
       ],
       "commits": [
-        "subject: refactor: GameObjectの初期化と宣言を整理"
+        "65acdac"
       ],
       "exceptions": [
         "Entity and Transform remain complete types because they are stored by value",
@@ -5586,6 +5586,32 @@
       "exceptions": [
         "ClampField does not explicitly replace non-finite values; existing behavior retained and not diagnosed as runtime defect",
         "Runtime JSON preset load not tested"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h#LevelSpawnDesc",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h"
+      ],
+      "declarations": [
+        "LevelSpawnDesc"
+      ],
+      "discovery": "Level spawn data separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "LevelSpawnDesc"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors after preserving editor three-value initialization",
+        "CPU fixture checked default construction, three-value assignment, and JSON BossSpawn defaults",
+        "BOM and diff check passed; game runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: LevelSpawnDescの初期化を明示"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; tracked three-value assignment remains supported",
+        "Other level data types and functions remain pending"
       ]
     }
   ]

@@ -54,11 +54,29 @@ struct LevelEnemySpawnDesc
 	DirectX::XMFLOAT3    Scale         = { 1.0f, 1.0f, 1.0f };
 };
 
-struct LevelSpawnDesc
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : キャラクターの開始位置を保持する.
+**********************************************************************************/
+struct LevelSpawnDesc final
 {
-	bool                 HasValue = false; // JSONにキーが存在したか(無い場合は既存のハードコード値を使う).
-	DirectX::XMFLOAT3    Position = { 0.0f, 0.0f, 0.0f };
-	float                YawDeg   = 0.0f;
+	/**
+	 * @brief 開始位置を初期化する.
+	 * @param IsPresent     : 開始位置の指定があるか.
+	 * @param SpawnPosition : 開始位置.
+	 * @param SpawnYawDeg   : 開始時の向き(度).
+	 */
+	LevelSpawnDesc(bool IsPresent = false, DirectX::XMFLOAT3 SpawnPosition = { 0.0f, 0.0f, 0.0f }, float SpawnYawDeg = 0.0f) noexcept
+		: HasValue { IsPresent }
+		, Position { SpawnPosition }
+		, YawDeg   { SpawnYawDeg }
+	{
+	}
+
+	bool HasValue;              // 開始位置の指定があるか.
+	DirectX::XMFLOAT3 Position; // 開始位置.
+	float YawDeg;               // 開始時の向き(度).
 };
 
 struct LevelDesc
