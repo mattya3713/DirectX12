@@ -2046,11 +2046,22 @@
         "DamagePopupEvent"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "DamagePopupEvent",
+        "BossNameEvent"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile exit 0; header consumers MainScene.cpp and Character.cpp compiled; no warnings in minimal output",
+        "Aggregate initialization and member defaults preserved; date from first git commit 2026-08-27; full link and runtime not tested"
+      ],
+      "commits": [
+        "subject: refactor: 画面テキストイベントを整理"
+      ],
+      "exceptions": [
+        "Aggregate field initializers retained for existing aggregate initialization",
+        "DamagePopupEvent published by Character.cpp, but no subscriber found in SourceCode search; actual damage display and alternate paths unverified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/20_UI/UILayoutRuntime.h",
