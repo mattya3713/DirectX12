@@ -5419,11 +5419,37 @@
         "BOM and diff check passed; combat runtime not verified"
       ],
       "commits": [
-        "subject: refactor: CombatHitEventの初期化を明示"
+        "0421484"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked default and two-argument forms remain supported",
         "Other combat event types remain pending"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatEvents.h#PlayerDamagedEvent",
+      "files": [
+        "DirectX12/SourceCode/00_Game/60_Combat/CombatEvents.h"
+      ],
+      "declarations": [
+        "PlayerDamagedEvent"
+      ],
+      "discovery": "Combat event separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerDamagedEvent"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; publishers and subscribers rebuilt",
+        "Default and two-argument construction retain victim pointer and contact position",
+        "BOM and diff check passed; combat runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: PlayerDamagedEventの初期化を明示"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; tracked construction remains supported",
+        "ParrySuccessEvent remains pending"
       ]
     }
   ]

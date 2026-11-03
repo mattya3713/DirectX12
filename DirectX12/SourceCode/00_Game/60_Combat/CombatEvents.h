@@ -33,11 +33,26 @@ struct CombatHitEvent final
 	DirectX::XMFLOAT3 ContactPoint; // 接触位置(ワールド座標).
 };
 
-// Player被弾. パリィ済みの攻撃は除外する.
-struct PlayerDamagedEvent
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/24.
+* @brief     : Playerの被弾を通知する(パリィ済みの攻撃は除く).
+**********************************************************************************/
+struct PlayerDamagedEvent final
 {
-	class Character* Victim = nullptr; // 被弾したPlayer(非所有).
-	DirectX::XMFLOAT3 ContactPoint{};  // ヒット接触点(ワールド座標).
+	/**
+	 * @brief 被弾情報を初期化する.
+	 * @param pVictim : 被弾キャラクター.
+	 * @param Point   : ワールド座標の接触位置.
+	 */
+	PlayerDamagedEvent(Character* pVictim = nullptr, DirectX::XMFLOAT3 Point = {}) noexcept
+		: Victim       { pVictim }
+		, ContactPoint { Point }
+	{
+	}
+
+	Character* Victim;              // 被弾したPlayer(非所有).
+	DirectX::XMFLOAT3 ContactPoint; // 接触位置(ワールド座標).
 };
 
 // パリィ成功.
