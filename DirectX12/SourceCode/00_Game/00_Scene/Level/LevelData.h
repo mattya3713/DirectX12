@@ -4,12 +4,13 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "json/json.hpp"
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : レベルJSONのデータ構造と入出力(ImGui非依存).
 *            : 静的オブジェクト・Player/Bossスポーン・敵スポーン定義を保持し、
@@ -18,12 +19,40 @@
 *            : 敵スポーンはデータ契約のみ(実際の生成はEnemyFactory側タスク).
 **********************************************************************************/
 
-struct LevelObjectDesc
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : レベル内の静的オブジェクトの配置.
+**********************************************************************************/
+struct LevelObjectDesc final
 {
-	std::string          MstcFile;    // Data\Model\mmdl\mstc配下のファイル名.
-	DirectX::XMFLOAT3    Position     = { 0.0f, 0.0f, 0.0f };
-	DirectX::XMFLOAT3    RotationDeg  = { 0.0f, 0.0f, 0.0f }; // オイラー角(度. X=Pitch, Y=Yaw, Z=Roll).
-	DirectX::XMFLOAT3    Scale        = { 1.0f, 1.0f, 1.0f };
+	LevelObjectDesc()
+		: MstcFile    { }
+		, Position    { 0.0f, 0.0f, 0.0f }
+		, RotationDeg { 0.0f, 0.0f, 0.0f }
+		, Scale       { 1.0f, 1.0f, 1.0f }
+	{
+	}
+
+	/**
+	 * @brief モデルと配置を指定して初期化する.
+	 * @param File        : モデルのファイル名.
+	 * @param SpawnPos    : 配置位置.
+	 * @param Rotation    : 回転角(度).
+	 * @param ObjectScale : 拡大率.
+	 */
+	LevelObjectDesc(std::string File, DirectX::XMFLOAT3 SpawnPos, DirectX::XMFLOAT3 Rotation, DirectX::XMFLOAT3 ObjectScale)
+		: MstcFile    { std::move(File) }
+		, Position    { SpawnPos }
+		, RotationDeg { Rotation }
+		, Scale       { ObjectScale }
+	{
+	}
+
+	std::string MstcFile; // Data\Model\mmdl\mstc配下のファイル名.
+	DirectX::XMFLOAT3 Position;    // 配置位置.
+	DirectX::XMFLOAT3 RotationDeg; // オイラー角(度. X=Pitch, Y=Yaw, Z=Roll).
+	DirectX::XMFLOAT3 Scale;       // 拡大率.
 };
 
 enum class ePrimitiveShape

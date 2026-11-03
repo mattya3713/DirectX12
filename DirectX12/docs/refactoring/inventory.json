@@ -5607,10 +5607,36 @@
         "BOM and diff check passed; game runtime not verified"
       ],
       "commits": [
-        "subject: refactor: LevelSpawnDescの初期化を明示"
+        "2b0d529"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked three-value assignment remains supported",
+        "Other level data types and functions remain pending"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h#LevelObjectDesc",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h"
+      ],
+      "declarations": [
+        "LevelObjectDesc"
+      ],
+      "discovery": "Level object data separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "LevelObjectDesc"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; editor and scene rebuilt",
+        "CPU fixture checked default, four-argument construction and JSON object defaults",
+        "BOM and diff check passed; game runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: LevelObjectDescの初期化を明示"
+      ],
+      "exceptions": [
+        "Explicit constructors remove aggregate status; tracked editor four-argument construction remains supported",
         "Other level data types and functions remain pending"
       ]
     }
