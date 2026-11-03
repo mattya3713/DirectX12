@@ -17,6 +17,7 @@ namespace {
 	constexpr float FOCUS_DISTANCE     = 8.0f;
 }
 
+// 初期化.
 DebugCamera::DebugCamera()
 	: CameraBase{}
 	, m_MoveSpeed		{ DEFAULT_MOVE_SPEED }
@@ -31,34 +32,18 @@ DebugCamera::DebugCamera()
 	SetPitch(0.205f);
 }
 
+// 終了.
 DebugCamera::~DebugCamera()
 {
 }
 
-void DebugCamera::SetMoveSpeed(float Speed) noexcept
-{
-	m_MoveSpeed = Speed;
-}
-
-void DebugCamera::FocusOn(const DirectX::XMFLOAT3& Target) noexcept
-{
-	const DirectX::XMFLOAT3 forward = GetForward();
-	const DirectX::XMVECTOR v_position = DirectX::XMVectorSubtract(
-		DirectX::XMLoadFloat3(&Target),
-		DirectX::XMVectorScale(DirectX::XMLoadFloat3(&forward), FOCUS_DISTANCE));
-	DirectX::XMFLOAT3 position{};
-	DirectX::XMStoreFloat3(&position, v_position);
-	SetPosition(position);
-	SetLook(Target);
-
-	UpdateViewProjection();
-}
-
+// カメラの更新.
 void DebugCamera::Update()
 {
 	Update(true);
 }
 
+// 入力フォーカスに応じたカメラの更新.
 void DebugCamera::Update(bool HasInputFocus)
 {
 	const float delta_time = GameTime::GetDeltaTime();
@@ -124,7 +109,8 @@ void DebugCamera::Update(bool HasInputFocus)
 	}
 
 	DirectX::XMFLOAT3 position = GetPosition();
-	DirectX::XMFLOAT3 forward, right;
+	DirectX::XMFLOAT3 forward{};
+	DirectX::XMFLOAT3 right{};
 	GetBasis(forward, right);
 
 	DirectX::XMVECTOR v_position = DirectX::XMLoadFloat3(&position);
@@ -150,6 +136,27 @@ void DebugCamera::Update(bool HasInputFocus)
 
 	SetPosition(position);
 	SetLook(look);
+
+	UpdateViewProjection();
+}
+
+// 移動速度の設定.
+void DebugCamera::SetMoveSpeed(float Speed) noexcept
+{
+	m_MoveSpeed = Speed;
+}
+
+// 注視位置の設定.
+void DebugCamera::FocusOn(const DirectX::XMFLOAT3& Target) noexcept
+{
+	const DirectX::XMFLOAT3 forward = GetForward();
+	const DirectX::XMVECTOR v_position = DirectX::XMVectorSubtract(
+		DirectX::XMLoadFloat3(&Target),
+		DirectX::XMVectorScale(DirectX::XMLoadFloat3(&forward), FOCUS_DISTANCE));
+	DirectX::XMFLOAT3 position{};
+	DirectX::XMStoreFloat3(&position, v_position);
+	SetPosition(position);
+	SetLook(Target);
 
 	UpdateViewProjection();
 }

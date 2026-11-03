@@ -2210,11 +2210,20 @@
         "DebugCamera"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "DebugCamera"
+      ],
+      "verification": [
+        "Focus and cursor release paths reviewed; basis outputs initialized and functions reordered without intentional input changes; Debug x64 ClCompile exit 0; full link and runtime not tested"
+      ],
+      "commits": [
+        "subject: refactor: デバッグカメラの初期化と定義順を整理"
+      ],
+      "exceptions": [
+        "Update uses GetForward from prior view after applying rotation; potential view lag requires investigation and behavior comparison before changing it",
+        "Cursor focus and rotation behavior not tested at runtime"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/30_Camera/40_Third/ThirdPersonCamera.h",
