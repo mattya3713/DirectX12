@@ -20,6 +20,14 @@ namespace {
 		return s_Instance;
 	}
 
+	// コマンド名の大文字・小文字を揃える.
+	std::string NormalizeCommandName(const std::string& Name)
+	{
+		std::string key{ Name };
+		std::transform(key.begin(), key.end(), key.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+		return key;
+	}
+
 	void LogToConsole(const std::string& Message)
 	{
 		if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
@@ -148,8 +156,7 @@ void DebugConsole::Draw()
 // コマンドを登録.
 void DebugConsole::RegisterCommand(const std::string& Name, CommandHandler Handler)
 {
-	std::string key = Name;
-	std::transform(key.begin(), key.end(), key.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+	const std::string key{ NormalizeCommandName(Name) };
 	m_Commands[key] = std::move(Handler);
 }
 
@@ -214,8 +221,7 @@ void DebugConsole::Execute(const std::string& Line)
 
 	if (args.empty()) { return; }
 
-	std::string key = args.front();
-	std::transform(key.begin(), key.end(), key.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+	const std::string key{ NormalizeCommandName(args.front()) };
 
 	const auto it = m_Commands.find(key);
 	if (it != m_Commands.end())
