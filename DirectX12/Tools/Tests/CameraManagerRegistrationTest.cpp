@@ -47,5 +47,10 @@ int main()
 	manager.Update();
 	if (manager.GetActive() != manager.Find("first")) { return 7; }
 	manager.Update();
-	return manager.GetActive() == return_to ? 0 : 8;
+	if (manager.GetActive() != return_to) { return 8; }
+	manager.PlayOneShot("first", { frame });
+	manager.PlayOneShot("second", { frame });
+	manager.PlayOneShot("first", { frame });
+	manager.Update();
+	return manager.GetActive() == return_to ? 0 : 9;
 }

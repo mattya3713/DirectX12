@@ -80,9 +80,16 @@ void CameraManager::PlayOneShot(std::string_view Name, std::vector<CameraKeyfram
 	std::optional<std::string> return_to{};
 	if (m_pActiveCamera) {
 		return_to = m_ActiveName;
-		if (m_ActiveName == Name) {
-			const auto it = m_OneShotReturns.find(m_ActiveName);
-			if (it != m_OneShotReturns.end()) { return_to = it->second; }
+		// 中断中の演出を再生するときは、その演出の元の戻り先を引き継ぐ.
+		auto current = return_to;
+		for (size_t i{}; current && i <= m_OneShotReturns.size(); ++i) {
+			const auto it = m_OneShotReturns.find(*current);
+			if (it == m_OneShotReturns.end()) { break; }
+			if (*current == Name) {
+				return_to = it->second;
+				break;
+			}
+			current = it->second;
 		}
 	}
 
