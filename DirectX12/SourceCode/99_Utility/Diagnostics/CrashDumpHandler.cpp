@@ -11,12 +11,12 @@
 
 namespace {
 
-	// タイムスタンプ付きのダンプファイルを書き出す(ExceptionPointersはSEH例外時のみ非null).
+	// タイムスタンプ付きのダンプを書き出す.
 	void WriteDumpFile(EXCEPTION_POINTERS* ExceptionPointers)
 	{
 		CreateDirectoryA("Dumps", nullptr);
 
-		time_t now{ time(nullptr) };
+		const time_t now{ time(nullptr) };
 		tm local_time{};
 		localtime_s(&local_time, &now);
 
@@ -71,6 +71,7 @@ namespace {
 
 namespace Diagnostics {
 
+// クラッシュダンプハンドラーを登録する.
 void InstallCrashDumpHandler()
 {
 	SetUnhandledExceptionFilter(UnhandledExceptionHandler);

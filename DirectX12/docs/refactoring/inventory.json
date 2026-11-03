@@ -5122,8 +5122,8 @@
       "discovery": "Crash dump functions, WinMain registration and smoke-test filename filter reviewed",
       "status": "in_progress",
       "reviewed_classes": ["Diagnostics crash dump functions"],
-      "verification": ["Debug/Release x64 ClCompile passed; fixed-clock collision test preserves a pre-existing file and writes two non-empty separate dumps in both configurations", "BOM and diff checked; filename remains compatible with crash_*.dmp filter; full game link and actual crash handling not verified"],
-      "commits": ["subject: 同時刻のクラッシュダンプを保持"],
+      "verification": ["Debug/Release x64 ClCompile passed; fixed-clock collision test preserves a pre-existing file and writes two non-empty separate dumps in both configurations", "BOM and diff checked; filename remains compatible with crash_*.dmp filter; full game link and actual crash handling not verified", "After comment and const cleanup, Debug/Release x64 ClCompile and collision tests passed"],
+      "commits": ["subject: 同時刻のクラッシュダンプを保持", "subject: クラッシュダンプ処理のコメントを整理"],
       "exceptions": ["Direct abort is not registered as a terminate callback; handling and actual dump behavior require separate verification", "At most 1000 names per second are attempted; dump creation failure is still silent"]
     },
     {
