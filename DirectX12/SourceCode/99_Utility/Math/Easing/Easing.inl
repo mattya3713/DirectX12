@@ -180,7 +180,7 @@ namespace MyEasing {
         float t = Time / MaxTime;
         if (t < 0.5f) { Out = Start + (End - Start) * 8 * t * t * t * t; return; }
         t -= 1;
-        Out = Start + (End - Start) * (1 - t * t * t * t);
+        Out = Start + (End - Start) * (1 - 8 * t * t * t * t);
     }
 
     template<typename T>
@@ -251,7 +251,7 @@ namespace MyEasing {
     {
         float t = Time / MaxTime;
         if (t < 0.5f) { Out = Start + (End - Start) * 0.5f * (1 - std::sqrt(1 - 4 * t * t)); return; }
-        t = t * 2 - 1;
+        t = t * 2 - 2;
         Out = Start + (End - Start) * 0.5f * (std::sqrt(1 - t * t) + 1);
     }
 
@@ -277,9 +277,13 @@ namespace MyEasing {
     {
         const float s = 1.70158f * 1.525f;
         float t = Time / MaxTime;
-        if (t < 0.5f) { Out = Start + (End - Start) * 0.5f * (t * t * ((s + 1) * 2 * t - s)); return; }
-        t = 2 * t - 1;
-        Out = Start + (End - Start) * 0.5f * (t * t * ((s + 1) * t + s) + 1);
+        if (t < 0.5f) {
+            t *= 2;
+            Out = Start + (End - Start) * 0.5f * (t * t * ((s + 1) * t - s));
+            return;
+        }
+        t = 2 * t - 2;
+        Out = Start + (End - Start) * 0.5f * (t * t * ((s + 1) * t + s) + 2);
     }
 
     template<typename T>
@@ -313,16 +317,16 @@ namespace MyEasing {
         else
         {
             t = t * 2 - 1;
-            Out = Start + (End - Start) * 0.5f * std::pow(2.0f, -10 * t) * std::sin((t - 0.1f) * 5 * PI_F);
+            Out = Start + (End - Start) * (0.5f * std::pow(2.0f, -10 * t) * std::sin((t - 0.1f) * 5 * PI_F) + 1.0f);
         }
     }
 
     template<typename T>
     void InBounce(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        T Emp;
+        T Emp{};
         OutBounce(MaxTime - Time, MaxTime, Start, End, Emp);
-        Out = Start + Emp;
+        Out = Start + End - Emp;
     }
 
     template<typename T>
@@ -349,15 +353,12 @@ namespace MyEasing {
     template<typename T>
     void InOutBounce(float Time, float MaxTime, T Start, T End, T& Out)
     {
+        const T middle{ Start + (End - Start) * 0.5f };
         if (Time < MaxTime * 0.5f) {
-            T HalfOut;
-            InBounce(Time * 2, MaxTime, Start, End * 0.5f, HalfOut);
-            Out = HalfOut;
+            InBounce(Time * 2, MaxTime, Start, middle, Out);
         }
         else {
-            T HalfOut;
-            OutBounce(Time * 2 - MaxTime, MaxTime, Start + End * 0.5f, End * 0.5f, HalfOut);
-            Out = HalfOut;
+            OutBounce(Time * 2 - MaxTime, MaxTime, middle, End, Out);
         }
     }
 }

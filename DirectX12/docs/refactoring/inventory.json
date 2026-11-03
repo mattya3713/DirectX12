@@ -5337,15 +5337,27 @@
     {
       "id": "DirectX12/SourceCode/99_Utility/Math/Easing/Easing.h",
       "files": [
-        "DirectX12/SourceCode/99_Utility/Math/Easing/Easing.h"
+        "DirectX12/SourceCode/99_Utility/Math/Easing/Easing.h",
+        "DirectX12/SourceCode/99_Utility/Math/Easing/Easing.inl"
       ],
       "declarations": [],
       "discovery": "MyEasing declarations and dependent Easing.inl; boss movement, camera and cutscene callers identified",
       "status": "in_progress",
       "reviewed_classes": ["MyEasing declarations"],
-      "verification": ["Declaration comment update only; non-comment content compared with prior HEAD; BOM and diff checked", "Debug/Release x64 ClCompile; game link and runtime not verified"],
-      "commits": ["subject: イージング関数の宣言コメントを整理"],
-      "exceptions": ["Standalone probe reproduced endpoint or continuity problems in InBounce, InOutBounce, InOutCirc, InOutBack and InOutElastic; e.g. InOutBack(1, 1, 2, 10) returns 30.75928", "Boss attack uses a separate corrected InOutBack path; shared formulas retained pending saved cutscene and game impact analysis", "Checked Data JSON has no literal Easing values 21, 24, 27, 28 or 30; other data and runtime-selected values remain unverified", "Zero duration is divided by zero in the formulas; caller validation and intended fallback require review", "Enum values are used by saved cutscene data and editor; underlying type and ordering retained"]
+      "verification": ["Declaration comment update only; non-comment content compared with prior HEAD; BOM and diff checked", "Debug/Release x64 ClCompile and standalone continuity test for 31 easing types passed; boss root motion regression passed; game link and runtime not verified"],
+      "commits": ["subject: イージング関数の宣言コメントを整理", "subject: イージングの境界と連続性を修正"],
+      "exceptions": ["Full style and calculation review remains in progress", "Boss attack uses a separate corrected InOutBack path; checked Data JSON has no literal Easing values 12, 21, 24, 27, 28 or 30, but runtime-selected or user-authored cutscenes may change", "Zero duration is divided by zero in the formulas; keyframe camera skips nonpositive durations, cutscene playback substitutes 1, and normal parry uses 0.35 seconds plus nonnegative clamped tuning; direct invalid calls remain unguarded", "Enum values are used by saved cutscene data and editor; underlying type and ordering retained"]
+    },
+    {
+      "id": "DirectX12/Tools/Tests/EasingContinuityTest.cpp",
+      "files": ["DirectX12/Tools/Tests/EasingContinuityTest.cpp"],
+      "declarations": [],
+      "discovery": "Easing endpoint and continuity regression test",
+      "status": "committed",
+      "reviewed_classes": ["main"],
+      "verification": ["Standalone Debug/Release compile and run passed for all 31 easing types; original InBounce and InOutQuart failures reproduced before fix"],
+      "commits": ["subject: イージングの境界と連続性を修正"],
+      "exceptions": ["Finite positive duration and selected normalized time samples tested; game visuals not verified"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Math/Math.h",
