@@ -103,14 +103,11 @@ void DebugConsole::Draw()
 		ImGui::SameLine();
 		const bool is_run_pressed = ImGui::Button("Run");
 
-		if ((is_submitted || is_run_pressed) && console.m_InputBuffer.empty() == false)
+		console.m_InputBuffer = input_buffer;
+		if ((is_submitted || is_run_pressed) && !console.m_InputBuffer.empty())
 		{
 			console.Execute(console.m_InputBuffer);
 			console.m_InputBuffer.clear();
-		}
-		else
-		{
-			console.m_InputBuffer = input_buffer;
 		}
 
 		ImGui::Separator();

@@ -4815,11 +4815,11 @@
         "DebugConsole"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["DebugConsole"],
+      "verification": ["Debug/Release x64 ClCompile passed after input buffer ordering fix"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Latest ImGui input is now copied before command execution; GUI reproduction and Enter/Run tests not performed", "Header and remaining command lifetime review pending"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/DebugDockSpace.h",
