@@ -37,11 +37,7 @@ public:
 	void SetMouseRotationSpeed(float Speed) noexcept { m_MouseRotationSpeed = Speed; }
 
 #if _DEBUG
-	// マウスカーソルの中央固定/非表示(=カーソルトラッキング)を行うかどうか.
-	// 既定はfalse(無効): Windowsは新規ウィンドウへ自動でフォーカスを渡すため、有効なままだと
-	// デバッグ起動のたびに実際のユーザーカーソルが問答無用で奪われてしまう
-	// (実プレイでのマウス視点操作を試したい時だけ明示的にtrueへ切り替える. コンソール
-	// コマンド"cursor_track 1"/"0"、またはSetCursorTrackingEnabled()から).
+	// カーソルの中央固定と非表示を設定(デバッグ時は既定で無効).
 	static void SetCursorTrackingEnabled(bool Enabled) noexcept { ms_IsCursorTrackingEnabled = Enabled; }
 	static bool IsCursorTrackingEnabled() noexcept { return ms_IsCursorTrackingEnabled; }
 #endif
@@ -51,7 +47,7 @@ private:
 	DirectX::XMFLOAT3 m_LookOffset;		// 注視点オフセット.
 	float             m_Distance;			// 追従対象からの距離.
 	float             m_OrbitSpeed;		// 周回速度(ラジアン/秒).
-	float             m_MouseRotationSpeed = 0.0035f; // マウス1pxあたりの回転量(ラジアン). Settings.jsonから復元.
+	float             m_MouseRotationSpeed; // マウス1pxあたりの回転量(ラジアン). Settings.jsonから復元.
 
 #if _DEBUG
 	static bool ms_IsCursorTrackingEnabled;

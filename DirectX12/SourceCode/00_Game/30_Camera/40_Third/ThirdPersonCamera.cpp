@@ -22,18 +22,21 @@ namespace {
 	}
 }
 
+// 初期化.
 ThirdPersonCamera::ThirdPersonCamera()
 	: CameraBase{}
 	, m_TargetPosition	{ 0.0f, 0.0f, 0.0f }
 	, m_LookOffset		{ 0.0f, 2.5f, 0.0f }
 	, m_Distance		{ DEFAULT_DISTANCE }
 	, m_OrbitSpeed		{ DEFAULT_ORBIT_SPEED }
+	, m_MouseRotationSpeed { MOUSE_ROTATION_SPEED }
 {
 	// マウス回転係数はSettings.jsonから復元(未設定なら既定値).
 	m_MouseRotationSpeed = SettingsManager::Instance().Get<float>(
 		"camera.mouse_rotation_speed", MOUSE_ROTATION_SPEED);
 }
 
+// 終了.
 ThirdPersonCamera::~ThirdPersonCamera()
 {
 }
@@ -106,6 +109,7 @@ void ThirdPersonCamera::OnDeactivated()
 	}
 }
 
+// 更新.
 void ThirdPersonCamera::Update()
 {
 	const float delta_time = GameTime::GetDeltaTime();
