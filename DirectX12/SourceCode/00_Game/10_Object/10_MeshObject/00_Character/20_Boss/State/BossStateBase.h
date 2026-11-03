@@ -8,11 +8,8 @@ class Boss;
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/13.
-* @brief     : Bossのステートの基底クラス. StateBase<Boss>を継承し、
-*            : ターゲット(Player)との距離・角度計算等の共通処理を追加する
-*            : (EnemyStateBaseと同じ役割. BossはEnemyの索敵AI用フィールドを
-*            : そのまま使うが、ステート自体はBoss専用のStateMachine<Boss>で動くため
-*            : StateBase<Enemy>ではなくStateBase<Boss>を継承する).
+* @brief     : ボスステートの距離・角度計算と攻撃アニメーションの共通処理.
+* @pattern   : State.
 **********************************************************************************/
 
 class BossStateBase : public StateBase<Boss>
@@ -21,23 +18,36 @@ public:
 	explicit BossStateBase(Boss* pOwner) noexcept;
 	~BossStateBase() override = default;
 
-	// ステートIDの取得.
+	// StateIDの設定.
 	virtual BossState::eID GetStateID() const = 0;
 
 protected:
-	// オーナー(Boss)の取得.
-	Boss* GetBoss() const noexcept { return m_pOwner; }
+	// 名前を指定してアニメーションを再生.
+	void ApplyNamedClip(const char* ClipName) const;
 
-	// 自分からターゲット(Player)までの水平距離(XZ平面).
-	float DistanceToTargetXZ() const noexcept;
-	// 距離の2乗(閾値比較用. sqrtを省く).
+	// 攻撃アニメーションを手動再生用に初期化.
+	void BeginAttackClip(const char* ClipName) const;
+
+	/**
+	 * @brief 攻撃の進行時間に合わせてアニメーションを進める.
+	 * @param Elapsed  : 攻撃開始からの経過時間(秒).
+	 * @param Windup   : 予備動作の時間(秒).
+	 * @param Active   : 攻撃判定の有効時間(秒).
+	 * @param Recovery : 後隙の時間(秒).
+	 * @param CueStart : 振り始めのアニメーション時刻(秒).
+	 * @param CueEnd   : 振り終わりのアニメーション時刻(秒).
+	 */
+	void DriveAttackAnimation(float Elapsed, float Windup, float Active, float Recovery, float CueStart, float CueEnd) const;
+
+	// 閾値との比較に使う水平距離の2乗.
 	float DistanceSqToTargetXZ() const noexcept;
 
-	// 自分からターゲット(Player)へ向く角度(度. atan2f(x,z)基準、PlayerStateBaseと同じ規約).
+	// ターゲットまでの水平距離.
+	float DistanceToTargetXZ() const noexcept;
+
+	// ターゲットへ向く角度(度).
 	float AngleToTargetDeg() const noexcept;
 
-	// Bossのメッシュへ名前でクリップを適用する.
-	void ApplyNamedClip(const char* ClipName) const;
-	void BeginAttackClip(const char* ClipName) const;
-	void DriveAttackAnimation(float Elapsed, float Windup, float Active, float Recovery, float CueStart, float CueEnd) const;
+	// Bossの設定.
+	Boss* GetBoss() const noexcept { return m_pOwner; }
 };

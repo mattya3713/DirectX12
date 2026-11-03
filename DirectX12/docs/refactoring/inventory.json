@@ -690,7 +690,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: EnemyStateBaseの宣言とコメントを規約へ統一"
+        "e4d3cb3"
       ],
       "exceptions": [
         "Pure virtual GetStateID keeps its existing exception contract until derived implementations are reviewed",
@@ -976,11 +976,24 @@
         "BossStateBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BossStateBase"
+      ],
+      "verification": [
+        "Debug x64 ClCompile: exit 0, no compiler diagnostics",
+        "Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "All 7 method implementations unchanged after comments/whitespace removal",
+        "Header declaration order, Doxygen parameters, ownership and inherited copy prohibition reviewed",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BossStateBaseの宣言とコメントを規約へ統一"
+      ],
+      "exceptions": [
+        "Pure virtual GetStateID keeps its existing exception contract until derived implementations are reviewed",
+        "Animation methods retain existing exception specifications; called animation operations are not proven nonthrowing"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/BossStateID.h",
