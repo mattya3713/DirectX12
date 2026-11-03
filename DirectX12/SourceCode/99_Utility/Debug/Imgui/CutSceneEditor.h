@@ -5,7 +5,7 @@
 #include "00_Game/80_CutScene/CutSceneData.h"
 
 /**********************************************************************************
-* @author    : Coder(閃斬 Production Loop).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : カットシーンを編集・保存・読込・プレビュー再生するImGuiツール.
 *            : トラック(Camera/SkinMesh/Sound)の追加・削除、キーフレーム編集、
@@ -15,7 +15,7 @@
 class CutSceneEditor final
 {
 public:
-	CutSceneEditor() = default;
+	CutSceneEditor();
 	~CutSceneEditor() = default;
 
 	// 毎フレーム呼ぶ(DebugビルドのMainSceneから). m_bOpenがfalseの間は即returnする.
@@ -37,9 +37,10 @@ private:
 	// 指定名のJSONを読み込む.
 	bool LoadFromFile(const std::string& Name);
 
+private:
 	CutSceneEvent m_Event;        // 編集中のカットシーン.
-	int           m_SelectedTrack = -1;    // 選択中トラック(-1=なし).
-	int           m_SelectedFrame = -1;    // 選択中キーフレーム(-1=なし).
+	int           m_SelectedTrack;         // 選択中トラック(-1=なし).
+	int           m_SelectedFrame;         // 選択中キーフレーム(-1=なし).
 	std::string   m_LoadName;              // 読込用ファイル名入力.
-	bool          m_bOpen = false;         // 表示中か(既定は非表示. 作業時だけWindowメニューから開く運用にする).
+	bool          m_bOpen;                 // 表示中か.
 };

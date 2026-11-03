@@ -4801,7 +4801,7 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": ["CutSceneEditor"],
-      "verification": ["Debug/Release x64 ClCompile passed", "Duration recalculation test passed with Debug and Release objects"],
+      "verification": ["Debug/Release x64 ClCompile passed", "Duration recalculation test passed with Debug and Release objects; editor constructor and declarations compiled in Debug and Release"],
       "commits": [],
       "exceptions": ["GUI preview and save not tested at runtime; unsorted keyframe handling remains unresolved"]
     },

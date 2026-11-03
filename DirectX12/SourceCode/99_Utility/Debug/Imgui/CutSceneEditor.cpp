@@ -25,6 +25,17 @@ namespace {
 	}
 }
 
+// 初期化.
+CutSceneEditor::CutSceneEditor()
+	: m_Event{}
+	, m_SelectedTrack{ -1 }
+	, m_SelectedFrame{ -1 }
+	, m_LoadName{}
+	, m_bOpen{ false }
+{
+}
+
+// カットシーン編集画面を描画.
 void CutSceneEditor::Draw()
 {
 	if (!m_bOpen) { return; }
@@ -124,6 +135,7 @@ void CutSceneEditor::Draw()
 	ImGui::End();
 }
 
+// トラックの設定を描画.
 void CutSceneEditor::DrawTrackProperties()
 {
 	CutSceneTrack& track = m_Event.Tracks[m_SelectedTrack];
@@ -162,6 +174,7 @@ void CutSceneEditor::DrawTrackProperties()
 	}
 }
 
+// キーフレームを編集.
 void CutSceneEditor::DrawKeyframeList()
 {
 	CutSceneTrack& track = m_Event.Tracks[m_SelectedTrack];
@@ -213,6 +226,7 @@ void CutSceneEditor::DrawKeyframeList()
 	}
 }
 
+// カットシーンを保存.
 bool CutSceneEditor::SaveToFile() const
 {
 	if (m_Event.Name.empty()) { return false; }
@@ -224,6 +238,7 @@ bool CutSceneEditor::SaveToFile() const
 	return FileManager::JsonSave(path, CutSceneEventToJson(m_Event));
 }
 
+// カットシーンを読み込む.
 bool CutSceneEditor::LoadFromFile(const std::string& Name)
 {
 	const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ kJsonDir } / (Name + ".json"));
