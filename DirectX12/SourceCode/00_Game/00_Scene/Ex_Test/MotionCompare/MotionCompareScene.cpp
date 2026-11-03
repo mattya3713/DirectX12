@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iomanip>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <DirectXTex.h>
@@ -50,12 +51,11 @@ namespace {
 	}
 	std::string ReadProbeEnvironment(const char* Name)
 	{
-		char* p_value = nullptr;
-		std::size_t value_size = 0;
+		char* p_value{};
+		std::size_t value_size{};
 		if (_dupenv_s(&p_value, &value_size, Name) != 0) { return {}; }
-		std::string value = p_value ? p_value : "";
-		std::free(p_value);
-		return value;
+		const std::unique_ptr<char, decltype(&std::free)> value{ p_value, &std::free };
+		return value ? std::string{ value.get() } : std::string{};
 	}
 }
 
