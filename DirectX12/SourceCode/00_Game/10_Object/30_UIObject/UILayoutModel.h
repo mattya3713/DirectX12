@@ -72,8 +72,10 @@ public:
 	 * @param Name : 表示名. 空の場合はIDを使う.
 	 * @return : 採番したID.
 	 */
-	std::string AddElement(const std::string& Type, const std::string& Name); // 指定要素を削除する(存在しなければfalse).
-	bool RemoveElement(const std::string& Id); // 指定要素を複製する(新IDを採番し、少し右へずらす). 成功時は複製IDを返す.
+	std::string AddElement(const std::string& Type, const std::string& Name);
+	// 要素を削除する(存在しなければfalse).
+	bool RemoveElement(const std::string& Id);
+	// 要素を複製し、新しいIDを返す(存在しなければ空文字).
 	std::string DuplicateElement(const std::string& Id);
 
 	/**

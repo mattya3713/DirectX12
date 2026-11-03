@@ -1959,7 +1959,8 @@
         "Standalone test reproduced missing array, missing ID, default fields and type_error leaving partially loaded elements",
         "After malformed JSON handling fix: standalone layout test passed with /W4 /WX; Debug and Release x64 ClCompile passed",
         "Runtime load test linked real FileManager and verified valid file, malformed field rejection and default layout; MSVC /FI Windows.h required for existing String.cpp dependency",
-        "Runtime load test passed without forced Windows.h after String.cpp dependency fix"
+        "Runtime load test passed without forced Windows.h after String.cpp dependency fix",
+        "Corrected misplaced RemoveElement and DuplicateElement declaration comments against implementation; comment-only change"
       ],
       "commits": [
         "b28e685",
