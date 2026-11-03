@@ -2030,11 +2030,19 @@
         "ScreenText"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "ScreenText"
+      ],
+      "verification": [
+        "Constructor initializes vector empty as before; only caller MainScene uses make_unique; Debug and Release x64 ClCompile exit 0 with no warnings in minimal output; full link and runtime not tested"
+      ],
+      "commits": [
+        "subject: refactor: 画面テキストの初期化を明示"
+      ],
+      "exceptions": [
+        "Remaining API documentation, Entry aggregate, finite-input handling and per-frame stack allocation behavior require review; no performance measurements"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/20_UI/ScreenTextEvents.h",

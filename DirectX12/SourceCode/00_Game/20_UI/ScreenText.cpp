@@ -11,6 +11,13 @@ namespace {
 	constexpr float kStackLineGap = 4.0f;
 }
 
+// 初期化.
+ScreenText::ScreenText()
+	: m_Entries {}
+{
+}
+
+// 画面上にテキストを表示.
 void ScreenText::Show(const std::string& Text,
 	float PosX, float PosY,
 	float Duration,

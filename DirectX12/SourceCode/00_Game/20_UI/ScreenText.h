@@ -1,20 +1,22 @@
 ﻿#pragma once
 
-#include <DirectXMath.h>
 #include <cstddef>
 #include <string>
 #include <vector>
+#include <DirectXMath.h>
 
 class TextRenderer;
 
 /**********************************************************************************
-* @brief     : 画面空間テキストの一時表示基盤(HUD/テロップ/ポップアップ共通).
-*            : Show()でエントリを積み、Update()で残り時間を消費し、Draw()で描画する.
-*            : フェードは残り時間が FADE_START_RATIO 以下になった時点から線形で行う.
+* @author    : mattya3713.
+* @date      : 2026/08/27.
+* @brief     : 画面上の一時テキストを管理する.
 **********************************************************************************/
 class ScreenText final
 {
 public:
+	ScreenText();
+
 	// 画面固定座標にテキストを表示する(ダメージ数値・ボス名等).
 	// Duration: 表示秒数. Scale: TextRenderer に渡すスケール. Color: RGBAの初期色(アルファはフェードで上書き).
 	void Show(const std::string& Text,
@@ -73,5 +75,5 @@ private:
 	// 残り時間がこの割合を下回ったらフェードアウトを開始する.
 	static constexpr float kFadeStartRatio = 0.4f;
 
-	std::vector<Entry> m_Entries;
+	std::vector<Entry> m_Entries; // 表示中のテキスト.
 };
