@@ -168,6 +168,7 @@ namespace LevelData {
 
 		if (!Root.is_object()) { return desc; }
 
+		// モデルの指定がある配置だけ読み込む.
 		if (Root.contains("Objects"))
 		{
 			for (const nlohmann::json& entry : Root["Objects"])
@@ -185,6 +186,7 @@ namespace LevelData {
 			}
 		}
 
+		// 敵定義のIDがある配置だけ読み込む.
 		if (Root.contains("EnemySpawns"))
 		{
 			for (const nlohmann::json& entry : Root["EnemySpawns"])
@@ -203,6 +205,7 @@ namespace LevelData {
 			}
 		}
 
+		// 図形の形状と当たり判定を読み込む.
 		if (Root.contains("Primitives") && Root["Primitives"].is_array())
 		{
 			for (const nlohmann::json& entry : Root["Primitives"])
@@ -225,6 +228,7 @@ namespace LevelData {
 			}
 		}
 
+		// 指定のあるキャラクター開始位置を読み込む.
 		if (Root.contains("PlayerSpawn"))
 		{
 			const nlohmann::json& spawn = Root["PlayerSpawn"];
@@ -289,7 +293,7 @@ namespace LevelData {
 			});
 		}
 
-		nlohmann::json out;
+		nlohmann::json out{};
 		out["Objects"]     = objects;
 		out["EnemySpawns"] = enemy_spawns;
 		out["Primitives"]  = primitives;

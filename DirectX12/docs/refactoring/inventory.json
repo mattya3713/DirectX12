@@ -5711,11 +5711,33 @@
         "Member order and default construction retained; BOM and diff check passed; game runtime not verified"
       ],
       "commits": [
-        "subject: refactor: LevelDescの初期化を明示"
+        "41c24d9"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked callers use default construction",
         "LevelData JSON free functions remain pending"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h#JsonFunctions",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h"
+      ],
+      "declarations": [],
+      "discovery": "Level JSON parsing and serialization free functions",
+      "status": "committed",
+      "reviewed_classes": [],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors",
+        "CPU fixtures passed object, primitive and spawn parsing and primitive serialization",
+        "BOM and diff check passed; game runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: レベルJSON読み書きの処理を整理"
+      ],
+      "exceptions": [
+        "JSON output default initialization made explicit with existing null default retained",
+        "Shape enum remains pending review"
       ]
     }
   ]
