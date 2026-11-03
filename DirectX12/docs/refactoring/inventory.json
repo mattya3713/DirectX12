@@ -2717,7 +2717,7 @@
         "01d2cc0"
       ],
       "exceptions": [
-        "Reinitialize is noexcept but Enemy::ChangeState allocates; exception may terminate and Spawn rollback needs review",
+        "Allocation failure during enemy reinitialization is handled by deactivating colliders and returning the enemy; actual Enemy exception path not runtime tested",
         "Nested Stats reviewed separately in 4be1d07",
         "Existing noexcept specifications retained without changing behavior"
       ]
@@ -5419,7 +5419,7 @@
         "Debug/Release x64 ClCompile passed; full game link and runtime not tested"
       ],
       "commits": ["subject: 再利用プールの確保失敗時に状態を保つ"],
-      "exceptions": ["PooledEnemyFactory reinitialization failure rollback requires separate review"]
+      "exceptions": ["Prepared one-return capacity verified under forced allocation failure; enemy reinitialization rollback added in dependent class; actual Enemy exception path not runtime tested"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Profiling/Profiler.h",

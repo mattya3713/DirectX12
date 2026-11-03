@@ -73,13 +73,23 @@ public:
 		if (!p_definition || !p_definition->IsValid()) { return nullptr; }
 		if (!m_Pool.HasFreeCapacity()) { return nullptr; }
 
+		// 初期化に失敗しても、確保せずにプールへ戻せるようにする.
+		m_Pool.PrepareReturn();
 		Enemy* p_enemy{ m_Pool.Acquire([&]() {
 			return std::make_unique<Enemy>();
 		}) };
 		if (!p_enemy) { return nullptr; }
 
-		Reinitialize(*p_enemy, *p_definition, SpawnTransform);
-
+		try {
+			Reinitialize(*p_enemy, *p_definition, SpawnTransform);
+		}
+		catch (...) {
+			p_enemy->SetAttackColliderActive(false);
+			p_enemy->SetDamageColliderActive(false);
+			p_enemy->SetBodyColliderActive(false);
+			m_Pool.Return(p_enemy);
+			throw;
+		}
 		return p_enemy;
 	}
 
@@ -111,7 +121,7 @@ private:
 	 * @param Definition     : 適用する敵の定義.
 	 * @param SpawnTransform : 出現位置と姿勢.
 	 */
-	void Reinitialize(Enemy& Target, const EnemyDefinition& Definition, const Transform& SpawnTransform) noexcept
+	void Reinitialize(Enemy& Target, const EnemyDefinition& Definition, const Transform& SpawnTransform)
 	{
 		// 定義適用(移動速度・最大HP+現在HPリセット).
 		Target.ApplyTuning(Definition.MoveSpeed, Definition.MaxHP);
