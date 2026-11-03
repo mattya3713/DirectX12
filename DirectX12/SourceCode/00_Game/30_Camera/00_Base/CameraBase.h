@@ -35,11 +35,11 @@ public:
 
 public: // Getter・Setter.
 
-	// 視点(カメラ位置)の取得・設定.
+	// 視点の設定.
 	const DirectX::XMFLOAT3& GetPosition() const noexcept;
 	void SetPosition(const DirectX::XMFLOAT3& Position);
 
-	// 注視点の取得・設定.
+	// 注視点の設定.
 	const DirectX::XMFLOAT3& GetLook() const noexcept;
 	void SetLook(const DirectX::XMFLOAT3& Look);
 
@@ -54,30 +54,46 @@ public: // Getter・Setter.
 	DirectX::XMFLOAT3 GetForward() const noexcept;
 	// 右方向ベクトルの取得.
 	DirectX::XMFLOAT3 GetRight() const noexcept;
-	// 前方向・右方向を1回の行列生成でまとめて取得する(毎フレーム両方使う移動計算用).
+	/**
+	 * @brief : 回転角から前方向と右方向を求める.
+	 * @param Forward : 前方向の出力先.
+	 * @param Right : 右方向の出力先.
+	 */
 	void GetBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept;
 
-	// 揺れを含まない前方向・右方向の取得(移動入力の基準用).
+	/**
+	 * @brief : 移動入力用に揺れを含まない方向を求める.
+	 * @param Forward : 前方向の出力先.
+	 * @param Right : 右方向の出力先.
+	 */
 	void GetMovementBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept;
 
-	// Yawの取得・設定(ラジアン).
+	// Yawの設定(ラジアン).
 	float GetYaw() const noexcept;
 	void SetYaw(float Yaw) noexcept;
 
-	// Pitchの取得・設定(ラジアン).
+	// Pitchの設定(ラジアン).
 	float GetPitch() const noexcept;
 	void SetPitch(float Pitch) noexcept;
 
-	// 垂直画角の取得・設定(ラジアン).
+	// 垂直画角の設定(ラジアン).
 	float GetFovY() const noexcept;
 	void SetFovY(float FovY) noexcept;
 
 	// アスペクト比の設定.
 	void SetAspect(float Aspect) noexcept;
 
-	// カメラを揺らす(Intensity: 揺れ幅, Duration: 持続時間(秒)). 呼び出す度に上書きされる
-	// (時間経過で揺れ幅が0に減衰する. ViewUpdate()で毎フレーム自動的に適用される).
+	/**
+	 * @brief : カメラの揺れを開始する. 既存の揺れは上書きする.
+	 * @param Intensity : 揺れ幅.
+	 * @param Duration : 持続時間(秒).
+	 */
 	void Shake(float Intensity, float Duration) noexcept;
+	/**
+	 * @brief : 他の乱数処理と独立した揺れを開始する.
+	 * @param Intensity : 揺れ幅.
+	 * @param Duration : 持続時間(秒).
+	 */
 	void ShakeIndependent(float Intensity, float Duration) noexcept;
 
 protected:
