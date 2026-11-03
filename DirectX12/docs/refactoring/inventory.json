@@ -3569,11 +3569,21 @@
         "MMdlMesh"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "MMdlMesh"
+      ],
+      "verification": [
+        "Reviewed actor delegation, construction paths and missing-clip behavior; comments and explicit utility include only; Debug/Release x64 ClCompile exit 0",
+        "No game link, animation playback, GPU resource lifetime or visual runtime test"
+      ],
+      "commits": [
+        "subject: docs: アニメーションメッシュの操作を整理"
+      ],
+      "exceptions": [
+        "PlayNamedClip searches clips and actor PlayAnimation searches again; impact not measured and behavior retained",
+        "Actor and renderer lifetime and remaining interface order require review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlResource.h",
