@@ -27,5 +27,14 @@ int main()
 	bus.Publish(OtherEvent{});
 	bus.Publish(OtherEvent{});
 	if (calls != std::vector<int>{ 2, 3, 40, 1, 2 }) { return 4; }
+	EventBus nested{};
+	std::vector<int> nested_calls{};
+	nested.Subscribe<TestEvent>([&nested, &nested_calls, count = 0](const TestEvent& Event) mutable {
+		nested_calls.push_back(++count * 10 + Event.Value);
+		if (Event.Value == 1) { nested.Publish(TestEvent{ 2 }); }
+	});
+	nested.Subscribe<TestEvent>([&nested_calls](const TestEvent& Event) { nested_calls.push_back(100 + Event.Value); });
+	nested.Publish(TestEvent{ 1 });
+	if (nested_calls != std::vector<int>{ 11, 22, 102, 101 }) { return 5; }
 	return 0;
 }

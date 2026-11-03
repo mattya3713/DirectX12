@@ -5224,8 +5224,8 @@
       "discovery": "EventBus; snapshot delivery, subscriber lifetime and state retention reviewed",
       "status": "in_progress",
       "reviewed_classes": ["EventBus"],
-      "verification": ["Standalone Debug/Release test checks notification order, subscription changes and mutable handler state", "Debug/Release x64 ClCompile; game link and runtime not verified"],
-      "commits": ["subject: EventBusの初期化と購読動作を整理", "subject: EventBusの購読処理の状態を保持"],
+      "verification": ["Standalone Debug/Release test checks notification order, nested dispatch, subscription changes and mutable handler state", "Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "commits": ["subject: EventBusの初期化と購読動作を整理", "subject: EventBusの購読処理の状態を保持", "subject: EventBusの入れ子配信を検証"],
       "exceptions": ["Handler state now persists across deliveries; dispatch still copies the subscriber list", "Runtime and performance not measured"]
     },
     {
