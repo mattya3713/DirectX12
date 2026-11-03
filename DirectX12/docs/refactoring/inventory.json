@@ -5913,11 +5913,37 @@
         "BOM and diff check passed; scene runtime not verified"
       ],
       "commits": [
-        "subject: refactor: LevelPrimitiveInstanceの初期化を明示"
+        "b84cca9"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked creation uses make_unique with no arguments",
         "MainScene remains pending"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Enemy/Factory/PooledEnemyFactory.h#Stats",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Enemy/Factory/PooledEnemyFactory.h"
+      ],
+      "declarations": [
+        "PooledEnemyFactory::Stats"
+      ],
+      "discovery": "Nested pool stats separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "PooledEnemyFactory::Stats"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Default zeros and four-value construction retained; GetStats returns same counters",
+        "BOM and diff check passed; enemy pool runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: PooledEnemyFactoryのStatsを整理"
+      ],
+      "exceptions": [
+        "Constructor removes aggregate status; tracked GetStats four-value initialization remains supported",
+        "PooledEnemyFactory itself remains pending"
       ]
     }
   ]

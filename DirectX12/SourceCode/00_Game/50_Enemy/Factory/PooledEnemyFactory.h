@@ -23,12 +23,32 @@
 class PooledEnemyFactory final
 {
 public:
-	struct Stats
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : 敵プールの利用状況を保持する.
+	**********************************************************************************/
+	struct Stats final
 	{
-		size_t Created  = 0; // 累積新規生成数.
-		size_t Reused   = 0; // 累積再利用数.
-		size_t Active   = 0; // 現在使用中の数.
-		size_t Returned = 0; // 累積返却数.
+		/**
+		 * @brief 利用状況を初期化する.
+		 * @param CreatedCount  : 累積生成数.
+		 * @param ReusedCount   : 累積再利用数.
+		 * @param ActiveCount   : 使用中の数.
+		 * @param ReturnedCount : 累積返却数.
+		 */
+		Stats(size_t CreatedCount = 0, size_t ReusedCount = 0, size_t ActiveCount = 0, size_t ReturnedCount = 0) noexcept
+			: Created  { CreatedCount }
+			, Reused   { ReusedCount }
+			, Active   { ActiveCount }
+			, Returned { ReturnedCount }
+		{
+		}
+
+		size_t Created;  // 累積新規生成数.
+		size_t Reused;   // 累積再利用数.
+		size_t Active;   // 現在使用中の数.
+		size_t Returned; // 累積返却数.
 	};
 
 	explicit PooledEnemyFactory(const EnemyDefinitionCatalog& Catalog, size_t MaxActive = 32) noexcept
