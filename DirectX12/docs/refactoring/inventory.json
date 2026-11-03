@@ -5448,14 +5448,20 @@
         "DEFINE_ENUM_FLAG_OPERATORS"
       ],
       "discovery": "Global bitmask declarations separated from ColliderBase class review",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [
-        "Original values/underlying type unchanged in ColliderBase class refactor"
+      "status": "committed",
+      "reviewed_classes": [
+        "eCollisionGroup"
       ],
-      "commits": [],
+      "verification": [
+        "Original values/underlying type unchanged in ColliderBase class refactor",
+        "Diff inspected: comments and whitespace only; all bit positions, 32-bit underlying type and flag operators unchanged"
+      ],
+      "commits": [
+        "subject: docs: 当たり判定グループの説明を整理"
+      ],
       "exceptions": [
-        "Bitmask all-bits value is not an enum count; preserve 32-bit masks"
+        "All-bits _Max retained: it is a mask, not an enum count",
+        "No gameplay runtime or full game link was performed"
       ]
     },
     {

@@ -16,20 +16,20 @@ class SphereCollider;
 // 当たり判定のグループ(ビットフラグ).
 enum class eCollisionGroup : uint32_t
 {
-	None    = 0,
-	Default = 1 << 0,
+	None           = 0,
+	Default        = 1 << 0,
 
-	PlayerAttack = 1 << 1, // Playerの攻撃判定.
-	PlayerDamage = 1 << 2, // Playerの被弾判定.
-	EnemyAttack  = 1 << 3, // Enemy/Bossの攻撃判定.
-	EnemyDamage  = 1 << 4, // Enemy/Bossの被弾判定.
-	PlayerParry  = 1 << 5, // Playerのパリィ判定(PlayerState::Parry中のみ有効化. EnemyAttackを検出したら成立).
-	PlayerBody   = 1 << 6, // Playerの実体判定(押し出し専用. ダメージ判定とは無関係).
-	EnemyBody    = 1 << 7, // Enemy/Bossの実体判定(押し出し専用. ダメージ判定とは無関係).
+	PlayerAttack   = 1 << 1, // Playerの攻撃判定.
+	PlayerDamage   = 1 << 2, // Playerの被弾判定.
+	EnemyAttack    = 1 << 3, // Enemy/Bossの攻撃判定.
+	EnemyDamage    = 1 << 4, // Enemy/Bossの被弾判定.
+	PlayerParry    = 1 << 5, // Playerのパリィ判定.
+	PlayerBody     = 1 << 6, // Playerの実体判定(押し出し用).
+	EnemyBody      = 1 << 7, // Enemy/Bossの実体判定(押し出し用).
 	StaticGeometry = 1 << 8, // レベルプリミティブの実体判定.
-	BossPush = 1 << 9, // 咆哮の押し出し. 被弾や防御成功には使わない.
+	BossPush       = 1 << 9, // 咆哮の押し出し. 被弾や防御成功には使わない.
 
-	_Max = 0xFFFFFFFF,
+	_Max = 0xFFFFFFFF, // 全グループ.
 };
 DEFINE_ENUM_FLAG_OPERATORS(eCollisionGroup)
 
