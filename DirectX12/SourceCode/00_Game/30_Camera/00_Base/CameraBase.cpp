@@ -87,6 +87,52 @@ DirectX::XMMATRIX CameraBase::GetViewProjMatrix() const noexcept
 	return m_View * m_Proj;
 }
 
+// ビュー行列から前方向を取得. 行列が空なら+Zを返す.
+DirectX::XMFLOAT3 CameraBase::GetForward() const noexcept
+{
+	// ビュー行列のZ列が前方向.
+	const DirectX::XMVECTOR v_forward_raw = DirectX::XMVectorSet(
+		DirectX::XMVectorGetZ(m_View.r[0]),
+		DirectX::XMVectorGetZ(m_View.r[1]),
+		DirectX::XMVectorGetZ(m_View.r[2]),
+		0.0f);
+
+	const DirectX::XMVECTOR v_length_sq = DirectX::XMVector3LengthSq(v_forward_raw);
+	if (DirectX::XMVectorGetX(v_length_sq) > 1e-8f)
+	{
+		const DirectX::XMVECTOR v_forward = DirectX::XMVector3Normalize(v_forward_raw);
+
+		DirectX::XMFLOAT3 forward = {};
+		DirectX::XMStoreFloat3(&forward, v_forward);
+		return forward;
+	}
+
+	return { 0.0f, 0.0f, 1.0f };
+}
+
+// ビュー行列から右方向を取得. 行列が空なら+Xを返す.
+DirectX::XMFLOAT3 CameraBase::GetRight() const noexcept
+{
+	// ビュー行列のX列が右方向.
+	const DirectX::XMVECTOR v_right_raw = DirectX::XMVectorSet(
+		DirectX::XMVectorGetX(m_View.r[0]),
+		DirectX::XMVectorGetX(m_View.r[1]),
+		DirectX::XMVectorGetX(m_View.r[2]),
+		0.0f);
+
+	const DirectX::XMVECTOR v_length_sq = DirectX::XMVector3LengthSq(v_right_raw);
+	if (DirectX::XMVectorGetX(v_length_sq) > 1e-8f)
+	{
+		const DirectX::XMVECTOR v_right = DirectX::XMVector3Normalize(v_right_raw);
+
+		DirectX::XMFLOAT3 right = {};
+		DirectX::XMStoreFloat3(&right, v_right);
+		return right;
+	}
+
+	return { 1.0f, 0.0f, 0.0f };
+}
+
 // 回転角から前方向と右方向を取得. LookAtのカメラでは使わない.
 void CameraBase::GetBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept
 {
@@ -137,52 +183,6 @@ void CameraBase::GetMovementBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3&
 	DirectX::XMStoreFloat3(&Right,   DirectX::XMVector3Normalize(v_right_raw));
 }
 
-// ビュー行列から前方向を取得. 行列が空なら+Zを返す.
-DirectX::XMFLOAT3 CameraBase::GetForward() const noexcept
-{
-	// ビュー行列のZ列が前方向.
-	const DirectX::XMVECTOR v_forward_raw = DirectX::XMVectorSet(
-		DirectX::XMVectorGetZ(m_View.r[0]),
-		DirectX::XMVectorGetZ(m_View.r[1]),
-		DirectX::XMVectorGetZ(m_View.r[2]),
-		0.0f);
-
-	const DirectX::XMVECTOR v_length_sq = DirectX::XMVector3LengthSq(v_forward_raw);
-	if (DirectX::XMVectorGetX(v_length_sq) > 1e-8f)
-	{
-		const DirectX::XMVECTOR v_forward = DirectX::XMVector3Normalize(v_forward_raw);
-
-		DirectX::XMFLOAT3 forward = {};
-		DirectX::XMStoreFloat3(&forward, v_forward);
-		return forward;
-	}
-
-	return { 0.0f, 0.0f, 1.0f };
-}
-
-// ビュー行列から右方向を取得. 行列が空なら+Xを返す.
-DirectX::XMFLOAT3 CameraBase::GetRight() const noexcept
-{
-	// ビュー行列のX列が右方向.
-	const DirectX::XMVECTOR v_right_raw = DirectX::XMVectorSet(
-		DirectX::XMVectorGetX(m_View.r[0]),
-		DirectX::XMVectorGetX(m_View.r[1]),
-		DirectX::XMVectorGetX(m_View.r[2]),
-		0.0f);
-
-	const DirectX::XMVECTOR v_length_sq = DirectX::XMVector3LengthSq(v_right_raw);
-	if (DirectX::XMVectorGetX(v_length_sq) > 1e-8f)
-	{
-		const DirectX::XMVECTOR v_right = DirectX::XMVector3Normalize(v_right_raw);
-
-		DirectX::XMFLOAT3 right = {};
-		DirectX::XMStoreFloat3(&right, v_right);
-		return right;
-	}
-
-	return { 1.0f, 0.0f, 0.0f };
-}
-
 // Yawの取得.
 float CameraBase::GetYaw() const noexcept
 {
@@ -225,6 +225,22 @@ void CameraBase::SetAspect(float Aspect) noexcept
 	m_Aspect = Aspect;
 }
 
+// 画面揺れの開始.
+void CameraBase::Shake(float Intensity, float Duration) noexcept
+{
+	m_ShakeIntensity = Intensity;
+	m_ShakeDuration  = Duration;
+	m_ShakeElapsed   = 0.0f;
+	m_IsShakeIndependent = false;
+}
+
+// 独立した乱数による画面揺れの開始.
+void CameraBase::ShakeIndependent(float Intensity, float Duration) noexcept
+{
+	Shake(Intensity, Duration);
+	m_IsShakeIndependent = true;
+}
+
 // ビュー行列の更新.
 void CameraBase::ViewUpdate()
 {
@@ -246,22 +262,6 @@ void CameraBase::ViewUpdate()
 void CameraBase::ProjectionUpdate()
 {
 	m_Proj = DirectX::XMMatrixPerspectiveFovLH(m_FovY, m_Aspect, m_NearClip, m_FarClip);
-}
-
-// 画面揺れの開始.
-void CameraBase::Shake(float Intensity, float Duration) noexcept
-{
-	m_ShakeIntensity = Intensity;
-	m_ShakeDuration  = Duration;
-	m_ShakeElapsed   = 0.0f;
-	m_IsShakeIndependent = false;
-}
-
-// 独立した乱数による画面揺れの開始.
-void CameraBase::ShakeIndependent(float Intensity, float Duration) noexcept
-{
-	Shake(Intensity, Duration);
-	m_IsShakeIndependent = true;
 }
 
 // 画面揺れの更新.
