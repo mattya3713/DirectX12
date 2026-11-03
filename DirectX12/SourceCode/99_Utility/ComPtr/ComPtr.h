@@ -2,6 +2,12 @@
 #include <utility>      // std::swap を使用するためにインクルード.
 #include <type_traits>  // std::is_convertible を使用するためにインクルード.
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/04.
+* @brief     : COMオブジェクトの参照を管理する.
+**********************************************************************************/
+
 template <typename T>
 class MyComPtr {
 public:
@@ -112,6 +118,11 @@ public:
     template<typename U>
     HRESULT As(MyComPtr<U>& Out) const {
         if (!m_ptr) { return E_POINTER; }
+        // 同じ変数への変換中は参照を保持する.
+        if (static_cast<const void*>(this) == static_cast<const void*>(&Out)) {
+            MyComPtr<T> keep(*this);
+            return keep->QueryInterface(IID_PPV_ARGS(Out.ReleaseAndGetAddressOf()));
+        }
         return m_ptr->QueryInterface(IID_PPV_ARGS(Out.ReleaseAndGetAddressOf()));
     }
 

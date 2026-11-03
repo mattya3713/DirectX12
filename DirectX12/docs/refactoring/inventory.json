@@ -4516,17 +4516,25 @@
     {
       "id": "DirectX12/SourceCode/99_Utility/ComPtr/ComPtr.h",
       "files": [
-        "DirectX12/SourceCode/99_Utility/ComPtr/ComPtr.h"
+        "DirectX12/SourceCode/99_Utility/ComPtr/ComPtr.h",
+        "DirectX12/Tools/Tests/ComPtrLifetimeTest.cpp"
       ],
       "declarations": [
         "MyComPtr"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": [
+        "MyComPtr"
+      ],
+      "verification": [
+        "Reviewed reference counting, copy/move, Attach/Detach and QueryInterface; test reproduced releasing sole reference during self-As, and passed after preserving source reference",
+        "test-comptr-lifetime.ps1 passed; Debug/Release x64 ClCompile succeeded with no reported warnings; no full link or GPU execution"
+      ],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "COM object and GPU lifetimes outside self-As remain subject to caller synchronization; runtime GPU paths unverified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/CustomSTL/pair/Pair.h",
