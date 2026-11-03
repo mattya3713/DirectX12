@@ -5659,11 +5659,37 @@
         "BOM and diff check passed; game runtime not verified"
       ],
       "commits": [
-        "subject: refactor: LevelEnemySpawnDescの初期化を明示"
+        "ec8cbc4"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked callers default construct",
         "Other level data types and functions remain pending"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h#LevelPrimitiveDesc",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h"
+      ],
+      "declarations": [
+        "LevelPrimitiveDesc"
+      ],
+      "discovery": "Level primitive data separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "LevelPrimitiveDesc"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; editor and scene rebuilt",
+        "CPU fixture checked defaults and JSON sphere/collision parse and serialization",
+        "BOM and diff check passed; game runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: LevelPrimitiveDescの初期化を明示"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; tracked callers default construct",
+        "Primitive shape enum and other level data remain pending"
       ]
     }
   ]

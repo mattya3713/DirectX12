@@ -63,14 +63,29 @@ enum class ePrimitiveShape
 	Cylinder,
 };
 
-struct LevelPrimitiveDesc
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : レベル内の図形と配置を保持する.
+**********************************************************************************/
+struct LevelPrimitiveDesc final
 {
-	ePrimitiveShape   Shape = ePrimitiveShape::Box;
-	DirectX::XMFLOAT3 Position = { 0.0f, 0.0f, 0.0f };
-	DirectX::XMFLOAT3 RotationDeg = { 0.0f, 0.0f, 0.0f };
-	DirectX::XMFLOAT3 Scale = { 1.0f, 1.0f, 1.0f };
-	DirectX::XMFLOAT4 Color = { 0.7f, 0.7f, 0.7f, 1.0f };
-	bool HasCollision = false;
+	LevelPrimitiveDesc() noexcept
+		: Shape        { ePrimitiveShape::Box }
+		, Position     { 0.0f, 0.0f, 0.0f }
+		, RotationDeg  { 0.0f, 0.0f, 0.0f }
+		, Scale        { 1.0f, 1.0f, 1.0f }
+		, Color        { 0.7f, 0.7f, 0.7f, 1.0f }
+		, HasCollision { false }
+	{
+	}
+
+	ePrimitiveShape Shape;         // 図形の種類.
+	DirectX::XMFLOAT3 Position;    // 配置位置.
+	DirectX::XMFLOAT3 RotationDeg; // 回転角(度).
+	DirectX::XMFLOAT3 Scale;       // 拡大率.
+	DirectX::XMFLOAT4 Color;       // 描画色.
+	bool HasCollision;             // 当たり判定を持つか.
 };
 
 /**********************************************************************************
