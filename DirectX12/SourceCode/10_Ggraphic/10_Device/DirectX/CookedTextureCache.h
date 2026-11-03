@@ -549,7 +549,7 @@ private:
 		if (!IsAbsoluteRoot(CacheRoot)) {
 			return false;
 		}
-		std::vector<unsigned char> src_bytes;
+		std::vector<unsigned char> src_bytes{};
 		if (!ReadSnapshot(Source, src_bytes, kMaxSourceBytes)) {
 			return false;
 		}
@@ -560,30 +560,31 @@ private:
 		if (!Sha256Buffer(src_bytes.data(), src_bytes.size(), src_hash)) {
 			return false;
 		}
-		int kind = 0;
+		int kind{ 0 };
 		if (!ExtensionKind(Source, kind)) {
 			return false;
 		}
 		DirectX::TexMetadata src_meta{};
-		DirectX::ScratchImage src_img;
+		DirectX::ScratchImage src_img{};
 		if (!DecodeMemory(kind, src_bytes.data(), src_bytes.size(), src_meta, src_img)) {
 			return false;
 		}
 		if (src_img.GetImageCount() == 0 || src_img.GetImages() == nullptr) {
 			return false;
 		}
-		DirectX::Blob dds_blob;
-		HRESULT hr = DirectX::SaveToDDSMemory(src_img.GetImages(), src_img.GetImageCount(), src_meta, DirectX::DDS_FLAGS_FORCE_DX10_EXT_MISC2, dds_blob);
+		DirectX::Blob dds_blob{};
+		HRESULT hr{ DirectX::SaveToDDSMemory(src_img.GetImages(), src_img.GetImageCount(), src_meta, DirectX::DDS_FLAGS_FORCE_DX10_EXT_MISC2, dds_blob) };
 		if (FAILED(hr)) {
 			return false;
 		}
-		unsigned char* dds_ptr = static_cast<unsigned char*>(dds_blob.GetBufferPointer());
-		std::size_t dds_size = dds_blob.GetBufferSize();
+		unsigned char* dds_ptr{ static_cast<unsigned char*>(dds_blob.GetBufferPointer()) };
+		const std::size_t dds_size{ dds_blob.GetBufferSize() };
 		if (dds_ptr == nullptr || dds_size == 0 || dds_size > kMaxDdsBytes) {
 			return false;
 		}
+		// DDSへの変換後も画像の構成と画素が変わらないか確かめる.
 		DirectX::TexMetadata check_meta{};
-		DirectX::ScratchImage check_img;
+		DirectX::ScratchImage check_img{};
 		hr = DirectX::LoadFromDDSMemory(dds_ptr, dds_size, DirectX::DDS_FLAGS_NONE, &check_meta, check_img);
 		if (FAILED(hr)) {
 			return false;
@@ -618,28 +619,29 @@ private:
 		if (header.decoded_bytes == 0) {
 			return false;
 		}
-		std::wstring final_path;
+		std::wstring final_path{};
 		if (!BuildFinalPath(CacheRoot, src_hash, kind, final_path)) {
 			return false;
 		}
+		// 一時ファイルへ書き終えてからキャッシュを置き換える.
 		::CreateDirectoryW(CacheRoot, nullptr);
-		unsigned long pid = ::GetCurrentProcessId();
-		unsigned long long tick = ::GetTickCount64();
-		std::wstring temp_path;
-		HANDLE temp = INVALID_HANDLE_VALUE;
-		bool have_temp = false;
-		for (unsigned long attempt = 0; attempt < 100; ++attempt) {
+		const unsigned long pid{ ::GetCurrentProcessId() };
+		const unsigned long long tick{ ::GetTickCount64() };
+		std::wstring temp_path{};
+		HANDLE temp{ INVALID_HANDLE_VALUE };
+		bool have_temp{ false };
+		for (unsigned long attempt{ 0 }; attempt < 100; ++attempt) {
 			wchar_t name[128]{};
-			int written = ::swprintf_s(name, L"\\sztmp_%lu_%llu_%lu.tmp", pid, tick, attempt);
+			const int written{ ::swprintf_s(name, L"\\sztmp_%lu_%llu_%lu.tmp", pid, tick, attempt) };
 			if (written <= 0) {
 				return false;
 			}
-			std::size_t rlen = 0;
+			std::size_t rlen{ 0 };
 			while (rlen < 32768 && CacheRoot[rlen] != L'\0') {
 				++rlen;
 			}
 			temp_path.assign(CacheRoot, rlen);
-			wchar_t last = temp_path[temp_path.size() - 1];
+			const wchar_t last{ temp_path[temp_path.size() - 1] };
 			if (last == L'\\' || last == L'/') {
 				temp_path.pop_back();
 			}
@@ -652,7 +654,7 @@ private:
 				have_temp = true;
 				break;
 			}
-			unsigned long err = ::GetLastError();
+			const unsigned long err{ ::GetLastError() };
 			if (err != ERROR_FILE_EXISTS && err != ERROR_ALREADY_EXISTS) {
 				return false;
 			}
@@ -660,17 +662,17 @@ private:
 		if (!have_temp || temp == INVALID_HANDLE_VALUE) {
 			return false;
 		}
-		TempCleanup temp_guard(temp, static_cast<std::wstring&&>(temp_path));
+		TempCleanup temp_guard{ temp, static_cast<std::wstring&&>(temp_path) };
 		temp = INVALID_HANDLE_VALUE;
-		unsigned long done = 0;
+		unsigned long done{ 0 };
 		if (::WriteFile(temp_guard.h, &header, sizeof(header), &done, nullptr) == 0 || done != sizeof(header)) {
 			return false;
 		}
-		std::size_t written_bytes = 0;
+		std::size_t written_bytes{ 0 };
 		while (written_bytes < dds_size) {
-			std::size_t rest = dds_size - written_bytes;
-			unsigned long want = rest > 1048576 ? 1048576UL : static_cast<unsigned long>(rest);
-			unsigned long got = 0;
+			const std::size_t rest{ dds_size - written_bytes };
+			const unsigned long want{ rest > 1048576 ? 1048576UL : static_cast<unsigned long>(rest) };
+			unsigned long got{ 0 };
 			if (::WriteFile(temp_guard.h, dds_ptr + written_bytes, want, &got, nullptr) == 0) {
 				return false;
 			}
@@ -698,11 +700,11 @@ private:
 		if (!IsAbsoluteRoot(CacheRoot)) {
 			return false;
 		}
-		int kind = 0;
+		int kind{ 0 };
 		if (!ExtensionKind(Source, kind)) {
 			return false;
 		}
-		std::vector<unsigned char> src_bytes;
+		std::vector<unsigned char> src_bytes{};
 		if (!ReadSnapshot(Source, src_bytes, kMaxSourceBytes)) {
 			return false;
 		}
@@ -713,15 +715,15 @@ private:
 		if (!Sha256Buffer(src_bytes.data(), src_bytes.size(), src_hash)) {
 			return false;
 		}
-		std::wstring final_path;
+		std::wstring final_path{};
 		if (!BuildFinalPath(CacheRoot, src_hash, kind, final_path)) {
 			return false;
 		}
-		HANDLE h = ::CreateFileW(final_path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		HANDLE h{ ::CreateFileW(final_path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr) };
 		if (h == INVALID_HANDLE_VALUE) {
 			return false;
 		}
-		FileCloser guard(h);
+		FileCloser guard{ h };
 		LARGE_INTEGER fsize{};
 		if (::GetFileSizeEx(guard.h, &fsize) == 0) {
 			return false;
@@ -729,12 +731,13 @@ private:
 		if (fsize.QuadPart < static_cast<LONGLONG>(kHeaderSize)) {
 			return false;
 		}
-		unsigned long long total = static_cast<unsigned long long>(fsize.QuadPart);
+		const unsigned long long total{ static_cast<unsigned long long>(fsize.QuadPart) };
 		if (total > static_cast<unsigned long long>(kHeaderSize + kMaxDdsBytes)) {
 			return false;
 		}
+		// キャッシュのヘッダーとサイズを先に検証する.
 		CacheHeader header{};
-		unsigned long got = 0;
+		unsigned long got{ 0 };
 		if (::ReadFile(guard.h, &header, sizeof(header), &got, nullptr) == 0 || got != sizeof(header)) {
 			return false;
 		}
@@ -747,7 +750,7 @@ private:
 		if (std::memcmp(header.source_sha256, src_hash, 32) != 0) {
 			return false;
 		}
-		unsigned long long dds_bytes = static_cast<unsigned long long>(header.dds_bytes);
+		const unsigned long long dds_bytes{ static_cast<unsigned long long>(header.dds_bytes) };
 		if (dds_bytes == 0 || dds_bytes > static_cast<unsigned long long>(kMaxDdsBytes)) {
 			return false;
 		}
@@ -757,13 +760,13 @@ private:
 		if (header.decoded_bytes == 0) {
 			return false;
 		}
-		std::size_t payload = static_cast<std::size_t>(dds_bytes);
+		const std::size_t payload{ static_cast<std::size_t>(dds_bytes) };
 		std::vector<unsigned char> dds_buf(payload);
-		std::size_t done = 0;
+		std::size_t done{ 0 };
 		while (done < payload) {
-			std::size_t rest = payload - done;
-			unsigned long want = rest > 1048576 ? 1048576UL : static_cast<unsigned long>(rest);
-			unsigned long chunk = 0;
+			const std::size_t rest{ payload - done };
+			const unsigned long want{ rest > 1048576 ? 1048576UL : static_cast<unsigned long>(rest) };
+			unsigned long chunk{ 0 };
 			if (::ReadFile(guard.h, dds_buf.data() + done, want, &chunk, nullptr) == 0) {
 				return false;
 			}
@@ -783,8 +786,8 @@ private:
 			return false;
 		}
 		DirectX::TexMetadata local_meta{};
-		DirectX::ScratchImage local_img;
-		HRESULT hr = DirectX::LoadFromDDSMemory(dds_buf.data(), dds_buf.size(), DirectX::DDS_FLAGS_NONE, &local_meta, local_img);
+		DirectX::ScratchImage local_img{};
+		const HRESULT hr{ DirectX::LoadFromDDSMemory(dds_buf.data(), dds_buf.size(), DirectX::DDS_FLAGS_NONE, &local_meta, local_img) };
 		if (FAILED(hr)) {
 			return false;
 		}
