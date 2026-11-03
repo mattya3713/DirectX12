@@ -3,6 +3,7 @@
 #include <DirectXMath.h>
 #include <concepts>
 #include <cmath>
+#include <limits>
 #include <span>
 #include <numbers>
 

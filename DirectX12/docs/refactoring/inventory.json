@@ -1883,14 +1883,14 @@
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "SpriteObjectTest linked and passed using MSVC /W4 /WX; initial values and setters checked",
-        "BOM and diff check passed; game rendering and full game link not verified"
+        "BOM and diff check passed; game rendering and full game link not verified",
+        "Standalone SpriteObjectTest later passed without forced limits include after dependency fix"
       ],
       "commits": [
-        "subject: refactor: SpriteObjectの初期化を整理"
+        "4b9a5d3"
       ],
       "exceptions": [
         "SetImageId no longer noexcept because std::string copy may allocate and throw",
-        "Standalone compilation required /FI limits due to existing DirectXMathExpansion.h missing limits include; separate issue",
         "Billboard enum representation retained"
       ]
     },
@@ -6458,6 +6458,27 @@
       ],
       "exceptions": [
         "Default member initializers retained to preserve aggregate initialization semantics"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/DirectXMath/DirectXMathExpansion.h#includes",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/DirectXMath/DirectXMathExpansion.h"
+      ],
+      "declarations": [],
+      "discovery": "Missing standard header separated as a shared dependency fix",
+      "status": "committed",
+      "reviewed_classes": [],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "SpriteObjectTest standalone compile and run passed without forced limits include",
+        "BOM and diff check passed; game link and runtime not verified"
+      ],
+      "commits": [
+        "subject: fix: 数値比較の標準ヘッダー依存を明示"
+      ],
+      "exceptions": [
+        "The rest of DirectXMathExpansion remains pending separate review"
       ]
     }
   ]
