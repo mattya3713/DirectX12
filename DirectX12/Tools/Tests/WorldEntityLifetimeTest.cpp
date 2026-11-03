@@ -19,5 +19,11 @@ int main()
 	if (!p_current || *p_current != 20 || world.GetComponent<int>(first)) { return 4; }
 	try { world.AddComponent<int>(ECS::Entity{}, 1); return 5; }
 	catch (const std::invalid_argument&) {}
+	int order{ 0 };
+	world.AddSystem("first", [&order](ECS::World&, float) { order = order * 10 + 1; });
+	world.AddSystem("second", [&order](ECS::World&, float) { order = order * 10 + 2; });
+	world.RunSystems(0.25f);
+	if (order != 12 || world.GetSystemCount() != 2 || world.GetSystemName(1) != "second") { return 6; }
+	if (world.GetSystemExecutionSeconds(0) < 0.0f) { return 7; }
 	return 0;
 }

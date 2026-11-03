@@ -5191,12 +5191,12 @@
         "Entry",
         "SystemScheduler"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "SystemScheduler; registration order and timing reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["SystemScheduler"],
+      "verification": ["World standalone Debug/Release test checks registration order and timing", "Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "commits": ["subject: SystemSchedulerの初期化とコメントを整理"],
+      "exceptions": ["Entry retains aggregate initialization", "Adding or clearing systems from a running callback can invalidate iteration; investigation pending"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/World.h",

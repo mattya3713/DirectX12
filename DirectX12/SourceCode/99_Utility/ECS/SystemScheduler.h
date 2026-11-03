@@ -1,36 +1,46 @@
 ﻿#pragma once
 
 #include <chrono>
+#include <cstddef>
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
-
-/**********************************************************************************
-* @author    : Coder 青龍(せいりゅう).
-* @date      : 2026/08/23.
-* @brief     : Systemの登録・決定的な順序実行・実行時間計測を行うスケジューラ.
-*            : 実行順は登録順(依存がある場合はその順で登録する規約).
-*            : 更新中のEntity/Component削除は各System内で即時適用せず、
-*            : World側の遅延破棄キューへ積むことを推奨(World::FlushDestroyed参照).
-**********************************************************************************/
 
 namespace ECS {
 
 	class World;
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : Systemを登録順に実行し、実行時間を記録する.
+	**********************************************************************************/
 	class SystemScheduler final
 	{
 	public:
 		using SystemFn = std::function<void(World&, float)>;
 
-		// Systemを登録する(戻り値は登録順インデックス).
-		size_t Add(const std::string& Name, SystemFn System)
+	public:
+		SystemScheduler() : m_Systems{ } {}
+
+		/**********************************************************
+		* @brief     : Systemを登録する.
+		* @param[in] : Name   System名.
+		* @param[in] : System 実行する処理.
+		* @return    : 登録順のインデックス.
+		**********************************************************/
+		std::size_t Add(const std::string& Name, SystemFn System)
 		{
 			m_Systems.push_back({ Name, std::move(System), std::chrono::duration<float>::zero() });
 			return m_Systems.size() - 1;
 		}
 
-		// 登録順に全Systemを実行し、各Systemの最終実行時間を記録する.
+		/**********************************************************
+		* @brief        : 登録順にSystemを実行し、実行時間を記録する.
+		* @param[in,out]: World 更新するWorld.
+		* @param[in]    : DeltaTime 経過時間(秒).
+		**********************************************************/
 		void Run(World& World, float DeltaTime)
 		{
 			for (Entry& entry : m_Systems)
@@ -48,15 +58,15 @@ namespace ECS {
 		// 全Systemを解放する(WorldのShutdown時に呼ぶ).
 		void Shutdown() { m_Systems.clear(); }
 
-		size_t Count() const noexcept { return m_Systems.size(); }
+		std::size_t Count() const noexcept { return m_Systems.size(); }
 
 		// デバッグ表示用: 指定Systemの最終実行時間(秒).
-		float GetLastExecutionSeconds(size_t Index) const noexcept
+		float GetLastExecutionSeconds(std::size_t Index) const noexcept
 		{
 			return (Index < m_Systems.size()) ? m_Systems[Index].LastExecutionSeconds.count() : -1.0f;
 		}
 
-		const std::string& GetSystemName(size_t Index) const noexcept { return m_Systems[Index].Name; }
+		const std::string& GetSystemName(std::size_t Index) const noexcept { return m_Systems[Index].Name; }
 
 	private:
 		struct Entry
