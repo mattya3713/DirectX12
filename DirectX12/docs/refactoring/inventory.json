@@ -2404,17 +2404,29 @@
     {
       "id": "DirectX12/SourceCode/00_Game/50_Enemy/Definition/EnemyDefinition.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/50_Enemy/Definition/EnemyDefinition.h"
+        "DirectX12/SourceCode/00_Game/50_Enemy/Definition/EnemyDefinition.h",
+        "DirectX12/Tools/Tests/EnemyDefinitionTest.cpp"
       ],
       "declarations": [
         "EnemyDefinition"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "EnemyDefinition"
+      ],
+      "verification": [
+        "EnemyDefinitionTest /MDd /W4 /WX passed for validation, aggregate status and JSON roundtrip",
+        "Debug/Release x64 ClCompile exit 0",
+        "Full game link and runtime not verified"
+      ],
+      "commits": [
+        "subject: fix: 敵定義の非有限値を拒否"
+      ],
+      "exceptions": [
+        "Default member initializers retained for aggregate compatibility",
+        "Remaining member comments and JSON helper conventions need review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/50_Enemy/Definition/EnemyDefinitionCatalog.h",

@@ -1,16 +1,14 @@
 ﻿#pragma once
 
+#include <cmath>
 #include <string>
 
 #include "json/json.hpp"
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : 敵種別1体分の静的定義(ID・表示名・モデル・最大HP・移動速度・
-*            : 攻撃参照・Ragdoll定義ID). JSONとの相互変換はfrom_json/to_json
-*            : (ADL規約)で提供し、DataTable<EnemyDefinition>へそのまま格納できる.
-*            : AIやStateMachine等の振る舞いは含まない(純粋な定義データ).
+* @brief     : 敵種別ごとの定義データ.
 **********************************************************************************/
 
 struct EnemyDefinition
@@ -26,7 +24,7 @@ struct EnemyDefinition
 	// 値として成立しているか(不正データのカタログ混入を防ぐための最小検証).
 	bool IsValid() const noexcept
 	{
-		return !Id.empty() && MaxHP > 0.0f && MoveSpeed >= 0.0f;
+		return !Id.empty() && std::isfinite(MaxHP) && MaxHP > 0.0f && std::isfinite(MoveSpeed) && MoveSpeed >= 0.0f;
 	}
 };
 
