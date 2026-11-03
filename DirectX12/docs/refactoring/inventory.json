@@ -294,11 +294,29 @@
         "LevelSpawnDesc"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "LevelObjectDesc",
+        "LevelPrimitiveDesc",
+        "LevelEnemySpawnDesc",
+        "LevelSpawnDesc",
+        "LevelDesc"
+      ],
+      "verification": [
+        "Individual classes, JSON functions and shape enum tracked separately"
+      ],
+      "commits": [
+        "2b0d529",
+        "90c0ba2",
+        "ec8cbc4",
+        "c6e30cb",
+        "41c24d9",
+        "185f323",
+        "subject: refactor: レベル図形の列挙値を明示"
+      ],
+      "exceptions": [
+        "Game runtime and full link not verified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h",
@@ -5733,11 +5751,35 @@
         "BOM and diff check passed; game runtime not verified"
       ],
       "commits": [
-        "subject: refactor: レベルJSON読み書きの処理を整理"
+        "185f323"
       ],
       "exceptions": [
         "JSON output default initialization made explicit with existing null default retained",
         "Shape enum remains pending review"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h#ePrimitiveShape",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h"
+      ],
+      "declarations": [
+        "ePrimitiveShape"
+      ],
+      "discovery": "Level shape enum and mesh index mapping",
+      "status": "committed",
+      "reviewed_classes": [],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors",
+        "Primitive JSON sphere parse and serialization fixture passed",
+        "Existing shape ordinals 0-3 and int representation retained; BOM and diff check passed"
+      ],
+      "commits": [
+        "subject: refactor: レベル図形の列挙値を明示"
+      ],
+      "exceptions": [
+        "Underlying int retained to preserve layout and existing index mapping rather than changing to uint8_t",
+        "Runtime drawing not verified"
       ]
     }
   ]

@@ -55,12 +55,14 @@ struct LevelObjectDesc final
 	DirectX::XMFLOAT3 Scale;       // 拡大率.
 };
 
-enum class ePrimitiveShape
+// レベルに配置する図形の種類.
+enum class ePrimitiveShape : int
 {
-	Box,
+	Box = 0,
 	Plane,
 	Sphere,
 	Cylinder,
+	_MAX
 };
 
 /**********************************************************************************
