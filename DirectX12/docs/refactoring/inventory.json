@@ -5381,12 +5381,12 @@
       "declarations": [
         "ObjectPool"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "ObjectPool; acquisition and release exception safety reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["ObjectPool"],
+      "verification": ["Standalone Debug/Release tests cover reset exceptions and recovery for new and reused objects", "Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "commits": ["subject: ObjectPoolの取得失敗時の状態を保護"],
+      "exceptions": ["Full class style review remains pending", "Allocation failures during release can still propagate; shared-pointer deleter failure terminates as before"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ObjectPool/OwnershipTracker.h",

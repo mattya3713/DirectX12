@@ -31,14 +31,23 @@ public:
 	T* Acquire(Args&&... Args_)
 	{
 		T* p_object = nullptr;
+		const bool is_new = m_Free.empty();
 
-		if (m_Free.empty())
+		if (is_new)
 		{
 			m_Owned.push_back(std::make_unique<T>(std::forward<Args>(Args_)...));
 			p_object = m_Owned.back().get();
-			m_OwnedIndices.emplace(p_object, m_Owned.size() - 1);
-			m_ActivePositions.push_back(INACTIVE_POSITION);
-			++m_CreatedCount;
+			try
+			{
+				m_OwnedIndices.emplace(p_object, m_Owned.size() - 1);
+				m_ActivePositions.push_back(INACTIVE_POSITION);
+			}
+			catch (...)
+			{
+				m_OwnedIndices.erase(p_object);
+				m_Owned.pop_back();
+				throw;
+			}
 		}
 		else
 		{
@@ -46,14 +55,32 @@ public:
 			m_Free.pop_back();
 		}
 
-		if constexpr (requires { p_object->Reset(std::forward<Args>(Args_)...); })
+		try
 		{
-			p_object->Reset(std::forward<Args>(Args_)...);
+			if constexpr (requires { p_object->Reset(std::forward<Args>(Args_)...); })
+			{
+				p_object->Reset(std::forward<Args>(Args_)...);
+			}
+			m_Active.push_back(p_object);
+		}
+		catch (...)
+		{
+			if (is_new)
+			{
+				m_ActivePositions.pop_back();
+				m_OwnedIndices.erase(p_object);
+				m_Owned.pop_back();
+			}
+			else
+			{
+				m_Free.push_back(p_object);
+			}
+			throw;
 		}
 
 		const std::size_t owned_index = m_OwnedIndices.at(p_object);
-		m_ActivePositions[owned_index] = m_Active.size();
-		m_Active.push_back(p_object);
+		m_ActivePositions[owned_index] = m_Active.size() - 1;
+		if (is_new) { ++m_CreatedCount; }
 		return p_object;
 	}
 
@@ -77,12 +104,12 @@ public:
 			return;
 		}
 
+		m_Free.push_back(pObject);
 		T* p_moved = m_Active.back();
 		m_Active[active_position] = p_moved;
 		m_Active.pop_back();
 		m_ActivePositions[m_OwnedIndices.at(p_moved)] = active_position;
 		m_ActivePositions[owned_index] = INACTIVE_POSITION;
-		m_Free.push_back(pObject);
 	}
 
 	// プールは返却用デリータを持つshared_ptrより長生きさせる.
