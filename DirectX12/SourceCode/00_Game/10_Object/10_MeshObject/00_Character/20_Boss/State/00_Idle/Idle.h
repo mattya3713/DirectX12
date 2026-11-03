@@ -7,7 +7,8 @@ namespace BossState {
 	/**********************************************************************************
 	* @author    : mattya3713.
 	* @date      : 2026/08/13.
-	* @brief     : 戦闘の待機状態. 次の更新でMoveへ戻る.
+	* @brief     : ボスの待機ステート.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class Idle final : public BossStateBase
@@ -16,10 +17,11 @@ namespace BossState {
 		explicit Idle(Boss* pOwner) noexcept;
 		~Idle() override = default;
 
-		BossState::eID GetStateID() const override { return BossState::eID::Idle; }
-
 		void Enter() override;
 		void Update() override;
+
+		// StateIDの設定.
+		BossState::eID GetStateID() const noexcept override { return BossState::eID::Idle; }
 	};
 
 } // namespace BossState
