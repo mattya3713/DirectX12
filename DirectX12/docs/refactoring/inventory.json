@@ -4100,11 +4100,11 @@
         "Glyph"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["FontLoader"],
+      "verification": ["Debug/Release x64 ClCompile passed after comment correction"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["LoadFont does not reuse matching fonts despite former comment; FontRegistry caches by ID only", "GPU atlas resource lifetime and font rendering require further review and runtime verification", "Default-font failed initialization is cached by static local; not runtime tested"]
     },
     {
       "id": "DirectX12/SourceCode/20_Resource/Font/FontRegistry.h",
