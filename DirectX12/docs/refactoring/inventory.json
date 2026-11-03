@@ -5228,14 +5228,16 @@
         "Debug/Release x64 ClCompile exit 0 after empty type guard",
         "StringExtractTest /MDd /W4 /WX passed for empty and ASCII code-page conversions; Debug/Release ClCompile exit 0",
         "StringEncodingTest /MDd /W4 /WX passed; non-ASCII roundtrip is checked if the current thread code page can represent it",
-        "ExtractAmount refactor: StringExtractTest /MDd /W4 /WX passed including false, unknown and incomplete types; Debug/Release ClCompile exit 0"
+        "ExtractAmount refactor: StringExtractTest /MDd /W4 /WX passed including false, unknown and incomplete types; Debug/Release ClCompile exit 0",
+        "ExtractLine test covered first, middle, out-of-range and negative indices with /MDd /W4 /WX; Debug/Release ClCompile passed"
       ],
       "commits": [
         "cb5946b",
         "5bb9f50",
         "3d5458f",
         "34ed975",
-        "subject: refactor: 文字列の値抽出を整理"
+        "202a9ce",
+        "subject: refactor: 指定行の文字列取得を整理"
       ],
       "exceptions": [
         "Other String functions and header conventions remain to review",

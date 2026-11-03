@@ -48,19 +48,16 @@ namespace MyString
 	// 特定の行を取り出す.
 	std::string ExtractLine(const std::string& str, int Line)
 	{
-		// UI情報を文字列としてistringstreamに読み込む.
-		std::istringstream iss(str);
+		if (Line < 0) { return {}; }
 
-		// 指定された行まで読み飛ばす.
-		std::string line;
-		for (int i = 0; i <= Line; ++i)
+		std::istringstream input { str };
+		std::string line {};
+		// 指定行まで読み進める.
+		for (int i { 0 }; i < Line; ++i)
 		{
-			if (!std::getline(iss, line))
-			{
-				return ""; // 行が見つからない場合は空文字列を返す.
-			}
+			if (!std::getline(input, line)) { return {}; }
 		}
-
+		if (!std::getline(input, line)) { return {}; }
 		return line;
 	}
 
