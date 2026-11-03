@@ -4725,12 +4725,15 @@
       "declarations": [
         "AnimationEditor"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Editor modes, clip storage and ModelPreviewPanel caller reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["AnimationEditor"],
+      "verification": [
+        "Save failure flag and subsequent success reset reviewed; clip storage standalone save/load test passed in preceding commit",
+        "Debug/Release x64 ClCompile passed; UI failure display and game link not tested"
+      ],
+      "commits": ["subject: アニメーション編集画面に保存失敗を表示"],
+      "exceptions": ["Interactive editor and visual failure display not tested"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/BTTreeEditor.h",

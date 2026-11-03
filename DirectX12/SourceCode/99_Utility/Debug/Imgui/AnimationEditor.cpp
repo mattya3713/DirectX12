@@ -4,13 +4,18 @@
 #include "10_Ggraphic/90_Legacy/PMX/PMXActor.h"
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h"
 
+// 初期化.
 AnimationEditor::AnimationEditor()
+	: m_IsActive		{ false }
+	, m_IsSaveFailed	{ false }
+	, m_ClipTable		{}
+	, m_ClipName		{ "Idle" }
 {
-	// 初回起動時は存在しなくてよい(失敗を無視). imgui.rulと同様、ビルド成果物の一部として
-	// 直接読み書きする実行時生成データのため、ProjectDir側のData\とは別物としてOutDir側にのみ存在する.
+	// クリップファイルがまだない場合は空のまま始める.
 	m_ClipTable.Load(AnimationClipTable::DEFAULT_FILE_PATH);
 }
 
+// PMXの編集画面を描画.
 bool AnimationEditor::Draw(PMXActor& Actor)
 {
 	if (!m_IsActive) { return false; }
@@ -45,7 +50,7 @@ bool AnimationEditor::Draw(PMXActor& Actor)
 	if (ImGui::Button("Save Clip"))
 	{
 		m_ClipTable.Set(m_ClipName, AnimationClipData{ start_frame, end_frame, speed });
-		m_ClipTable.Save(AnimationClipTable::DEFAULT_FILE_PATH);
+		m_IsSaveFailed = !m_ClipTable.Save(AnimationClipTable::DEFAULT_FILE_PATH);
 	}
 
 	ImGui::SameLine();
@@ -59,6 +64,8 @@ bool AnimationEditor::Draw(PMXActor& Actor)
 		}
 	}
 
+	if (m_IsSaveFailed) { ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "Failed to save clip."); }
+
 	ImGui::Separator();
 
 	if (ImGui::Button("Step 1 Frame"))
@@ -71,8 +78,7 @@ bool AnimationEditor::Draw(PMXActor& Actor)
 	return step_requested;
 }
 
-// MmdlActor用. VMDのような開始/終了フレーム編集の概念が無く、名前付きクリップの切り替えのみ
-// (常時再生. PMX版のような一時停止/Stepは無い)なので、専用の軽量なUIにしている.
+// Mmdlの編集画面を描画.
 void AnimationEditor::Draw(MmdlActor& Actor)
 {
 	if (!m_IsActive) { return; }

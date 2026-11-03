@@ -10,16 +10,8 @@ class MmdlActor;
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/10.
-* @brief     : アニメーションEditor. 起動中はMain側でPMXActor::Update()の呼び出しを
-*            : 止め、Stepボタンを押した時だけ1フレーム分進める(ゲーム内で起動できる
-*            : ImGui製のツール. CutSceneEditorのタイムライン機能はまだ持たない).
-*            : 再生範囲(開始/終了フレーム)・再生速度もここから調整できる.
-*            : 名前付きクリップとしてAnimationClipTableへ保存・読込もできる
-*            : (Character側の再生時にこのテーブルの値を参照する).
-*            : MmdlActor(mmdl)はVMDのような開始/終了フレーム編集の概念を持たない
-*            : (名前付きクリップの切り替えのみ)ため、専用のDrawオーバーロードを持つ.
+* @brief     : アニメーションの再生とクリップを編集する.
 **********************************************************************************/
-
 class AnimationEditor final
 {
 public:
@@ -38,7 +30,8 @@ public:
 	void Draw(MmdlActor& Actor);
 
 private:
-	bool               m_IsActive = false;		// 起動中かどうか(trueの間、Mainはゲームの更新を止める).
-	AnimationClipTable m_ClipTable;			// 名前付きクリップの保存先(ファイルへ永続化する).
-	std::string        m_ClipName = "Idle";	// 現在編集中のクリップ名.
+	bool m_IsActive;                  // 起動中.
+	bool m_IsSaveFailed;              // 保存失敗の表示.
+	AnimationClipTable m_ClipTable;   // 名前付きクリップ.
+	std::string m_ClipName;           // 編集中のクリップ名.
 };
