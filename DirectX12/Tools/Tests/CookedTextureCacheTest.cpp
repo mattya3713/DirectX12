@@ -74,6 +74,21 @@ int wmain(int argc, wchar_t** argv)
 	{
 		if (entry.path().extension() == L".tmp") { return 13; }
 	}
+	// 同じ画像をTGAにして、TGA用のキャッシュも確認する.
+	const std::filesystem::path tga_source{ cache / L"source.tga" };
+	if (FAILED(DirectX::SaveToTGAFile(*image.GetImages(), DirectX::TGA_FLAGS_NONE, tga_source.c_str()))) { return 24; }
+	if (!CookedTextureCache::Prepare(tga_source.c_str(), cache.c_str())) { return 25; }
+	DirectX::TexMetadata tga_metadata{};
+	DirectX::ScratchImage tga_image{};
+	if (!CookedTextureCache::TryLoad(tga_source.c_str(), cache.c_str(), tga_metadata, tga_image) ||
+		tga_metadata.width != old_width || tga_image.GetPixelsSize() == 0) { return 26; }
+	bool found_tga_cache{ false };
+	for (const auto& entry : std::filesystem::directory_iterator{ cache })
+	{
+		const std::wstring name{ entry.path().filename().wstring() };
+		if (entry.is_regular_file() && name.size() == 73 && name.substr(64) == L".tga.stex") { found_tga_cache = true; }
+	}
+	if (!found_tga_cache) { return 27; }
 	CoUninitialize();
 	return 0;
 }
