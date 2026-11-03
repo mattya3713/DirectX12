@@ -607,7 +607,7 @@
         "UTF-8 BOM on both files and git diff --check passed; full link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: DodgeExecuteの初期化と処理コメントを整理"
+        "10561f7"
       ],
       "exceptions": [
         "m_TraveledDistance remains write-only record; retained to avoid unrelated layout/behavior changes",
@@ -670,11 +670,24 @@
         "KnockBack"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerState::KnockBack"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player rebuilt",
+        "Enter/LateUpdate bodies unchanged after comments/whitespace removal; gravity/damping/landing thresholds unchanged",
+        "Explicit m_Physics{} calls existing user-provided noexcept constructor, matching previous implicit default construction",
+        "State pattern and literal GetStateID noexcept verified; final/explicit, inherited copy prohibition retained",
+        "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: KnockBackの初期化とコメントを整理"
+      ],
+      "exceptions": [
+        "Empty Update intentionally suppresses combat interruptions; declaration comment retained",
+        "Lifecycle exception contract retained due animation/state allocation calls"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/50_SpecialMove/SpecialMove.h",

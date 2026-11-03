@@ -8,8 +8,8 @@ namespace PlayerState {
 	/**********************************************************************************
 	* @author    : mattya3713.
 	* @date      : 2026/08/23.
-	* @brief     : 被弾ノックバック. 吹き飛び方向へ水平初速+垂直初速を与え、
-	*            : 着地後にIdleへ戻る.
+	* @brief     : 被弾時の吹き飛びと着地後の待機復帰.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class KnockBack final : public PlayerStateBase
@@ -18,15 +18,16 @@ namespace PlayerState {
 		explicit KnockBack(Player* pOwner) noexcept;
 		~KnockBack() override = default;
 
-		PlayerState::eID GetStateID() const override { return PlayerState::eID::KnockBack; }
-
 		void Enter() override;
 		// ノックバック中は操作割り込み(Attack/Dodge/Parry)を受け付けない.
 		void Update() override {}
 		void LateUpdate() override;
 
+		// ステートIDの設定.
+		PlayerState::eID GetStateID() const noexcept override { return PlayerState::eID::KnockBack; }
+
 	private:
-		PhysicsBody m_Physics; // 重力・減衰・積分はPhysicsBodyへ委譲(共通化).
+		PhysicsBody m_Physics; // 吹き飛びの速度と重力・減衰.
 	};
 
 } // namespace PlayerState
