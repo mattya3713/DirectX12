@@ -8,7 +8,7 @@ void Buffer::AddBuffer(Any buffer)
 }
 
 // バッファ消去.
-void Buffer::ClearBuffer()
+void Buffer::ClearBuffer() noexcept
 {
 	m_Buffers.clear();
 }

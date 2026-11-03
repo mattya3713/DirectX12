@@ -4255,21 +4255,25 @@
         "Buffer"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "Buffer"
       ],
       "verification": [
         "BufferTest /MDd /W4 /WX passed add, copy, clear and out-of-range behavior",
         "Debug/Release x64 ClCompile exit 0 without reported warnings after correcting initial constructor edit",
-        "Full game link and runtime not verified"
+        "Full game link and runtime not verified",
+        "BufferTest /MDd /W4 /WX and Debug/Release ClCompile passed after final and noexcept",
+        "No derived Buffer or production variable declarations found in tracked source search"
       ],
       "commits": [
-        "subject: refactor: 値の保管バッファを整理"
+        "23745e9",
+        "subject: refactor: Bufferの継承と消去の契約を明示"
       ],
       "exceptions": [
         "Copy behavior retained because Buffer stores copyable Any values",
-        "Class final and public accessor semantics still require review"
+        "GetBuffer retains const Any& and range-checked exception behavior",
+        "Full game link and runtime not verified"
       ]
     },
     {

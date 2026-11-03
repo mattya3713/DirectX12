@@ -5,12 +5,12 @@
 #include "Any.h"
 
 /**********************************************************************************
-* @author	: mattya3713.
-* @date	  : 2024/09/10.
-* @brief	 : シーン間で受け渡す値の保管.
+* @author    : mattya3713.
+* @date      : 2024/09/10.
+* @brief     : シーン間で受け渡す値の保管.
 **********************************************************************************/
 
-class Buffer
+class Buffer final
 {
 public:
 	Buffer() noexcept : m_Buffers {} {}
@@ -20,9 +20,9 @@ public:
 	void AddBuffer(Any buffer);
 
 	// バッファ消去.
-	void ClearBuffer();
+	void ClearBuffer() noexcept;
 
-	// バッファ取得.
+	// 指定した値を取得する. 範囲外なら例外を送出する.
 	const Any& GetBuffer(std::size_t index) const;
 
 private:
