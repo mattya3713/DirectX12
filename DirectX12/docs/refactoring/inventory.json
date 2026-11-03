@@ -3852,17 +3852,18 @@
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Texture/CpuTextureData.h",
       "files": [
-        "DirectX12/SourceCode/10_Ggraphic/30_Asset/Texture/CpuTextureData.h"
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/Texture/CpuTextureData.h",
+        "DirectX12/Tools/Tests/CpuTextureDataTraitsTest.cpp"
       ],
       "declarations": [
         "CpuTextureData"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "CPU texture ownership, ScratchImage move and GPU upload callers reviewed",
+      "status": "committed",
+      "reviewed_classes": ["CpuTextureData"],
+      "verification": ["Standalone Debug/Release /W4 /WX compile-time traits test checks ownership and noexcept; Debug/Release x64 ClCompile passed after include and comment cleanup"],
+      "commits": ["subject: CPUテクスチャデータの宣言を整理"],
+      "exceptions": ["Date from file introduction 2026/11/02", "Getter references require owner lifetime through upload; GPU transfer logic unchanged and runtime not tested", "Traits test is compile-only; full game link not tested"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDActor.h",
