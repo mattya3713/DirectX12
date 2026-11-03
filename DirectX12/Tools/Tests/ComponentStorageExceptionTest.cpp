@@ -29,6 +29,8 @@ int main()
 	storage.Add(first, 7);
 	storage.Add(second, 9);
 	if (storage.Size() != 2 || !storage.TryGet(first) || *storage.TryGet(first) != 7) { return 3; }
+	storage.Add(first, 8);
+	if (storage.Size() != 2 || *storage.TryGet(first) != 8 || storage.Has(ECS::Entity{ 0, 2 })) { return 7; }
 	const ECS::ComponentStorage<int>& const_storage{ storage };
 	if (!const_storage.TryGet(second) || *const_storage.TryGet(second) != 9) { return 6; }
 	if (!storage.Remove(first) || !storage.TryGet(second) || *storage.TryGet(second) != 9) { return 4; }

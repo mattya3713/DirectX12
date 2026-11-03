@@ -5132,9 +5132,9 @@
       "discovery": "ComponentStorage; addition exception safety reviewed",
       "status": "in_progress",
       "reviewed_classes": ["ComponentStorage", "IComponentStorage"],
-      "verification": ["Standalone Debug/Release tests exercise failed entity-array allocation, const lookup and subsequent add/remove", "Debug/Release x64 ClCompile; game link and runtime not verified"],
-      "commits": ["subject: ComponentStorageの追加失敗時の整合性を保護", "subject: ComponentStorageの初期化と参照取得を整理", "subject: IComponentStorageのクラスコメントを整理"],
-      "exceptions": ["Remaining ComponentStorage operations require separate review"]
+      "verification": ["Standalone Debug/Release tests exercise failed entity-array allocation, overwrite, generation lookup and subsequent add/remove", "Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "commits": ["subject: ComponentStorageの追加失敗時の整合性を保護", "subject: ComponentStorageの初期化と参照取得を整理", "subject: IComponentStorageのクラスコメントを整理", "subject: ComponentStorageの検索と削除の型を整理"],
+      "exceptions": ["Adding a different generation for an occupied index can leave the previous dense entry unreachable; investigate caller contracts and desired behavior before changing it"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/EntityRegistry.h",
