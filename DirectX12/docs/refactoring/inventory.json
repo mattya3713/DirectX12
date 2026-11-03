@@ -3125,7 +3125,8 @@
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Light/DirectionLight.h",
       "files": [
         "DirectX12/SourceCode/10_Ggraphic/20_Render/Light/DirectionLight.h",
-        "DirectX12/SourceCode/10_Ggraphic/20_Render/Light/DirectionLight.cpp"
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Light/DirectionLight.cpp",
+        "DirectX12/Tools/Tests/DirectionLightViewTest.cpp"
       ],
       "declarations": [
         "DirectionLight"
@@ -3137,14 +3138,17 @@
       ],
       "verification": [
         "Getter/setter declarations, ownership and call sites reviewed; initialization, light math and GPU paths unchanged",
-        "Debug/Release x64 ClCompile exit 0; full link and visual runtime not tested"
+        "Debug/Release x64 ClCompile exit 0; full link and visual runtime not tested",
+        "CPU test reproduced singular view for vertical direction; after fix both poles and near-pole directions yield finite nonsingular matrices; default view matches previous computation",
+        "Debug x64 ClCompile exit 0; test compiled without _DEBUG; full link, visual and GPU tests not performed"
       ],
       "commits": [
-        "subject: refactor: 平行光源の宣言を整理"
+        "subject: refactor: 平行光源の宣言を整理",
+        "subject: fix: 垂直な平行光源のビュー行列を安定化"
       ],
       "exceptions": [
-        "GetLightViewMatrix uses fixed Y-up and may become degenerate for a vertical light direction; visual and numeric behavior require investigation",
-        "No GPU resource lifetime or barrier change was made"
+        "Fallback up axis may rotate shadow orientation near the pole threshold; visual behavior not tested",
+        "Non-finite light direction input handling remains unreviewed"
       ]
     },
     {

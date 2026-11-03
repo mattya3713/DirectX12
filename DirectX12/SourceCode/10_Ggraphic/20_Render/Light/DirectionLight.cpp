@@ -40,7 +40,12 @@ DirectX::XMMATRIX DirectionLight::GetLightViewMatrix() const noexcept
 	const DirectX::XMVECTOR dir    = DirectX::XMLoadFloat3(&m_Direction);
 	const DirectX::XMVECTOR eye    = DirectX::XMVectorSubtract(center, DirectX::XMVectorScale(dir, LIGHT_DISTANCE));
 
-	return DirectX::XMMatrixLookAtLH(eye, center, DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f));
+	// 光の向きと上方向が平行な場合は別の軸を使う.
+	const float horizontal_length_sq = m_Direction.x * m_Direction.x + m_Direction.z * m_Direction.z;
+	const DirectX::XMVECTOR up = horizontal_length_sq < 1e-8f
+		? DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f)
+		: DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
+	return DirectX::XMMatrixLookAtLH(eye, center, up);
 }
 
 // 光源の正射影行列を取得.
