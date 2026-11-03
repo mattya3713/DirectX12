@@ -124,11 +124,11 @@ namespace PlayerState {
 		// 設定ファイルから攻撃時刻と判定区間を読み込む.
 		void LoadSettings();
 
-		/**
-		 * @brief 攻撃判定の区間を追加.
-		 * @param Start    : ステート開始からの秒数.
-		 * @param Duration : 有効時間(秒).
-		 */
+		/**********************************************************
+		* @brief     : 攻撃判定の区間を追加.
+		* @param[in] : Start    ステート開始からの秒数.
+		* @param[in] : Duration 有効時間(秒).
+		**********************************************************/
 		void AddColliderWindow(float Start, float Duration);
 
 		// 攻撃時刻に合わせて判定区間を更新.
