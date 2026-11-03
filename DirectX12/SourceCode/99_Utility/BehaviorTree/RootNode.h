@@ -8,20 +8,27 @@
 #include "99_Utility/BehaviorTree/NodeStatus.h"
 
 /**********************************************************************************
-* @brief     : ルートノード(Behavior Tree全体の入口).
-*            : 単一の子ツリーを保持し、Tick()/Reset()を委譲する。
-* @pattern   : Behavior Tree.
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 子ツリーの評価と初期化を行うルートノード.
+* @pattern   : Composite.
 **********************************************************************************/
 
 class RootNode final : public NodeBase
 {
 public:
-	~RootNode() override = default;
+	RootNode() noexcept
+		: NodeBase	{ }
+		, m_upChild	{ }
+	{
+	}
+	~RootNode() noexcept override = default;
 
-	// 子ツリーを設定する(所有権を受け取る).
-	void SetChild(std::unique_ptr<NodeBase> upChild) noexcept { m_upChild = std::move(upChild); }
-
-	// 子ツリーを生成して設定し、追加したノードへの参照を返す.
+	/**
+	 * @brief 子ツリーを生成して設定する.
+	 * @param Args : 子ノードのコンストラクタ引数.
+	 * @return 生成した子ノードへの参照。子の置換で無効になる.
+	 */
 	template<typename T, typename... TArgs>
 	T& AddChild(TArgs&&... Args)
 	{
@@ -32,7 +39,7 @@ public:
 		return *static_cast<T*>(m_upChild.get());
 	}
 
-	// 子ツリーの評価結果をそのまま返す(未接続ならFailure).
+	// 子ツリーを評価し、未接続ならFailureを返す.
 	NodeStatus Tick() override
 	{
 		if (!m_upChild) { return NodeStatus::Failure; }
@@ -40,11 +47,14 @@ public:
 		return m_upChild->Tick();
 	}
 
-	// 子ツリーの評価状態を初期化する.
+	// 子ツリーの評価状態を初期化.
 	void Reset() override
 	{
 		if (m_upChild) { m_upChild->Reset(); }
 	}
+
+	// 子ノードの設定(所有権を受け取る).
+	void SetChild(std::unique_ptr<NodeBase> Child) noexcept { m_upChild = std::move(Child); }
 
 private:
 	std::unique_ptr<NodeBase> m_upChild; // ルート直下の子ノード(所有).

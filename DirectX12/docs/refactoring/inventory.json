@@ -3446,7 +3446,7 @@
         "UTF-8 BOM and git diff --check passed; game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: ActionNodeのクラスコメントを統一"
+        "8f592ad"
       ],
       "exceptions": [
         "Callback remains passed by value then moved into owning std::function; no mechanical 16-byte reference conversion",
@@ -3597,11 +3597,26 @@
         "RootNode"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "RootNode"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; BTDemoEnemy and BTTreeEditor root construction rebuilt",
+        "All 4 original method bodies match after SetChild parameter rename and declaration reordering; empty owned child and base explicitly initialized",
+        "Debug/Release CPU baseline/current comparisons each match 14 rows: null root, forwarding, owning replacement, child destruction, failed constructor preserving old child, Tick/Reset exception propagation and virtual destruction",
+        "Root layout 16/8 and default/copy/destruction traits match baseline in both configurations; no member order/type changes",
+        "Setter moved after public functions under common child-setting comment; variadic arguments and returned child-reference lifetime documented",
+        "Missing metadata completed from creation 0ac0fb3 (2026/08/23); author mattya3713 and Composite root role recorded",
+        "UTF-8 BOM and git diff --check passed; game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: RootNodeの初期化と子ノード設定を整理"
+      ],
+      "exceptions": [
+        "SetChild retains unique_ptr by-value ownership transfer; no unnecessary Getter introduced",
+        "AddChild allocation/child construction and Tick/Reset callbacks may throw, so their original potentially-throwing contracts are retained"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/SelectorNode.h",
