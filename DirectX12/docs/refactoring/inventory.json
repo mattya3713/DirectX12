@@ -2036,14 +2036,16 @@
       ],
       "verification": [
         "Constructor initializes vector empty as before; only caller MainScene uses make_unique; Debug and Release x64 ClCompile exit 0 with no warnings in minimal output; full link and runtime not tested",
-        "Public argument and projection return documentation checked against implementation; only comments and whitespace changed; no new build or runtime test"
+        "Public argument and projection return documentation checked against implementation; only comments and whitespace changed; no new build or runtime test",
+        "Entry is private and only default constructed in Show/ShowWorld; constructor values compared with prior field initializers; Debug/Release x64 ClCompile exit 0, no warnings in minimal output; runtime not tested"
       ],
       "commits": [
         "subject: refactor: 画面テキストの初期化を明示",
-        "subject: docs: 画面テキストの引数を明記"
+        "subject: docs: 画面テキストの引数を明記",
+        "subject: refactor: 画面テキスト表示情報の初期化を整理"
       ],
       "exceptions": [
-        "Entry aggregate, finite-input handling and per-frame stack behavior require review; performance not measured"
+        "Finite-input handling, function ordering and per-frame stack behavior still require review; performance not measured"
       ]
     },
     {

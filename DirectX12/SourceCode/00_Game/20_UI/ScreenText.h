@@ -84,19 +84,20 @@ public:
 private:
 	struct Entry
 	{
-		std::string        Text;
-		float              PosX        = 0.0f;
-		float              PosY        = 0.0f;
-		float              Scale       = 1.0f;
-		DirectX::XMFLOAT4  BaseColor   = { 1.0f, 1.0f, 1.0f, 1.0f };
-		float              Duration    = 1.0f;   // 表示秒数(初期値).
-		float              Remaining   = 1.0f;   // 残り秒数.
-		DirectX::XMFLOAT3  WorldPosition = {};    // 表示開始時のワールド座標(コピー).
-		bool               IsWorldPosition = false;
-		bool               StackWorld      = false; // 重なり順のスロットを使うか.
-		std::size_t        WorldSlot       = 0;     // 表示中のスタック内での重なり順.
-	};
+		Entry();
 
+		std::string       Text;            // 表示文字列.
+		float             PosX;            // 画面X座標.
+		float             PosY;            // 画面Y座標.
+		float             Scale;           // 表示倍率.
+		DirectX::XMFLOAT4 BaseColor;       // 表示色.
+		float             Duration;        // 表示時間(秒).
+		float             Remaining;       // 残り時間(秒).
+		DirectX::XMFLOAT3 WorldPosition;   // ワールド座標.
+		bool              IsWorldPosition; // ワールド座標を使うか.
+		bool              StackWorld;      // 表示位置を重ねずに並べるか.
+		std::size_t       WorldSlot;       // 表示位置の番号.
+	};
 	// 残り時間からフェード込みのアルファを求める.
 	static float CalculateAlpha(const Entry& Item) noexcept;
 

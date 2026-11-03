@@ -11,6 +11,21 @@ namespace {
 	constexpr float kStackLineGap = 4.0f;
 }
 
+// 表示データの初期化.
+ScreenText::Entry::Entry()
+	: Text            {}
+	, PosX            { 0.0f }
+	, PosY            { 0.0f }
+	, Scale           { 1.0f }
+	, BaseColor       { 1.0f, 1.0f, 1.0f, 1.0f }
+	, Duration        { 1.0f }
+	, Remaining       { 1.0f }
+	, WorldPosition   {}
+	, IsWorldPosition { false }
+	, StackWorld      { false }
+	, WorldSlot       { 0 }
+{
+}
 // 初期化.
 ScreenText::ScreenText()
 	: m_Entries {}
@@ -26,7 +41,7 @@ void ScreenText::Show(const std::string& Text,
 {
 	if (Text.empty() || Duration <= 0.0f) { return; }
 
-	Entry entry;
+	Entry entry{};
 	entry.Text      = Text;
 	entry.PosX      = PosX;
 	entry.PosY      = PosY;
@@ -47,7 +62,7 @@ void ScreenText::ShowWorld(const std::string& Text,
 {
 	if (Text.empty() || !std::isfinite(Duration) || Duration <= 0.0f) { return; }
 
-	Entry entry;
+	Entry entry{};
 	entry.Text            = Text;
 	entry.Scale           = Scale;
 	entry.BaseColor       = Color;
