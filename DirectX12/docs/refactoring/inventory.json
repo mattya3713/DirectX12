@@ -5775,11 +5775,37 @@
         "Existing shape ordinals 0-3 and int representation retained; BOM and diff check passed"
       ],
       "commits": [
-        "subject: refactor: レベル図形の列挙値を明示"
+        "ce561bf"
       ],
       "exceptions": [
         "Underlying int retained to preserve layout and existing index mapping rather than changing to uint8_t",
         "Runtime drawing not verified"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h#LevelLintIssue",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h"
+      ],
+      "declarations": [
+        "LevelLintIssue"
+      ],
+      "discovery": "Level lint issue separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "LevelLintIssue"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; editor and scene rebuilt",
+        "CPU fixture checked default issue and invalid root error path and message",
+        "BOM and diff check passed; editor runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: LevelLintIssueの初期化を明示"
+      ],
+      "exceptions": [
+        "Constructor removes aggregate status; existing three-value brace construction retained",
+        "Report, options and lint functions remain pending"
       ]
     }
   ]

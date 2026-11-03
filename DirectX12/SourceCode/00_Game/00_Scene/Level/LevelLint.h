@@ -5,6 +5,7 @@
 #include <fstream>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "json/json.hpp"
@@ -12,7 +13,7 @@
 #include "00_Game/50_Enemy/Definition/EnemyDefinitionCatalog.h"
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/24.
 * @brief     : レベルJSONの静的検証(lint). 読み取りのみでロード挙動は変えず、
 *            : 記述ミスをError(個体落ち・データ不備確定)/Warning(動くが怪しい)
@@ -22,12 +23,29 @@
 *            : スキップするため、そこでは見えないミスを拾える).
 **********************************************************************************/
 
-// 検証結果1件分.
-struct LevelLintIssue
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/24.
+* @brief     : レベル検証の指摘1件を保持する.
+**********************************************************************************/
+struct LevelLintIssue final
 {
-	bool        IsError = false; // true=Error(データ不備確定) / false=Warning(動くが怪しい).
-	std::string Path;            // 発生位置(例: "EnemySpawns[2].DefinitionId").
-	std::string Message;
+	/**
+	 * @brief 指摘を初期化する.
+	 * @param Error    : エラーならtrue、警告ならfalse.
+	 * @param Location : 発生位置.
+	 * @param Text     : 指摘内容.
+	 */
+	LevelLintIssue(bool Error = false, std::string Location = {}, std::string Text = {})
+		: IsError { Error }
+		, Path    { std::move(Location) }
+		, Message { std::move(Text) }
+	{
+	}
+
+	bool IsError;        // エラーか.
+	std::string Path;    // 発生位置.
+	std::string Message; // 指摘内容.
 };
 
 // 検証レポート(問題0件ならIsClean()).
