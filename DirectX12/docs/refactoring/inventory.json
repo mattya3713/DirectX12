@@ -2084,11 +2084,24 @@
         "EnemyDefinitionCatalog"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "EnemyDefinitionCatalog"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; consumers rebuilt",
+        "CPU fixture passed valid/invalid filtering, unknown-ID fallback and retention when file is absent",
+        "Existing Id key and fallback values preserved; Size renamed GetSize after checking tracked callers",
+        "UTF-8 BOM and diff check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: EnemyDefinitionCatalogの初期化と例外指定を整理"
+      ],
+      "exceptions": [
+        "Fallback creates strings and may allocate; removed noexcept from Fallback and GetOrFallback so allocation errors can propagate",
+        "Load comment previously implied every attempt clears the table; missing file preserves it. Comment corrected without changing behavior",
+        "No allocation failure injection or production asset modification performed"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/50_Enemy/Factory/EnemyFactory.h",
@@ -4428,7 +4441,7 @@
         "UTF-8 BOM and diff check passed; full game link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: LocalizationTableの初期化と依存を整理"
+        "f73146c"
       ],
       "exceptions": [
         "Standalone compilation exposed missing direct fstream include previously supplied transitively; added fstream and utility",
