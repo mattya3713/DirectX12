@@ -22,12 +22,12 @@ public:
 	explicit LegacySnowball(MmdlRenderer& Renderer);
 	~LegacySnowball() override;
 
-	/**
-	 * @brief 雪玉を発射する.
-	 * @param Spawn  : 発射位置.
-	 * @param Target : 目標位置.
-	 * @return 発射できた場合はtrue.
-	 */
+	/**********************************************************
+	* @brief     : 雪玉を発射する.
+	* @param[in] : Spawn  発射位置.
+	* @param[in] : Target 目標位置.
+	* @return    : bool 発射できた場合はtrue.
+	**********************************************************/
 	bool Launch(const DirectX::XMFLOAT3& Spawn, const DirectX::XMFLOAT3& Target);
 	// 飛翔中の雪玉を反射する.
 	bool TryReflect() noexcept;
