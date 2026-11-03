@@ -2,23 +2,20 @@
 
 #include <cstdint>
 
-/**********************************************************************************
-* @author    : Coder 青龍(せいりゅう).
-* @date      : 2026/08/23.
-* @brief     : ECSのEntity識別子. Index(下位32bit)+Generation(上位32bit).
-*            : 破棄済みIndexが再利用されてもGenerationが異なるため、
-*            : 古い参照は自動的に無効として扱える.
-**********************************************************************************/
-
 namespace ECS {
 
 	constexpr std::uint32_t kInvalidIndex      = 0xFFFFFFFF;
 	constexpr std::uint32_t kFirstGeneration   = 1;
 
-	struct Entity
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : IndexとGenerationで識別するEntityの参照.
+	**********************************************************************************/
+	struct Entity final
 	{
-		std::uint32_t Index      = kInvalidIndex;
-		std::uint32_t Generation = 0;
+		std::uint32_t Index      = kInvalidIndex; // 登録位置.
+		std::uint32_t Generation = 0;             // 再利用時に更新する世代.
 
 		bool IsValid() const noexcept { return Index != kInvalidIndex && Generation != 0; }
 	};

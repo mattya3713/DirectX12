@@ -5159,12 +5159,12 @@
       "declarations": [
         "Entity"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Entity; validity and generation-based comparisons reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["Entity"],
+      "verification": ["Debug/Release EntityRegistry and ComponentStorage tests cover aggregate initialization and generation checks", "Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "commits": ["subject: ECSのEntity識別子コメントを整理"],
+      "exceptions": ["Default member initializers retained for aggregate initialization", "World::AddComponent does not validate liveness before storage insertion; ComponentStorage stale-generation handling requires follow-up"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/SampleComponents.h",
