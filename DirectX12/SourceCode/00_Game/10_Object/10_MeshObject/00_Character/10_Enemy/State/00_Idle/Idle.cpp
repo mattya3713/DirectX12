@@ -4,11 +4,13 @@
 
 namespace EnemyState {
 
+// 初期化.
 Idle::Idle(Enemy* pOwner) noexcept
-	: EnemyStateBase(pOwner)
+	: EnemyStateBase ( pOwner )
 {
 }
 
+// 索敵範囲に入ったら追跡へ遷移.
 void Idle::Update()
 {
 	if (DistanceSqToTargetXZ() <= GetEnemy()->GetAggroRange() * GetEnemy()->GetAggroRange())

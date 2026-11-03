@@ -7,7 +7,8 @@ namespace EnemyState {
 	/**********************************************************************************
 	* @author    : mattya3713.
 	* @date      : 2026/08/11.
-	* @brief     : Enemyの待機ステート. ターゲットがAggroRange以内に入るとChaseへ遷移する.
+	* @brief     : 敵の待機ステート.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class Idle final : public EnemyStateBase
@@ -16,9 +17,10 @@ namespace EnemyState {
 		explicit Idle(Enemy* pOwner) noexcept;
 		~Idle() override = default;
 
-		EnemyState::eID GetStateID() const override { return EnemyState::eID::Idle; }
-
 		void Update() override;
+
+		// StateIDの設定.
+		EnemyState::eID GetStateID() const noexcept override { return EnemyState::eID::Idle; }
 	};
 
 } // namespace EnemyState
