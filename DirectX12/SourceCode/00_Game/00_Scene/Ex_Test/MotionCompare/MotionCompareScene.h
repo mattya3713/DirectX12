@@ -31,67 +31,77 @@ public:
 	void Draw() override;
 
 private:
+	// 比較用の操作画面を描画する.
 	void DrawControls();
+	// 比較中のクリップを先頭から再生する.
 	void RestartClips();
+	// カメラを移動量と角度に合わせる.
 	void UpdateCamera();
+	// 撮影結果を保存する.
 	void CaptureProbeFrame();
+	// 撮影の失敗を記録する.
 	void FailProbe(const char* Message) noexcept;
+	// 指定した順番のクリップを再生する.
 	void StartSequenceClip(int Index);
+	// 連続再生用の操作画面を描画する.
 	void DrawSequenceControls();
+	// 比較中のクリップを切り替える.
 	void SwitchCompareClips(const std::string& Clip);
+	// ブレンド比較の切り替えを進める.
 	void UpdateDeadBlendProbeTransitions();
+	// ブレンド比較の結果を記録する.
 	void AppendDeadBlendProbeFrame();
 
 private:
-	std::shared_ptr<MmdlRenderer> m_pMmdlRenderer;
-	std::unique_ptr<MmdlActor> m_upBaselineActor;
-	std::unique_ptr<MmdlActor> m_upCandidateActor;
-	std::unique_ptr<DebugGrid> m_upDebugGrid;
-	std::vector<std::string> m_BaselineOptions;
-	std::vector<std::string> m_CandidateOptions;
-	std::string m_BaselineClip;
-	std::string m_CandidateClip;
-	std::string m_LoadError;
-	float m_PlaybackSpeed;
-	float m_ScrubSeconds;
-	float m_ViewYawDegrees;
-	float m_ActorScale;
-	float m_Travel;
-	float m_MoveSpeed;
-	float m_GaitReferenceSpeed;
-	bool m_LinkGaitSpeed;
-	bool m_MotionMatching;
-	bool m_FootIKEnabled;
-	bool m_ShowFootMarkers;
-	bool m_Paused;
-	unsigned int m_FootSamples;
-	unsigned int m_LockedSamples[2];
-	float m_MaxAnchorError[2];
-	std::filesystem::path m_ProbeDirectory;
-	unsigned int m_ProbeFrameIndex;
-	unsigned int m_ProbeFrameCount;
-	unsigned int m_ProbeCaptureStride;
-	unsigned int m_ProbeWarmupFrames;
-	float m_ProbeStepSeconds;
-	bool m_ProbeRequested;
-	bool m_ProbeEnabled;
-	bool m_ProbeFinished;
-	bool m_ProbeMatchingInitialized;
-	bool m_ProbeOneShot;
-	bool m_ProbeRendered;
-	bool m_SequenceEnabled;
-	bool m_SequenceSamplePoses;
-	bool m_SequencePaused;
-	int m_SequenceIndex;
-	float m_SequenceSeconds;
-	bool m_SequenceAtEnd;
-	unsigned int m_SequenceCycles;
-	std::vector<std::string> m_SequenceClips;
-	std::vector<std::string> m_ReviewClips;
-	bool m_DeadBlendRightEnabled;
-	bool m_DeadBlendProbe;
-	bool m_DeadBlendBaseline;
-	float m_DeadBlendBaseSpeed;
+	std::shared_ptr<MmdlRenderer> m_pMmdlRenderer;   // モデル描画.
+	std::unique_ptr<MmdlActor> m_upBaselineActor;    // 比較元のモデル.
+	std::unique_ptr<MmdlActor> m_upCandidateActor;   // 比較先のモデル.
+	std::unique_ptr<DebugGrid> m_upDebugGrid;        // 床の目盛り.
+	std::vector<std::string> m_BaselineOptions;      // 比較元の候補.
+	std::vector<std::string> m_CandidateOptions;     // 比較先の候補.
+	std::string m_BaselineClip;                      // 比較元のクリップ.
+	std::string m_CandidateClip;                     // 比較先のクリップ.
+	std::string m_LoadError;                         // 読込・撮影時のエラー.
+	float m_PlaybackSpeed;       // 手動の再生速度.
+	float m_ScrubSeconds;        // 停止中の再生位置(秒).
+	float m_ViewYawDegrees;      // カメラの向き(度).
+	float m_ActorScale;          // モデルの拡大率.
+	float m_Travel;              // 移動距離.
+	float m_MoveSpeed;           // 移動速度.
+	float m_GaitReferenceSpeed;  // 歩幅に対する基準速度.
+	bool m_LinkGaitSpeed;        // 移動速度に再生速度を合わせる.
+	bool m_MotionMatching;       // モーションマッチングを使う.
+	bool m_FootIKEnabled;        // 足IKを使う.
+	bool m_ShowFootMarkers;      // 足のマーカーを表示する.
+	bool m_Paused;               // 再生停止中.
+	unsigned int m_FootSamples;       // 足の計測数.
+	unsigned int m_LockedSamples[2];  // 左右の足の接地数.
+	float m_MaxAnchorError[2];        // 左右の足の最大接地誤差.
+	std::filesystem::path m_ProbeDirectory; // 撮影結果の保存先.
+	unsigned int m_ProbeFrameIndex;        // 現在の撮影フレーム.
+	unsigned int m_ProbeFrameCount;        // 撮影するフレーム数.
+	unsigned int m_ProbeCaptureStride;     // 撮影間隔.
+	unsigned int m_ProbeWarmupFrames;      // 撮影前の準備フレーム数.
+	float m_ProbeStepSeconds;              // 撮影時の更新間隔(秒).
+	bool m_ProbeRequested;                 // 撮影の要求あり.
+	bool m_ProbeEnabled;                   // 撮影中.
+	bool m_ProbeFinished;                  // 撮影終了.
+	bool m_ProbeMatchingInitialized;       // 初回のモーション検索済み.
+	bool m_ProbeOneShot;                   // クリップを繰り返さず再生する.
+	bool m_ProbeRendered;                  // 現在のフレームを描画済み.
+	bool m_SequenceEnabled;                    // 連続再生を使う.
+	bool m_SequenceSamplePoses;                // 各クリップの代表姿勢を撮影する.
+	bool m_SequencePaused;                     // 連続再生を停止中.
+	int m_SequenceIndex;                       // 再生中のクリップ番号.
+	float m_SequenceSeconds;                   // クリップの再生位置(秒).
+	bool m_SequenceAtEnd;                      // クリップの終端に到達.
+	unsigned int m_SequenceCycles;             // 連続再生の周回数.
+	std::vector<std::string> m_SequenceClips;  // 連続再生するクリップ.
+	std::vector<std::string> m_ReviewClips;    // 調整が必要なクリップ.
+	bool m_DeadBlendRightEnabled;              // 比較先でブレンドを使う.
+	bool m_DeadBlendProbe;                     // ブレンド比較を撮影する.
+	bool m_DeadBlendBaseline;                  // ブレンド無効の比較を撮影する.
+	float m_DeadBlendBaseSpeed;                // ブレンド比較の基準速度.
 };
 
 #endif

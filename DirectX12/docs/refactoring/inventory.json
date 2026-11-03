@@ -268,9 +268,9 @@
       "discovery": "Motion comparison scene; environment loading and creation error path reviewed; remaining methods require review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Debug and Release x64 ClCompile passed after environment buffer ownership change; exception cleanup reviewed", "Moved 49 members into constructor in declaration order; Debug and Release x64 ClCompile passed"],
-      "commits": ["subject: モーション比較の環境変数読込を安全化", "subject: モーション比較シーンの初期化を整理"],
-      "exceptions": ["Scene runtime and forced allocation failure not tested; member comments and remaining methods still require review"]
+      "verification": ["Debug and Release x64 ClCompile passed after environment buffer ownership change; exception cleanup reviewed", "Moved 49 members into constructor in declaration order; Debug and Release x64 ClCompile passed", "Header member and private function comments checked against uses; Debug and Release x64 ClCompile passed"],
+      "commits": ["subject: モーション比較の環境変数読込を安全化", "subject: モーション比較シーンの初期化を整理", "subject: モーション比較シーンの宣言コメントを整理"],
+      "exceptions": ["Scene runtime and forced allocation failure not tested; remaining methods still require review"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/PlayerAnimationProbeScene.h",
