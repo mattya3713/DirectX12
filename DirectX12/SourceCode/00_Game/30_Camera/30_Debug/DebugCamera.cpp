@@ -127,10 +127,7 @@ void DebugCamera::Update(bool HasInputFocus)
 	v_position = DirectX::XMVectorAdd(v_position, v_move);
 
 	DirectX::XMStoreFloat3(&position, v_position);
-	const DirectX::XMFLOAT3 updated_forward = GetForward();
-	DirectX::XMVECTOR v_look = DirectX::XMVectorAdd(
-		v_position,
-		DirectX::XMLoadFloat3(&updated_forward));
+	DirectX::XMVECTOR v_look = DirectX::XMVectorAdd(v_position, v_forward);
 	DirectX::XMFLOAT3 look = {};
 	DirectX::XMStoreFloat3(&look, v_look);
 
