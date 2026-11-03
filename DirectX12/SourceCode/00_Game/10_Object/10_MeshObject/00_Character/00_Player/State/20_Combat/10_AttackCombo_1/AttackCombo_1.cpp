@@ -5,23 +5,27 @@
 
 namespace PlayerState {
 
+// 初期化.
 AttackCombo_1::AttackCombo_1(Player* pOwner) noexcept
-	: Combat(pOwner)
+	: Combat	( pOwner )
 {
 }
 
+// 2段目の攻撃を開始.
 void AttackCombo_1::Enter()
 {
 	Combat::Enter();
 
 	ApplyComboSpeedToAnimation();
-	DecideRushDirection(false); // 2段目もBoss方向へ突進(方向転換なし).
+	// 入力で向きを変えず、相手へ踏み込む.
+	DecideRushDirection(false);
 
 	ApplyNamedAttackClip("dual_sword_ue_attack_stage2_fk_v1");
 	GetPlayer()->SetAnimationLooping(false);
 	GetPlayer()->SetAttackAmount(CombatTuning::Get().Attack1Amount);
 }
 
+// 防御入力と次段への遷移を更新.
 void AttackCombo_1::Update()
 {
 	// 防御へ抜けた後は旧攻撃の判定/コンボを走らせない.
