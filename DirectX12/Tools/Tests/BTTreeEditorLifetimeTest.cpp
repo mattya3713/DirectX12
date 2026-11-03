@@ -71,5 +71,13 @@ int main()
 	if (malformed.DeleteSubtree("loop")) { return 8; }
 	if (!malformed.DuplicateSubtree("loop").empty()) { return 9; }
 	if (malformed.ToJson() != before) { return 10; }
+
+	loop.Children = { "missing" };
+	malformed.Nodes = { parent, loop };
+	const auto missing_before{ malformed.ToJson() };
+	if (malformed.Attach("root", "loop")) { return 11; }
+	if (malformed.DeleteSubtree("loop")) { return 12; }
+	if (!malformed.DuplicateSubtree("loop").empty()) { return 13; }
+	if (malformed.ToJson() != missing_before) { return 14; }
 	return 0;
 }

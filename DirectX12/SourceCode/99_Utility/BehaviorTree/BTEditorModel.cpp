@@ -27,7 +27,7 @@ namespace {
 	bool CollectSubtreeIds(const BTTreeModel& Model, const std::string& Id, std::vector<std::string>& Out)
 	{
 		const BTNodeDesc* cp_node = Model.Find(Id);
-		if (!cp_node) { return true; }
+		if (!cp_node) { return false; }
 		if (std::find(Out.begin(), Out.end(), Id) != Out.end()) { return false; }
 
 		Out.push_back(Id);
