@@ -682,7 +682,7 @@
         "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: KnockBackの初期化とコメントを整理"
+        "3b1da0c"
       ],
       "exceptions": [
         "Empty Update intentionally suppresses combat interruptions; declaration comment retained",
@@ -2174,11 +2174,27 @@
         "PhysicsBody"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PhysicsBody"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player and KnockBack consumers rebuilt",
+        "cpp non-comment code unchanged; gravity, exponential damping and integration preserved",
+        "Header default removed because constructor already explicitly initializes the same zero velocity",
+        "No derived classes found; final added, existing copy prohibition and noexcept retained",
+        "Standalone header compile without PCH /std:c++20 /W3 /WX passed",
+        "Author changed Coder to mattya3713 per latest explicit instruction; original date retained",
+        "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: PhysicsBodyの初期化と宣言を整理"
+      ],
+      "exceptions": [
+        "stdafx.h remains first in cpp because Win32 configurations use PCH without forced include; self-header-first rule cannot be applied uniformly without build configuration changes",
+        "Existing borrowed velocity reference retained; 16-byte guideline is not a mandatory ABI rewrite",
+        "No formal design pattern tag added merely for member composition"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/80_CutScene/CutSceneData.h",
