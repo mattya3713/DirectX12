@@ -48,19 +48,31 @@ struct LevelLintIssue final
 	std::string Message; // 指摘内容.
 };
 
-// 検証レポート(問題0件ならIsClean()).
-struct LevelLintReport
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/24.
+* @brief     : レベル検証の指摘一覧を保持する.
+**********************************************************************************/
+struct LevelLintReport final
 {
-	std::vector<LevelLintIssue> Issues;
+	LevelLintReport()
+		: Issues { }
+	{
+	}
 
+	// 指摘がないか.
 	bool IsClean() const noexcept { return Issues.empty(); }
+	// エラー件数の設定.
 	size_t ErrorCount() const noexcept
 	{
 		size_t count = 0;
 		for (const LevelLintIssue& issue : Issues) { if (issue.IsError) { ++count; } }
 		return count;
 	}
+	// 警告件数の設定.
 	size_t WarningCount() const noexcept { return Issues.size() - ErrorCount(); }
+
+	std::vector<LevelLintIssue> Issues; // 発生順の指摘一覧.
 };
 
 namespace LevelLint {
