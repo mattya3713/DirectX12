@@ -30,7 +30,7 @@ struct Transform
     * @param[in] : InRotation 回転.
     * @param[in] : InScale    大きさ.
     **********************************************************/
-    constexpr Transform(
+    explicit constexpr Transform(
         const DirectX::XMFLOAT3& InPosition,
         const DirectX::XMFLOAT3& InRotation = { 0.0f, 0.0f, 0.0f },
         const DirectX::XMFLOAT3& InScale = { 1.0f, 1.0f, 1.0f }) noexcept

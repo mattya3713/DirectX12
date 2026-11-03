@@ -2,9 +2,11 @@
 
 #include <array>
 #include <cmath>
+#include <type_traits>
 
 int main()
 {
+	static_assert(!std::is_convertible_v<DirectX::XMFLOAT3, Transform>);
 	const Transform identity{};
 	if (identity.Position.x != 0.0f || identity.Rotation.y != 0.0f || identity.Scale.z != 1.0f) { return 1; }
 	const std::array<float, 3> position{ 3.0f, 4.0f, 5.0f };
