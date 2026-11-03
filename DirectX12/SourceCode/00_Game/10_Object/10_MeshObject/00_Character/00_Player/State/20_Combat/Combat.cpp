@@ -1,23 +1,24 @@
 ﻿#include "Combat.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <stdexcept>
 
+#include "00_Game/00_GameLoop/Time/Time.h"
+#include "Constant.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
 #include "00_Game/30_Camera/00_Base/CameraBase.h"
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "00_Game/50_Input/VirtualPad.h"
-#include "00_Game/00_GameLoop/Time/Time.h"
 #include "00_Game/60_Combat/CombatTuning.h"
 #include "99_Utility/FileManager/FileManager.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace {
-	// 入力を「有り」とみなす閾値(2乗).
-	constexpr float kInputEpsilonSq = 1e-4f;
+	// 上半身ブレンドの比較設定を読み込む.
 	bool IsUpperBodyBlendEnabled()
 	{
 		static const bool enabled = [] {
@@ -33,11 +34,32 @@ namespace {
 
 namespace PlayerState {
 
+// 初期化.
 Combat::Combat(Player* pOwner) noexcept
-	: PlayerStateBase(pOwner)
+	: PlayerStateBase					( pOwner )
+	, m_MinComboTransTime				{ 0.0f }
+	, m_ComboStartTime					{ 0.0f }
+	, m_ComboEndTime					{ 1.0f }
+	, m_CurrentTime						{ 0.0f }
+	, m_PreviousTime					{ 0.0f }
+	, m_TraceFrameDelta					{ 0.0f }
+	, m_TraceFrameStart					{}
+	, m_IsComboAccepted					{ false }
+	, m_IsColliderWindowJustStarted		{ false }
+	, m_ComboInputBuffer				{}
+	, m_AnimationClip					{}
+	, m_AnimationSpeed					{ 0.0f }
+	, m_ColliderWindows					{}
+	, m_RushDirection					{ 0.0f, 0.0f, 1.0f }
+	, m_IsRushEnabled					{ false }
+	, m_IsTargetRush					{ false }
+	, m_RushTotalDistance				{ 0.0f }
+	, m_RushAppliedDistance				{ 0.0f }
+	, m_RushPhaseRatio					{ 1.0f }
 {
 }
 
+// 攻撃時計と入力を初期化.
 void Combat::Enter()
 {
 	m_CurrentTime     = 0.0f;
@@ -53,7 +75,7 @@ void Combat::Enter()
 	m_IsRushEnabled   = false;
 	m_IsTargetRush = false;
 
-	// 比較用の突進条件を固定(次攻撃からの切替用).
+	// 攻撃中に使う突進距離と踏み込み区間を確定.
 	const float rush = CombatTuning::Get().ComboRushDistance;
 	m_RushTotalDistance = (std::isfinite(rush) && rush >= 0.0f) ? rush : 0.0f;
 	const float ratio = CombatTuning::Get().ComboRushPhaseRatio;
@@ -65,14 +87,7 @@ void Combat::Enter()
 	LoadSettings();
 }
 
-void Combat::LateUpdate()
-{
-	// 移動方向へ向きをラープ回転させてから、突進移動を行う.
-	PlayerStateBase::LateUpdate();
-	ProcessRushMovement();
-	if (m_IsColliderWindowJustStarted) { QueueSwordTrace(); }
-}
-
+// 攻撃時計と判定区間を更新.
 void Combat::Update()
 {
 	m_PreviousTime = m_CurrentTime;
@@ -95,6 +110,7 @@ void Combat::Update()
 	ProcessColliderWindows();
 }
 
+// 入力と攻撃判定を解除.
 void Combat::Exit()
 {
 	m_ComboInputBuffer.Clear();
@@ -109,6 +125,37 @@ void Combat::Exit()
 	GetPlayer()->SetAnimPlaybackSpeed(1.0f); // 再生速度を等速へ戻す(次Stateへの持ち越し防止).
 }
 
+// 向きと踏み込みを反映して軌跡を登録.
+void Combat::LateUpdate()
+{
+	// 向きを合わせてから移動し、移動後の剣の軌跡を使う.
+	PlayerStateBase::LateUpdate();
+	ProcessRushMovement();
+	if (m_IsColliderWindowJustStarted) { QueueSwordTrace(); }
+}
+
+// 攻撃モーションの再生.
+void Combat::ApplyNamedAttackClip(const char* ClipName) const
+{
+	float duration = -1.0f;
+	if (IsUpperBodyBlendEnabled()) {
+		const float speed = GetPlayer()->GetAnimPlaybackSpeed();
+		const bool has_legacy_timing = !m_AnimationClip.empty() && std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f;
+		float first = INFINITY;
+		bool valid = !m_ColliderWindows.empty() && std::isfinite(speed) && speed > 0.0f;
+		for (const ColliderWindow& window : m_ColliderWindows) {
+			if (!std::isfinite(window.Start) || window.Start < 0.0f) { valid = false; break; }
+			first = std::min(first, window.Start);
+		}
+		if (valid) { duration = std::min(0.2f, first / (has_legacy_timing ? speed / m_AnimationSpeed : speed)); }
+	}
+	GetPlayer()->SetNextUpperBodyBlendDuration(duration);
+	ApplyNamedClip(!m_AnimationClip.empty() && std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f ? m_AnimationClip.c_str() : ClipName);
+	// 攻撃時計が0のため、姿勢も先に進めない.
+	GetPlayer()->SkipNextAnimationAdvance();
+}
+
+// 攻撃設定の読み込み.
 void Combat::LoadSettings()
 {
 	const std::string file_name = GetSettingsFileName();
@@ -132,31 +179,13 @@ void Combat::LoadSettings()
 	}
 }
 
-void Combat::ApplyNamedAttackClip(const char* ClipName) const
-{
-	float duration = -1.0f;
-	if (IsUpperBodyBlendEnabled()) {
-		const float speed = GetPlayer()->GetAnimPlaybackSpeed();
-		const bool has_legacy_timing = !m_AnimationClip.empty() && std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f;
-		float first = INFINITY;
-		bool valid = !m_ColliderWindows.empty() && std::isfinite(speed) && speed > 0.0f;
-		for (const ColliderWindow& window : m_ColliderWindows) {
-			if (!std::isfinite(window.Start) || window.Start < 0.0f) { valid = false; break; }
-			first = std::min(first, window.Start);
-		}
-		if (valid) { duration = std::min(0.2f, first / (has_legacy_timing ? speed / m_AnimationSpeed : speed)); }
-	}
-	GetPlayer()->SetNextUpperBodyBlendDuration(duration);
-	ApplyNamedClip(!m_AnimationClip.empty() && std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f ? m_AnimationClip.c_str() : ClipName);
-	// Enter時の攻撃時計は0。姿勢だけ1tick先へ進めない.
-	GetPlayer()->SkipNextAnimationAdvance();
-}
-
+// 攻撃判定の区間を追加.
 void Combat::AddColliderWindow(float Start, float Duration)
 {
 	m_ColliderWindows.push_back(ColliderWindow{ Start, Duration, false, false });
 }
 
+// 判定区間の更新.
 void Combat::ProcessColliderWindows()
 {
 	m_IsColliderWindowJustStarted = false;
@@ -203,6 +232,7 @@ void Combat::ProcessColliderWindows()
 	}
 }
 
+// 両剣の軌跡を登録.
 void Combat::QueueSwordTrace()
 {
 	Player* p_player = GetPlayer();
@@ -238,6 +268,7 @@ void Combat::QueueSwordTrace()
 	p_player->QueuePlayerSwordTrace({right.data(), count}, {left.data(), count});
 }
 
+// 次段の入力受付.
 bool Combat::UpdateComboInput()
 {
 	VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>();
@@ -262,6 +293,7 @@ bool Combat::UpdateComboInput()
 	return m_IsComboAccepted && m_CurrentTime >= m_MinComboTransTime && !m_IsColliderWindowJustStarted;
 }
 
+// コンボの遷移.
 void Combat::UpdateComboTransition(PlayerState::eID NextState)
 {
 	if (UpdateComboInput())
@@ -276,6 +308,7 @@ void Combat::UpdateComboTransition(PlayerState::eID NextState)
 	}
 }
 
+// 防御入力で遷移.
 bool Combat::TryCancelToDefense()
 {
 	Player* p_player = GetPlayer();
@@ -298,6 +331,7 @@ bool Combat::TryCancelToDefense()
 	return false;
 }
 
+// コンボ数に合わせて再生速度を変更.
 void Combat::ApplyComboSpeedToAnimation()
 {
 	// 基準倍率に勢い補正を掛ける.
@@ -313,6 +347,7 @@ void Combat::ApplyComboSpeedToAnimation()
 	GetPlayer()->SetAnimPlaybackSpeed(speed);
 }
 
+// 突進方向の決定.
 void Combat::DecideRushDirection(bool AllowInputRedirect)
 {
 	m_IsRushEnabled = false;
@@ -329,7 +364,7 @@ void Combat::DecideRushDirection(bool AllowInputRedirect)
 		if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>())
 		{
 			const DirectX::XMFLOAT2 input_vec = p_pad->GetAxisInput(VirtualPad::eGameAxisAction::Move);
-			if (input_vec.x * input_vec.x + input_vec.y * input_vec.y > kInputEpsilonSq)
+			if (input_vec.x * input_vec.x + input_vec.y * input_vec.y > INPUT_EPSILON_SQ)
 			{
 				if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>())
 				{
@@ -344,9 +379,7 @@ void Combat::DecideRushDirection(bool AllowInputRedirect)
 						v_forward = DirectX::XMVector3Normalize(DirectX::XMVectorSetY(v_forward, 0.0f));
 						v_right   = DirectX::XMVector3Normalize(DirectX::XMVectorSetY(v_right, 0.0f));
 
-						// XZ投影後にゼロ長・非有限になった場合(真上/真下を向く等)は使わない
-						// (Run/Dodgeと同じ考え方. これが無いとNormalizeがNaNを返し、
-						// m_RushDirection/MoveVec経由でキャラの位置・向きが破綻する).
+						// 水平基準が不正なら移動方向に使わない.
 						const float forward_len_sq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_forward));
 						const float right_len_sq   = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_right));
 						const bool basis_is_valid =
@@ -380,7 +413,7 @@ void Combat::DecideRushDirection(bool AllowInputRedirect)
 			const DirectX::XMFLOAT3 to_target  = { target_pos.x - my_pos.x, 0.0f, target_pos.z - my_pos.z };
 			const float length_sq = to_target.x * to_target.x + to_target.z * to_target.z;
 
-			if (std::isfinite(length_sq) && length_sq > kInputEpsilonSq)
+			if (std::isfinite(length_sq) && length_sq > INPUT_EPSILON_SQ)
 			{
 				const float length = std::sqrt(length_sq);
 				v_dir = DirectX::XMVectorSet(to_target.x / length, 0.0f, to_target.z / length, 0.0f);
@@ -412,16 +445,7 @@ void Combat::DecideRushDirection(bool AllowInputRedirect)
 	}
 }
 
-float Combat::LimitRushStep(float Step) const
-{
-	if (!m_IsTargetRush) { return Step; }
-	Boss* p_boss = ServiceLocator::Get<Boss>();
-	if (!p_boss || !p_boss->GetHealth().IsAlive()) { return 0.0f; }
-	const float gap = GetPlayer()->GetBodySurfaceDistanceXZ(*p_boss);
-	if (!std::isfinite(gap) || gap <= 0.0f) { return 0.0f; }
-	return std::min(Step, gap);
-}
-
+// 攻撃に合わせて踏み込む.
 void Combat::ProcessRushMovement()
 {
 	if (m_IsRushEnabled == false) { return; }
@@ -495,6 +519,17 @@ void Combat::ProcessRushMovement()
 	m_RushAppliedDistance = m_IsTargetRush
 		? target
 		: std::min(m_RushAppliedDistance + step, m_RushTotalDistance);
+}
+
+// 相手までの距離で移動量を制限.
+float Combat::LimitRushStep(float Step) const
+{
+	if (!m_IsTargetRush) { return Step; }
+	Boss* p_boss = ServiceLocator::Get<Boss>();
+	if (!p_boss || !p_boss->GetHealth().IsAlive()) { return 0.0f; }
+	const float gap = GetPlayer()->GetBodySurfaceDistanceXZ(*p_boss);
+	if (!std::isfinite(gap) || gap <= 0.0f) { return 0.0f; }
+	return std::min(Step, gap);
 }
 
 } // namespace PlayerState

@@ -1,11 +1,12 @@
 ﻿#pragma once
 
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <span>
 #include <string>
 #include <vector>
-#include <algorithm>
-#include <array>
-#include <cmath>
-#include <span>
 
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateBase.h"
 #include "ComboInputBuffer.h"
@@ -83,8 +84,8 @@ namespace PlayerState {
 	* @author    : mattya3713.
 	* @date      : 2026/08/11.
 	* @brief     : 通常コンボの入力・判定窓・踏み込みを管理する.
+	* @pattern   : State.
 	**********************************************************************************/
-
 	class Combat : public PlayerStateBase
 	{
 	public:
@@ -94,72 +95,96 @@ namespace PlayerState {
 		void Enter() override;
 		void Update() override;
 		void Exit() override;
-
-		// 突進移動(攻撃中に方向へ距離を詰める. コンボフロー用).
 		void LateUpdate() override;
 
-		// 次のステートを使うJSON設定ファイルのパス(派生クラスで上書き. 空文字なら読み込まない).
+		// 設定ファイル名の設定. 空文字なら読み込まない.
 		virtual std::string GetSettingsFileName() const { return {}; }
 
 #if _DEBUG
+		// 前フレームの攻撃時刻の設定.
 		float GetDebugPreviousTime() const noexcept { return m_PreviousTime; }
+
+		// 現在の攻撃時刻の設定.
 		float GetDebugCurrentTime() const noexcept { return m_CurrentTime; }
+
+		// 攻撃の再生速度の設定.
 		float GetDebugAnimationSpeed() const noexcept { return m_AnimationSpeed; }
+
+		// 攻撃クリップ名の設定.
 		const std::string& GetDebugAnimationClip() const noexcept { return m_AnimationClip; }
+
+		// 攻撃判定区間の設定.
 		std::span<const ColliderWindow> GetDebugColliderWindows() const noexcept { return m_ColliderWindows; }
 #endif
 
 	protected:
+		// 名前を指定して攻撃モーションを再生.
 		void ApplyNamedAttackClip(const char* ClipName) const;
-		// JSON設定ファイルから攻撃パラメータ・ColliderWindowsを読み込む.
+
+		// 設定ファイルから攻撃時刻と判定区間を読み込む.
 		void LoadSettings();
 
-		// 攻撃ウィンドウを追加する.
+		/**
+		 * @brief 攻撃判定の区間を追加.
+		 * @param Start    : ステート開始からの秒数.
+		 * @param Duration : 有効時間(秒).
+		 */
 		void AddColliderWindow(float Start, float Duration);
 
-		// 経過時間に応じて攻撃判定をON/OFFを切り替える.
+		// 攻撃時刻に合わせて判定区間を更新.
 		void ProcessColliderWindows();
+
+		// 両剣の軌跡を判定へ登録.
 		void QueueSwordTrace();
 
-		// 判定を出したフレームを残すため、入力受付と遷移を分ける.
+		// コンボ入力を受け付け、判定を出したフレーム以外なら遷移を許可.
 		bool UpdateComboInput();
+
+		// 入力受付と攻撃終了に応じて遷移.
 		void UpdateComboTransition(PlayerState::eID NextState);
 
-		// 攻撃中の防御入力(回避/パリィ)を受け付けて遷移する. 切り替えたらtrue.
+		// 回避・パリィへ切り替えたらtrueを返す.
 		bool TryCancelToDefense();
 
-		// コンボ数に応じたアニメーション再生速度を適用する(勢い制. 上限付き).
+		// コンボ数に応じた再生速度を適用.
 		void ApplyComboSpeedToAnimation();
 
-		// 突進方向を確定する(AllowInputRedirect=trueなら移動入力を優先、無ければターゲット方向).
+		// 入力方向への変更を許すか指定して、突進方向を確定.
 		void DecideRushDirection(bool AllowInputRedirect);
 
-		// 突進移動(LateUpdateから呼ぶ. 攻撃時間全体でRushDistance分だけ詰める).
+		// 攻撃の進行に合わせて突進.
 		void ProcessRushMovement();
+
+		// 相手との距離に収まる移動量を返す.
 		float LimitRushStep(float Step) const;
 
 	protected:
-		float m_MinComboTransTime = 0.0f; // 以降でないとコンボ入力を受け付けない.
-		float m_ComboStartTime    = 0.0f; // コンボ入力の受付開始時刻.
-		float m_ComboEndTime      = 1.0f; // このステートの終了時刻(コンボ入力が間に合わなければIdleへ).
-		float m_CurrentTime       = 0.0f; // 設定クリップは経過時間、それ以外はクリップ秒.
-		float m_PreviousTime = 0.0f;
-		float m_TraceFrameDelta = 0.0f;
-		Transform m_TraceFrameStart{};
-		bool  m_IsComboAccepted   = false; // コンボ入力(次の攻撃ボタン)を受け付け済みか.
-		bool  m_IsColliderWindowJustStarted = false;
-		ComboInputBuffer m_ComboInputBuffer;
-		std::string m_AnimationClip;
-		float m_AnimationSpeed = 0.0f;
+		float m_MinComboTransTime; // 次段へ遷移できる時刻(秒).
+		float m_ComboStartTime;    // コンボ入力の受付開始時刻(秒).
+		float m_ComboEndTime;      // 攻撃の終了時刻(秒).
+		float m_CurrentTime;       // 攻撃時刻(秒、設定なしならクリップ時刻).
+		float m_PreviousTime;      // 前フレームの攻撃時刻(秒).
+		float m_TraceFrameDelta;   // 軌跡を補間するフレームの経過時間(秒).
 
-		std::vector<ColliderWindow> m_ColliderWindows;
+		Transform m_TraceFrameStart; // 軌跡を補間する開始姿勢.
 
-		DirectX::XMFLOAT3 m_RushDirection{ 0.0f, 0.0f, 1.0f }; // 突進方向(Enter時に確定).
-		bool              m_IsRushEnabled = false;             // 突進有効フラグ(攻撃系のみtrue).
-		bool              m_IsTargetRush = false;
-		float             m_RushTotalDistance = 0.0f;          // Enter時の突進距離.
-		float             m_RushAppliedDistance = 0.0f;        // 前寄せ用の適用済み累積.
-		float             m_RushPhaseRatio = 1.0f;             // Enter時の前寄せ割合.
+		bool m_IsComboAccepted;             // 次段の入力を受付済みか.
+		bool m_IsColliderWindowJustStarted; // 今フレームに処理すべき剣の軌跡があるか.
+
+		ComboInputBuffer m_ComboInputBuffer; // 次段の先行入力.
+		std::string m_AnimationClip;         // 設定された攻撃クリップ名.
+		float m_AnimationSpeed;             // 設定された基準再生速度.
+
+		std::vector<ColliderWindow> m_ColliderWindows; // 攻撃判定の区間.
+
+		DirectX::XMFLOAT3 m_RushDirection; // 突進方向.
+
+		bool m_IsRushEnabled; // 突進するか.
+		bool m_IsTargetRush;  // 相手との接触位置まで突進するか.
+
+		float m_RushTotalDistance;   // 今回の突進距離.
+		float m_RushAppliedDistance; // 適用済みの累積移動量.
+		float m_RushPhaseRatio;      // 攻撃時間に対する踏み込み区間の割合.
 	};
 
 } // namespace PlayerState

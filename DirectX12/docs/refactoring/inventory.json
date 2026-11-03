@@ -476,16 +476,32 @@
         "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.cpp"
       ],
       "declarations": [
-        "ColliderWindow",
-        "Combat",
-        "SwordTraceTimeSample"
+        "Combat"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Combat class; co-located trace support tracked separately",
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerState::Combat"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile exit 0 without compiler warnings or errors; Player, combo stages, parry and finisher rebuilt",
+        "All 16 method bodies match after comment/whitespace removal and equivalent input threshold substitution",
+        "19 members explicitly initialized in declaration order; all 15 explicit header defaults retained and 4 implicit object defaults preserved",
+        "MSVC x64 legacy layout probe sizeof/alignof passed with Windows.h prerequisite; member order/types unchanged",
+        "Header support structs/free function unchanged; own includes and method definition order reviewed",
+        "Existing author/date preserved, State pattern confirmed, copying remains deleted through StateBase",
+        "UTF-8 BOM on both files, constructor brace columns at tab width 4, git diff --check passed",
+        "Link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: Combatの初期化と処理コメントを整理"
+      ],
+      "exceptions": [
+        "PCH-free include alone fails in existing ColliderBase.h: DEFINE_ENUM_FLAG_OPERATORS requires Windows macro definition; recorded on ColliderBase unit",
+        "GetSettingsFileName remains potentially throwing because overrides construct strings",
+        "Class remains extensible for combo and parry states; no final added",
+        "Shared trace support declarations are tracked as a separate pending unit"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/ComboInputBuffer.h",
@@ -508,7 +524,7 @@
         "UTF-8 BOM and git diff --check passed; link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: ComboInputBufferの初期化と引数説明を整理"
+        "769fe24"
       ],
       "exceptions": []
     },
@@ -1725,7 +1741,9 @@
       "reviewed_classes": [],
       "verification": [],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "Observed during Combat standalone header probe: DEFINE_ENUM_FLAG_OPERATORS not defined without Windows.h/PCH; product Debug/Release compile succeeds. Revisit self-contained includes during this class review."
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Core/CollisionInfo.h",
@@ -4395,6 +4413,27 @@
       "verification": [],
       "commits": [],
       "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.h#SwordTraceSupport",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.h"
+      ],
+      "declarations": [
+        "ColliderWindow",
+        "SwordTraceTimeSample",
+        "BuildSwordTraceTimeSamples"
+      ],
+      "discovery": "Separated from Combat class to avoid marking co-located data/functions reviewed prematurely",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [
+        "Unchanged in Combat class refactor"
+      ],
+      "commits": [],
+      "exceptions": [
+        "Preserve aggregate initialization callsites when reviewing data structures"
+      ]
     }
   ]
 }
