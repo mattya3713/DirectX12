@@ -8,7 +8,7 @@ BossCombatView::BossCombatView(Boss& Boss) noexcept
 {
 }
 
-// パリィ成立時の位置と向きの補間を開始.
+// パリィ成立時のリアクションへ移る.
 void BossCombatView::EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration, bool IsProjectile) const
 {
 	m_pBoss->EnterParryReaction(TargetPosition, TargetYawDeg, Duration, IsProjectile);

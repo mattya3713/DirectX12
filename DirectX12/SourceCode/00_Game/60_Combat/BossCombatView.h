@@ -16,13 +16,13 @@ public:
 	explicit BossCombatView(Boss& Boss) noexcept;
 	~BossCombatView() = default;
 
-	/**
-	 * @brief パリィ成立時の位置と向きの補間を開始する.
-	 * @param TargetPosition : 移動先.
-	 * @param TargetYawDeg   : 移動後の向き(度).
-	 * @param Duration       : 補間時間(秒).
-	 * @param IsProjectile   : 飛び道具のパリィか.
-	 */
+	/**********************************************************
+	* @brief     : パリィ成立時のリアクションへ移る.
+	* @param[in] : TargetPosition 移動先.
+	* @param[in] : TargetYawDeg   移動後の向き(度).
+	* @param[in] : Duration       補間時間(秒).
+	* @param[in] : IsProjectile   飛び道具のパリィか.
+	**********************************************************/
 	void EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration, bool IsProjectile = false) const;
 
 	// 位置の設定.
