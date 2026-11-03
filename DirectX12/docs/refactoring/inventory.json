@@ -3482,11 +3482,28 @@
         "CompositeNodeBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "CompositeNodeBase"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; BTTreeEditor and BTDemoEnemy consumers rebuilt",
+        "All 5 existing method bodies identical after parameter/local/container renames; field order retained, ActiveIndex=0 and empty children initialized explicitly",
+        "Debug/Release old/current CPU comparisons each match 18 rows: sequence/selector resume, completion/failure restart, child ownership/destruction and stable returned reference",
+        "CPU comparison covers reset order, reset exceptions preserving prior index, and tick exception propagation; layout and default/copy/destruction traits unchanged in each configuration",
+        "All tracked references to protected child storage were internal; vector of owned children renamed m_Children, base copy/move prohibitions retained",
+        "Two-argument evaluation helper and variadic constructor forwarding documented; Getter comment and public function order unified; no callback exception contracts tightened",
+        "Missing metadata from first introduction 0ac0fb3 on 2026/08/23; author mattya3713 and actual Composite role recorded",
+        "UTF-8 BOM and git diff --check passed; game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: CompositeNodeBaseの初期化と命名を統一"
+      ],
+      "exceptions": [
+        "Adding children still allocates and child callbacks may throw; AdoptChild/AddChild/TickChildren/Reset remain potentially throwing",
+        "Child vector allocation frequency/capacity not profiled; no performance exception or optimization claim",
+        "Protected members retained because composite subclasses may use them; declaration order and ownership unchanged"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/DecoratorNode.h",
@@ -3552,7 +3569,7 @@
         "UTF-8 BOM verified; git diff --check passed; game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BehaviorTree評価結果の値と終端を明示"
+        "a86dfc8"
       ],
       "exceptions": [
         "_MAX is a count sentinel only; no evaluation path publishes it; existing enum retained because it expresses the shared polymorphic evaluation protocol"
