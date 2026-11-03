@@ -73,6 +73,7 @@ std::string BTValidateModel(const BTTreeModel& Model)
 	return "";
 }
 
+// ノードの検索.
 const BTNodeDesc* BTTreeModel::Find(const std::string& Id) const
 {
 	for (const BTNodeDesc& node : Nodes)
@@ -82,6 +83,7 @@ const BTNodeDesc* BTTreeModel::Find(const std::string& Id) const
 	return nullptr;
 }
 
+// ノードの検索.
 BTNodeDesc* BTTreeModel::Find(const std::string& Id)
 {
 	for (BTNodeDesc& node : Nodes)
@@ -91,6 +93,7 @@ BTNodeDesc* BTTreeModel::Find(const std::string& Id)
 	return nullptr;
 }
 
+// ノードの追加.
 std::string BTTreeModel::AddNode(const std::string& Type, const std::string& Name)
 {
 	BTNodeDesc node{};
@@ -104,6 +107,7 @@ std::string BTTreeModel::AddNode(const std::string& Type, const std::string& Nam
 	return Nodes.back().Id;
 }
 
+// 親子の接続.
 bool BTTreeModel::Attach(const std::string& ParentId, const std::string& ChildId)
 {
 	BTNodeDesc* p_parent = Find(ParentId);
@@ -126,6 +130,7 @@ bool BTTreeModel::Attach(const std::string& ParentId, const std::string& ChildId
 	return true;
 }
 
+// 親子の切断.
 bool BTTreeModel::Detach(const std::string& ChildId)
 {
 	for (BTNodeDesc& node : Nodes)
@@ -140,6 +145,7 @@ bool BTTreeModel::Detach(const std::string& ChildId)
 	return false;
 }
 
+// 親IDの検索.
 std::string BTTreeModel::FindParentId(const std::string& ChildId) const
 {
 	for (const BTNodeDesc& node : Nodes)
@@ -152,6 +158,7 @@ std::string BTTreeModel::FindParentId(const std::string& ChildId) const
 	return "";
 }
 
+// 部分木の削除.
 bool BTTreeModel::DeleteSubtree(const std::string& Id)
 {
 	if (Id == RootId || Id.empty()) { return false; } // 根と未定義は削除しない.
@@ -174,6 +181,7 @@ bool BTTreeModel::DeleteSubtree(const std::string& Id)
 	return true;
 }
 
+// 部分木の複製.
 std::string BTTreeModel::DuplicateSubtree(const std::string& Id)
 {
 	BTNodeDesc* p_source = Find(Id);
@@ -213,11 +221,13 @@ std::string BTTreeModel::DuplicateSubtree(const std::string& Id)
 	return new_root_id;
 }
 
-bool BTTreeModel::IsConnected() const noexcept
+// ツリー全体の接続を確認.
+bool BTTreeModel::IsConnected() const
 {
 	return BTValidateModel(*this).empty();
 }
 
+// JSONへの変換.
 nlohmann::json BTTreeModel::ToJson() const
 {
 	nlohmann::json nodes = nlohmann::json::array();
@@ -242,6 +252,7 @@ nlohmann::json BTTreeModel::ToJson() const
 	};
 }
 
+// JSONからの復元.
 void BTTreeModel::FromJson(const nlohmann::json& Data)
 {
 	Nodes.clear();

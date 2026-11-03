@@ -46,20 +46,38 @@ int BTMaxChildren(const std::string& Type);
 // モデル全体の妥当性検証(全ノード到達可能・子数上限・種別不明等). 問題の説明を返す(無ければ空).
 std::string BTValidateModel(const class BTTreeModel& Model);
 
-class BTTreeModel
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : エディタのツリー構造を管理する.
+**********************************************************************************/
+class BTTreeModel final
 {
 public:
-	std::vector<BTNodeDesc> Nodes;
-	std::string             RootId;
+	BTTreeModel()
+		: Nodes	{ }
+		, RootId	{ }
+	{
+	}
 
 	// ノード検索(見つからなければnullptr).
 	const BTNodeDesc* Find(const std::string& Id) const;
 	BTNodeDesc*       Find(const std::string& Id);
 
-	// 新規ノードを追加する(IDは自動採番). 追加したIDを返す.
+	/**
+	 * @brief 新規ノードを追加する.
+	 * @param Type : ノードの種類.
+	 * @param Name : 表示名。空なら種類を使う.
+	 * @return 追加したノードのID.
+	 */
 	std::string AddNode(const std::string& Type, const std::string& Name);
 
-	// 指定ノードを親の子リストへ接続する(子数上限に達していたらfalse).
+	/**
+	 * @brief ノードを親へ接続する.
+	 * @param ParentId : 接続先の親ID.
+	 * @param ChildId  : 接続する子ID.
+	 * @return 接続できたらtrue.
+	 */
 	bool Attach(const std::string& ParentId, const std::string& ChildId);
 
 	// 親の子リストから外す(ノード自体は消さない). 親が見つからなければfalse.
@@ -75,9 +93,13 @@ public:
 	std::string DuplicateSubtree(const std::string& Id);
 
 	// 根が存在し、全ノードが根から到達可能か.
-	bool IsConnected() const noexcept;
+	bool IsConnected() const;
 
-	// ---- JSON変換 ----
+	// JSONへの変換.
 	nlohmann::json ToJson() const;
 	void           FromJson(const nlohmann::json& Data);
+
+public:
+	std::vector<BTNodeDesc> Nodes;  // ノード一覧.
+	std::string             RootId; // 根ノードのID.
 };

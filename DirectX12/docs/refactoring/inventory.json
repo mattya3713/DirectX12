@@ -3500,11 +3500,24 @@
         "BTTreeModel"
       ],
       "discovery": "BTTreeModel; BTNodeDesc and free functions tracked separately",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BTTreeModel"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; editor and model rebuilt",
+        "CPU checks passed for node creation, attachment, cycle rejection, duplication, JSON round trip, deletion and detachment",
+        "Constructor initializes existing public members empty in the original declaration order; public access retained for existing editor consumers",
+        "UTF-8 BOM and git diff --check verified; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BTTreeModelの初期化と例外指定を整理"
+      ],
+      "exceptions": [
+        "IsConnected previously declared noexcept despite allocation in validation; noexcept removed so allocation failure propagates instead of terminating",
+        "Public data remains public for existing editor and serialization consumers; related free functions remain a separate pending unit",
+        "Explicit constructor removes aggregate status; existing callers recompiled, no external ABI compatibility asserted"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/CompositeNodeBase.h",
