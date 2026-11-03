@@ -1131,12 +1131,12 @@
         "Boss",
         "BossDefeatedEvent"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Boss death ragdoll setup and bone coordinate conversion reviewed; remaining Boss code requires review",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Static review showed no SetDefinition caller and model-space bone positions mixed with world-space fallback; Boss now supplies definition and calls MeshObject world-space conversion; Debug/Release ClCompile and RagdollComponent tests passed"],
+      "commits": ["subject: ボスのラグドール初期化を修正"],
+      "exceptions": ["Boss death path and actual bone-name coverage not tested in game; body matrices are not currently applied to the rendered skeleton", "Remaining Boss declarations and behavior require review; full game link not tested"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowball.h",
@@ -5557,7 +5557,7 @@
       "reviewed_classes": [],
       "verification": ["Standalone Debug/Release /W4 /WX tests cover activation, gravity, parent distance, translation matrices and deactivation; Debug/Release x64 ClCompile passed", "Active parent changes reproduced differing physics before fix; snapshot tests cover parent changes, bone addition and reactivation in Debug/Release; project Debug/Release ClCompile passed"],
       "commits": ["subject: ラグドール状態の初期化と説明を整理", "subject: ラグドール活性中の親子関係を保持"],
-      "exceptions": ["BodyState retains member initializers to preserve aggregate initialization", "Definition remains non-owning and must stay alive when accessed or reactivated", "Boss::ActivateDeathRagdoll passes model-space positions where fallback uses world-space position; investigate and test coordinate conversion separately", "Game runtime and full link not tested"]
+      "exceptions": ["BodyState retains member initializers to preserve aggregate initialization", "Definition remains non-owning and must stay alive when accessed or reactivated", "Boss setup now uses MeshObject world-space conversion; actual death path and bone-name coverage not verified", "Game runtime and full link not tested"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollDefinition.h",

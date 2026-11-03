@@ -465,14 +465,14 @@ bool Boss::ActivateDeathRagdoll()
 	}
 #endif
 
+	m_Ragdoll.SetDefinition(&s_Definition);
+
 	// 実ボーンワールド位置からの引き継ぎ(取得できないボーンはBoss位置で代用).
 	std::vector<DirectX::XMFLOAT3> pose(s_Definition.Bones.size(), GetPosition());
-	MmdlActor* p_actor = GetMmdlActor();
 	for (size_t i = 0; i < pose.size(); ++i)
 	{
 		DirectX::XMFLOAT3 bone_pos{};
-		if (p_actor &&
-		    p_actor->TryGetBoneModelPosition(s_Definition.Bones[i].BoneName, bone_pos))
+		if (TryGetBoneWorldPosition(s_Definition.Bones[i].BoneName, bone_pos))
 		{
 			pose[i] = bone_pos;
 		}
