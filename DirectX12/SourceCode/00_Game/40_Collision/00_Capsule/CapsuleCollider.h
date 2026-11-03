@@ -63,20 +63,20 @@ public:
 	// 軌跡との水平距離の2乗を算出.
 	float DistanceToSweepXZSq(const DirectX::XMFLOAT3& Position) const noexcept;
 
-	/**
-	 * @brief 瞬間移動の前後を分けて記録.
-	 * @param Before        : 消失直前の姿勢.
-	 * @param After         : 再出現直後の姿勢.
-	 * @param FrameFraction : フレーム内の切り替わり位置(0〜1).
-	 * @return 記録できたらtrue.
-	 */
+	/**********************************************************
+	* @brief     : 瞬間移動の前後を分けて記録.
+	* @param[in] : Before        消失直前の姿勢.
+	* @param[in] : After         再出現直後の姿勢.
+	* @param[in] : FrameFraction フレーム内の切り替わり位置(0〜1).
+	* @return    : bool 記録できたらtrue.
+	**********************************************************/
 	bool SetMotionBreak(const Pose& Before, const Pose& After, float FrameFraction) noexcept;
 
-	/**
-	 * @brief 今フレームの判定軌跡を登録.
-	 * @param Samples : 時間順の線分列. 空や上限超過は不可.
-	 * @return 登録できたらtrue. 不正な要求でも通常姿勢の判定には戻さない.
-	 */
+	/**********************************************************
+	* @brief     : 今フレームの判定軌跡を登録.
+	* @param[in] : Samples 時間順の線分列. 空や上限超過は不可.
+	* @return    : bool 登録できたらtrue. 不正な要求でも通常姿勢の判定には戻さない.
+	**********************************************************/
 	bool SetSampledTrace(std::span<const SegmentSample> Samples) noexcept;
 
 	// 形状種別の設定.
@@ -143,11 +143,11 @@ public:
 	// 中心線分の終点の設定.
 	DirectX::XMVECTOR GetSegmentEnd() const noexcept;
 
-	/**
-	 * @brief 中心線分の両端をワールド座標で算出.
-	 * @param OutStart : 始点の出力先.
-	 * @param OutEnd   : 終点の出力先.
-	 */
+	/**********************************************************
+	* @brief      : 中心線分の両端をワールド座標で算出.
+	* @param[out] : OutStart 始点の出力先.
+	* @param[out] : OutEnd   終点の出力先.
+	**********************************************************/
 	void GetSegment(DirectX::XMVECTOR& OutStart, DirectX::XMVECTOR& OutEnd) const noexcept;
 
 	// 軌跡を含む外接球半径の設定.
