@@ -29,12 +29,12 @@ namespace BossState {
 		// 接近から回り込みまでの区間.
 		enum class ePhase : uint8_t { Start = 0, Run, Stop, Strafe, _MAX };
 
-		/**
-		 * @brief 移動モーションを再生.
-		 * @param ClipName : クリップ名.
-		 * @param Loop     : ループするか.
-		 * @param Speed    : 再生速度の倍率.
-		 */
+		/**********************************************************
+		* @brief     : 移動モーションを再生.
+		* @param[in] : ClipName クリップ名.
+		* @param[in] : Loop     ループするか.
+		* @param[in] : Speed    再生速度の倍率.
+		**********************************************************/
 		void PlayMovementClip(const char* ClipName, bool Loop, float Speed) const;
 
 		// 相手へ正対.
