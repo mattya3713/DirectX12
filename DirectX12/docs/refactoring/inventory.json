@@ -5299,12 +5299,12 @@
       "declarations": [
         "IHealthSystem"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "IHealthSystem; HealthSystem implementation and Character composition reviewed",
+      "status": "committed",
+      "reviewed_classes": ["IHealthSystem"],
+      "verification": ["Type aliases retain identical callback signatures and public access; virtual functions and exception specifications unchanged", "Debug/Release x64 ClCompile; BOM and diff checked; game link and runtime not verified"],
+      "commits": ["subject: IHealthSystemの公開型を整理"],
+      "exceptions": ["Callbacks may throw; damage and callback methods remain without noexcept"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Localization/LocalizationTable.h",

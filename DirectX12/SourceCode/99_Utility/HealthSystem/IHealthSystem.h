@@ -12,9 +12,10 @@ class IHealthSystem
 {
 public:
 	// 引数は要求されたダメージ量. HPの実減少量とは限らない.
-	typedef std::function<void(float)> DamageCallback;
-	typedef std::function<void()> DeathCallback;
+	using DamageCallback = std::function<void(float)>;
+	using DeathCallback = std::function<void()>;
 
+public:
 	virtual ~IHealthSystem() = default;
 
 	// 最大HPの取得.
