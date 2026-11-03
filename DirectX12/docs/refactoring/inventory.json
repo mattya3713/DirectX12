@@ -1178,7 +1178,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BossのDeadコメントと宣言を整理"
+        "c34618c"
       ],
       "exceptions": [
         "Enter calls animation/ragdoll operations not guaranteed noexcept; original exception contract retained"
@@ -1194,11 +1194,28 @@
         "ParryReaction"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BossState::ParryReaction"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile exit 0, no compiler warnings or errors",
+        "Standalone header /W3 /WX and legacy sizeof/alignof comparison passed on MSVC x64",
+        "All 5 method bodies unchanged after comment/whitespace removal; reordered to match header",
+        "7 header defaults and all constructor arguments retained in declaration order",
+        "Private phase values remain 0..4; _MAX=5; no serialization or external phase access found",
+        "Existing author/date preserved, State pattern and literal GetStateID noexcept verified",
+        "Both C++ files UTF-8 BOM and git diff --check passed",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: ParryReactionの初期化とコメントを整理"
+      ],
+      "exceptions": [
+        "Private phase enum retained; changed base to uint8_t with size/alignment check, not a claim of general ABI compatibility",
+        "Pause clip pointer remains non-owning; current callsite passes string literals",
+        "Animation functions can throw; lifecycle exception contract preserved"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/BossStateBase.h",

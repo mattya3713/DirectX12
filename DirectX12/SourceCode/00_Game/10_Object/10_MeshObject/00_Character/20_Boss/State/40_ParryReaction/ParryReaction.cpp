@@ -4,8 +4,8 @@
 #include <cmath>
 #include <stdexcept>
 
-#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
 #include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
 #include "99_Utility/DirectXMath/DirectXMathExpansion.h"
 #include "99_Utility/Math/Easing/Easing.h"
 
@@ -18,24 +18,34 @@ namespace {
 
 namespace BossState {
 
+// 初期化.
 ParryReaction::ParryReaction(Boss* pOwner, const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration,
 	bool DelayedReaction, const char* pPauseClip, float PauseSeconds) noexcept
-	: BossStateBase(pOwner)
-	, m_TargetPosition { TargetPosition }
-	, m_TargetYawDeg   { TargetYawDeg }
-	, m_Duration       { Duration }
-	, m_IsDelayedReaction { DelayedReaction }
-	, m_pPauseClip { pPauseClip }
-	, m_PauseSeconds { PauseSeconds }
+	: BossStateBase			( pOwner )
+	, m_StartPosition		{}
+	, m_TargetPosition		{ TargetPosition }
+	, m_TargetYawDeg			{ TargetYawDeg }
+	, m_Duration			{ Duration }
+	, m_ElapsedTime			{ 0.0f }
+	, m_IsDelayedReaction	{ DelayedReaction }
+	, m_pPauseClip			{ pPauseClip }
+	, m_PauseSeconds		{ PauseSeconds }
+	, m_Phase				{ Phase::Freeze }
+	, m_PhaseElapsed		{ 0.0f }
+	, m_AnimationDuration	{ 0.0f }
+	, m_AnimationSpeed		{ 1.0f }
+	, m_KnockBackVelocity	{ 0.0f, 0.0f, 0.0f }
 {
 }
 
+// 接触姿勢で静止する準備.
 void ParryReaction::Enter()
 {
 	m_ElapsedTime   = 0.0f;
 	m_StartPosition = GetBoss()->GetPosition();
 	m_Phase = Phase::Freeze;
 	m_PhaseElapsed = 0.0f;
+	// 接触時のフレームで止める.
 	if (m_pPauseClip) { BeginAttackClip(m_pPauseClip); }
 	else { m_PauseSeconds = GetBoss()->GetCurrentAnimationSeconds(); }
 	const float duration = GetBoss()->GetCurrentAnimationDurationSeconds();
@@ -52,34 +62,37 @@ void ParryReaction::Enter()
 	GetBoss()->SetAttackColliderActive(false); // パリィされた硬直中は攻撃判定を出さない.
 }
 
+// 位置合わせとリアクションの更新.
 void ParryReaction::Update()
 {
-	// 反撃不能は硬直全体の保証事項なので毎フレーム再無効化する(他系統の有効化があっても上書きする).
+	// 硬直中は他の処理が有効化しても攻撃判定を止める.
 	GetBoss()->SetAttackColliderActive(false);
 
+	// 位置合わせはゲーム時間、モーションは実時間で進める.
 	const float delta_time = GameTime::GetDeltaTime();
 	const float animation_delta = GameTime::GetUnscaledDeltaTime();
 	if (!std::isfinite(delta_time) || delta_time < 0.0f || !std::isfinite(animation_delta) || animation_delta < 0.0f) { return; }
 	m_ElapsedTime += delta_time;
 	UpdateAnimation(animation_delta);
 
-	// 硬直中に攻撃を命中させた分の吹き飛び(Boss::OnDamagedが積んだ要求を消費する).
+	// 硬直中に受けた吹き飛び要求を消費.
 	const DirectX::XMFLOAT3 knock_back = GetBoss()->ConsumePendingStaggerKnockBack();
 	m_KnockBackVelocity.x += knock_back.x;
 	m_KnockBackVelocity.z += knock_back.z;
 
+	// 目標位置と向きへ補間.
 	GetBoss()->RotateToTarget(m_TargetYawDeg, PARRY_REACTION_ROTATE_SPEED);
 
 	const float clamped_time = std::min(m_ElapsedTime, m_Duration);
 	DirectX::XMFLOAT3 position = {};
 	MyEasing::UpdateEasing(MyEasing::Type::OutCubic, clamped_time, m_Duration, m_StartPosition, m_TargetPosition, position);
 
-	// 吹き飛び残速をEasing位置へ上乗せ(SetPositionは絶対指定のため、ここで足さないと毎フレーム消える).
+	// 絶対位置を設定するため、吹き飛び残速を毎フレーム上乗せ.
 	position.x += m_KnockBackVelocity.x * delta_time;
 	position.z += m_KnockBackVelocity.z * delta_time;
 	GetBoss()->SetPosition(position);
 
-	// 残速を指数減衰させる(フレームレート非依存).
+	// フレームレートに依存しない減衰.
 	const float damp = std::exp(-STAGGER_KNOCK_BACK_DAMPING * delta_time);
 	m_KnockBackVelocity.x *= damp;
 	m_KnockBackVelocity.z *= damp;
@@ -90,16 +103,14 @@ void ParryReaction::Update()
 	}
 }
 
-void ParryReaction::SelectAnimation(const char* pClipName, float Speed)
+// 攻撃判定と再生速度を戻す.
+void ParryReaction::Exit()
 {
-	BeginAttackClip(pClipName);
-	m_AnimationDuration = GetBoss()->GetCurrentAnimationDurationSeconds();
-	if (!std::isfinite(m_AnimationDuration) || m_AnimationDuration <= 0.0f) {
-		throw std::runtime_error("Parry reaction clip unavailable.");
-	}
-	m_AnimationSpeed = Speed;
+	GetBoss()->SetAttackColliderActive(false);
+	GetBoss()->SetAnimPlaybackSpeed(1.0f);
 }
 
+// 静止・被弾・復帰の再生を進める.
 void ParryReaction::UpdateAnimation(float Delta)
 {
 	float remaining = Delta;
@@ -141,10 +152,15 @@ void ParryReaction::UpdateAnimation(float Delta)
 	}
 }
 
-void ParryReaction::Exit()
+// リアクションのモーションを選択.
+void ParryReaction::SelectAnimation(const char* pClipName, float Speed)
 {
-	GetBoss()->SetAttackColliderActive(false);
-	GetBoss()->SetAnimPlaybackSpeed(1.0f);
+	BeginAttackClip(pClipName);
+	m_AnimationDuration = GetBoss()->GetCurrentAnimationDurationSeconds();
+	if (!std::isfinite(m_AnimationDuration) || m_AnimationDuration <= 0.0f) {
+		throw std::runtime_error("Parry reaction clip unavailable.");
+	}
+	m_AnimationSpeed = Speed;
 }
 
 } // namespace BossState
