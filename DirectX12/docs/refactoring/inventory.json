@@ -1608,18 +1608,32 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossJumpOnly.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossJumpOnly.h"
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossJumpOnly.h",
+        "DirectX12/Tools/Tests/LegacyBossJumpOnlyTest.cpp"
       ],
       "declarations": [
         "Frame",
         "LegacyBossJumpOnly"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacyBossJumpOnly",
+        "LegacyBossJumpOnly::Frame"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "LegacyBossJumpOnlyTest passed MSVC /Od and /O2 with /W4 /WX; phase boundaries, landing crossing, and placement covered",
+        "BOM and diff check passed; actual collision and rendering not verified"
+      ],
+      "commits": [
+        "31a750f",
+        "subject: refactor: ボス跳躍計算を整理"
+      ],
+      "exceptions": [
+        "Public timing constants and phase representation retained for compatibility",
+        "Nested Frame aggregate defaults retained to preserve partial initialization"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossLaser.h",
@@ -6177,11 +6191,10 @@
         "BOM and diff check passed; gameplay and linking not verified"
       ],
       "commits": [
-        "subject: refactor: ジャンプ状態の情報を整理"
+        "31a750f"
       ],
       "exceptions": [
-        "Default member initializers retained to preserve aggregate and partial initialization semantics",
-        "Owning calculation class remains pending"
+        "Default member initializers retained to preserve aggregate and partial initialization semantics"
       ]
     }
   ]
