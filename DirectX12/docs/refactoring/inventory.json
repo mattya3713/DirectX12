@@ -2411,21 +2411,24 @@
         "EnemyDefinition"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "EnemyDefinition"
       ],
       "verification": [
         "EnemyDefinitionTest /MDd /W4 /WX passed for validation, aggregate status and JSON roundtrip",
         "Debug/Release x64 ClCompile exit 0",
-        "Full game link and runtime not verified"
+        "Full game link and runtime not verified",
+        "EnemyDefinitionTest /MDd /W4 /WX passed after comment-only changes; diff inspected"
       ],
       "commits": [
-        "subject: fix: 敵定義の非有限値を拒否"
+        "79ca50f",
+        "subject: docs: 敵定義の項目とJSON変換を整理"
       ],
       "exceptions": [
-        "Default member initializers retained for aggregate compatibility",
-        "Remaining member comments and JSON helper conventions need review"
+        "Default member initializers retained for aggregate initialization used in catalog",
+        "ADL JSON functions retained with existing serialization keys",
+        "Full game link and runtime not verified"
       ]
     },
     {

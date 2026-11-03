@@ -16,8 +16,8 @@ struct EnemyDefinition
 	std::string Id;           // 種別ID(カタログ検索キー. 例: "goblin", "goblin_fast").
 	std::string DisplayName;  // デバッグ表示用の名前.
 	std::string ModelId;      // 使用モデルの識別子(将来ResourceCatalogから解決).
-	float       MaxHP        = 100.0f;
-	float       MoveSpeed    = 3.0f;
+	float       MaxHP        = 100.0f; // 最大HP.
+	float       MoveSpeed    = 3.0f;   // 移動速度.
 	std::string AttackRef;    // 攻撃定義への参照キー(将来の攻撃カタログ用. 空なら攻撃なし).
 	std::string RagdollDefID; // Ragdoll定義への参照キー(空ならRagdoll無効).
 
@@ -28,7 +28,11 @@ struct EnemyDefinition
 	}
 };
 
-// nlohmann相互変換(ADL. 欠損キーは既定値で補完する).
+/**
+ * @brief : JSONから敵定義を読み込む(欠損項目は既定値を使う).
+ * @param Data : 読み込むJSON.
+ * @param Def : 出力先の敵定義.
+ */
 inline void from_json(const nlohmann::json& Data, EnemyDefinition& Def)
 {
 	Def.Id          = Data.value("Id", std::string());
@@ -40,6 +44,11 @@ inline void from_json(const nlohmann::json& Data, EnemyDefinition& Def)
 	Def.RagdollDefID = Data.value("RagdollDefId", std::string());
 }
 
+/**
+ * @brief : 敵定義をJSONに変換する.
+ * @param Data : 出力先のJSON.
+ * @param Def : 変換する敵定義.
+ */
 inline void to_json(nlohmann::json& Data, const EnemyDefinition& Def)
 {
 	Data["Id"]          = Def.Id;
