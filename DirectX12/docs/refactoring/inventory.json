@@ -3918,7 +3918,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: StateBaseの宣言とコメントを規約へ統一"
+        "663bf9a"
       ],
       "exceptions": [
         "Template definitions remain in the header for instantiation",
@@ -3934,11 +3934,24 @@
         "StateMachine"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "StateMachine"
+      ],
+      "verification": [
+        "Debug x64 ClCompile: exit 0, no compiler diagnostics",
+        "Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "Code comparison: only template parameter rename and comments/whitespace",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: StateMachineの宣言とコメントを規約へ統一"
+      ],
+      "exceptions": [
+        "Template definitions remain in the header for instantiation",
+        "ChangeState retains shared_ptr by value to preserve ownership during Exit callbacks",
+        "operator bool retains implicit conversion for compatibility"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/String/FilePath/FilePath.h",

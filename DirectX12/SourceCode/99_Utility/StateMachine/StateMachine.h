@@ -11,13 +11,13 @@
 * @pattern   : State.
 **********************************************************************************/
 
-template<typename FSM_Owner>
+template<typename FsmOwner>
 class StateMachine final
 {
 public:
-	explicit StateMachine(FSM_Owner* pOwner) noexcept
-		: m_pOwner         { pOwner }
-		, m_spCurrentState {}
+	explicit StateMachine(FsmOwner* pOwner) noexcept
+		: m_pOwner			{ pOwner }
+		, m_spCurrentState	{}
 	{
 	}
 
@@ -28,15 +28,19 @@ public:
 	StateMachine(StateMachine&&)                 = delete;
 	StateMachine& operator=(StateMachine&&)      = delete;
 
-	// 状態を変更する.
-	void ChangeState(std::shared_ptr<StateBase<FSM_Owner>> spNewState)
+	/**
+	 * @brief 現在のステートを切り替える.
+	 * @param spNewState: 次のステート. nullptrなら現在のステートを解除する.
+	 */
+	void ChangeState(std::shared_ptr<StateBase<FsmOwner>> spNewState)
 	{
-		// 現在のステートが存在し、遷移を許可していない場合は変更を拒否する.
+		// 現在のステートが遷移を許可するまで待つ.
 		if (m_spCurrentState && !m_spCurrentState->CanChangeState())
 		{
 			return;
 		}
 
+		// 終了処理を済ませてから次のステートへ切り替える.
 		if (m_spCurrentState)
 		{
 			m_spCurrentState->Exit();
@@ -51,19 +55,16 @@ public:
 		}
 	}
 
-	// 更新処理.
 	void Update()
 	{
 		if (m_spCurrentState) { m_spCurrentState->Update(); }
 	}
 
-	// Updateの後に呼ばれる更新処理.
 	void LateUpdate()
 	{
 		if (m_spCurrentState) { m_spCurrentState->LateUpdate(); }
 	}
 
-	// 描画処理.
 	void Draw()
 	{
 		if (m_spCurrentState) { m_spCurrentState->Draw(); }
@@ -73,10 +74,11 @@ public:
 	operator bool() const noexcept { return m_spCurrentState != nullptr; }
 
 #if _DEBUG
-	const StateBase<FSM_Owner>* GetDebugCurrentState() const noexcept { return m_spCurrentState.get(); }
+	// CurrentStateの設定.
+	const StateBase<FsmOwner>* GetDebugCurrentState() const noexcept { return m_spCurrentState.get(); }
 #endif
 
 private:
-	FSM_Owner*                            m_pOwner;			// 所有者(非所有).
-	std::shared_ptr<StateBase<FSM_Owner>> m_spCurrentState;	// 現在のステート.
+	FsmOwner*                          m_pOwner;           // 所有者(非所有).
+	std::shared_ptr<StateBase<FsmOwner>> m_spCurrentState; // 現在のステート.
 };
