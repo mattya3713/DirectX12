@@ -1,0 +1,4066 @@
+{
+  "schema_version": 1,
+  "baseline": "6580693",
+  "inventory_date": "2026-11-03",
+  "scope": "All tracked first-party C++ headers and implementations; recheck git ls-files before completion",
+  "included_file_count": 394,
+  "excluded_files": [
+    {
+      "path": "DirectX12/Data/Library/ImGui/imconfig.h",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imgui.cpp",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imgui.h",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imgui_demo.cpp",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imgui_draw.cpp",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imgui_impl_dx12.cpp",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imgui_impl_dx12.h",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imgui_impl_win32.cpp",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imgui_impl_win32.h",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imgui_internal.h",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imgui_tables.cpp",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imgui_widgets.cpp",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imstb_rectpack.h",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imstb_textedit.h",
+      "reason": "Third-party library"
+    },
+    {
+      "path": "DirectX12/Data/Library/ImGui/imstb_truetype.h",
+      "reason": "Third-party library"
+    }
+  ],
+  "environment": {
+    "link_status": "unverified",
+    "known_issue": "LNK1101 MSPDB140.DLL version mismatch in preceding Debug and Release full builds",
+    "runtime_status": "not_run"
+  },
+  "units": [
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_GameLoop/Main.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_GameLoop/Main.h",
+        "DirectX12/SourceCode/00_Game/00_GameLoop/Main.cpp"
+      ],
+      "declarations": [
+        "Main"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.h",
+        "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.cpp"
+      ],
+      "declarations": [
+        "GameTime",
+        "ScopedDeltaScale"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/00_Base/SceneBase.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/00_Base/SceneBase.h"
+      ],
+      "declarations": [
+        "SceneBase"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/00_Title/TitleScene.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/00_Title/TitleScene.h"
+      ],
+      "declarations": [
+        "MotionKey",
+        "MotionTrack",
+        "TitleScene"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.h",
+        "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.cpp"
+      ],
+      "declarations": [
+        "LevelPrimitiveInstance",
+        "MainScene"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/AnimationTuning/AnimationTuningScene.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/AnimationTuning/AnimationTuningScene.h",
+        "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/AnimationTuning/AnimationTuningScene.cpp"
+      ],
+      "declarations": [
+        "AnimationTuningScene"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/GameplayReplayScene.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/GameplayReplayScene.h"
+      ],
+      "declarations": [
+        "CounterSnapshot",
+        "GameplayReplayScene",
+        "RetryObserver",
+        "RetrySnapshot",
+        "TitleSnapshot",
+        "UpdateSample"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/MotionCompareScene.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/MotionCompareScene.h",
+        "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/MotionCompareScene.cpp"
+      ],
+      "declarations": [
+        "MotionCompareScene"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/PlayerAnimationProbeScene.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/PlayerAnimationProbeScene.h"
+      ],
+      "declarations": [
+        "BufferedProbeLogs",
+        "CpuTraceRecorder",
+        "CpuTraceScope",
+        "PlayerAnimationProbeScene",
+        "Record"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h"
+      ],
+      "declarations": [
+        "LevelDesc",
+        "LevelEnemySpawnDesc",
+        "LevelObjectDesc",
+        "LevelPrimitiveDesc",
+        "LevelSpawnDesc"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h"
+      ],
+      "declarations": [
+        "LevelLintIssue",
+        "LevelLintReport",
+        "Options"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/SceneManager.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/SceneManager.h",
+        "DirectX12/SourceCode/00_Game/00_Scene/SceneManager.cpp"
+      ],
+      "declarations": [
+        "SceneManager"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/00_Base/GameObject.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/00_Base/GameObject.h",
+        "DirectX12/SourceCode/00_Game/10_Object/00_Base/GameObject.cpp"
+      ],
+      "declarations": [
+        "GameObject"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.cpp"
+      ],
+      "declarations": [
+        "Player"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h"
+      ],
+      "declarations": [
+        "ComboEconomyKey",
+        "FinisherKey",
+        "MovementKey"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/00_Idle/Idle.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/00_Idle/Idle.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/00_Idle/Idle.cpp"
+      ],
+      "declarations": [
+        "Idle"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/10_Run/DirectionalRunBlend.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/10_Run/DirectionalRunBlend.h"
+      ],
+      "declarations": [
+        "Sample"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/10_Run/Run.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/10_Run/Run.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/10_Run/Run.cpp"
+      ],
+      "declarations": [
+        "Run"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/00_AttackCombo_0/AttackCombo_0.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/00_AttackCombo_0/AttackCombo_0.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/00_AttackCombo_0/AttackCombo_0.cpp"
+      ],
+      "declarations": [
+        "AttackCombo_0"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/10_AttackCombo_1/AttackCombo_1.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/10_AttackCombo_1/AttackCombo_1.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/10_AttackCombo_1/AttackCombo_1.cpp"
+      ],
+      "declarations": [
+        "AttackCombo_1"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/20_AttackCombo_2/AttackCombo_2.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/20_AttackCombo_2/AttackCombo_2.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/20_AttackCombo_2/AttackCombo_2.cpp"
+      ],
+      "declarations": [
+        "AttackCombo_2"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/30_Parry/Parry.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/30_Parry/Parry.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/30_Parry/Parry.cpp"
+      ],
+      "declarations": [
+        "Parry"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.cpp"
+      ],
+      "declarations": [
+        "ColliderWindow",
+        "Combat",
+        "SwordTraceTimeSample"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/ComboInputBuffer.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/ComboInputBuffer.h"
+      ],
+      "declarations": [
+        "ComboInputBuffer"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/00_DodgeExecute/DodgeExecute.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/00_DodgeExecute/DodgeExecute.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/00_DodgeExecute/DodgeExecute.cpp"
+      ],
+      "declarations": [
+        "DodgeExecute"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeBase.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeBase.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeBase.cpp"
+      ],
+      "declarations": [
+        "DodgeBase"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeRootMotion.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeRootMotion.h"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/40_KnockBack/KnockBack.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/40_KnockBack/KnockBack.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/40_KnockBack/KnockBack.cpp"
+      ],
+      "declarations": [
+        "KnockBack"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/50_SpecialMove/SpecialMove.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/50_SpecialMove/SpecialMove.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/50_SpecialMove/SpecialMove.cpp"
+      ],
+      "declarations": [
+        "SpecialMove"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateBase.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateBase.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateBase.cpp"
+      ],
+      "declarations": [
+        "PlayerStateBase"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateID.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateID.h"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/Enemy.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/Enemy.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/Enemy.cpp"
+      ],
+      "declarations": [
+        "Enemy"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/00_Idle/Idle.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/00_Idle/Idle.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/00_Idle/Idle.cpp"
+      ],
+      "declarations": [
+        "Idle"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/10_Chase/Chase.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/10_Chase/Chase.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/10_Chase/Chase.cpp"
+      ],
+      "declarations": [
+        "Chase"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/20_Attack/Attack.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/20_Attack/Attack.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/20_Attack/Attack.cpp"
+      ],
+      "declarations": [
+        "Attack"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/30_Dead/Dead.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/30_Dead/Dead.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/30_Dead/Dead.cpp"
+      ],
+      "declarations": [
+        "Dead"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/EnemyStateBase.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/EnemyStateBase.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/EnemyStateBase.cpp"
+      ],
+      "declarations": [
+        "EnemyStateBase"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/EnemyStateID.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/EnemyStateID.h"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.cpp"
+      ],
+      "declarations": [
+        "Boss",
+        "BossDefeatedEvent"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowball.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowball.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowball.cpp"
+      ],
+      "declarations": [
+        "LegacySnowball"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowballMotion.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowballMotion.h"
+      ],
+      "declarations": [
+        "LegacySnowballMotion"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/00_Idle/Idle.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/00_Idle/Idle.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/00_Idle/Idle.cpp"
+      ],
+      "declarations": [
+        "Idle"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/10_Move/Move.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/10_Move/Move.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/10_Move/Move.cpp"
+      ],
+      "declarations": [
+        "Move"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/20_Attack/Attack.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/20_Attack/Attack.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/20_Attack/Attack.cpp"
+      ],
+      "declarations": [
+        "Attack"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/21_Attack2/Attack2.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/21_Attack2/Attack2.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/21_Attack2/Attack2.cpp"
+      ],
+      "declarations": [
+        "Attack2"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/22_BeamAttack/BeamAttack.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/22_BeamAttack/BeamAttack.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/22_BeamAttack/BeamAttack.cpp"
+      ],
+      "declarations": [
+        "BeamAttack"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/23_JumpAttack/JumpAttack.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/23_JumpAttack/JumpAttack.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/23_JumpAttack/JumpAttack.cpp"
+      ],
+      "declarations": [
+        "JumpAttack"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/24_SpinAttack/SpinAttack.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/24_SpinAttack/SpinAttack.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/24_SpinAttack/SpinAttack.cpp"
+      ],
+      "declarations": [
+        "SpinAttack"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/25_MoveContinue/MoveContinue.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/25_MoveContinue/MoveContinue.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/25_MoveContinue/MoveContinue.cpp"
+      ],
+      "declarations": [
+        "MoveContinue"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/26_Shout/Shout.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/26_Shout/Shout.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/26_Shout/Shout.cpp"
+      ],
+      "declarations": [
+        "Shout"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/27_JumpOnly/JumpOnly.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/27_JumpOnly/JumpOnly.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/27_JumpOnly/JumpOnly.cpp"
+      ],
+      "declarations": [
+        "JumpOnly"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/28_Throwing/Throwing.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/28_Throwing/Throwing.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/28_Throwing/Throwing.cpp"
+      ],
+      "declarations": [
+        "Throwing"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/30_Dead/Dead.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/30_Dead/Dead.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/30_Dead/Dead.cpp"
+      ],
+      "declarations": [
+        "Dead"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/40_ParryReaction/ParryReaction.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/40_ParryReaction/ParryReaction.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/40_ParryReaction/ParryReaction.cpp"
+      ],
+      "declarations": [
+        "ParryReaction"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/BossStateBase.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/BossStateBase.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/BossStateBase.cpp"
+      ],
+      "declarations": [
+        "BossStateBase"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/BossStateID.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/BossStateID.h"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossDecision.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossDecision.h"
+      ],
+      "declarations": [
+        "Choice"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossJumpOnly.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossJumpOnly.h"
+      ],
+      "declarations": [
+        "Frame",
+        "LegacyBossJumpOnly"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossLaser.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossLaser.h"
+      ],
+      "declarations": [
+        "LegacyBossLaser",
+        "Shape"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossRootMotion.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossRootMotion.h"
+      ],
+      "declarations": [
+        "LegacyBossRootMotion"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossShout.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossShout.h"
+      ],
+      "declarations": [
+        "LegacyBossShout",
+        "Shape"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h"
+      ],
+      "declarations": [
+        "LegacyBossSpin",
+        "TimeSample",
+        "Window"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossStomp.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossStomp.h"
+      ],
+      "declarations": [
+        "LegacyBossStomp",
+        "TimeSample",
+        "Window"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.cpp"
+      ],
+      "declarations": [
+        "AcceptedAttack",
+        "Character"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/CharacterAccessKeys.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/CharacterAccessKeys.h"
+      ],
+      "declarations": [
+        "DamageKey",
+        "ReuseKey"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/MeshObject.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/MeshObject.h",
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/MeshObject.cpp"
+      ],
+      "declarations": [
+        "MeshObject"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/20_SpriteObject/SpriteObject.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/20_SpriteObject/SpriteObject.h",
+        "DirectX12/SourceCode/00_Game/10_Object/20_SpriteObject/SpriteObject.cpp"
+      ],
+      "declarations": [
+        "SpriteObject"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.h",
+        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.cpp"
+      ],
+      "declarations": [
+        "UIElementDesc",
+        "UILayoutModel"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UIObject.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UIObject.h",
+        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UIObject.cpp"
+      ],
+      "declarations": [
+        "UIObject"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UISpriteObject.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UISpriteObject.h"
+      ],
+      "declarations": [
+        "UISpriteObject"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/20_UI/ScreenText.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/20_UI/ScreenText.h",
+        "DirectX12/SourceCode/00_Game/20_UI/ScreenText.cpp"
+      ],
+      "declarations": [
+        "Entry",
+        "ScreenText"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/20_UI/ScreenTextEvents.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/20_UI/ScreenTextEvents.h"
+      ],
+      "declarations": [
+        "BossNameEvent",
+        "DamagePopupEvent"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/20_UI/UILayoutRuntime.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/20_UI/UILayoutRuntime.h",
+        "DirectX12/SourceCode/00_Game/20_UI/UILayoutRuntime.cpp"
+      ],
+      "declarations": [
+        "HealthTrail",
+        "UIHudSnapshot",
+        "UILayoutRuntime"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/30_Camera/00_Base/CameraBase.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/30_Camera/00_Base/CameraBase.h",
+        "DirectX12/SourceCode/00_Game/30_Camera/00_Base/CameraBase.cpp"
+      ],
+      "declarations": [
+        "CameraBase"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/30_Camera/10_First/FirstPersonCamera.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/30_Camera/10_First/FirstPersonCamera.h",
+        "DirectX12/SourceCode/00_Game/30_Camera/10_First/FirstPersonCamera.cpp"
+      ],
+      "declarations": [
+        "FirstPersonCamera"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/30_Camera/20_LookAt/LookAtCamera.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/30_Camera/20_LookAt/LookAtCamera.h",
+        "DirectX12/SourceCode/00_Game/30_Camera/20_LookAt/LookAtCamera.cpp"
+      ],
+      "declarations": [
+        "LookAtCamera"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/30_Camera/30_Debug/DebugCamera.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/30_Camera/30_Debug/DebugCamera.h",
+        "DirectX12/SourceCode/00_Game/30_Camera/30_Debug/DebugCamera.cpp"
+      ],
+      "declarations": [
+        "DebugCamera"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/30_Camera/40_Third/ThirdPersonCamera.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/30_Camera/40_Third/ThirdPersonCamera.h",
+        "DirectX12/SourceCode/00_Game/30_Camera/40_Third/ThirdPersonCamera.cpp"
+      ],
+      "declarations": [
+        "ThirdPersonCamera"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/30_Camera/50_Keyframe/KeyframeCamera.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/30_Camera/50_Keyframe/KeyframeCamera.h",
+        "DirectX12/SourceCode/00_Game/30_Camera/50_Keyframe/KeyframeCamera.cpp"
+      ],
+      "declarations": [
+        "CameraKeyframe",
+        "KeyframeCamera"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/30_Camera/60_LockOn/LockOnCamera.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/30_Camera/60_LockOn/LockOnCamera.h",
+        "DirectX12/SourceCode/00_Game/30_Camera/60_LockOn/LockOnCamera.cpp"
+      ],
+      "declarations": [
+        "LockOnCamera"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/30_Camera/99_Manager/CameraManager.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/30_Camera/99_Manager/CameraManager.h",
+        "DirectX12/SourceCode/00_Game/30_Camera/99_Manager/CameraManager.cpp"
+      ],
+      "declarations": [
+        "CameraManager"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Box/BoxCollider.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Box/BoxCollider.h",
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Box/BoxCollider.cpp"
+      ],
+      "declarations": [
+        "BoxCollider"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Capsule/CapsuleCollider.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Capsule/CapsuleCollider.h",
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Capsule/CapsuleCollider.cpp"
+      ],
+      "declarations": [
+        "CapsuleCollider",
+        "Pose",
+        "SegmentSample"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Core/ColliderBase.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Core/ColliderBase.h",
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Core/ColliderBase.cpp"
+      ],
+      "declarations": [
+        "ColliderBase"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Core/CollisionInfo.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Core/CollisionInfo.h"
+      ],
+      "declarations": [
+        "CollisionInfo"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Core/CollisionMath.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Core/CollisionMath.h",
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Core/CollisionMath.cpp"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Core/HitEvent.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Core/HitEvent.h"
+      ],
+      "declarations": [
+        "HitEvent"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/40_Collision/10_Sphere/SphereCollider.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/40_Collision/10_Sphere/SphereCollider.h",
+        "DirectX12/SourceCode/00_Game/40_Collision/10_Sphere/SphereCollider.cpp"
+      ],
+      "declarations": [
+        "SphereCollider"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/40_Collision/CollisionDetector.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/40_Collision/CollisionDetector.h",
+        "DirectX12/SourceCode/00_Game/40_Collision/CollisionDetector.cpp"
+      ],
+      "declarations": [
+        "CollisionDetector"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Enemy/Definition/EnemyDefinition.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Enemy/Definition/EnemyDefinition.h"
+      ],
+      "declarations": [
+        "EnemyDefinition"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Enemy/Definition/EnemyDefinitionCatalog.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Enemy/Definition/EnemyDefinitionCatalog.h"
+      ],
+      "declarations": [
+        "EnemyDefinitionCatalog"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Enemy/Factory/EnemyFactory.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Enemy/Factory/EnemyFactory.h"
+      ],
+      "declarations": [
+        "EnemyFactory",
+        "EnemySpawnRequest"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Enemy/Factory/PooledEnemyFactory.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Enemy/Factory/PooledEnemyFactory.h"
+      ],
+      "declarations": [
+        "PooledEnemyFactory",
+        "Stats"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h"
+      ],
+      "declarations": [
+        "EnemySpawnIssue",
+        "EnemySpawnPlan",
+        "EnemySpawnPlanEntry",
+        "EnemySpawnPlanner"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Input/Input.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Input/Input.h",
+        "DirectX12/SourceCode/00_Game/50_Input/Input.cpp"
+      ],
+      "declarations": [
+        "Input"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Input/KeyInput/KeyInput.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Input/KeyInput/KeyInput.h",
+        "DirectX12/SourceCode/00_Game/50_Input/KeyInput/KeyInput.cpp"
+      ],
+      "declarations": [
+        "KeyInput"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.h",
+        "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.cpp"
+      ],
+      "declarations": [
+        "Mouse"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Input/VirtualPad.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Input/VirtualPad.h",
+        "DirectX12/SourceCode/00_Game/50_Input/VirtualPad.cpp"
+      ],
+      "declarations": [
+        "ActionBinding",
+        "InputSource",
+        "VirtualPad"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Input/XInput/XInput.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Input/XInput/XInput.h",
+        "DirectX12/SourceCode/00_Game/50_Input/XInput/XInput.cpp"
+      ],
+      "declarations": [
+        "XInput"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/60_Combat/AttackIdentity.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/60_Combat/AttackIdentity.h"
+      ],
+      "declarations": [
+        "AttackIdentity"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/60_Combat/BossCombatView.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/60_Combat/BossCombatView.h",
+        "DirectX12/SourceCode/00_Game/60_Combat/BossCombatView.cpp"
+      ],
+      "declarations": [
+        "BossCombatView"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatCoordinator.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/60_Combat/CombatCoordinator.h",
+        "DirectX12/SourceCode/00_Game/60_Combat/CombatCoordinator.cpp"
+      ],
+      "declarations": [
+        "CombatCoordinator"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatEvents.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/60_Combat/CombatEvents.h"
+      ],
+      "declarations": [
+        "CombatHitEvent",
+        "ParrySuccessEvent",
+        "PlayerDamagedEvent"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatTuning.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/60_Combat/CombatTuning.h",
+        "DirectX12/SourceCode/00_Game/60_Combat/CombatTuning.cpp"
+      ],
+      "declarations": [
+        "CombatTuning",
+        "CombatTuningData"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/60_Combat/PlayerCombatView.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/60_Combat/PlayerCombatView.h",
+        "DirectX12/SourceCode/00_Game/60_Combat/PlayerCombatView.cpp"
+      ],
+      "declarations": [
+        "PlayerCombatView"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/70_Physics/PhysicsBody.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/70_Physics/PhysicsBody.h",
+        "DirectX12/SourceCode/00_Game/70_Physics/PhysicsBody.cpp"
+      ],
+      "declarations": [
+        "PhysicsBody"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/80_CutScene/CutSceneData.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/80_CutScene/CutSceneData.h",
+        "DirectX12/SourceCode/00_Game/80_CutScene/CutSceneData.cpp"
+      ],
+      "declarations": [
+        "CutSceneEvent",
+        "CutSceneKeyframe",
+        "CutSceneTrack"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.h",
+        "DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.cpp"
+      ],
+      "declarations": [
+        "CutScenePlayer"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/80_CutScene/FinisherChoreography.h",
+      "files": [
+        "DirectX12/SourceCode/00_Game/80_CutScene/FinisherChoreography.h"
+      ],
+      "declarations": [
+        "Snapshot",
+        "Vec3d"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/CookedTextureCache.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/CookedTextureCache.h"
+      ],
+      "declarations": [
+        "AlgCloser",
+        "CacheHeader",
+        "CookedTextureCache",
+        "FileCloser",
+        "HashCloser",
+        "TempCleanup"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.h",
+        "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.cpp"
+      ],
+      "declarations": [
+        "AdditionalMaterial",
+        "DirectX12",
+        "DX12BufferUploadRequest",
+        "Material",
+        "MaterialForHlsl",
+        "SceneData",
+        "TextureCacheStats"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/RenderBatchOrder.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/RenderBatchOrder.h"
+      ],
+      "declarations": [
+        "RenderBatchOrder"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Compute/AsyncComputeDemo.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Compute/AsyncComputeDemo.h",
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Compute/AsyncComputeDemo.cpp"
+      ],
+      "declarations": [
+        "AsyncComputeDemo"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h",
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugColliderRenderer.cpp"
+      ],
+      "declarations": [
+        "CapsuleRequest",
+        "DebugColliderRenderer",
+        "LineRequest"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugGrid.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugGrid.h",
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugGrid.cpp"
+      ],
+      "declarations": [
+        "DebugGrid"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Light/DirectionLight.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Light/DirectionLight.h",
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Light/DirectionLight.cpp"
+      ],
+      "declarations": [
+        "DirectionLight"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/LegacyDodgeImpact.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/LegacyDodgeImpact.h"
+      ],
+      "declarations": [
+        "LegacyDodgeImpact",
+        "Sprite"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/LegacyDodgeWave.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/LegacyDodgeWave.h"
+      ],
+      "declarations": [
+        "LegacyDodgeWave"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/LegacyFinisherEffects.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/LegacyFinisherEffects.h"
+      ],
+      "declarations": [
+        "Beam",
+        "FinalSamples",
+        "Glow",
+        "LegacyFinisherEffects",
+        "Ring",
+        "SparkSample"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/ParticleSystem.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/ParticleSystem.h",
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/ParticleSystem.cpp"
+      ],
+      "declarations": [
+        "EmitterParams",
+        "LegacyHitInstance",
+        "Particle",
+        "ParticleSystem",
+        "Sample"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/SlashRibbon.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/SlashRibbon.h"
+      ],
+      "declarations": [
+        "SlashRibbon"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h",
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.cpp"
+      ],
+      "declarations": [
+        "PostProcessPipeline"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Primitive/PrimitiveMeshRenderer.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Primitive/PrimitiveMeshRenderer.h",
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Primitive/PrimitiveMeshRenderer.cpp"
+      ],
+      "declarations": [
+        "ConstantData",
+        "Mesh",
+        "PrimitiveMeshRenderer",
+        "Request",
+        "Vertex"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Rewind/FrameRewind.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Rewind/FrameRewind.h",
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Rewind/FrameRewind.cpp"
+      ],
+      "declarations": [
+        "FrameRewind"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Sprite/SpriteRenderer.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Sprite/SpriteRenderer.h",
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Sprite/SpriteRenderer.cpp"
+      ],
+      "declarations": [
+        "SpriteBuffer",
+        "SpriteRenderer",
+        "TextureEntry"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Sprite/TextRenderer.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Sprite/TextRenderer.h",
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Sprite/TextRenderer.cpp"
+      ],
+      "declarations": [
+        "TextRenderer"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Stage/AstralStageRenderer.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Stage/AstralStageRenderer.h",
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Stage/AstralStageRenderer.cpp"
+      ],
+      "declarations": [
+        "AstralStageParameters",
+        "AstralStageRenderer"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/IMesh.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/IMesh.h"
+      ],
+      "declarations": [
+        "IMesh"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/IModelParser.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/IModelParser.h"
+      ],
+      "declarations": [
+        "IModelParser"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/ModelData.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/ModelData.h"
+      ],
+      "declarations": [
+        "Bone",
+        "Material",
+        "MaterialForHLSL",
+        "MaterialTextures",
+        "ModelData",
+        "Vertex"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/PMDParser.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/PMDParser.h",
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/PMDParser.cpp"
+      ],
+      "declarations": [
+        "Bone",
+        "Header",
+        "Material",
+        "PMDParser",
+        "Vertex"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/PMXParser.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/PMXParser.h",
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/PMXParser.cpp"
+      ],
+      "declarations": [
+        "PMXParser"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/XParser.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/XParser.h",
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/XParser.cpp"
+      ],
+      "declarations": [
+        "XParser"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverter.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverter.h",
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverter.cpp"
+      ],
+      "declarations": [
+        "ConversionResult"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormat.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormat.h"
+      ],
+      "declarations": [
+        "BoneTrackHeader",
+        "Keyframe",
+        "MclpBoneTrack",
+        "MclpData",
+        "MclpHeader",
+        "MmatData",
+        "MmatHeader",
+        "MmatTexturePaths",
+        "MmatValues",
+        "MsknData",
+        "MsknHeader",
+        "MstcData",
+        "MstcHeader",
+        "SkinBone",
+        "SkinSlot",
+        "SkinSubmesh",
+        "SkinVertex",
+        "StaticVertex"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.h",
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.cpp"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/AnimationPlayback.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/AnimationPlayback.h"
+      ],
+      "declarations": [
+        "LocalPoseBlend"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h",
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.cpp"
+      ],
+      "declarations": [
+        "AfterimageCell",
+        "BlendFootClearanceLeg",
+        "FootIKState",
+        "MmdlActor",
+        "TurnPlantLeg",
+        "UnplantedStopLeg"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlMesh.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlMesh.h",
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlMesh.cpp"
+      ],
+      "declarations": [
+        "MMdlMesh"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlResource.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlResource.h",
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlResource.cpp"
+      ],
+      "declarations": [
+        "MmdlResource"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlSkeletonData.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlSkeletonData.h"
+      ],
+      "declarations": [
+        "AnimationClip",
+        "Bone",
+        "BoneAnimation",
+        "SkeletalData",
+        "SkinSlot",
+        "TimedKey"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.h",
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.cpp"
+      ],
+      "declarations": [
+        "MmdlRenderer"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MotionDatabase.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MotionDatabase.h"
+      ],
+      "declarations": [
+        "Clip",
+        "MotionDatabase",
+        "Sample"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/StopSoleSelection.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/StopSoleSelection.h"
+      ],
+      "declarations": [
+        "StopSoleSelection"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcActor.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcActor.h",
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcActor.cpp"
+      ],
+      "declarations": [
+        "MstcActor",
+        "MstcTransformConstantBuffer"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcMesh.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcMesh.h",
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcMesh.cpp"
+      ],
+      "declarations": [
+        "MstcMesh"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcRenderer.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcRenderer.h",
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcRenderer.cpp"
+      ],
+      "declarations": [
+        "MstcRenderer"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Texture/CpuTextureData.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/Texture/CpuTextureData.h"
+      ],
+      "declarations": [
+        "CpuTextureData"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDActor.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDActor.h",
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDActor.cpp"
+      ],
+      "declarations": [
+        "BoneNode",
+        "KeyFrame",
+        "Motion",
+        "PMDActor",
+        "Transform",
+        "VMDKeyFrame"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDRenderer.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDRenderer.h",
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDRenderer.cpp"
+      ],
+      "declarations": [
+        "PMDRenderer"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/AnimationClipTable.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/AnimationClipTable.h",
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/AnimationClipTable.cpp"
+      ],
+      "declarations": [
+        "AnimationClipData",
+        "AnimationClipTable"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXActor.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXActor.h",
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXActor.cpp"
+      ],
+      "declarations": [
+        "PMXActor",
+        "RuntimeBone"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXMesh.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXMesh.h",
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXMesh.cpp"
+      ],
+      "declarations": [
+        "PMXMesh"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXRenderer.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXRenderer.h",
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXRenderer.cpp"
+      ],
+      "declarations": [
+        "PMXRenderer"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXStructHeader.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXStructHeader.h"
+      ],
+      "declarations": [
+        "BoneMorph",
+        "BoneNode",
+        "FlipMorph",
+        "GroupMorph",
+        "Header",
+        "ImpulseMorph",
+        "MaterialMorph",
+        "Morph",
+        "PMXModelInfo",
+        "PositionMorph",
+        "TransformConstantBuffer",
+        "UVMorph",
+        "Vertex"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/VMD/VMDLoader.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/VMD/VMDLoader.h",
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/VMD/VMDLoader.cpp"
+      ],
+      "declarations": [
+        "VMDLoader"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/VMD/VMDStructHeader.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/VMD/VMDStructHeader.h"
+      ],
+      "declarations": [
+        "BoneFrame",
+        "Header",
+        "MorphFrame",
+        "MotionData"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/X/XActor.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/X/XActor.h",
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/X/XActor.cpp"
+      ],
+      "declarations": [
+        "XActor"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/X/XMesh.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/X/XMesh.h",
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/X/XMesh.cpp"
+      ],
+      "declarations": [
+        "XMesh"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/X/XSkeletonData.h",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/X/XSkeletonData.h"
+      ],
+      "declarations": [
+        "AnimationClip",
+        "Bone",
+        "BoneAnimation",
+        "SkeletalData",
+        "SkinSlot",
+        "TimedKey"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/20_Resource/Font/FontLoader.h",
+      "files": [
+        "DirectX12/SourceCode/20_Resource/Font/FontLoader.h",
+        "DirectX12/SourceCode/20_Resource/Font/FontLoader.cpp"
+      ],
+      "declarations": [
+        "DebugStats",
+        "FontCache",
+        "FontLoader",
+        "Glyph"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/20_Resource/Font/FontRegistry.h",
+      "files": [
+        "DirectX12/SourceCode/20_Resource/Font/FontRegistry.h",
+        "DirectX12/SourceCode/20_Resource/Font/FontRegistry.cpp"
+      ],
+      "declarations": [
+        "Entry",
+        "FontRegistry"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/20_Resource/ResourceCatalog.h",
+      "files": [
+        "DirectX12/SourceCode/20_Resource/ResourceCatalog.h"
+      ],
+      "declarations": [
+        "ResourceCatalog"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/20_Resource/ResourceManager/MeshManager/MeshManager.h",
+      "files": [
+        "DirectX12/SourceCode/20_Resource/ResourceManager/MeshManager/MeshManager.h",
+        "DirectX12/SourceCode/20_Resource/ResourceManager/MeshManager/MeshManager.cpp"
+      ],
+      "declarations": [
+        "MeshManager"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Asset/AssetManager.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Asset/AssetManager.h"
+      ],
+      "declarations": [
+        "AssetManager"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Async/AsyncModelLoader.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Async/AsyncModelLoader.h",
+        "DirectX12/SourceCode/99_Utility/Async/AsyncModelLoader.cpp"
+      ],
+      "declarations": [
+        "AsyncModelLoader",
+        "AsyncModelRequest"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/ActionNode.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/ActionNode.h"
+      ],
+      "declarations": [
+        "ActionNode"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/BTDemoEnemy.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/BTDemoEnemy.h",
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/BTDemoEnemy.cpp"
+      ],
+      "declarations": [
+        "BTDemoEnemy"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/BTEditorModel.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/BTEditorModel.h",
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/BTEditorModel.cpp"
+      ],
+      "declarations": [
+        "BTNodeDesc",
+        "BTTreeModel"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/CompositeNodeBase.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/CompositeNodeBase.h"
+      ],
+      "declarations": [
+        "CompositeNodeBase"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/DecoratorNode.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/DecoratorNode.h"
+      ],
+      "declarations": [
+        "DecoratorNode"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/NodeBase.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/NodeBase.h"
+      ],
+      "declarations": [
+        "NodeBase"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/NodeStatus.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/NodeStatus.h"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/RootNode.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/RootNode.h"
+      ],
+      "declarations": [
+        "RootNode"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/SelectorNode.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/SelectorNode.h"
+      ],
+      "declarations": [
+        "SelectorNode"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/SequenceNode.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/BehaviorTree/SequenceNode.h"
+      ],
+      "declarations": [
+        "SequenceNode"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Buffer/Any.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Buffer/Any.h"
+      ],
+      "declarations": [
+        "Any",
+        "Base",
+        "Holder",
+        "PtrHolder",
+        "UniquePtrHolder",
+        "VectorUniquePtrHolder"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Buffer/Buffer.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Buffer/Buffer.h",
+        "DirectX12/SourceCode/99_Utility/Buffer/Buffer.cpp"
+      ],
+      "declarations": [
+        "Buffer"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/ComPtr/ComPtr.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/ComPtr/ComPtr.h"
+      ],
+      "declarations": [
+        "MyComPtr"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/CustomSTL/pair/Pair.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/CustomSTL/pair/Pair.h"
+      ],
+      "declarations": [
+        "pair",
+        "second_tag"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Data/DataTable.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Data/DataTable.h"
+      ],
+      "declarations": [
+        "DataTable"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/DebugKey/KeyDebbuger.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/DebugKey/KeyDebbuger.h",
+        "DirectX12/SourceCode/99_Utility/Debug/DebugKey/KeyDebbuger.cpp"
+      ],
+      "declarations": [
+        "KeyDebbuger"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/ActionTimelineEditor.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/ActionTimelineEditor.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/ActionTimelineEditor.cpp"
+      ],
+      "declarations": [
+        "ActionTimelineEditor",
+        "SettingsData",
+        "WindowParam"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/AnimationEditor.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/AnimationEditor.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/AnimationEditor.cpp"
+      ],
+      "declarations": [
+        "AnimationEditor"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/BTTreeEditor.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/BTTreeEditor.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/BTTreeEditor.cpp"
+      ],
+      "declarations": [
+        "BTTreeEditor"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/CombatDebugHud.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/CombatDebugHud.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/CombatDebugHud.cpp"
+      ],
+      "declarations": [
+        "CombatDebugHud"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/CombatTuningEditor.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/CombatTuningEditor.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/CombatTuningEditor.cpp"
+      ],
+      "declarations": [
+        "CombatTuningEditor",
+        "CombatTuningFieldRule",
+        "CombatTuningIssue",
+        "CombatTuningValidationReport",
+        "PhaseRule"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/CutSceneEditor.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/CutSceneEditor.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/CutSceneEditor.cpp"
+      ],
+      "declarations": [
+        "CutSceneEditor"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/DebugConsole.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/DebugConsole.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/DebugConsole.cpp"
+      ],
+      "declarations": [
+        "DebugConsole"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/DebugDockSpace.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/DebugDockSpace.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/DebugDockSpace.cpp"
+      ],
+      "declarations": [
+        "DebugDockSpace"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/EditorFramework/EditorCommandStack.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/EditorFramework/EditorCommandStack.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/EditorFramework/EditorCommandStack.cpp"
+      ],
+      "declarations": [
+        "EditorCommandStack"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/EditorFramework/IEditorCommand.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/EditorFramework/IEditorCommand.h"
+      ],
+      "declarations": [
+        "IEditorCommand"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/EditorSceneView.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/EditorSceneView.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/EditorSceneView.cpp"
+      ],
+      "declarations": [
+        "EditorSceneView"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/GameView.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/GameView.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/GameView.cpp"
+      ],
+      "declarations": [
+        "GameView"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/ImGuiManager.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/ImGuiManager.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/ImGuiManager.cpp"
+      ],
+      "declarations": [
+        "ImGuiManager"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/LevelEditor.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/LevelEditor.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/LevelEditor.cpp"
+      ],
+      "declarations": [
+        "LevelEditor"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/ModelPreviewPanel.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/ModelPreviewPanel.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/ModelPreviewPanel.cpp"
+      ],
+      "declarations": [
+        "ModelEntry",
+        "ModelPreviewPanel"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/ParticleSystemEditor.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/ParticleSystemEditor.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/ParticleSystemEditor.cpp"
+      ],
+      "declarations": [
+        "ParticleSystemEditor"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/SoundEventEditor.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/SoundEventEditor.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/SoundEventEditor.cpp"
+      ],
+      "declarations": [
+        "SoundEventData",
+        "SoundEventEditor"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/UILayoutEditor.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/UILayoutEditor.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/UILayoutEditor.cpp"
+      ],
+      "declarations": [
+        "UILayoutEditor"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/Log/DebugLog.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/Log/DebugLog.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Log/DebugLog.cpp"
+      ],
+      "declarations": [
+        "DebugLog",
+        "LogEntry"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Debug/PlaytestRecorder.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Debug/PlaytestRecorder.h",
+        "DirectX12/SourceCode/99_Utility/Debug/PlaytestRecorder.cpp"
+      ],
+      "declarations": [
+        "PlaytestRecorder"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/DebugBridge/DebugBridgeRegistry.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/DebugBridge/DebugBridgeRegistry.h"
+      ],
+      "declarations": [
+        "DebugBridgeError",
+        "DebugBridgeRegistry",
+        "Entry",
+        "Item"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/DebugBridge/DebugBridgeServer.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/DebugBridge/DebugBridgeServer.h",
+        "DirectX12/SourceCode/99_Utility/DebugBridge/DebugBridgeServer.cpp"
+      ],
+      "declarations": [
+        "DebugBridgeServer",
+        "PendingRequest"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Diagnostics/CrashDumpHandler.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Diagnostics/CrashDumpHandler.h",
+        "DirectX12/SourceCode/99_Utility/Diagnostics/CrashDumpHandler.cpp"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Diagnostics/MemoryLeakDetector.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Diagnostics/MemoryLeakDetector.h",
+        "DirectX12/SourceCode/99_Utility/Diagnostics/MemoryLeakDetector.cpp"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/DirectXMath/DirectXMathExpansion.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/DirectXMath/DirectXMathExpansion.h"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/ECS/ComponentStorage.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/ECS/ComponentStorage.h"
+      ],
+      "declarations": [
+        "ComponentStorage",
+        "IComponentStorage"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/ECS/EntityRegistry.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/ECS/EntityRegistry.h"
+      ],
+      "declarations": [
+        "EntityRegistry"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/ECS/EntityTypes.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/ECS/EntityTypes.h"
+      ],
+      "declarations": [
+        "Entity"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/ECS/SampleComponents.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/ECS/SampleComponents.h"
+      ],
+      "declarations": [
+        "HealthComponent",
+        "TransformComponent"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/ECS/SystemScheduler.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/ECS/SystemScheduler.h"
+      ],
+      "declarations": [
+        "Entry",
+        "SystemScheduler"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/ECS/World.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/ECS/World.h"
+      ],
+      "declarations": [
+        "World"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Event/EventBus.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Event/EventBus.h"
+      ],
+      "declarations": [
+        "EventBus"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/FileManager/FileManager.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/FileManager/FileManager.h",
+        "DirectX12/SourceCode/99_Utility/FileManager/FileManager.cpp"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/HashedString/HashedString.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/HashedString/HashedString.h"
+      ],
+      "declarations": [
+        "HashedString"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/HealthSystem/HealthSystem.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/HealthSystem/HealthSystem.h",
+        "DirectX12/SourceCode/99_Utility/HealthSystem/HealthSystem.cpp"
+      ],
+      "declarations": [
+        "HealthSystem"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/HealthSystem/IHealthSystem.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/HealthSystem/IHealthSystem.h"
+      ],
+      "declarations": [
+        "IHealthSystem"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Localization/LocalizationTable.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Localization/LocalizationTable.h"
+      ],
+      "declarations": [
+        "LocalizationTable"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Math/Easing/Easing.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Math/Easing/Easing.h"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Math/Math.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Math/Math.h"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Math/Random/Random.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Math/Random/Random.h"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/ObjectPool/ObjectPool.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/ObjectPool/ObjectPool.h"
+      ],
+      "declarations": [
+        "ObjectPool"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/ObjectPool/OwnershipTracker.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/ObjectPool/OwnershipTracker.h"
+      ],
+      "declarations": [
+        "OwnershipTracker"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/ObjectPool/ReusableSlotPool.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/ObjectPool/ReusableSlotPool.h"
+      ],
+      "declarations": [
+        "ReusableSlotPool"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Profiling/Profiler.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Profiling/Profiler.h",
+        "DirectX12/SourceCode/99_Utility/Profiling/Profiler.cpp"
+      ],
+      "declarations": [
+        "Profiler",
+        "ScopedTimer",
+        "TraceScope"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollComponent.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollComponent.h",
+        "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollComponent.cpp"
+      ],
+      "declarations": [
+        "BodyState",
+        "RagdollComponent"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollDefinition.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollDefinition.h",
+        "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollDefinition.cpp"
+      ],
+      "declarations": [
+        "RagdollBoneDesc",
+        "RagdollDefinition"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Serialization/ISerializable.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Serialization/ISerializable.h"
+      ],
+      "declarations": [
+        "ISerializable"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Serialization/SaveLoadManager.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Serialization/SaveLoadManager.h",
+        "DirectX12/SourceCode/99_Utility/Serialization/SaveLoadManager.cpp"
+      ],
+      "declarations": [
+        "SaveLoadManager"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/ServiceLocator/ServiceLocator.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/ServiceLocator/ServiceLocator.h"
+      ],
+      "declarations": [
+        "ServiceLocator"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Settings/Settings.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Settings/Settings.h"
+      ],
+      "declarations": [
+        "SettingsManager"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/SingleTrigger/SingleTrigger.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/SingleTrigger/SingleTrigger.h"
+      ],
+      "declarations": [
+        "SingleTrigger"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Singleton/SingletonTemplate.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Singleton/SingletonTemplate.h"
+      ],
+      "declarations": [
+        "Singleton"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Sound/SoundManager.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Sound/SoundManager.h",
+        "DirectX12/SourceCode/99_Utility/Sound/SoundManager.cpp"
+      ],
+      "declarations": [
+        "ActiveVoice",
+        "SoundClip",
+        "SoundManager"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/StateMachine/StateBase.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/StateMachine/StateBase.h"
+      ],
+      "declarations": [
+        "StateBase"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/StateMachine/StateMachine.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/StateMachine/StateMachine.h"
+      ],
+      "declarations": [
+        "StateMachine"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/String/FilePath/FilePath.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/String/FilePath/FilePath.h"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/String/String.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/String/String.h",
+        "DirectX12/SourceCode/99_Utility/String/String.cpp"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/99_Utility/Transform/Transform.h",
+      "files": [
+        "DirectX12/SourceCode/99_Utility/Transform/Transform.h"
+      ],
+      "declarations": [
+        "Transform"
+      ],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/Constant.h",
+      "files": [
+        "DirectX12/SourceCode/Constant.h"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/Global.h",
+      "files": [
+        "DirectX12/SourceCode/Global.h"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/stdafx.h",
+      "files": [
+        "DirectX12/SourceCode/stdafx.h",
+        "DirectX12/SourceCode/stdafx.cpp"
+      ],
+      "declarations": [],
+      "discovery": "Candidate declarations; manual completeness review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_GameLoop/WinMain.cpp",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_GameLoop/WinMain.cpp"
+      ],
+      "declarations": [],
+      "discovery": "Unpaired implementation; manual class/free-function review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverterMain.cpp",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverterMain.cpp"
+      ],
+      "declarations": [],
+      "discovery": "Unpaired implementation; manual class/free-function review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/Tools/DebugBridge/DebugBridgeContractTest.cpp",
+      "files": [
+        "DirectX12/Tools/DebugBridge/DebugBridgeContractTest.cpp"
+      ],
+      "declarations": [],
+      "discovery": "Unpaired implementation; manual class/free-function review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/Tools/DebugBridge/ServerSmokeHarness.cpp",
+      "files": [
+        "DirectX12/Tools/DebugBridge/ServerSmokeHarness.cpp"
+      ],
+      "declarations": [],
+      "discovery": "Unpaired implementation; manual class/free-function review required",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    }
+  ]
+}
