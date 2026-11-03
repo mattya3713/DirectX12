@@ -32,9 +32,20 @@ int main()
 	manager.PlayOneShot("shot", { frame });
 	manager.Update();
 	if (manager.GetActive() != return_to) { return 3; }
+	manager.PlayOneShot("shot", { frame });
+	manager.PlayOneShot("shot", { frame });
+	manager.Update();
+	if (manager.GetActive() != return_to) { return 6; }
 	CameraManager empty_manager{};
+	empty_manager.PlayOneShot("shot", { frame });
 	empty_manager.PlayOneShot("shot", { frame });
 	try { empty_manager.Update(); }
 	catch (const std::exception&) { return 4; }
-	return empty_manager.GetActive() == empty_manager.Find("shot") ? 0 : 5;
+	if (empty_manager.GetActive() != empty_manager.Find("shot")) { return 5; }
+	manager.PlayOneShot("first", { frame });
+	manager.PlayOneShot("second", { frame });
+	manager.Update();
+	if (manager.GetActive() != manager.Find("first")) { return 7; }
+	manager.Update();
+	return manager.GetActive() == return_to ? 0 : 8;
 }

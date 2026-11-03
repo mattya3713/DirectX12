@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -55,5 +56,6 @@ public:
 private:
 	std::unordered_map<std::string, std::unique_ptr<CameraBase>> m_Cameras;	// 登録済みカメラ.
 	CameraBase* m_pActiveCamera;	// アクティブカメラ(非所有).
+	std::unordered_map<std::string, std::optional<std::string>> m_OneShotReturns; // 演出ごとの戻り先.
 	std::string m_ActiveName;		// アクティブカメラの登録名(PlayOneShotの戻り先解決用).
 };
