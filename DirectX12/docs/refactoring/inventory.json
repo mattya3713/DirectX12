@@ -2355,11 +2355,23 @@
         "PlayerDamagedEvent"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "CombatHitEvent",
+        "PlayerDamagedEvent",
+        "ParrySuccessEvent"
+      ],
+      "verification": [
+        "Each event tracked and committed separately"
+      ],
+      "commits": [
+        "0421484",
+        "d830177",
+        "subject: refactor: ParrySuccessEventのコメントを整理"
+      ],
+      "exceptions": [
+        "Runtime combat validation not performed"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatTuning.h",
@@ -5445,11 +5457,36 @@
         "BOM and diff check passed; combat runtime not verified"
       ],
       "commits": [
-        "subject: refactor: PlayerDamagedEventの初期化を明示"
+        "d830177"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked construction remains supported",
         "ParrySuccessEvent remains pending"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatEvents.h#ParrySuccessEvent",
+      "files": [
+        "DirectX12/SourceCode/00_Game/60_Combat/CombatEvents.h"
+      ],
+      "declarations": [
+        "ParrySuccessEvent"
+      ],
+      "discovery": "Combat event separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "ParrySuccessEvent"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; publishers and subscribers rebuilt",
+        "Empty event payload and construction retained",
+        "BOM and diff check passed; parry runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: ParrySuccessEventのコメントを整理"
+      ],
+      "exceptions": [
+        "Event remains empty and copyable for the event bus"
       ]
     }
   ]

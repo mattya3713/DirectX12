@@ -55,7 +55,11 @@ struct PlayerDamagedEvent final
 	DirectX::XMFLOAT3 ContactPoint; // 接触位置(ワールド座標).
 };
 
-// パリィ成功.
-struct ParrySuccessEvent
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/24.
+* @brief     : パリィの成功を通知する.
+**********************************************************************************/
+struct ParrySuccessEvent final
 {
 };
