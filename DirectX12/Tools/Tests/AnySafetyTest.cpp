@@ -28,8 +28,16 @@ int main()
 	Any value { 42 };
 	Any value_copy { value };
 	assert(value_copy.Get<int>() == 42);
+	assert(value_copy.Get<const int>() == 42);
 	value_copy.Get<int>() = 7;
 	assert(value.Get<int>() == 42);
+	int number { 3 };
+	Any pointer { &number };
+	assert(pointer.GetPtr<int>() == &number);
+	threw = false;
+	try { (void)pointer.Get<int*>(); }
+	catch (const std::bad_cast&) { threw = true; }
+	assert(threw);
 
 	Any null_unique { std::unique_ptr<int> {} };
 	Any null_copy { null_unique };

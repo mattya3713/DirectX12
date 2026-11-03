@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <typeinfo>
+#include <type_traits>
 #include <stdexcept>
 #include <vector>
 #include <utility>
@@ -143,11 +144,9 @@ public:
     template<typename T>
     T& Get() const
     {
-        if (!ptr || typeid(T) != ptr->Type())
-        {
-            throw std::bad_cast();
-        }
-        return static_cast<Holder<T>*>(ptr.get())->value;
+        auto* holder = dynamic_cast<Holder<std::remove_cv_t<T>>*>(ptr.get());
+        if (!holder) { throw std::bad_cast(); }
+        return holder->value;
     }
 
     // 生ポを取得するためのメソッド.
