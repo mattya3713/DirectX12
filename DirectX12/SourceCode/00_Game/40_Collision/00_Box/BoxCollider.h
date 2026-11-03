@@ -31,11 +31,11 @@ public:
 	// Yaw回転後のZ軸の設定.
 	DirectX::XMVECTOR GetLocalAxisZ() const noexcept;
 
-	/**
-	 * @brief Yaw回転後の両軸をまとめて算出.
-	 * @param OutAxisX : X軸の出力先.
-	 * @param OutAxisZ : Z軸の出力先.
-	 */
+	/**********************************************************
+	* @brief      : Yaw回転後の両軸をまとめて算出.
+	* @param[out] : OutAxisX X軸の出力先.
+	* @param[out] : OutAxisZ Z軸の出力先.
+	**********************************************************/
 	void GetLocalAxes(DirectX::XMVECTOR& OutAxisX, DirectX::XMVECTOR& OutAxisZ) const noexcept;
 
 	// 外接球半径の設定.
