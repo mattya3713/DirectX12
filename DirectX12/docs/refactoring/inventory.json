@@ -114,7 +114,7 @@
         "UTF-8 BOM verified on current changed C++ files and git diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: GameTimeの初期化と命名を統一"
+        "916bc6a"
       ],
       "exceptions": [
         "MaintainFPS standard-library sleep path is not proven nonthrowing; noexcept not added",
@@ -4404,11 +4404,22 @@
         "ServiceLocator"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "ServiceLocator"
+      ],
+      "verification": [
+        "Manual review: static-only final class, deleted construction, three noexcept template functions; Main registration/unregistration preserves external ownership",
+        "All three function bodies match baseline after pointer identifier and equivalent nullptr initialization normalization; Get precedes Provide without API changes",
+        "UTF-8 BOM verified; git diff --check passed; Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; service consumers rebuilt"
+      ],
+      "commits": [
+        "subject: refactor: ServiceLocatorのコメントと宣言順を統一"
+      ],
+      "exceptions": [
+        "Service registration remains unsynchronized and non-owning; concurrency and lifetime behavior unchanged, no new thread-safety guarantee",
+        "Full game link/runtime not verified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Settings/Settings.h",
@@ -4755,8 +4766,7 @@
         "a53a9e1"
       ],
       "exceptions": [
-        "Nested class retained with GameTime to encapsulate private thread_local scale",
-        "GameTime class itself remains unreviewed/not_started; this does not certify the whole Time file"
+        "Nested class retained with GameTime to encapsulate private thread_local scale"
       ]
     }
   ]
