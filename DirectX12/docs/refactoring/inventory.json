@@ -2755,11 +2755,12 @@
         "KeyInput"
       ],
       "verification": [
-        "Reviewed key state transitions and Input/VirtualPad callers; invalid key indexes, empty key-down list and unregistered service return false; standalone bounds test and Debug/Release x64 ClCompile passed"
+        "Reviewed key state transitions and Input/VirtualPad callers; invalid key indexes, empty key-down list and unregistered service return false; standalone bounds test and Debug/Release x64 ClCompile passed",
+        "Update now safely ignores absent service; bounds test covers it; Debug/Release x64 ClCompile succeeded without warnings"
       ],
       "commits": [],
       "exceptions": [
-        "Windows keyboard state, focus behavior and physical input not tested; Update still assumes registered service; empty press/repeat lists retain prior semantics"
+        "Windows keyboard state, focus behavior and physical input not tested; empty press/repeat lists retain prior semantics"
       ]
     },
     {

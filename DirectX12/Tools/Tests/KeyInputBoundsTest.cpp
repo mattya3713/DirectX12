@@ -15,6 +15,7 @@ int main()
     if (KeyInput::IsKeyPress(valid) || KeyInput::IsKeyDown(valid) ||
         KeyInput::IsKeyUp(valid) || KeyInput::IsKeyRepeat(valid)) { return 3; }
     ServiceLocator::Provide<KeyInput>(nullptr);
+    KeyInput::Update();
     return KeyInput::IsKeyPress(valid) || KeyInput::IsKeyDown(valid) ||
         KeyInput::IsKeyUp(valid) || KeyInput::IsKeyRepeat(valid) ? 4 : 0;
 }
