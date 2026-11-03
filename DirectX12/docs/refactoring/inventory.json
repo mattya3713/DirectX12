@@ -230,7 +230,7 @@
         "BOM and diff check passed; scene runtime and linking not verified"
       ],
       "commits": [
-        "subject: refactor: AnimationTuningSceneを整理"
+        "b3e8498"
       ],
       "exceptions": [
         "Existing DirectX12 null dereference possibility in Update and Create is unchanged and requires separate bug investigation"
@@ -495,11 +495,22 @@
         "Sample"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "DirectionalRunBlend::Sample"
+      ],
+      "verification": [
+        "Existing directional_run_blend_test compiled with MSVC /W4 /WX and passed",
+        "Aggregate initialization and field order preserved",
+        "BOM and diff check passed; game runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: DirectionalRunBlendのSampleを整理"
+      ],
+      "exceptions": [
+        "The Evaluate free function remains for separate review",
+        "Sample remains an aggregate to preserve existing brace initialization and default-initialization semantics"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/10_Run/Run.h",
@@ -5965,6 +5976,21 @@
       "exceptions": [
         "Constructor removes aggregate status; tracked GetStats four-value initialization remains supported"
       ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/10_Run/DirectionalRunBlend.h#Evaluate",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/10_Run/DirectionalRunBlend.h"
+      ],
+      "declarations": [
+        "DirectionalRunBlend::Evaluate"
+      ],
+      "discovery": "Free function separated for role-based review",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
     }
   ]
 }

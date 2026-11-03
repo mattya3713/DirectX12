@@ -5,12 +5,17 @@
 
 namespace DirectionalRunBlend {
 
-	struct Sample
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 移動方向に対応する走行モーションの合成結果.
+	**********************************************************************************/
+	struct Sample final
 	{
-		int First;
-		int Second;
-		float Weight;
-		float ReferenceSpeed;
+		int   First;          // 合成元の方向.
+		int   Second;         // 合成先の方向.
+		float Weight;         // 合成先の重み.
+		float ReferenceSpeed; // 合成後の基準速度.
 	};
 
 	inline Sample Evaluate(float Angle) noexcept
