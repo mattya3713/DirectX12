@@ -3713,11 +3713,18 @@
         "MstcMesh"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": [
+        "MstcMesh"
+      ],
+      "verification": [
+        "Reviewed forwarding, unsupported animation operations and renderer reference lifetime; direct includes and lifetime documented; GPU destruction and runtime rendering unverified",
+        "Debug and Release x64 ClCompile succeeded without reported warnings; BOM and diff checked; no link or runtime test"
+      ],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "GPU resource destruction requires completion of outstanding draws; call-site lifetime and runtime rendering not fully verified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcRenderer.h",

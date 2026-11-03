@@ -1,6 +1,8 @@
 ﻿#pragma once
 
+#include <filesystem>
 #include <memory>
+#include <string>
 
 #include "10_Ggraphic/30_Asset/Parser/IMesh.h"
 
@@ -10,16 +12,19 @@ class MstcRenderer;
 struct Transform;
 
 /**********************************************************************************
-* @author    : Coder(閃斬 Production Loop).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : 静的メッシュ(.mstc)のMstcActorをラップするファサード.
-*            : MMdlMeshと同じくIMeshを実装し、MeshObject経由で扱えるようにする
-*            : (静的メッシュのためアニメーション操作は全て無操作).
+* @brief     : 静的モデルをメッシュとして扱う.
 **********************************************************************************/
 
 class MstcMesh final : public IMesh
 {
 public:
+	/**
+	 * @brief : ファイルから静的モデルを作成.
+	 * @param FilePath : モデルファイルのパス.
+	 * @param Renderer : 描画に使うレンダラー(メッシュより長く保持する).
+	 */
 	MstcMesh(const std::filesystem::path& FilePath, MstcRenderer& Renderer);
 	~MstcMesh() override;
 
@@ -31,14 +36,14 @@ public:
 	void Update() override;
 	void Draw() override;
 	void SetWorldTransform(const Transform& InTransform) override;
-	// 静的メッシュにアニメーションは無いため何もしない.
+	// 静的メッシュはアニメーション操作に対応しない.
 	void PlayNamedClip(const std::string& ClipName) override {}
 	void SetCurrentFrame(float ActionFrame) override {}
 	float GetCurrentAnimationSeconds() const override { return 0.0f; }
 
-	// バインドポーズでのY軸方向の高さは静的メッシュでは未実装(0を返す).
+	// 高さの取得は未対応.
 	float GetLocalHeight() const override { return 0.0f; }
 
 private:
-	std::unique_ptr<MstcActor> m_upActor; // 実体(描画・ワールド変換を持つ).
+	std::unique_ptr<MstcActor> m_upActor; // モデルの描画と変換.
 };
