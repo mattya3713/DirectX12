@@ -5888,10 +5888,36 @@
         "Validation conditions unchanged; BOM and diff check passed"
       ],
       "commits": [
-        "subject: refactor: レベル検証処理のコメントを整理"
+        "4e5eba6"
       ],
       "exceptions": [
         "Editor runtime not verified"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.h#LevelPrimitiveInstance",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.h"
+      ],
+      "declarations": [
+        "MainScene::LevelPrimitiveInstance"
+      ],
+      "discovery": "Nested level primitive instance separated from scene review",
+      "status": "committed",
+      "reviewed_classes": [
+        "MainScene::LevelPrimitiveInstance"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors",
+        "Member order retained: collider is destroyed before its referenced transform",
+        "BOM and diff check passed; scene runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: LevelPrimitiveInstanceの初期化を明示"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; tracked creation uses make_unique with no arguments",
+        "MainScene remains pending"
       ]
     }
   ]

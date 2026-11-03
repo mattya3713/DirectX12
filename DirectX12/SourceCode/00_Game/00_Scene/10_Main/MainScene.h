@@ -121,14 +121,23 @@ private:
 	int m_LastDisplayCombo = 0;
 	bool m_IsComboChanged = false;
 	std::unique_ptr<ScreenText>      m_upScreenText;      // 画面空間テキスト一時表示基盤(ダメージポップアップ・ボス名等).
-	// レベルプリミティブ(Debug/Release共通. .mstc静的オブジェクトと同じく配置結果は常に反映する
-	// ―エディターUI(LevelEditor)自体はデバッグのみだが、保存済みレベルJSONの再生には
-	// ビルド構成を問わない).
-	struct LevelPrimitiveInstance
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/09/06.
+	* @brief     : 配置された図形と当たり判定を保持する.
+	**********************************************************************************/
+	struct LevelPrimitiveInstance final
 	{
-		LevelPrimitiveDesc Desc;
-		Transform ObjTransform;
-		std::unique_ptr<BoxCollider> Collider;
+		LevelPrimitiveInstance()
+			: Desc         { }
+			, ObjTransform { }
+			, Collider     { nullptr }
+		{
+		}
+
+		LevelPrimitiveDesc Desc;    // 図形の設定.
+		Transform ObjTransform;     // 配置姿勢. Colliderが参照する.
+		std::unique_ptr<BoxCollider> Collider; // 当たり判定.
 	};
 	std::unique_ptr<PrimitiveMeshRenderer> m_upPrimitiveRenderer;
 	std::unique_ptr<AstralStageRenderer> m_upAstralStageRenderer;
