@@ -30,12 +30,12 @@
 **********************************************************************************/
 struct LevelLintIssue final
 {
-	/**
-	 * @brief 指摘を初期化する.
-	 * @param Error    : エラーならtrue、警告ならfalse.
-	 * @param Location : 発生位置.
-	 * @param Text     : 指摘内容.
-	 */
+	/**********************************************************
+	* @brief     : 指摘を初期化する.
+	* @param[in] : Error    エラーならtrue、警告ならfalse.
+	* @param[in] : Location 発生位置.
+	* @param[in] : Text     指摘内容.
+	**********************************************************/
 	LevelLintIssue(bool Error = false, std::string Location = {}, std::string Text = {})
 		: IsError { Error }
 		, Path    { std::move(Location) }
