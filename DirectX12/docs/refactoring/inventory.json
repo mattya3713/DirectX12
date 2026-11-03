@@ -486,7 +486,7 @@
       "verification": [
         "Debug and Release x64 ClCompile exit 0 without compiler warnings or errors; Player, combo stages, parry and finisher rebuilt",
         "All 16 method bodies match after comment/whitespace removal and equivalent input threshold substitution",
-        "19 members explicitly initialized in declaration order; all 15 explicit header defaults retained and 4 implicit object defaults preserved",
+        "19 members explicitly initialized in declaration order; all 16 explicit header defaults retained and 3 implicit object defaults preserved",
         "MSVC x64 legacy layout probe sizeof/alignof passed with Windows.h prerequisite; member order/types unchanged",
         "Header support structs/free function unchanged; own includes and method definition order reviewed",
         "Existing author/date preserved, State pattern confirmed, copying remains deleted through StateBase",
@@ -494,7 +494,7 @@
         "Link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: Combatの初期化と処理コメントを整理"
+        "893b169"
       ],
       "exceptions": [
         "PCH-free include alone fails in existing ColliderBase.h: DEFINE_ENUM_FLAG_OPERATORS requires Windows macro definition; recorded on ColliderBase unit",
