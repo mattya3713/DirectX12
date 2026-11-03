@@ -1,21 +1,12 @@
 ﻿#pragma once
 
-#include <cassert>
-#include <memory>
-#include <string>
+#include <cstddef>
 #include <unordered_set>
-#include <vector>
-
-#include "00_Game/00_Scene/Level/LevelData.h"
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : 生成したインスタンスの所有権と二重返却を検出する軽量トラッカー.
-*            : ObjectPool(玄武)が生ポインタの二重返却をassertで検出するのに対し、
-*            : こちらは「検出してfalseを返す」用途で使用する(ゲームループ内で
-*            : assert落ちさせず呼び出し側へ結果を返したい場合向け).
-*            : スレッドセーフではない.
+* @brief     : インスタンスの所有と二重返却を検出する. スレッド非対応.
 **********************************************************************************/
 
 template<typename T>
@@ -43,11 +34,11 @@ public:
 	// 所有しているか(所有権外ポインタの検出用).
 	bool IsTracked(const T* pInstance) const noexcept
 	{
-		return m_Active.count(const_cast<T*>(pInstance)) > 0;
+		return m_Active.contains(pInstance);
 	}
 
-	size_t ActiveCount() const noexcept { return m_Active.size(); }
+	std::size_t ActiveCount() const noexcept { return m_Active.size(); }
 
 private:
-	std::unordered_set<T*> m_Active; // 所有中のインスタンス.
+	std::unordered_set<const T*> m_Active; // 所有中のインスタンス.
 };

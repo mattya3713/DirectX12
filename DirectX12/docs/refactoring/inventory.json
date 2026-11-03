@@ -5396,12 +5396,12 @@
       "declarations": [
         "OwnershipTracker"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "OwnershipTracker; registration, duplicate and lookup behavior reviewed",
+      "status": "committed",
+      "reviewed_classes": ["OwnershipTracker"],
+      "verification": ["Standalone Debug/Release tests cover null, duplicate registration, const lookup and repeated release", "Debug/Release x64 ClCompile, BOM and diff checked; game link and runtime not verified"],
+      "commits": ["subject: OwnershipTrackerの依存と所有確認を整理"],
+      "exceptions": ["No project consumers found; existing public interface and non-thread-safe behavior retained"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ObjectPool/ReusableSlotPool.h",
