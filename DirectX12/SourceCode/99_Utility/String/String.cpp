@@ -110,22 +110,23 @@ namespace MyString
 	// ワイド文字をマルチバイトに変換.
 	std::string WStringToString(const std::wstring& WideStr)
 	{
-		// 変換後のバッファサイズを取得.
-		int Size = WideCharToMultiByte(CP_THREAD_ACP, 0, WideStr.c_str(), -1, (char*)  nullptr, 0, nullptr, nullptr);
-		// 変換結果を格納するバッファを用意.
-		std::string StrBuf(Size - 1, 0); // 終端の NULL 文字を含めないようにする.
-		WideCharToMultiByte(CP_THREAD_ACP, 0, WideStr.c_str(), -1, &StrBuf[0], Size, nullptr, nullptr);
-		return StrBuf;
+		const int size { WideCharToMultiByte(CP_THREAD_ACP, 0, WideStr.c_str(), -1, nullptr, 0, nullptr, nullptr) };
+		if (size == 0) { return {}; }
+		std::string result(static_cast<std::size_t>(size), '\0');
+		if (WideCharToMultiByte(CP_THREAD_ACP, 0, WideStr.c_str(), -1, result.data(), size, nullptr, nullptr) == 0) { return {}; }
+		result.pop_back();
+		return result;
 	}
 
+	// マルチバイト文字列をワイド文字列に変換する.
 	std::wstring StringToWString(const std::string& Str)
 	{
-		// 変換後のバッファサイズを取得.
-		int Size = MultiByteToWideChar(CP_THREAD_ACP, 0, Str.c_str(), -1, nullptr, 0);
-		// 変換結果を格納するバッファを用意.
-		std::wstring WideStrBuf(Size - 1, 0); // 終端の NULL 文字を含めないようにする.
-		MultiByteToWideChar(CP_THREAD_ACP, 0, Str.c_str(), -1, &WideStrBuf[0], Size);
-		return WideStrBuf;
+		const int size { MultiByteToWideChar(CP_THREAD_ACP, 0, Str.c_str(), -1, nullptr, 0) };
+		if (size == 0) { return {}; }
+		std::wstring result(static_cast<std::size_t>(size), L'\0');
+		if (MultiByteToWideChar(CP_THREAD_ACP, 0, Str.c_str(), -1, result.data(), size) == 0) { return {}; }
+		result.pop_back();
+		return result;
 	}
 
 	std::string UTF16ToUTF8(const std::u16string& UTF16)

@@ -5224,15 +5224,18 @@
         "UILayoutRuntimeLoadTest linked real FileManager and String.cpp without forced Windows.h and passed",
         "Debug/Release x64 ClCompile exit 0 with no warnings reported",
         "StringExtractTest passed MSVC /MDd /W4 /WX for empty type and normal float/bool inputs",
-        "Debug/Release x64 ClCompile exit 0 after empty type guard"
+        "Debug/Release x64 ClCompile exit 0 after empty type guard",
+        "StringExtractTest /MDd /W4 /WX passed for empty and ASCII code-page conversions; Debug/Release ClCompile exit 0"
       ],
       "commits": [
         "cb5946b",
-        "subject: fix: 空の型名を持つ文字列の抽出を修正"
+        "5bb9f50",
+        "subject: fix: 文字列変換の失敗と終端領域を扱う"
       ],
       "exceptions": [
         "Other String functions and header conventions remain to review",
-        "UTF8-named conversion functions use CP_THREAD_ACP; callers and compatibility need investigation"
+        "UTF8-named conversion functions use CP_THREAD_ACP; UTF16ToUTF8 is called by PMXParser for texture paths and names; compatibility investigation remains",
+        "Multibyte non-ASCII and Windows conversion failure paths not tested"
       ]
     },
     {

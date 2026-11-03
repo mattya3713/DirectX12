@@ -9,4 +9,8 @@ int main()
 	assert(MyString::ExtractAmount("1,bool;") == "true");
 	assert(MyString::ExtractAmount("3.14,float;") == "3.1");
 	assert(MyString::ExtractAmount("invalid").empty());
+	assert(MyString::WStringToString(L"").empty());
+	assert(MyString::StringToWString("").empty());
+	assert(MyString::WStringToString(L"Senzan 123") == "Senzan 123");
+	assert(MyString::StringToWString("Senzan 123") == L"Senzan 123");
 }
