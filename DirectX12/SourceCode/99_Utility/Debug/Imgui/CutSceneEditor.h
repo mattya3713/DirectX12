@@ -38,9 +38,9 @@ private:
 	bool LoadFromFile(const std::string& Name);
 
 private:
-	CutSceneEvent m_Event;        // 編集中のカットシーン.
-	int           m_SelectedTrack;         // 選択中トラック(-1=なし).
-	int           m_SelectedFrame;         // 選択中キーフレーム(-1=なし).
-	std::string   m_LoadName;              // 読込用ファイル名入力.
-	bool          m_bOpen;                 // 表示中か.
+	CutSceneEvent m_Event;         // 編集中のカットシーン.
+	int           m_SelectedTrack; // 選択中トラック(-1=なし).
+	int           m_SelectedFrame; // 選択中キーフレーム(-1=なし).
+	std::string   m_LoadName;      // 読込用ファイル名入力.
+	bool          m_bOpen;         // 表示中か.
 };

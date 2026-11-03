@@ -11,8 +11,8 @@
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace {
-	constexpr const char* kJsonDir = "Data/Json/CutScene";
-	constexpr int       kEasingTypeCount = 31; // MyEasing::Typeの要素数(Liner〜InOutBounce).
+	constexpr const char* JSON_DIR{ "Data/Json/CutScene" };
+	constexpr int EASING_TYPE_COUNT{ 31 }; // MyEasing::Typeの要素数(Liner〜InOutBounce).
 
 	const char* TrackTypeName(eCutSceneTrackType Type) noexcept
 	{
@@ -45,7 +45,7 @@ void CutSceneEditor::Draw()
 	}
 
 	// イベント名.
-	char name_buffer[128] = {};
+	char name_buffer[128]{};
 	m_Event.Name.copy(name_buffer, sizeof(name_buffer) - 1);
 	if (ImGui::InputText(IMGUI_JP("イベント名"), name_buffer, sizeof(name_buffer))) {
 		m_Event.Name = name_buffer;
@@ -56,7 +56,7 @@ void CutSceneEditor::Draw()
 	// トラック一覧.
 	ImGui::Separator();
 	if (ImGui::BeginListBox("##Tracks", ImVec2(-1.0f, 100.0f))) {
-		for (size_t i = 0; i < m_Event.Tracks.size(); ++i) {
+		for (size_t i{ 0 }; i < m_Event.Tracks.size(); ++i) {
 			const CutSceneTrack& track = m_Event.Tracks[i];
 			const bool is_selected = (static_cast<int>(i) == m_SelectedTrack);
 			if (ImGui::Selectable((std::string(TrackTypeName(track.Type)) + ": " + track.Name).c_str(), is_selected)) {
@@ -68,7 +68,7 @@ void CutSceneEditor::Draw()
 	}
 
 	// トラック追加.
-	static int new_track_type = 0;
+	static int new_track_type{ 0 };
 	ImGui::SetNextItemWidth(120.0f);
 	ImGui::Combo("##NewTrackType", &new_track_type, "Camera\0SkinMesh\0Sound\0");
 	ImGui::SameLine();
@@ -109,7 +109,7 @@ void CutSceneEditor::Draw()
 	}
 	ImGui::SameLine();
 
-	char load_buffer[128] = {};
+	char load_buffer[128]{};
 	m_LoadName.copy(load_buffer, sizeof(load_buffer) - 1);
 	ImGui::SetNextItemWidth(150.0f);
 	if (ImGui::InputText(IMGUI_JP("読込名"), load_buffer, sizeof(load_buffer))) {
@@ -149,7 +149,7 @@ void CutSceneEditor::DrawTrackProperties()
 	}
 
 	if (track.Type == eCutSceneTrackType::SkinMesh || track.Type == eCutSceneTrackType::Camera) {
-		char key_buffer[64] = {};
+		char key_buffer[64]{};
 		track.TargetKey.copy(key_buffer, sizeof(key_buffer) - 1);
 		if (ImGui::InputText(IMGUI_JP("TargetKey(Player/Boss)"), key_buffer, sizeof(key_buffer))) {
 			track.TargetKey = key_buffer;
@@ -157,7 +157,7 @@ void CutSceneEditor::DrawTrackProperties()
 	}
 
 	if (track.Type == eCutSceneTrackType::SkinMesh) {
-		char clip_buffer[64] = {};
+		char clip_buffer[64]{};
 		track.AnimClipName.copy(clip_buffer, sizeof(clip_buffer) - 1);
 		if (ImGui::InputText(IMGUI_JP("アニメクリップ"), clip_buffer, sizeof(clip_buffer))) {
 			track.AnimClipName = clip_buffer;
@@ -165,7 +165,7 @@ void CutSceneEditor::DrawTrackProperties()
 	}
 
 	if (track.Type == eCutSceneTrackType::Sound) {
-		char sound_buffer[64] = {};
+		char sound_buffer[64]{};
 		track.SoundName.copy(sound_buffer, sizeof(sound_buffer) - 1);
 		if (ImGui::InputText(IMGUI_JP("SE名"), sound_buffer, sizeof(sound_buffer))) {
 			track.SoundName = sound_buffer;
@@ -194,10 +194,10 @@ void CutSceneEditor::DrawKeyframeList()
 		m_SelectedFrame = -1;
 	}
 
-	for (size_t i = 0; i < track.Keyframes.size(); ++i) {
+	for (size_t i{ 0 }; i < track.Keyframes.size(); ++i) {
 		CutSceneKeyframe& frame = track.Keyframes[i];
 
-		char header[32] = {};
+		char header[32]{};
 		std::snprintf(header, sizeof(header), "KF %d (%.2fs)", static_cast<int>(i), frame.Time);
 
 		const bool is_open = ImGui::TreeNode((void*)(intptr_t)i, "%s%s",
@@ -218,7 +218,7 @@ void CutSceneEditor::DrawKeyframeList()
 		}
 
 		int easing = static_cast<int>(frame.Easing);
-		if (ImGui::SliderInt(IMGUI_JP("イージング"), &easing, 0, kEasingTypeCount - 1, GetEasingTypeName(static_cast<MyEasing::Type>(easing)))) {
+		if (ImGui::SliderInt(IMGUI_JP("イージング"), &easing, 0, EASING_TYPE_COUNT - 1, GetEasingTypeName(static_cast<MyEasing::Type>(easing)))) {
 			frame.Easing = static_cast<MyEasing::Type>(easing);
 		}
 
@@ -232,16 +232,16 @@ bool CutSceneEditor::SaveToFile() const
 	if (m_Event.Name.empty()) { return false; }
 
 	std::error_code ec{};
-	std::filesystem::create_directories(kJsonDir, ec);
+	std::filesystem::create_directories(JSON_DIR, ec);
 
-	const std::filesystem::path path = std::filesystem::path{ kJsonDir } / (m_Event.Name + ".json");
+	const std::filesystem::path path = std::filesystem::path{ JSON_DIR } / (m_Event.Name + ".json");
 	return FileManager::JsonSave(path, CutSceneEventToJson(m_Event));
 }
 
 // カットシーンを読み込む.
 bool CutSceneEditor::LoadFromFile(const std::string& Name)
 {
-	const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ kJsonDir } / (Name + ".json"));
+	const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ JSON_DIR } / (Name + ".json"));
 	CutSceneEvent event{};
 	if (!CutSceneEventFromJson(data, event)) { return false; }
 
