@@ -12,11 +12,16 @@ namespace LegacyBossDecision {
 	inline constexpr float ApproachSpeed = 10.0f * Space;
 	inline constexpr float AttackDelay = 0.5f;
 
-	struct Choice
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : ボスの行動と距離ごとの選択重み.
+	**********************************************************************************/
+	struct Choice final
 	{
-		BossState::eID State;
-		float NearWeight;
-		float MidWeight;
+		BossState::eID State; // 選択する行動.
+		float NearWeight;     // 近距離での重み.
+		float MidWeight;      // 中距離での重み.
 	};
 
 	// 旧BossMoveState.jsonの保存値. 合計は選ぶ時に正規化する.
