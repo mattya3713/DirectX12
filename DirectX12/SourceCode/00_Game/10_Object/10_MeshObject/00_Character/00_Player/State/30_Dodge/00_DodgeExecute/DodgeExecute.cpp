@@ -4,9 +4,10 @@
 #include <cmath>
 #include <stdexcept>
 
-#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
-#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
 #include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeRootMotion.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
 #include "00_Game/30_Camera/00_Base/CameraBase.h"
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "00_Game/40_Collision/CollisionDetector.h"
@@ -16,15 +17,21 @@
 #include "10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h"
 #include "99_Utility/Debug/Log/DebugLog.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
-#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeRootMotion.h"
 
 namespace PlayerState {
 
+// 初期化.
 DodgeExecute::DodgeExecute(Player* pOwner) noexcept
-	: DodgeBase(pOwner)
+	: DodgeBase			( pOwner )
+	, m_TraveledDistance	{ 0.0f }
+	, m_IsJustDodgeJudged	{ false }
+	, m_AttackInputBuffer	{}
+	, m_ParryInputBuffer	{}
+	, m_DodgeInputBuffer	{}
 {
 }
 
+// 通常回避の準備.
 void DodgeExecute::Enter()
 {
 	DodgeBase::Enter();
@@ -37,12 +44,14 @@ void DodgeExecute::Enter()
 	m_TraveledDistance = 0.0f;
 	m_IsJustDodgeJudged = false;
 
+	// 回避時間に合わせて元モーションを再生.
 	GetPlayer()->SetNextAnimationBlendDuration(DodgeRootMotion::EntryBlendDuration);
 	ApplyNamedClip("player_attack1");
 	GetPlayer()->SetAnimationLooping(false);
 	GetPlayer()->SetAnimPlaybackSpeed(DodgeRootMotion::AnimationDuration / m_MaxTime);
 }
 
+// 先行入力と無敵を解除.
 void DodgeExecute::Exit()
 {
 	m_AttackInputBuffer.Clear();
@@ -51,6 +60,7 @@ void DodgeExecute::Exit()
 	DodgeBase::Exit();
 }
 
+// 先行入力とジャスト回避中の移動を更新.
 void DodgeExecute::Update()
 {
 	if (m_IsJustDodgeJudged) { UpdateJustDodgeMovement(); }
@@ -68,8 +78,10 @@ void DodgeExecute::Update()
 	m_DodgeInputBuffer.Update(delta_time, p_pad->IsActionDown(VirtualPad::eGameAction::Dodge));
 }
 
+// 回避移動と終了後の遷移.
 void DodgeExecute::LateUpdate()
 {
+	// 成立後は自由移動、通常回避はモーションの移動曲線を使う.
 	if (m_IsJustDodgeJudged)
 	{
 		const float delta = GameTime::GetDeltaTime();
@@ -98,6 +110,7 @@ void DodgeExecute::LateUpdate()
 
 	if (m_CurrentTime >= m_MaxTime)
 	{
+		// 回避終了後に使う先行入力を取り出す.
 		const bool queued_attack = m_AttackInputBuffer.Consume();
 		const bool queued_parry = m_ParryInputBuffer.Consume();
 		const bool queued_dodge = m_DodgeInputBuffer.Consume();
@@ -125,74 +138,7 @@ void DodgeExecute::LateUpdate()
 	}
 }
 
-void DodgeExecute::EnterJustDodge()
-{
-	m_CurrentTime = 0.0f;
-	m_MaxTime = 2.5f / 2.0f;
-	m_AttackInputBuffer.Clear();
-	m_ParryInputBuffer.Clear();
-	m_DodgeInputBuffer.Clear();
-	GetPlayer()->SetMoveVec({}, PlayerAccess::MovementKey{});
-	ApplyNamedClip("player_perfect_dodge");
-	if (!std::isfinite(GetPlayer()->GetCurrentAnimationDurationSeconds()) ||
-		GetPlayer()->GetCurrentAnimationDurationSeconds() < 2.5f)
-	{
-		throw std::runtime_error("Just dodge native clip is unavailable.");
-	}
-	GetPlayer()->SetAnimationLooping(false);
-	GetPlayer()->SetAnimPlaybackSpeed(2.0f);
-	GetPlayer()->SetCurrentFrame(0.0f);
-	AimJustDodgeAtBoss();
-}
-
-void DodgeExecute::AimJustDodgeAtBoss()
-{
-	Player* p_player = GetPlayer();
-	if (const Boss* cp_boss = ServiceLocator::Get<Boss>())
-	{
-		const DirectX::XMFLOAT3 target = cp_boss->GetPosition();
-		const DirectX::XMFLOAT3 position = p_player->GetPosition();
-		const float dx = target.x - position.x, dz = target.z - position.z;
-		if (std::isfinite(dx) && std::isfinite(dz) && (dx != 0.0f || dz != 0.0f))
-		{
-			Transform transform = p_player->GetTransform();
-			transform.Rotation.y = std::atan2f(dx, dz);
-			p_player->SetTransform(transform);
-		}
-	}
-}
-
-void DodgeExecute::UpdateJustDodgeMovement()
-{
-	Player* p_player = GetPlayer();
-	p_player->SetMoveVec({}, PlayerAccess::MovementKey{});
-	VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>();
-	CameraManager* p_cameras = ServiceLocator::Get<CameraManager>();
-	CameraBase* p_camera = p_cameras ? p_cameras->GetActive() : nullptr;
-	if (!p_pad || !p_camera) { return; }
-	const DirectX::XMFLOAT2 input = p_pad->GetAxisInput(VirtualPad::eGameAxisAction::Move);
-	if (!std::isfinite(input.x) || !std::isfinite(input.y)) { return; }
-	DirectX::XMFLOAT3 forward{}, right{};
-	p_camera->GetMovementBasis(forward, right);
-	const float forward_length = std::hypot(forward.x, forward.z);
-	const float right_length = std::hypot(right.x, right.z);
-	if (!std::isfinite(forward_length) || !std::isfinite(right_length) ||
-		forward_length <= 1e-6f || right_length <= 1e-6f) { return; }
-	DirectX::XMFLOAT3 movement{
-		forward.x / forward_length * input.y + right.x / right_length * input.x, 0.0f,
-		forward.z / forward_length * input.y + right.z / right_length * input.x};
-	const float length = std::hypot(movement.x, movement.z);
-	if (!std::isfinite(length)) { return; }
-	if (length > 1.0f) { movement.x /= length; movement.z /= length; }
-	const float delta = GameTime::GetDeltaTime();
-	const float speed = p_player->GetRunMoveSpeed();
-	if (!std::isfinite(delta) || delta <= 0.0f || !std::isfinite(speed) || speed < 0.0f) { return; }
-	const float active_delta = std::min(delta, std::max(0.0f, m_MaxTime - m_CurrentTime));
-	movement.x *= speed * 0.5f * active_delta;
-	movement.z *= speed * 0.5f * active_delta;
-	p_player->SetMoveVec(movement, PlayerAccess::MovementKey{});
-}
-
+// 敵の攻撃とのすれ違いを判定.
 void DodgeExecute::CheckJustDodge()
 {
 	if (m_IsJustDodgeJudged) { return; }
@@ -200,8 +146,7 @@ void DodgeExecute::CheckJustDodge()
 	CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>();
 	if (!p_detector) { return; }
 
-	// 被弾カプセルの中心(足元+1.0m)と敵攻撃判定との水平距離で「すれ違い」を判定する
-	// (無敵中は本来の衝突イベントが飛んでこないため、別途の軽量な半径チェックで代用する).
+	// 無敵中は被弾イベントがないため、攻撃との水平距離で判定.
 	const DirectX::XMFLOAT3& player_pos = GetPlayer()->GetPosition();
 
 	for (ColliderBase* p_collider : p_detector->GetColliders())
@@ -238,6 +183,79 @@ void DodgeExecute::CheckJustDodge()
 				p_debug_log->LogInfo("Just Dodge!");
 			}
 			return;
+		}
+	}
+}
+
+// ジャスト回避を開始.
+void DodgeExecute::EnterJustDodge()
+{
+	m_CurrentTime = 0.0f;
+	m_MaxTime = 2.5f / 2.0f;
+	m_AttackInputBuffer.Clear();
+	m_ParryInputBuffer.Clear();
+	m_DodgeInputBuffer.Clear();
+	GetPlayer()->SetMoveVec({}, PlayerAccess::MovementKey{});
+	ApplyNamedClip("player_perfect_dodge");
+	if (!std::isfinite(GetPlayer()->GetCurrentAnimationDurationSeconds()) ||
+		GetPlayer()->GetCurrentAnimationDurationSeconds() < 2.5f)
+	{
+		throw std::runtime_error("Just dodge native clip is unavailable.");
+	}
+	GetPlayer()->SetAnimationLooping(false);
+	GetPlayer()->SetAnimPlaybackSpeed(2.0f);
+	GetPlayer()->SetCurrentFrame(0.0f);
+	AimJustDodgeAtBoss();
+}
+
+// カメラ基準でジャスト回避中の移動量を算出.
+void DodgeExecute::UpdateJustDodgeMovement()
+{
+	Player* p_player = GetPlayer();
+	p_player->SetMoveVec({}, PlayerAccess::MovementKey{});
+	VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>();
+	CameraManager* p_cameras = ServiceLocator::Get<CameraManager>();
+	CameraBase* p_camera = p_cameras ? p_cameras->GetActive() : nullptr;
+	if (!p_pad || !p_camera) { return; }
+	const DirectX::XMFLOAT2 input = p_pad->GetAxisInput(VirtualPad::eGameAxisAction::Move);
+	if (!std::isfinite(input.x) || !std::isfinite(input.y)) { return; }
+	// シェイクを含まないカメラ基準を水平面へ合わせる.
+	DirectX::XMFLOAT3 forward{}, right{};
+	p_camera->GetMovementBasis(forward, right);
+	const float forward_length = std::hypot(forward.x, forward.z);
+	const float right_length = std::hypot(right.x, right.z);
+	if (!std::isfinite(forward_length) || !std::isfinite(right_length) ||
+		forward_length <= 1e-6f || right_length <= 1e-6f) { return; }
+	DirectX::XMFLOAT3 movement{
+		forward.x / forward_length * input.y + right.x / right_length * input.x, 0.0f,
+		forward.z / forward_length * input.y + right.z / right_length * input.x};
+	const float length = std::hypot(movement.x, movement.z);
+	if (!std::isfinite(length)) { return; }
+	// 斜め入力を制限し、残り時間だけ半速で移動.
+	if (length > 1.0f) { movement.x /= length; movement.z /= length; }
+	const float delta = GameTime::GetDeltaTime();
+	const float speed = p_player->GetRunMoveSpeed();
+	if (!std::isfinite(delta) || delta <= 0.0f || !std::isfinite(speed) || speed < 0.0f) { return; }
+	const float active_delta = std::min(delta, std::max(0.0f, m_MaxTime - m_CurrentTime));
+	movement.x *= speed * 0.5f * active_delta;
+	movement.z *= speed * 0.5f * active_delta;
+	p_player->SetMoveVec(movement, PlayerAccess::MovementKey{});
+}
+
+// ボスへ正対.
+void DodgeExecute::AimJustDodgeAtBoss()
+{
+	Player* p_player = GetPlayer();
+	if (const Boss* cp_boss = ServiceLocator::Get<Boss>())
+	{
+		const DirectX::XMFLOAT3 target = cp_boss->GetPosition();
+		const DirectX::XMFLOAT3 position = p_player->GetPosition();
+		const float dx = target.x - position.x, dz = target.z - position.z;
+		if (std::isfinite(dx) && std::isfinite(dz) && (dx != 0.0f || dz != 0.0f))
+		{
+			Transform transform = p_player->GetTransform();
+			transform.Rotation.y = std::atan2f(dx, dz);
+			p_player->SetTransform(transform);
 		}
 	}
 }

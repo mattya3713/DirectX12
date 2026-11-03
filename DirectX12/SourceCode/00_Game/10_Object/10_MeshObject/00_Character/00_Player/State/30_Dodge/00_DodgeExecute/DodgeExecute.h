@@ -9,6 +9,7 @@ namespace PlayerState {
 	* @author    : mattya3713.
 	* @date      : 2026/08/11.
 	* @brief     : 通常回避と、成立後にボスを向いて動けるジャスト回避.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class DodgeExecute final : public DodgeBase
@@ -17,25 +18,34 @@ namespace PlayerState {
 		explicit DodgeExecute(Player* pOwner) noexcept;
 		~DodgeExecute() override = default;
 
-		PlayerState::eID GetStateID() const override { return PlayerState::eID::DodgeExecute; }
-
 		void Enter() override;
 		void Exit() override;
 		void Update() override;
 		void LateUpdate() override;
 
+		// ステートIDの設定.
+		PlayerState::eID GetStateID() const noexcept override { return PlayerState::eID::DodgeExecute; }
+
 	private:
-		// 無敵中のJustDodge成立判定(敵攻撃判定との至近距離すれ違いを検出する).
+		// 無敵中に敵の攻撃とのすれ違いを判定.
 		void CheckJustDodge();
+
+		// ジャスト回避のモーションを開始.
 		void EnterJustDodge();
+
+		// ジャスト回避中の移動量を算出.
 		void UpdateJustDodgeMovement();
+
+		// ジャスト回避中にボスへ正対.
 		void AimJustDodgeAtBoss();
 
-		float m_TraveledDistance = 0.0f; // イージングで進んだ距離(m_Distanceに達したら終了).
-		bool  m_IsJustDodgeJudged = false; // この回避中にJustDodge判定済みか(1回の回避で1回だけ判定する).
-		ComboInputBuffer m_AttackInputBuffer;
-		ComboInputBuffer m_ParryInputBuffer;
-		ComboInputBuffer m_DodgeInputBuffer;
+	private:
+		float m_TraveledDistance;   // 通常回避の移動済み距離(記録のみ).
+		bool  m_IsJustDodgeJudged;  // この回避でジャスト回避が成立済みか.
+
+		ComboInputBuffer m_AttackInputBuffer; // 攻撃の先行入力.
+		ComboInputBuffer m_ParryInputBuffer;  // パリィの先行入力.
+		ComboInputBuffer m_DodgeInputBuffer;  // 回避の先行入力.
 	};
 
 } // namespace PlayerState

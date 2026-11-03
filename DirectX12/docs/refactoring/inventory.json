@@ -517,7 +517,7 @@
         "UTF-8 BOM on both files and git diff --check passed; full link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: Parryの初期化と処理コメントを整理"
+        "a1dfc88"
       ],
       "exceptions": [
         "Lifecycle methods can call throwing animation/particle operations; noexcept not added",
@@ -593,11 +593,27 @@
         "DodgeExecute"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerState::DodgeExecute"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player reference rebuilt",
+        "All 8 method bodies unchanged after comment/whitespace removal; helpers reordered to header order",
+        "2 explicit header defaults and 3 implicit buffer defaults preserved in constructor; member order unchanged",
+        "Corrected misleading capsule-center and distance-based completion comments against actual XZ test/time exit code",
+        "Existing author/date preserved, State pattern and literal GetStateID noexcept verified",
+        "Inherited copy prohibition, final/explicit and virtual destruction already correct",
+        "UTF-8 BOM on both files and git diff --check passed; full link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: DodgeExecuteの初期化と処理コメントを整理"
+      ],
+      "exceptions": [
+        "m_TraveledDistance remains write-only record; retained to avoid unrelated layout/behavior changes",
+        "Double-precision movement threshold 1e-4 retained; substituting float INPUT_EPSILON_SQ would change boundary",
+        "Lifecycle and helpers retain exception specifications where called operations are not proven noexcept"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeBase.h",
