@@ -36,12 +36,12 @@ namespace LegacyBossDecision {
 		{ BossState::eID::MoveContinue, 4.327000141143799f, 0.0f }
 	}};
 
-	/**
-	 * @brief 距離に応じた重みで次の行動を選ぶ.
-	 * @param Distance   : プレイヤーとの距離.
-	 * @param UnitSample : 0以上1以下の抽選値.
-	 * @return 選択した行動. 入力が無効な場合はNone.
-	 */
+	/**********************************************************
+	* @brief     : 距離に応じた重みで次の行動を選ぶ.
+	* @param[in] : Distance   プレイヤーとの距離.
+	* @param[in] : UnitSample 0以上1以下の抽選値.
+	* @return    : BossState::eID 選択した行動. 入力が無効な場合はNone.
+	**********************************************************/
 	inline BossState::eID Select(float Distance, float UnitSample) noexcept
 	{
 		if (!std::isfinite(Distance) || Distance < 0.0f || !std::isfinite(UnitSample) ||
