@@ -129,22 +129,22 @@ private:
 
 private:
 	static constexpr float kDisplayRefreshInterval = 0.5f; // 表示スナップショットの更新間隔.
-	float m_TraceGpuMilliseconds = 0.0f;
-	bool m_HasTraceGpuSample = false;
+	float m_TraceGpuMilliseconds;
+	bool m_HasTraceGpuSample;
 
-	std::chrono::steady_clock::time_point m_PreviousFrameTime {};
-	bool m_IsFrameTimeStarted = false;
-	float m_FrameIntervalMs = -1.0f; // 開始間隔の実測値(初回は-1).
-	unsigned int m_DisplayFrameCount = 0;
+	std::chrono::steady_clock::time_point m_PreviousFrameTime;
+	bool m_IsFrameTimeStarted;
+	float m_FrameIntervalMs; // 開始間隔の実測値(初回は-1).
+	unsigned int m_DisplayFrameCount;
 	std::map<std::string, float> m_PreviousCpuMilliseconds;
 	std::map<std::string, float> m_CpuMilliseconds; // CPU計測結果(ラベル→ms).
-	std::array<float, static_cast<size_t>(eTraceStage::Count)> m_TraceStages{}; // 区間計測結果(今フレーム分. 未計測は-1. BeginFrameで-1埋め).
-	long long m_PreparationThreadCycles = -1; // PreparationのスレッドCPUサイクル数(生値. 未計測は-1).
-	long long m_PreparationProcessFaults = -1; // 他スレッドのPageFaultも含む(未計測は-1).
-	bool m_bOpen = false; // 表示中か(既定はDebugのみ表示. Windowメニューから切り替える).
-	float m_DisplayRefreshTimer = 0.0f; // 表示更新用の実経過時間.
-	float m_DisplayFps = 0.0f; // 表示用FPS(スナップショット).
-	float m_DisplayDeltaMs = 0.0f; // 表示用デルタタイム(ms. スナップショット).
+	std::array<float, static_cast<size_t>(eTraceStage::Count)> m_TraceStages; // 区間計測結果(今フレーム分. 未計測は-1. BeginFrameで-1埋め).
+	long long m_PreparationThreadCycles; // PreparationのスレッドCPUサイクル数(生値. 未計測は-1).
+	long long m_PreparationProcessFaults; // 他スレッドのPageFaultも含む(未計測は-1).
+	bool m_bOpen; // 表示中か(既定はDebugのみ表示. Windowメニューから切り替える).
+	float m_DisplayRefreshTimer; // 表示更新用の実経過時間.
+	float m_DisplayFps; // 表示用FPS(スナップショット).
+	float m_DisplayDeltaMs; // 表示用デルタタイム(ms. スナップショット).
 	std::map<std::string, float> m_DisplayCpuMilliseconds; // 表示用CPU計測結果(ラベル→ms).
 	std::map<std::string, float> m_DisplayGpuMilliseconds; // 表示用GPU計測結果(ラベル→ms. 負値はDirectX12::GpuTiming定数).
 };

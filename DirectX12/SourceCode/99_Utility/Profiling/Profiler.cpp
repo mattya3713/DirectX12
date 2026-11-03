@@ -327,6 +327,23 @@ Profiler& Profiler::Instance()
 }
 
 Profiler::Profiler()
+	: m_TraceGpuMilliseconds          { 0.0f }
+	, m_HasTraceGpuSample             { false }
+	, m_PreviousFrameTime             {}
+	, m_IsFrameTimeStarted            { false }
+	, m_FrameIntervalMs               { -1.0f }
+	, m_DisplayFrameCount             { 0 }
+	, m_PreviousCpuMilliseconds       {}
+	, m_CpuMilliseconds               {}
+	, m_TraceStages                   {}
+	, m_PreparationThreadCycles       { -1 }
+	, m_PreparationProcessFaults      { -1 }
+	, m_bOpen                         { false }
+	, m_DisplayRefreshTimer           { 0.0f }
+	, m_DisplayFps                    { 0.0f }
+	, m_DisplayDeltaMs                { 0.0f }
+	, m_DisplayCpuMilliseconds        {}
+	, m_DisplayGpuMilliseconds        {}
 {
 #ifdef _DEBUG
 	m_bOpen = true;
