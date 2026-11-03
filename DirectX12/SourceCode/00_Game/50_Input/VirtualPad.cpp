@@ -210,7 +210,7 @@ float VirtualPad::GetSingleAxisValue(eGameAction ComponentAction) const noexcept
 	}
 
 	// 軸の値の最大値を1.0fに制限.
-	return std::min(1.0f, std::max(-1.0f, total_value));
+	return (std::min)(1.0f, (std::max)(-1.0f, total_value));
 }
 
 // 複合軸取得.
