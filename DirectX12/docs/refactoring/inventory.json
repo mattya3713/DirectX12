@@ -990,11 +990,26 @@
         "JumpAttack"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BossState::JumpAttack"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile: exit 0, no compiler warnings or errors",
+        "Standalone header compile without PCH: MSVC /std:c++20 /W3 /WX passed",
+        "Enter/Update/Exit bodies match baseline after comment/whitespace removal and private bool rename",
+        "All 7 original member initializers moved to constructor; declaration order unchanged",
+        "Class creation date established from dffc26f (2026-08-23); State pattern and GetStateID noexcept verified",
+        "UTF-8 BOM on both sources and git diff --check passed",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: JumpAttackの初期化とコメントを規約へ統一"
+      ],
+      "exceptions": [
+        "Lifecycle methods may call throwing operations; no noexcept added",
+        "Existing numeric animation phases retained; no enum introduced"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/24_SpinAttack/SpinAttack.h",
