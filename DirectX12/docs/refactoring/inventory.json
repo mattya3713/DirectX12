@@ -4842,13 +4842,17 @@
       "verification": [
         "HealthSystemBoundsTest /MDd /W4 /WX passed for normal damage/death, shrinking max, negative maximum and excessive minimum",
         "Debug/Release x64 ClCompile exit 0 after health header change",
-        "Full game link and gameplay runtime not verified"
+        "Full game link and gameplay runtime not verified",
+        "HealthSystemBoundsTest /MDd /W4 /WX and Debug/Release x64 ClCompile passed after constructor and accessor reorder"
       ],
       "commits": [
-        "subject: fix: HPの下限と上限の逆転を防ぐ"
+        "da9f3a6",
+        "subject: refactor: HP管理の初期化と宣言順を整理"
       ],
       "exceptions": [
-        "Class conventions and non-finite HP inputs remain to review"
+        "Non-finite HP inputs remain to review",
+        "Copy semantics retained pending caller review",
+        "Full game link and gameplay runtime not verified"
       ]
     },
     {

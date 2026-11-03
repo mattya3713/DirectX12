@@ -2,14 +2,17 @@
 
 #include <algorithm>
 
+// 初期化.
 HealthSystem::HealthSystem(float MaxHP) noexcept
 	: m_MaxHP    { (std::max)(MaxHP, 0.0f) }
+	, m_MinHP    { 0.0f }
 	, m_HP       { m_MaxHP }
 	, m_OnDamage {}
 	, m_OnDeath  {}
 {
 }
 
+// ダメージを適用する.
 void HealthSystem::ApplyDamage(float DamageAmount)
 {
 	const bool was_alive = IsAlive();
