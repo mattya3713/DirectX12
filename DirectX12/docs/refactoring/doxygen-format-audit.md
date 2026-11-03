@@ -17,7 +17,6 @@
 - `DirectX12/SourceCode/00_Game/20_UI/ScreenText.h`
 - `DirectX12/SourceCode/00_Game/20_UI/UILayoutRuntime.h`
 - `DirectX12/SourceCode/00_Game/30_Camera/60_LockOn/LockOnCamera.h`
-- `DirectX12/SourceCode/00_Game/50_Enemy/Definition/EnemyDefinition.h`
 - `DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h`
 - `DirectX12/SourceCode/00_Game/60_Combat/CombatCoordinator.h`
 - `DirectX12/SourceCode/00_Game/60_Combat/CombatEvents.h`

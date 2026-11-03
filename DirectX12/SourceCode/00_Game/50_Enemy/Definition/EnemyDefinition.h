@@ -28,11 +28,11 @@ struct EnemyDefinition
 	}
 };
 
-/**
- * @brief : JSONから敵定義を読み込む(欠損項目は既定値を使う).
- * @param Data : 読み込むJSON.
- * @param Def : 出力先の敵定義.
- */
+/**********************************************************
+* @brief      : JSONから敵定義を読み込む(欠損項目は既定値を使う).
+* @param[in]  : Data 読み込むJSON.
+* @param[out] : Def  出力先の敵定義.
+**********************************************************/
 inline void from_json(const nlohmann::json& Data, EnemyDefinition& Def)
 {
 	Def.Id          = Data.value("Id", std::string());
@@ -44,11 +44,11 @@ inline void from_json(const nlohmann::json& Data, EnemyDefinition& Def)
 	Def.RagdollDefID = Data.value("RagdollDefId", std::string());
 }
 
-/**
- * @brief : 敵定義をJSONに変換する.
- * @param Data : 出力先のJSON.
- * @param Def : 変換する敵定義.
- */
+/**********************************************************
+* @brief         : 敵定義をJSONに変換する.
+* @param[in,out] : Data 出力先のJSON.
+* @param[in]     : Def  変換する敵定義.
+**********************************************************/
 inline void to_json(nlohmann::json& Data, const EnemyDefinition& Def)
 {
 	Data["Id"]          = Def.Id;
