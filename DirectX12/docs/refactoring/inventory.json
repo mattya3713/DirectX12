@@ -801,16 +801,27 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeRootMotion.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeRootMotion.h"
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeRootMotion.h",
+        "DirectX12/Tools/Tests/DodgeRootMotionTest.cpp"
       ],
-      "declarations": [],
+      "declarations": [
+        "DodgeRootMotion::Sample"
+      ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "committed",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "DodgeRootMotionTest passed MSVC /Od and /O2 with /W4 /WX",
+        "Test checks endpoint clamping, intermediate values, monotonicity and accumulated movement",
+        "BOM and diff check passed; game runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: 回避移動曲線を検証可能にする"
+      ],
       "exceptions": [
-        "Existing ignored .ai-project/technical/tests/dodge_root_motion_test.cpp fails compilation: references removed DodgeRootMotion::Progress; needs separate test review"
+        "Existing ignored .ai-project/technical/tests/dodge_root_motion_test.cpp is obsolete and still references removed Progress data; tracked test exercises current curve instead",
+        "Public constants retain names to preserve existing callers; arithmetic order unchanged"
       ]
     },
     {
@@ -1130,7 +1141,7 @@
         "BOM and diff check passed; motion runtime not verified"
       ],
       "commits": [
-        "subject: refactor: LegacySnowballMotionを整理"
+        "33f20be"
       ],
       "exceptions": [
         "Public constants retain names for existing callers; operation order retained to preserve floating-point results",
