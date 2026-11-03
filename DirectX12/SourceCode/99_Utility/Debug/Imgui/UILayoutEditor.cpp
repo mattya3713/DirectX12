@@ -125,8 +125,16 @@ void UILayoutEditor::Draw()
 		const nlohmann::json data = FileManager::JsonLoad(m_FilePath);
 		if (!data.empty())
 		{
-			Mutate(IMGUI_JP("JSON読込"), [&data](UILayoutModel& model) { model.FromJson(data); });
-			m_SaveStatus = std::string(IMGUI_JP("読み込みました: ")) + m_FilePath;
+			UILayoutModel loaded {};
+			if (loaded.FromJson(data))
+			{
+				Mutate(IMGUI_JP("JSON読込"), [&loaded](UILayoutModel& model) { model = loaded; });
+				m_SaveStatus = std::string(IMGUI_JP("読み込みました: ")) + m_FilePath;
+			}
+			else
+			{
+				m_SaveStatus = std::string(IMGUI_JP("レイアウトの形式が不正です: ")) + m_FilePath;
+			}
 		}
 		else
 		{

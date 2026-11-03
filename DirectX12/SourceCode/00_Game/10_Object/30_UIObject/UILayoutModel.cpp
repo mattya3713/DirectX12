@@ -159,37 +159,47 @@ nlohmann::json UILayoutModel::ToJson() const
 }
 
 // JSONから読み込む.
-void UILayoutModel::FromJson(const nlohmann::json& Data)
+bool UILayoutModel::FromJson(const nlohmann::json& Data)
 {
-	Elements.clear();
-	if (!Data.contains("elements") || !Data["elements"].is_array()) { return; }
+	if (!Data.contains("elements") || !Data["elements"].is_array()) { return false; }
 
-	for (const nlohmann::json& entry : Data["elements"])
+	std::vector<UIElementDesc> elements {};
+	try
 	{
-		UIElementDesc e {};
-		e.Id         = entry.value("id", "");
-		e.Type       = entry.value("type", kTypeSprite);
-		e.Name       = entry.value("name", "");
-		e.ImageId    = entry.value("image_id", "");
-		e.Text       = entry.value("text", "");
-		e.AnchorX    = entry.value("anchor_x", 0.5f);
-		e.AnchorY    = entry.value("anchor_y", 0.5f);
-		e.OffsetX    = entry.value("offset_x", 0.0f);
-		e.OffsetY    = entry.value("offset_y", 0.0f);
-		e.Width      = entry.value("width", 100.0f);
-		e.Height     = entry.value("height", 32.0f);
-		e.RotationDeg = entry.value("rotation", 0.0f);
-		e.Layer      = entry.value("layer", 0);
-		e.ColorR     = entry.value("color_r", 1.0f);
-		e.ColorG     = entry.value("color_g", 1.0f);
-		e.ColorB     = entry.value("color_b", 1.0f);
-		e.ColorA     = entry.value("color_a", 1.0f);
-		e.IsVisible  = entry.value("visible", true);
+		for (const nlohmann::json& entry : Data["elements"])
+		{
+			UIElementDesc e {};
+			e.Id         = entry.value("id", "");
+			e.Type       = entry.value("type", kTypeSprite);
+			e.Name       = entry.value("name", "");
+			e.ImageId    = entry.value("image_id", "");
+			e.Text       = entry.value("text", "");
+			e.AnchorX    = entry.value("anchor_x", 0.5f);
+			e.AnchorY    = entry.value("anchor_y", 0.5f);
+			e.OffsetX    = entry.value("offset_x", 0.0f);
+			e.OffsetY    = entry.value("offset_y", 0.0f);
+			e.Width      = entry.value("width", 100.0f);
+			e.Height     = entry.value("height", 32.0f);
+			e.RotationDeg = entry.value("rotation", 0.0f);
+			e.Layer      = entry.value("layer", 0);
+			e.ColorR     = entry.value("color_r", 1.0f);
+			e.ColorG     = entry.value("color_g", 1.0f);
+			e.ColorB     = entry.value("color_b", 1.0f);
+			e.ColorA     = entry.value("color_a", 1.0f);
+			e.IsVisible  = entry.value("visible", true);
 
-		if (e.Id.empty()) { continue; } // IDの無い要素は壊れデータとして捨てる.
+			if (e.Id.empty()) { continue; } // IDの無い要素は壊れデータとして捨てる.
 
-		Elements.push_back(std::move(e));
+			elements.push_back(std::move(e));
+		}
 	}
+	catch (const nlohmann::json::exception&)
+	{
+		return false;
+	}
+
+	Elements = std::move(elements);
+	return true;
 }
 
 // モデルを比較する.

@@ -91,7 +91,8 @@ public:
 
 	// JSON変換.
 	nlohmann::json ToJson() const;
-	void           FromJson(const nlohmann::json& Data);
+	// 形式が不正な場合はfalseを返し、現在の要素を保持する.
+	bool FromJson(const nlohmann::json& Data);
 
 	/**
 	 * @brief : Undo履歴用にモデルを比較する.

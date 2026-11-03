@@ -50,7 +50,7 @@ public:
 		const nlohmann::json data = FileManager::JsonLoad(Path);
 		if (data.empty()) { return false; } // ファイル欠損/パース失敗.
 
-		m_Model.FromJson(data);
+		if (!m_Model.FromJson(data)) { return false; }
 		if (m_Model.Elements.empty()) { return false; } // 空レイアウトもフォールバック対象.
 
 		CacheBaseWidths();

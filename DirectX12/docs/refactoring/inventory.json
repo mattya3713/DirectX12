@@ -1899,6 +1899,8 @@
       "files": [
         "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.h",
         "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.cpp",
+        "DirectX12/SourceCode/00_Game/20_UI/UILayoutRuntime.h",
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/UILayoutEditor.cpp",
         "DirectX12/Tools/Tests/UILayoutModelTest.cpp"
       ],
       "declarations": [
@@ -1917,18 +1919,20 @@
         "BOM and diff checked; full link and UI runtime not verified",
         "After function comment and include cleanup, Debug/Release x64 ClCompile succeeded with no warnings reported",
         "Alignment and local initialization changes: UI layout standalone test passed, Debug/Release ClCompile exit 0",
-        "Standalone test reproduced missing array, missing ID, default fields and type_error leaving partially loaded elements"
+        "Standalone test reproduced missing array, missing ID, default fields and type_error leaving partially loaded elements",
+        "After malformed JSON handling fix: standalone layout test passed with /W4 /WX; Debug and Release x64 ClCompile passed"
       ],
       "commits": [
         "b28e685",
         "4079dc2",
         "4bf36ca",
-        "subject: test: UI配置データの読み込み失敗を確認"
+        "56fa758",
+        "subject: fix: 不正なUI配置の読み込みを拒否"
       ],
       "exceptions": [
         "UIElementDesc default member initializers retained to preserve aggregate initialization",
         "UILayoutModel public Elements retained for editor and runtime compatibility",
-        "A malformed field type throws after clearing and partially populating Elements; runtime promises fallback but does not catch this exception, requires follow-up across runtime/editor"
+        "Runtime fallback and editor status are compiled but not exercised in game or GUI"
       ]
     },
     {
