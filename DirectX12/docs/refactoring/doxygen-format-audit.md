@@ -5,7 +5,6 @@
 検索では全ての形式違いを検出できないため、完了時に再検索・目視確認する。
 
 対象ファイル:
-- `DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h`
 - `DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossLaser.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossRootMotion.h`

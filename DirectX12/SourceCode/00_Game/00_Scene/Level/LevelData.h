@@ -34,13 +34,13 @@ struct LevelObjectDesc final
 	{
 	}
 
-	/**
-	 * @brief モデルと配置を指定して初期化する.
-	 * @param File        : モデルのファイル名.
-	 * @param SpawnPos    : 配置位置.
-	 * @param Rotation    : 回転角(度).
-	 * @param ObjectScale : 拡大率.
-	 */
+	/**********************************************************
+	* @brief     : モデルと配置を指定して初期化する.
+	* @param[in] : File        モデルのファイル名.
+	* @param[in] : SpawnPos    配置位置.
+	* @param[in] : Rotation    回転角(度).
+	* @param[in] : ObjectScale 拡大率.
+	**********************************************************/
 	LevelObjectDesc(std::string File, DirectX::XMFLOAT3 SpawnPos, DirectX::XMFLOAT3 Rotation, DirectX::XMFLOAT3 ObjectScale)
 		: MstcFile    { std::move(File) }
 		, Position    { SpawnPos }
@@ -120,12 +120,12 @@ struct LevelEnemySpawnDesc final
 **********************************************************************************/
 struct LevelSpawnDesc final
 {
-	/**
-	 * @brief 開始位置を初期化する.
-	 * @param IsPresent     : 開始位置の指定があるか.
-	 * @param SpawnPosition : 開始位置.
-	 * @param SpawnYawDeg   : 開始時の向き(度).
-	 */
+	/**********************************************************
+	* @brief     : 開始位置を初期化する.
+	* @param[in] : IsPresent     開始位置の指定があるか.
+	* @param[in] : SpawnPosition 開始位置.
+	* @param[in] : SpawnYawDeg   開始時の向き(度).
+	**********************************************************/
 	LevelSpawnDesc(bool IsPresent = false, DirectX::XMFLOAT3 SpawnPosition = { 0.0f, 0.0f, 0.0f }, float SpawnYawDeg = 0.0f) noexcept
 		: HasValue { IsPresent }
 		, Position { SpawnPosition }
@@ -341,7 +341,8 @@ namespace LevelData {
 		std::ofstream file(Path);
 		if (!file) { return false; }
 		file << Serialize(Desc).dump(2);
-		return true;
+		file.close();
+		return !file.fail();
 	}
 
 } // namespace LevelData

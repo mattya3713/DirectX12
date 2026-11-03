@@ -6545,6 +6545,7 @@
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
         "CPU fixtures passed object, primitive and spawn parsing and primitive serialization",
+        "LevelDataFileTest passed file save/load and invalid destination; write/close failure after open not separately induced",
         "BOM and diff check passed; game runtime not verified"
       ],
       "commits": [
