@@ -176,11 +176,22 @@
         "TitleScene"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "TitleScene"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; Main and SceneManager consumers rebuilt",
+        "Initial values, scene transition conditions, and clearing tracks before layout reload retained",
+        "BOM and diff check passed; title runtime and full link not verified"
+      ],
+      "commits": [
+        "subject: refactor: TitleSceneの初期化とコメントを整理"
+      ],
+      "exceptions": [
+        "Inline scene implementation retained; extraction to a separate implementation file requires a separate behavior-focused review",
+        "Runtime title presentation and transition not verified; historical link failure remains untested"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.h",
@@ -5351,7 +5362,7 @@
         "BOM and diff check passed; title animation runtime not verified"
       ],
       "commits": [
-        "subject: refactor: TitleSceneのMotionTrackを整理"
+        "d8ac9d4"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked usage default constructs the track",

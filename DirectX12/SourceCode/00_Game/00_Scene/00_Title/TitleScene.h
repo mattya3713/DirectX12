@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "00_Game/00_Scene/00_Base/SceneBase.h"
-#include "00_Game/00_Scene/SceneManager.h"
 #include "00_Game/00_Scene/10_Main/MainScene.h"
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "00_Game/10_Object/30_UIObject/UILayoutModel.h"
@@ -17,11 +16,37 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/02.
+* @brief     : タイトル画面と戦闘への遷移を管理する.
+* @pattern   : State.
+**********************************************************************************/
 class TitleScene final : public SceneBase
 {
 public:
+	TitleScene()
+		: SceneBase             ( )
+		, m_Layout              { }
+		, m_Motion              { }
+		, m_SortedIds           { }
+		, m_Tracks              { }
+		, m_Textures            { }
+		, m_upMainScene         { nullptr }
+		, m_upSpriteRenderer    { nullptr }
+		, m_ConfirmMs           { 0.0f }
+		, m_Selected            { 0 }
+		, m_PreviousAxis        { 0 }
+		, m_IsConfirmReleased   { false }
+		, m_IsTransitionPending { false }
+		, m_IsConfirming        { false }
+		, m_IsBattleStarted     { false }
+	{
+	}
+
 	void Initialize() override { ResetState(); }
 
 	void Create() override
@@ -29,11 +54,13 @@ public:
 		ResetState();
 		DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 		if (!p_dx12) { return; }
+		// タイトル背景として戦闘シーンを準備.
 		m_upMainScene = std::make_unique<MainScene>();
 		m_upMainScene->Initialize();
 		m_upMainScene->Create();
 		m_upMainScene->BeginTitlePresentation();
 		m_upSpriteRenderer = std::make_unique<SpriteRenderer>(*p_dx12);
+		// メニューの配置と画像を読み込む.
 		m_Layout.FromJson(FileManager::JsonLoad("Data/Json/UI/title_menu_layout.json"));
 		m_Motion = FileManager::JsonLoad("Data/Json/UI/title_menu_motion.json");
 		m_SortedIds = m_Layout.GetSortedIdsByLayer();
@@ -52,6 +79,7 @@ public:
 		if (m_IsTransitionPending) { return; }
 		const float delta = GameTime::GetUnscaledDeltaTime();
 		if (std::isfinite(delta) && delta > 0.0f) { UpdateMotions(delta * 1000.0f); }
+		// 決定演出の終了後に選択先へ移る.
 		if (m_IsConfirming) {
 			if (std::isfinite(delta) && delta > 0.0f) { m_ConfirmMs += delta * 1000.0f; }
 			if (m_upMainScene) { m_upMainScene->UpdateTitlePresentation(m_ConfirmMs, m_Selected == 0, m_ConfirmMs < 80.0f); }
@@ -77,6 +105,7 @@ public:
 		if (m_upMainScene) { m_upMainScene->UpdateTitlePresentation(0.0f, false); }
 		VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>();
 		if (!p_pad) { return; }
+		// 入力方向の変化でメニューを選択.
 		const float axis_y = p_pad->GetAxisInput(VirtualPad::eGameAxisAction::Move).y;
 		const int axis = !std::isfinite(axis_y) ? 0 : (axis_y >= 0.5f ? 1 : (axis_y <= -0.5f ? -1 : 0));
 		const bool up = p_pad->IsActionDown(VirtualPad::eGameAction::MoveForward) || (axis == 1 && m_PreviousAxis != 1);
@@ -121,6 +150,7 @@ public:
 		if (!std::isfinite(fit) || fit <= 0.0f) { return; }
 		const float origin_x = (canvas_width - 1280.0f * fit) * 0.5f;
 		const float origin_y = (canvas_height - 720.0f * fit) * 0.5f;
+		// 戦闘開始に合わせて背景の暗さを戻す.
 		float shade = 0.70f;
 		if (m_IsConfirming && m_Selected == 0) {
 			const float progress = std::clamp((m_ConfirmMs - 140.0f) / 900.0f, 0.0f, 1.0f);
@@ -132,6 +162,7 @@ public:
 				static_cast<float>(p_dx12->GetBackBufferWidth()), static_cast<float>(p_dx12->GetBackBufferHeight()),
 				{ 0.0f, 0.0f, 0.0f, shade }); }
 		}
+		// レイヤー順にメニュー画像を描画.
 		for (const std::string& id : m_SortedIds) {
 			const UIElementDesc* p_element = m_Layout.Find(id);
 			if (!p_element || !p_element->IsVisible || p_element->Type != "Sprite" || p_element->Width <= 0.0f || p_element->Height <= 0.0f || p_element->ColorA <= 0.0f) { continue; }
@@ -145,6 +176,7 @@ public:
 		}
 	}
 
+	// 選択項目の設定.
 	int GetSelected() const noexcept { return m_Selected; }
 	bool IsTransitionPending() const noexcept { return m_IsTransitionPending; }
 	bool IsTitleActive() const noexcept { return !m_IsBattleStarted; }
@@ -187,6 +219,12 @@ private:
 		std::vector<MotionKey> Keys; // 再生するキーフレーム.
 	};
 
+	/**
+	 * @brief 演出対象の値を取得する.
+	 * @param Element  : 対象のUI要素.
+	 * @param Property : プロパティ名.
+	 * @return 対象の値、未対応ならnullptr.
+	 */
 	static float* FindProperty(UIElementDesc& Element, const std::string& Property)
 	{
 		if (Property == "offset_x") { return &Element.OffsetX; }
@@ -201,6 +239,12 @@ private:
 		return nullptr;
 	}
 
+	/**
+	 * @brief 補間曲線上の値を取得する.
+	 * @param Curve    : 曲線の制御点.
+	 * @param Progress : 補間の進行度.
+	 * @return 補間後の進行度.
+	 */
 	static float Ease(const std::array<float, 4>& Curve, float Progress)
 	{
 		float lo = 0.0f, hi = 1.0f;
@@ -213,6 +257,11 @@ private:
 		return 3.0f * (1.0f - t) * (1.0f - t) * t * Curve[1] + 3.0f * (1.0f - t) * t * t * Curve[3] + t * t * t;
 	}
 
+	/**
+	 * @brief 指定した演出を再生する.
+	 * @param Name    : 演出名.
+	 * @param Initial : 初期値を先頭キーに合わせるか.
+	 */
 	void StartMotion(const std::string& Name, bool Initial = false)
 	{
 		if (!m_Motion.contains("animations") || !m_Motion["animations"].is_array()) { return; }
@@ -223,10 +272,10 @@ private:
 				if (!p_element || !data.contains("keys") || !data["keys"].is_array()) { continue; }
 				float* p_value = FindProperty(*p_element, data.value("property", ""));
 				if (!p_value) { continue; }
-				MotionTrack track;
+				MotionTrack track{};
 				track.pValue = p_value;
 				for (const auto& key_data : data["keys"]) {
-					MotionKey key;
+					MotionKey key{};
 					key.Time = key_data.value("t", 0.0f);
 					key.Value = key_data.value("v", 0.0f);
 					if (key_data.contains("ease") && key_data["ease"].is_array() && key_data["ease"].size() == 4) {
@@ -246,6 +295,7 @@ private:
 		}
 	}
 
+	// 演出を経過時間分進める.
 	void UpdateMotions(float DeltaMs)
 	{
 		for (MotionTrack& track : m_Tracks) {
@@ -283,18 +333,18 @@ private:
 		if (DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>()) { p_dx12->SetRewindCaptureEnabled(false); }
 	}
 
-	UILayoutModel m_Layout;
-	nlohmann::json m_Motion;
-	std::vector<std::string> m_SortedIds;
-	std::vector<MotionTrack> m_Tracks;
-	std::map<std::string, MyComPtr<ID3D12Resource>> m_Textures;
-	std::unique_ptr<MainScene> m_upMainScene;
-	std::unique_ptr<SpriteRenderer> m_upSpriteRenderer;
-	float m_ConfirmMs = 0.0f;
-	int m_Selected = 0;
-	int m_PreviousAxis = 0;
-	bool m_IsConfirmReleased = false;
-	bool m_IsTransitionPending = false;
-	bool m_IsConfirming = false;
-	bool m_IsBattleStarted = false;
+	UILayoutModel m_Layout; // メニューの配置.
+	nlohmann::json m_Motion; // 演出の定義.
+	std::vector<std::string> m_SortedIds; // レイヤー順の要素ID.
+	std::vector<MotionTrack> m_Tracks; // 再生中の演出.
+	std::map<std::string, MyComPtr<ID3D12Resource>> m_Textures; // メニュー画像.
+	std::unique_ptr<MainScene> m_upMainScene; // タイトル背景と戦闘シーン.
+	std::unique_ptr<SpriteRenderer> m_upSpriteRenderer; // メニュー描画.
+	float m_ConfirmMs; // 決定演出の経過時間(ミリ秒).
+	int m_Selected;     // 選択中の項目.
+	int m_PreviousAxis; // 前回の入力方向.
+	bool m_IsConfirmReleased;   // 決定入力が一度離されたか.
+	bool m_IsTransitionPending; // シーン切替待ちか.
+	bool m_IsConfirming;        // 決定演出中か.
+	bool m_IsBattleStarted;     // 戦闘を開始したか.
 };
