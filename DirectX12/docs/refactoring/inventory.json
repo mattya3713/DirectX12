@@ -557,11 +557,23 @@
         "PlayerStateBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerStateBase"
+      ],
+      "verification": [
+        "Debug x64 ClCompile: exit 0, no compiler diagnostics",
+        "Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "Implementation code unchanged after comments/whitespace removal; header method declarations and definitions manually reviewed",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: PlayerStateBaseの宣言とコメントを規約へ統一"
+      ],
+      "exceptions": [
+        "Pure virtual GetStateID keeps its existing exception contract until all derived implementations are reviewed",
+        "GetPlayer returns a mutable non-owning pointer for existing state operations"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateID.h",
@@ -3945,7 +3957,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: StateMachineの宣言とコメントを規約へ統一"
+        "e33db39"
       ],
       "exceptions": [
         "Template definitions remain in the header for instantiation",

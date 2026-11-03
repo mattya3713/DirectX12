@@ -8,8 +8,8 @@ class Player;
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/10.
-* @brief     : Playerのステートの基底クラス. StateBase<Player>を継承しPlayer独自の
-*            : アクセサを追加する.
+* @brief     : プレイヤーのステート共通処理.
+* @pattern   : State.
 **********************************************************************************/
 
 class PlayerStateBase : public StateBase<Player>
@@ -18,23 +18,18 @@ public:
 	explicit PlayerStateBase(Player* pOwner) noexcept;
 	~PlayerStateBase() override = default;
 
-	// ステートIDの取得.
-	virtual PlayerState::eID GetStateID() const = 0;
-
-	// LateUpdateの既定動作(MoveVecの向いている方向へラープ回転する).
-	// MoveVecが向きを持たない(≒静止中)ステートでは何もしない.
 	void LateUpdate() override;
 
-protected:
-	// オーナー(プレイヤー)の取得.
-	Player* GetPlayer() const noexcept { return m_pOwner; }
+	// StateIDの設定.
+	virtual PlayerState::eID GetStateID() const = 0;
 
-	// AnimationClipTable(AnimationEditorで保存したもの)から名前でクリップを引き、
-	// 見つかればPlayerのメッシュへ適用する(未登録なら何もしない).
+protected:
+	// 名前を指定してアニメーションを再生.
 	void ApplyNamedClip(const char* ClipName) const;
 
-	// Attack/Dodge/Parryボタンが押されていれば対応するStateへ遷移する
-	// (SenzanのAction::Update()相当. Idle/Runから毎フレーム呼ぶ想定).
-	// 遷移した場合はtrueを返す(呼び出し側はtrueが返ったら即returnすること).
+	// 戦闘入力で遷移したらtrueを返す. 遷移後は呼出し側の更新を終える.
 	bool TryStartCombatAction() const;
+
+	// Playerの設定.
+	Player* GetPlayer() const noexcept { return m_pOwner; }
 };
