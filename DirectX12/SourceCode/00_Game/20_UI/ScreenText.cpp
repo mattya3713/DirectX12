@@ -37,6 +37,7 @@ void ScreenText::Show(const std::string& Text,
 	m_Entries.push_back(std::move(entry));
 }
 
+// ワールド座標にテキストを表示.
 void ScreenText::ShowWorld(const std::string& Text,
 	const DirectX::XMFLOAT3& WorldPosition,
 	float Duration,
@@ -76,6 +77,7 @@ void ScreenText::ShowWorld(const std::string& Text,
 	m_Entries.push_back(std::move(entry));
 }
 
+// 表示時間の更新.
 void ScreenText::Update(float DeltaTime)
 {
 	for (Entry& e : m_Entries) {
@@ -89,6 +91,7 @@ void ScreenText::Update(float DeltaTime)
 		m_Entries.end());
 }
 
+// 画面固定テキストの描画.
 void ScreenText::Draw(TextRenderer& Renderer) const
 {
 	const int font_id = FontLoader::GetDefaultFont();
@@ -102,6 +105,7 @@ void ScreenText::Draw(TextRenderer& Renderer) const
 	}
 }
 
+// テキストの描画.
 void ScreenText::Draw(TextRenderer& Renderer,
 	const DirectX::XMMATRIX& ViewProjection,
 	float CanvasWidth, float CanvasHeight) const
@@ -130,6 +134,7 @@ void ScreenText::Draw(TextRenderer& Renderer,
 	}
 }
 
+// ワールド座標を画面座標へ投影.
 bool ScreenText::TryProjectWorldPosition(const DirectX::XMFLOAT3& WorldPosition,
 	const DirectX::XMMATRIX& ViewProjection,
 	float CanvasWidth, float CanvasHeight,
@@ -172,6 +177,7 @@ bool ScreenText::TryProjectWorldPosition(const DirectX::XMFLOAT3& WorldPosition,
 	return true;
 }
 
+// 表示色のアルファを計算.
 float ScreenText::CalculateAlpha(const Entry& Item) noexcept
 {
 	float alpha = Item.BaseColor.w;
@@ -184,6 +190,7 @@ float ScreenText::CalculateAlpha(const Entry& Item) noexcept
 	return alpha;
 }
 
+// 表示を消去.
 void ScreenText::Clear() noexcept
 {
 	m_Entries.clear();

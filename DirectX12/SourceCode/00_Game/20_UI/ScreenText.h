@@ -17,16 +17,30 @@ class ScreenText final
 public:
 	ScreenText();
 
-	// 画面固定座標にテキストを表示する(ダメージ数値・ボス名等).
-	// Duration: 表示秒数. Scale: TextRenderer に渡すスケール. Color: RGBAの初期色(アルファはフェードで上書き).
+	/**
+	 * @brief : 画面固定位置にテキストを表示.
+	 * @param Text : 表示文字列.
+	 * @param PosX : X座標(ピクセル).
+	 * @param PosY : Y座標(ピクセル).
+	 * @param Duration : 表示時間(秒).
+	 * @param Scale : 表示倍率.
+	 * @param Color : 表示色.
+	 */
 	void Show(const std::string& Text,
 		float PosX, float PosY,
 		float Duration,
 		float Scale = 1.0f,
 		const DirectX::XMFLOAT4& Color = { 1.0f, 1.0f, 1.0f, 1.0f });
 
-	// 命中点は値で保持し、カメラ移動後も投影し直す.
-	// Stack=trueでは連続ヒットの数値を行で分ける.
+	/**
+	 * @brief : ワールド座標の位置にテキストを表示.
+	 * @param Text : 表示文字列.
+	 * @param WorldPosition : 表示位置.
+	 * @param Duration : 表示時間(秒).
+	 * @param Scale : 表示倍率.
+	 * @param Color : 表示色.
+	 * @param Stack : 表示中の文字を行ごとに分けるか.
+	 */
 	void ShowWorld(const std::string& Text,
 		const DirectX::XMFLOAT3& WorldPosition,
 		float Duration,
@@ -39,15 +53,29 @@ public:
 	// 画面固定座標のみ描画する(ワールド座標のエントリは投影行列が無いため描画しない).
 	void Draw(TextRenderer& Renderer) const;
 
-	// 画面固定座標とワールド座標の両方を描画する.
-	// ViewProjection: 現在パスのview*proj(行ベクトル前提). CanvasWidth/Height: 描画先のピクセルサイズ.
+	/**
+	 * @brief : 画面座標とワールド座標のテキストを描画.
+	 * @param Renderer : テキスト描画先.
+	 * @param ViewProjection : ビュー・プロジェクション行列.
+	 * @param CanvasWidth : 描画先の幅(ピクセル).
+	 * @param CanvasHeight : 描画先の高さ(ピクセル).
+	 */
 	void Draw(TextRenderer& Renderer,
 		const DirectX::XMMATRIX& ViewProjection,
 		float CanvasWidth, float CanvasHeight) const;
 
 	void Clear() noexcept;
 
-	// ワールド座標を画面ピクセル座標へ投影する. 画面外・NDC範囲外・非有限値はfalseを返す.
+	/**
+	 * @brief : ワールド座標を画面座標へ投影.
+	 * @param WorldPosition : 投影する位置.
+	 * @param ViewProjection : ビュー・プロジェクション行列.
+	 * @param CanvasWidth : 描画先の幅(ピクセル).
+	 * @param CanvasHeight : 描画先の高さ(ピクセル).
+	 * @param OutX : X座標の出力先.
+	 * @param OutY : Y座標の出力先.
+	 * @return : 画面内に投影できた場合はtrue.
+	 */
 	static bool TryProjectWorldPosition(const DirectX::XMFLOAT3& WorldPosition,
 		const DirectX::XMMATRIX& ViewProjection,
 		float CanvasWidth, float CanvasHeight,
