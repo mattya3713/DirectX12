@@ -2080,11 +2080,21 @@
         "CameraBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "CameraBase"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 including camera subclasses and consumers",
+        "Shake defaults preserved and DirectX qualification reviewed; no gameplay runtime test",
+        "Full game link not performed"
+      ],
+      "commits": [
+        "subject: refactor: カメラの揺れ初期化を整理"
+      ],
+      "exceptions": [
+        "Remaining accessors, function comments and camera behavior require review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/30_Camera/10_First/FirstPersonCamera.h",

@@ -25,6 +25,10 @@ CameraBase::CameraBase()
 	, m_Aspect		{ WND_WF / WND_HF }
 	, m_NearClip	{ DEFAULT_NEAR }
 	, m_FarClip		{ DEFAULT_FAR }
+	, m_ShakeIntensity     { 0.0f }
+	, m_ShakeDuration      { 0.0f }
+	, m_ShakeElapsed       { 0.0f }
+	, m_IsShakeIndependent { false }
 {
 }
 
@@ -77,13 +81,11 @@ DirectX::XMMATRIX CameraBase::GetViewProjMatrix() const noexcept
 // ※TransformのEuler角由来. LookAtで視点を作るカメラはGetForward/GetRightを使うこと.
 void CameraBase::GetBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept
 {
-	using namespace DirectX;
+	const DirectX::XMVECTOR v_rotation = DirectX::XMLoadFloat3(&m_upTransform->Rotation);
+	const DirectX::XMMATRIX rotation_matrix = DirectX::XMMatrixRotationRollPitchYawFromVector(v_rotation);
 
-	const XMVECTOR v_rotation = XMLoadFloat3(&m_upTransform->Rotation);
-	const XMMATRIX rotation_matrix = XMMatrixRotationRollPitchYawFromVector(v_rotation);
-
-	XMStoreFloat3(&Forward, XMVector3Normalize(rotation_matrix.r[2]));
-	XMStoreFloat3(&Right,   XMVector3Normalize(rotation_matrix.r[0]));
+	DirectX::XMStoreFloat3(&Forward, DirectX::XMVector3Normalize(rotation_matrix.r[2]));
+	DirectX::XMStoreFloat3(&Right,   DirectX::XMVector3Normalize(rotation_matrix.r[0]));
 }
 
 // 入力方向に画面揺れを含めない.

@@ -104,8 +104,8 @@ protected:
 	float m_FarClip;	// ファークリップ.
 
 private:
-	float m_ShakeIntensity = 0.0f;	// 揺れ幅(開始時の最大値).
-	float m_ShakeDuration  = 0.0f;	// 持続時間(秒).
-	float m_ShakeElapsed   = 0.0f;	// 経過時間(秒).
-	bool m_IsShakeIndependent = false;
+	float m_ShakeIntensity;	// 揺れ幅(開始時の最大値).
+	float m_ShakeDuration;	// 持続時間(秒).
+	float m_ShakeElapsed;	// 経過時間(秒).
+	bool m_IsShakeIndependent;
 };
