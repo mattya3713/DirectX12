@@ -28,10 +28,7 @@ public:
 	StateMachine(StateMachine&&)                 = delete;
 	StateMachine& operator=(StateMachine&&)      = delete;
 
-	/**
-	 * @brief 現在のステートを切り替える.
-	 * @param spNewState: 次のステート. nullptrなら現在のステートを解除する.
-	 */
+	// 次のステートへ切り替える. nullptrなら現在のステートを解除.
 	void ChangeState(std::shared_ptr<StateBase<FsmOwner>> spNewState)
 	{
 		// 現在のステートが遷移を禁止していれば切り替えない.

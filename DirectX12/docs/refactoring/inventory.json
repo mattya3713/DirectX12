@@ -1067,7 +1067,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BossのThrowingステートを規約へ統一"
+        "2927dca"
       ],
       "exceptions": [
         "Private phase enum retained for existing progression; not exposed as public API",
@@ -4120,11 +4120,13 @@
         "Debug x64 ClCompile: exit 0, no compiler diagnostics",
         "Release x64 ClCompile: exit 0, no compiler diagnostics",
         "Code comparison: only template parameter rename and comments/whitespace",
-        "Full link and runtime not verified"
+        "Full link and runtime not verified",
+        "2026-11-03 re-audit: self-explanatory one-argument ChangeState uses line comment; nullptr behavior retained; non-comment code unchanged"
       ],
       "commits": [
         "e33db39",
-        "ecbe802"
+        "ecbe802",
+        "subject: docs: StateMachineの1引数コメントを新基準へ修正"
       ],
       "exceptions": [
         "Template definitions remain in the header for instantiation",
