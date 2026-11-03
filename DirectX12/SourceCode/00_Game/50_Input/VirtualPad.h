@@ -107,7 +107,12 @@ public:
 	// 指定アクションが押され続けているかを返す.
 	bool IsActionPress(eGameAction Action) const noexcept;
 
-	// 指定アクションが押された瞬間かを返す(入力バッファ対応).
+	/**
+	 * @brief : 指定アクションが押された瞬間かを判定.
+	 * @param Action : 判定するアクション.
+	 * @param InputBufferTime : 入力猶予時間(現在は未使用).
+	 * @return : 押された瞬間ならtrue.
+	 */
 	bool IsActionDown(eGameAction Action, float InputBufferTime = 0.0f) const noexcept;
 
 	// 指定アクションが離された瞬間かを返す.
@@ -119,7 +124,12 @@ public:
 	// デフォルトの入力バインディングをセットアップする.
 	void SetupDefaultBindings();
 
-	// OS入力を送らず、ゲーム内の入力だけを再生する.
+	/**
+	 * @brief : OS入力を送らずゲーム内の入力を再生.
+	 * @param Held : 押下中のアクション.
+	 * @param Move : 移動軸.
+	 * @param ExtraHeld : 追加で押下中のアクション.
+	 */
 	void SetReplayInput(eGameAction Held, DirectX::XMFLOAT2 Move, eGameAction ExtraHeld = eGameAction::None) noexcept
 	{
 		m_ProbePrevious = m_ProbeHeld;
