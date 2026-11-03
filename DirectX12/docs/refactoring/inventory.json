@@ -5340,12 +5340,12 @@
         "DirectX12/SourceCode/99_Utility/Math/Easing/Easing.h"
       ],
       "declarations": [],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "MyEasing declarations and dependent Easing.inl; boss movement, camera and cutscene callers identified",
+      "status": "in_progress",
+      "reviewed_classes": ["MyEasing declarations"],
+      "verification": ["Declaration comment update only; non-comment content compared with prior HEAD; BOM and diff checked", "Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "commits": ["subject: イージング関数の宣言コメントを整理"],
+      "exceptions": ["Standalone probe reproduced endpoint or continuity problems in InBounce, InOutBounce, InOutCirc, InOutBack and InOutElastic; e.g. InOutBack(1, 1, 2, 10) returns 30.75928", "Boss attack uses a separate corrected InOutBack path; shared formulas retained pending saved cutscene and game impact analysis", "Checked Data JSON has no literal Easing values 21, 24, 27, 28 or 30; other data and runtime-selected values remain unverified", "Zero duration is divided by zero in the formulas; caller validation and intended fallback require review", "Enum values are used by saved cutscene data and editor; underlying type and ordering retained"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Math/Math.h",
