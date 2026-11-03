@@ -7,8 +7,8 @@ namespace EnemyState {
 	/**********************************************************************************
 	* @author    : mattya3713.
 	* @date      : 2026/08/11.
-	* @brief     : Enemyの追跡ステート. ターゲットへ直進する. AttackRange以内でAttackへ、
-	*            : LoseRangeを超えたらIdleへ戻る.
+	* @brief     : 敵の追跡ステート.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class Chase final : public EnemyStateBase
@@ -17,9 +17,10 @@ namespace EnemyState {
 		explicit Chase(Enemy* pOwner) noexcept;
 		~Chase() override = default;
 
-		EnemyState::eID GetStateID() const override { return EnemyState::eID::Chase; }
-
 		void Update() override;
+
+		// StateIDの設定.
+		EnemyState::eID GetStateID() const noexcept override { return EnemyState::eID::Chase; }
 	};
 
 } // namespace EnemyState

@@ -625,7 +625,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: EnemyのIdleステートを規約へ統一"
+        "124dc4e"
       ],
       "exceptions": []
     },
@@ -639,10 +639,19 @@
         "Chase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
+      "status": "committed",
+      "reviewed_classes": [
+        "EnemyState::Chase"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "Implementation unchanged after comments/whitespace removal; GetStateID noexcept verified from constant return",
+        "Inherited copy prohibition and header dependencies reviewed",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: EnemyのChaseステートを規約へ統一"
+      ],
       "exceptions": []
     },
     {
