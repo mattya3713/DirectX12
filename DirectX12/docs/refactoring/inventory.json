@@ -2151,17 +2151,25 @@
         "DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h"
       ],
       "declarations": [
-        "EnemySpawnIssue",
-        "EnemySpawnPlan",
-        "EnemySpawnPlanEntry",
         "EnemySpawnPlanner"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "EnemySpawnPlanner"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0; MainScene consumer rebuilt",
+        "Plan, IsFinite and MakeTransform code identical after local initialization and constant identifier normalization; no geometry or ordering changes",
+        "UTF-8 BOM and diff check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: EnemySpawnPlannerのコメントと初期化を整理"
+      ],
+      "exceptions": [
+        "Plan allocates and keeps its potentially throwing contract; shared catalog remains non-owning",
+        "Three aggregate data structures in same file are separately pending review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/50_Input/Input.h",
@@ -5149,12 +5157,57 @@
         "UTF-8 BOM and diff check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: EnemySpawnRequestの初期化を明示"
+        "ef18783"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; no tracked positional aggregate uses found",
         "Transform remains a value and definition pointer remains non-owning; actual Enemy construction was not tested"
       ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h#EnemySpawnPlanEntry",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h"
+      ],
+      "declarations": [
+        "EnemySpawnPlanEntry"
+      ],
+      "discovery": "Aggregate data separated from planner review",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h#EnemySpawnIssue",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h"
+      ],
+      "declarations": [
+        "EnemySpawnIssue"
+      ],
+      "discovery": "Aggregate data separated from planner review",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h#EnemySpawnPlan",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h"
+      ],
+      "declarations": [
+        "EnemySpawnPlan"
+      ],
+      "discovery": "Aggregate data separated from planner review",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
     }
   ]
 }

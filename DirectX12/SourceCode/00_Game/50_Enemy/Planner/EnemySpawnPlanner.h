@@ -46,11 +46,16 @@ struct EnemySpawnPlan
 	size_t Count() const noexcept { return Entries.size(); }
 };
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : レベルの敵配置から生成計画を作る.
+**********************************************************************************/
 class EnemySpawnPlanner final
 {
 public:
 	explicit EnemySpawnPlanner(const EnemyDefinitionCatalog& Catalog) noexcept
-		: m_Catalog(Catalog)
+		: m_Catalog{ Catalog }
 	{
 	}
 
@@ -62,7 +67,7 @@ public:
 	{
 		EnemySpawnPlan plan{};
 
-		std::unordered_set<std::string> used_names;
+		std::unordered_set<std::string> used_names{};
 
 		for (size_t i = 0; i < Spawns.size(); ++i)
 		{
@@ -114,20 +119,28 @@ private:
 		return std::isfinite(Value.x) && std::isfinite(Value.y) && std::isfinite(Value.z);
 	}
 
+	/**
+	 * @brief 配置のTransformを作る.
+	 * @param Position    : 位置.
+	 * @param RotationDeg : 回転角(度).
+	 * @param Scale       : 拡大率.
+	 * @return 生成したTransform.
+	 */
 	static Transform MakeTransform(
 		const DirectX::XMFLOAT3& Position,
 		const DirectX::XMFLOAT3& RotationDeg,
 		const DirectX::XMFLOAT3& Scale) noexcept
 	{
-		constexpr float deg_to_rad = 3.14159265358979f / 180.0f;
+		constexpr float DEG_TO_RAD = 3.14159265358979f / 180.0f;
 		Transform transform{};
 		transform.Position             = Position;
-		transform.Rotation.x           = RotationDeg.x * deg_to_rad;
-		transform.Rotation.y           = RotationDeg.y * deg_to_rad;
-		transform.Rotation.z           = RotationDeg.z * deg_to_rad;
+		transform.Rotation.x           = RotationDeg.x * DEG_TO_RAD;
+		transform.Rotation.y           = RotationDeg.y * DEG_TO_RAD;
+		transform.Rotation.z           = RotationDeg.z * DEG_TO_RAD;
 		transform.Scale                = Scale;
 		return transform;
 	}
 
-	const EnemyDefinitionCatalog& m_Catalog;
+private:
+	const EnemyDefinitionCatalog& m_Catalog; // 敵定義の参照先.
 };
