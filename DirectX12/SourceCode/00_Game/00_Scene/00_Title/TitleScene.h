@@ -219,12 +219,12 @@ private:
 		std::vector<MotionKey> Keys; // 再生するキーフレーム.
 	};
 
-	/**
-	 * @brief 演出対象の値を取得する.
-	 * @param Element  : 対象のUI要素.
-	 * @param Property : プロパティ名.
-	 * @return 対象の値、未対応ならnullptr.
-	 */
+	/**********************************************************
+	* @brief         : 演出対象の値を取得する.
+	* @param[in,out] : Element  対象のUI要素.
+	* @param[in]     : Property プロパティ名.
+	* @return        : float*   対象の値、未対応ならnullptr.
+	**********************************************************/
 	static float* FindProperty(UIElementDesc& Element, const std::string& Property)
 	{
 		if (Property == "offset_x") { return &Element.OffsetX; }
@@ -239,12 +239,12 @@ private:
 		return nullptr;
 	}
 
-	/**
-	 * @brief 補間曲線上の値を取得する.
-	 * @param Curve    : 曲線の制御点.
-	 * @param Progress : 補間の進行度.
-	 * @return 補間後の進行度.
-	 */
+	/**********************************************************
+	* @brief     : 補間曲線上の値を取得する.
+	* @param[in] : Curve    曲線の制御点.
+	* @param[in] : Progress 補間の進行度.
+	* @return    : float    補間後の進行度.
+	**********************************************************/
 	static float Ease(const std::array<float, 4>& Curve, float Progress)
 	{
 		float lo = 0.0f, hi = 1.0f;
@@ -257,11 +257,11 @@ private:
 		return 3.0f * (1.0f - t) * (1.0f - t) * t * Curve[1] + 3.0f * (1.0f - t) * t * t * Curve[3] + t * t * t;
 	}
 
-	/**
-	 * @brief 指定した演出を再生する.
-	 * @param Name    : 演出名.
-	 * @param Initial : 初期値を先頭キーに合わせるか.
-	 */
+	/**********************************************************
+	* @brief     : 指定した演出を再生する.
+	* @param[in] : Name    演出名.
+	* @param[in] : Initial 初期値を先頭キーに合わせるか.
+	**********************************************************/
 	void StartMotion(const std::string& Name, bool Initial = false)
 	{
 		if (!m_Motion.contains("animations") || !m_Motion["animations"].is_array()) { return; }
