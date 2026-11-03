@@ -1,4 +1,8 @@
 ﻿#include <cassert>
+#include <cstdlib>
+#if defined(_DEBUG)
+#include <crtdbg.h>
+#endif
 #include <limits>
 #include <type_traits>
 
@@ -8,6 +12,11 @@ static_assert(std::is_aggregate_v<EnemyDefinition>);
 
 int main()
 {
+#if defined(_DEBUG)
+	_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
+#endif
+	_set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
 	EnemyDefinition definition {};
 	assert(!definition.IsValid());
 	definition.Id = "enemy";
@@ -23,4 +32,12 @@ int main()
 	const nlohmann::json json = definition;
 	const EnemyDefinition restored = json.get<EnemyDefinition>();
 	assert(restored.IsValid() && restored.Id == definition.Id && restored.MaxHP == 100.0f);
+	nlohmann::json existing{{ "AttackRef", "old_attack" }, { "RagdollDefId", "old_ragdoll" }, { "other", 42 }};
+	to_json(existing, definition);
+	assert(!existing.contains("AttackRef") && !existing.contains("RagdollDefId"));
+	assert(existing.at("other") == 42);
+	definition.AttackRef = "new_attack";
+	definition.RagdollDefID = "new_ragdoll";
+	to_json(existing, definition);
+	assert(existing.at("AttackRef") == "new_attack" && existing.at("RagdollDefId") == "new_ragdoll");
 }

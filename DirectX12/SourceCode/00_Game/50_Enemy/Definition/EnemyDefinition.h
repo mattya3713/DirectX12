@@ -56,6 +56,6 @@ inline void to_json(nlohmann::json& Data, const EnemyDefinition& Def)
 	Data["ModelId"]     = Def.ModelId;
 	Data["MaxHP"]       = Def.MaxHP;
 	Data["MoveSpeed"]   = Def.MoveSpeed;
-	if (!Def.AttackRef.empty()) { Data["AttackRef"] = Def.AttackRef; }
-	if (!Def.RagdollDefID.empty()) { Data["RagdollDefId"] = Def.RagdollDefID; }
+	if (!Def.AttackRef.empty()) { Data["AttackRef"] = Def.AttackRef; } else { Data.erase("AttackRef"); }
+	if (!Def.RagdollDefID.empty()) { Data["RagdollDefId"] = Def.RagdollDefID; } else { Data.erase("RagdollDefId"); }
 }

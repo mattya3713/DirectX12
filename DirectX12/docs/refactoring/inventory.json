@@ -2628,7 +2628,8 @@
         "EnemyDefinitionTest /MDd /W4 /WX passed for validation, aggregate status and JSON roundtrip",
         "Debug/Release x64 ClCompile exit 0",
         "Full game link and runtime not verified",
-        "EnemyDefinitionTest /MDd /W4 /WX passed after comment-only changes; diff inspected"
+        "EnemyDefinitionTest /MDd /W4 /WX passed after comment-only changes; diff inspected",
+        "Existing JSON optional-field overwrite test reproduced stale values; clearing old keys passed while preserving unrelated fields; Debug/Release ClCompile passed"
       ],
       "commits": [
         "79ca50f",
