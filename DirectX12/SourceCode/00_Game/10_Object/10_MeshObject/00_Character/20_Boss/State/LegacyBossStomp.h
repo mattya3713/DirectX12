@@ -9,7 +9,16 @@
 
 struct LegacyBossStomp final
 {
-	struct Window { float Begin = 0.0f; float End = 0.0f; };
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 踏みつけの判定時刻.
+	**********************************************************************************/
+	struct Window final
+	{
+		float Begin = 0.0f; // 判定開始時刻(秒).
+		float End = 0.0f;   // 判定終了時刻(秒). 着地時の一撃では開始と同じ.
+	};
 	struct TimeSample { float Elapsed = 0.0f; float FrameFraction = 0.0f; };
 	static constexpr float Space = 1.36f / 3.0f;
 	static constexpr float Radius = 7.5f * Space;

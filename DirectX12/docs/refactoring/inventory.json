@@ -1736,7 +1736,7 @@
       "commits": [
         "c8b09db",
         "edf59ae",
-        "subject: refactor: 回転攻撃の判定時刻を整理"
+        "d5605b4"
       ],
       "exceptions": [
         "Sampling order and interval boundaries retained to avoid changing collision timing",
@@ -6339,6 +6339,32 @@
       ],
       "exceptions": [
         "Default member initializers retained to preserve aggregate initialization semantics"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossStomp.h#Window",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossStomp.h"
+      ],
+      "declarations": [
+        "LegacyBossStomp::Window"
+      ],
+      "discovery": "Stomp attack window separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacyBossStomp::Window"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Field values and aggregate initialization retained",
+        "BOM and diff check passed; collision runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: 踏みつけの判定時刻を整理"
+      ],
+      "exceptions": [
+        "Default member initializers retained to preserve aggregate initialization semantics",
+        "TimeSample and enclosing calculation class remain pending"
       ]
     }
   ]
