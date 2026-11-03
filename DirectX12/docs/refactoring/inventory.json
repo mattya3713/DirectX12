@@ -5482,12 +5482,12 @@
       "declarations": [
         "ISerializable"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "ISerializable; interface and SaveLoadManager callers reviewed",
+      "status": "committed",
+      "reviewed_classes": ["ISerializable"],
+      "verification": ["Comment-only change; Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "commits": ["subject: ISerializableのコメントを整理"],
+      "exceptions": ["JSON complete type retained for return-by-value and existing callers"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Serialization/SaveLoadManager.h",
