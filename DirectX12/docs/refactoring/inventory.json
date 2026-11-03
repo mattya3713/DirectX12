@@ -2312,7 +2312,8 @@
         "CPU test reproduced null replacement before fix; invalid registration now throws before changing active state and normal registration/switch passed",
         "Debug/Release x64 ClCompile exit 0 after change; no full link or runtime test",
         "CPU test reproduced exception when a one-shot starts without an active camera; after fix, no-return case retains final camera and ordinary case returns to original",
-        "Debug/Release x64 ClCompile exit 0; full link and runtime not tested"
+        "Debug/Release x64 ClCompile exit 0; full link and runtime not tested",
+        "CPU investigation reproduced same-name one-shot restart returning to itself instead of the original camera; CombatCoordinator avoids this for ParryReaction by checking the active name"
       ],
       "commits": [
         "subject: docs: カメラ管理の操作を明記",
@@ -2320,7 +2321,8 @@
         "subject: fix: 戻り先がない演出カメラの終了を扱う"
       ],
       "exceptions": [
-        "PlayOneShot with same name as active camera can replace its own return target; repeated parry/cutscene behavior requires lifecycle review"
+        "Repeated same-name one-shot does not restore the pre-first-shot camera; CutScenePlayer can request names from event names. Ownership and nested one-shot behavior require safe design and regression coverage",
+        "Game link and visual runtime not tested"
       ]
     },
     {
