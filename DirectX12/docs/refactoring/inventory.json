@@ -2743,17 +2743,24 @@
       "id": "DirectX12/SourceCode/00_Game/50_Input/KeyInput/KeyInput.h",
       "files": [
         "DirectX12/SourceCode/00_Game/50_Input/KeyInput/KeyInput.h",
-        "DirectX12/SourceCode/00_Game/50_Input/KeyInput/KeyInput.cpp"
+        "DirectX12/SourceCode/00_Game/50_Input/KeyInput/KeyInput.cpp",
+        "DirectX12/Tools/Tests/KeyInputBoundsTest.cpp"
       ],
       "declarations": [
         "KeyInput"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": [
+        "KeyInput"
+      ],
+      "verification": [
+        "Reviewed key state transitions and Input/VirtualPad callers; invalid key indexes, empty key-down list and unregistered service return false; standalone bounds test and Debug/Release x64 ClCompile passed"
+      ],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "Windows keyboard state, focus behavior and physical input not tested; Update still assumes registered service; empty press/repeat lists retain prior semantics"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.h",

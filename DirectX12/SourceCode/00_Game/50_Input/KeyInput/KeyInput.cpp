@@ -24,7 +24,9 @@ void KeyInput::Update()
 
 bool KeyInput::IsKeyPress(const int& Key)
 {
+	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
+	if (!p_instance) { return false; }
 	if ((p_instance->m_NowKeyState[Key] & 0x80) != 0)
 	{
 		return true;
@@ -46,7 +48,9 @@ bool KeyInput::IsKeyPress(const std::vector<int>& KeyList)
 
 bool KeyInput::IsKeyDown(const int& Key)
 {
+	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
+	if (!p_instance) { return false; }
 
 	// 現在入力で前回未入力なら押した瞬間.
 	if ((p_instance->m_NowKeyState[Key] & 0x80) != 0 &&
@@ -59,7 +63,7 @@ bool KeyInput::IsKeyDown(const int& Key)
 
 bool KeyInput::IsKeyDown(const std::vector<int>& KeyList)
 {
-	if (IsKeyDown(KeyList.back()) == false) { return false; }
+	if (KeyList.empty() || IsKeyDown(KeyList.back()) == false) { return false; }
 	for (const auto& key : KeyList)
 	{
 		if (IsKeyPress(key) == false)
@@ -72,7 +76,9 @@ bool KeyInput::IsKeyDown(const std::vector<int>& KeyList)
 
 bool KeyInput::IsKeyUp(const int& Key)
 {
+	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
+	if (!p_instance) { return false; }
 
 	// 現在未入力で前回入力なら離した瞬間.
 	if ((p_instance->m_NowKeyState[Key] & 0x80) == 0 &&
@@ -85,7 +91,9 @@ bool KeyInput::IsKeyUp(const int& Key)
 
 bool KeyInput::IsKeyRepeat(const int& Key)
 {
+	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
+	if (!p_instance) { return false; }
 
 	// 現在入力で前回入力なら押し続けている.
 	if ((p_instance->m_NowKeyState[Key] & 0x80) != 0 &&
