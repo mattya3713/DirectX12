@@ -1,11 +1,11 @@
 ﻿#include "MoveContinue.h"
 
-#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
-#include "00_Game/00_GameLoop/Time/Time.h"
-
 #include <algorithm>
 #include <cmath>
 #include <limits>
+
+#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
 
 namespace {
 	constexpr float SPACE = 1.36f / 3.0f;
@@ -13,6 +13,7 @@ namespace {
 	constexpr float STRAFE_RADIUS = 20.0f * SPACE;
 	constexpr double DURATION = 5.0;
 
+	// 座標が有限か.
 	bool IsFinite(const DirectX::XMFLOAT3& Position) noexcept
 	{
 		return std::isfinite(Position.x) && std::isfinite(Position.y) && std::isfinite(Position.z);
@@ -21,36 +22,18 @@ namespace {
 
 namespace BossState {
 
+// 初期化.
 MoveContinue::MoveContinue(Boss* pOwner) noexcept
-	: BossStateBase{ pOwner }
+	: BossStateBase			( pOwner )
+	, m_Phase				{ ePhase::Start }
+	, m_ElapsedTime			{ 0.0 }
+	, m_BaseAngle			{ 0.0f }
+	, m_RotationAngle		{ 0.0f }
+	, m_RotationDirection	{ 1.0f }
 {
 }
 
-void MoveContinue::PlayMovementClip(const char* ClipName, bool Loop, float Speed) const
-{
-	ApplyNamedClip(ClipName);
-	GetBoss()->SetAnimationLooping(Loop);
-	GetBoss()->SetAnimPlaybackSpeed(Speed);
-}
-
-void MoveContinue::FaceTarget() const
-{
-	Boss* p_boss = GetBoss();
-	if (!p_boss || !IsFinite(p_boss->GetPosition()) || !IsFinite(p_boss->GetTargetPos()) ||
-		!std::isfinite(p_boss->GetTransform().Rotation.y)) { return; }
-	const float delta_time = GameTime::GetDeltaTime();
-	if (!std::isfinite(delta_time) || delta_time <= 0.0f) { return; }
-	const auto& position = p_boss->GetPosition();
-	const auto& target = p_boss->GetTargetPos();
-	if (position.x == target.x && position.z == target.z) { return; }
-	const float angle = AngleToTargetDeg();
-	if (!std::isfinite(angle)) { return; }
-	// 局所スロー中も、そのtickでターゲットへ正対する.
-	const double speed = (std::min)(360.0 / static_cast<double>(delta_time),
-		static_cast<double>((std::numeric_limits<float>::max)()));
-	p_boss->RotateToTarget(angle, static_cast<float>(speed));
-}
-
+// 接近の準備.
 void MoveContinue::Enter()
 {
 	m_Phase = ePhase::Start;
@@ -66,6 +49,7 @@ void MoveContinue::Enter()
 	FaceTarget();
 }
 
+// 接近と回り込みの更新.
 void MoveContinue::Update()
 {
 	Boss* p_boss = GetBoss();
@@ -73,6 +57,7 @@ void MoveContinue::Update()
 	p_boss->SetAttackColliderActive(false);
 	const float delta_time = GameTime::GetDeltaTime();
 	if (!std::isfinite(delta_time) || delta_time <= 0.0f) { return; }
+	// 継続時間を過ぎたら通常移動へ戻る.
 	m_ElapsedTime = (std::min)(DURATION, m_ElapsedTime + static_cast<double>(delta_time));
 	if (m_ElapsedTime >= DURATION)
 	{
@@ -80,6 +65,7 @@ void MoveContinue::Update()
 		return;
 	}
 
+	// 相手との水平距離を算出.
 	const DirectX::XMFLOAT3 position = p_boss->GetPosition();
 	const DirectX::XMFLOAT3 target = p_boss->GetTargetPos();
 	if (!IsFinite(position) || !IsFinite(target)) { return; }
@@ -95,6 +81,7 @@ void MoveContinue::Update()
 		break;
 	case ePhase::Run:
 	{
+		// 回り込みの半径まで接近.
 		const double remaining = (std::max)(0.0, distance - STRAFE_RADIUS);
 		const double travel = (std::min)(remaining, static_cast<double>(APPROACH_SPEED) * delta_time);
 		if (distance > 0.0 && travel > 0.0)
@@ -126,6 +113,7 @@ void MoveContinue::Update()
 	}
 	case ePhase::Strafe:
 	{
+		// 左右45度の範囲で回り込む.
 		m_RotationAngle += 0.4f * delta_time * m_RotationDirection;
 		if (std::fabs(m_RotationAngle) >= DirectX::XM_PIDIV4)
 		{
@@ -146,10 +134,13 @@ void MoveContinue::Update()
 		}
 		break;
 	}
+	case ePhase::_MAX:
+		break;
 	}
 	FaceTarget();
 }
 
+// 攻撃判定と再生速度を戻す.
 void MoveContinue::Exit()
 {
 	if (Boss* p_boss = GetBoss())
@@ -157,6 +148,33 @@ void MoveContinue::Exit()
 		p_boss->SetAttackColliderActive(false);
 		p_boss->SetAnimPlaybackSpeed(1.0f);
 	}
+}
+
+// 移動モーションの再生.
+void MoveContinue::PlayMovementClip(const char* ClipName, bool Loop, float Speed) const
+{
+	ApplyNamedClip(ClipName);
+	GetBoss()->SetAnimationLooping(Loop);
+	GetBoss()->SetAnimPlaybackSpeed(Speed);
+}
+
+// 相手へ正対.
+void MoveContinue::FaceTarget() const
+{
+	Boss* p_boss = GetBoss();
+	if (!p_boss || !IsFinite(p_boss->GetPosition()) || !IsFinite(p_boss->GetTargetPos()) ||
+		!std::isfinite(p_boss->GetTransform().Rotation.y)) { return; }
+	const float delta_time = GameTime::GetDeltaTime();
+	if (!std::isfinite(delta_time) || delta_time <= 0.0f) { return; }
+	const auto& position = p_boss->GetPosition();
+	const auto& target = p_boss->GetTargetPos();
+	if (position.x == target.x && position.z == target.z) { return; }
+	const float angle = AngleToTargetDeg();
+	if (!std::isfinite(angle)) { return; }
+	// 局所スロー中も、そのtickでターゲットへ正対する.
+	const double speed = (std::min)(360.0 / static_cast<double>(delta_time),
+		static_cast<double>((std::numeric_limits<float>::max)()));
+	p_boss->RotateToTarget(angle, static_cast<float>(speed));
 }
 
 } // namespace BossState
