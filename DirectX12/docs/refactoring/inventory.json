@@ -5366,11 +5366,22 @@
         "DirectX12/SourceCode/99_Utility/Math/Random/Random.h"
       ],
       "declarations": [],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
+      "discovery": "MyRand functions; boss and replay consumers reviewed",
+      "status": "committed",
+      "reviewed_classes": ["MyRand functions"],
+      "verification": ["Debug/Release deterministic test compares 100 selections and engine state against original distribution; empty input returns 0", "Debug/Release x64 ClCompile, BOM and diff checked; game link and runtime not verified"],
+      "commits": ["subject: 乱数配列の不要なコピーを削除"],
+      "exceptions": ["GetRandomValue now accepts const reference; tracked callers do not take its function address", "Shared engine synchronization and very large vectors outside int range remain existing limitations", "Copy removal performance not measured"]
+    },
+    {
+      "id": "DirectX12/Tools/Tests/RandomValueTest.cpp",
+      "files": ["DirectX12/Tools/Tests/RandomValueTest.cpp"],
+      "declarations": [],
+      "discovery": "Deterministic random value regression test",
+      "status": "committed",
+      "reviewed_classes": ["main"],
+      "verification": ["Standalone Debug/Release compile and run passed"],
+      "commits": ["subject: 乱数配列の不要なコピーを削除"],
       "exceptions": []
     },
     {
