@@ -380,8 +380,8 @@ void MotionCompareScene::CaptureProbeFrame()
 		for (int side = 0; side < 2 && !m_SequenceEnabled; ++side) {
 			const std::string bone = side == 0 ? "player_Toe_L" : "player_Toe_R";
 			DirectX::XMFLOAT3 baseline_toe{}, candidate_toe{};
-			if (!m_upBaselineActor->TryGetBoneWorldPosition(bone, baseline_toe) ||
-				!m_upCandidateActor->TryGetBoneWorldPosition(bone, candidate_toe)) {
+			if (!m_upBaselineActor->TryGetBoneModelPosition(bone, baseline_toe) ||
+				!m_upCandidateActor->TryGetBoneModelPosition(bone, candidate_toe)) {
 				throw std::runtime_error("Probe toe bone not available");
 			}
 			baseline_toe = { baseline_toe.x * m_ActorScale - 1.35f,
@@ -409,7 +409,7 @@ void MotionCompareScene::CaptureProbeFrame()
 			poses << std::setprecision(9);
 			for (const char* bone : { "player_Wast", "player_Head", "player_Hand_L", "player_Hand_R", "player_Toe_L", "player_Toe_R" }) {
 				DirectX::XMFLOAT3 position{};
-				if (!m_upCandidateActor->TryGetBoneWorldPosition(bone, position)) { throw std::runtime_error("Missing probe bone"); }
+				if (!m_upCandidateActor->TryGetBoneModelPosition(bone, position)) { throw std::runtime_error("Missing probe bone"); }
 				poses << m_ProbeFrameIndex << ',' << m_SequenceIndex << ',' << m_CandidateClip << ','
 					<< m_upCandidateActor->GetCurrentAnimationSeconds() << ',' << bone << ','
 					<< position.x << ',' << position.y << ',' << position.z << '\n';

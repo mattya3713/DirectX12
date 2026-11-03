@@ -270,7 +270,7 @@
       "reviewed_classes": [],
       "verification": ["Debug and Release x64 ClCompile passed after environment buffer ownership change; exception cleanup reviewed", "Moved 49 members into constructor in declaration order; Debug and Release x64 ClCompile passed", "Header member and private function comments checked against uses; Debug and Release x64 ClCompile passed", "Private declarations follow definition order; source comments added without changing source code; Debug/Release ClCompile passed"],
       "commits": ["subject: モーション比較の環境変数読込を安全化", "subject: モーション比較シーンの初期化を整理", "subject: モーション比較シーンの宣言コメントを整理", "subject: モーション比較の関数説明と順序を整理"],
-      "exceptions": ["Scene runtime and forced allocation failure not tested; remaining methods still require review", "MmdlActor::TryGetBoneWorldPosition returns model-space coordinates despite its name; direct callers were reviewed and its comment corrected. Rename requires a separate compatibility review"]
+      "exceptions": ["Scene runtime and forced allocation failure not tested; remaining methods still require review", "Model-space bone accessor renamed to TryGetBoneModelPosition; MeshObject retains its separate world-space accessor"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/PlayerAnimationProbeScene.h",
@@ -3672,9 +3672,9 @@
       "discovery": "Bone position coordinate space and direct callers reviewed; remaining declarations and processing require review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Bone hierarchy transforms exclude actor world matrix; MeshObject applies its world transform and direct Player/Boss and MotionCompare callers use model space; Debug/Release x64 ClCompile passed after comment correction"],
-      "commits": ["subject: ボーン位置の座標系の説明を修正"],
-      "exceptions": ["TryGetBoneWorldPosition and m_BoneWorldPositions names do not reflect model-space data; retained to preserve existing interfaces", "Full MmdlActor review, game runtime and link not yet verified"]
+      "verification": ["Bone hierarchy transforms exclude actor world matrix; MeshObject applies its world transform and direct Player/Boss and MotionCompare callers use model space; Debug/Release x64 ClCompile passed after comment correction", "Model-space accessor and storage renamed together with direct callers; Debug/Release x64 ClCompile passed"],
+      "commits": ["subject: ボーン位置の座標系の説明を修正", "subject: モデル座標のボーン取得名を整理"],
+      "exceptions": ["Full MmdlActor review, game runtime and link not yet verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlMesh.h",

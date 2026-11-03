@@ -3096,7 +3096,7 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 							m_FootStopTarget[1] = candidate[1];
 							// 振り出し脚を固定しない.
 							if (IsStopPlantCompareEnabled() &&
-								m_BoneWorldPositions.size() == m_Skeleton.Bones.size())
+								m_BoneModelPositions.size() == m_Skeleton.Bones.size())
 							{
 								int plant_side = -1;
 								if (candidate[0] && !candidate[1]) { plant_side = 0; }
@@ -3106,13 +3106,13 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 									const int toe_l = m_FootStopToe[0];
 									const int toe_r = m_FootStopToe[1];
 									if (toe_l >= 0 && toe_r >= 0 &&
-										static_cast<size_t>(toe_l) < m_BoneWorldPositions.size() &&
-										static_cast<size_t>(toe_r) < m_BoneWorldPositions.size() &&
-										std::isfinite(m_BoneWorldPositions[static_cast<size_t>(toe_l)].y) &&
-										std::isfinite(m_BoneWorldPositions[static_cast<size_t>(toe_r)].y))
+										static_cast<size_t>(toe_l) < m_BoneModelPositions.size() &&
+										static_cast<size_t>(toe_r) < m_BoneModelPositions.size() &&
+										std::isfinite(m_BoneModelPositions[static_cast<size_t>(toe_l)].y) &&
+										std::isfinite(m_BoneModelPositions[static_cast<size_t>(toe_r)].y))
 									{
-										plant_side = m_BoneWorldPositions[static_cast<size_t>(toe_l)].y <=
-											m_BoneWorldPositions[static_cast<size_t>(toe_r)].y ? 0 : 1;
+										plant_side = m_BoneModelPositions[static_cast<size_t>(toe_l)].y <=
+											m_BoneModelPositions[static_cast<size_t>(toe_r)].y ? 0 : 1;
 									}
 								}
 								if (plant_side == 0 || plant_side == 1)
@@ -3122,13 +3122,13 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 									const int lower = m_StopPlantLower[plant_side];
 									const int ankle = m_StopPlantAnkle[plant_side];
 									if (toe >= 0 && upper >= 0 && lower >= 0 && ankle >= 0 &&
-										static_cast<size_t>(toe) < m_BoneWorldPositions.size() &&
+										static_cast<size_t>(toe) < m_BoneModelPositions.size() &&
 										static_cast<size_t>(toe) < m_Skeleton.Bones.size() &&
 										m_Skeleton.Bones[static_cast<size_t>(lower)].ParentIndex == upper &&
 										m_Skeleton.Bones[static_cast<size_t>(ankle)].ParentIndex == lower &&
 										m_Skeleton.Bones[static_cast<size_t>(toe)].ParentIndex == ankle)
 									{
-										const DirectX::XMFLOAT3& anchor = m_BoneWorldPositions[static_cast<size_t>(toe)];
+										const DirectX::XMFLOAT3& anchor = m_BoneModelPositions[static_cast<size_t>(toe)];
 										if (std::isfinite(anchor.x) && std::isfinite(anchor.y) && std::isfinite(anchor.z))
 										{
 											m_StopPlantAnchor = anchor;
@@ -3881,10 +3881,10 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 	if (trace_pose && m_pMappedTransformCB[FrameSlot]) {
 		float max_pose_step = 0.0f;
 		int max_pose_bone = -1;
-		if (m_BoneWorldPositions.size() == world_transforms.size()) {
+		if (m_BoneModelPositions.size() == world_transforms.size()) {
 			for (size_t i = 0; i < world_transforms.size(); ++i) {
 				const float step = DirectX::XMVectorGetX(DirectX::XMVector3Length(DirectX::XMVectorSubtract(
-					world_transforms[i].r[3], DirectX::XMLoadFloat3(&m_BoneWorldPositions[i]))));
+					world_transforms[i].r[3], DirectX::XMLoadFloat3(&m_BoneModelPositions[i]))));
 				if (step > max_pose_step) { max_pose_step = step; max_pose_bone = static_cast<int>(i); }
 			}
 		}
@@ -3895,11 +3895,11 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 #endif
 
 	// モデル座標のボーン位置を記録する.
-	m_BoneWorldPositions.assign(world_transforms.size(), DirectX::XMFLOAT3{});
+	m_BoneModelPositions.assign(world_transforms.size(), DirectX::XMFLOAT3{});
 	m_BoneModelTransforms.resize(world_transforms.size());
 	for (size_t i = 0; i < world_transforms.size(); ++i)
 	{
-		DirectX::XMStoreFloat3(&m_BoneWorldPositions[i], world_transforms[i].r[3]);
+		DirectX::XMStoreFloat3(&m_BoneModelPositions[i], world_transforms[i].r[3]);
 		DirectX::XMStoreFloat4x4(&m_BoneModelTransforms[i], world_transforms[i]);
 	}
 }
@@ -4496,15 +4496,15 @@ bool MmdlActor::TrySampleCrossFadedBoneSegment(const std::string& ClipName, cons
 		Seconds * static_cast<float>(m_Skeleton.TicksPerSecond), Start, End, OutStart, OutEnd, is_blending ? &blend : nullptr);
 }
 
-bool MmdlActor::TryGetBoneWorldPosition(const std::string& BoneName, DirectX::XMFLOAT3& Out) const
+bool MmdlActor::TryGetBoneModelPosition(const std::string& BoneName, DirectX::XMFLOAT3& Out) const
 {
-	if (m_BoneWorldPositions.size() != m_Skeleton.Bones.size()) { return false; }
+	if (m_BoneModelPositions.size() != m_Skeleton.Bones.size()) { return false; }
 
 	for (size_t i = 0; i < m_Skeleton.Bones.size(); ++i)
 	{
 		if (m_Skeleton.Bones[i].Name == BoneName)
 		{
-			Out = m_BoneWorldPositions[i];
+			Out = m_BoneModelPositions[i];
 			return true;
 		}
 	}

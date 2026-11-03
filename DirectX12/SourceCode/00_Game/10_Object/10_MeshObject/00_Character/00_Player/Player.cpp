@@ -336,7 +336,7 @@ void Player::UpdateDamageColliderPose()
 	DirectX::XMFLOAT3 offset{ 0.0f, 1.0f, 0.0f };
 	DirectX::XMFLOAT3 waist{};
 	const MmdlActor* p_actor = GetMmdlActor();
-	if (p_actor && p_actor->TryGetBoneWorldPosition("player_Wast", waist))
+	if (p_actor && p_actor->TryGetBoneModelPosition("player_Wast", waist))
 	{
 		// player.msknのバインド位置. 押し出し用Bodyは骨へ追従させない.
 		constexpr DirectX::XMFLOAT3 bind_waist{ -0.0578360f, 0.9703830f, -0.0213830f };

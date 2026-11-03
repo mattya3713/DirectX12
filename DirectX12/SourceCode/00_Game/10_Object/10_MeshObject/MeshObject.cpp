@@ -122,7 +122,7 @@ bool MeshObject::TryGetBoneWorldPosition(const std::string& BoneName, DirectX::X
 	MmdlActor* p_actor{ GetMmdlActor() };
 	if (!p_actor) { return false; }
 	DirectX::XMFLOAT3 local{};
-	if (!p_actor->TryGetBoneWorldPosition(BoneName, local)) { return false; }
+	if (!p_actor->TryGetBoneModelPosition(BoneName, local)) { return false; }
 	const DirectX::XMMATRIX world{ GetMeshWorldTransform().GetMatrix() };
 	DirectX::XMVECTOR point{ DirectX::XMLoadFloat3(&local) };
 	point = DirectX::XMVector3TransformCoord(point, world);

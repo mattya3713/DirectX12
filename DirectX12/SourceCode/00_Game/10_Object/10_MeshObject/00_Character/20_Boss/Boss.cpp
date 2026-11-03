@@ -350,7 +350,7 @@ void Boss::UpdateDamageColliderPose()
 	DirectX::XMFLOAT3 offset{ 0.0f, 2.5f, 0.0f };
 	DirectX::XMFLOAT3 waist{};
 	const MmdlActor* p_actor = GetMmdlActor();
-	if (p_actor && p_actor->TryGetBoneWorldPosition("boss_Wast", waist))
+	if (p_actor && p_actor->TryGetBoneModelPosition("boss_Wast", waist))
 	{
 		// boss.msknのバインド位置. 押し出し用Bodyは骨へ追従させない.
 		constexpr DirectX::XMFLOAT3 bind_waist{ 0.030064f, 1.209948f, 0.040041f };
@@ -472,7 +472,7 @@ bool Boss::ActivateDeathRagdoll()
 	{
 		DirectX::XMFLOAT3 bone_pos{};
 		if (p_actor &&
-		    p_actor->TryGetBoneWorldPosition(s_Definition.Bones[i].BoneName, bone_pos))
+		    p_actor->TryGetBoneModelPosition(s_Definition.Bones[i].BoneName, bone_pos))
 		{
 			pose[i] = bone_pos;
 		}
