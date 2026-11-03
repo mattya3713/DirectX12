@@ -16,6 +16,11 @@ int main()
 	assert(MyString::ExtractLine("first\nsecond\nthird", 1) == "second");
 	assert(MyString::ExtractLine("first\nsecond\nthird", 3).empty());
 	assert(MyString::ExtractLine("first", -1).empty());
+	assert(MyString::Stof("1.5") == 1.5f);
+	assert(MyString::Stof("invalid") == 0.0f);
+	assert(MyString::Stof("1e9999") == 0.0f);
+	assert(MyString::Stob("true") && MyString::Stob("1"));
+	assert(!MyString::Stob("false") && !MyString::Stob("TRUE"));
 	assert(MyString::WStringToString(L"").empty());
 	assert(MyString::StringToWString("").empty());
 	assert(MyString::WStringToString(L"Senzan 123") == "Senzan 123");
