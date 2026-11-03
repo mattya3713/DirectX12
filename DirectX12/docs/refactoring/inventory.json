@@ -114,11 +114,26 @@
         "SceneBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "SceneBase"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; scene manager and scene implementations rebuilt",
+        "Only HWND nullptr default moved to constructor; field order/type and virtual lifecycle signatures retained",
+        "Default construction/destruction are nonthrowing; noexcept made explicit, copying/moving remain deleted",
+        "State context verified in SceneManager; existing date/author retained",
+        "Obsolete future collision-insertion comment removed; Main executes detection after scene Update/LateUpdate",
+        "Standalone header without PCH /std:c++20 /W3 /WX passed",
+        "UTF-8 BOM and diff --check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: SceneBaseの初期化とコメントを整理"
+      ],
+      "exceptions": [
+        "Lifecycle methods may allocate/create GPU resources; noexcept not added to abstract methods",
+        "Windows.h retained for HWND definition; manual platform-handle forward declaration depends on STRICT build mode"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/00_Title/TitleScene.h",
@@ -1999,7 +2014,7 @@
         "UTF-8 BOM on both files and git diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: CollisionDetectorの初期化とコメントを整理"
+        "066d489"
       ],
       "exceptions": [
         "Existing function-static scratch vector retained; shared between instances and single-threaded/non-reentrant",
