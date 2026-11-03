@@ -1930,17 +1930,29 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UISpriteObject.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UISpriteObject.h"
+        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UISpriteObject.h",
+        "DirectX12/Tools/Tests/UISpriteObjectTest.cpp"
       ],
       "declarations": [
         "UISpriteObject"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "UISpriteObject"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "UISpriteObjectTest linked and passed with MSVC /Od and /O2 /W4 /WX; default and setter values checked",
+        "BOM and diff check passed; UI rendering and full game link not verified"
+      ],
+      "commits": [
+        "subject: refactor: UISpriteObjectの初期化を整理"
+      ],
+      "exceptions": [
+        "SetImageId no longer noexcept because string copying can throw",
+        "UIObject base remains pending; actual UI rendering remains unconnected"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/20_UI/ScreenText.h",
