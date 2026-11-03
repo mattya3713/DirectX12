@@ -4,6 +4,7 @@
 #include <typeinfo>
 #include <stdexcept>
 #include <vector>
+#include <utility>
 
 // 型消去クラス.
 
@@ -60,7 +61,7 @@ private:
         UniquePtrHolder(std::unique_ptr<T> value) : value(std::move(value)) {}
         std::unique_ptr<Base> Clone() const override
         {
-            return std::make_unique<UniquePtrHolder<T>>(std::make_unique<T>(*value));
+            return std::make_unique<UniquePtrHolder<T>>(value ? std::make_unique<T>(*value) : nullptr);
         }
         const std::type_info& Type() const override
         {
@@ -81,9 +82,9 @@ private:
         {
             std::vector<std::unique_ptr<T>> clonedValue;
             clonedValue.reserve(value.size());
-            for (const auto& ptr : value)
+            for (const auto& item : value)
             {
-                clonedValue.push_back(std::make_unique<T>(*ptr));
+                clonedValue.push_back(item ? std::make_unique<T>(*item) : nullptr);
             }
             return std::make_unique<VectorUniquePtrHolder<T>>(std::move(clonedValue));
         }
@@ -138,7 +139,7 @@ public:
     template<typename T>
     T& Get() const
     {
-        if (typeid(T) != ptr->Type())
+        if (!ptr || typeid(T) != ptr->Type())
         {
             throw std::bad_cast();
         }
@@ -149,7 +150,7 @@ public:
     template<typename T>
     T* GetPtr() const
     {
-        if (typeid(T*) != ptr->Type())
+        if (!ptr || typeid(T*) != ptr->Type())
         {
             throw std::bad_cast();
         }
@@ -160,7 +161,7 @@ public:
     template<typename T>
     std::unique_ptr<T>& GetUniquePtr() const
     {
-        if (typeid(std::unique_ptr<T>) != ptr->Type())
+        if (!ptr || typeid(std::unique_ptr<T>) != ptr->Type())
         {
             throw std::bad_cast();
         }
@@ -171,7 +172,7 @@ public:
     template<typename T>
     std::vector<std::unique_ptr<T>>& GetVector() const
     {
-        if (typeid(std::vector<std::unique_ptr<T>>) != ptr->Type())
+        if (!ptr || typeid(std::vector<std::unique_ptr<T>>) != ptr->Type())
         {
             throw std::bad_cast();
         }

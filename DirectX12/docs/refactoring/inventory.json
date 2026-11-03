@@ -4198,7 +4198,8 @@
     {
       "id": "DirectX12/SourceCode/99_Utility/Buffer/Any.h",
       "files": [
-        "DirectX12/SourceCode/99_Utility/Buffer/Any.h"
+        "DirectX12/SourceCode/99_Utility/Buffer/Any.h",
+        "DirectX12/Tools/Tests/AnySafetyTest.cpp"
       ],
       "declarations": [
         "Any",
@@ -4209,11 +4210,22 @@
         "VectorUniquePtrHolder"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "Any"
+      ],
+      "verification": [
+        "AnySafetyTest /MDd /W4 /WX passed for all four empty getters, deep copies and null unique_ptr elements",
+        "Debug/Release x64 ClCompile exit 0 after changes",
+        "No full game link or runtime validation"
+      ],
+      "commits": [
+        "subject: fix: 空のAny取得と所有ポインタのコピーを安全化"
+      ],
+      "exceptions": [
+        "Class conventions and const access semantics still require review",
+        "Copying null unique_ptr or vector entries now retains null; empty access throws bad_cast"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Buffer/Buffer.h",
