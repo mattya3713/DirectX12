@@ -47,23 +47,23 @@ struct LegacyBossJumpOnly final
 		if (Elapsed < FallEnd) { return {Phase::Fall, Elapsed-FallStart, std::max(0.0f, (12.0f-(Elapsed-FallStart)*80.0f)*Space), true, true}; }
 		return {Phase::Recovery, Elapsed-FallEnd};
 	}
-	/**
-	 * @brief 更新区間が着地時刻をまたぐか確認する.
-	 * @param Begin : 更新前の経過時間(秒).
-	 * @param End   : 更新後の経過時間(秒).
-	 * @return 着地時刻をまたぐ場合はtrue.
-	 */
+	/**********************************************************
+	* @brief     : 更新区間が着地時刻をまたぐか確認する.
+	* @param[in] : Begin 更新前の経過時間(秒).
+	* @param[in] : End   更新後の経過時間(秒).
+	* @return    : bool 着地時刻をまたぐ場合はtrue.
+	**********************************************************/
 	static bool CrossesLanding(float Begin, float End) noexcept
 	{
 		return std::isfinite(Begin) && std::isfinite(End) && End > Begin && Begin < FallEnd && End >= FallEnd;
 	}
-	/**
-	 * @brief 着地位置を求める.
-	 * @param Boss   : ボスの位置.
-	 * @param Target : 対象の位置.
-	 * @param Floor  : 床の高さ.
-	 * @return 対象からボス側に離れた着地位置.
-	 */
+	/**********************************************************
+	* @brief     : 着地位置を求める.
+	* @param[in] : Boss   ボスの位置.
+	* @param[in] : Target 対象の位置.
+	* @param[in] : Floor  床の高さ.
+	* @return    : DirectX::XMFLOAT3 対象からボス側に離れた着地位置.
+	**********************************************************/
 	static DirectX::XMFLOAT3 Landing(const DirectX::XMFLOAT3& Boss, const DirectX::XMFLOAT3& Target, float Floor) noexcept
 	{
 		DirectX::XMFLOAT3 result{ Target.x, Floor, Target.z };
