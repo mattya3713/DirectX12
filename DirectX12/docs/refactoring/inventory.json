@@ -1807,11 +1807,26 @@
         "BoxCollider"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BoxCollider"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; collision and gameplay reference units rebuilt",
+        "All 8 method bodies match after output parameter rename and explicit vector local initialization; method definition order matches header",
+        "Original size {1,1,1} moved to constructor; member order/type unchanged",
+        "Two XMVECTOR output refs and value returns retained without ABI/signature changes to SIMD passing",
+        "Existing date/author preserved, Visitor double dispatch verified, final/explicit and inherited copy prohibition retained",
+        "Standalone header without PCH /std:c++20 /W3 /WX passed",
+        "UTF-8 BOM on both sources and diff --check passed; full link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BoxColliderの初期化と宣言順を整理"
+      ],
+      "exceptions": [
+        "Existing size getter returns a borrowed 12-byte member reference; no mandatory threshold rewrite",
+        "Collision dispatch exception specifications retained until CollisionMath review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Capsule/CapsuleCollider.h",
@@ -1858,7 +1873,7 @@
         "UTF-8 BOM on all 13 touched C++ files and diff --check passed; full link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: ColliderBaseの初期化とAPIを整理"
+        "d654094"
       ],
       "exceptions": [
         "Public shape enum remains uint32_t to preserve existing layout/ABI; narrowing is not required by 8-bit guideline",
