@@ -10,23 +10,24 @@
 #include "99_Utility/Transform/Transform.h"
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : レベルの敵スポーン定義(LevelEnemySpawnDesc一覧)を、生成可能な
-*            : 計画(EnemySpawnPlan)へ変換する純粋な計画層.
-*            : Enemy実体は生成せず所有権も持たない。MainScene等の後続は
-*            : 計画の先頭から順にEnemyFactory::Createへ渡すだけ.
-*            : 同一入力から常に同一の計画を返す(決定的. Level順序を保持).
+* @brief     : 生成予定の敵定義と配置を保持する.
 **********************************************************************************/
-
-// 計画済みスポーン1体分(カタログ定義への非所有参照+初期Transform).
-// 生成は呼び出し側がEnemyFactory::CreateへDefinition/Transformを渡して行う.
-struct EnemySpawnPlanEntry
+struct EnemySpawnPlanEntry final
 {
-	const EnemyDefinition* Definition = nullptr; // カタログ内の有効な定義.
-	Transform              Transform{};          // スポーン時のTransform.
+	EnemySpawnPlanEntry()
+		: Definition	{ nullptr }
+		, Transform		{ }
+		, InstanceName	{ }
+		, SourceIndex	{ 0 }
+	{
+	}
+
+	const EnemyDefinition* Definition;           // カタログ内の定義への非所有参照.
+	Transform              Transform;            // スポーン時のTransform.
 	std::string            InstanceName;         // デバッグ表示用(空可).
-	size_t                 SourceIndex = 0;      // 元Level配列での位置(デバッグ用).
+	size_t                 SourceIndex;          // 元Level配列での位置.
 };
 
 // 除外されたスポーンとその理由(デバッグ/テスト用).

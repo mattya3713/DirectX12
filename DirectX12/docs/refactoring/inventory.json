@@ -2164,7 +2164,7 @@
         "UTF-8 BOM and diff check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: EnemySpawnPlannerのコメントと初期化を整理"
+        "2a3e7fb"
       ],
       "exceptions": [
         "Plan allocates and keeps its potentially throwing contract; shared catalog remains non-owning",
@@ -5173,11 +5173,23 @@
         "EnemySpawnPlanEntry"
       ],
       "discovery": "Aggregate data separated from planner review",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "EnemySpawnPlanEntry"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; MainScene rebuilt",
+        "CPU fixture passed valid spawn, duplicate and unknown exclusions, and position/unit-scale checks",
+        "Defaults initialized in declaration order; definition remains non-owning; no tracked positional aggregate uses found",
+        "UTF-8 BOM and diff check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: EnemySpawnPlanEntryの初期化を明示"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; tracked callers use default initialization",
+        "EnemySpawnIssue and EnemySpawnPlan remain separate pending units"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h#EnemySpawnIssue",
