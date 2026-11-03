@@ -53,7 +53,7 @@ void Mouse::Update()
 void Mouse::CenterMouseCursor()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
-	if (p_instance->m_IsCenterMouseCursor == false) { return; }
+	if (!p_instance || !p_instance->m_hWnd || !p_instance->m_IsCenterMouseCursor) { return; }
 
 	// このウィンドウが実際にフォアグラウンド(フォーカス中)でなければ何もしない.
 	// (これが無いと、ウィンドウがバックグラウンドにあってもThirdPersonCamera等が
@@ -62,8 +62,8 @@ void Mouse::CenterMouseCursor()
 	if (GetForegroundWindow() != p_instance->m_hWnd) { return; }
 
 	// クライアント領域の位置とサイズを取得.
-	RECT rect;
-	GetClientRect(p_instance->m_hWnd, &rect);
+	RECT rect{};
+	if (!GetClientRect(p_instance->m_hWnd, &rect)) { return; }
 
 	// ウィンドウの中心を計算.
 	int center_x = (rect.right - rect.left) / 2;
@@ -71,10 +71,10 @@ void Mouse::CenterMouseCursor()
 
 	// クライアント座標をスクリーン座標に変換.
 	POINT center_point = { center_x, center_y };
-	ClientToScreen(p_instance->m_hWnd, &center_point);
+	if (!ClientToScreen(p_instance->m_hWnd, &center_point)) { return; }
 
 	// マウス座標をウィンドウの中心に固定.
-	SetCursorPos(center_point.x, center_point.y);
+	if (!SetCursorPos(center_point.x, center_point.y)) { return; }
 
 	// 中心の位置をNowClientMousePointとして更新.
 	p_instance->m_NowClientMousePoint.x = center_x;

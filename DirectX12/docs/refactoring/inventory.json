@@ -2787,7 +2787,8 @@
         "Mouse"
       ],
       "verification": [
-        "IsCursorInWindow mixed screen and client coordinates; hidden window test failed against baseline and passed after correction; Debug/Release x64 ClCompile passed"
+        "IsCursorInWindow mixed screen and client coordinates; hidden window test failed against baseline and passed after correction; Debug/Release x64 ClCompile passed",
+        "CenterMouseCursor now checks service, window and Windows API results; hidden window and absent window/service test passed without moving cursor; Debug/Release ClCompile passed"
       ],
       "commits": [],
       "exceptions": [

@@ -4,6 +4,13 @@
 
 int main()
 {
+    ServiceLocator::Provide<Mouse>(nullptr);
+    Mouse::CenterMouseCursor();
+    Mouse unavailable{};
+    ServiceLocator::Provide(&unavailable);
+    Mouse::SetCenterMouseCursor(true);
+    Mouse::CenterMouseCursor();
+    ServiceLocator::Provide<Mouse>(nullptr);
     POINT cursor{};
     if (!GetCursorPos(&cursor)) { return 1; }
     HWND window = CreateWindowExW(0, L"STATIC", L"", WS_POPUP, cursor.x - 10, cursor.y - 10,
