@@ -7,8 +7,8 @@ namespace EnemyState {
 	/**********************************************************************************
 	* @author    : mattya3713.
 	* @date      : 2026/08/11.
-	* @brief     : Enemyの死亡ステート. 攻撃/被弾判定を止めてその場に残り続ける
-	*            : (消滅・リスポーン・死亡演出は未実装).
+	* @brief     : 敵の死亡ステート.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class Dead final : public EnemyStateBase
@@ -17,9 +17,10 @@ namespace EnemyState {
 		explicit Dead(Enemy* pOwner) noexcept;
 		~Dead() override = default;
 
-		EnemyState::eID GetStateID() const override { return EnemyState::eID::Dead; }
-
 		void Enter() override;
+
+		// StateIDの設定.
+		EnemyState::eID GetStateID() const noexcept override { return EnemyState::eID::Dead; }
 	};
 
 } // namespace EnemyState

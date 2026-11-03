@@ -4,11 +4,13 @@
 
 namespace EnemyState {
 
+// 初期化.
 Dead::Dead(Enemy* pOwner) noexcept
-	: EnemyStateBase(pOwner)
+	: EnemyStateBase ( pOwner )
 {
 }
 
+// 死亡時の攻撃・被弾判定を無効化.
 void Dead::Enter()
 {
 	GetEnemy()->SetAttackColliderActive(false);
