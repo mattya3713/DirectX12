@@ -13,6 +13,7 @@ namespace {
 
 }
 
+// 初期化.
 DirectionLight::DirectionLight() noexcept
 	: m_Direction { 0.57735f, -0.57735f, 0.57735f } // 旧Pixel.hlslのfloat3(1,-1,1)を正規化したもの.
 	, m_Color     { 1.0f, 1.0f, 1.0f }
@@ -20,6 +21,7 @@ DirectionLight::DirectionLight() noexcept
 {
 }
 
+// 光の方向を設定.
 void DirectionLight::SetDirection(const DirectX::XMFLOAT3& Direction) noexcept
 {
 	const float length = std::sqrt(
@@ -30,6 +32,7 @@ void DirectionLight::SetDirection(const DirectX::XMFLOAT3& Direction) noexcept
 	}
 }
 
+// 光源のビュー行列を取得.
 DirectX::XMMATRIX DirectionLight::GetLightViewMatrix() const noexcept
 {
 	// シーン中心へ向かって光が降り注ぐ位置にライトカメラを置く(既存カメラと同じLookAtLH規約).
@@ -40,6 +43,7 @@ DirectX::XMMATRIX DirectionLight::GetLightViewMatrix() const noexcept
 	return DirectX::XMMatrixLookAtLH(eye, center, DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f));
 }
 
+// 光源の正射影行列を取得.
 DirectX::XMMATRIX DirectionLight::GetLightProjMatrix() const noexcept
 {
 	// 固定範囲の正射影(動的フィッティングは非対応の仮実装).
@@ -47,6 +51,7 @@ DirectX::XMMATRIX DirectionLight::GetLightProjMatrix() const noexcept
 }
 
 #if _DEBUG
+// デバッグパネルの表示.
 void DirectionLight::DrawDebugPanel()
 {
 	if (!ImGui::Begin("Direction Light", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
