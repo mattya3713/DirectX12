@@ -3369,11 +3369,27 @@
         "AssetManager"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "AssetManager<T>"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; MMdlActor consumer rebuilt",
+        "All seven multiline method bodies unchanged; Size renamed to GetSize with identical return expression, no production callers of Size found",
+        "Debug and Release old/current CPU probes each match all 18 output rows: shared ownership, normalized paths, replacement, const expiration cleanup, reloading, missing/null loader and exception propagation",
+        "Cache layout and constructor/destructor/copy/move traits match baseline in each CPU configuration; default map initialization made explicit in constructor",
+        "Author corrected to mattya3713, existing 2026/08/23 date retained; two-argument methods document all arguments and Load return; no unsupported pattern claimed",
+        "UTF-8 BOM verified; git diff --check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: AssetManagerの初期化と関数コメントを統一"
+      ],
+      "exceptions": [
+        "Constructor remains potentially throwing: actual MSVC unordered_map default construction is not nothrow; no noexcept added to allocation, path conversion or loader paths",
+        "Loader callback and shared_ptr parameters retain by-value semantics; no mechanical 16-byte conversion",
+        "Weak cache remains unsynchronized and may allocate when registering; allocation frequency/amount not profiled and no thread-safety or performance approval claimed",
+        "No exact GoF design pattern established for this generic weak cache; pattern tag omitted"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Async/AsyncModelLoader.h",
@@ -4414,7 +4430,7 @@
         "UTF-8 BOM verified; git diff --check passed; Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; service consumers rebuilt"
       ],
       "commits": [
-        "subject: refactor: ServiceLocatorのコメントと宣言順を統一"
+        "424dfd9"
       ],
       "exceptions": [
         "Service registration remains unsynchronized and non-owning; concurrency and lifetime behavior unchanged, no new thread-safety guarantee",

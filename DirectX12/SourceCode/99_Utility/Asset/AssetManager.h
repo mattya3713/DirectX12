@@ -8,7 +8,7 @@
 #include <utility>
 
 /**********************************************************************************
-* @author    : Coder(青龍/せいりゅう).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : アセットの弱参照キャッシュ.
 **********************************************************************************/
@@ -17,13 +17,21 @@ template<typename T>
 class AssetManager final
 {
 public:
-	AssetManager() = default;
+	AssetManager()
+		: m_Cache{ }
+	{
+	}
 	~AssetManager() = default;
 
 	AssetManager(const AssetManager&)            = delete;
 	AssetManager& operator=(const AssetManager&) = delete;
 
-	// 参照が残っている間だけ、同じパスの実体を共有する.
+	/**
+	 * @brief 参照が残っていれば共有し、なければ読み込む.
+	 * @param Path   : アセットのパス.
+	 * @param Loader : 未登録・参照切れの場合に呼ぶ読み込み処理.
+	 * @return 取得した共有参照、またはnullptr.
+	 */
 	std::shared_ptr<T> Load(const std::filesystem::path& Path,
 		std::function<std::shared_ptr<T>(const std::filesystem::path&)> Loader)
 	{
@@ -36,11 +44,17 @@ public:
 		return loaded;
 	}
 
+	// パスから使用中のアセットを探す.
 	std::shared_ptr<T> Find(const std::filesystem::path& Path) const
 	{
 		return FindLocked(MakeKey(Path));
 	}
 
+	/**
+	 * @brief アセットの弱参照を登録する.
+	 * @param Path     : アセットのパス.
+	 * @param Instance : 登録する共有参照。nullptrなら登録しない.
+	 */
 	void Register(const std::filesystem::path& Path, std::shared_ptr<T> Instance)
 	{
 		if (Instance) { m_Cache[MakeKey(Path)] = std::move(Instance); }
@@ -52,6 +66,7 @@ public:
 		m_Cache.erase(MakeKey(Path));
 	}
 
+	// 参照切れの登録を取り除く.
 	void ClearExpired()
 	{
 		for (auto it = m_Cache.begin(); it != m_Cache.end();)
@@ -61,8 +76,8 @@ public:
 		}
 	}
 
-	// 期限切れのエントリも含む.
-	size_t Size() const noexcept { return m_Cache.size(); }
+	// 登録数の設定(参照切れを含む).
+	size_t GetSize() const noexcept { return m_Cache.size(); }
 
 private:
 	// 大文字小文字やシンボリックリンクは同一視しない.
@@ -71,6 +86,7 @@ private:
 		return Path.lexically_normal().generic_string();
 	}
 
+	// 参照切れなら登録を取り除き、nullptrを返す.
 	std::shared_ptr<T> FindLocked(const std::string& Key) const
 	{
 		const auto it = m_Cache.find(Key);
@@ -81,5 +97,6 @@ private:
 		return nullptr;
 	}
 
-	mutable std::unordered_map<std::string, std::weak_ptr<T>> m_Cache; // const検索でも期限切れのキーを掃除する.
+private:
+	mutable std::unordered_map<std::string, std::weak_ptr<T>> m_Cache; // 弱参照キャッシュ。const検索でも参照切れを除く.
 };
