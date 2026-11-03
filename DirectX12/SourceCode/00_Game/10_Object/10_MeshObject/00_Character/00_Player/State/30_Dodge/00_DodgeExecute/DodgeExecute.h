@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/Dodge.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeBase.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/ComboInputBuffer.h"
 
 namespace PlayerState {
@@ -11,7 +11,7 @@ namespace PlayerState {
 	* @brief     : 通常回避と、成立後にボスを向いて動けるジャスト回避.
 	**********************************************************************************/
 
-	class DodgeExecute final : public Dodge
+	class DodgeExecute final : public DodgeBase
 	{
 	public:
 		explicit DodgeExecute(Player* pOwner) noexcept;

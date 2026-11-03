@@ -20,7 +20,7 @@ namespace {
 
 #if _DEBUG
 	// 移動診断の出力間隔(フレーム).
-	constexpr int kMoveDebugLogInterval = 30;
+	constexpr int MOVE_DEBUG_LOG_INTERVAL = 30;
 #endif
 }
 
@@ -28,7 +28,7 @@ namespace PlayerState {
 
 // 初期化.
 Run::Run(Player* pOwner) noexcept
-	: PlayerStateBase(pOwner)
+	: PlayerStateBase ( pOwner )
 {
 }
 
@@ -180,7 +180,7 @@ void Run::LogMovement(const CameraBase& Camera, float ForwardZ,
 {
 	// 移動方向を追えるよう、カメラ・入力・移動量を記録.
 	static int s_debug_log_frame = 0;
-	if (++s_debug_log_frame % kMoveDebugLogInterval == 0)
+	if (++s_debug_log_frame % MOVE_DEBUG_LOG_INTERVAL == 0)
 	{
 		if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
 			p_debug_log->LogInfo(

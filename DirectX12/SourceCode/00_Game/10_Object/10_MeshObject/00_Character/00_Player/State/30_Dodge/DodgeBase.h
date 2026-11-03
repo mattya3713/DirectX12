@@ -13,11 +13,11 @@ namespace PlayerState {
 	* @pattern   : State.
 	**********************************************************************************/
 
-	class Dodge : public PlayerStateBase
+	class DodgeBase : public PlayerStateBase
 	{
 	public:
-		explicit Dodge(Player* pOwner) noexcept;
-		~Dodge() override = default;
+		explicit DodgeBase(Player* pOwner) noexcept;
+		~DodgeBase() override = default;
 
 		void Enter() override;
 		void Exit() override;

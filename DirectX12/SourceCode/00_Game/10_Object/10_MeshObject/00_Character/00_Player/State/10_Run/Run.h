@@ -21,12 +21,13 @@ namespace PlayerState {
 		explicit Run(Player* pOwner) noexcept;
 		~Run() override = default;
 
-		PlayerState::eID GetStateID() const override { return PlayerState::eID::Run; }
-
 		void Enter() override;
 		void Update() override;
 		void LateUpdate() override;
 		void Exit() override;
+
+		// StateIDの設定.
+		PlayerState::eID GetStateID() const noexcept override { return PlayerState::eID::Run; }
 
 	private:
 		// カメラ基準の入力から移動量を算出.
@@ -44,10 +45,10 @@ namespace PlayerState {
 
 		/**
 		 * @brief 移動方向の診断ログを出力.
-		 * @param Camera: 移動基準のカメラ.
+		 * @param Camera  : 移動基準のカメラ.
 		 * @param ForwardZ: カメラ前方ベクトルのZ成分.
-		 * @param Input: 移動入力.
-		 * @param Move: ワールド移動量.
+		 * @param Input   : 移動入力.
+		 * @param Move    : ワールド移動量.
 		 */
 		void LogMovement(const CameraBase& Camera, float ForwardZ,
 			const DirectX::XMFLOAT2& Input, const DirectX::XMFLOAT3& Move);

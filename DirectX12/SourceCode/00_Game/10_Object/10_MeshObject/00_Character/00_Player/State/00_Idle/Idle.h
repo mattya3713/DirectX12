@@ -17,10 +17,11 @@ namespace PlayerState {
 		explicit Idle(Player* pOwner) noexcept;
 		~Idle() override = default;
 
-		PlayerState::eID GetStateID() const override { return PlayerState::eID::Idle; }
-
 		void Enter() override;
 		void Update() override;
+
+		// StateIDの設定.
+		PlayerState::eID GetStateID() const noexcept override { return PlayerState::eID::Idle; }
 
 	private:
 		float m_ElapsedTime;       // 待機開始からの経過時間(秒).

@@ -1,4 +1,4 @@
-﻿#include "Dodge.h"
+﻿#include "DodgeBase.h"
 
 #include <cmath>
 
@@ -13,7 +13,7 @@
 namespace PlayerState {
 
 // 初期化.
-Dodge::Dodge(Player* pOwner) noexcept
+DodgeBase::DodgeBase(Player* pOwner) noexcept
 	: PlayerStateBase	( pOwner )
 	, m_InputVec		{ 0.0f, 0.0f }
 	, m_Distance		{ 25.0f }
@@ -23,7 +23,7 @@ Dodge::Dodge(Player* pOwner) noexcept
 }
 
 // 回避方向を決め、被弾判定を無効化.
-void Dodge::Enter()
+void DodgeBase::Enter()
 {
 	m_CurrentTime = 0.0f;
 	GetPlayer()->SetDamageColliderActive(false); // 回避中は無敵.
@@ -98,7 +98,7 @@ void Dodge::Enter()
 }
 
 // 被弾判定と再生速度を戻す.
-void Dodge::Exit()
+void DodgeBase::Exit()
 {
 	GetPlayer()->SetDamageColliderActive(true);
 	GetPlayer()->SetAnimPlaybackSpeed(1.0f);

@@ -21,13 +21,13 @@
 namespace PlayerState {
 
 DodgeExecute::DodgeExecute(Player* pOwner) noexcept
-	: Dodge(pOwner)
+	: DodgeBase(pOwner)
 {
 }
 
 void DodgeExecute::Enter()
 {
-	Dodge::Enter();
+	DodgeBase::Enter();
 	m_AttackInputBuffer.Clear();
 	m_ParryInputBuffer.Clear();
 	m_DodgeInputBuffer.Clear();
@@ -48,7 +48,7 @@ void DodgeExecute::Exit()
 	m_AttackInputBuffer.Clear();
 	m_ParryInputBuffer.Clear();
 	m_DodgeInputBuffer.Clear();
-	Dodge::Exit();
+	DodgeBase::Exit();
 }
 
 void DodgeExecute::Update()
