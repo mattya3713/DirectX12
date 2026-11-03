@@ -143,7 +143,7 @@ public:
 	// バインドポーズでのY軸方向の高さ(Scaleを掛ける前. モデルサイズ検知用).
 	float GetLocalHeight() const noexcept { return m_LocalHeight; }
 
-	// ボーン名から最新のワールド位置を取得する(未更新・不明時はfalse).
+	// ボーン名からモデル座標の位置を取得する(未更新・不明時はfalse).
 	bool TryGetBoneWorldPosition(const std::string& BoneName, DirectX::XMFLOAT3& Out) const;
 	bool TryGetBoneModelPoint(const std::string& BoneName, const DirectX::XMFLOAT3& LocalPoint, DirectX::XMFLOAT3& Out) const;
 	bool TrySampleUnblendedBoneSegment(const std::string& ClipName, const std::string& BoneName, float Seconds,
@@ -259,7 +259,7 @@ private:
 	float m_LocalHeight = 0.0f; // バインドポーズでの高さ(Y方向 max-min. モデルサイズ検知用).
 
 	std::vector<MyComPtr<ID3D12Resource>> m_pTextureResource; // ベーステクスチャ(MaterialIndexに対応).
-	std::vector<DirectX::XMFLOAT3>       m_BoneWorldPositions; // 最新のボーンワールド位置(UpdateBoneMatrices時に更新).
+	std::vector<DirectX::XMFLOAT3>       m_BoneWorldPositions; // モデル座標のボーン位置.
 	std::vector<DirectX::XMFLOAT4X4> m_BoneModelTransforms;
 	std::vector<MyComPtr<ID3D12Resource>> m_pToonResource; // トゥーンテクスチャ(MaterialIndexに対応).
 	std::vector<MyComPtr<ID3D12Resource>> m_pSphereResource; // スフィアテクスチャ(MaterialIndexに対応).

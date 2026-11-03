@@ -270,7 +270,7 @@
       "reviewed_classes": [],
       "verification": ["Debug and Release x64 ClCompile passed after environment buffer ownership change; exception cleanup reviewed", "Moved 49 members into constructor in declaration order; Debug and Release x64 ClCompile passed", "Header member and private function comments checked against uses; Debug and Release x64 ClCompile passed", "Private declarations follow definition order; source comments added without changing source code; Debug/Release ClCompile passed"],
       "commits": ["subject: モーション比較の環境変数読込を安全化", "subject: モーション比較シーンの初期化を整理", "subject: モーション比較シーンの宣言コメントを整理", "subject: モーション比較の関数説明と順序を整理"],
-      "exceptions": ["Scene runtime and forced allocation failure not tested; remaining methods still require review", "TryGetBoneWorldPosition is documented as world position, but its cached transforms are built from bone hierarchy without the actor world matrix; caller applies actor transform. Audit other callers before renaming or changing behavior"]
+      "exceptions": ["Scene runtime and forced allocation failure not tested; remaining methods still require review", "MmdlActor::TryGetBoneWorldPosition returns model-space coordinates despite its name; direct callers were reviewed and its comment corrected. Rename requires a separate compatibility review"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/PlayerAnimationProbeScene.h",
@@ -3669,12 +3669,12 @@
         "TurnPlantLeg",
         "UnplantedStopLeg"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Bone position coordinate space and direct callers reviewed; remaining declarations and processing require review",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Bone hierarchy transforms exclude actor world matrix; MeshObject applies its world transform and direct Player/Boss and MotionCompare callers use model space; Debug/Release x64 ClCompile passed after comment correction"],
+      "commits": ["subject: ボーン位置の座標系の説明を修正"],
+      "exceptions": ["TryGetBoneWorldPosition and m_BoneWorldPositions names do not reflect model-space data; retained to preserve existing interfaces", "Full MmdlActor review, game runtime and link not yet verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlMesh.h",

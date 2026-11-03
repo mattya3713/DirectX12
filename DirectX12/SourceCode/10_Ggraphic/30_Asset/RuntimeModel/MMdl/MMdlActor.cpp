@@ -3894,7 +3894,7 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 	}
 #endif
 
-	// ボーンのワールド位置を記録する(ラグドール等の外部参照用).
+	// モデル座標のボーン位置を記録する.
 	m_BoneWorldPositions.assign(world_transforms.size(), DirectX::XMFLOAT3{});
 	m_BoneModelTransforms.resize(world_transforms.size());
 	for (size_t i = 0; i < world_transforms.size(); ++i)
