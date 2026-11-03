@@ -2204,11 +2204,22 @@
         "Stats"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PooledEnemyFactory"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Spawn, return and collider reset order preserved by inspection",
+        "BOM and diff check passed; runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: PooledEnemyFactoryを整理"
+      ],
+      "exceptions": [
+        "Nested Stats reviewed separately in 4be1d07",
+        "Existing noexcept specifications retained without changing behavior"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/50_Enemy/Planner/EnemySpawnPlanner.h",
@@ -5939,11 +5950,10 @@
         "BOM and diff check passed; enemy pool runtime not verified"
       ],
       "commits": [
-        "subject: refactor: PooledEnemyFactoryのStatsを整理"
+        "4be1d07"
       ],
       "exceptions": [
-        "Constructor removes aggregate status; tracked GetStats four-value initialization remains supported",
-        "PooledEnemyFactory itself remains pending"
+        "Constructor removes aggregate status; tracked GetStats four-value initialization remains supported"
       ]
     }
   ]

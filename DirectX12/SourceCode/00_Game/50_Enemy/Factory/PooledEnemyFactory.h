@@ -9,15 +9,10 @@
 #include "99_Utility/ObjectPool/ReusableSlotPool.h"
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : Enemyをnew/deleteせず再利用するプール付きFactory.
-*            : Spawn時にHP/速度/Transform/State/Collider/ヒット履歴を完全リセットし、
- *            : 別定義の個体として再初期化できる。返却はReturn()で行い、
- *            : 返却側で全コライダーを無効化する(プール滞在中の個体が当たらないため).
- *            : 二重返却・所有権外ポインタ・容量超過はnullptr/falseで安全に検出する.
- *            : 統計(Created/Reused/Active/Returned)をDEBUG確認できる.
- *            : スレッドセーフではない.
+* @brief     : 敵を生成し、返却された個体を再利用する.
+* @pattern   : Factory, Object Pool.
 **********************************************************************************/
 
 class PooledEnemyFactory final
@@ -51,25 +46,36 @@ public:
 		size_t Returned; // 累積返却数.
 	};
 
+public:
+	/**
+	 * @brief 敵の生成元を初期化する.
+	 * @param Catalog   : 敵の定義一覧.
+	 * @param MaxActive : 同時に使用できる敵の上限.
+	 */
 	explicit PooledEnemyFactory(const EnemyDefinitionCatalog& Catalog, size_t MaxActive = 32) noexcept
-		: m_Catalog(Catalog)
-		, m_Pool(MaxActive)
+		: m_Catalog { Catalog }
+		, m_Pool    { MaxActive }
 	{
 	}
 
 	PooledEnemyFactory(const PooledEnemyFactory&)            = delete;
 	PooledEnemyFactory& operator=(const PooledEnemyFactory&) = delete;
 
-	// 定義IDから生成または再利用する(未知ID・容量超過はnullptr).
+	/**
+	 * @brief 定義IDから敵を生成または再利用する.
+	 * @param DefinitionId   : 敵の定義ID.
+	 * @param SpawnTransform : 出現位置と姿勢.
+	 * @return 生成した敵. 定義が無効または容量超過の場合はnullptr.
+	 */
 	Enemy* Spawn(const std::string& DefinitionId, const Transform& SpawnTransform)
 	{
-		const EnemyDefinition* p_definition = m_Catalog.Find(DefinitionId);
+		const EnemyDefinition* p_definition{ m_Catalog.Find(DefinitionId) };
 		if (!p_definition || !p_definition->IsValid()) { return nullptr; }
 		if (!m_Pool.HasFreeCapacity()) { return nullptr; }
 
-		Enemy* p_enemy = m_Pool.Acquire([&]() {
+		Enemy* p_enemy{ m_Pool.Acquire([&]() {
 			return std::make_unique<Enemy>();
-		});
+		}) };
 		if (!p_enemy) { return nullptr; }
 
 		Reinitialize(*p_enemy, *p_definition, SpawnTransform);
@@ -77,15 +83,13 @@ public:
 		return p_enemy;
 	}
 
-	// 使用済みEnemyを返却する(返却側で全コライダーを無効化して当たり判定を解除する.
-	// false=二重返却または所有権外ポインタ. その場合は状態を変更しない).
+	// 敵を返却し、コライダーを無効化する. 返却できた場合はポインタをnullptrにする.
 	bool Return(Enemy*& pEnemy)
 	{
 		if (!pEnemy || !m_Pool.Owns(pEnemy)) { return false; }
 		if (!m_Pool.Return(pEnemy)) { return false; }
 
-		// コライダー解除は返却側で完結させる(プール滞在中・再利用待ちの個体が
-		// Player等に当たり続けないため. 再有効化はSpawn時のReinitializeが行う).
+		// 返却中はすべてのコライダーを無効化する.
 		pEnemy->SetAttackColliderActive(false);
 		pEnemy->SetDamageColliderActive(false);
 		pEnemy->SetBodyColliderActive(false);
@@ -94,13 +98,19 @@ public:
 		return true;
 	}
 
+	// 利用状況の設定.
 	Stats GetStats() const noexcept
 	{
 		return { m_Pool.CreatedCount(), m_Pool.ReusedCount(), m_Pool.ActiveCount(), m_Pool.ReturnedCount() };
 	}
 
 private:
-	// 再利用時の完全リセット(HP/速度/Transform/State/Collider/ヒット履歴).
+	/**
+	 * @brief 再利用する敵を初期状態に戻す.
+	 * @param Target         : 再利用する敵.
+	 * @param Definition     : 適用する敵の定義.
+	 * @param SpawnTransform : 出現位置と姿勢.
+	 */
 	void Reinitialize(Enemy& Target, const EnemyDefinition& Definition, const Transform& SpawnTransform) noexcept
 	{
 		// 定義適用(移動速度・最大HP+現在HPリセット).
@@ -122,6 +132,7 @@ private:
 		Target.SetTransform(SpawnTransform);
 	}
 
-	const EnemyDefinitionCatalog& m_Catalog;
-	ReusableSlotPool<Enemy> m_Pool;
+private:
+	const EnemyDefinitionCatalog& m_Catalog; // 敵の定義一覧(非所有).
+	ReusableSlotPool<Enemy>        m_Pool;    // 敵の再利用プール.
 };
