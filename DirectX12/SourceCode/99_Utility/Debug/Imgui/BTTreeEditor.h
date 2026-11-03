@@ -25,6 +25,7 @@ public:
 	// Actionの実行関数レジストリ(名前→処理. BuildRuntime()が参照する).
 	using ActionRegistry = std::map<std::string, std::function<NodeStatus()>>;
 
+public:
 	BTTreeEditor();
 	~BTTreeEditor() = default;
 
@@ -44,13 +45,21 @@ public:
 	void ApplyModel(const BTTreeModel& Model);
 
 private:
-	// ツリー階層の再帰描画(選択・子追加ボタン付き).
+	/**********************************************************
+	* @brief     : ツリー階層を再帰描画する.
+	* @param[in] : Id    ノードID.
+	* @param[in] : Depth 階層の深さ.
+	**********************************************************/
 	void DrawNodeTree(const std::string& Id, int Depth);
 
 	// 選択中ノードに対する操作UI(子追加・削除・複製・プロパティ編集).
 	void DrawSelectedPanel();
 
-	// 編集操作をスナップショット経由でUndoスタックへ積みながら実行する.
+	/**********************************************************
+	* @brief     : 編集操作を履歴に記録する.
+	* @param[in] : pLabel    操作の表示名.
+	* @param[in] : Operation モデルの編集処理.
+	**********************************************************/
 	void Mutate(const char* pLabel, const std::function<void(BTTreeModel&)>& Operation);
 
 private:
@@ -60,9 +69,9 @@ private:
 	EditorCommandStack m_Commands;      // Undo/Redo履歴(共通Editorフレームワーク).
 	std::string        m_SelectedId;    // 選択中ノードID(空=なし).
 	std::string        m_SaveStatus;    // 保存/読込の結果表示.
-	std::string        m_FilePath;                    // 保存先.
+	std::string        m_FilePath;      // 保存先.
 	int                m_NewNodeType;   // 子追加用の種別選択.
 #if _DEBUG
-	std::shared_ptr<std::string> m_spLastActiveAction;            // 直近に実行されたAction名.
+	std::shared_ptr<std::string> m_spLastActiveAction; // 直近に実行されたAction名.
 #endif
 };
