@@ -1,5 +1,9 @@
 ﻿#include "SpinAttack.h"
 
+#include <algorithm>
+#include <array>
+#include <cmath>
+
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
 #include "00_Game/00_GameLoop/Time/Time.h"
 #include "00_Game/60_Combat/CombatTuning.h"
@@ -7,16 +11,24 @@
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h"
 
 namespace {
-	constexpr float SPACE = 1.36f / 3.0f;
+	constexpr float SPACE = 1.36f / 3.0f; // 旧版からの距離換算倍率.
 }
 
 namespace BossState {
 
+	// 初期化.
 	SpinAttack::SpinAttack(Boss* pOwner) noexcept
-		: BossStateBase(pOwner)
+		: BossStateBase		( pOwner )
+		, m_ElapsedTime		{ 0.0f }
+		, m_ClipPhase		{ 0 }
+		, m_LungeDirections	{}
+		, m_LungeDistances	{}
+		, m_IsLungeCaptured	{}
+		, m_WindowIds		{}
 	{
 	}
 
+	// 2段分の踏み込みと判定IDを初期化して回転攻撃を開始.
 	void SpinAttack::Enter()
 	{
 		BeginAttackClip("boss_spin_attack1");
@@ -26,13 +38,14 @@ namespace BossState {
 		{
 			m_LungeDirections[index] = {};
 			m_LungeDistances[index] = 0.0f;
-			m_LungeCaptured[index] = false;
+			m_IsLungeCaptured[index] = false;
 			m_WindowIds[index] = 0;
 		}
 		GetBoss()->SetAttackColliderActive(false);
 		GetBoss()->SetAttackAmount(CombatTuning::Get().SpinAmount);
 	}
 
+	// 回転攻撃の移動・再生時刻・各段の軌跡判定を更新.
 	void SpinAttack::Update()
 	{
 		const float windup   = CombatTuning::Get().SpinWindup;
@@ -51,21 +64,23 @@ namespace BossState {
 			transform.Rotation.y = DirectX::XMConvertToRadians(AngleToTargetDeg());
 			GetBoss()->SetTransform(transform);
 		}
+		// 各段の開始時に方向と距離を固定し、その更新で進む量を加算.
 		const float starts[2] = { (std::max)(0.0f, windup - 0.041f), windup + active * (1.359f / 2.778f) };
 		for (unsigned int index = 0; index < 2; ++index)
 		{
-			if (!m_LungeCaptured[index] && m_ElapsedTime >= starts[index])
+			if (!m_IsLungeCaptured[index] && m_ElapsedTime >= starts[index])
 			{
 				const float angle = AngleToTargetDeg() * DirectX::XM_PI / 180.0f;
 				m_LungeDirections[index] = { std::sin(angle), 0.0f, std::cos(angle) };
 				const float travel = 0.667f * 10.0f * (index == 0 ? 3.0f : 1.0f) * SPACE;
 				m_LungeDistances[index] = (std::min)(travel, DistanceToTargetXZ());
-				m_LungeCaptured[index] = true;
+				m_IsLungeCaptured[index] = true;
 			}
 			const float travel = LegacyBossRootMotion::Delta(previous, m_ElapsedTime, starts[index],
 				0.667f, m_LungeDistances[index], MyEasing::Type::InOutSine);
 			GetBoss()->AddPosition({ m_LungeDirections[index].x * travel, 0.0f, m_LungeDirections[index].z * travel });
 		}
+		// 構え・回転・後隙に対応するクリップへ切り替える.
 		const float blend_duration = std::clamp(windup, 0.0f, 0.2f);
 		const unsigned int phase = m_ElapsedTime < windup - blend_duration ? 0u : (m_ElapsedTime < windup + active ? 1u : 2u);
 		if (phase != m_ClipPhase)
@@ -84,6 +99,7 @@ namespace BossState {
 				std::clamp((m_ElapsedTime - windup - active) / (std::max)(recovery, 0.001f), 0.0f, 1.0f);
 		}
 		GetBoss()->SetCurrentFrame(std::clamp(clip_time, 0.0f, GetBoss()->GetCurrentAnimationDurationSeconds()) * 30.0f);
+		// 2つの判定区間を別IDでサンプルし、同じ段の重複ヒットを防ぐ.
 		std::array<LegacyBossSpin::TimeSample, CapsuleCollider::MaximumTraceSamples> times{};
 		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MaximumTraceSamples> samples{};
 		std::size_t count = 0;
@@ -105,10 +121,11 @@ namespace BossState {
 				}
 				samples[index] = LegacyBossSpin::Segment(center, time.FrameFraction, id);
 			}
-			trace_queued = GetBoss()->QueueBossSpinTrace({samples.data(), count});
+			trace_queued = GetBoss()->QueueBossSpinTrace({ samples.data(), count });
 		}
 		GetBoss()->SetAttackColliderActive(trace_queued);
 
+		// この更新で通過した軌跡を判定し終えてから遷移.
 		if (m_ElapsedTime >= windup + active + recovery && !trace_queued)
 		{
 			const bool target_in_range = DistanceSqToTargetXZ() <= GetBoss()->GetLoseRange() * GetBoss()->GetLoseRange();
@@ -116,6 +133,7 @@ namespace BossState {
 		}
 	}
 
+	// 再生速度と攻撃判定を戻す.
 	void SpinAttack::Exit()
 	{
 		GetBoss()->SetAnimPlaybackSpeed(1.0f);

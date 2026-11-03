@@ -925,7 +925,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BossのBeamAttackステートを規約へ統一"
+        "5999721"
       ],
       "exceptions": [
         "Existing numeric phase retained to preserve type and representation; no enum introduced"
@@ -957,10 +957,20 @@
         "SpinAttack"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
+      "status": "committed",
+      "reviewed_classes": [
+        "BossState::SpinAttack"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "Implementation code matches after private bool-array rename and relocating original 6 defaults; two-window IDs, sampling and exit deferral preserved",
+        "Array extents and zero initialization retained; declaration order and inherited copy prohibition reviewed",
+        "Missing class date obtained from introduction commit 8b90fb0 (2026-08-13); GetStateID noexcept verified",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BossのSpinAttackステートを規約へ統一"
+      ],
       "exceptions": []
     },
     {
