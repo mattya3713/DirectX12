@@ -3,59 +3,53 @@
 #include <DirectXMath.h>
 
 /**********************************************************************************
-* @brief     : 画面空間UIの基底クラス. ワールドTransformに依存せず、画面座標系の
-*            : 値(位置・サイズ・回転・レイヤー・色・表示状態)のみを保持する.
-*            : 派生クラス(UISpriteObject/将来のTextやUI部品)を同じUI階層で
-*            : Update/Drawできることを目的とし、親子関係や所属管理は将来拡張に残す.
-*            : 実描画は将来Renderer側(20_Resource/Image/UISprite接続先)へ委譲する.
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 画面空間UIの位置や表示状態を保持する基底クラス.
 **********************************************************************************/
 
 class UIObject
 {
 public:
-	UIObject() = default;
+	UIObject() noexcept;
 	virtual ~UIObject();
 
-	UIObject(const UIObject&)            = delete;
+	UIObject(const UIObject&) = delete;
 	UIObject& operator=(const UIObject&) = delete;
 
-	// 毎フレーム更新(既定は何もしない. 派生クラスで上書きする).
 	virtual void Update();
-
-	// 描画フック(Renderer未接続のため現在は何もしない).
 	virtual void Draw();
 
-public: // Getter・Setter.
-
-	// 画面座標(ピクセル. 左上原点を想定).
-	void SetPosition(const DirectX::XMFLOAT2& Position) noexcept { m_Position = Position; }
+public:
+	// 画面座標の設定(ピクセル、左上原点).
 	const DirectX::XMFLOAT2& GetPosition() const noexcept { return m_Position; }
+	void SetPosition(const DirectX::XMFLOAT2& Position) noexcept { m_Position = Position; }
 
-	// UIサイズ(ピクセル).
-	void SetSize(const DirectX::XMFLOAT2& Size) noexcept { m_Size = Size; }
+	// サイズの設定(ピクセル).
 	const DirectX::XMFLOAT2& GetSize() const noexcept { return m_Size; }
+	void SetSize(const DirectX::XMFLOAT2& Size) noexcept { m_Size = Size; }
 
-	// 回転角(度. 自身の中心周りを想定).
-	void SetRotationDeg(float RotationDeg) noexcept { m_RotationDeg = RotationDeg; }
+	// 回転角の設定(度、中心周り).
 	float GetRotationDeg() const noexcept { return m_RotationDeg; }
+	void SetRotationDeg(float RotationDeg) noexcept { m_RotationDeg = RotationDeg; }
 
-	// レイヤー深度(大きいほど前面に描画する運びとする).
-	void SetLayer(int Layer) noexcept { m_Layer = Layer; }
+	// レイヤー深度の設定(大きいほど前面).
 	int GetLayer() const noexcept { return m_Layer; }
+	void SetLayer(int Layer) noexcept { m_Layer = Layer; }
 
-	// UI色(RGBA).
-	void SetColor(const DirectX::XMFLOAT4& Color) noexcept { m_Color = Color; }
+	// UI色の設定(RGBA).
 	const DirectX::XMFLOAT4& GetColor() const noexcept { return m_Color; }
+	void SetColor(const DirectX::XMFLOAT4& Color) noexcept { m_Color = Color; }
 
-	// 表示状態.
-	void SetVisible(bool IsVisible) noexcept { m_IsVisible = IsVisible; }
+	// 表示状態の設定.
 	bool IsVisible() const noexcept { return m_IsVisible; }
+	void SetVisible(bool IsVisible) noexcept { m_IsVisible = IsVisible; }
 
 private:
-	DirectX::XMFLOAT2 m_Position  { 0.0f, 0.0f };               // 画面座標(ピクセル).
-	DirectX::XMFLOAT2 m_Size      { 32.0f, 32.0f };             // サイズ(ピクセル).
-	float             m_RotationDeg = 0.0f;                     // 回転角(度).
-	int               m_Layer     = 0;                          // レイヤー深度.
-	DirectX::XMFLOAT4 m_Color     { 1.0f, 1.0f, 1.0f, 1.0f };   // UI色(RGBA).
-	bool              m_IsVisible = true;                       // 表示状態.
+	DirectX::XMFLOAT2 m_Position;    // 画面座標(ピクセル).
+	DirectX::XMFLOAT2 m_Size;        // サイズ(ピクセル).
+	float             m_RotationDeg; // 回転角(度).
+	int               m_Layer;       // レイヤー深度.
+	DirectX::XMFLOAT4 m_Color;       // UI色(RGBA).
+	bool              m_IsVisible;   // 表示状態.
 };

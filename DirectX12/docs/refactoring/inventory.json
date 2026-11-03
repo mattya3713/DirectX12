@@ -1915,17 +1915,28 @@
       "id": "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UIObject.h",
       "files": [
         "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UIObject.h",
-        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UIObject.cpp"
+        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UIObject.cpp",
+        "DirectX12/Tools/Tests/UIObjectTest.cpp"
       ],
       "declarations": [
         "UIObject"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "UIObject"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "UIObjectTest /Od and UISpriteObjectTest /O2 linked and passed with MSVC /W4 /WX",
+        "BOM and diff check passed; actual UI rendering and full game link not verified"
+      ],
+      "commits": [
+        "subject: refactor: UIObjectの初期化を整理"
+      ],
+      "exceptions": [
+        "Update and Draw remain empty because the renderer is not connected"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UISpriteObject.h",
