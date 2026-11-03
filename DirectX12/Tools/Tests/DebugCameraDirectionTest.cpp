@@ -24,5 +24,20 @@ int main()
 	camera.FocusOn({ 0.0f, 1.0f, 0.0f });
 	camera.Update(false);
 	const DirectX::XMFLOAT3 focused_direction = camera.GetForward();
-	return std::fabs(focused_direction.x - 1.0f) < 0.001f && std::fabs(focused_direction.z) < 0.001f ? 0 : 2;
+	if (std::fabs(focused_direction.x - 1.0f) >= 0.001f || std::fabs(focused_direction.z) >= 0.001f) { return 2; }
+	camera.SetYaw(0.0f);
+	camera.SetPitch(DirectX::XM_PIDIV4);
+	camera.Update(false);
+	const DirectX::XMFLOAT3 pitched_direction = camera.GetForward();
+	if (std::fabs(pitched_direction.y + std::sin(DirectX::XM_PIDIV4)) >= 0.001f ||
+		std::fabs(pitched_direction.z - std::cos(DirectX::XM_PIDIV4)) >= 0.001f) { return 3; }
+	camera.FocusOn({ 2.0f, 3.0f, 4.0f });
+	camera.Update(false);
+	const DirectX::XMFLOAT3 focused_pitch = camera.GetForward();
+	if (std::fabs(focused_pitch.y - pitched_direction.y) >= 0.001f ||
+		std::fabs(focused_pitch.z - pitched_direction.z) >= 0.001f) { return 4; }
+	camera.SetPitch(-DirectX::XM_PIDIV4);
+	camera.Update(false);
+	const DirectX::XMFLOAT3 opposite_pitch = camera.GetForward();
+	return std::fabs(opposite_pitch.y - std::sin(DirectX::XM_PIDIV4)) < 0.001f ? 0 : 5;
 }
