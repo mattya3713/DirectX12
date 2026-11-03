@@ -3512,11 +3512,24 @@
         "NodeBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "NodeBase"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; BTTreeEditor and BTDemoEnemy derived-node consumers rebuilt",
+        "Non-comment code identical except explicit noexcept on defaulted empty constructor and virtual destructor, both previously implicitly nonthrowing",
+        "Pure virtual Tick, default empty Reset, deleted copy/move and virtual destruction preserved; no fields/layout changes",
+        "Composite component role verified through CompositeNodeBase, Sequence/Selector, Root/Decorator and Action polymorphism",
+        "Missing metadata completed from first tracked introduction 0ac0fb3 on 2026/08/23; author mattya3713, short natural comments",
+        "UTF-8 BOM verified and git diff --check passed; no new behavior test needed for comments and equivalent exception declarations; game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: NodeBaseのコメントと例外指定を統一"
+      ],
+      "exceptions": [
+        "Tick/Reset retain potentially-throwing contracts because derived actions and reset callbacks may throw; noexcept not added to virtual evaluation functions"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/NodeStatus.h",
@@ -4855,7 +4868,7 @@
         "Request class body unchanged; BOM and git diff --check passed; no full game link/runtime verification"
       ],
       "commits": [
-        "subject: refactor: モデル読み込み状態の型と終端値を明示"
+        "14c1418"
       ],
       "exceptions": [
         "Enum width changes from int to uint8_t; old object files are not ABI-compatible despite unchanged whole-object size; all tracked consumers recompiled",
