@@ -268,8 +268,8 @@
       "discovery": "Motion comparison scene; environment loading and creation error path reviewed; remaining methods require review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Debug and Release x64 ClCompile passed after environment buffer ownership change; exception cleanup reviewed", "Moved 49 members into constructor in declaration order; Debug and Release x64 ClCompile passed", "Header member and private function comments checked against uses; Debug and Release x64 ClCompile passed", "Private declarations follow definition order; source comments added without changing source code; Debug/Release ClCompile passed", "Matching CSV clip index checked before access; invalid index flows through existing probe failure handler; Debug/Release ClCompile passed"],
-      "commits": ["subject: モーション比較の環境変数読込を安全化", "subject: モーション比較シーンの初期化を整理", "subject: モーション比較シーンの宣言コメントを整理", "subject: モーション比較の関数説明と順序を整理", "subject: モーション比較の記録時にクリップを検証"],
+      "verification": ["Debug and Release x64 ClCompile passed after environment buffer ownership change; exception cleanup reviewed", "Moved 49 members into constructor in declaration order; Debug and Release x64 ClCompile passed", "Header member and private function comments checked against uses; Debug and Release x64 ClCompile passed", "Private declarations follow definition order; source comments added without changing source code; Debug/Release ClCompile passed", "Matching CSV clip index checked before access; invalid index flows through existing probe failure handler; Debug/Release ClCompile passed", "Matching selection display now checks actor and clip range; Debug/Release ClCompile passed"],
+      "commits": ["subject: モーション比較の環境変数読込を安全化", "subject: モーション比較シーンの初期化を整理", "subject: モーション比較シーンの宣言コメントを整理", "subject: モーション比較の関数説明と順序を整理", "subject: モーション比較の記録時にクリップを検証", "subject: モーション比較の選択表示を保護"],
       "exceptions": ["Scene runtime, invalid clip index and forced allocation failure not tested; remaining methods still require review", "Model-space bone accessor renamed to TryGetBoneModelPosition; MeshObject retains its separate world-space accessor"]
     },
     {

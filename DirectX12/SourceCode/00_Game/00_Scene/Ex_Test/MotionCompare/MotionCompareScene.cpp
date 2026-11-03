@@ -592,8 +592,12 @@ void MotionCompareScene::DrawControls()
 	changed |= ImGui::SliderFloat("Gait reference", &m_GaitReferenceSpeed, 0.5f, 12.0f, "%.1f u/s");
 	changed |= ImGui::Checkbox("Match gait speed", &m_LinkGaitSpeed);
 	changed |= ImGui::Checkbox("Motion matching (right)", &m_MotionMatching);
-	if (m_MotionMatching && m_upCandidateActor->GetCurrentClipIndex() >= 0) {
-		ImGui::TextWrapped("Selected: %s", m_upCandidateActor->GetClips()[m_upCandidateActor->GetCurrentClipIndex()].Name.c_str());
+	if (m_MotionMatching && m_upCandidateActor) {
+		const int clip_index{ m_upCandidateActor->GetCurrentClipIndex() };
+		const auto& clips{ m_upCandidateActor->GetClips() };
+		if (clip_index >= 0 && static_cast<size_t>(clip_index) < clips.size()) {
+			ImGui::TextWrapped("Selected: %s", clips[static_cast<size_t>(clip_index)].Name.c_str());
+		}
 	}
 	changed |= ImGui::Checkbox("Foot IK", &m_FootIKEnabled);
 	ImGui::Checkbox("Foot markers", &m_ShowFootMarkers);
