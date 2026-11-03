@@ -6294,11 +6294,37 @@
         "BOM and diff check passed; collision runtime and linking not verified"
       ],
       "commits": [
-        "subject: refactor: 回転攻撃の判定時間帯を整理"
+        "c8b09db"
       ],
       "exceptions": [
         "Default member initializers retained to preserve aggregate initialization semantics",
         "TimeSample and enclosing calculation class remain pending"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h#TimeSample",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h"
+      ],
+      "declarations": [
+        "LegacyBossSpin::TimeSample"
+      ],
+      "discovery": "Spin attack sample separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacyBossSpin::TimeSample"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Field values and aggregate initialization retained",
+        "BOM and diff check passed; collision runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: 回転攻撃の補間時刻を整理"
+      ],
+      "exceptions": [
+        "Default member initializers retained to preserve aggregate initialization semantics",
+        "Enclosing calculation class remains pending"
       ]
     }
   ]

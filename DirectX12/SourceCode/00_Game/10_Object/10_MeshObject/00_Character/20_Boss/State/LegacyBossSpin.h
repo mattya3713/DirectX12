@@ -19,7 +19,17 @@ struct LegacyBossSpin final
 		float Begin = 0.0f; // 判定開始時刻(秒).
 		float End = 0.0f;   // 判定終了時刻(秒).
 	};
-	struct TimeSample { std::size_t WindowIndex = 0; float Elapsed = 0.0f; float FrameFraction = 0.0f; };
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 回転攻撃の判定を補間する時刻.
+	**********************************************************************************/
+	struct TimeSample final
+	{
+		std::size_t WindowIndex = 0; // 判定区間の番号.
+		float Elapsed = 0.0f;        // 攻撃開始からの経過時間(秒).
+		float FrameFraction = 0.0f;  // 更新区間内の位置.
+	};
 	static constexpr float Space = 1.36f / 3.0f;
 	static constexpr float Radius = 16.026f * Space;
 	static constexpr float Height = 40.064f * Space;
