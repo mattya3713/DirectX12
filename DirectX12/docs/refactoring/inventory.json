@@ -2031,7 +2031,7 @@
         "ScreenText"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "ScreenText"
       ],
@@ -2042,7 +2042,8 @@
         "Definition ordering, internal constant names and explicit utility include reviewed; Debug/Release x64 ClCompile exit 0, no warnings in minimal output; full link and runtime not tested",
         "ScreenTextDurationTest: NaN, infinities and zero are rejected; finite duration expires across updates; MSVC x64 debug runtime with rendering stubs passed",
         "Debug x64 ClCompile exit 0 after fix; no full link or runtime visual test",
-        "scripts/test-screen-text-duration.ps1 builds the CPU test in a separate temporary directory with rendering stubs and passed (exit 0)"
+        "scripts/test-screen-text-duration.ps1 builds the CPU test in a separate temporary directory with rendering stubs and passed (exit 0)",
+        "Reviewed ownership, update, projection, fade and stacking; value-copy semantics retained because entries own their data; CPU duration test and Debug x64 ClCompile passed after final naming/format change; visual/runtime and performance not measured"
       ],
       "commits": [
         "subject: refactor: 画面テキストの初期化を明示",
@@ -2050,10 +2051,12 @@
         "subject: refactor: 画面テキスト表示情報の初期化を整理",
         "subject: refactor: 画面テキストの定数と定義順を整理",
         "subject: fix: 画面テキストの無効な表示時間を拒否",
-        "subject: test: 画面テキストの回帰テストを実行可能にする"
+        "subject: test: 画面テキストの回帰テストを実行可能にする",
+        "subject: refactor: 画面テキストの定数と初期化を揃える"
       ],
       "exceptions": [
-        "ShowWorld stack slot selection uses nested searches; no performance measurements or optimization performed"
+        "ShowWorld stack slot selection uses nested searches; no performance measurement and no current SourceCode callers found",
+        "Update expects a finite elapsed time; nonfinite input may prevent expiration. Current caller uses GameTime::GetDeltaTime; invalid-input behavior not tested"
       ]
     },
     {

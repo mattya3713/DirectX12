@@ -14,19 +14,20 @@ namespace {
 
 // 表示データの初期化.
 ScreenText::Entry::Entry()
-	: Text            {}
-	, PosX            { 0.0f }
-	, PosY            { 0.0f }
-	, Scale           { 1.0f }
-	, BaseColor       { 1.0f, 1.0f, 1.0f, 1.0f }
-	, Duration        { 1.0f }
-	, Remaining       { 1.0f }
-	, WorldPosition   {}
-	, IsWorldPosition { false }
-	, StackWorld      { false }
-	, WorldSlot       { 0 }
+	: Text				{}
+	, PosX				{ 0.0f }
+	, PosY				{ 0.0f }
+	, Scale				{ 1.0f }
+	, BaseColor		{ 1.0f, 1.0f, 1.0f, 1.0f }
+	, Duration		{ 1.0f }
+	, Remaining		{ 1.0f }
+	, WorldPosition		{}
+	, IsWorldPosition	{ false }
+	, StackWorld		{ false }
+	, WorldSlot		{ 0 }
 {
 }
+
 // 初期化.
 ScreenText::ScreenText()
 	: m_Entries {}
@@ -170,7 +171,7 @@ bool ScreenText::TryProjectWorldPosition(const DirectX::XMFLOAT3& WorldPosition,
 		return false;
 	}
 
-	constexpr float kMinClipW = 1.0e-5f;
+	constexpr float MIN_CLIP_W = 1.0e-5f;
 
 	const DirectX::XMVECTOR clip = DirectX::XMVector3Transform(DirectX::XMLoadFloat3(&WorldPosition), ViewProjection);
 	DirectX::XMFLOAT4 clip_values{};
@@ -178,7 +179,7 @@ bool ScreenText::TryProjectWorldPosition(const DirectX::XMFLOAT3& WorldPosition,
 
 	if (!std::isfinite(clip_values.x) || !std::isfinite(clip_values.y) ||
 		!std::isfinite(clip_values.z) || !std::isfinite(clip_values.w) ||
-		clip_values.w <= kMinClipW) {
+		clip_values.w <= MIN_CLIP_W) {
 		return false;
 	}
 
