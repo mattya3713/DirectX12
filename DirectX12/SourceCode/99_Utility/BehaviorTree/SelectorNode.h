@@ -4,14 +4,16 @@
 #include "99_Utility/BehaviorTree/NodeStatus.h"
 
 /**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
 * @brief     : セレクタノード.
-* @pattern   : Behavior Tree.
+* @pattern   : Composite.
 **********************************************************************************/
 
 class SelectorNode final : public CompositeNodeBase
 {
 public:
-	~SelectorNode() override = default;
+	~SelectorNode() noexcept override = default;
 
 	// 子を順に実行し、成功したら終了する.
 	NodeStatus Tick() override

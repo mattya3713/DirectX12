@@ -3599,11 +3599,23 @@
         "SelectorNode"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "SelectorNode"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; BTTreeEditor and BTDemoEnemy rebuilt",
+        "Non-comment code identical except explicit noexcept on defaulted virtual destructor, preserving existing implicit contract",
+        "Tick still delegates Success/Failure to composite traversal in same order; final, virtual destruction and base copy/move restrictions retained; no new members",
+        "Missing metadata filled from creation 0ac0fb3 (2026/08/23); author mattya3713 and actual Composite role",
+        "UTF-8 BOM verified and git diff --check passed; no game link/runtime verification"
+      ],
+      "commits": [
+        "subject: refactor: SelectorNodeのクラスコメントを統一"
+      ],
+      "exceptions": [
+        "Tick may invoke throwing child callbacks, so its original potentially-throwing contract is retained"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/SequenceNode.h",
@@ -3626,7 +3638,7 @@
         "UTF-8 BOM verified and git diff --check passed; no game link/runtime verification"
       ],
       "commits": [
-        "subject: refactor: SequenceNodeのクラスコメントを統一"
+        "c7b1571"
       ],
       "exceptions": [
         "Tick may invoke throwing child callbacks, so its original potentially-throwing contract is retained"
