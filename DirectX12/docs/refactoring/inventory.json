@@ -2404,7 +2404,7 @@
         "BOM and diff check passed; JSON runtime and full link not verified"
       ],
       "commits": [
-        "subject: refactor: CombatTuningのコメントを整理"
+        "6ad27c0"
       ],
       "exceptions": [
         "JSON conversion and clamp helper free functions tracked separately",
@@ -5563,11 +5563,19 @@
       ],
       "declarations": [],
       "discovery": "JSON conversion and clamp helper free functions",
-      "status": "not_started",
+      "status": "committed",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": [
+        "Verified non-comment lines identical to HEAD; JSON keys and conversions unchanged",
+        "BOM and diff check passed; JSON preset runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: 戦闘調整値のJSON変換コメントを整理"
+      ],
+      "exceptions": [
+        "ClampField does not explicitly replace non-finite values; existing behavior retained and not diagnosed as runtime defect",
+        "Runtime JSON preset load not tested"
+      ]
     }
   ]
 }

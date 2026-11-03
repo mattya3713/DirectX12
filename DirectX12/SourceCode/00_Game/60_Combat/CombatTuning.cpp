@@ -32,6 +32,7 @@ void CombatTuning::ResetToDefaults() noexcept
 // フィールドをエディタの範囲内に収める.
 namespace {
 
+	// 値を上下限に収める.
 	void ClampField(float& Value, float Min, float Max) noexcept
 	{
 		if (Value < Min) { Value = Min; }
@@ -102,6 +103,7 @@ void CombatTuning::ClampToValidRange(CombatTuningData& Tuning) noexcept
 	ClampField(Tuning.SpinAmount,   0.0f, 200.0f);
 }
 
+// 欠損した項目は既定値を使って読み込む.
 void from_json(const nlohmann::json& Data, CombatTuningData& Tuning)
 {
 	Tuning.ComboRushDistance  = Data.value("ComboRushDistance",  Defaults().ComboRushDistance);
@@ -148,6 +150,7 @@ void from_json(const nlohmann::json& Data, CombatTuningData& Tuning)
 	Tuning.SpinAmount         = Data.value("SpinAmount",         Defaults().SpinAmount);
 }
 
+// 調整値をJSONに書き出す.
 void to_json(nlohmann::json& Data, const CombatTuningData& Tuning)
 {
 	Data["ComboRushDistance"]  = Tuning.ComboRushDistance;
