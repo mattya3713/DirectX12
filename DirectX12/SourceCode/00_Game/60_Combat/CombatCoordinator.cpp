@@ -27,12 +27,14 @@ namespace {
 
 	constexpr float PARRY_CAMERA_FIT_RADIUS_MARGIN = 1.15f; // 腕・剣先は実体球に収まらない分を余裕で補う.
 
+	// 構図用の球が有限の中心と正の半径を持つか.
 	bool IsValidFramingSphere(const DirectX::XMFLOAT4& Sphere) noexcept
 	{
 		return std::isfinite(Sphere.x) && std::isfinite(Sphere.y) && std::isfinite(Sphere.z)
 			&& std::isfinite(Sphere.w) && Sphere.w > 0.0f;
 	}
 
+	// 2つの球を含む球を求める.
 	bool MergeFramingSpheres(const DirectX::XMFLOAT4& A, const DirectX::XMFLOAT4& B, DirectX::XMFLOAT4& Result) noexcept
 	{
 		if (!IsValidFramingSphere(A) || !IsValidFramingSphere(B)) { return false; }
@@ -62,6 +64,7 @@ namespace {
 		return IsValidFramingSphere(Result);
 	}
 
+	// 移動前後のPlayerとBossを含む範囲を求める.
 	bool BuildParryFramingBounds(const DirectX::XMFLOAT4& BossSphere, const DirectX::XMFLOAT4& PlayerSphere,
 		const DirectX::XMFLOAT3& PlayerPosition, const DirectX::XMFLOAT3& PlayerTargetPosition, DirectX::XMFLOAT4& Result) noexcept
 	{
@@ -75,6 +78,7 @@ namespace {
 		return MergeFramingSpheres(Result, shifted_player, Result);
 	}
 
+	// 投影行列から画面の縦横比を取得.
 	float ReadCameraAspect(const CameraBase& Camera) noexcept
 	{
 		DirectX::XMFLOAT4X4 projection{};
@@ -109,6 +113,7 @@ namespace {
 		return true;
 	}
 
+	// 構図の距離調整が有効か.
 	bool IsCameraFitEnabled() noexcept
 	{
 		char value[2] = {};
@@ -116,6 +121,7 @@ namespace {
 		return length == 0 || (length == 1 && value[0] == '1');
 	}
 
+	// パリィ専用カメラに揺れを加える.
 	void ApplyParryCameraShake(CameraManager& Cameras, float PlayerScale) noexcept
 	{
 		const float scale = std::fabs(PlayerScale);

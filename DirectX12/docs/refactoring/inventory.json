@@ -2348,7 +2348,7 @@
         "BOM and diff check passed; parry runtime not verified"
       ],
       "commits": [
-        "subject: refactor: CombatCoordinatorの初期化とコメントを整理"
+        "b9aed36"
       ],
       "exceptions": [
         "Camera fitting helper free functions tracked separately",
@@ -5507,11 +5507,18 @@
       ],
       "declarations": [],
       "discovery": "Anonymous namespace camera fitting helper functions",
-      "status": "not_started",
+      "status": "committed",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": [
+        "Verified non-comment lines identical to HEAD and UTF-8 BOM intact",
+        "Diff check passed; camera runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: パリィカメラ補助関数のコメントを整理"
+      ],
+      "exceptions": [
+        "Camera-fit runtime behavior not tested; calculation code unchanged"
+      ]
     }
   ]
 }
