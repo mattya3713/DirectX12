@@ -5498,12 +5498,12 @@
       "declarations": [
         "SaveLoadManager"
       ],
-      "discovery": "SaveLoadManager; write result and basic save/load reviewed",
-      "status": "in_progress",
+      "discovery": "SaveLoadManager; single and multi-object save/load, dependencies and error handling reviewed",
+      "status": "committed",
       "reviewed_classes": ["SaveLoadManager"],
       "verification": ["Debug/Release standalone tests cover round-trip, invalid UTF-8, inaccessible path and locked-destination replacement failure preserving original data and cleaning the temporary file", "Debug/Release multi-object tests cover missing keys, null objects and preservation of unrelated entries", "Debug/Release x64 ClCompile; BOM and diff checked; game link and runtime not verified"],
-      "commits": ["subject: SaveLoadManagerの書込結果を確認", "subject: JSON変換失敗時の保存データを保護", "subject: 保存時の一時ファイル置換で元データを保護", "subject: 複数オブジェクトの保存と復元を検証"],
-      "exceptions": ["The temporary-file test failed on initial save inside the restricted execution environment but passed outside it; cause not isolated", "Disk exhaustion, power loss and write/flush failure were not injected; durability depends on filesystem semantics", "Replacing a file may affect its metadata and permissions", "Remaining style requires further review"]
+      "commits": ["subject: SaveLoadManagerの書込結果を確認", "subject: JSON変換失敗時の保存データを保護", "subject: 保存時の一時ファイル置換で元データを保護", "subject: 複数オブジェクトの保存と復元を検証", "subject: SaveLoadManagerの依存と初期化を整理"],
+      "exceptions": ["The temporary-file test failed on initial save inside the restricted execution environment but passed outside it; cause not isolated", "Disk exhaustion, power loss and write/flush failure were not injected; durability depends on filesystem semantics", "Replacing a file may affect its metadata and permissions", "Original behavior treats invalid or unreadable JSON as an empty object; concurrent saves are not synchronized"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ServiceLocator/ServiceLocator.h",

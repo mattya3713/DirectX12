@@ -1,5 +1,7 @@
 ﻿#include "99_Utility/Serialization/SaveLoadManager.h"
 
+#include "99_Utility/Serialization/ISerializable.h"
+
 #include <filesystem>
 #include <map>
 #include <Windows.h>

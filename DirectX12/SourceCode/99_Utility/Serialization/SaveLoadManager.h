@@ -4,7 +4,7 @@
 #include <map>
 #include <string>
 
-#include "ISerializable.h"
+class ISerializable;
 
 /**********************************************************************************
 * @author    : mattya3713.

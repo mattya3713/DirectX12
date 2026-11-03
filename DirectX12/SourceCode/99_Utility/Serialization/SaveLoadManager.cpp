@@ -1,19 +1,26 @@
 ﻿#include "SaveLoadManager.h"
 
+#include "ISerializable.h"
+
 #include <fstream>
 #include <Windows.h>
 
 namespace {
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/04.
+	* @brief     : 保存用の一時ファイルを管理する.
+	**********************************************************************************/
 	struct TemporaryFile final
 	{
 		TemporaryFile() : Handle{ INVALID_HANDLE_VALUE }, Path{ }, Moved{ false } {}
 		TemporaryFile(const TemporaryFile&) = delete;
 		TemporaryFile& operator=(const TemporaryFile&) = delete;
 
-		HANDLE Handle; // 一時ファイルのハンドル.
+		HANDLE Handle;              // 一時ファイルのハンドル.
 		std::filesystem::path Path; // 一時ファイルのパス.
-		bool Moved; // 保存先へ移動済みか.
+		bool Moved;                // 保存先へ移動済みか.
 
 		~TemporaryFile()
 		{
@@ -25,12 +32,12 @@ namespace {
 	// ルートオブジェクトを読み込む(ファイル無し・空・壊れ・非オブジェクトは空オブジェクト扱い).
 	nlohmann::json LoadRoot(const std::filesystem::path& FilePath)
 	{
-		std::ifstream file(FilePath);
+		std::ifstream file{ FilePath };
 		if (!file) { return nlohmann::json::object(); }
 
 		try
 		{
-			nlohmann::json parsed;
+			nlohmann::json parsed{};
 			file >> parsed;
 			return parsed.is_object() ? parsed : nlohmann::json::object();
 		}
@@ -40,7 +47,12 @@ namespace {
 		}
 	}
 
-	// ルートオブジェクトを書き込む.
+	/**********************************************************
+	* @brief     : ルートオブジェクトを書き込む.
+	* @param[in] : FilePath 保存先.
+	* @param[in] : Root     保存するJSON.
+	* @return    : 保存に成功したらtrue.
+	**********************************************************/
 	bool SaveRoot(const std::filesystem::path& FilePath, const nlohmann::json& Root)
 	{
 		const std::string serialized{ Root.dump(2) + "\r\n" };
@@ -120,7 +132,7 @@ bool SaveLoadManager::LoadAll(const std::filesystem::path& FilePath, const std::
 	const nlohmann::json root = LoadRoot(FilePath);
 	if (root.empty()) { return false; }
 
-	bool all_found = true;
+	bool all_found{ true };
 	for (const auto& [key, object] : Objects)
 	{
 		if (object == nullptr) { continue; }
