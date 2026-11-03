@@ -136,13 +136,27 @@ struct LevelSpawnDesc final
 	float YawDeg;               // 開始時の向き(度).
 };
 
-struct LevelDesc
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : レベル内の配置と開始位置を保持する.
+**********************************************************************************/
+struct LevelDesc final
 {
-	std::vector<LevelObjectDesc>      Objects;
-	std::vector<LevelEnemySpawnDesc>  EnemySpawns;
-	std::vector<LevelPrimitiveDesc>   Primitives;
-	LevelSpawnDesc PlayerSpawn;
-	LevelSpawnDesc BossSpawn;
+	LevelDesc()
+		: Objects     { }
+		, EnemySpawns { }
+		, Primitives  { }
+		, PlayerSpawn { }
+		, BossSpawn   { }
+	{
+	}
+
+	std::vector<LevelObjectDesc>     Objects;     // 静的オブジェクトの配置.
+	std::vector<LevelEnemySpawnDesc> EnemySpawns; // 敵の生成情報.
+	std::vector<LevelPrimitiveDesc>  Primitives;  // 図形の配置.
+	LevelSpawnDesc PlayerSpawn; // Playerの開始位置.
+	LevelSpawnDesc BossSpawn;   // Bossの開始位置.
 };
 
 namespace LevelData {
