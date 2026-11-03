@@ -3812,7 +3812,7 @@
         "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: DataTableの初期化とコメントを整理"
+        "39fc057"
       ],
       "exceptions": [
         "Original comment said all JSON syntax errors preserve the table; malformed { cleared it in both observed versions. Comment narrowed, behavior unchanged",
@@ -4417,11 +4417,24 @@
         "LocalizationTable"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "LocalizationTable"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; consumer files rebuilt",
+        "Standalone header compile and CPU fixture passed: successful switch, missing/non-object language keeps current state, missing-key reference remains stable across insertions and switch",
+        "Constructor initializes existing values in original order; class remains noncopyable and original lookup behavior retained",
+        "UTF-8 BOM and diff check passed; full game link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: LocalizationTableの初期化と依存を整理"
+      ],
+      "exceptions": [
+        "Standalone compilation exposed missing direct fstream include previously supplied transitively; added fstream and utility",
+        "Public constructor and Instance remain as before; no strict Singleton claim added",
+        "References to translated strings may be invalidated by language replacement as before; missing-key cache retained separately"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Math/Easing/Easing.h",
