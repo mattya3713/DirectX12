@@ -1,6 +1,7 @@
 ﻿#include "99_Utility/Serialization/SaveLoadManager.h"
 
 #include <filesystem>
+#include <map>
 #include <Windows.h>
 
 class TestValue final : public ISerializable
@@ -45,6 +46,26 @@ int main(int argc, char** argv)
 	if (saved) { return 9; }
 	first.Value = 0;
 	if (!SaveLoadManager::Load(file, "first", first) || first.Value != 42) { return 10; }
+	TestValue alpha{};
+	TestValue beta{};
+	TestValue missing{};
+	alpha.Value = 23;
+	beta.Value = 31;
+	missing.Value = 99;
+	const std::map<std::string, const ISerializable*> save_objects{
+		{ "alpha", &alpha }, { "beta", &beta }, { "ignored", nullptr }, { "", &alpha }
+	};
+	if (!SaveLoadManager::SaveAll(file, save_objects)) { return 12; }
+	alpha.Value = 0;
+	beta.Value = 0;
+	const std::map<std::string, ISerializable*> load_objects{
+		{ "alpha", &alpha }, { "beta", &beta }, { "missing", &missing }, { "ignored", nullptr }
+	};
+	if (SaveLoadManager::LoadAll(file, load_objects) || alpha.Value != 23 || beta.Value != 31 || missing.Value != 99) { return 13; }
+	const std::map<std::string, ISerializable*> complete_objects{ { "alpha", &alpha }, { "beta", &beta } };
+	if (!SaveLoadManager::LoadAll(file, complete_objects)) { return 14; }
+	if (!SaveLoadManager::Load(file, "first", first) || first.Value != 42) { return 15; }
+	if (SaveLoadManager::Load(file, "ignored", missing)) { return 16; }
 	for (const auto& entry : std::filesystem::directory_iterator(directory))
 	{
 		if (entry.path().filename().wstring().find(L".senzan_save_") == 0) { return 11; }
