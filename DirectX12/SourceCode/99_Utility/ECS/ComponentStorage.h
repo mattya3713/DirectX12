@@ -1,17 +1,11 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include "EntityTypes.h"
-
-/**********************************************************************************
-* @author    : Coder 青龍(せいりゅう).
-* @date      : 2026/08/23.
-* @brief     : 単一Component型のためのSparseSetストレージ.
-*            : 追加/取得/削除O(1)、密な配列への反復はキャッシュフレンドリー.
-*            : 同一Entityへの二重Addは値を上書きして1インスタンスのみ保持する.
-**********************************************************************************/
 
 namespace ECS {
 
@@ -23,6 +17,11 @@ namespace ECS {
 		virtual bool RemoveIfPresent(const Entity& Entity) = 0;
 	};
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : 同じ型のコンポーネントをSparseSetで保持する.
+	**********************************************************************************/
 	template<typename T>
 	class ComponentStorage final : public IComponentStorage
 	{
@@ -30,7 +29,20 @@ namespace ECS {
 		using iterator = typename std::vector<T>::iterator;
 		using const_iterator = typename std::vector<T>::const_iterator;
 
-		// Componentを追加する(既に存在する場合は上書き. 戻り値はComponentへの参照).
+	public:
+		ComponentStorage()
+			: m_DenseComponents{ }
+			, m_DenseEntities  { }
+			, m_SparseToDense  { }
+		{
+		}
+
+		/**********************************************************
+		* @brief     : コンポーネントを追加する. 既存の場合は上書きする.
+		* @param[in] : Entity 追加先のEntity.
+		* @param[in] : Value  追加する値.
+		* @return    : 追加または更新した値への参照.
+		**********************************************************/
 		T& Add(const Entity& Entity, const T& Value)
 		{
 			if (T* existing = TryGet(Entity))
@@ -65,7 +77,8 @@ namespace ECS {
 
 		const T* TryGet(const Entity& Entity) const noexcept
 		{
-			return const_cast<ComponentStorage*>(this)->TryGet(Entity);
+			const std::int32_t dense_index{ DenseIndexOf(Entity) };
+			return (dense_index >= 0) ? &m_DenseComponents[static_cast<std::size_t>(dense_index)] : nullptr;
 		}
 
 		// Componentを削除する(存在しなければfalse). 削除はswap-and-pop(O(1)).
