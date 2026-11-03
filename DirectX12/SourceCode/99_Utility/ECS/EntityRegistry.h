@@ -1,12 +1,13 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
 #include "EntityTypes.h"
 
 /**********************************************************************************
-* @author    : Coder 青龍(せいりゅう).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : Entityの生成・破棄・生存判定を管理するレジストリ.
 *            : 破棄済みIndexはフリーリストへ戻り、再利用時にGenerationが加算される.
@@ -17,13 +18,17 @@ namespace ECS {
 	class EntityRegistry final
 	{
 	public:
-		EntityRegistry() = default;
+		EntityRegistry()
+			: m_Generations{ }
+			, m_FreeIndices{ }
+		{
+		}
 
 		// Entityを生成する.
 		Entity Create()
 		{
-			std::uint32_t index = 0;
-			std::uint32_t generation = kFirstGeneration;
+			std::uint32_t index{ 0 };
+			std::uint32_t generation{ kFirstGeneration };
 
 			if (m_FreeIndices.empty())
 			{
@@ -45,8 +50,8 @@ namespace ECS {
 		{
 			if (!IsAlive(Entity)) { return false; }
 
-			++m_Generations[Entity.Index];
 			m_FreeIndices.push_back(Entity.Index);
+			++m_Generations[Entity.Index];
 			return true;
 		}
 
@@ -59,7 +64,7 @@ namespace ECS {
 		}
 
 		// 生存しているEntity数.
-		size_t AliveCount() const noexcept
+		std::size_t AliveCount() const noexcept
 		{
 			return m_Generations.size() - m_FreeIndices.size();
 		}
