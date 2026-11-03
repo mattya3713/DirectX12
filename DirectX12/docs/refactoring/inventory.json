@@ -82,7 +82,7 @@
         "Main"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "Main"
       ],
@@ -110,7 +110,7 @@
         "GameTime"
       ],
       "discovery": "GameTime; nested ScopedDeltaScale tracked separately",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "GameTime"
       ],
@@ -176,7 +176,7 @@
         "TitleScene"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "TitleScene"
       ],
@@ -304,7 +304,7 @@
         "LevelSpawnDesc"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LevelObjectDesc",
         "LevelPrimitiveDesc",
@@ -339,7 +339,7 @@
         "Options"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LevelLintIssue",
         "LevelLintReport",
@@ -404,7 +404,7 @@
         "GameObject"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "GameObject"
       ],
@@ -534,7 +534,7 @@
         "Run"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "PlayerState::Run"
       ],
@@ -685,7 +685,7 @@
         "Combat"
       ],
       "discovery": "Combat class; co-located trace support tracked separately",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "PlayerState::Combat"
       ],
@@ -718,7 +718,7 @@
         "ComboInputBuffer"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "ComboInputBuffer"
       ],
@@ -948,7 +948,7 @@
         "Enemy"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "Enemy"
       ],
@@ -1148,7 +1148,7 @@
         "LegacySnowball"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacySnowball"
       ],
@@ -1174,7 +1174,7 @@
         "LegacySnowballMotion"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacySnowballMotion"
       ],
@@ -1226,7 +1226,7 @@
         "Move"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "BossState::Move"
       ],
@@ -1396,7 +1396,7 @@
         "MoveContinue"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "BossState::MoveContinue"
       ],
@@ -1542,7 +1542,7 @@
         "ParryReaction"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "BossState::ParryReaction"
       ],
@@ -1575,7 +1575,7 @@
         "BossStateBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "BossStateBase"
       ],
@@ -1626,7 +1626,7 @@
         "Choice"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossDecision::Choice"
       ],
@@ -1654,7 +1654,7 @@
         "LegacyBossJumpOnly"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossJumpOnly",
         "LegacyBossJumpOnly::Frame"
@@ -1684,7 +1684,7 @@
         "Shape"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossLaser",
         "LegacyBossLaser::Shape"
@@ -1713,7 +1713,7 @@
         "LegacyBossRootMotion"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossRootMotion"
       ],
@@ -1741,7 +1741,7 @@
         "Shape"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossShout",
         "LegacyBossShout::Shape"
@@ -1772,7 +1772,7 @@
         "Window"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossSpin",
         "LegacyBossSpin::Window",
@@ -1805,7 +1805,7 @@
         "Window"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossStomp",
         "LegacyBossStomp::Window",
@@ -2064,7 +2064,7 @@
         "ScreenText"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "ScreenText"
       ],
@@ -2386,7 +2386,7 @@
         "BoxCollider"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "BoxCollider"
       ],
@@ -2417,7 +2417,7 @@
         "CapsuleCollider"
       ],
       "discovery": "CapsuleCollider class; nested trace data types tracked separately",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "CapsuleCollider"
       ],
@@ -2620,7 +2620,7 @@
         "EnemyDefinition"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "EnemyDefinition"
       ],
@@ -2677,7 +2677,7 @@
         "EnemyFactory"
       ],
       "discovery": "Factory class; request data tracked separately",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "EnemyFactory"
       ],
@@ -2704,7 +2704,7 @@
         "Stats"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "PooledEnemyFactory"
       ],
@@ -2730,7 +2730,7 @@
         "EnemySpawnPlanner"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "EnemySpawnPlanner"
       ],
@@ -2888,7 +2888,7 @@
         "AttackIdentity"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "AttackIdentity"
       ],
@@ -2915,7 +2915,7 @@
         "BossCombatView"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "BossCombatView"
       ],
@@ -2941,7 +2941,7 @@
         "CombatCoordinator"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "CombatCoordinator"
       ],
@@ -2969,7 +2969,7 @@
         "PlayerDamagedEvent"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "CombatHitEvent",
         "PlayerDamagedEvent",
@@ -3024,7 +3024,7 @@
         "PlayerCombatView"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "PlayerCombatView"
       ],
@@ -3050,7 +3050,7 @@
         "PhysicsBody"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "PhysicsBody"
       ],
@@ -3467,7 +3467,7 @@
         "IMesh"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "IMesh"
       ],
@@ -3490,7 +3490,7 @@
         "IModelParser"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "IModelParser"
       ],
@@ -3782,7 +3782,7 @@
         "StopSoleSelection"
       ],
       "discovery": "Selection and both callers reviewed",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": ["StopSoleSelection"],
       "verification": [
         "Comment-only source change reviewed; standalone test passed left/right selection, duplicate vertices and invalid inputs",
@@ -4161,7 +4161,7 @@
         "AssetManager"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "AssetManager<T>"
       ],
@@ -4255,7 +4255,7 @@
         "BTDemoEnemy"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "BTDemoEnemy",
         "BTDemoEnemy::ePhase"
@@ -4292,7 +4292,7 @@
         "BTTreeModel"
       ],
       "discovery": "BTTreeModel; BTNodeDesc and free functions tracked separately",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "BTTreeModel"
       ],
@@ -4320,7 +4320,7 @@
         "CompositeNodeBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "CompositeNodeBase"
       ],
@@ -4352,7 +4352,7 @@
         "DecoratorNode"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "DecoratorNode",
         "DecoratorNode::Mode"
@@ -4442,7 +4442,7 @@
         "RootNode"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "RootNode"
       ],
@@ -4654,7 +4654,7 @@
         "DataTable"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "DataTable"
       ],
@@ -5313,7 +5313,7 @@
         "LocalizationTable"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LocalizationTable"
       ],
@@ -5534,7 +5534,7 @@
         "SettingsManager"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "SettingsManager"
       ],
@@ -5882,7 +5882,7 @@
         "CapsuleCollider::SegmentSample"
       ],
       "discovery": "Nested aggregate trace data separated from CapsuleCollider class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "CapsuleCollider::Pose",
         "CapsuleCollider::SegmentSample"
@@ -5910,7 +5910,7 @@
         "GameTime::ScopedDeltaScale"
       ],
       "discovery": "Nested scope guard separated for per-class review/commit",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "GameTime::ScopedDeltaScale"
       ],
@@ -5998,7 +5998,7 @@
         "BTNodeDesc"
       ],
       "discovery": "Serialized node data separated for class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "BTNodeDesc"
       ],
@@ -6029,7 +6029,7 @@
         "CollectSubtreeIds"
       ],
       "discovery": "Related free functions require separate review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors",
@@ -6053,7 +6053,7 @@
         "EnemySpawnRequest"
       ],
       "discovery": "Request data separated from factory review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "EnemySpawnRequest"
       ],
@@ -6080,7 +6080,7 @@
         "EnemySpawnPlanEntry"
       ],
       "discovery": "Aggregate data separated from planner review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "EnemySpawnPlanEntry"
       ],
@@ -6107,7 +6107,7 @@
         "EnemySpawnIssue"
       ],
       "discovery": "Aggregate data separated from planner review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "EnemySpawnIssue"
       ],
@@ -6135,7 +6135,7 @@
         "EnemySpawnPlan"
       ],
       "discovery": "Aggregate data separated from planner review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "EnemySpawnPlan"
       ],
@@ -6210,7 +6210,7 @@
         "TitleScene::MotionKey"
       ],
       "discovery": "Nested title animation key separated from scene review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "TitleScene::MotionKey"
       ],
@@ -6236,7 +6236,7 @@
         "TitleScene::MotionTrack"
       ],
       "discovery": "Nested title animation track separated from scene review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "TitleScene::MotionTrack"
       ],
@@ -6262,7 +6262,7 @@
         "CombatHitEvent"
       ],
       "discovery": "Combat event separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "CombatHitEvent"
       ],
@@ -6288,7 +6288,7 @@
         "PlayerDamagedEvent"
       ],
       "discovery": "Combat event separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "PlayerDamagedEvent"
       ],
@@ -6314,7 +6314,7 @@
         "ParrySuccessEvent"
       ],
       "discovery": "Combat event separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "ParrySuccessEvent"
       ],
@@ -6406,7 +6406,7 @@
         "LevelSpawnDesc"
       ],
       "discovery": "Level spawn data separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LevelSpawnDesc"
       ],
@@ -6432,7 +6432,7 @@
         "LevelObjectDesc"
       ],
       "discovery": "Level object data separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LevelObjectDesc"
       ],
@@ -6458,7 +6458,7 @@
         "LevelEnemySpawnDesc"
       ],
       "discovery": "Enemy spawn data separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LevelEnemySpawnDesc"
       ],
@@ -6484,7 +6484,7 @@
         "LevelPrimitiveDesc"
       ],
       "discovery": "Level primitive data separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LevelPrimitiveDesc"
       ],
@@ -6510,7 +6510,7 @@
         "LevelDesc"
       ],
       "discovery": "Level data container separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LevelDesc"
       ],
@@ -6534,7 +6534,7 @@
       ],
       "declarations": [],
       "discovery": "Level JSON parsing and serialization free functions",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
@@ -6558,7 +6558,7 @@
         "ePrimitiveShape"
       ],
       "discovery": "Level shape enum and mesh index mapping",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
@@ -6582,7 +6582,7 @@
         "LevelLintIssue"
       ],
       "discovery": "Level lint issue separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LevelLintIssue"
       ],
@@ -6608,7 +6608,7 @@
         "LevelLintReport"
       ],
       "discovery": "Level lint report separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LevelLintReport"
       ],
@@ -6634,7 +6634,7 @@
         "LevelLint::Options"
       ],
       "discovery": "Level lint options separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LevelLint::Options"
       ],
@@ -6658,7 +6658,7 @@
       ],
       "declarations": [],
       "discovery": "Level JSON lint free functions",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
@@ -6707,7 +6707,7 @@
         "PooledEnemyFactory::Stats"
       ],
       "discovery": "Nested pool stats separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "PooledEnemyFactory::Stats"
       ],
@@ -6829,7 +6829,7 @@
         "LegacyBossDecision::Choice"
       ],
       "discovery": "Choice separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossDecision::Choice"
       ],
@@ -6854,7 +6854,7 @@
         "LegacyBossJumpOnly::Frame"
       ],
       "discovery": "Jump frame separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossJumpOnly::Frame"
       ],
@@ -6879,7 +6879,7 @@
         "LegacyBossLaser::Shape"
       ],
       "discovery": "Laser shape separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossLaser::Shape"
       ],
@@ -6904,7 +6904,7 @@
         "LegacyBossShout::Shape"
       ],
       "discovery": "Shout shape separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossShout::Shape"
       ],
@@ -6929,7 +6929,7 @@
         "LegacyBossSpin::Window"
       ],
       "discovery": "Spin attack window separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossSpin::Window"
       ],
@@ -6954,7 +6954,7 @@
         "LegacyBossSpin::TimeSample"
       ],
       "discovery": "Spin attack sample separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossSpin::TimeSample"
       ],
@@ -6979,7 +6979,7 @@
         "LegacyBossStomp::Window"
       ],
       "discovery": "Stomp attack window separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossStomp::Window"
       ],
@@ -7004,7 +7004,7 @@
         "LegacyBossStomp::TimeSample"
       ],
       "discovery": "Stomp sample separated for per-class review",
-      "status": "committed",
+      "status": "in_progress",
       "reviewed_classes": [
         "LegacyBossStomp::TimeSample"
       ],

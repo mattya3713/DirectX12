@@ -107,7 +107,7 @@ ALIASES += pattern="\par Design Pattern:^^"
 - 引数なし: 必要な説明を`// 処理の説明.`で書く。`Update`・`Draw`・`Clear`など名前と役割から明らかな宣言コメントは省略する。
 - 引数1個: 引数の内容が自明なら行コメントにする。内容の補足が必要ならDoxygen形式にする。
 - 引数2個以上: Doxygen形式にする。
-- Doxygenを書く場合はすべての引数を`@param 引数名: 説明`で記し、コロンの位置を揃える。戻り値があれば`@return`で意味を書く。
+- Doxygenを書く場合は枠付きコメントを使い、全引数の入出力方向を`@param[in]`・`@param[out]`・`@param[in,out]`で示す。タグの後にコロンを置き、引数名と説明の開始位置を揃える。戻り値があれば`@return`に型と意味を書く。公開・非公開とも同じ形式とする。
 
 ```cpp
 // 更新.
@@ -116,12 +116,20 @@ void Update();
 // ダメージを与える.
 void ApplyDamage(float Damage);
 
-/**
- * @brief ダメージを与える.
- * @param Damage : ダメージ量.
- * @param Power  : ノックバックの強さ.
- */
+/**********************************************************
+* @brief     : ダメージを与える.
+* @param[in] : Damage ダメージ量.
+* @param[in] : Power  ノックバックの強さ.
+**********************************************************/
 void ApplyDamage(float Damage, float Power);
+
+/**********************************************************
+* @brief      : 座標を取得する.
+* @param[in]  : Index       対象の番号.
+* @param[out] : OutPosition 座標の出力先.
+* @return     : bool        取得できた場合はtrue.
+**********************************************************/
+bool TryGetPosition(int Index, Position& OutPosition);
 
 // 方向を更新.
 void SetDirection(float Direction);
