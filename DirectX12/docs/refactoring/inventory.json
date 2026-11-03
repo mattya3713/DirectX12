@@ -2303,12 +2303,13 @@
       "verification": [
         "Reviewed standard and comparison camera paths and MainScene callers; existing values moved to constructor without changing framing",
         "Debug and Release x64 ClCompile succeeded without reported warnings; BOM checked; no game launch, full link or visual test",
-        "LockOnCameraFiniteTest reproduced NaN view when boss position is NaN and passed after guarding input; Debug/Release x64 ClCompile succeeded; game view and other invalid time/projection cases not verified"
+        "LockOnCameraFiniteTest reproduced NaN view when boss position is NaN and passed after guarding input; Debug/Release x64 ClCompile succeeded; game view and other invalid time/projection cases not verified",
+        "LockOnCameraFiniteTest reproduced NaN delta time corrupting view, verified guard and recovery; Debug/Release x64 ClCompile succeeded without reported warnings"
       ],
       "commits": [],
       "exceptions": [
         "Normal path assumes finite character positions and time; invalid inputs and extreme values need targeted tests; visual framing and runtime not verified",
-        "NaN boss position now retains previous view; invalid delta time and runtime framing remain untested"
+        "Runtime framing and projection extremes remain untested; NaN position and NaN delta time covered by CPU test"
       ]
     },
     {

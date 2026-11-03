@@ -276,6 +276,8 @@ void LockOnCamera::Update()
 	}
 
 	// 不正な入力では直前の構図を保つ.
+	const float delta_time = GameTime::GetDeltaTime();
+	if (!std::isfinite(delta_time) || delta_time < 0.0f) { return; }
 	if (!IsFinitePosition(m_PlayerPosition) || !IsFinitePosition(m_BossPosition) ||
 		!IsFinitePosition(m_LookOffset) || !std::isfinite(m_Distance) ||
 		!std::isfinite(m_Height) || !std::isfinite(m_FollowSpeed)) { return; }
@@ -336,7 +338,6 @@ void LockOnCamera::Update()
 		m_IsInitialized = true;
 	}
 	else {
-		const float delta_time = GameTime::GetDeltaTime();
 		const float t = std::clamp(m_FollowSpeed * delta_time, 0.0f, 1.0f);
 
 		DirectX::XMFLOAT3 position = GetPosition();
