@@ -64,6 +64,7 @@ void Run::LateUpdate()
 
 	PlayerStateBase::LateUpdate();
 
+	// 走りの再生速度を手動設定.
 #if _DEBUG
 	if (!p_player->IsRunAutoAnimSpeed()) {
 		const float manual = p_player->GetRunManualAnimSpeed();
