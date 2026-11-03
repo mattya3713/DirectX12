@@ -14,8 +14,6 @@ namespace {
 	constexpr UINT kMaxAtlasPages = 4; // アトラスページ上限(512x512x4=1MB/フォント).
 	constexpr float GRAY_LEVELS = 64.0f; // GGO_GRAY8_BITMAPの濃淡値(1..64).
 
-	struct GlyphKeyHash; // 未使用(将来の高速化用プレースホルダ).
-
 	// アトラスページ1枚を生成する.
 	MyComPtr<ID3D12Resource> CreateAtlasPage(DirectX12* pDx12)
 	{
@@ -106,10 +104,7 @@ int FontLoader::CreateCache(const std::wstring& FaceName, int PixelHeight)
 	cache.Ascent      = static_cast<float>(tm.tmAscent);
 	cache.PixelHeight = PixelHeight;
 
-	// ---- アトラス(UPLOADヒープのRGBA8. CPUからグリフビットマップを直接書き込む) ----
-	D3D12_RESOURCE_DESC atlas_desc = CD3DX12_RESOURCE_DESC::Tex2D(
-		DXGI_FORMAT_R8G8B8A8_UNORM, ATLAS_W, ATLAS_H);
-	D3D12_HEAP_PROPERTIES upload_heap = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_UPLOAD);
+	// 文字の書き込み先を作成する.
 	cache.AtlasPages.push_back(CreateAtlasPage(p_dx12));
 
 	const int new_id = g_NextId++;
@@ -238,12 +233,9 @@ const FontLoader::Glyph* FontLoader::GetGlyph(int FontId, wchar_t Char)
 	return &p_cache->Glyphs.back();
 }
 
-// アトラステクスチャを返す.
-
 // 行の高さを返す.
 float FontLoader::GetLineHeight(int FontId)
 {
-	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 	FontCache* p_cache = FindCache(FontId);
 	return p_cache ? p_cache->LineHeight : 0.0f;
 }
