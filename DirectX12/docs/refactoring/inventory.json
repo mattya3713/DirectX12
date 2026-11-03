@@ -3090,7 +3090,7 @@
       "reviewed_classes": ["CutSceneKeyframe", "CutSceneTrack", "CutSceneEvent"],
       "verification": ["Comment-only diff inspected; Debug/Release x64 ClCompile passed"],
       "commits": [],
-      "exceptions": ["Aggregate member defaults preserved for existing initialization", "Out-of-order keyframe duration fixed; copied playback tracks are stable-sorted and nonfinite times rejected; sorting tested in Debug/Release, actual playback interpolation remains unverified", "JSON malformed type handling not yet verified"]
+      "exceptions": ["Aggregate member defaults preserved for existing initialization", "Out-of-order keyframe duration fixed; copied playback tracks are stable-sorted and nonfinite times rejected; sorting tested in Debug/Release, actual playback interpolation remains unverified", "Malformed JSON value types now return false without modifying output; valid round-trip and malformed cases tested in Debug/Release"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.h",

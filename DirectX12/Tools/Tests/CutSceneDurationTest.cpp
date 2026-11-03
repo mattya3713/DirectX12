@@ -40,5 +40,19 @@ int main()
 	event.Tracks.clear();
 	event.RecalculateDuration();
 	if (event.TotalDuration != 0.0f) { return 3; }
+	CutSceneEvent output{};
+	output.Name = "original";
+	output.TotalDuration = 8.0f;
+	output.Tracks.push_back(track);
+	try {
+		const nlohmann::json malformed = { { "Name", "changed" }, { "Tracks", nlohmann::json::array({ { { "Type", "bad" } } }) } };
+		if (CutSceneEventFromJson(malformed, output)) { return 8; }
+	}
+	catch (const nlohmann::json::exception&) { return 9; }
+	if (output.Name != "original" || output.TotalDuration != 8.0f || output.Tracks.size() != 1) { return 10; }
+	const nlohmann::json valid = CutSceneEventToJson(output);
+	CutSceneEvent decoded{};
+	if (!CutSceneEventFromJson(valid, decoded) || decoded.Name != output.Name || decoded.Tracks.size() != 1) { return 11; }
+	if (CutSceneEventFromJson(nullptr, decoded) || decoded.Name != output.Name) { return 12; }
 	return 0;
 }

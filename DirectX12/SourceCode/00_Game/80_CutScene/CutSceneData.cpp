@@ -128,38 +128,49 @@ bool CutSceneEventFromJson(const nlohmann::json& JsonData, CutSceneEvent& OutEve
 {
 	if (JsonData.is_null()) { return false; }
 
-	OutEvent.Name         = JsonData.value(kKeyName, "");
-	OutEvent.TotalDuration = JsonData.value(kKeyDuration, 0.0f);
-	OutEvent.Tracks.clear();
+	CutSceneEvent event{};
+	try {
 
-	if (!JsonData.contains(kKeyTracks) || !JsonData[kKeyTracks].is_array()) { return true; }
+		event.Name         = JsonData.value(kKeyName, "");
+		event.TotalDuration = JsonData.value(kKeyDuration, 0.0f);
+		event.Tracks.clear();
 
-	for (const nlohmann::json& track_json : JsonData[kKeyTracks]) {
-		CutSceneTrack track{};
-		track.Type       = TrackTypeFromInt(track_json.value(kKeyType, 0));
-		track.Name       = track_json.value(kKeyTrackName, "");
-		track.TargetMode = TargetModeFromInt(track_json.value(kKeyTargetMode, 0));
-		track.TargetKey  = track_json.value(kKeyTargetKey, "");
-		track.AnimClipName = track_json.value(kKeyAnimClip, "");
-		track.IsLoopAnim = track_json.value(kKeyLoopAnim, false);
-		track.SoundName  = track_json.value(kKeySound, "");
-		track.IsLoopSound = track_json.value(kKeyLoopSound, false);
-
-		if (track_json.contains(kKeyFrames) && track_json[kKeyFrames].is_array()) {
-			for (const nlohmann::json& frame_json : track_json[kKeyFrames]) {
-				CutSceneKeyframe frame{};
-				frame.Time        = frame_json.value(kKeyTime, 0.0f);
-				frame.Position    = Vec3FromJson(frame_json, kKeyPosition);
-				frame.RotationDeg = Vec3FromJson(frame_json, kKeyRotation);
-				frame.LookAt      = Vec3FromJson(frame_json, kKeyLookAt);
-				frame.Scale       = frame_json.value(kKeyScale, 1.0f);
-				frame.Easing      = static_cast<MyEasing::Type>(frame_json.value(kKeyEasing, 0));
-				track.Keyframes.push_back(frame);
-			}
+		if (!JsonData.contains(kKeyTracks) || !JsonData[kKeyTracks].is_array()) {
+			OutEvent = std::move(event);
+			return true;
 		}
 
-		OutEvent.Tracks.push_back(std::move(track));
-	}
+		for (const nlohmann::json& track_json : JsonData[kKeyTracks]) {
+			CutSceneTrack track{};
+			track.Type       = TrackTypeFromInt(track_json.value(kKeyType, 0));
+			track.Name       = track_json.value(kKeyTrackName, "");
+			track.TargetMode = TargetModeFromInt(track_json.value(kKeyTargetMode, 0));
+			track.TargetKey  = track_json.value(kKeyTargetKey, "");
+			track.AnimClipName = track_json.value(kKeyAnimClip, "");
+			track.IsLoopAnim = track_json.value(kKeyLoopAnim, false);
+			track.SoundName  = track_json.value(kKeySound, "");
+			track.IsLoopSound = track_json.value(kKeyLoopSound, false);
 
+			if (track_json.contains(kKeyFrames) && track_json[kKeyFrames].is_array()) {
+				for (const nlohmann::json& frame_json : track_json[kKeyFrames]) {
+					CutSceneKeyframe frame{};
+					frame.Time        = frame_json.value(kKeyTime, 0.0f);
+					frame.Position    = Vec3FromJson(frame_json, kKeyPosition);
+					frame.RotationDeg = Vec3FromJson(frame_json, kKeyRotation);
+					frame.LookAt      = Vec3FromJson(frame_json, kKeyLookAt);
+					frame.Scale       = frame_json.value(kKeyScale, 1.0f);
+					frame.Easing      = static_cast<MyEasing::Type>(frame_json.value(kKeyEasing, 0));
+					track.Keyframes.push_back(frame);
+				}
+			}
+
+			event.Tracks.push_back(std::move(track));
+		}
+
+	}
+	catch (const nlohmann::json::exception&) {
+		return false;
+	}
+	OutEvent = std::move(event);
 	return true;
 }
