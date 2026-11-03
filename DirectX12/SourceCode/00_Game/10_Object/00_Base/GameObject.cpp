@@ -4,25 +4,31 @@
 
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 
+// 初期化.
 GameObject::GameObject()
-	: m_Transform {}
+	: m_Transform { }
+	, m_Entity    { }
 {
 }
 
+// 終了.
 GameObject::~GameObject()
 {
 }
 
+// 更新.
 void GameObject::Update()
 {
 	// 既定では何もしない. 派生クラスでオーバーライドする.
 }
 
+// 描画.
 void GameObject::Draw()
 {
 	// 既定では何もしない. 派生クラスでオーバーライドする.
 }
 
+// 目標方向へ回転.
 void GameObject::RotateToTarget(float TargetAngleDeg, float SpeedDegPerSec) noexcept
 {
 	const float target_rad  = DirectX::XMConvertToRadians(TargetAngleDeg);
