@@ -336,11 +336,27 @@
         "Idle"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerState::Idle"
+      ],
+      "verification": [
+        "2026-11-03 re-audit under unified public/private comment rule 57392fc",
+        "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics in current shared-header rebuild",
+        "Isolated header compile without PCH under normal and _DEBUG conditions: /W3 /WX passed",
+        "Constructor defaults, field comment alignment, StateID noexcept, inherited copy prohibition and function definition order reviewed",
+        "Unused timing/bob fields are reset but never consumed in current Idle implementation; comments corrected, field layout retained",
+        "Comment correction leaves non-comment code identical; full link and runtime not verified"
+      ],
+      "commits": [
+        "bd86365",
+        "cd3d0d2",
+        "6580693",
+        "subject: docs: PlayerのIdleを再確認し未使用メンバの説明を修正"
+      ],
+      "exceptions": [
+        "Unused timing and bob fields retained to preserve existing layout and avoid an unrelated removal"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/10_Run/DirectionalRunBlend.h",

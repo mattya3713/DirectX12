@@ -24,8 +24,8 @@ namespace PlayerState {
 		PlayerState::eID GetStateID() const noexcept override { return PlayerState::eID::Idle; }
 
 	private:
-		float m_ElapsedTime;       // 待機開始からの経過時間(秒).
-		float m_PreviousBobOffset; // 前フレームで加えた上下の揺れ量.
+		float m_ElapsedTime;       // 待機時間(秒、現在は未使用).
+		float m_PreviousBobOffset; // 上下の揺れ量(現在は未使用).
 	};
 
 } // namespace PlayerState
