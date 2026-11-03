@@ -372,9 +372,9 @@ void Boss::UpdateDamageColliderPose()
 
 bool Boss::TryBeginJustDodge(const ColliderBase* pSourceAttack) noexcept
 {
-	const bool owned_sword = pSourceAttack == &m_AttackCollider && m_AttackCollider.GetActive();
-	const bool owned_laser = pSourceAttack == &m_LaserCollider && m_LaserCollider.GetActive();
-	const bool owned_drop = pSourceAttack == &m_JumpOnlyCollider && m_JumpOnlyCollider.GetActive();
+	const bool owned_sword = pSourceAttack == &m_AttackCollider && m_AttackCollider.IsActive();
+	const bool owned_laser = pSourceAttack == &m_LaserCollider && m_LaserCollider.IsActive();
+	const bool owned_drop = pSourceAttack == &m_JumpOnlyCollider && m_JumpOnlyCollider.IsActive();
 	if ((!owned_sword && !owned_laser && !owned_drop) || !m_Health.IsAlive() || m_JustDodgeSlowRemaining != 0.0f) {
 		return false;
 	}

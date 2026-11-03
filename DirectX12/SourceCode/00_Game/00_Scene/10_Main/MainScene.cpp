@@ -2251,7 +2251,7 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 				DirectX::XMStoreFloat3(&camera_up, DirectX::XMVector3Normalize(inverse_view.r[1]));
 				m_upParticleSystem->DrawLegacyHitEffects(*m_upSpriteRenderer, camera_right, camera_up);
 				m_upParticleSystem->DrawLegacyDodgeWave(*m_upSpriteRenderer, camera_right, camera_up);
-				if (m_upBoss && m_upBoss->GetShoutCollider().GetActive())
+				if (m_upBoss && m_upBoss->GetShoutCollider().IsActive())
 				{
 					const CapsuleCollider& shout = m_upBoss->GetShoutCollider();
 					m_upParticleSystem->DrawBossGroundRing(*m_upSpriteRenderer, shout.GetPosition(), shout.GetRadius());
@@ -2261,7 +2261,7 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 					const auto& warning = m_upBoss->GetJumpOnlyWarning();
 					m_upParticleSystem->DrawBossGroundRing(*m_upSpriteRenderer, {warning.x,warning.y,warning.z}, warning.w, {1.0f,0.25f,0.05f,0.9f});
 				}
-				if (m_upBoss && m_upBoss->GetLaserAttackCollider().GetActive())
+				if (m_upBoss && m_upBoss->GetLaserAttackCollider().IsActive())
 				{
 					const CapsuleCollider& laser = m_upBoss->GetLaserAttackCollider();
 					DirectX::XMFLOAT3 start{}, end{};

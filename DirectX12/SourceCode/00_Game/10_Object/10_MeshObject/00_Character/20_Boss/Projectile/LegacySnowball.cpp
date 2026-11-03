@@ -92,13 +92,13 @@ bool LegacySnowball::ProcessContacts()
 {
 	// Playerは先に防御状態を更新する. 解除済みの接触を反射・着弾へ持ち越さない.
 	for (const CollisionInfo& info : m_AttackCollider.GetCollisionEvents()) {
-		if (!info.IsHit || !info.OtherCollider || !info.OtherCollider->GetActive()) { continue; }
+		if (!info.IsHit || !info.OtherCollider || !info.OtherCollider->IsActive()) { continue; }
 		if ((info.OtherCollider->GetMyMask() & eCollisionGroup::PlayerParry) != eCollisionGroup::None) {
 			return TryReflect();
 		}
 	}
 	for (const CollisionInfo& info : m_AttackCollider.GetCollisionEvents()) {
-		if (!info.IsHit || !info.OtherCollider || !info.OtherCollider->GetActive()) { continue; }
+		if (!info.IsHit || !info.OtherCollider || !info.OtherCollider->IsActive()) { continue; }
 		if ((info.OtherCollider->GetMyMask() & eCollisionGroup::PlayerDamage) != eCollisionGroup::None) {
 			BeginBreak();
 			return true;

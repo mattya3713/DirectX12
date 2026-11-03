@@ -268,7 +268,7 @@ void Character::UpdateWeaponColliders()
 		// 武器メッシュのHand空間で測った中心線と外径.
 		valid = SetWeaponSegment(m_AttackCollider, "player_Hand_R", PLAYER_RIGHT_START, PLAYER_RIGHT_END, PLAYER_RIGHT_RADIUS);
 		const bool left_valid = SetWeaponSegment(m_SecondaryAttackCollider, "player_Hand_L", PLAYER_LEFT_START, PLAYER_LEFT_END, PLAYER_LEFT_RADIUS);
-		m_SecondaryAttackCollider.SetActive(m_AttackCollider.GetActive() && valid && left_valid);
+		m_SecondaryAttackCollider.SetActive(m_AttackCollider.IsActive() && valid && left_valid);
 		valid = valid && left_valid;
 	}
 	else if (m_AttackProfile == AttackProfile::BossSword)
@@ -350,7 +350,7 @@ void Character::DrawDebugColliders() const
 
 void Character::DrawColliderDebug(const CapsuleCollider& Collider, const DirectX::XMFLOAT3& Color) const
 {
-	if (!Collider.GetActive()) { return; }
+	if (!Collider.IsActive()) { return; }
 
 	DebugColliderRenderer* p_collider_renderer = ServiceLocator::Get<DebugColliderRenderer>();
 	if (p_collider_renderer == nullptr) { return; }
@@ -378,7 +378,7 @@ void Character::DrawColliderDebug(const CapsuleCollider& Collider, const DirectX
 
 bool Character::HasAcceptedHitFromCurrentAttack(const Character& Attacker) const noexcept
 {
-	if (!Attacker.m_AttackCollider.GetActive()) { return false; }
+	if (!Attacker.m_AttackCollider.IsActive()) { return false; }
 
 	const std::uint32_t activation_id = Attacker.m_AttackCollider.GetActivationId();
 	for (const AcceptedAttack& accepted : m_AcceptedAttacks)
@@ -392,7 +392,7 @@ void Character::ProcessHits()
 {
 	m_AcceptedAttacks.clear();
 	// 被弾判定が無効な間は前フレームのイベントも適用しない.
-	if (!m_DamageCollider.GetActive()) { return; }
+	if (!m_DamageCollider.IsActive()) { return; }
 
 	const auto& events = m_DamageCollider.GetCollisionEvents();
 	for (size_t index = 0; index < events.size(); ++index)
@@ -459,7 +459,7 @@ void Character::ProcessHits()
 
 void Character::ProcessBodyCollisions()
 {
-	if (!m_BodyCollider.GetActive()) { return; }
+	if (!m_BodyCollider.IsActive()) { return; }
 
 	// 押し出し専用の実体判定. 重なった相手とめり込み深さを半分ずつ分担して離れる.
 	// (NormalはSelfCollider→OtherCollider方向のため、自分は法線の逆方向へ移動する).

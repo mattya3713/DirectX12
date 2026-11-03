@@ -1322,7 +1322,7 @@ private:
 			nlohmann::json entry = {
 				{ "id", index }, { "group", static_cast<std::uint32_t>(group) },
 				{ "target", static_cast<std::uint32_t>(p_collider->GetTargetMask()) },
-				{ "active", p_collider->GetActive() }, { "activation", p_collider->GetActivationId() },
+				{ "active", p_collider->IsActive() }, { "activation", p_collider->GetActivationId() },
 				{ "source_id", collider_id(p_collider->GetAttackSource()) },
 				{ "amount", p_collider->GetAttackAmount() }, { "events", nlohmann::json::array() },
 				{ "shape", static_cast<std::uint32_t>(p_collider->GetShapeType()) }
@@ -2333,7 +2333,7 @@ private:
 			if (!p_detector) { throw std::runtime_error("Dodge contact lost detector"); }
 			const CapsuleCollider* cp_source = nullptr;
 			for (const ColliderBase* cp_collider : p_detector->GetColliders()) {
-				if (!cp_collider || !cp_collider->GetActive() || cp_collider->GetMyMask() != eCollisionGroup::EnemyAttack ||
+				if (!cp_collider || !cp_collider->IsActive() || cp_collider->GetMyMask() != eCollisionGroup::EnemyAttack ||
 					(cp_collider->GetTargetMask() & eCollisionGroup::PlayerParry) == eCollisionGroup::None ||
 					cp_collider->GetShapeType() != ColliderBase::eShapeType::Capsule) { continue; }
 				if (cp_source) { throw std::runtime_error("Dodge contact source is ambiguous"); }
@@ -2434,8 +2434,8 @@ private:
 		if (m_ContactAttack == eContactAttack::Beam || m_ContactAttack == eContactAttack::Shout || m_ContactAttack == eContactAttack::JumpOnly || (m_ParryContact == eParryContact::Control &&
 			(m_ContactAttack == eContactAttack::Attack || m_ContactAttack == eContactAttack::Spin || m_ContactAttack == eContactAttack::Jump))) {
 			Boss* p_boss = ServiceLocator::Get<Boss>();
-			bool capture = p_boss && (p_boss->GetLaserAttackCollider().GetActive() || p_boss->IsAttackColliderActive() || p_boss->GetShoutCollider().GetActive());
-			if (p_boss && m_ContactAttack == eContactAttack::JumpOnly) { capture = capture || p_boss->GetJumpOnlyCollider().GetActive() || p_boss->GetJumpOnlyWarning().w > 0.0f; }
+			bool capture = p_boss && (p_boss->GetLaserAttackCollider().IsActive() || p_boss->IsAttackColliderActive() || p_boss->GetShoutCollider().IsActive());
+			if (p_boss && m_ContactAttack == eContactAttack::JumpOnly) { capture = capture || p_boss->GetJumpOnlyCollider().IsActive() || p_boss->GetJumpOnlyWarning().w > 0.0f; }
 			while (m_CaptureIndex < kCaptureMilestoneCount && kCaptureMilestones[m_CaptureIndex] <= m_RecordElapsed) {
 				capture = true;
 				++m_CaptureIndex;
@@ -2556,7 +2556,7 @@ private:
 				<< static_cast<int>(p_boss->GetCurrentStateID()) << ',' << p_boss->GetTransform().Rotation.y << ','
 				<< position.x << ',' << position.y << ',' << position.z << ',' << target.x << ',' << target.z << ','
 				<< p_boss->GetCurrentAnimationSeconds() << ',' << p_boss->GetCurrentAnimationDurationSeconds() << ','
-				<< p_boss->IsAttackColliderActive() << ',' << p_boss->GetLaserAttackCollider().GetActive() << ','
+				<< p_boss->IsAttackColliderActive() << ',' << p_boss->GetLaserAttackCollider().IsActive() << ','
 				<< PlayerActor.GetHealth().GetHP() << '\n';
 			pose.close();
 			if (!pose) { throw std::runtime_error("Boss yaw pose record failed"); }
@@ -2572,10 +2572,10 @@ private:
 			output << std::setprecision(9) << m_Frame << ',' << m_RecordElapsed << ',' << m_RecordSimDt << ','
 				<< static_cast<int>(p_boss->GetCurrentStateID()) << ',' << boss.x << ',' << boss.y << ',' << boss.z << ','
 				<< p_boss->GetTransform().Rotation.y << ',' << p_boss->GetCurrentAnimationSeconds() << ',' << p_boss->GetCurrentAnimationDurationSeconds() << ','
-				<< shout.GetActive() << ',' << shout.GetRadius() << ',' << shout.GetHeight() << ',' << center.x << ',' << center.y << ',' << center.z << ','
+				<< shout.IsActive() << ',' << shout.GetRadius() << ',' << shout.GetHeight() << ',' << center.x << ',' << center.y << ',' << center.z << ','
 				<< static_cast<std::uint32_t>(shout.GetMyMask()) << ',' << static_cast<std::uint32_t>(shout.GetTargetMask()) << ',' << shout.GetAttackAmount() << ',' << shout.GetActivationId() << ','
 				<< player.x << ',' << player.y << ',' << player.z << ',' << PlayerActor.GetHealth().GetHP() << ',' << PlayerActor.GetCurrentUltValue() << ','
-				<< PlayerActor.HasParryReactionTarget() << ',' << parry_active << ',' << p_boss->IsAttackColliderActive() << ',' << p_boss->GetLaserAttackCollider().GetActive() << '\n';
+				<< PlayerActor.HasParryReactionTarget() << ',' << parry_active << ',' << p_boss->IsAttackColliderActive() << ',' << p_boss->GetLaserAttackCollider().IsActive() << '\n';
 			output.close();
 			if (!output) { throw std::runtime_error("Shout record failed"); }
 		}
@@ -2591,11 +2591,11 @@ private:
 			output << std::setprecision(9) << m_Frame << ',' << m_RecordElapsed << ',' << m_RecordSimDt << ','
 				<< static_cast<int>(p_boss->GetCurrentStateID()) << ',' << boss.x << ',' << boss.y << ',' << boss.z << ',' << p_boss->GetTransform().Rotation.y << ','
 				<< p_boss->GetCurrentAnimationSeconds() << ',' << p_boss->GetCurrentAnimationDurationSeconds() << ',' << p_boss->IsJumpOnlyVisible() << ','
-				<< warning.x << ',' << warning.y << ',' << warning.z << ',' << warning.w << ',' << drop.GetActive() << ',' << drop.GetRadius() << ',' << drop.GetHeight() << ','
+				<< warning.x << ',' << warning.y << ',' << warning.z << ',' << warning.w << ',' << drop.IsActive() << ',' << drop.GetRadius() << ',' << drop.GetHeight() << ','
 				<< center.x << ',' << center.y << ',' << center.z << ',' << static_cast<std::uint32_t>(drop.GetMyMask()) << ',' << static_cast<std::uint32_t>(drop.GetTargetMask()) << ','
 				<< drop.GetAttackAmount() << ',' << drop.GetActivationId() << ',' << target.x << ',' << target.y << ',' << target.z << ','
 				<< player.x << ',' << player.y << ',' << player.z << ',' << PlayerActor.GetHealth().GetHP() << ',' << PlayerActor.GetCurrentUltValue() << ',' << PlayerActor.HasParryReactionTarget() << ','
-				<< parry_active << ',' << p_boss->IsAttackColliderActive() << ',' << p_boss->GetLaserAttackCollider().GetActive() << '\n';
+				<< parry_active << ',' << p_boss->IsAttackColliderActive() << ',' << p_boss->GetLaserAttackCollider().IsActive() << '\n';
 			output.close();
 			if (!output) { throw std::runtime_error("JumpOnly record failed"); }
 		}
@@ -2617,7 +2617,7 @@ private:
 				output << std::setprecision(9) << m_Frame << ',' << m_RecordSimDt << ',' << static_cast<int>(p_boss->GetCurrentStateID()) << ',' << p_boss->GetHealth().GetHP() << ','
 					<< p_boss->GetCurrentAnimationSeconds() << ',' << p_boss->GetCurrentAnimationDurationSeconds() << ',' << i << ',' << static_cast<int>(p_snowball->GetPhase()) << ','
 					<< position.x << ',' << position.y << ',' << position.z << ',' << spawn.x << ',' << spawn.y << ',' << spawn.z << ',' << target.x << ',' << target.y << ',' << target.z << ','
-					<< p_snowball->GetElapsed() << ',' << p_snowball->GetOpacity() << ',' << p_snowball->IsBroken() << ',' << collider.GetActive() << ',' << collider.GetActivationId() << ','
+					<< p_snowball->GetElapsed() << ',' << p_snowball->GetOpacity() << ',' << p_snowball->IsBroken() << ',' << collider.IsActive() << ',' << collider.GetActivationId() << ','
 					<< collider.GetAttackAmount() << ',' << collider.GetRadius() << ',' << collider.GetHeight() << ',' << static_cast<std::uint32_t>(collider.GetMyMask()) << ',' << static_cast<std::uint32_t>(collider.GetTargetMask()) << ','
 					<< player.x << ',' << player.y << ',' << player.z << ',' << PlayerActor.GetHealth().GetHP() << ',' << PlayerActor.GetCurrentUltValue() << ',' << PlayerActor.HasParryReactionTarget() << ',' << parry_active << ','
 					<< back.x << ',' << back.y << ',' << back.z << '\n';
@@ -2634,7 +2634,7 @@ private:
 			output << std::setprecision(9) << m_Frame << ',' << m_RecordElapsed << ',' << m_RecordSimDt << ','
 				<< static_cast<int>(p_boss->GetCurrentStateID()) << ',' << position.x << ',' << position.y << ',' << position.z << ','
 				<< p_boss->GetTransform().Rotation.y << ',' << p_boss->GetCurrentAnimationSeconds() << ','
-				<< p_boss->GetCurrentAnimationDurationSeconds() << ',' << p_boss->IsAttackColliderActive() << ',' << laser.GetActive() << ','
+				<< p_boss->GetCurrentAnimationDurationSeconds() << ',' << p_boss->IsAttackColliderActive() << ',' << laser.IsActive() << ','
 				<< center.x << ',' << center.y << ',' << center.z << ',' << laser.GetRadius() << ',' << laser.GetHeight() << ','
 				<< laser.GetActivationId() << ',' << static_cast<std::uint32_t>(laser.GetTargetMask()) << ','
 				<< PlayerActor.GetHealth().GetHP() << ',' << static_cast<int>(PlayerActor.GetCurrentStateID()) << ','
@@ -2940,9 +2940,9 @@ private:
 
 		// 接近や連携を優先すると、防御入力が届く前に攻撃を受ける.
 		const CombatTuningData& tuning = CombatTuning::Get();
-		const bool dodge_attack = BossActor.GetLaserAttackCollider().GetActive() ||
+		const bool dodge_attack = BossActor.GetLaserAttackCollider().IsActive() ||
 			(boss_state == BossState::eID::BeamAttack && m_NaturalBossElapsed <= tuning.BeamWindup + tuning.BeamActive) ||
-			BossActor.GetJumpOnlyCollider().GetActive() || BossActor.GetJumpOnlyWarning().w > 0.0f;
+			BossActor.GetJumpOnlyCollider().IsActive() || BossActor.GetJumpOnlyWarning().w > 0.0f;
 		if (dodge_attack) {
 			if (m_Held != VirtualPad::eGameAction::Dodge) { Held = VirtualPad::eGameAction::Dodge; }
 			return;

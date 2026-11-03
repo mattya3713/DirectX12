@@ -151,7 +151,7 @@ void DodgeExecute::CheckJustDodge()
 
 	for (ColliderBase* p_collider : p_detector->GetColliders())
 	{
-		if (!p_collider || !p_collider->GetActive()) { continue; }
+		if (!p_collider || !p_collider->IsActive()) { continue; }
 		if (p_collider->GetMyMask() != eCollisionGroup::EnemyAttack) { continue; }
 
 		const DirectX::XMFLOAT3 attack_pos = p_collider->GetPosition();

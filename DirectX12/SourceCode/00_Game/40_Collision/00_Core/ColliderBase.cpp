@@ -4,12 +4,21 @@
 
 #include "99_Utility/Transform/Transform.h"
 
+// 初期化.
 ColliderBase::ColliderBase(const Transform* pOwnerTransform) noexcept
-	: m_pOwnerTransform { pOwnerTransform }
+	: m_pOwnerTransform	{ pOwnerTransform }
+	, m_PositionOffset	{ 0.0f, 0.0f, 0.0f }
+	, m_IsActive		{ true }
+	, m_AttackAmount	{ 0.0f }
+	, m_ActivationId	{ 0 }
+	, m_pAttackSource	{ nullptr }
+	, m_MyMask			{ eCollisionGroup::_Max }
+	, m_TargetMask		{ eCollisionGroup::_Max }
+	, m_CollisionEvents	{}
 {
 }
 
-// Yawのみの回転のため行列を作らずsin/cosで直接回す(XMMatrixRotationYと同じ結果).
+// Yaw回転を反映したワールド位置を算出.
 DirectX::XMFLOAT3 ColliderBase::GetPosition() const noexcept
 {
 	const float yaw   = m_pOwnerTransform->Rotation.y;
@@ -18,14 +27,14 @@ DirectX::XMFLOAT3 ColliderBase::GetPosition() const noexcept
 
 	const DirectX::XMFLOAT3& offset = m_PositionOffset;
 
-	DirectX::XMFLOAT3 result;
+	DirectX::XMFLOAT3 result{};
 	result.x = m_pOwnerTransform->Position.x + cos_y * offset.x + sin_y * offset.z;
 	result.y = m_pOwnerTransform->Position.y + offset.y;
 	result.z = m_pOwnerTransform->Position.z - sin_y * offset.x + cos_y * offset.z;
 	return result;
 }
 
-// オフセットは回転不変な長さでしか使わないためYawに依存しない.
+// Yaw回転で変わらないオフセット長を算出.
 float ColliderBase::GetOffsetLength() const noexcept
 {
 	const DirectX::XMFLOAT3& o = m_PositionOffset;

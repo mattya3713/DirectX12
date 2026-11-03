@@ -137,7 +137,7 @@ public: // Getter・Setter.
 
 #if _DEBUG
 	// Combat Debug HUD用の有効状態取得(表示専用. ロジックは変更しない).
-	bool IsParryColliderActive() const noexcept { return m_ParryCollider.GetActive(); }
+	bool IsParryColliderActive() const noexcept { return m_ParryCollider.IsActive(); }
 #endif
 
 	// パリィ成立した攻撃の有効化IDを記録する(ProcessHitsがダメージ二重適用を防ぐために参照する).

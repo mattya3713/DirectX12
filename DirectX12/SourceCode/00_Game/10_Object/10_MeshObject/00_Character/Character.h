@@ -93,8 +93,8 @@ public: // 攻撃判定の制御(攻撃系Stateから呼ぶ想定).
 	void SetAttackAmount(float AttackAmount) noexcept { m_AttackCollider.SetAttackAmount(AttackAmount); m_SecondaryAttackCollider.SetAttackAmount(AttackAmount); }
 	void SetAttackColliderOffset(const DirectX::XMFLOAT3& Offset) noexcept { m_AttackCollider.SetPositionOffset(Offset); }
 
-	bool IsAttackColliderActive() const noexcept { return m_AttackCollider.GetActive(); }
-	bool IsDamageColliderActive() const noexcept { return m_DamageCollider.GetActive(); }
+	bool IsAttackColliderActive() const noexcept { return m_AttackCollider.IsActive(); }
+	bool IsDamageColliderActive() const noexcept { return m_DamageCollider.IsActive(); }
 	void ClearAttackTrace() noexcept { m_AttackCollider.ClearSampledTrace(); m_SecondaryAttackCollider.ClearSampledTrace(); }
 	bool QueueBossSwordTrace(std::span<const CapsuleCollider::SegmentSample> Samples) noexcept;
 	std::uint32_t BeginBossSpinTraceWindow() noexcept;

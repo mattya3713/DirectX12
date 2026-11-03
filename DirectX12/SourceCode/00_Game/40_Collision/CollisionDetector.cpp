@@ -31,7 +31,7 @@ void CollisionDetector::ExecuteCollisionDetection()
 
 	for (ColliderBase* p_collider : m_Colliders)
 	{
-		if (!p_collider || !p_collider->GetActive()) { continue; }
+		if (!p_collider || !p_collider->IsActive()) { continue; }
 
 		const DirectX::XMFLOAT3 position = p_collider->GetPosition();
 		entries.push_back({ p_collider, position.x, position.z, p_collider->GetBoundRadius() });

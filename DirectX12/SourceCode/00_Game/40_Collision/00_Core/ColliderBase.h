@@ -1,8 +1,10 @@
 ﻿#pragma once
 
-#include <DirectXMath.h>
 #include <cstdint>
 #include <vector>
+
+#include <Windows.h>
+#include <DirectXMath.h>
 
 #include "00_Game/40_Collision/00_Core/CollisionInfo.h"
 
@@ -40,8 +42,7 @@ DEFINE_ENUM_FLAG_OPERATORS(eCollisionGroup)
 
 class ColliderBase
 {
-public:
-	// 形状派生クラスからDispatchCollisionを呼べるようにフレンド登録.
+	// 形状ペアで相手側のDispatchCollisionを呼ぶために必要.
 	friend class BoxCollider;
 	friend class CapsuleCollider;
 	friend class SphereCollider;
@@ -53,7 +54,7 @@ public:
 		Box = 0,
 		Capsule,
 		Sphere,
-		_Max
+		_MAX
 	};
 
 public:
@@ -65,56 +66,14 @@ public:
 	ColliderBase(ColliderBase&&)                 = delete;
 	ColliderBase& operator=(ColliderBase&&)      = delete;
 
-	// 毎フレーム更新(形状によっては不要. 既定では何もしない).
 	virtual void Update() {}
 
-	// 自身の形状種別.
-	virtual eShapeType GetShapeType() const noexcept = 0;
+	// 衝突結果を追加.
+	void AddCollisionInfo(const CollisionInfo& Info) { m_CollisionEvents.push_back(Info); }
 
-	// Broad Phase用の外接球半径(ワールド座標・オフセット込みの保守的な値).
-	virtual float GetBoundRadius() const noexcept = 0;
-
-	// ワールド座標(オフセットを持ち主の回転(Yaw)で回転させてから加算したもの).
-	DirectX::XMFLOAT3 GetPosition() const noexcept;
-
-protected:
-	// オフセットベクトルの長さ(BoundRadius計算用. Yaw回転で不変).
-	float GetOffsetLength() const noexcept;
-
-public: // Getter・Setter.
-	// オフセット座標の取得・設定.
-	const DirectX::XMFLOAT3& GetPositionOffset() const noexcept { return m_PositionOffset; }
-	void SetPositionOffset(const DirectX::XMFLOAT3& PositionOffset) noexcept { m_PositionOffset = PositionOffset; }
-
-	// 有効か否かの取得・設定(非アクティブ→アクティブへの切替時に有効化IDを振り直す).
-	bool GetActive() const noexcept { return m_IsActive; }
-	void SetActive(bool IsActive) noexcept
-	{
-		if (IsActive && !m_IsActive) { ++m_ActivationId; } // 同一スイング中の重複ヒット判定に使用.
-		m_IsActive = IsActive;
-	}
-
-	// 有効化IDの取得(false→trueで切替えるたびに増加する通し番号).
-	std::uint32_t GetActivationId() const noexcept { return GetAttackSource()->m_ActivationId; }
-	const ColliderBase* GetAttackSource() const noexcept { return m_pAttackSource ? m_pAttackSource : this; }
-	void SetAttackSource(const ColliderBase* Source) noexcept { m_pAttackSource = Source == this ? nullptr : Source; }
-
-	// 攻撃力の取得・設定.
-	float GetAttackAmount() const noexcept { return m_AttackAmount; }
-	void SetAttackAmount(float AttackAmount) noexcept { m_AttackAmount = AttackAmount; }
-
-	// 衝突情報の追加・取得・クリア(CollisionDetectorが毎フレーム更新する).
-	void AddCollisionInfo(const CollisionInfo& Info) noexcept { m_CollisionEvents.push_back(Info); }
-	const std::vector<CollisionInfo>& GetCollisionEvents() const noexcept { return m_CollisionEvents; }
 	void ClearCollisionEvents() noexcept { m_CollisionEvents.clear(); }
 
-	// グループマスクの取得・設定.
-	void SetMyMask(eCollisionGroup MyMask) noexcept { m_MyMask = MyMask; }
-	void SetTargetMask(eCollisionGroup TargetMask) noexcept { m_TargetMask = TargetMask; }
-	eCollisionGroup GetMyMask() const noexcept { return m_MyMask; }
-	eCollisionGroup GetTargetMask() const noexcept { return m_TargetMask; }
-
-	// 相手と衝突すべきか(お互いのマスクが噛み合っているかを両方向でチェック).
+	// 双方の対象マスクが一致するか.
 	bool ShouldCollide(const ColliderBase& Other) const noexcept
 	{
 		const bool a_targets_b = (m_TargetMask & Other.m_MyMask) != eCollisionGroup::None;
@@ -122,27 +81,75 @@ public: // Getter・Setter.
 		return a_targets_b && b_targets_a;
 	}
 
-	// 他のColliderとの衝突判定.
+	// 相手との衝突を判定.
 	virtual CollisionInfo CheckCollision(const ColliderBase& Other) const = 0;
 
+	// 形状種別の設定.
+	virtual eShapeType GetShapeType() const noexcept = 0;
+
+	// 外接球半径の設定. ワールド座標のオフセットを含む保守的な値.
+	virtual float GetBoundRadius() const noexcept = 0;
+
+	// ワールド位置の設定. オフセットを持ち主のYawで回して加算.
+	DirectX::XMFLOAT3 GetPosition() const noexcept;
+
+	// オフセット座標の設定.
+	const DirectX::XMFLOAT3& GetPositionOffset() const noexcept { return m_PositionOffset; }
+	void SetPositionOffset(const DirectX::XMFLOAT3& PositionOffset) noexcept { m_PositionOffset = PositionOffset; }
+
+	// 有効状態の設定. 無効から有効へ変わると攻撃IDを進める.
+	bool IsActive() const noexcept { return m_IsActive; }
+	void SetActive(bool IsActive) noexcept
+	{
+		if (IsActive && !m_IsActive) { ++m_ActivationId; }
+		m_IsActive = IsActive;
+	}
+
+	// 攻撃IDの設定. 攻撃元を共有する場合は元のIDを使う.
+	std::uint32_t GetActivationId() const noexcept { return GetAttackSource()->m_ActivationId; }
+
+	// 攻撃元の設定. 非所有. nullptrまたは自身なら、この判定を攻撃元にする.
+	const ColliderBase* GetAttackSource() const noexcept { return m_pAttackSource ? m_pAttackSource : this; }
+	void SetAttackSource(const ColliderBase* Source) noexcept { m_pAttackSource = Source == this ? nullptr : Source; }
+
+	// 攻撃力の設定.
+	float GetAttackAmount() const noexcept { return m_AttackAmount; }
+	void SetAttackAmount(float AttackAmount) noexcept { m_AttackAmount = AttackAmount; }
+
+	// 衝突結果の設定. CollisionDetectorが毎フレーム更新.
+	const std::vector<CollisionInfo>& GetCollisionEvents() const noexcept { return m_CollisionEvents; }
+
+	// 所属グループの設定.
+	eCollisionGroup GetMyMask() const noexcept { return m_MyMask; }
+	void SetMyMask(eCollisionGroup MyMask) noexcept { m_MyMask = MyMask; }
+
+	// 衝突対象グループの設定.
+	eCollisionGroup GetTargetMask() const noexcept { return m_TargetMask; }
+	void SetTargetMask(eCollisionGroup TargetMask) noexcept { m_TargetMask = TargetMask; }
+
 protected:
-	// 登録順に左右されないよう、CollisionMathへは形状ペアごとの引数順で渡す.
+	// 外接球の計算に使うオフセットの長さ.
+	float GetOffsetLength() const noexcept;
+
+	// 登録順によらず、形状ペアごとの順でCollisionMathへ渡す.
 	virtual CollisionInfo DispatchCollision(const BoxCollider& Other) const = 0;
 	virtual CollisionInfo DispatchCollision(const CapsuleCollider& Other) const = 0;
 	virtual CollisionInfo DispatchCollision(const SphereCollider& Other) const = 0;
 
 protected:
-	const Transform* m_pOwnerTransform; // 持ち主のTransform(非所有. 持ち主と同じ寿命であることが前提).
+	const Transform* m_pOwnerTransform; // 持ち主の姿勢(非所有、判定より長く生存すること).
 
-	DirectX::XMFLOAT3 m_PositionOffset { 0.0f, 0.0f, 0.0f };
-	bool  m_IsActive     = true;
-	float m_AttackAmount = 0.0f;
+	DirectX::XMFLOAT3 m_PositionOffset; // 持ち主からの位置オフセット.
 
-	std::uint32_t m_ActivationId = 0; // 有効化の通し番号(false→trueで切替るたびに増加).
-	const ColliderBase* m_pAttackSource = nullptr;
+	bool  m_IsActive;     // 判定が有効か.
+	float m_AttackAmount; // 攻撃力.
 
-	eCollisionGroup m_MyMask     = eCollisionGroup::_Max; // 自身が所属するグループ.
-	eCollisionGroup m_TargetMask = eCollisionGroup::_Max; // 衝突対象とするグループ.
+	std::uint32_t m_ActivationId; // 無効から有効へ変わるたびに増やす攻撃ID.
 
-	std::vector<CollisionInfo> m_CollisionEvents; // 検出された衝突情報のリスト(1フレーム分).
+	const ColliderBase* m_pAttackSource; // 攻撃元(非所有、nullptrなら自身).
+
+	eCollisionGroup m_MyMask;     // 所属グループ.
+	eCollisionGroup m_TargetMask; // 衝突対象グループ.
+
+	std::vector<CollisionInfo> m_CollisionEvents; // 今フレームの衝突結果.
 };

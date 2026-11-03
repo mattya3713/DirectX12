@@ -424,14 +424,14 @@
         "cpp non-comment code identical; no state flow, clip path, speed or damage changed",
         "Existing date/author preserved; State pattern, getter position and literal GetStateID noexcept reviewed",
         "No own members; final/explicit and inherited virtual destruction/copy prohibition already correct",
-        "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified"
+        "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified",
+        "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved"
       ],
       "commits": [
         "d8c81f6"
       ],
       "exceptions": [
-        "Settings filename constructs std::string and may allocate; noexcept not added",
-        "Header-only compile inherits known ColliderBase Windows macro prerequisite"
+        "Settings filename constructs std::string and may allocate; noexcept not added"
       ]
     },
     {
@@ -453,14 +453,14 @@
         "cpp non-comment code identical; no state flow, clip path, speed or damage changed",
         "Existing date/author preserved; State pattern, getter position and literal GetStateID noexcept reviewed",
         "No own members; final/explicit and inherited virtual destruction/copy prohibition already correct",
-        "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified"
+        "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified",
+        "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved"
       ],
       "commits": [
         "e3d4c67"
       ],
       "exceptions": [
-        "Settings filename constructs std::string and may allocate; noexcept not added",
-        "Header-only compile inherits known ColliderBase Windows macro prerequisite"
+        "Settings filename constructs std::string and may allocate; noexcept not added"
       ]
     },
     {
@@ -483,14 +483,14 @@
         "Only own bool member default false moved to constructor; layout/member order unchanged",
         "Existing date/author retained, State pattern and literal GetStateID noexcept verified",
         "final/explicit and inherited virtual destruction/copy prohibition retained",
-        "Both C++ files UTF-8 BOM and diff --check passed; full link/runtime not verified"
+        "Both C++ files UTF-8 BOM and diff --check passed; full link/runtime not verified",
+        "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved"
       ],
       "commits": [
         "f804cc9"
       ],
       "exceptions": [
-        "Settings filename returns an allocating std::string; noexcept not added",
-        "Header-only compile inherits known ColliderBase Windows macro prerequisite"
+        "Settings filename returns an allocating std::string; noexcept not added"
       ]
     },
     {
@@ -514,14 +514,14 @@
         "All 6 local timing/rotation constants unchanged; parry hit events, damage suppression and success reward ordering retained",
         "Existing author/date preserved, State pattern and literal GetStateID noexcept verified",
         "Inherited copy prohibition and final/explicit already correct; complete DirectX type required for position member",
-        "UTF-8 BOM on both files and git diff --check passed; full link/runtime not verified"
+        "UTF-8 BOM on both files and git diff --check passed; full link/runtime not verified",
+        "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved"
       ],
       "commits": [
         "a1dfc88"
       ],
       "exceptions": [
-        "Lifecycle methods can call throwing animation/particle operations; noexcept not added",
-        "Known ColliderBase Windows macro prerequisite inherited through Combat"
+        "Lifecycle methods can call throwing animation/particle operations; noexcept not added"
       ]
     },
     {
@@ -546,13 +546,13 @@
         "Header support structs/free function unchanged; own includes and method definition order reviewed",
         "Existing author/date preserved, State pattern confirmed, copying remains deleted through StateBase",
         "UTF-8 BOM on both files, constructor brace columns at tab width 4, git diff --check passed",
-        "Link and runtime not verified"
+        "Link and runtime not verified",
+        "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved"
       ],
       "commits": [
         "893b169"
       ],
       "exceptions": [
-        "PCH-free include alone fails in existing ColliderBase.h: DEFINE_ENUM_FLAG_OPERATORS requires Windows macro definition; recorded on ColliderBase unit",
         "GetSettingsFileName remains potentially throwing because overrides construct strings",
         "Class remains extensible for combo and parry states; no final added",
         "Shared trace support declarations are tracked as a separate pending unit"
@@ -709,14 +709,14 @@
         "All 7 original defaults preserved in constructor in unchanged member order, including clip string and contact array",
         "Clip identifier and all 4 local constants unchanged; FinisherChoreography/MainScene responsibility left intact",
         "Missing class creation date established from introduction commit 4483411 (2026-08-23); author and State pattern specified",
-        "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified"
+        "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified",
+        "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved"
       ],
       "commits": [
         "3fec9f5"
       ],
       "exceptions": [
         "String construction already occurred under noexcept constructor; no additional exception guarantee introduced",
-        "Known ColliderBase Windows macro prerequisite inherited through Combat trace support",
         "Header retains Combat include because contact window and shared trace types require complete definitions"
       ]
     },
@@ -745,7 +745,7 @@
       ],
       "commits": [
         "1fd5709",
-        "subject: refactor: PlayerStateBaseのID取得をnoexceptへ統一"
+        "9d93c1e"
       ],
       "exceptions": [
         "GetPlayer returns a mutable non-owning pointer for existing state operations"
@@ -1841,12 +1841,31 @@
         "ColliderBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
+      "status": "committed",
+      "reviewed_classes": [
+        "ColliderBase"
+      ],
+      "verification": [
+        "Final Debug/Release x64 ClCompile exit 0 without compiler warnings or errors after correcting one QA reference",
+        "13-row old/current CPU differential probe identical: sizeof=80/alignof=8, yaw offset positions, activation edges, shared attack source, masks, attack amount and event add/clear",
+        "ColliderBase and Combat standalone header compile without PCH or forced Windows include passed /W3 /WX (NOMINMAX)",
+        "11 consumer files contain only GetActive to IsActive rename; camera GetActive calls retained",
+        "All 7 explicit header defaults plus implicit event vector moved to constructor after owner argument; member order/types preserved",
+        "Friend declarations moved before first access label; virtual destruction/copy prohibitions retained",
+        "AddCollisionInfo noexcept removed because vector push_back may allocate; no collision computation changed",
+        "Position/offset method math identical except explicitly initialized result; no SIMD signature changed",
+        "Both public enum numeric ranges/base widths retained; unused nested eShapeType sentinel renamed _MAX",
+        "UTF-8 BOM on all 13 touched C++ files and diff --check passed; full link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: ColliderBaseの初期化とAPIを整理"
+      ],
       "exceptions": [
-        "Observed during Combat standalone header probe: DEFINE_ENUM_FLAG_OPERATORS not defined without Windows.h/PCH; product Debug/Release compile succeeds. Revisit self-contained includes during this class review."
+        "Public shape enum remains uint32_t to preserve existing layout/ABI; narrowing is not required by 8-bit guideline",
+        "Friend access is needed for protected double dispatch across sibling shape types",
+        "Per-frame collision vector growth remains unmeasured; removing noexcept does not optimize allocation",
+        "Out-of-memory failure injection not performed; resource failure may now propagate rather than terminate at AddCollisionInfo",
+        "Global collision-group flags tracked separately; Win32 compilation not performed"
       ]
     },
     {
@@ -4553,6 +4572,26 @@
       "commits": [],
       "exceptions": [
         "Preserve aggregate initialization callsites when reviewing data structures"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Core/ColliderBase.h#CollisionGroup",
+      "files": [
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Core/ColliderBase.h"
+      ],
+      "declarations": [
+        "eCollisionGroup",
+        "DEFINE_ENUM_FLAG_OPERATORS"
+      ],
+      "discovery": "Global bitmask declarations separated from ColliderBase class review",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [
+        "Original values/underlying type unchanged in ColliderBase class refactor"
+      ],
+      "commits": [],
+      "exceptions": [
+        "Bitmask all-bits value is not an enum count; preserve 32-bit masks"
       ]
     }
   ]

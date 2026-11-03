@@ -50,7 +50,7 @@ CapsuleCollider::Pose CapsuleCollider::GetMotionStart() const noexcept
 
 bool CapsuleCollider::SetMotionBreak(const Pose& Before, const Pose& After, float FrameFraction) noexcept
 {
-	m_HasMotionBreak = IsVertical() && GetActive() && IsFinitePose(Before) && IsFinitePose(After) &&
+	m_HasMotionBreak = IsVertical() && IsActive() && IsFinitePose(Before) && IsFinitePose(After) &&
 		std::isfinite(FrameFraction) && FrameFraction >= 0.0f && FrameFraction <= 1.0f;
 	if (!m_HasMotionBreak) { return false; }
 	m_BeforeMotionBreak = Before;
@@ -62,7 +62,7 @@ bool CapsuleCollider::SetMotionBreak(const Pose& Before, const Pose& After, floa
 
 bool CapsuleCollider::HasMotionBreak() const noexcept
 {
-	return m_HasMotionBreak && GetActive() && IsVertical() && CanReceiveSweep() &&
+	return m_HasMotionBreak && IsActive() && IsVertical() && CanReceiveSweep() &&
 		m_MotionBreakActivationId == GetActivationId();
 }
 
@@ -89,7 +89,7 @@ void CapsuleCollider::RecordPreviousPose() noexcept
 {
 	m_PreviousPose = GetPose();
 	m_PreviousPoseRecorded = true;
-	m_PreviousPoseValid = GetActive() && IsVertical() && IsFinitePose(m_PreviousPose);
+	m_PreviousPoseValid = IsActive() && IsVertical() && IsFinitePose(m_PreviousPose);
 	m_PreviousActivationId = GetActivationId();
 	m_HasMotionBreak = false;
 	// 全ペアの判定が終わるまで軌道を残し、次のフレームへは再送しない.
@@ -105,7 +105,7 @@ void CapsuleCollider::ClearSampledTrace() noexcept
 
 std::span<const CapsuleCollider::SegmentSample> CapsuleCollider::GetSampledTrace() const noexcept
 {
-	if (!m_HasSampledTrace || !GetActive() || !GetAttackSource()->GetActive() ||
+	if (!m_HasSampledTrace || !IsActive() || !GetAttackSource()->IsActive() ||
 		m_TraceActivationId != GetActivationId()) { return {}; }
 	return { m_TraceSamples.data(), m_TraceSampleCount };
 }
@@ -116,7 +116,7 @@ bool CapsuleCollider::SetSampledTrace(std::span<const SegmentSample> Samples) no
 	// 不正な要求でも通常の最終姿勢へ戻して当てない.
 	m_HasSampledTrace = true;
 	m_TraceActivationId = GetActivationId();
-	if (!GetActive() || !GetAttackSource()->GetActive() || Samples.empty() || Samples.size() > MaximumTraceSamples) { return false; }
+	if (!IsActive() || !GetAttackSource()->IsActive() || Samples.empty() || Samples.size() > MaximumTraceSamples) { return false; }
 	float previous_fraction = -1.0f;
 	const SegmentSample* p_previous = nullptr;
 	for (const SegmentSample& sample : Samples)

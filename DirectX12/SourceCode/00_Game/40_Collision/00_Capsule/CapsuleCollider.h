@@ -46,7 +46,7 @@ public:
 	bool IsVertical() const noexcept { return m_LocalAxis.x == 0.0f && m_LocalAxis.z == 0.0f; }
 	void SetVerticalSweep(const Pose& Begin) noexcept;
 	void ClearVerticalSweep() noexcept { m_HasVerticalSweep = false; }
-	bool IsVerticalSweepActive() const noexcept { return m_HasVerticalSweep && GetActive() && IsVertical() && m_SweepActivationId == GetActivationId(); }
+	bool IsVerticalSweepActive() const noexcept { return m_HasVerticalSweep && IsActive() && IsVertical() && m_SweepActivationId == GetActivationId(); }
 	Pose GetMotionStart() const noexcept;
 	bool SetMotionBreak(const Pose& Before, const Pose& After, float FrameFraction) noexcept;
 	bool HasMotionBreak() const noexcept;
