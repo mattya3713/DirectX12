@@ -7,13 +7,6 @@
 #include "json/json.hpp"
 #include "99_Utility/Math/Easing/Easing.h"
 
-/**********************************************************************************
-* @author    : Coder(閃斬 Production Loop).
-* @date      : 2026/08/23.
-* @brief     : カットシーンのデータ構造(トラック=1件の演出要素, イベント=1本の
-*            : カットシーン)とJSON変換.
-**********************************************************************************/
-
 enum class eCutSceneTrackType
 {
 	Camera = 0,
@@ -27,7 +20,11 @@ enum class eCutSceneTargetMode
 	ExistingInstance = 1,  // TargetKey("Player"/"Boss")でServiceLocatorから実インスタンスを解決する.
 };
 
-// トラック内の1キーフレーム. Time間隔を前キーフレームからのEasingタイプで補間する.
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : カットシーンのキーフレーム.
+**********************************************************************************/
 struct CutSceneKeyframe
 {
 	float Time = 0.0f;
@@ -40,7 +37,11 @@ struct CutSceneKeyframe
 	MyEasing::Type Easing = MyEasing::Type::Liner;
 };
 
-// 1件分の演出要素(Camera/SkinMesh/Sound).
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : カットシーンのトラック.
+**********************************************************************************/
 struct CutSceneTrack
 {
 	eCutSceneTrackType Type = eCutSceneTrackType::Camera;
@@ -61,7 +62,11 @@ struct CutSceneTrack
 	float EndTime() const noexcept;
 };
 
-// 1本のカットシーン(複数トラック).
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : カットシーンの再生データ.
+**********************************************************************************/
 struct CutSceneEvent
 {
 	std::string Name;
@@ -72,6 +77,12 @@ struct CutSceneEvent
 	void RecalculateDuration() noexcept;
 };
 
-// JSON変換(FileManager::JsonLoad/JsonSaveと組み合わせて使う).
+// カットシーンデータをJSONへ変換する.
 nlohmann::json CutSceneEventToJson(const CutSceneEvent& Event);
+/**********************************************************
+* @brief     : JSONからカットシーンデータを読み取る.
+* @param[in] : JsonData 読み取るJSON.
+* @param[out]: OutEvent 読み取り先.
+* @return    : bool     読み取りに成功した場合はtrue.
+**********************************************************/
 bool CutSceneEventFromJson(const nlohmann::json& JsonData, CutSceneEvent& OutEvent);

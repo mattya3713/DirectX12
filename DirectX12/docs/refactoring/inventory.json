@@ -3086,11 +3086,11 @@
         "CutSceneTrack"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["CutSceneKeyframe", "CutSceneTrack", "CutSceneEvent"],
+      "verification": ["Comment-only diff inspected; Debug/Release x64 ClCompile passed"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Aggregate member defaults preserved for existing initialization", "Editor allows out-of-order keyframe times while EndTime and playback assume ordered frames; potential issue requires reproduction and handling of equal times", "JSON malformed type handling not yet verified"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.h",
