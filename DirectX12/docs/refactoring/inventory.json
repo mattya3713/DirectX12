@@ -4732,11 +4732,18 @@
         "EditorCommandStack"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": [
+        "EditorCommandStack"
+      ],
+      "verification": [
+        "Reviewed execute, undo, redo, keyboard handling and timeline/UI/tree command callers; explicit stack initialization and comment updated",
+        "Debug/Release x64 ClCompile succeeded without reported warnings; BOM and diff checked; interactive editor and exception handling not tested"
+      ],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "Command exceptions or allocation failure after an operation can leave data and history out of sync; recovery semantics require targeted tests; interactive editor not verified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/EditorFramework/IEditorCommand.h",

@@ -1,20 +1,26 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <memory>
 #include <vector>
 
 #include "IEditorCommand.h"
 /**********************************************************************************
-* @date      : 2026-08-23.
-* @brief     : エディタ共通のUndo/Redoスタック.
-*            : Execute()でコマンドを積んで即実行し、Ctrl+Z/Ctrl+Yで取り消し・
-*            : やり直しを行える。ImGui利用のエディタから毎フレーム
-*            : HandleShortcuts()を呼んでもらう想定.
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : エディタの操作履歴を管理する.
+* @pattern   : Command.
 **********************************************************************************/
 
 class EditorCommandStack final
 {
 public:
+	EditorCommandStack()
+		: m_UndoStack {}
+		, m_RedoStack {}
+	{
+	}
+
 	// コマンドをExecuteしてUndoスタックへ積む(Redoスタックはクリアされる).
 	void Execute(std::unique_ptr<IEditorCommand> Command);
 
@@ -35,8 +41,8 @@ public:
 	bool CanRedo() const noexcept { return !m_RedoStack.empty(); }
 
 	// デバッグ表示用: 現在のスタック深さ.
-	size_t GetUndoDepth() const noexcept { return m_UndoStack.size(); }
-	size_t GetRedoDepth() const noexcept { return m_RedoStack.size(); }
+	std::size_t GetUndoDepth() const noexcept { return m_UndoStack.size(); }
+	std::size_t GetRedoDepth() const noexcept { return m_RedoStack.size(); }
 
 private:
 	std::vector<std::unique_ptr<IEditorCommand>>	m_UndoStack; // 過去に実行したコマンド(末尾=最新).
