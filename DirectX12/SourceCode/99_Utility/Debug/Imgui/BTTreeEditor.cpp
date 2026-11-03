@@ -122,6 +122,8 @@ void BTTreeEditor::DrawSelectedPanel()
 		Mutate("名前変更", [&SelectedId = m_SelectedId, new_name](BTTreeModel& model) {
 			if (BTNodeDesc* p_node = model.Find(SelectedId)) { p_node->Name = new_name; }
 		});
+		p_selected = m_Model.Find(m_SelectedId);
+		if (!p_selected) { return; }
 	}
 
 	// Decorator専用プロパティ.
@@ -134,6 +136,8 @@ void BTTreeEditor::DrawSelectedPanel()
 			Mutate("変換ルール変更", [&SelectedId = m_SelectedId, mode](BTTreeModel& model) {
 				if (BTNodeDesc* p_node = model.Find(SelectedId)) { p_node->DecoratorMode = mode; }
 			});
+			p_selected = m_Model.Find(m_SelectedId);
+			if (!p_selected) { return; }
 		}
 
 		int retry = static_cast<int>(p_selected->MaxRetry);
@@ -145,6 +149,8 @@ void BTTreeEditor::DrawSelectedPanel()
 				Mutate("リトライ回数変更", [&SelectedId = m_SelectedId, retry](BTTreeModel& model) {
 					if (BTNodeDesc* p_node = model.Find(SelectedId)) { p_node->MaxRetry = static_cast<std::uint32_t>(retry); }
 				});
+				p_selected = m_Model.Find(m_SelectedId);
+				if (!p_selected) { return; }
 			}
 		}
 	}

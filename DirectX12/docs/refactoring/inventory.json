@@ -4747,11 +4747,11 @@
         "BTTreeEditor"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["BTTreeEditor"],
+      "verification": ["Debug/Release x64 ClCompile passed after selection pointer refresh"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Potential stale node pointer after snapshot command execution addressed; GUI edit/undo runtime path not reproduced or tested", "Header and remaining model ownership review pending"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/CombatDebugHud.h",
