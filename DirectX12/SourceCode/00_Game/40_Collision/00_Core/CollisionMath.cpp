@@ -620,28 +620,24 @@ CollisionInfo TestBoxVsCapsule(const BoxCollider& Box, const CapsuleCollider& Ca
 	const DirectX::XMFLOAT3& size  = Box.GetSize();
 	const float half_y = size.y * 0.5f;
 
-	// 高さ(Y)方向の区間オーバーラップ判定.
+	// 箱とカプセル中心線の高さ範囲.
 	const float box_min_y     = DirectX::XMVectorGetY(v_box_center) - half_y;
 	const float box_max_y     = DirectX::XMVectorGetY(v_box_center) + half_y;
 	const float capsule_min_y = std::min(DirectX::XMVectorGetY(p1), DirectX::XMVectorGetY(p2));
 	const float capsule_max_y = std::max(DirectX::XMVectorGetY(p1), DirectX::XMVectorGetY(p2));
 
-	if (std::min(box_max_y, capsule_max_y) - std::max(box_min_y, capsule_min_y) < 0.0f)
-	{
-		return info; // 高さで分離.
-	}
-
 	// 鉛直カプセルなので、水平面の判定は中心線の片端だけでよい.
 	const DirectX::XMVECTOR to_capsule = DirectX::XMVectorSubtract(p1, v_box_center);
 	const float local_x = std::clamp(DirectX::XMVectorGetX(DirectX::XMVector3Dot(to_capsule, axis_x)), -size.x * 0.5f, size.x * 0.5f);
 	const float local_z = std::clamp(DirectX::XMVectorGetX(DirectX::XMVector3Dot(to_capsule, axis_z)), -size.z * 0.5f, size.z * 0.5f);
-	const float clamped_y = std::clamp(DirectX::XMVectorGetY(v_box_center), capsule_min_y, capsule_max_y);
+	const float capsule_y = std::clamp(DirectX::XMVectorGetY(v_box_center), capsule_min_y, capsule_max_y);
+	const float box_y = std::clamp(capsule_y, box_min_y, box_max_y);
 
 	DirectX::XMVECTOR closest_on_box = DirectX::XMVectorAdd(v_box_center, DirectX::XMVectorScale(axis_x, local_x));
 	closest_on_box = DirectX::XMVectorAdd(closest_on_box, DirectX::XMVectorScale(axis_z, local_z));
-	closest_on_box = DirectX::XMVectorSetY(closest_on_box, clamped_y);
+	closest_on_box = DirectX::XMVectorSetY(closest_on_box, box_y);
 
-	const DirectX::XMVECTOR closest_on_capsule = DirectX::XMVectorSetY(p1, clamped_y);
+	const DirectX::XMVECTOR closest_on_capsule = DirectX::XMVectorSetY(p1, capsule_y);
 
 	const DirectX::XMVECTOR v_shortest = DirectX::XMVectorSubtract(closest_on_capsule, closest_on_box); // Box -> Capsule方向.
 	const float dist_sq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_shortest));

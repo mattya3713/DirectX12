@@ -2483,15 +2483,21 @@
       "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Core/CollisionMath.h",
       "files": [
         "DirectX12/SourceCode/00_Game/40_Collision/00_Core/CollisionMath.h",
-        "DirectX12/SourceCode/00_Game/40_Collision/00_Core/CollisionMath.cpp"
+        "DirectX12/SourceCode/00_Game/40_Collision/00_Core/CollisionMath.cpp",
+        "DirectX12/Tools/Tests/BoxCapsuleContactTest.cpp"
       ],
       "declarations": [],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
+      "verification": [
+        "Reproduced missed box contact with vertical capsule hemisphere; fixed closest points along Y; standalone test passed upper/lower contact, side contact and corner/separated misses; Debug/Release x64 ClCompile passed",
+        "Historical blade test needs renamed APIs; temporary adapted copy reached 205740 checks, but HotPath failed identically against HEAD baseline and modified code"
+      ],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "Historical blade test remains failing at trace hot path (allocation or contact not isolated), including baseline; game runtime and collision visual alignment not verified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Core/HitEvent.h",
