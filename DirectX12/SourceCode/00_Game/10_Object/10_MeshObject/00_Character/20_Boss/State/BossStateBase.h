@@ -19,7 +19,7 @@ public:
 	~BossStateBase() override = default;
 
 	// StateIDの設定.
-	virtual BossState::eID GetStateID() const = 0;
+	virtual BossState::eID GetStateID() const noexcept = 0;
 
 protected:
 	// 名前を指定してアニメーションを再生.

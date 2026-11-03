@@ -1209,7 +1209,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: ParryReactionの初期化とコメントを整理"
+        "5ae6272"
       ],
       "exceptions": [
         "Private phase enum retained; changed base to uint8_t with size/alignment check, not a claim of general ABI compatibility",
@@ -1236,13 +1236,16 @@
         "Release x64 ClCompile: exit 0, no compiler diagnostics",
         "All 7 method implementations unchanged after comments/whitespace removal",
         "Header declaration order, Doxygen parameters, ownership and inherited copy prohibition reviewed",
-        "Full link and runtime not verified"
+        "Full link and runtime not verified",
+        "Follow-up: all 13 derived GetStateID implementations inspected and are literal enum returns declared noexcept",
+        "Follow-up: base GetStateID noexcept added; all Boss state translation units Debug/Release ClCompile exit 0 without warnings or errors",
+        "Follow-up: UTF-8 BOM and diff --check passed; full link/runtime remain unverified"
       ],
       "commits": [
-        "1dbac6f"
+        "1dbac6f",
+        "subject: refactor: BossStateBaseのID取得をnoexceptへ統一"
       ],
       "exceptions": [
-        "Pure virtual GetStateID keeps its existing exception contract until derived implementations are reviewed",
         "Animation methods retain existing exception specifications; called animation operations are not proven nonthrowing"
       ]
     },
