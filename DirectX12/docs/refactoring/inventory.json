@@ -5230,7 +5230,8 @@
         "StringEncodingTest /MDd /W4 /WX passed; non-ASCII roundtrip is checked if the current thread code page can represent it",
         "ExtractAmount refactor: StringExtractTest /MDd /W4 /WX passed including false, unknown and incomplete types; Debug/Release ClCompile exit 0",
         "ExtractLine test covered first, middle, out-of-range and negative indices with /MDd /W4 /WX; Debug/Release ClCompile passed",
-        "Stof and Stob tests passed for normal, invalid and out-of-range inputs; Debug/Release ClCompile exit 0"
+        "Stof and Stob tests passed for normal, invalid and out-of-range inputs; Debug/Release ClCompile exit 0",
+        "StringExtractTest /MDd /W4 /WX passed and Debug/Release x64 ClCompile completed after shared header change"
       ],
       "commits": [
         "cb5946b",
@@ -5239,12 +5240,14 @@
         "34ed975",
         "202a9ce",
         "d2c6cb9",
-        "subject: test: 文字列から数値と真偽値への変換を確認"
+        "3600514",
+        "subject: refactor: 文字列操作の宣言を整理"
       ],
       "exceptions": [
         "Other String functions and header conventions remain to review",
         "UTF16ToUTF8 uses thread code page but PMX UTF8 strings pass through unconverted; PMX texture loading decodes with thread code page, so changing only conversion can break path compatibility",
-        "Windows conversion failure paths and actual PMX runtime paths not verified"
+        "Windows conversion failure paths and actual PMX runtime paths not verified",
+        "ToString/FromString templates are defined only in cpp and have no discovered external callers; linkage and API review remains"
       ]
     },
     {

@@ -20,7 +20,12 @@ namespace MyString {
 	// 特定の行の値を取り出す.
 	std::string ExtractAmount(const std::string& str);
 
-	// 特定の行を取り出す.
+	/**
+	 * @brief : 指定した行を取り出す.
+	 * @param str : 対象の文字列.
+	 * @param Line : 行番号(0から開始).
+	 * @return : 指定行. 行が無い場合は空文字列.
+	 */
 	std::string ExtractLine(const std::string& str, int Line);
 
 	// 文字列をfloatへ変換.

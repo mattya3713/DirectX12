@@ -17,7 +17,7 @@ namespace MyString
 	T FromString(const std::string& str)
 	{
 		std::stringstream ss(str);
-		T value;
+		T value {};
 		ss >> value;
 		return value;
 	}
@@ -65,24 +65,20 @@ namespace MyString
 	float Stof(std::string str)
 	{
 		try {
-			// std::stof を使って文字列から浮動小数点数に変換.
 			return std::stof(str);
 		}
 		catch (const std::invalid_argument& e) {
-			// 無効な引数が渡された場合の例外処理.
 			std::cerr << "引数無効だぜ: " << e.what() << std::endl;
 		}
 		catch (const std::out_of_range& e) {
 			std::cerr << "数値が範囲外だぜ: " << e.what() << std::endl;
 		}
-		// エラーが発生した場合はデフォルトで 0.0 を返す.
 		return 0.0f;
 	}
 
 	// 文字列をboolへ変換.
 	bool Stob(std::string str)
 	{
-		// 文字列がtrueか1ならtrueを返す.
 		return (str == "true" || str == "1");
 	}
 
