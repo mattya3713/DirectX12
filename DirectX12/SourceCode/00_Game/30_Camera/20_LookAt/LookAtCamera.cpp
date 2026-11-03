@@ -1,6 +1,8 @@
 ﻿#include "stdafx.h"
 #include "LookAtCamera.h"
 
+#include <algorithm>
+
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 
 namespace {
@@ -9,6 +11,7 @@ namespace {
 	constexpr float PITCH_LIMIT         = DirectX::XM_PIDIV2 * 0.95f;
 }
 
+// 初期化.
 LookAtCamera::LookAtCamera()
 	: CameraBase{}
 	, m_Pivot		{ 0.0f, 0.0f, 0.0f }
@@ -17,25 +20,12 @@ LookAtCamera::LookAtCamera()
 {
 }
 
+// 終了.
 LookAtCamera::~LookAtCamera()
 {
 }
 
-void LookAtCamera::SetPivot(const DirectX::XMFLOAT3& Pivot) noexcept
-{
-	m_Pivot = Pivot;
-}
-
-void LookAtCamera::SetDistance(float Distance) noexcept
-{
-	m_Distance = Distance;
-}
-
-void LookAtCamera::SetOrbitSpeed(float Speed) noexcept
-{
-	m_OrbitSpeed = Speed;
-}
-
+// 周回位置の更新.
 void LookAtCamera::Update()
 {
 	const float delta_time = GameTime::GetDeltaTime();
@@ -69,4 +59,22 @@ void LookAtCamera::Update()
 	SetLook(m_Pivot);
 
 	UpdateViewProjection();
+}
+
+// 周回中心の設定.
+void LookAtCamera::SetPivot(const DirectX::XMFLOAT3& Pivot) noexcept
+{
+	m_Pivot = Pivot;
+}
+
+// 周回距離の設定.
+void LookAtCamera::SetDistance(float Distance) noexcept
+{
+	m_Distance = Distance;
+}
+
+// 周回速度の設定.
+void LookAtCamera::SetOrbitSpeed(float Speed) noexcept
+{
+	m_OrbitSpeed = Speed;
 }

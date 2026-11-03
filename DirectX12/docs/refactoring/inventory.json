@@ -2176,11 +2176,20 @@
         "LookAtCamera"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "LookAtCamera"
+      ],
+      "verification": [
+        "Constructor, orbit input, pitch limit and camera update reviewed; no calculation or input behavior changed",
+        "Debug x64 ClCompile exit 0; no warnings in minimal output; full link and runtime not tested"
+      ],
+      "commits": [
+        "subject: refactor: 注視カメラの定義順を整理"
+      ],
+      "exceptions": [
+        "No SourceCode construction sites found; behavior and keyboard interaction not tested at runtime"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/30_Camera/30_Debug/DebugCamera.h",
