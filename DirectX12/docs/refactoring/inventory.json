@@ -2458,11 +2458,19 @@
         "HitEvent"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "HitEvent"
+      ],
+      "verification": [
+        "Reviewed CollisionInfo conversion and Character::ApplyDamage; comment-only change; field types, order and defaults retained; BOM and diff checked; no new build or runtime test"
+      ],
+      "commits": [
+        "subject: docs: 被弾情報の説明を整理"
+      ],
+      "exceptions": [
+        "Field initializers retained to preserve default aggregate state"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/40_Collision/10_Sphere/SphereCollider.h",
