@@ -16,18 +16,20 @@ void CloseFrameWaitTimer(void* p_timer) noexcept
 
 thread_local float GameTime::s_DeltaScale = 1.0f;
 
+// スコープ内の時間倍率を適用.
 GameTime::ScopedDeltaScale::ScopedDeltaScale(float Scale) noexcept
-    : m_PreviousScale{ GameTime::s_DeltaScale }
+	: m_PreviousScale	{ GameTime::s_DeltaScale }
 {
-    const float combined_scale = m_PreviousScale * Scale;
-    if (std::isfinite(Scale) && Scale > 0.0f && std::isfinite(combined_scale) && combined_scale > 0.0f) {
-        GameTime::s_DeltaScale = combined_scale;
-    }
+	const float combined_scale = m_PreviousScale * Scale;
+	if (std::isfinite(Scale) && Scale > 0.0f && std::isfinite(combined_scale) && combined_scale > 0.0f) {
+		GameTime::s_DeltaScale = combined_scale;
+	}
 }
 
+// 適用前の時間倍率へ戻す.
 GameTime::ScopedDeltaScale::~ScopedDeltaScale() noexcept
 {
-    GameTime::s_DeltaScale = m_PreviousScale;
+	GameTime::s_DeltaScale = m_PreviousScale;
 }
 
 GameTime::GameTime()

@@ -9,6 +9,12 @@
 class GameTime final
 {
 public:
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : スコープ内だけ時間倍率を掛け、終了時に元へ戻す.
+	* @pattern   : Scope Guard.
+	**********************************************************************************/
 	class ScopedDeltaScale final
 	{
 	public:
@@ -17,11 +23,11 @@ public:
 
 		ScopedDeltaScale(const ScopedDeltaScale&) = delete;
 		ScopedDeltaScale& operator=(const ScopedDeltaScale&) = delete;
-		ScopedDeltaScale(ScopedDeltaScale&&) = delete;
+		ScopedDeltaScale(ScopedDeltaScale&&)      = delete;
 		ScopedDeltaScale& operator=(ScopedDeltaScale&&) = delete;
 
 	private:
-		float m_PreviousScale;
+		float m_PreviousScale; // 適用前のスレッド内時間倍率.
 	};
 
 	GameTime();

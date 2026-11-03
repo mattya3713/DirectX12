@@ -95,10 +95,9 @@
         "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.cpp"
       ],
       "declarations": [
-        "GameTime",
-        "ScopedDeltaScale"
+        "GameTime"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
+      "discovery": "GameTime; nested ScopedDeltaScale tracked separately",
       "status": "not_started",
       "reviewed_classes": [],
       "verification": [],
@@ -303,7 +302,7 @@
         "UTF-8 BOM on both sources and diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: SceneManagerの初期化とデバッグ処理を整理"
+        "4319f26"
       ],
       "exceptions": [
         "Enum width changes internal member offsets despite unchanged overall size/alignment; no serialization/raw object ABI use found, consumers recompiled",
@@ -4710,6 +4709,35 @@
       "commits": [],
       "exceptions": [
         "Preserve brace initialization and SegmentSample FrameFraction default=1 when reviewing"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.h#ScopedDeltaScale",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.h",
+        "DirectX12/SourceCode/00_Game/00_GameLoop/Time/Time.cpp"
+      ],
+      "declarations": [
+        "GameTime::ScopedDeltaScale"
+      ],
+      "discovery": "Nested scope guard separated for per-class review/commit",
+      "status": "committed",
+      "reviewed_classes": [
+        "GameTime::ScopedDeltaScale"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; time and Boss consumers rebuilt",
+        "Both full files have identical non-comment code after whitespace normalization",
+        "Existing final/explicit/noexcept, deleted copy/move, saved scale initialization and destructor restore verified",
+        "Missing class creation date established from introduction commit 2370ed4 (2026-11-02); Scope Guard behavior verified at Boss.cpp use",
+        "UTF-8 BOM on both sources and diff --check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: ScopedDeltaScaleのコメントと整列を統一"
+      ],
+      "exceptions": [
+        "Nested class retained with GameTime to encapsulate private thread_local scale",
+        "GameTime class itself remains unreviewed/not_started; this does not certify the whole Time file"
       ]
     }
   ]
