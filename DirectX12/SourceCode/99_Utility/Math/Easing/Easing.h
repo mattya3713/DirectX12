@@ -54,7 +54,7 @@ namespace MyEasing {
     * @brief     : 対応したEasing関数を実行.
     * @param[in] : Type    イージングの種類.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -67,7 +67,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 等速直線運動.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -78,7 +78,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初はゆっくり、後半は速く加速する.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -89,7 +89,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初は速く、徐々に減速し終わりがゆっくりになる.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -100,7 +100,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 始めと終わりがゆっくりで、中間が速い動き.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -111,7 +111,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 加速しながら動く、最初は遅く後半で急激に速くなる.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -122,7 +122,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初は速く、後半で急激に減速する.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -133,7 +133,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初と最後でゆっくりし、中間で急速に動く.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -144,7 +144,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初は非常にゆっくり、後半で急速に動く.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -155,7 +155,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初に急速に動き、後半はゆっくり減速する.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -166,7 +166,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 始めと終わりはゆっくりで、中間は急速に動く.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -177,7 +177,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 徐々に加速し、終わり際に急速に動く.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -188,7 +188,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初に急速に動き、後半は徐々に減速する.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -199,7 +199,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初と最後がゆっくりで、中間が非常に速くなる.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -210,7 +210,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初は非常にゆっくり、後半で急激に加速する.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -221,7 +221,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初に急激に動き、後半は非常にゆっくりになる.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -232,7 +232,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 始めと終わりはゆっくりで、中間は急激に動く.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -243,7 +243,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初はほとんど動かず、後半で急速に動き始める.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -254,7 +254,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初に急速に動き、後半は急激に減速する.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -265,7 +265,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 始めと終わりがゆっくりで、中間は急激に動く.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -274,9 +274,9 @@ namespace MyEasing {
     inline void InOutExpo(float Time, float MaxTime, T Start, T End, T& Out);
 
     /**********************************************************
-    * @brief     : 最初はゆっくり動き、後半は急激に加速し、最後に減速する.
+    * @brief     : 円弧に沿って加速する.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -287,7 +287,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初に急速に動き、後半でゆっくり動く.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -296,9 +296,9 @@ namespace MyEasing {
     inline void OutCirc(float Time, float MaxTime, T Start, T End, T& Out);
 
     /**********************************************************
-    * @brief     : 始めはゆっくり、後半は急速に加速し、最後に再び減速する.
+    * @brief     : 円弧に沿って加速し、後半で減速する.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -307,9 +307,9 @@ namespace MyEasing {
     inline void InOutCirc(float Time, float MaxTime, T Start, T End, T& Out);
 
     /**********************************************************
-    * @brief     : 始めに動きが少なく、後半で急速に動き始める、再び減速する.
+    * @brief     : 始点から一度逆へ動いて加速する.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -318,9 +318,9 @@ namespace MyEasing {
     inline void InBack(float Time, float MaxTime, T Start, T End, T& Out);
 
     /**********************************************************
-    * @brief     : 始めは急速に動き、後半で動きが減速する.
+    * @brief     : 終点を一度通り過ぎて戻る.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -329,9 +329,9 @@ namespace MyEasing {
     inline void OutBack(float Time, float MaxTime, T Start, T End, T& Out);
 
     /**********************************************************
-    * @brief     : 始めと終わりがゆっくりで、中間が急激に加速し、最後に再び減速する.
+    * @brief     : 始点から逆へ動き、終点を通り過ぎて戻る.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -340,9 +340,9 @@ namespace MyEasing {
     inline void InOutBack(float Time, float MaxTime, T Start, T End, T& Out);
 
     /**********************************************************
-    * @brief     : 最初は少し動き、後半で弾むような動きになる.
+    * @brief     : 振幅を増やしながら振動して進む.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -353,7 +353,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初は急速に動き、後半で弾むような動きになる.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -362,9 +362,9 @@ namespace MyEasing {
     inline void OutElastic(float Time, float MaxTime, T Start, T End, T& Out);
 
     /**********************************************************
-    * @brief     : 始めはゆっくりで、中間で弾むような動きになり、最後に再びゆっくり減速する.
+    * @brief     : 振動しながら進み、終点で収まる.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -373,9 +373,9 @@ namespace MyEasing {
     inline void InOutElastic(float Time, float MaxTime, T Start, T End, T& Out);
 
     /**********************************************************
-    * @brief     : 最初はほとんど動かず、後半で跳ねるような動きになる.
+    * @brief     : 始点で跳ねてから進む.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -386,7 +386,7 @@ namespace MyEasing {
     /**********************************************************
     * @brief     : 最初に急速に動き、後半で跳ねるような動きになる.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.
@@ -395,9 +395,9 @@ namespace MyEasing {
     inline void OutBounce(float Time, float MaxTime, T Start, T End, T& Out);
 
     /**********************************************************
-    * @brief     : 始めと終わりがゆっくりで、中間が跳ねるような動きになる.
+    * @brief     : 始点と終点で跳ねる.
     * @param[in] : Time    経過時間.
-    * @param[in] : MaxTime 所要時間. Timeと同じ単位.
+    * @param[in] : MaxTime 所要時間. 0以外でTimeと同じ単位.
     * @param[in] : Start   開始値.
     * @param[in] : End     終了値.
     * @param[out]: Out     計算結果.

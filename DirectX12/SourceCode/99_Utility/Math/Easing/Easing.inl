@@ -89,48 +89,48 @@ namespace MyEasing {
     template<typename T>
     void Liner(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * t;
     }
 
     template<typename T>
     void InSine(float Time, float MaxTime, T Start, T End, T& Out) {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * (1 - std::cos(t * (PI_F * 0.5f)));
     }
 
     template<typename T>
     void OutSine(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * std::sin(t * (PI_F * 0.5f));
     }
 
     template<typename T>
     void InOutSine(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * (-(std::cos(PI_F * t) - 1) * 0.5f);
     }
 
     template<typename T>
     void InQuad(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * t * t;
     }
 
     template<typename T>
     void OutQuad(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * t * (2 - t);
     }
 
     template<typename T>
     void InOutQuad(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         if (t < 0.5f) { Out = Start + (End - Start) * 2 * t * t; return; }
         Out = Start + (End - Start) * (-1 + (4 - 2 * t) * t);
     }
@@ -138,14 +138,14 @@ namespace MyEasing {
     template<typename T>
     void InCubic(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * t * t * t;
     }
 
     template<typename T>
     void OutCubic(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         t--;
         Out = Start + (End - Start) * (t * t * t + 1);
     }
@@ -153,7 +153,7 @@ namespace MyEasing {
     template<typename T>
     void InOutCubic(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         if (t < 0.5f) { Out = Start + (End - Start) * 4 * t * t * t; return; }
         t -= 1;
         Out = Start + (End - Start) * (t * t * t * 4 + 1);
@@ -162,14 +162,14 @@ namespace MyEasing {
     template<typename T>
     void InQuart(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * t * t * t * t;
     }
 
     template<typename T>
     void OutQuart(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         t--;
         Out = Start + (End - Start) * (1 - t * t * t * t);
     }
@@ -177,7 +177,7 @@ namespace MyEasing {
     template<typename T>
     void InOutQuart(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         if (t < 0.5f) { Out = Start + (End - Start) * 8 * t * t * t * t; return; }
         t -= 1;
         Out = Start + (End - Start) * (1 - 8 * t * t * t * t);
@@ -186,14 +186,14 @@ namespace MyEasing {
     template<typename T>
     void InQuint(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * t * t * t * t * t;
     }
 
     template<typename T>
     void OutQuint(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         t--;
         Out = Start + (End - Start) * (t * t * t * t * t + 1);
     }
@@ -201,7 +201,7 @@ namespace MyEasing {
     template<typename T>
     void InOutQuint(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         if (t < 0.5f) { Out = Start + (End - Start) * 16 * t * t * t * t * t; return; }
         t -= 1;
         Out = Start + (End - Start) * (t * t * t * t * t * 16 + 1);
@@ -210,21 +210,21 @@ namespace MyEasing {
     template<typename T>
     void InExpo(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * (t == 0 ? 0 : std::pow(2.0f, 10 * (t - 1)));
     }
 
     template<typename T>
     void OutExpo(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * (t == 1 ? 1 : 1 - std::pow(2.0f, -10 * t));
     }
 
     template<typename T>
     void InOutExpo(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         if (t == 0) { Out = Start; return; }
         if (t == 1) { Out = End; return; }
         if (t < 0.5f) { Out = Start + (End - Start) * 0.5f * std::pow(2.0f, 10 * (2 * t - 1)); return; }
@@ -234,14 +234,14 @@ namespace MyEasing {
     template<typename T>
     void InCirc(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * (1 - std::sqrt(1 - t * t));
     }
 
     template<typename T>
     void OutCirc(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         t--;
         Out = Start + (End - Start) * std::sqrt(1 - t * t);
     }
@@ -249,7 +249,7 @@ namespace MyEasing {
     template<typename T>
     void InOutCirc(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         if (t < 0.5f) { Out = Start + (End - Start) * 0.5f * (1 - std::sqrt(1 - 4 * t * t)); return; }
         t = t * 2 - 2;
         Out = Start + (End - Start) * 0.5f * (std::sqrt(1 - t * t) + 1);
@@ -258,16 +258,16 @@ namespace MyEasing {
     template<typename T>
     void InBack(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        const float s = 1.70158f;
-        float t = Time / MaxTime;
+        const float s{ 1.70158f };
+        float t{ Time / MaxTime };
         Out = Start + (End - Start) * t * t * ((s + 1) * t - s);
     }
 
     template<typename T>
     void OutBack(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        const float s = 1.70158f;
-        float t = Time / MaxTime;
+        const float s{ 1.70158f };
+        float t{ Time / MaxTime };
         t--;
         Out = Start + (End - Start) * (t * t * ((s + 1) * t + s) + 1);
     }
@@ -275,8 +275,8 @@ namespace MyEasing {
     template<typename T>
     void InOutBack(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        const float s = 1.70158f * 1.525f;
-        float t = Time / MaxTime;
+        const float s{ 1.70158f * 1.525f };
+        float t{ Time / MaxTime };
         if (t < 0.5f) {
             t *= 2;
             Out = Start + (End - Start) * 0.5f * (t * t * ((s + 1) * t - s));
@@ -289,7 +289,7 @@ namespace MyEasing {
     template<typename T>
     void InElastic(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         if (t == 0) { Out = Start; return; }
         if (t == 1) { Out = End; return; }
         Out = Start - (End - Start) * std::pow(2.0f, 10 * (t - 1)) * std::sin((t - 1.1f) * 5 * PI_F);
@@ -298,7 +298,7 @@ namespace MyEasing {
     template<typename T>
     void OutElastic(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         if (t == 0) { Out = Start; return; }
         if (t == 1) { Out = End; return; }
         Out = Start + (End - Start) * std::pow(2.0f, -10 * t) * std::sin((t - 0.1f) * 5 * PI_F) + (End - Start);
@@ -307,7 +307,7 @@ namespace MyEasing {
     template<typename T>
     void InOutElastic(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         if (t == 0) { Out = Start; return; }
         if (t == 1) { Out = End; return; }
         if (t < 0.5f) {
@@ -332,7 +332,7 @@ namespace MyEasing {
     template<typename T>
     void OutBounce(float Time, float MaxTime, T Start, T End, T& Out)
     {
-        float t = Time / MaxTime;
+        float t{ Time / MaxTime };
         if (t < 1 / 2.75f) {
             Out = Start + (End - Start) * (7.5625f * t * t);
         }
