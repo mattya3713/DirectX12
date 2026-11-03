@@ -4,7 +4,7 @@
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "00_Game/50_Input/Input.h"
 #include "99_Utility/DirectXMath/DirectXMathExpansion.h"
-#include "99_Utility/Settings/Settings.h"
+#include "99_Utility/Settings/SettingsManager.h"
 
 namespace {
 	constexpr float DEFAULT_DISTANCE    = 15.0f;

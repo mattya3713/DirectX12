@@ -59,7 +59,7 @@
 #include "99_Utility/Debug/Imgui/CombatTuningEditor.h"
 #include "99_Utility/Debug/Imgui/DebugConsole.h"
 #include "99_Utility/Localization/LocalizationTable.h"
-#include "99_Utility/Settings/Settings.h"
+#include "99_Utility/Settings/SettingsManager.h"
 #include "00_Game/60_Combat/CombatTuning.h"
 #include "99_Utility/Debug/Imgui/ParticleSystemEditor.h"
 #include "99_Utility/Debug/Imgui/SoundEventEditor.h"

@@ -9,21 +9,22 @@
 #include "json/json.hpp"
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : ユーザー設定(音量・キーバインド・カメラ感度等)の永続化管理.
-*            : キー→JSON値の単純な保存域で、Load時に欠損キーは既定値扱いになる.
-*            : 実行時生成データのため出力先はData\Json\Settings.json(imgui.rulと
-*            : 同様の位置づけ). 値の型はnlohmannが扱えるもの(int/float/bool/string等).
-*            : スレッドセーフではない.
+* @brief     : ユーザー設定をJSONで保存・読み込みする.
 **********************************************************************************/
 
 class SettingsManager final
 {
 public:
-	static constexpr const char* kDefaultPath = "Data\\Json\\Settings.json";
+	static constexpr const char* DEFAULT_PATH = "Data\\Json\\Settings.json";
 
-	SettingsManager() = default;
+public:
+	SettingsManager()
+		: m_Values	{ }
+		, m_Path	{ DEFAULT_PATH }
+	{
+	}
 
 	SettingsManager(const SettingsManager&)            = delete;
 	SettingsManager& operator=(const SettingsManager&) = delete;
@@ -34,8 +35,8 @@ public:
 		return instance;
 	}
 
-	// 設定を読み込む(ファイルが無くても失敗敗扱いにしない=初回起動は既定値で開始).
-	bool Load(const std::filesystem::path& Path = kDefaultPath)
+	// 設定を読み込む。ファイルがない場合はfalseを返す.
+	bool Load(const std::filesystem::path& Path = DEFAULT_PATH)
 	{
 		std::ifstream file(Path);
 		if (!file) { return false; }
@@ -54,7 +55,7 @@ public:
 			return true;
 		}
 		catch (const nlohmann::json::exception&) {
-			return false; // 破損ファイル時は現行値を壊さない.
+			return false; // JSONエラー.
 		}
 	}
 
@@ -76,14 +77,13 @@ public:
 		return true;
 	}
 
-	// 値を設定する(呼び出し後にSave()を忘れずに).
-	template<typename T>
-	void Set(const std::string& Key, const T& Value)
-	{
-		m_Values[Key] = Value;
-	}
-
-	// 値を取得する(未設定なら既定値を返す. アサートではなく既定値方針).
+	// 設定値の設定.
+	/**
+	 * @brief 設定値を取得する.
+	 * @param Key          : 設定キー.
+	 * @param DefaultValue : 未設定・型不一致時の既定値.
+	 * @return 設定値または既定値.
+	 */
 	template<typename T>
 	T Get(const std::string& Key, const T& DefaultValue) const
 	{
@@ -97,12 +97,24 @@ public:
 		}
 	}
 
+	/**
+	 * @brief 値を設定する.
+	 * @param Key   : 設定キー.
+	 * @param Value : 設定する値.
+	 */
+	template<typename T>
+	void Set(const std::string& Key, const T& Value)
+	{
+		m_Values[Key] = Value;
+	}
+
+	// 設定キーが存在するか.
 	bool Contains(const std::string& Key) const noexcept
 	{
 		return m_Values.find(Key) != m_Values.end();
 	}
 
 private:
-	std::unordered_map<std::string, nlohmann::json> m_Values;
-	std::filesystem::path m_Path = kDefaultPath;
+	std::unordered_map<std::string, nlohmann::json> m_Values; // 設定値.
+	std::filesystem::path m_Path; // 保存先.
 };

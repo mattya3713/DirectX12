@@ -4604,19 +4604,32 @@
       ]
     },
     {
-      "id": "DirectX12/SourceCode/99_Utility/Settings/Settings.h",
+      "id": "DirectX12/SourceCode/99_Utility/Settings/SettingsManager.h",
       "files": [
-        "DirectX12/SourceCode/99_Utility/Settings/Settings.h"
+        "DirectX12/SourceCode/99_Utility/Settings/SettingsManager.h"
       ],
       "declarations": [
         "SettingsManager"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "SettingsManager"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0; MainScene and ThirdPersonCamera rebuilt",
+        "CPU fixture passed save/load, missing file, malformed JSON preservation and type mismatch defaults using a task-local file",
+        "Project and filters each contain the renamed header once; existing default path and ownership preserved",
+        "BOM and git diff --check verified; full game link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: SettingsManagerの初期化と命名を整理"
+      ],
+      "exceptions": [
+        "Original Load comment said a missing file is not failure, but implementation returns false; comment corrected without changing behavior",
+        "Public constructor and Instance remain as before; no strict Singleton claim added",
+        "Contains retains its existing noexcept contract; JSON and filesystem operations retain original exception contracts"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/SingleTrigger/SingleTrigger.h",
@@ -5060,7 +5073,7 @@
         "Corrected stale claims: Root falls through to limit 8; validation does not reject unknown types"
       ],
       "commits": [
-        "subject: refactor: BehaviorTree共通関数のコメントを訂正"
+        "51bc586"
       ],
       "exceptions": [
         "Existing limits and validation behavior retained; unknown-type rejection and Root limit are not added",
