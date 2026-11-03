@@ -198,6 +198,13 @@ private:
 		return false;
 	}
 
+	/**********************************************************
+	* @brief      : メモリ上のデータからSHA-256を計算する.
+	* @param[in]  : data  入力データ.
+	* @param[in]  : size  入力サイズ(バイト).
+	* @param[out] : out32 32バイトの出力先.
+	* @return     : 計算できた場合はtrue.
+	**********************************************************/
 	static bool Sha256Buffer(const unsigned char* data, std::size_t size, unsigned char out32[32]) noexcept
 	{
 		if (out32 == nullptr) {
@@ -206,24 +213,24 @@ private:
 		if (data == nullptr && size != 0) {
 			return false;
 		}
-		BCRYPT_ALG_HANDLE alg = nullptr;
+		BCRYPT_ALG_HANDLE alg{ nullptr };
 		if (::BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, nullptr, 0) != 0) {
 			return false;
 		}
-		AlgCloser alg_guard(alg);
-		BCRYPT_HASH_HANDLE hash = nullptr;
+		AlgCloser alg_guard{ alg };
+		BCRYPT_HASH_HANDLE hash{ nullptr };
 		if (::BCryptCreateHash(alg_guard.h, &hash, nullptr, 0, nullptr, 0, 0) != 0) {
 			return false;
 		}
-		HashCloser hash_guard(hash);
-		std::size_t off = 0;
+		HashCloser hash_guard{ hash };
+		std::size_t off{ 0 };
 		while (off < size) {
-			std::size_t piece = size - off;
+			std::size_t piece{ size - off };
 			if (piece > kHashChunk) {
 				piece = kHashChunk;
 			}
-			unsigned long chunk = static_cast<unsigned long>(piece);
-			const unsigned char* at = data + off;
+			const unsigned long chunk{ static_cast<unsigned long>(piece) };
+			const unsigned char* at{ data + off };
 			if (chunk == 0) {
 				break;
 			}
@@ -238,17 +245,24 @@ private:
 		return true;
 	}
 
+	/**********************************************************
+	* @brief      : サイズを制限してファイルの内容を読み取る.
+	* @param[in]  : path      読み取り元のパス.
+	* @param[out] : out       読み取ったデータ.
+	* @param[in]  : max_bytes 読み取り可能な最大サイズ(バイト).
+	* @return     : 最後まで読み取れた場合はtrue.
+	**********************************************************/
 	static bool ReadSnapshot(const wchar_t* path, std::vector<unsigned char>& out, std::size_t max_bytes)
 	{
 		out.clear();
 		if (path == nullptr || path[0] == L'\0') {
 			return false;
 		}
-		HANDLE h = ::CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		HANDLE h{ ::CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr) };
 		if (h == INVALID_HANDLE_VALUE) {
 			return false;
 		}
-		FileCloser guard(h);
+		FileCloser guard{ h };
 		LARGE_INTEGER size{};
 		if (::GetFileSizeEx(guard.h, &size) == 0) {
 			return false;
@@ -256,20 +270,20 @@ private:
 		if (size.QuadPart <= 0) {
 			return false;
 		}
-		unsigned long long bytes = static_cast<unsigned long long>(size.QuadPart);
+		const unsigned long long bytes{ static_cast<unsigned long long>(size.QuadPart) };
 		if (bytes > static_cast<unsigned long long>(max_bytes)) {
 			return false;
 		}
-		std::size_t total = static_cast<std::size_t>(bytes);
+		const std::size_t total{ static_cast<std::size_t>(bytes) };
 		if (total == 0) {
 			return false;
 		}
 		out.resize(total);
-		std::size_t done = 0;
+		std::size_t done{ 0 };
 		while (done < total) {
-			std::size_t rest = total - done;
-			unsigned long want = rest > 1048576 ? 1048576UL : static_cast<unsigned long>(rest);
-			unsigned long got = 0;
+			const std::size_t rest{ total - done };
+			const unsigned long want{ rest > 1048576 ? 1048576UL : static_cast<unsigned long>(rest) };
+			unsigned long got{ 0 };
 			if (::ReadFile(guard.h, out.data() + done, want, &got, nullptr) == 0) {
 				return false;
 			}

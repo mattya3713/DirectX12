@@ -3142,7 +3142,7 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["Public comments compared with implementation; Debug and Release ClCompile passed", "Debug/Release standalone cache tests: missing cache, PNG preparation, load, corrupted header and payload rejection, unchanged output, and temporary-file cleanup when final replacement fails"],
-      "commits": ["subject: テクスチャキャッシュの公開操作を整理", "subject: キャッシュ資源ガードの初期化を整理", "subject: テクスチャキャッシュの読み書きを検証", "subject: キャッシュ保存失敗時の後始末を検証", "subject: キャッシュ画像比較の重複を整理"],
+      "commits": ["subject: テクスチャキャッシュの公開操作を整理", "subject: キャッシュ資源ガードの初期化を整理", "subject: テクスチャキャッシュの読み書きを検証", "subject: キャッシュ保存失敗時の後始末を検証", "subject: キャッシュ画像比較の重複を整理", "subject: キャッシュ入力とハッシュ計算を整理"],
       "exceptions": ["File, hash and temporary-file guard initialization reviewed; write and flush failure paths and game runtime unverified; cache lookup reads and hashes the source file and performance is unmeasured", "Persisted cache header layout and resource lifetime unchanged; cache runtime and full link unverified"]
     },
     {
