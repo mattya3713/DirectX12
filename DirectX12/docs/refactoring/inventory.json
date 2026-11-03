@@ -3903,18 +3903,25 @@
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/AnimationClipTable.h",
       "files": [
         "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/AnimationClipTable.h",
-        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/AnimationClipTable.cpp"
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/AnimationClipTable.cpp",
+        "DirectX12/Tools/Tests/AnimationClipTableTest.cpp"
       ],
       "declarations": [
         "AnimationClipData",
         "AnimationClipTable"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Storage and editor/PMX callers reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["AnimationClipData", "AnimationClipTable"],
+      "verification": [
+        "Standalone test passed save/load, replacement, missing file and parent-directory failure; stream close error handling not separately induced",
+        "Debug/Release x64 ClCompile passed; full link and editor runtime not tested"
+      ],
+      "commits": ["subject: アニメーションクリップの保存失敗を検出"],
+      "exceptions": [
+        "Aggregate defaults retained for AnimationClipData",
+        "Editor currently ignores Save result and malformed input handling remains unchanged"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXActor.h",

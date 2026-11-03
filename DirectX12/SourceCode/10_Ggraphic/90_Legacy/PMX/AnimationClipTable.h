@@ -3,19 +3,19 @@
 #include <string>
 #include <unordered_map>
 
-/**********************************************************************************
-* @author    : mattya3713.
-* @date      : 2026/08/10.
-* @brief     : アニメーションクリップ(再生範囲・速度)を名前で管理するテーブル.
-*            : AnimationEditorで調整した値の保存先、Character側での再生時の参照先として使う.
-**********************************************************************************/
-
+// クリップの再生範囲と速度.
 struct AnimationClipData
 {
 	float StartFrame = 0.0f;
 	float EndFrame   = 0.0f;
 	float Speed      = 30.0f;
 };
+
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/10.
+* @brief     : アニメーションクリップを名前で管理する.
+**********************************************************************************/
 
 class AnimationClipTable final
 {
@@ -24,10 +24,14 @@ public:
 	static constexpr const char* DEFAULT_FILE_PATH = "Data\\Config\\AnimationClips.txt";
 
 public:
-	AnimationClipTable()  = default;
+	AnimationClipTable() noexcept : m_Clips{} {}
 	~AnimationClipTable() = default;
 
-	// クリップを登録・上書きする.
+	/**
+	 * @brief : クリップを登録・上書きする.
+	 * @param ClipName : クリップ名.
+	 * @param Data     : 再生範囲と速度.
+	 */
 	void Set(const std::string& ClipName, const AnimationClipData& Data);
 
 	// クリップを取得する(未登録ならnullptr).
@@ -40,5 +44,5 @@ public:
 	bool Save(const std::string& FilePath) const;
 
 private:
-	std::unordered_map<std::string, AnimationClipData> m_Clips;
+	std::unordered_map<std::string, AnimationClipData> m_Clips; // 名前別クリップ.
 };
