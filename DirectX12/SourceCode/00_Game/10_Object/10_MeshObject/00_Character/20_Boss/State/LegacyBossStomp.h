@@ -1,12 +1,17 @@
 ﻿#pragma once
 
-#include "00_Game/40_Collision/00_Capsule/CapsuleCollider.h"
-#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossRootMotion.h"
-
 #include <algorithm>
 #include <cmath>
 #include <span>
 
+#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossRootMotion.h"
+#include "00_Game/40_Collision/00_Capsule/CapsuleCollider.h"
+
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/02.
+* @brief     : 踏みつけの移動と接地判定を計算する.
+**********************************************************************************/
 struct LegacyBossStomp final
 {
 	/**********************************************************************************
@@ -72,17 +77,40 @@ struct LegacyBossStomp final
 		const float seconds = (std::min)(time, 1.343f) * 1.829f + (std::max)(time - 1.343f, 0.0f) * 1.5f;
 		return std::clamp(seconds / 4.25f, 0.0f, 1.0f) * ClipSeconds;
 	}
+	/**
+	 * @brief 着地時刻を判定時刻として求める.
+	 * @param Windup            : 跳躍開始までの時間(秒).
+	 * @param HorizontalSeconds : 水平移動の時間(秒).
+	 * @param ClipSeconds       : 空中モーションの長さ(秒).
+	 * @param Before            : 判定前の余裕時間(現在は入力検証のみ).
+	 * @param After             : 判定後の余裕時間(現在は入力検証のみ).
+	 * @param Output            : 判定時刻の格納先.
+	 * @return 有効な時刻を求められた場合はtrue.
+	 */
 	static bool TryWindow(float Windup, float HorizontalSeconds, float ClipSeconds, float Before, float After, Window& Output) noexcept
 	{
 		const float air = AirDuration(HorizontalSeconds, ClipSeconds);
 		if (!std::isfinite(Windup) || !std::isfinite(Before) || !std::isfinite(After) ||
 			Windup < 0.0f || Before < 0.0f || After < 0.0f || air <= 0.0f) { return false; }
 		const float ground = Windup + GroundDuration(HorizontalSeconds, ClipSeconds);
-		const Window result{ground, ground};
+		const Window result{ ground, ground };
 		if (!std::isfinite(result.Begin) || !std::isfinite(result.End)) { return false; }
 		Output = result;
 		return true;
 	}
+	/**
+	 * @brief 接地時刻をまたぐ更新で、接地判定を１回生成する.
+	 * @param Previous          : 更新前の経過時間(秒).
+	 * @param Current           : 更新後の経過時間(秒).
+	 * @param Windup            : 跳躍開始までの時間(秒).
+	 * @param HorizontalSeconds : 水平移動の時間(秒).
+	 * @param ClipSeconds       : 空中モーションの長さ(秒).
+	 * @param Before            : 判定前の余裕時間(現在は入力検証のみ).
+	 * @param After             : 判定後の余裕時間(現在は入力検証のみ).
+	 * @param Output            : 判定時刻の格納先.
+	 * @param Count             : 生成した判定時刻の数.
+	 * @return 入力と格納先が有効な場合はtrue.
+	 */
 	static bool BuildTimeSamples(float Previous, float Current, float Windup, float HorizontalSeconds, float ClipSeconds,
 		float Before, float After, std::span<TimeSample> Output, std::size_t& Count) noexcept
 	{

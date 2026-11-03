@@ -1746,7 +1746,8 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossStomp.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossStomp.h"
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossStomp.h",
+        "DirectX12/Tools/Tests/LegacyBossStompTest.cpp"
       ],
       "declarations": [
         "LegacyBossStomp",
@@ -1754,11 +1755,27 @@
         "Window"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "LegacyBossStomp",
+        "LegacyBossStomp::Window",
+        "LegacyBossStomp::TimeSample"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "LegacyBossStompTest passed MSVC /Od and /O2 with /W4 /WX; landing crossing, no duplicate and insufficient output covered",
+        "BOM and diff check passed; actual collision and rendering not verified"
+      ],
+      "commits": [
+        "a14799b",
+        "66d1b6c",
+        "subject: refactor: 踏みつけの接地判定を整理"
+      ],
+      "exceptions": [
+        "Before and After are currently validated but do not change single-impact timing; retained for existing API compatibility",
+        "Nested aggregate defaults retained",
+        "Other public calculation methods still need individual Doxygen review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.h",
@@ -6363,8 +6380,7 @@
         "a14799b"
       ],
       "exceptions": [
-        "Default member initializers retained to preserve aggregate initialization semantics",
-        "TimeSample and enclosing calculation class remain pending"
+        "Default member initializers retained to preserve aggregate initialization semantics"
       ]
     },
     {
@@ -6386,11 +6402,10 @@
         "BOM and diff check passed; collision runtime and linking not verified"
       ],
       "commits": [
-        "subject: refactor: 踏みつけの接地時刻情報を整理"
+        "66d1b6c"
       ],
       "exceptions": [
-        "Default member initializers retained to preserve aggregate initialization semantics",
-        "Enclosing calculation class remains pending"
+        "Default member initializers retained to preserve aggregate initialization semantics"
       ]
     }
   ]
