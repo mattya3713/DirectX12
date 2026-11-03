@@ -1,12 +1,9 @@
 ﻿#include "Idle.h"
 
+#include "Constant.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
 #include "00_Game/50_Input/VirtualPad.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
-
-namespace {
-	constexpr float INPUT_EPSILON_SQ = 1e-4f; // 入力の閾値.
-}
 
 namespace PlayerState {
 

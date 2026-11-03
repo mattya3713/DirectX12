@@ -2,6 +2,8 @@
 
 #include <cmath>
 
+#include "Constant.h"
+
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
 #include "00_Game/30_Camera/00_Base/CameraBase.h"
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
@@ -14,7 +16,6 @@
 #endif
 
 namespace {
-	constexpr float INPUT_EPSILON_SQ = 1e-4f; // 入力の閾値.
 	constexpr float RUN_CLIP_SPEED = 8.0f; // 走りモーションの接地速度(単位/秒).
 
 #if _DEBUG

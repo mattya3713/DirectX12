@@ -2,16 +2,13 @@
 
 #include <cmath>
 
+#include "Constant.h"
+
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
 #include "00_Game/30_Camera/00_Base/CameraBase.h"
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "00_Game/50_Input/VirtualPad.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
-
-namespace {
-	constexpr float INPUT_EPSILON_SQ     = 1e-4f;    // 入力の閾値.
-	constexpr float INSTANT_ROTATE_SPEED = 36000.0f; // 回避方向へ実質1フレームで向き直す.
-}
 
 namespace PlayerState {
 

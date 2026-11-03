@@ -189,6 +189,7 @@ exit /b %errorlevel%</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="SourceCode\Constant.h" />
     <ClInclude Include="SourceCode\99_Utility\Debug\DebugKey\KeyDebbuger.h" />
     <ClInclude Include="SourceCode\20_Resource\ResourceManager\MeshManager\MeshManager.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\10_Device\DirectX\DirectX12.h" />

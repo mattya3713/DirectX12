@@ -66,6 +66,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="SourceCode\Constant.h">
+      <Filter>SourceCode</Filter>
+    </ClInclude>
     <ClInclude Include="SourceCode\99_Utility\Debug\DebugKey\KeyDebbuger.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Particle\ParticleSystem.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Particle\SlashRibbon.h" />
