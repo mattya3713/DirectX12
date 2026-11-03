@@ -1916,17 +1916,19 @@
         "UILayoutModelTest /Od linked and passed with MSVC /W4 /WX for add, copy, ordering, position and JSON roundtrip",
         "BOM and diff checked; full link and UI runtime not verified",
         "After function comment and include cleanup, Debug/Release x64 ClCompile succeeded with no warnings reported",
-        "Alignment and local initialization changes: UI layout standalone test passed, Debug/Release ClCompile exit 0"
+        "Alignment and local initialization changes: UI layout standalone test passed, Debug/Release ClCompile exit 0",
+        "Standalone test reproduced missing array, missing ID, default fields and type_error leaving partially loaded elements"
       ],
       "commits": [
         "b28e685",
         "4079dc2",
-        "subject: refactor: UI配置データの宣言を整理"
+        "4bf36ca",
+        "subject: test: UI配置データの読み込み失敗を確認"
       ],
       "exceptions": [
         "UIElementDesc default member initializers retained to preserve aggregate initialization",
         "UILayoutModel public Elements retained for editor and runtime compatibility",
-        "Remaining implementation conventions and JSON failure behavior need review"
+        "A malformed field type throws after clearing and partially populating Elements; runtime promises fallback but does not catch this exception, requires follow-up across runtime/editor"
       ]
     },
     {
