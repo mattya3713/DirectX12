@@ -116,14 +116,14 @@ bool Mouse::IsCursorInWindow()
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
 
 	// クライアント領域の位置とサイズを取得.
-	RECT rect;
-	GetClientRect(p_instance->m_hWnd, &rect);
+	RECT rect{};
+	if (!GetClientRect(p_instance->m_hWnd, &rect)) { return false; }
 
-	bool is_right_of_left = p_instance->m_NowMousePoint.x >= rect.left;	// x座標が左端より右にあるか.
-	bool is_left_of_right = p_instance->m_NowMousePoint.x <= rect.right;	// x座標が右端より左にあるか.
+	bool is_right_of_left = p_instance->m_NowClientMousePoint.x >= rect.left;	// x座標が左端より右にあるか.
+	bool is_left_of_right = p_instance->m_NowClientMousePoint.x < rect.right;	// x座標が右端より左にあるか.
 
-	bool is_bottom_of_top = p_instance->m_NowMousePoint.y >= rect.top;	// y座標が上端より下にあるか.
-	bool is_top_of_bottom = p_instance->m_NowMousePoint.y <= rect.bottom;	// y座標が下端より上にあるか.
+	bool is_bottom_of_top = p_instance->m_NowClientMousePoint.y >= rect.top;	// y座標が上端より下にあるか.
+	bool is_top_of_bottom = p_instance->m_NowClientMousePoint.y < rect.bottom;	// y座標が下端より上にあるか.
 
 	// X軸とY軸の境界を判定.
 	bool is_within_x = is_right_of_left && is_left_of_right;

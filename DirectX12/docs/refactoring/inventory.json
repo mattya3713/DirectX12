@@ -2775,17 +2775,24 @@
       "id": "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.h",
       "files": [
         "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.h",
-        "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.cpp"
+        "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.cpp",
+        "DirectX12/Tools/Tests/MouseWindowBoundsTest.cpp"
       ],
       "declarations": [
         "Mouse"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": [
+        "Mouse"
+      ],
+      "verification": [
+        "IsCursorInWindow mixed screen and client coordinates; hidden window test failed against baseline and passed after correction; Debug/Release x64 ClCompile passed"
+      ],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "Actual game focus and cursor locking behavior not tested; other mouse functions and lifetime need further review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/50_Input/VirtualPad.h",
