@@ -1,10 +1,14 @@
 ﻿#pragma once
-#include "10_Ggraphic\\90_Legacy\\PMD\\PMDActor.h"
+
 
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
+
+class DirectX12;
+class PMDActor;
+class PMDRenderer;
 
 /**********************************************************************************
 * @author    : mattya3713.
