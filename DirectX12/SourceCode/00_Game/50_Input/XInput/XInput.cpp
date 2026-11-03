@@ -424,9 +424,7 @@ bool XInput::IsKeyCore(WORD GamePad, const XINPUT_STATE& State)
 
 WORD XInput::GenerateGamePadValue(const Key TargetKey)
 {
-	if (TargetKey < Key::First || Key::Last < TargetKey) {
-		assert(0 && "キーの範囲外");
-	}
+	if (TargetKey < Key::First || Key::Last < TargetKey) { return 0; }
 	return KEY_TABLE[static_cast<int>(TargetKey)];
 }
 

@@ -28,6 +28,9 @@ int main()
     ServiceLocator::Provide(&input);
     if (Input::GetController(-1) || Input::GetController(4) || !Input::GetController(0) || !Input::GetController(3)) { return 2; }
     if (!check_empty(-1) || !check_empty(4) || !check_empty(0)) { return 4; }
+    for (const auto key : { XInput::None, XInput::Max }) {
+        if (Input::IsButtonDown(key, 0) || Input::IsButtonUp(key, 0) || Input::IsButtonRepeat(key, 0)) { return 5; }
+    }
     ServiceLocator::Provide<Input>(nullptr);
     return 0;
 }

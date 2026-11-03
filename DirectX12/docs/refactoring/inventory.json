@@ -2823,17 +2823,24 @@
       "id": "DirectX12/SourceCode/00_Game/50_Input/XInput/XInput.h",
       "files": [
         "DirectX12/SourceCode/00_Game/50_Input/XInput/XInput.h",
-        "DirectX12/SourceCode/00_Game/50_Input/XInput/XInput.cpp"
+        "DirectX12/SourceCode/00_Game/50_Input/XInput/XInput.cpp",
+        "DirectX12/Tools/Tests/InputControllerBoundsTest.cpp"
       ],
       "declarations": [
         "XInput"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": [
+        "XInput"
+      ],
+      "verification": [
+        "Reviewed button conversion and VirtualPad default sentinel; None and Max now return no input without indexing outside table; bounds test and Debug/Release ClCompile passed"
+      ],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "Other stick, trigger, connection and vibration processing not fully reviewed; no physical controller test"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/60_Combat/AttackIdentity.h",
