@@ -5148,7 +5148,7 @@
       "status": "committed",
       "reviewed_classes": ["EntityRegistry"],
       "verification": ["Standalone Debug/Release tests exercise allocation failure on destroy and entity reuse", "Debug/Release x64 ClCompile; BOM and diff checked; game link and runtime not verified"],
-      "commits": ["subject: EntityRegistryの破棄失敗時の状態を保護"],
+      "commits": ["subject: EntityRegistryの破棄失敗時の状態を保護", "subject: ECS遅延破棄の確保失敗を保護"],
       "exceptions": ["Generation overflow and maximum entity capacity retain existing behavior"]
     },
     {
@@ -5209,9 +5209,9 @@
       "discovery": "World; stale entity insertion reviewed",
       "status": "in_progress",
       "reviewed_classes": ["World"],
-      "verification": ["Debug/Release tests cover stale, invalid, live and pending-destruction entity insertion", "Debug/Release x64 ClCompile; game link and runtime not verified"],
-      "commits": ["subject: Worldで破棄済みEntityへの追加を拒否"],
-      "exceptions": ["Full class review remains pending", "Direct ComponentStorage access cannot validate Entity liveness without a World"]
+      "verification": ["Debug/Release tests cover entity insertion, allocation failure before deferred destruction and retry", "Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "commits": ["subject: Worldで破棄済みEntityへの追加を拒否", "subject: ECS遅延破棄の確保失敗を保護"],
+      "exceptions": ["Full class review remains pending", "Direct ComponentStorage access cannot validate Entity liveness without a World", "Exceptions from component removal itself can still interrupt a multi-component flush"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Event/EventBus.h",

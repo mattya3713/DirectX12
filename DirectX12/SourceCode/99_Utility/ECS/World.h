@@ -50,6 +50,8 @@ namespace ECS {
 		// 遅延破棄を適用する(各Systemの終了後・フレーム末に呼ぶ).
 		void FlushDestroyed()
 		{
+			// コンポーネントの削除前に破棄済みIndexの空きを確保する.
+			m_Registry.ReserveDestroySlots(m_DestroyQueue.size());
 			for (const Entity& entity : m_DestroyQueue)
 			{
 				if (!m_Registry.IsAlive(entity)) { continue; }

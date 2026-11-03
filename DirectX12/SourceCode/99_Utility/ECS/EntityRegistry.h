@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <stdexcept>
 #include <vector>
 
 #include "EntityTypes.h"
@@ -43,6 +44,13 @@ namespace ECS {
 			}
 
 			return { index, generation };
+		}
+
+		// 指定数のEntityを破棄するための空きを確保する.
+		void ReserveDestroySlots(std::size_t Count)
+		{
+			if (Count > m_FreeIndices.max_size() - m_FreeIndices.size()) { throw std::length_error("Too many entities"); }
+			m_FreeIndices.reserve(m_FreeIndices.size() + Count);
 		}
 
 		// Entityを破棄する(存在しない場合はfalse).
