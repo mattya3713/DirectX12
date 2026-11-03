@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <atomic>
+#include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <mutex>
@@ -9,12 +10,14 @@
 
 class MmdlResource;
 
-enum class eModelLoadState
+// モデルの読み込み状態.
+enum class eModelLoadState : uint8_t
 {
-	Loading   = 0, // CPUパース中(または順番待ち).
-	CpuParsed = 1, // CPUパース完了(GPUリソース生成とメッシュ接続をメインスレッドで行う段階).
-	Failed    = 2, // ロード失敗(Errorに原因を保持).
-	Ready     = 3, // 全て完了(描画可能).
+	Loading   = 0, // CPU読み込みの待機・処理中.
+	CpuParsed = 1, // CPUデータ準備済み.
+	Failed    = 2, // 読み込み失敗.
+	Ready     = 3, // GPU生成・接続済み.
+	_MAX      = 4, // 状態数.
 };
 
 /**********************************************************************************

@@ -3415,7 +3415,7 @@
         "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: AsyncModelLoaderの初期化と依存を整理"
+        "9a52391"
       ],
       "exceptions": [
         "stdafx.h remains first for existing Win32 /Yu precompiled-header settings; x64 uses forced include; project-wide PCH configuration not changed",
@@ -4830,8 +4830,7 @@
       "exceptions": [
         "Worker CPU fixture uses a minimal MmdlResource stub; real model parsing, texture decoding, GPU creation and game runtime not tested",
         "Mutex-locking functions remain potentially throwing; GetResource and GetError retain owning/copy snapshots rather than unsafe references",
-        "Loader friendship retained to set request path before enqueue and publish completion/failure; no additional access granted",
-        "eModelLoadState representation/values remain unchanged and pending its separate review"
+        "Loader friendship retained to set request path before enqueue and publish completion/failure; no additional access granted"
       ]
     },
     {
@@ -4842,12 +4841,27 @@
       "declarations": [
         "eModelLoadState"
       ],
-      "discovery": "Shared load-state enum moved verbatim with request; representation and conventions review pending",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Shared CPU/GPU attachment state representation reviewed separately",
+      "status": "committed",
+      "reviewed_classes": [
+        "eModelLoadState"
+      ],
+      "verification": [
+        "All tracked first-party references inspected: state comparisons, return values and assignments only; no serialization, binary I/O or external library interface found; target is an application",
+        "Loading/CpuParsed/Failed/Ready remain 0/1/2/3; uint8_t and unused _MAX=4 explicitly checked by standalone static assertions",
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; all enum consumers MainScene and loader rebuilt",
+        "Debug/Release CPU worker baseline/current outputs each match 19 rows; request size/alignment unchanged in each configuration",
+        "MSVC x64 Release layout report: state offset 80 and mutex offset 88 unchanged, atomic flag offsets change 84/85 to 81/82; layout change explicitly reviewed",
+        "Request class body unchanged; BOM and git diff --check passed; no full game link/runtime verification"
+      ],
+      "commits": [
+        "subject: refactor: モデル読み込み状態の型と終端値を明示"
+      ],
+      "exceptions": [
+        "Enum width changes from int to uint8_t; old object files are not ABI-compatible despite unchanged whole-object size; all tracked consumers recompiled",
+        "Existing asynchronous protocol preserved; _MAX is a count sentinel and is never published as a load state",
+        "CPU worker uses a resource stub and does not prove actual model/GPU behavior"
+      ]
     }
   ]
 }
