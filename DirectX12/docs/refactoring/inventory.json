@@ -1821,7 +1821,7 @@
         "UTF-8 BOM on both sources and diff --check passed; full link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BoxColliderの初期化と宣言順を整理"
+        "770d361"
       ],
       "exceptions": [
         "Existing size getter returns a borrowed 12-byte member reference; no mandatory threshold rewrite",
@@ -1937,11 +1937,25 @@
         "SphereCollider"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "SphereCollider"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; CollisionMath consumer rebuilt",
+        "All 5 method bodies unchanged after comments/whitespace removal; box/capsule argument order retained",
+        "Original radius 0.5 moved to constructor; field order/type unchanged",
+        "Definitions match header order; inherited copy prohibition, final/explicit and noexcept verified",
+        "Existing date/author preserved; Visitor double dispatch pattern verified",
+        "Standalone header without PCH /std:c++20 /W3 /WX passed",
+        "UTF-8 BOM on both sources and diff --check passed; full link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: SphereColliderの初期化と宣言順を整理"
+      ],
+      "exceptions": [
+        "Collision dispatch exception specifications retained pending CollisionMath review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/40_Collision/CollisionDetector.h",

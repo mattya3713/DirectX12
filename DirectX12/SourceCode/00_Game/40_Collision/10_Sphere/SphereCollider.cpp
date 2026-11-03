@@ -4,16 +4,14 @@
 
 #include "00_Game/40_Collision/00_Core/CollisionMath.h"
 
+// 初期化.
 SphereCollider::SphereCollider(const Transform* pOwnerTransform) noexcept
-	: ColliderBase(pOwnerTransform)
+	: ColliderBase	( pOwnerTransform )
+	, m_Radius		{ 0.5f }
 {
 }
 
-float SphereCollider::GetBoundRadius() const noexcept
-{
-	return m_Radius + GetOffsetLength();
-}
-
+// 相手の形状に応じて判定を呼び分ける.
 CollisionInfo SphereCollider::CheckCollision(const ColliderBase& Other) const
 {
 	if (!ShouldCollide(Other)) { return {}; }
@@ -21,18 +19,27 @@ CollisionInfo SphereCollider::CheckCollision(const ColliderBase& Other) const
 	return Other.DispatchCollision(*this);
 }
 
+// オフセット込みの外接球半径を算出.
+float SphereCollider::GetBoundRadius() const noexcept
+{
+	return m_Radius + GetOffsetLength();
+}
+
+// 箱と球の衝突を判定.
 CollisionInfo SphereCollider::DispatchCollision(const BoxCollider& Other) const
 {
-	// CollisionMathの引数順(Boxが先)を守るため、ここでOther(Box)を第1引数にする.
+	// 判定関数へは箱を先に渡す.
 	return CollisionMath::TestBoxVsSphere(Other, *this);
 }
 
+// カプセルと球の衝突を判定.
 CollisionInfo SphereCollider::DispatchCollision(const CapsuleCollider& Other) const
 {
-	// CollisionMathの引数順(Capsuleが先)を守るため、ここでOther(Capsule)を第1引数にする.
+	// 判定関数へはカプセルを先に渡す.
 	return CollisionMath::TestCapsuleVsSphere(Other, *this);
 }
 
+// 球同士の衝突を判定.
 CollisionInfo SphereCollider::DispatchCollision(const SphereCollider& Other) const
 {
 	return CollisionMath::TestSphereVsSphere(*this, Other);
