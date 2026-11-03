@@ -48,13 +48,13 @@ namespace PlayerState {
 		// 手動設定が有効なら再生速度を設定.
 		bool TryApplyManualAnimSpeed() noexcept;
 
-		/**
-		 * @brief 移動方向の診断ログを出力.
-		 * @param Camera  : 移動基準のカメラ.
-		 * @param ForwardZ: カメラ前方ベクトルのZ成分.
-		 * @param Input   : 移動入力.
-		 * @param Move    : ワールド移動量.
-		 */
+		/**********************************************************
+		* @brief     : 移動方向の診断ログを出力.
+		* @param[in] : Camera   移動基準のカメラ.
+		* @param[in] : ForwardZ カメラ前方ベクトルのZ成分.
+		* @param[in] : Input    移動入力.
+		* @param[in] : Move     ワールド移動量.
+		**********************************************************/
 		void LogMovement(const CameraBase& Camera, float ForwardZ,
 			const DirectX::XMFLOAT2& Input, const DirectX::XMFLOAT3& Move);
 #endif
