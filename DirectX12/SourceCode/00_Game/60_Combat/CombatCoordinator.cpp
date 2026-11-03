@@ -126,28 +126,33 @@ namespace {
 	}
 }
 
+// 戦闘演出の対象を設定.
 void CombatCoordinator::Initialize(const PlayerCombatView& PlayerView, const BossCombatView& BossView) noexcept
 {
 	m_PlayerView = PlayerView;
 	m_BossView   = BossView;
 }
 
+// シーン終了時に参照を解除.
 void CombatCoordinator::Clear() noexcept
 {
 	m_PlayerView.reset();
 	m_BossView.reset();
 }
 
+// パリィ成立時の演出を開始.
 void CombatCoordinator::OnParrySuccess() noexcept
 {
 	BeginParryReaction(false);
 }
 
+// 飛び道具のパリィ成立時の演出を開始.
 void CombatCoordinator::OnProjectileParrySuccess() noexcept
 {
 	BeginParryReaction(true);
 }
 
+// パリィ成立時の反応を設定.
 void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition) noexcept
 {
 	// パリィ成功SEイベント(EventBus経由. 成立そのものの通知のためView未接続でも発火させる).
@@ -175,8 +180,7 @@ void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition) noexcept
 	const float nx = (distance > 0.0001f) ? dx / distance : 0.0f;
 	const float nz = (distance > 0.0001f) ? dz / distance : 1.0f;
 
-	// Playerの新しい位置 = Bossから見たPlayer方向へPARRY_REACTION_DISTANCEだけ進んだ位置
-	// (Bossは自分の位置に留まり、向きだけPlayer方向へ合わせる).
+	// Bossとの間合いを合わせる(飛び道具の場合は位置を維持).
 	const DirectX::XMFLOAT3 player_target_pos = {
 		PreservePlayerPosition ? player_pos.x : boss_pos.x + nx * PARRY_REACTION_DISTANCE,
 		player_pos.y,
@@ -187,13 +191,13 @@ void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition) noexcept
 	const float boss_to_player_yaw_deg = std::atan2f(nx, nz) * (180.0f / DirectX::XM_PI);
 	const float player_to_boss_yaw_deg = std::atan2f(-nx, -nz) * (180.0f / DirectX::XM_PI);
 
-	// Bossの硬直はPlayerの位置合わせ時間より長く保ち、確定で反撃できる時間を作る(パリィ成立の利得).
-	// 延長分はCombat Tuningで調整する(Boss位置は自分の現在位置への補間なので、延長しても留まり続けるだけ).
+	// Playerの位置合わせ後もBossの硬直を残す.
 	const float boss_stagger_duration = PARRY_REACTION_DURATION + CombatTuning::Get().ParryStaggerExtraDuration;
 
 	m_BossView->EnterParryReaction(boss_pos, boss_to_player_yaw_deg, boss_stagger_duration, PreservePlayerPosition);
 	m_PlayerView->EnterParryReaction(player_target_pos, player_to_boss_yaw_deg, PARRY_REACTION_DURATION);
 
+	// 元の画角を保ち、両者が入る低いカメラへ切り替える.
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
 		CameraBase* p_active_camera = p_camera_manager->GetActive();
 		if (!p_active_camera || p_camera_manager->GetActiveName() == "ParryReaction") { return; }

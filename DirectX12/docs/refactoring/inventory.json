@@ -2338,11 +2338,22 @@
         "CombatCoordinator"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "CombatCoordinator"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; coordinator and consumers rebuilt",
+        "Non-owning optional views remain empty at construction; parry and camera conditions retained",
+        "BOM and diff check passed; parry runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: CombatCoordinatorの初期化とコメントを整理"
+      ],
+      "exceptions": [
+        "Camera fitting helper free functions tracked separately",
+        "Parry and camera runtime not verified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatEvents.h",
@@ -5483,11 +5494,24 @@
         "BOM and diff check passed; parry runtime not verified"
       ],
       "commits": [
-        "subject: refactor: ParrySuccessEventのコメントを整理"
+        "fc5d9e1"
       ],
       "exceptions": [
         "Event remains empty and copyable for the event bus"
       ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatCoordinator.cpp#CameraHelpers",
+      "files": [
+        "DirectX12/SourceCode/00_Game/60_Combat/CombatCoordinator.cpp"
+      ],
+      "declarations": [],
+      "discovery": "Anonymous namespace camera fitting helper functions",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
     }
   ]
 }
