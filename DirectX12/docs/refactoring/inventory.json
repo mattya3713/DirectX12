@@ -4754,11 +4754,17 @@
         "IEditorCommand"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": [
+        "IEditorCommand"
+      ],
+      "verification": [
+        "Reviewed UI, timeline and behavior tree command implementations; preserve pure virtual interface and redo snapshot contract; comments updated without code changes"
+      ],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "Label pointer ownership remains with implementation; command and owner lifetime rely on editor lifecycle; no interactive verification"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/EditorSceneView.h",
