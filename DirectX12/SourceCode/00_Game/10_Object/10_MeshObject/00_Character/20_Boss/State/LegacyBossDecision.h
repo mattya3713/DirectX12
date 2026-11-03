@@ -36,19 +36,25 @@ namespace LegacyBossDecision {
 		{ BossState::eID::MoveContinue, 4.327000141143799f, 0.0f }
 	}};
 
+	/**
+	 * @brief 距離に応じた重みで次の行動を選ぶ.
+	 * @param Distance   : プレイヤーとの距離.
+	 * @param UnitSample : 0以上1以下の抽選値.
+	 * @return 選択した行動. 入力が無効な場合はNone.
+	 */
 	inline BossState::eID Select(float Distance, float UnitSample) noexcept
 	{
 		if (!std::isfinite(Distance) || Distance < 0.0f || !std::isfinite(UnitSample) ||
 			UnitSample < 0.0f || UnitSample > 1.0f) { return BossState::eID::None; }
-		const bool is_near = Distance < NearRange;
-		double total = 0.0;
+		const bool is_near{ Distance < NearRange };
+		double total{};
 		for (const Choice& choice : Choices) { total += is_near ? choice.NearWeight : choice.MidWeight; }
 		if (total <= 0.0) { return BossState::eID::None; }
-		const double point = total * UnitSample;
-		double accumulated = 0.0;
+		const double point{ total * UnitSample };
+		double accumulated{};
 		for (const Choice& choice : Choices)
 		{
-			const float weight = is_near ? choice.NearWeight : choice.MidWeight;
+			const float weight{ is_near ? choice.NearWeight : choice.MidWeight };
 			if (weight <= 0.0f) { continue; }
 			accumulated += weight;
 			if (point <= accumulated) { return choice.State; }

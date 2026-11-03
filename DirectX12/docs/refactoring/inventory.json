@@ -1581,17 +1581,29 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossDecision.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossDecision.h"
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossDecision.h",
+        "DirectX12/Tools/Tests/LegacyBossDecisionTest.cpp"
       ],
       "declarations": [
         "Choice"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacyBossDecision::Choice"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "LegacyBossDecisionTest passed MSVC /Od and /O2 with /W4 /WX; invalid input, endpoint, range and weighted selection covered",
+        "BOM and diff check passed; gameplay and linking not verified"
+      ],
+      "commits": [
+        "acd68db",
+        "subject: refactor: ボス行動選択を検証可能にする"
+      ],
+      "exceptions": [
+        "Weight table and public constant names retained; summation order preserved to avoid changing selection boundaries"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossJumpOnly.h",
@@ -6140,11 +6152,10 @@
         "BOM and diff check passed; boss runtime not verified"
       ],
       "commits": [
-        "subject: refactor: ボス行動候補を整理"
+        "acd68db"
       ],
       "exceptions": [
-        "Choice remains an aggregate because the constexpr weight table depends on brace initialization",
-        "Selection function and constants remain pending"
+        "Choice remains an aggregate because the constexpr weight table depends on brace initialization"
       ]
     }
   ]
