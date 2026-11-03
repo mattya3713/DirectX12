@@ -18,11 +18,11 @@ public:
 	explicit HealthSystem(float MaxHP = 100.0f) noexcept;
 	~HealthSystem() override = default;
 
-	// HPを更新してダメージ・死亡を通知する.
+	// HPを更新してダメージ・死亡を通知する(非有限値は無視).
 	void ApplyDamage(float DamageAmount) override;
 
 public:
-	// 最大HPの設定.
+	// 最大HPの設定(非有限値は無視).
 	float GetMaxHP() const noexcept override { return m_MaxHP; }
 	void SetMaxHP(float MaxHP) noexcept
 	{
@@ -32,11 +32,11 @@ public:
 		m_HP = (std::min)(m_HP, m_MaxHP);
 	}
 
-	// HPの設定(通知とダメージ下限を通さない).
+	// HPの設定(通知とダメージ下限を通さず、非有限値は無視).
 	float GetHP() const noexcept override { return m_HP; }
 	void SetHP(float HP) noexcept { if (std::isfinite(HP)) { m_HP = std::clamp(HP, 0.0f, m_MaxHP); } }
 
-	// ダメージ下限の設定.
+	// ダメージ下限の設定(非有限値は無視).
 	void SetMinHP(float MinHP) noexcept { if (std::isfinite(MinHP)) { m_MinHP = std::clamp(MinHP, 0.0f, m_MaxHP); } }
 
 	// 生存しているか.

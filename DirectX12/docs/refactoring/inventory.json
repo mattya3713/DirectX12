@@ -4844,15 +4844,17 @@
         "Debug/Release x64 ClCompile exit 0 after health header change",
         "Full game link and gameplay runtime not verified",
         "HealthSystemBoundsTest /MDd /W4 /WX and Debug/Release x64 ClCompile passed after constructor and accessor reorder",
-        "HealthSystemBoundsTest /MDd /W4 /WX passed for NaN and infinity, finite damage and callbacks; Debug/Release x64 ClCompile passed"
+        "HealthSystemBoundsTest /MDd /W4 /WX passed for NaN and infinity, finite damage and callbacks; Debug/Release x64 ClCompile passed",
+        "Optimized /O2 /W4 /WX HealthSystemBoundsTest passed including positive/negative infinity, NaN, and constructor behavior"
       ],
       "commits": [
         "da9f3a6",
         "b28b310",
-        "subject: fix: HPへの非有限値入力を防ぐ"
+        "053ebad",
+        "subject: test: HPの非有限値の扱いを確認"
       ],
       "exceptions": [
-        "Copy semantics retained pending caller review",
+        "Character owns HealthSystem and no standalone production copies found; callback copy semantics retained until API compatibility review",
         "Full game link and gameplay runtime not verified"
       ]
     },
