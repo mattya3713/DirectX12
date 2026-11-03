@@ -2053,14 +2053,15 @@
       ],
       "verification": [
         "Debug and Release x64 ClCompile exit 0; header consumers MainScene.cpp and Character.cpp compiled; no warnings in minimal output",
-        "Aggregate initialization and member defaults preserved; date from first git commit 2026-08-27; full link and runtime not tested"
+        "Aggregate initialization and member defaults preserved; date from first git commit 2026-08-27; full link and runtime not tested",
+        "Inspected MainScene lifecycle and git history 6dcec41: subscription and unsubscription were removed together; no SourceCode call sites for ScreenText::ShowWorld; no gameplay presentation changes made"
       ],
       "commits": [
         "subject: refactor: 画面テキストイベントを整理"
       ],
       "exceptions": [
         "Aggregate field initializers retained for existing aggregate initialization",
-        "DamagePopupEvent published by Character.cpp, but no subscriber found in SourceCode search; actual damage display and alternate paths unverified"
+        "DamagePopupEvent is published by Character.cpp but has no SourceCode subscriber; MainScene subscription was removed in commit 6dcec41 and no ShowWorld callers were found. Whether removal was intentional and whether damage numbers should return require product confirmation; runtime unverified"
       ]
     },
     {
