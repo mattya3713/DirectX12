@@ -33,7 +33,7 @@ void Dodge::Enter()
 		? p_pad->GetAxisInput(VirtualPad::eGameAxisAction::Move)
 		: DirectX::XMFLOAT2{ 0.0f, 0.0f };
 
-	DirectX::XMVECTOR v_move_dir;
+	DirectX::XMVECTOR v_move_dir{};
 
 	if (input_vec.x * input_vec.x + input_vec.y * input_vec.y <= INPUT_EPSILON_SQ)
 	{
