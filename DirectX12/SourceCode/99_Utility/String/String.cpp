@@ -32,7 +32,7 @@ namespace MyString
 		// ','までの値部分とその後の型部分を分割.
 		if (std::getline(iss, valueStr, ',') && std::getline(iss, typeStr, ';')) {
 			// 改行を取り除く必要がある場合はここで行う.
-			if (typeStr.back() == '\n') {
+			if (!typeStr.empty() && typeStr.back() == '\n') {
 				typeStr.pop_back();
 			}
 

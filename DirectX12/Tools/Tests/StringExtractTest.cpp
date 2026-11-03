@@ -1,0 +1,12 @@
+﻿#include <cassert>
+
+#include "99_Utility/String/String.h"
+
+int main()
+{
+	assert(MyString::ExtractAmount("42,;") == "42");
+	assert(MyString::ExtractAmount("42,int;") == "42");
+	assert(MyString::ExtractAmount("1,bool;") == "true");
+	assert(MyString::ExtractAmount("3.14,float;") == "3.1");
+	assert(MyString::ExtractAmount("invalid").empty());
+}

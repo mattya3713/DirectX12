@@ -5213,7 +5213,8 @@
       "id": "DirectX12/SourceCode/99_Utility/String/String.h",
       "files": [
         "DirectX12/SourceCode/99_Utility/String/String.h",
-        "DirectX12/SourceCode/99_Utility/String/String.cpp"
+        "DirectX12/SourceCode/99_Utility/String/String.cpp",
+        "DirectX12/Tools/Tests/StringExtractTest.cpp"
       ],
       "declarations": [],
       "discovery": "Candidate declarations; manual completeness review required",
@@ -5221,13 +5222,17 @@
       "reviewed_classes": [],
       "verification": [
         "UILayoutRuntimeLoadTest linked real FileManager and String.cpp without forced Windows.h and passed",
-        "Debug/Release x64 ClCompile exit 0 with no warnings reported"
+        "Debug/Release x64 ClCompile exit 0 with no warnings reported",
+        "StringExtractTest passed MSVC /MDd /W4 /WX for empty type and normal float/bool inputs",
+        "Debug/Release x64 ClCompile exit 0 after empty type guard"
       ],
       "commits": [
-        "subject: fix: 文字列変換のWindows依存を明示"
+        "cb5946b",
+        "subject: fix: 空の型名を持つ文字列の抽出を修正"
       ],
       "exceptions": [
-        "String functions and header conventions remain to review"
+        "Other String functions and header conventions remain to review",
+        "UTF8-named conversion functions use CP_THREAD_ACP; callers and compatibility need investigation"
       ]
     },
     {
