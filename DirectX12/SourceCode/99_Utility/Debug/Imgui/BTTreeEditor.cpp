@@ -285,44 +285,44 @@ void BTTreeEditor::Draw()
 std::unique_ptr<RootNode> BTTreeEditor::BuildRuntime(const ActionRegistry& Actions)
 {
 	// 再帰構築ヘルパ(モデルID→ランタイムノード).
-	std::function<NodeBase* (const std::string&)> build = [&](const std::string& id) -> NodeBase*
+	std::function<std::unique_ptr<NodeBase>(const std::string&)> build = [&](const std::string& id) -> std::unique_ptr<NodeBase>
 	{
 		const BTNodeDesc* p_desc = m_Model.Find(id);
 		if (!p_desc) { return nullptr; }
 
 		if (p_desc->Type == "Selector")
 		{
-			SelectorNode* p_selector = new SelectorNode();
+			auto up_selector{ std::make_unique<SelectorNode>() };
 			for (const std::string& child : p_desc->Children)
 			{
-				if (NodeBase* p_child = build(child)) { p_selector->AdoptChild(std::unique_ptr<NodeBase>(p_child)); }
+				if (auto up_child = build(child)) { up_selector->AdoptChild(std::move(up_child)); }
 			}
-			return p_selector;
+			return up_selector;
 		}
 
 		if (p_desc->Type == "Sequence")
 		{
-			SequenceNode* p_sequence = new SequenceNode();
+			auto up_sequence{ std::make_unique<SequenceNode>() };
 			for (const std::string& child : p_desc->Children)
 			{
-				if (NodeBase* p_child = build(child)) { p_sequence->AdoptChild(std::unique_ptr<NodeBase>(p_child)); }
+				if (auto up_child = build(child)) { up_sequence->AdoptChild(std::move(up_child)); }
 			}
-			return p_sequence;
+			return up_sequence;
 		}
 
 		if (p_desc->Type == "Decorator")
 		{
-			DecoratorNode* p_decorator = new DecoratorNode(
+			auto up_decorator = std::make_unique<DecoratorNode>(
 				static_cast<DecoratorNode::Mode>(p_desc->DecoratorMode), p_desc->MaxRetry);
 			for (const std::string& child : p_desc->Children)
 			{
-				if (NodeBase* p_child = build(child))
+				if (auto up_child = build(child))
 				{
-					p_decorator->SetChild(std::unique_ptr<NodeBase>(p_child));
+					up_decorator->SetChild(std::move(up_child));
 					break; // 子は1件まで.
 				}
 			}
-			return p_decorator;
+			return up_decorator;
 		}
 
 		if (p_desc->Type == "Action")
@@ -338,13 +338,13 @@ std::unique_ptr<RootNode> BTTreeEditor::BuildRuntime(const ActionRegistry& Actio
 				*state = action_name;
 				return action();
 			};
-			return new ActionNode(std::move(wrapped));
+			return std::make_unique<ActionNode>(std::move(wrapped));
 #else
 			const auto it = Actions.find(p_desc->Name);
 			std::function<NodeStatus()> func = (it != Actions.end())
 				? it->second
 				: []() { return NodeStatus::Failure; };
-			return new ActionNode(std::move(func));
+			return std::make_unique<ActionNode>(std::move(func));
 #endif
 		}
 
@@ -352,9 +352,9 @@ std::unique_ptr<RootNode> BTTreeEditor::BuildRuntime(const ActionRegistry& Actio
 	};
 
 	std::unique_ptr<RootNode> p_root = std::make_unique<RootNode>();
-	if (NodeBase* p_child = build(m_Model.RootId))
+	if (auto up_child = build(m_Model.RootId))
 	{
-		p_root->SetChild(std::unique_ptr<NodeBase>(p_child));
+		p_root->SetChild(std::move(up_child));
 	}
 
 	return p_root;

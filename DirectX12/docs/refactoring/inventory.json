@@ -4751,7 +4751,7 @@
       "reviewed_classes": ["BTTreeEditor"],
       "verification": ["Debug/Release x64 ClCompile passed after selection pointer refresh"],
       "commits": [],
-      "exceptions": ["Potential stale node pointer after snapshot command execution addressed; GUI edit/undo runtime path not reproduced or tested", "Debug runtime no longer retains editor or action registry references; copied action matches Release snapshot behavior. Runtime lifetime regression test not yet implemented: standalone linking of BTTreeEditor requires ImGui, editor command stack and file manager dependencies; remaining header/model review pending"]
+      "exceptions": ["Potential stale node pointer after snapshot command execution addressed; GUI edit/undo runtime path not reproduced or tested", "Debug runtime no longer retains editor or action registry references; copied action matches Release snapshot behavior. Runtime lifetime regression test not yet implemented: standalone linking of BTTreeEditor requires ImGui, editor command stack and file manager dependencies; tree construction now uses unique ownership during allocation; runtime and allocation-failure regression tests remain pending; remaining model review pending"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/CombatDebugHud.h",
