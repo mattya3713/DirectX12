@@ -5562,18 +5562,19 @@
       "id": "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollDefinition.h",
       "files": [
         "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollDefinition.h",
-        "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollDefinition.cpp"
+        "DirectX12/SourceCode/99_Utility/Ragdoll/RagdollDefinition.cpp",
+        "DirectX12/Tools/Tests/RagdollDefinitionTraitsTest.cpp"
       ],
       "declarations": [
         "RagdollBoneDesc",
         "RagdollDefinition"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Ragdoll definition and aggregate use reviewed; JSON failure handling requires follow-up",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Debug/Release /W4 /WX trait compilation confirms aggregate initialization and copying remain available; Debug/Release x64 ClCompile passed"],
+      "commits": ["subject: ラグドール定義の宣言を整理"],
+      "exceptions": ["RagdollBoneDesc retains member defaults to preserve aggregate initialization", "LoadJson changes Name and clears Bones before all input is validated; reproduce failure cases and evaluate correction", "Game runtime and full link not tested"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Serialization/ISerializable.h",
