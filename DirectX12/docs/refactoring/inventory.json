@@ -4222,7 +4222,8 @@
         "AnySafetyTest /MDd /W4 /WX passed for const value access and rejecting pointer-holder via Get<int*>; Debug/Release x64 ClCompile exit 0",
         "AnySafetyTest /MDd /W4 /WX passed and Debug/Release ClCompile passed after internal constructors changed",
         "AnySafetyTest /MDd /W4 /WX and Debug/Release ClCompile passed after private member rename",
-        "AnySafetyTest /MDd /W4 /WX passed implicit conversion, copy assignment, self-assignment and empty assignment; Debug/Release ClCompile exit 0"
+        "AnySafetyTest /MDd /W4 /WX passed implicit conversion, copy assignment, self-assignment and empty assignment; Debug/Release ClCompile exit 0",
+        "AnySafetyTest /MDd /W4 /WX and Debug/Release x64 ClCompile passed after declaration reorder"
       ],
       "commits": [
         "67001ca",
@@ -4230,10 +4231,12 @@
         "25530d4",
         "57198f6",
         "f3bcfb8",
-        "subject: refactor: Anyのコンストラクタ初期化を整理"
+        "4b82e01",
+        "subject: refactor: Anyの宣言順を整理"
       ],
       "exceptions": [
-        "Public const getters retain mutable access for Buffer::GetBuffer compatibility; class ordering remains under review",
+        "Public const getters retain mutable access for Buffer::GetBuffer compatibility",
+        "Private holder declaration comments and formatting remain under review",
         "No full game link or runtime validation"
       ]
     },
