@@ -1764,17 +1764,19 @@
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossStompTest passed MSVC /Od and /O2 with /W4 /WX; landing crossing, no duplicate and insufficient output covered",
-        "BOM and diff check passed; actual collision and rendering not verified"
+        "BOM and diff check passed; actual collision and rendering not verified",
+        "Follow-up changes only add function documentation; code unchanged by diff review"
       ],
       "commits": [
         "a14799b",
         "66d1b6c",
-        "subject: refactor: 踏みつけの接地判定を整理"
+        "f8fdae4",
+        "subject: docs: 踏みつけ計算の引数を明示"
       ],
       "exceptions": [
         "Before and After are currently validated but do not change single-impact timing; retained for existing API compatibility",
         "Nested aggregate defaults retained",
-        "Other public calculation methods still need individual Doxygen review"
+        "Local initialization style remains to review"
       ]
     },
     {

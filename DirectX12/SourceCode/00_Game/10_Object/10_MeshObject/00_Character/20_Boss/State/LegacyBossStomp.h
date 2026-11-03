@@ -43,15 +43,36 @@ struct LegacyBossStomp final
 	static constexpr float FallSeconds = 0.189f;
 	static constexpr eCollisionGroup Targets = eCollisionGroup::PlayerDamage | eCollisionGroup::PlayerParry;
 
+	/**
+	 * @brief 空中モーションの再生時間を求める.
+	 * @param HorizontalSeconds : 水平移動の時間(秒).
+	 * @param ClipSeconds       : 空中モーションの長さ(秒).
+	 * @return 空中モーションの再生時間(秒).
+	 */
 	static float AirDuration(float HorizontalSeconds, float ClipSeconds) noexcept
 	{
 		if (!std::isfinite(HorizontalSeconds) || !std::isfinite(ClipSeconds) || HorizontalSeconds <= 0.0f || ClipSeconds <= 0.0f) { return 0.0f; }
 		return (std::min)(HorizontalSeconds, ClipSeconds / AirClipSpeed);
 	}
+	/**
+	 * @brief 跳躍開始から接地までの時間を求める.
+	 * @param HorizontalSeconds : 水平移動の時間(秒).
+	 * @param ClipSeconds       : 空中モーションの長さ(秒).
+	 * @return 接地までの時間(秒).
+	 */
 	static float GroundDuration(float HorizontalSeconds, float ClipSeconds) noexcept
 	{
 		return (std::min)(RiseSeconds + FallSeconds, AirDuration(HorizontalSeconds, ClipSeconds));
 	}
+	/**
+	 * @brief 跳躍時の床からの高さを求める.
+	 * @param Elapsed           : 攻撃開始からの経過時間(秒).
+	 * @param Windup            : 跳躍開始までの時間(秒).
+	 * @param HorizontalSeconds : 水平移動の時間(秒).
+	 * @param ClipSeconds       : 空中モーションの長さ(秒).
+	 * @param MaxHeight         : 跳躍の最大高さ.
+	 * @return 床からの高さ.
+	 */
 	static float Vertical(float Elapsed, float Windup, float HorizontalSeconds, float ClipSeconds, float MaxHeight) noexcept
 	{
 		const float duration = GroundDuration(HorizontalSeconds, ClipSeconds);
@@ -63,12 +84,28 @@ struct LegacyBossStomp final
 		const float fall = (local - rise) / (duration - rise);
 		return MaxHeight * (1.0f - fall * fall);
 	}
+	/**
+	 * @brief 更新区間中の水平移動割合を求める.
+	 * @param Previous          : 更新前の経過時間(秒).
+	 * @param Current           : 更新後の経過時間(秒).
+	 * @param Windup            : 跳躍開始までの時間(秒).
+	 * @param HorizontalSeconds : 水平移動の時間(秒).
+	 * @param ClipSeconds       : 空中モーションの長さ(秒).
+	 * @return 更新区間中の移動割合.
+	 */
 	static float TravelDelta(float Previous, float Current, float Windup, float HorizontalSeconds, float ClipSeconds) noexcept
 	{
 		const float end = Windup + AirDuration(HorizontalSeconds, ClipSeconds);
 		return LegacyBossRootMotion::Delta((std::min)(Previous, end), (std::min)(Current, end), Windup,
 			HorizontalSeconds, 1.0f, MyEasing::Type::OutQuad);
 	}
+	/**
+	 * @brief 溜め動作に対応するモーション時刻を求める.
+	 * @param Elapsed     : 攻撃開始からの経過時間(秒).
+	 * @param Windup      : 跳躍開始までの時間(秒).
+	 * @param ClipSeconds : モーションの長さ(秒).
+	 * @return モーション内の時刻(秒).
+	 */
 	static float WindupClipTime(float Elapsed, float Windup, float ClipSeconds) noexcept
 	{
 		if (!std::isfinite(Elapsed) || !std::isfinite(Windup) || !std::isfinite(ClipSeconds) || Windup <= 0.0f || ClipSeconds <= 0.0f) { return 0.0f; }
@@ -123,6 +160,13 @@ struct LegacyBossStomp final
 		Output[Count++] = {window.Begin, std::clamp((window.Begin - Previous) / (Current - Previous), 0.0f, 1.0f)};
 		return true;
 	}
+	/**
+	 * @brief 指定位置の踏みつけ判定を求める.
+	 * @param Owner         : ボスの位置.
+	 * @param Yaw           : ボスの向き(ラジアン).
+	 * @param FrameFraction : 更新区間内の位置.
+	 * @return カプセルの軌跡の１点.
+	 */
 	static CapsuleCollider::SegmentSample Segment(const DirectX::XMFLOAT3& Owner, float Yaw, float FrameFraction) noexcept
 	{
 		const DirectX::XMFLOAT3 center{Owner.x + std::sin(Yaw) * ForwardOffset, Owner.y,
