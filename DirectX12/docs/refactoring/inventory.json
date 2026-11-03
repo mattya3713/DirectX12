@@ -1638,18 +1638,32 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossLaser.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossLaser.h"
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossLaser.h",
+        "DirectX12/Tools/Tests/LegacyBossLaserTest.cpp"
       ],
       "declarations": [
         "LegacyBossLaser",
         "Shape"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacyBossLaser",
+        "LegacyBossLaser::Shape"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "LegacyBossLaserTest passed MSVC /Od and /O2 with /W4 /WX; invalid input, interval boundaries and geometry covered",
+        "BOM and diff check passed; actual collision and rendering not verified"
+      ],
+      "commits": [
+        "be1f7be",
+        "subject: refactor: レーザー判定計算を整理"
+      ],
+      "exceptions": [
+        "Boundary inclusion remains explicit for interval sweep; numerical formulas preserved",
+        "Nested Shape aggregate defaults retained"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossRootMotion.h",
@@ -6216,11 +6230,10 @@
         "BOM and diff check passed; collision runtime and linking not verified"
       ],
       "commits": [
-        "subject: refactor: レーザー判定の形状を整理"
+        "be1f7be"
       ],
       "exceptions": [
-        "Default member initializers retained to preserve aggregate initialization semantics",
-        "Enclosing laser sampling calculation remains pending"
+        "Default member initializers retained to preserve aggregate initialization semantics"
       ]
     }
   ]
