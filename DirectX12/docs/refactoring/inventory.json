@@ -1011,7 +1011,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BossのShoutステートを規約へ統一"
+        "0b65ca7"
       ],
       "exceptions": []
     },
@@ -1025,11 +1025,24 @@
         "JumpOnly"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BossState::JumpOnly"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "All 5 method bodies match after bool-member rename and const-helper signatures; original 5 defaults retained in constructor",
+        "Teleport motion-break recording, landing crossing time, warning presentation and exit deferral preserved",
+        "Private helpers only access inherited owner operations and are const; GetStateID noexcept verified",
+        "Missing class date obtained from introduction commit 2370ed4 (2026-11-02)",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BossのJumpOnlyステートを規約へ統一"
+      ],
+      "exceptions": [
+        "LegacyBossJumpOnly header remains a required include for nested Phase member type"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/28_Throwing/Throwing.h",
