@@ -47,7 +47,7 @@ private:
 	* @brief     : ファイルハンドルを閉じる.
 	* @pattern   : RAII.
 	**********************************************************************************/
-	struct FileCloser
+	struct FileCloser final
 	{
 		HANDLE h;
 		explicit FileCloser(HANDLE v) noexcept : h{ v } {}
@@ -59,10 +59,8 @@ private:
 		}
 		FileCloser(const FileCloser&) = delete;
 		FileCloser& operator=(const FileCloser&) = delete;
-		FileCloser(FileCloser&& other) noexcept : h{ other.h } { other.h = INVALID_HANDLE_VALUE; }
+		FileCloser(FileCloser&&) = delete;
 		FileCloser& operator=(FileCloser&&) = delete;
-		bool valid() const noexcept { return h != nullptr && h != INVALID_HANDLE_VALUE; }
-		void dismiss() noexcept { h = INVALID_HANDLE_VALUE; }
 	};
 
 	// 所有する一時ファイルだけを消す.先に閉じてから消す.
@@ -72,12 +70,12 @@ private:
 	* @brief     : 一時ファイルを閉じて削除する.
 	* @pattern   : RAII.
 	**********************************************************************************/
-	struct TempCleanup
+	struct TempCleanup final
 	{
 		HANDLE h;
 		std::wstring path;
 		bool armed;
-		TempCleanup() noexcept : h{ INVALID_HANDLE_VALUE }, path{}, armed{ false } {}
+		TempCleanup() = delete;
 		TempCleanup(HANDLE v, std::wstring p)
 			: h{ v }, path{ static_cast<std::wstring&&>(p) }, armed{ v != nullptr && v != INVALID_HANDLE_VALUE } {}
 		~TempCleanup() noexcept
@@ -110,7 +108,7 @@ private:
 	* @brief     : ハッシュアルゴリズムのハンドルを閉じる.
 	* @pattern   : RAII.
 	**********************************************************************************/
-	struct AlgCloser
+	struct AlgCloser final
 	{
 		BCRYPT_ALG_HANDLE h;
 		explicit AlgCloser(BCRYPT_ALG_HANDLE v) noexcept : h{ v } {}
@@ -132,7 +130,7 @@ private:
 	* @brief     : ハッシュのハンドルを破棄する.
 	* @pattern   : RAII.
 	**********************************************************************************/
-	struct HashCloser
+	struct HashCloser final
 	{
 		BCRYPT_HASH_HANDLE h;
 		explicit HashCloser(BCRYPT_HASH_HANDLE v) noexcept : h{ v } {}
@@ -148,6 +146,11 @@ private:
 		HashCloser& operator=(HashCloser&&) = delete;
 	};
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : キャッシュファイルに保存するヘッダー.
+	**********************************************************************************/
 	struct CacheHeader
 	{
 		char magic[8]{};
