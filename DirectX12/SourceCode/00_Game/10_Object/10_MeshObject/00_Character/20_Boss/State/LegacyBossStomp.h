@@ -19,7 +19,16 @@ struct LegacyBossStomp final
 		float Begin = 0.0f; // 判定開始時刻(秒).
 		float End = 0.0f;   // 判定終了時刻(秒). 着地時の一撃では開始と同じ.
 	};
-	struct TimeSample { float Elapsed = 0.0f; float FrameFraction = 0.0f; };
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 踏みつけの接地判定に使う時刻.
+	**********************************************************************************/
+	struct TimeSample final
+	{
+		float Elapsed = 0.0f;       // 攻撃開始からの経過時間(秒).
+		float FrameFraction = 0.0f; // 更新区間内の位置.
+	};
 	static constexpr float Space = 1.36f / 3.0f;
 	static constexpr float Radius = 7.5f * Space;
 	static constexpr float Height = 30.0f * Space;
