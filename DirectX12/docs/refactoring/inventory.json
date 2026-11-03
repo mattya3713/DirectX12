@@ -1846,11 +1846,21 @@
         "ReuseKey"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "DamageKey",
+        "ReuseKey"
+      ],
+      "verification": [
+        "Friend declarations and private constructors preserved; ReuseKey used by PooledEnemyFactory; Debug and Release x64 ClCompile exit 0 with no warnings in minimal output",
+        "Two closely related passkey declarations share one header and one commit; full link and gameplay runtime not tested"
+      ],
+      "commits": [
+        "subject: refactor: キャラクター操作用の鍵を整理"
+      ],
+      "exceptions": [
+        "DamageKey has no current SourceCode call sites; retained for compatibility rather than deleting it"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/MeshObject.h",
