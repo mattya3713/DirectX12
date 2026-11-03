@@ -9,7 +9,16 @@
 
 struct LegacyBossSpin final
 {
-	struct Window { float Begin = 0.0f; float End = 0.0f; };
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 回転攻撃の判定が有効な時間帯.
+	**********************************************************************************/
+	struct Window final
+	{
+		float Begin = 0.0f; // 判定開始時刻(秒).
+		float End = 0.0f;   // 判定終了時刻(秒).
+	};
 	struct TimeSample { std::size_t WindowIndex = 0; float Elapsed = 0.0f; float FrameFraction = 0.0f; };
 	static constexpr float Space = 1.36f / 3.0f;
 	static constexpr float Radius = 16.026f * Space;

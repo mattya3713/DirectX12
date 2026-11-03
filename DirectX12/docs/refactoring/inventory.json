@@ -1703,7 +1703,7 @@
       ],
       "commits": [
         "dc865c3",
-        "subject: refactor: 咆哮判定計算を整理"
+        "5a599dd"
       ],
       "exceptions": [
         "Timing and radius formulas retained for gameplay compatibility",
@@ -6273,6 +6273,32 @@
       ],
       "exceptions": [
         "Default member initializers retained to preserve aggregate initialization semantics"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h#Window",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h"
+      ],
+      "declarations": [
+        "LegacyBossSpin::Window"
+      ],
+      "discovery": "Spin attack window separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacyBossSpin::Window"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Field values and aggregate initialization retained",
+        "BOM and diff check passed; collision runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: 回転攻撃の判定時間帯を整理"
+      ],
+      "exceptions": [
+        "Default member initializers retained to preserve aggregate initialization semantics",
+        "TimeSample and enclosing calculation class remain pending"
       ]
     }
   ]
