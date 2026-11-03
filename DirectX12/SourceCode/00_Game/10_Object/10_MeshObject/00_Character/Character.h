@@ -153,7 +153,7 @@ protected:
 
 	// HitEventを受けてダメージを適用する(publicにはしない. ApplyDamageは必ず
 	// 自分の被弾コライダーが検出したHitEvent経由でのみ呼ばれる想定).
-	void ApplyDamage(const HitEvent& Event) noexcept
+	void ApplyDamage(const HitEvent& Event)
 	{
 		m_Health.ApplyDamage(Event.AttackAmount);
 		OnDamaged(Event); // 被弾リアクション(HP減算後に呼ぶ. Playerのノックバック等で上書きされる).

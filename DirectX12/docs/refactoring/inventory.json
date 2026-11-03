@@ -1823,7 +1823,8 @@
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.h",
       "files": [
         "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.h",
-        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.cpp"
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.cpp",
+        "DirectX12/Tools/Tests/CharacterDamageExceptionTest.cpp"
       ],
       "declarations": [
         "AcceptedAttack",
@@ -1836,11 +1837,12 @@
       ],
       "verification": [
         "Reviewed collider registration, hit history, damage and body push paths; moved profile and trace defaults to constructor preserving values",
-        "Debug/Release x64 ClCompile succeeded without reported warnings; constructor retains existing values; no runtime or full link"
+        "Debug/Release x64 ClCompile succeeded without reported warnings; constructor retains existing values; no runtime or full link",
+        "ApplyDamage no longer asserts noexcept while calling potentially throwing callbacks; compile-time contract test and Debug/Release x64 ClCompile passed"
       ],
       "commits": [],
       "exceptions": [
-        "ApplyDamage is noexcept but invokes non-noexcept health callbacks and virtual OnDamaged; exception path needs review; game and collider runtime behavior not tested"
+        "Callback exception recovery and partially applied HP state not tested; game and collider runtime behavior not tested"
       ]
     },
     {
