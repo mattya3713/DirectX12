@@ -10,6 +10,7 @@ if ($begin -lt 0 -or $end -lt 0 -or $build -lt 0) { throw 'BTTreeEditor method m
 $temp = Join-Path $env:TEMP ('senzan-bt-lifetime-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp | Out-Null
 $prefix = @"
+#include <algorithm>
 #include "99_Utility/Debug/Imgui/BTTreeEditor.h"
 #include "99_Utility/BehaviorTree/ActionNode.h"
 #include "99_Utility/BehaviorTree/CompositeNodeBase.h"

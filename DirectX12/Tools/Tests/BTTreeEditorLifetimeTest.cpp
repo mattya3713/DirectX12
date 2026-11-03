@@ -25,5 +25,16 @@ int main()
 #endif
 	}
 	if (root->Tick() != NodeStatus::Success || calls != 2) { return 3; }
+	BTTreeEditor editor{};
+	BTTreeModel cyclic{};
+	BTNodeDesc selector{};
+	selector.Id = "cycle";
+	selector.Type = "Selector";
+	selector.Children.push_back(selector.Id);
+	cyclic.Nodes.push_back(selector);
+	cyclic.RootId = selector.Id;
+	editor.ApplyModel(cyclic);
+	root = editor.BuildRuntime({});
+	if (!root || root->Tick() != NodeStatus::Failure) { return 4; }
 	return 0;
 }

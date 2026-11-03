@@ -285,10 +285,18 @@ void BTTreeEditor::Draw()
 std::unique_ptr<RootNode> BTTreeEditor::BuildRuntime(const ActionRegistry& Actions)
 {
 	// 再帰構築ヘルパ(モデルID→ランタイムノード).
+	std::vector<std::string> path{};
 	std::function<std::unique_ptr<NodeBase>(const std::string&)> build = [&](const std::string& id) -> std::unique_ptr<NodeBase>
 	{
 		const BTNodeDesc* p_desc = m_Model.Find(id);
-		if (!p_desc) { return nullptr; }
+		if (!p_desc || std::find(path.begin(), path.end(), id) != path.end()) { return nullptr; }
+
+		// 現在の経路だけを追跡し、循環した枝を除く.
+		path.push_back(id);
+		struct PathGuard final {
+			std::vector<std::string>& Path;
+			~PathGuard() { Path.pop_back(); }
+		} guard{ path };
 
 		if (p_desc->Type == "Selector")
 		{
