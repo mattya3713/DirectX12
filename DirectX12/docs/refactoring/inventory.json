@@ -186,7 +186,7 @@
         "BOM and diff check passed; title runtime and full link not verified"
       ],
       "commits": [
-        "subject: refactor: TitleSceneの初期化とコメントを整理"
+        "aa9e301"
       ],
       "exceptions": [
         "Inline scene implementation retained; extraction to a separate implementation file requires a separate behavior-focused review",
@@ -2301,11 +2301,21 @@
         "BossCombatView"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BossCombatView"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; BossCombatView, CombatCoordinator, MainScene and Parry rebuilt",
+        "Only comments and function definition/declaration order changed; Boss pointer remains non-owning",
+        "BOM and diff check passed; full link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BossCombatViewの宣言とコメントを整理"
+      ],
+      "exceptions": [
+        "Copy retained because CombatCoordinator stores the view by value; Boss friend access remains required"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatCoordinator.h",
