@@ -425,10 +425,7 @@ private:
 			if (pa[i].slicePitch != pb[i].slicePitch) {
 				return false;
 			}
-			std::size_t bytes = pa[i].slicePitch;
-			if (bytes != pb[i].slicePitch) {
-				return false;
-			}
+			const std::size_t bytes{ pa[i].slicePitch };
 			if (bytes == 0) {
 				return false;
 			}

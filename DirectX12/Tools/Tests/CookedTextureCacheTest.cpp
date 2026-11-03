@@ -36,6 +36,19 @@ int wmain(int argc, wchar_t** argv)
 	const size_t old_size{ image.GetPixelsSize() };
 	if (CookedTextureCache::TryLoad(source.c_str(), cache.c_str(), metadata, image) ||
 		metadata.width != old_width || image.GetPixelsSize() != old_size) { return 9; }
+	if (!CookedTextureCache::Prepare(source.c_str(), cache.c_str())) { return 14; }
+	{
+		std::fstream damaged{ cache_file, std::ios::binary | std::ios::in | std::ios::out };
+		if (!damaged) { return 15; }
+		damaged.seekg(-1, std::ios::end);
+		char byte{};
+		damaged.get(byte);
+		damaged.seekp(-1, std::ios::end);
+		damaged.put(static_cast<char>(byte ^ 1));
+		if (!damaged) { return 16; }
+	}
+	if (CookedTextureCache::TryLoad(source.c_str(), cache.c_str(), metadata, image) ||
+		metadata.width != old_width || image.GetPixelsSize() != old_size) { return 17; }
 	// 保存先をディレクトリにして、最後の置き換えだけを失敗させる.
 	if (!std::filesystem::remove(cache_file, error) || error ||
 		!std::filesystem::create_directory(cache_file, error) || error) { return 11; }
