@@ -940,7 +940,7 @@
         "Enemy"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "Enemy"
       ],
@@ -948,14 +948,19 @@
         "Debug/Release x64 ClCompile completed without reported warnings or errors",
         "Constructor initial values preserved; state changes and collision setup unchanged",
         "Full game link and combat runtime not tested",
-        "Debug/Release x64 ClCompile passed after declaration reorder, including Boss and enemy state references"
+        "Debug/Release x64 ClCompile passed after declaration reorder, including Boss and enemy state references",
+        "Reviewed enemy states: no CanChangeState override found; ChangeState behavior retained",
+        "ApplyTuning delegates to noexcept health setters; behavior retained",
+        "Last change comment-only and diff inspected; prior Debug/Release ClCompile passed"
       ],
       "commits": [
         "15f1113",
-        "subject: refactor: 敵クラスの宣言順を整理"
+        "c310396",
+        "subject: docs: 敵の初期化コメントを整理"
       ],
       "exceptions": [
-        "Remaining Enemy behavior and noexcept contracts need review",
+        "Boss overrides Update and maintains its own state machine; retained",
+        "Invalid negative MaxHP may violate std::clamp preconditions in HealthSystem; validate definition and health system paths separately",
         "Full game link and combat runtime not verified"
       ]
     },

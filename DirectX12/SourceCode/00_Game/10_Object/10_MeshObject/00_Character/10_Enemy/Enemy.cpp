@@ -7,7 +7,7 @@
 
 // 初期化.
 Enemy::Enemy()
-	: Enemy(4.0f, 10.0f, 2.5f, 20.0f) // 既定の索敵AI調整値(コメント参照).
+	: Enemy(4.0f, 10.0f, 2.5f, 20.0f)
 {
 }
 
@@ -25,14 +25,13 @@ Enemy::Enemy(float MoveSpeed, float AggroRange, float AttackRange, float LoseRan
 	m_DamageCollider.SetTargetMask(eCollisionGroup::PlayerAttack);
 
 	m_AttackCollider.SetMyMask(eCollisionGroup::EnemyAttack);
-	// PlayerParryも対象にする(PlayerState::Parry中はPlayerParryだけが有効なため、
-	// これが無いとパリィ中の攻撃が誰にも衝突しなくなってしまう).
+	// パリィ中も攻撃がパリィ判定に当たるようにする.
 	m_AttackCollider.SetTargetMask(eCollisionGroup::PlayerDamage | eCollisionGroup::PlayerParry);
 
 	// 実体判定(Player実体との押し出し専用).
 	SetBodyCollisionMasks(eCollisionGroup::EnemyBody, eCollisionGroup::PlayerBody | eCollisionGroup::StaticGeometry);
 
-	// HPが0になった瞬間にDeadへ遷移する(HealthSystem側で生存→死亡の1回だけ発火する).
+	// HPが0になったら死亡ステートへ移る.
 	SetOnDeath([this]() { ChangeState(EnemyState::eID::Dead); });
 
 	ChangeState(EnemyState::eID::Idle);
