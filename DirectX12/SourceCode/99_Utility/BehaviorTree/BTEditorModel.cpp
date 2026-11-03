@@ -18,12 +18,13 @@ namespace {
 		return id;
 	}
 
-	/**
-	 * @brief 部分木のIDを集める.
-	 * @param Model : 検索するツリー.
-	 * @param Id    : 部分木の根のID.
-	 * @param Out   : IDの追加先.
-	 */
+	/**********************************************************
+	* @brief        : 部分木のIDを集める.
+	* @param[in]    : Model 検索するツリー.
+	* @param[in]    : Id    部分木の根のID.
+	* @param[in,out]: Out   IDの追加先.
+	* @return       : 不正な参照がなければtrue.
+	**********************************************************/
 	bool CollectSubtreeIds(const BTTreeModel& Model, const std::string& Id, std::vector<std::string>& Out)
 	{
 		const BTNodeDesc* cp_node = Model.Find(Id);

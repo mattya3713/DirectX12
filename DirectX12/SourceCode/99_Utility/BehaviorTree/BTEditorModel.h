@@ -64,20 +64,20 @@ public:
 	const BTNodeDesc* Find(const std::string& Id) const;
 	BTNodeDesc*       Find(const std::string& Id);
 
-	/**
-	 * @brief 新規ノードを追加する.
-	 * @param Type : ノードの種類.
-	 * @param Name : 表示名。空なら種類を使う.
-	 * @return 追加したノードのID.
-	 */
+	/**********************************************************
+	* @brief     : 新規ノードを追加する.
+	* @param[in] : Type ノードの種類.
+	* @param[in] : Name 表示名。空なら種類を使う.
+	* @return    : 追加したノードのID.
+	**********************************************************/
 	std::string AddNode(const std::string& Type, const std::string& Name);
 
-	/**
-	 * @brief ノードを親へ接続する.
-	 * @param ParentId : 接続先の親ID.
-	 * @param ChildId  : 接続する子ID.
-	 * @return 接続できたらtrue.
-	 */
+	/**********************************************************
+	* @brief     : ノードを親へ接続する.
+	* @param[in] : ParentId 接続先の親ID.
+	* @param[in] : ChildId  接続する子ID.
+	* @return    : 接続できたらtrue.
+	**********************************************************/
 	bool Attach(const std::string& ParentId, const std::string& ChildId);
 
 	// 親の子リストから外す(ノード自体は消さない). 親が見つからなければfalse.
