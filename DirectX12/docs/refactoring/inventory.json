@@ -1599,7 +1599,7 @@
       ],
       "commits": [
         "acd68db",
-        "subject: refactor: ボス行動選択を検証可能にする"
+        "a0e9cf4"
       ],
       "exceptions": [
         "Weight table and public constant names retained; summation order preserved to avoid changing selection boundaries"
@@ -6156,6 +6156,32 @@
       ],
       "exceptions": [
         "Choice remains an aggregate because the constexpr weight table depends on brace initialization"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossJumpOnly.h#Frame",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossJumpOnly.h"
+      ],
+      "declarations": [
+        "LegacyBossJumpOnly::Frame"
+      ],
+      "discovery": "Jump frame separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacyBossJumpOnly::Frame"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Field order, defaults and partial aggregate initialization preserved",
+        "BOM and diff check passed; gameplay and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: ジャンプ状態の情報を整理"
+      ],
+      "exceptions": [
+        "Default member initializers retained to preserve aggregate and partial initialization semantics",
+        "Owning calculation class remains pending"
       ]
     }
   ]

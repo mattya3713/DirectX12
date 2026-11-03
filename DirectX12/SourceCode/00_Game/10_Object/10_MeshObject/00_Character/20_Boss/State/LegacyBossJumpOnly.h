@@ -7,13 +7,18 @@
 struct LegacyBossJumpOnly final
 {
 	enum class Phase { Windup, Rise, Hidden, Fall, Recovery };
-	struct Frame
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : ジャンプ中の状態と表示情報.
+	**********************************************************************************/
+	struct Frame final
 	{
-		Phase Stage = Phase::Recovery;
-		float LocalTime = 0.0f;
-		float Height = 0.0f;
-		bool Visible = true;
-		bool Warning = false;
+		Phase Stage = Phase::Recovery; // ジャンプの段階.
+		float LocalTime = 0.0f;        // 段階の経過時間(秒).
+		float Height = 0.0f;           // 床からの高さ.
+		bool Visible = true;           // ボスの表示状態.
+		bool Warning = false;          // 着地予告の表示状態.
 	};
 	static constexpr float Space = 1.36f / 3.0f;
 	static constexpr float Windup = 0.9f;
