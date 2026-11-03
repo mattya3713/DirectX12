@@ -1,5 +1,7 @@
 ﻿#include "RagdollDefinition.h"
 
+#include <utility>
+
 #include "99_Utility/FileManager/FileManager.h"
 
 // JSONへ保存する.
@@ -28,34 +30,43 @@ bool RagdollDefinition::SaveJson(const std::filesystem::path& FilePath) const
 bool RagdollDefinition::LoadJson(const std::filesystem::path& FilePath)
 {
 	const nlohmann::json data = FileManager::JsonLoad(FilePath);
-	if (data.empty()) { return false; }
+	if (!data.is_object() || data.empty()) { return false; }
 
-	Name = data.value("name", "");
-
-	Bones.clear();
 	if (!data.contains("bones") || !data["bones"].is_array()) { return false; }
 
-	for (const nlohmann::json& entry : data["bones"])
+	RagdollDefinition loaded{};
+	try
 	{
-		RagdollBoneDesc bone{};
-		bone.BoneName = entry.value("bone_name", "");
-
-		if (entry.contains("parent_index")) { bone.ParentIndex = entry.value("parent_index", -1); }
-		bone.Mass     = entry.value("mass", 1.0f);
-
-		if (entry.contains("collider_half") && entry["collider_half"].is_array() && entry["collider_half"].size() >= 3)
+		loaded.Name = data.value("name", "");
+		for (const nlohmann::json& entry : data["bones"])
 		{
-			bone.ColliderHalf = { entry["collider_half"][0], entry["collider_half"][1], entry["collider_half"][2] };
-		}
-		if (entry.contains("local_offset") && entry["local_offset"].is_array() && entry["local_offset"].size() >= 3)
-		{
-			bone.LocalOffset = { entry["local_offset"][0], entry["local_offset"][1], entry["local_offset"][2] };
-		}
+			RagdollBoneDesc bone{};
+			bone.BoneName = entry.value("bone_name", "");
 
-		Bones.push_back(std::move(bone));
+			if (entry.contains("parent_index")) { bone.ParentIndex = entry.value("parent_index", -1); }
+			bone.Mass = entry.value("mass", 1.0f);
+
+			if (entry.contains("collider_half") && entry["collider_half"].is_array() && entry["collider_half"].size() >= 3)
+			{
+				bone.ColliderHalf = { entry["collider_half"][0], entry["collider_half"][1], entry["collider_half"][2] };
+			}
+			if (entry.contains("local_offset") && entry["local_offset"].is_array() && entry["local_offset"].size() >= 3)
+			{
+				bone.LocalOffset = { entry["local_offset"][0], entry["local_offset"][1], entry["local_offset"][2] };
+			}
+
+			loaded.Bones.push_back(std::move(bone));
+		}
 	}
+	catch (const nlohmann::json::exception&)
+	{
+		return false;
+	}
+	if (loaded.Bones.empty()) { return false; }
 
-	return !Bones.empty();
+	Name = std::move(loaded.Name);
+	Bones = std::move(loaded.Bones);
+	return true;
 }
 
 // Boss撃破用のサンプル定義(ボーン名は実機骨格確認後に調整).

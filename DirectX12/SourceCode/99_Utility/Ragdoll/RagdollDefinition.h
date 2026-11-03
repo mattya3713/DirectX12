@@ -31,7 +31,7 @@ class RagdollDefinition final
 public:
 	// JSONへ保存する.
 	bool SaveJson(const std::filesystem::path& FilePath) const;
-	// JSONから読み込む.
+	// JSONから読み込む(失敗時は元の定義を保持する).
 	bool LoadJson(const std::filesystem::path& FilePath);
 
 	// Boss撃破用のサンプル定義(ボーン名は実機骨格確認後に調整).
