@@ -1,7 +1,6 @@
 ﻿#include "SaveLoadManager.h"
 
 #include <fstream>
-#include <iomanip>
 
 namespace {
 
@@ -26,10 +25,11 @@ namespace {
 	// ルートオブジェクトを書き込む.
 	bool SaveRoot(const std::filesystem::path& FilePath, const nlohmann::json& Root)
 	{
+		const std::string serialized{ Root.dump(2) };
 		std::ofstream file(FilePath);
 		if (!file) { return false; }
 
-		file << std::setw(2) << Root << std::endl;
+		file << serialized << std::endl;
 		file.close();
 		return !file.fail();
 	}
