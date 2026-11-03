@@ -3,7 +3,7 @@
 #include "00_Game/30_Camera/00_Base/CameraBase.h"
 
 /**********************************************************************************
-* @author    : Coder.
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : Playerを追従しつつ常にBossを注視するロックオンカメラ.
 **********************************************************************************/
@@ -22,6 +22,11 @@ public:
 	void SetPlayerPosition(const DirectX::XMFLOAT3& Position) noexcept;
 	// 注視対象(Boss)の座標を設定(毎フレーム呼び出す想定).
 	void SetBossPosition(const DirectX::XMFLOAT3& Position) noexcept;
+	/**
+	 * @brief : 被写体の高さを設定.
+	 * @param PlayerHeight : Playerの高さ.
+	 * @param BossHeight : Bossの高さ.
+	 */
 	void SetSubjectHeights(float PlayerHeight, float BossHeight) noexcept;
 	// Boss注視点の高さオフセットの設定.
 	void SetLookOffset(const DirectX::XMFLOAT3& Offset) noexcept;
@@ -43,9 +48,9 @@ private:
 	float             m_Distance;		// Player後方への距離.
 	float             m_Height;			// Playerからの高さオフセット.
 	float             m_FollowSpeed;	// 位置補間速度(1/秒).
-	float             m_LookLerp = 0.83f;
-	float             m_PlayerHeight = 0.0f;
-	float             m_BossHeight = 0.0f;
+	float             m_LookLerp;        // 注視点の補間率.
+	float             m_PlayerHeight;    // Playerの高さ.
+	float             m_BossHeight;      // Bossの高さ.
 	bool              m_IsInitialized;	// 初回Update直後のスナップ用.
 	bool              m_IsFramingCompareEnabled;	// 画面間隔の比較用周回が有効か.
 	float             m_CompareAngle;			// 現在の周回角(ラジアン).

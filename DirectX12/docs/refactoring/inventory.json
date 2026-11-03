@@ -2296,11 +2296,18 @@
         "LockOnCamera"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": [
+        "LockOnCamera"
+      ],
+      "verification": [
+        "Reviewed standard and comparison camera paths and MainScene callers; existing values moved to constructor without changing framing",
+        "Debug and Release x64 ClCompile succeeded without reported warnings; BOM checked; no game launch, full link or visual test"
+      ],
       "commits": [],
-      "exceptions": []
+      "exceptions": [
+        "Normal path assumes finite character positions and time; invalid inputs and extreme values need targeted tests; visual framing and runtime not verified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/30_Camera/99_Manager/CameraManager.h",

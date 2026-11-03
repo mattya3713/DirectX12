@@ -189,6 +189,7 @@ namespace {
 	}
 }
 
+// 初期化.
 LockOnCamera::LockOnCamera()
 	: CameraBase{}
 	, m_PlayerPosition{ 0.0f, 0.0f, 0.0f }
@@ -198,6 +199,9 @@ LockOnCamera::LockOnCamera()
 	, m_Distance      { DEFAULT_DISTANCE }
 	, m_Height        { DEFAULT_HEIGHT }
 	, m_FollowSpeed   { DEFAULT_FOLLOW_SPEED }
+	, m_LookLerp      { 0.83f }
+	, m_PlayerHeight  { 0.0f }
+	, m_BossHeight    { 0.0f }
 	, m_IsInitialized { false }
 	, m_IsFramingCompareEnabled { false }
 	, m_CompareAngle          { 0.0f }
@@ -212,10 +216,12 @@ LockOnCamera::LockOnCamera()
 #endif
 }
 
+// 終了.
 LockOnCamera::~LockOnCamera()
 {
 }
 
+// 有効化.
 void LockOnCamera::OnActivated()
 {
 	if (m_IsFramingCompareEnabled == false) { return; }
@@ -261,6 +267,7 @@ void LockOnCamera::SetFollowSpeed(float Speed) noexcept
 	m_FollowSpeed = Speed;
 }
 
+// 更新.
 void LockOnCamera::Update()
 {
 	if (m_IsFramingCompareEnabled) {
@@ -345,6 +352,7 @@ void LockOnCamera::Update()
 	UpdateViewProjection();
 }
 
+// 比較用の構図を更新.
 void LockOnCamera::UpdateFramingCompare()
 {
 	// 入力が壊れているフレームは行列も状態も進めない.
