@@ -31,26 +31,26 @@ public:
 	void Draw() override;
 
 private:
-	// 比較用の操作画面を描画する.
-	void DrawControls();
-	// 比較中のクリップを先頭から再生する.
-	void RestartClips();
-	// カメラを移動量と角度に合わせる.
-	void UpdateCamera();
-	// 撮影結果を保存する.
-	void CaptureProbeFrame();
 	// 撮影の失敗を記録する.
 	void FailProbe(const char* Message) noexcept;
-	// 指定した順番のクリップを再生する.
-	void StartSequenceClip(int Index);
-	// 連続再生用の操作画面を描画する.
-	void DrawSequenceControls();
+	// 撮影結果を保存する.
+	void CaptureProbeFrame();
+	// 比較中のクリップを先頭から再生する.
+	void RestartClips();
 	// 比較中のクリップを切り替える.
 	void SwitchCompareClips(const std::string& Clip);
 	// ブレンド比較の切り替えを進める.
 	void UpdateDeadBlendProbeTransitions();
 	// ブレンド比較の結果を記録する.
 	void AppendDeadBlendProbeFrame();
+	// 比較用の操作画面を描画する.
+	void DrawControls();
+	// 指定した順番のクリップを再生する.
+	void StartSequenceClip(int Index);
+	// 連続再生用の操作画面を描画する.
+	void DrawSequenceControls();
+	// カメラを移動量と角度に合わせる.
+	void UpdateCamera();
 
 private:
 	std::shared_ptr<MmdlRenderer> m_pMmdlRenderer;   // モデル描画.

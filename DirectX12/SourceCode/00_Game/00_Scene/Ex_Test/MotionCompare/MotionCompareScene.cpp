@@ -113,6 +113,7 @@ MotionCompareScene::MotionCompareScene(bool Sequence)
 {
 }
 
+// 終了処理.
 MotionCompareScene::~MotionCompareScene()
 {
 	// 描画キューがシーンのバッファを参照し終えるまで解放しない.
@@ -120,10 +121,12 @@ MotionCompareScene::~MotionCompareScene()
 	if (m_ProbeEnabled) { GameTime::SetDebugFixedDeltaTime(0.0f); }
 }
 
+// 初期化.
 void MotionCompareScene::Initialize()
 {
 }
 
+// 比較シーンの作成.
 void MotionCompareScene::Create()
 {
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
@@ -325,6 +328,7 @@ void MotionCompareScene::Create()
 	}
 }
 
+// 撮影の失敗を記録する.
 void MotionCompareScene::FailProbe(const char* Message) noexcept
 {
 	try { m_LoadError = Message; }
@@ -336,6 +340,7 @@ void MotionCompareScene::FailProbe(const char* Message) noexcept
 	PostQuitMessage(1);
 }
 
+// 撮影結果を保存する.
 void MotionCompareScene::CaptureProbeFrame()
 {
 	if (!m_ProbeEnabled || !m_ProbeRendered || !m_LoadError.empty()) { return; }
@@ -443,6 +448,7 @@ void MotionCompareScene::CaptureProbeFrame()
 	}
 }
 
+// クリップを先頭から再生する.
 void MotionCompareScene::RestartClips()
 {
 	if (m_upBaselineActor && m_upCandidateActor && m_LoadError.empty()) {
@@ -461,6 +467,7 @@ void MotionCompareScene::RestartClips()
 	}
 }
 
+// 比較中のクリップを切り替える.
 void MotionCompareScene::SwitchCompareClips(const std::string& Clip)
 {
 	if (!m_upBaselineActor || !m_upCandidateActor || !m_LoadError.empty()) { return; }
@@ -480,6 +487,7 @@ void MotionCompareScene::SwitchCompareClips(const std::string& Clip)
 	m_upCandidateActor->PlayAnimation(Clip);
 }
 
+// ブレンド比較の切り替えを進める.
 void MotionCompareScene::UpdateDeadBlendProbeTransitions()
 {
 	if (!m_ProbeEnabled || (!m_DeadBlendProbe && !m_DeadBlendBaseline)) { return; }
@@ -496,6 +504,7 @@ void MotionCompareScene::UpdateDeadBlendProbeTransitions()
 	}
 }
 
+// ブレンド比較の結果を記録する.
 void MotionCompareScene::AppendDeadBlendProbeFrame()
 {
 	if (!m_ProbeEnabled || (!m_DeadBlendProbe && !m_DeadBlendBaseline)) { return; }
@@ -528,6 +537,7 @@ void MotionCompareScene::AppendDeadBlendProbeFrame()
 	CloseProbeOutput(dead);
 }
 
+// 比較用の操作画面を描画する.
 void MotionCompareScene::DrawControls()
 {
 	if (m_SequenceEnabled) { DrawSequenceControls(); return; }
@@ -618,6 +628,7 @@ void MotionCompareScene::DrawControls()
 	ImGui::End();
 }
 
+// 指定した順番のクリップを再生する.
 void MotionCompareScene::StartSequenceClip(int Index)
 {
 	if (m_SequenceClips.empty() || !m_upCandidateActor) { return; }
@@ -633,6 +644,7 @@ void MotionCompareScene::StartSequenceClip(int Index)
 	m_upCandidateActor->SetFootIKEnabled(false);
 }
 
+// 連続再生用の操作画面を描画する.
 void MotionCompareScene::DrawSequenceControls()
 {
 	ImGui::SetNextWindowPos(ImVec2(8.0f, 80.0f), ImGuiCond_FirstUseEver);
@@ -670,6 +682,7 @@ void MotionCompareScene::DrawSequenceControls()
 	ImGui::End();
 }
 
+// カメラを移動量と角度に合わせる.
 void MotionCompareScene::UpdateCamera()
 {
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
@@ -682,6 +695,7 @@ void MotionCompareScene::UpdateCamera()
 	}
 }
 
+// 更新.
 void MotionCompareScene::Update()
 {
 	try {
@@ -805,10 +819,12 @@ void MotionCompareScene::Update()
 	catch (const std::exception& error) { FailProbe(error.what()); }
 }
 
+// 後更新.
 void MotionCompareScene::LateUpdate()
 {
 }
 
+// 描画.
 void MotionCompareScene::Draw()
 {
 	if (m_ProbeFinished) { return; }
