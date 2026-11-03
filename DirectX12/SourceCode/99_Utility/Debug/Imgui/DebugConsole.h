@@ -1,8 +1,8 @@
 ﻿#pragma once
 
 /**********************************************************************************
-* @author    : mattya3713 / Coder 青龍(せいりゅう).
-* @date      : 2026/08/14 / 2026-08-23 コマンド入力機能追加.
+* @author    : mattya3713.
+* @date      : 2026/08/14.
 * @brief     : 実行時ログ表示+コマンド入力(_DEBUG限定)のImGuiコンソールパネル.
 *            : F4でトグル表示。RegisterCommand()で任意のコマンドを登録できる.
 *            : インスタンスは初回Draw時に生成されServiceLocatorへ登録される
@@ -20,12 +20,16 @@ public:
 	using CommandArgs = std::vector<std::string>;
 	using CommandHandler = std::function<void(const CommandArgs&)>;
 
-	DebugConsole() = default;
+	DebugConsole();
 
 	// 保持中のログ+コマンド入力欄を毎フレーム表示する(F4でトグル. 入力実行は_DEBUG限定).
 	static void Draw();
 
-	// コマンドを登録する(Nameは小文字推奨. 実行時の引数はArgs[0]=コマンド名).
+	/**********************************************************
+	* @brief     : コマンドを登録する.
+	* @param[in] : Name    コマンド名.
+	* @param[in] : Handler コマンド実行時の処理.
+	**********************************************************/
 	void RegisterCommand(const std::string& Name, CommandHandler Handler);
 
 	// 開いている間のF4は入力欄のみを切り替える(閉じている時は入力欄つきで開く).
@@ -41,10 +45,11 @@ private:
 	// 入力文字列を解析して対応するコマンドを実行する.
 	void Execute(const std::string& Line);
 
+private:
 	std::unordered_map<std::string, CommandHandler> m_Commands;      // 登録済みコマンド(キー=小文字名).
 	std::string                                     m_InputBuffer;   // 入力中の文字列.
-	bool                                            m_IsVisible = false;          // 入力欄の表示状態.
-	bool                                            m_IsBuiltinsRegistered = false; // ビルトイン登録済み.
+	bool                                            m_IsVisible;          // 入力欄の表示状態.
+	bool                                            m_IsBuiltinsRegistered; // ビルトイン登録済み.
 
 	static bool ms_bWindowOpen; // ウィンドウ自体が表示中か(既定は非表示. Windowメニューから切り替える).
 };

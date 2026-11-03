@@ -30,6 +30,15 @@ namespace {
 
 bool DebugConsole::ms_bWindowOpen = false;
 
+// 初期化.
+DebugConsole::DebugConsole()
+	: m_Commands{}
+	, m_InputBuffer{}
+	, m_IsVisible{ false }
+	, m_IsBuiltinsRegistered{ false }
+{
+}
+
 // ログ表示+コマンド入力欄の描画(_DEBUG限定. 入力欄はF4でトグル).
 void DebugConsole::Draw()
 {
@@ -136,6 +145,7 @@ void DebugConsole::Draw()
 #endif
 }
 
+// コマンドを登録.
 void DebugConsole::RegisterCommand(const std::string& Name, CommandHandler Handler)
 {
 	std::string key = Name;
@@ -143,6 +153,7 @@ void DebugConsole::RegisterCommand(const std::string& Name, CommandHandler Handl
 	m_Commands[key] = std::move(Handler);
 }
 
+// 標準コマンドを登録.
 void DebugConsole::EnsureBuiltinCommands()
 {
 	if (m_IsBuiltinsRegistered) { return; }
@@ -180,6 +191,7 @@ void DebugConsole::EnsureBuiltinCommands()
 	});
 }
 
+// コマンドを実行.
 void DebugConsole::Execute(const std::string& Line)
 {
 	LogToConsole("> " + Line);
