@@ -1,6 +1,8 @@
 ﻿#include "stdafx.h"
 #include "FirstPersonCamera.h"
 
+#include <algorithm>
+
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 
 namespace {
@@ -11,6 +13,7 @@ namespace {
 	constexpr float LOOK_DISTANCE      = 1.0f;
 }
 
+// 初期化.
 FirstPersonCamera::FirstPersonCamera()
 	: CameraBase{}
 	, m_MoveSpeed	{ DEFAULT_MOVE_SPEED }
@@ -19,20 +22,12 @@ FirstPersonCamera::FirstPersonCamera()
 {
 }
 
+// 終了.
 FirstPersonCamera::~FirstPersonCamera()
 {
 }
 
-void FirstPersonCamera::SetMoveSpeed(float Speed) noexcept
-{
-	m_MoveSpeed = Speed;
-}
-
-void FirstPersonCamera::SetLookSpeed(float Speed) noexcept
-{
-	m_LookSpeed = Speed;
-}
-
+// 入力とカメラの更新.
 void FirstPersonCamera::Update()
 {
 	const float delta_time = GameTime::GetDeltaTime();
@@ -43,6 +38,19 @@ void FirstPersonCamera::Update()
 	UpdateViewProjection();
 }
 
+// 移動速度の設定.
+void FirstPersonCamera::SetMoveSpeed(float Speed) noexcept
+{
+	m_MoveSpeed = Speed;
+}
+
+// 視点回転速度の設定.
+void FirstPersonCamera::SetLookSpeed(float Speed) noexcept
+{
+	m_LookSpeed = Speed;
+}
+
+// 視点回転入力の反映.
 void FirstPersonCamera::UpdateLook(float DeltaTime)
 {
 	float yaw   = GetYaw();
@@ -60,9 +68,11 @@ void FirstPersonCamera::UpdateLook(float DeltaTime)
 	SetPitch(pitch);
 }
 
+// 移動入力の反映.
 void FirstPersonCamera::UpdateMove(float DeltaTime)
 {
-	DirectX::XMFLOAT3 forward, right;
+	DirectX::XMFLOAT3 forward{};
+	DirectX::XMFLOAT3 right{};
 	GetBasis(forward, right);
 
 	DirectX::XMVECTOR v_forward = DirectX::XMLoadFloat3(&forward);

@@ -2160,11 +2160,20 @@
         "FirstPersonCamera"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "FirstPersonCamera"
+      ],
+      "verification": [
+        "Input, horizontal movement and camera basis reviewed; basis outputs explicitly initialized before GetBasis, which writes both; no intended input changes",
+        "Debug x64 ClCompile exit 0, no warnings in minimal output; full link and runtime not tested"
+      ],
+      "commits": [
+        "subject: refactor: 一人称カメラの初期化と定義順を整理"
+      ],
+      "exceptions": [
+        "No SourceCode construction sites found; keyboard input and camera behavior not tested at runtime"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/30_Camera/20_LookAt/LookAtCamera.h",
