@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 /**********************************************************************************
-* @author    : Coder 玄武(閃斬 Production Loop).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : 開発用戦闘状態表示(Combat Debug HUD. _DEBUG限定).
 *            : Player/BossのHP・現在State・Playerのコンボ数/必殺ゲージ・
@@ -17,7 +17,11 @@ class Boss;
 class CombatDebugHud final
 {
 public:
-	// 毎フレーム呼ぶ(null許容. 無い対象は表示を省略する). ms_bOpenがfalseの間は即returnする.
+	/**********************************************************
+	* @brief     : 戦闘状態を表示する.
+	* @param[in] : pPlayer プレイヤー. nullptrの場合は表示しない.
+	* @param[in] : pBoss   ボス. nullptrの場合は表示しない.
+	**********************************************************/
 	static void Draw(const Player* pPlayer, const Boss* pBoss);
 
 	// 表示状態への参照(Debug Windowsパネルのチェックボックスから直接束縛する).

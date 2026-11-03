@@ -17,6 +17,7 @@ namespace {
 	{
 		switch (Id)
 		{
+		case PlayerState::eID::None:          return "None";
 		case PlayerState::eID::Idle:          return "Idle";
 		case PlayerState::eID::Run:           return "Run";
 		case PlayerState::eID::AttackCombo_0: return "AttackCombo_0";
@@ -25,6 +26,7 @@ namespace {
 		case PlayerState::eID::Parry:         return "Parry";
 		case PlayerState::eID::DodgeExecute:  return "DodgeExecute";
 		case PlayerState::eID::KnockBack:     return "KnockBack";
+		case PlayerState::eID::SpecialMove:   return "SpecialMove";
 		default:                              return "(Unknown)";
 		}
 	}
@@ -34,6 +36,7 @@ namespace {
 	{
 		switch (Id)
 		{
+		case BossState::eID::None:          return "None";
 		case BossState::eID::Idle:          return "Idle";
 		case BossState::eID::Move:          return "Move";
 		case BossState::eID::Attack:        return "Attack";
@@ -43,6 +46,10 @@ namespace {
 		case BossState::eID::SpinAttack:    return "SpinAttack";
 		case BossState::eID::ParryReaction: return "ParryReaction";
 		case BossState::eID::Dead:          return "Dead";
+		case BossState::eID::MoveContinue:  return "MoveContinue";
+		case BossState::eID::Shout:         return "Shout";
+		case BossState::eID::JumpOnly:      return "JumpOnly";
+		case BossState::eID::Throwing:      return "Throwing";
 		default:                            return "(Unknown)";
 		}
 	}

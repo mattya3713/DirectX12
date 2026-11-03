@@ -4763,11 +4763,11 @@
         "CombatDebugHud"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["CombatDebugHud"],
+      "verification": ["Debug/Release x64 ClCompile passed", "All 10 player and 14 boss defined states compared against HUD cases"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["HUD display and live combat not verified", "Remaining class and helper comment review pending"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/CombatTuningEditor.h",
