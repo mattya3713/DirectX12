@@ -28,12 +28,12 @@ class KeyframeCamera final
 	: public CameraBase
 {
 public:
-	/**
-	 * @brief : 再生するキーフレームを設定.
-	 * @param Keyframes : 再生するキーフレーム列.
-	 * @param IsRelativeToFirst : 先頭以外の位置と注視点を相対値として扱うか(FovYは常に絶対値).
-	 * @param OnFinished : 再生終了時の処理.
-	 */
+	/**********************************************************
+	* @brief     : 再生するキーフレームを設定.
+	* @param[in] : Keyframes         再生するキーフレーム列.
+	* @param[in] : IsRelativeToFirst 先頭以外の位置と注視点を相対値として扱うか(FovYは常に絶対値).
+	* @param[in] : OnFinished        再生終了時の処理.
+	**********************************************************/
 	KeyframeCamera(std::vector<CameraKeyframe> Keyframes, bool IsRelativeToFirst, std::function<void()> OnFinished);
 	virtual ~KeyframeCamera() override;
 
