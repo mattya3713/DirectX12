@@ -6,7 +6,6 @@
 
 対象ファイル:
 - `DirectX12/SourceCode/00_Game/00_GameLoop/Main.h`
-- `DirectX12/SourceCode/00_Game/00_GameLoop/Time/GameTime.h`
 - `DirectX12/SourceCode/00_Game/00_Scene/00_Title/TitleScene.h`
 - `DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h`
 - `DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h`

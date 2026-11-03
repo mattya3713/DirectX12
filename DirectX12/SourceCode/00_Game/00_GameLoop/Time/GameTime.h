@@ -44,19 +44,19 @@ public:
 	// 次フレームの予定時刻まで待機.
 	static void MaintainFPS();
 
-	/**
-	 * @brief 一時的な全体時間倍率を設定.
-	 * @param Scale    : 時間倍率. 0以下なら現在の倍率を維持.
-	 * @param Duration : 実時間での有効秒数. 0以下なら等速へ戻す.
-	 */
+	/**********************************************************
+	* @brief     : 一時的な全体時間倍率を設定.
+	* @param[in] : Scale    時間倍率. 0以下なら現在の倍率を維持.
+	* @param[in] : Duration 実時間での有効秒数. 0以下なら等速へ戻す.
+	**********************************************************/
 	static void SetTimeScale(float Scale, float Duration) noexcept;
 
 #if _DEBUG
-	/**
-	 * @brief 再現用の固定フレーム時間を設定.
-	 * @param Seconds              : 固定秒数. 0以下・非有限なら実時間へ戻す.
-	 * @param FixTimeScaleDuration : スローの残り時間も固定刻みで減らすか.
-	 */
+	/**********************************************************
+	* @brief     : 再現用の固定フレーム時間を設定.
+	* @param[in] : Seconds              固定秒数. 0以下・非有限なら実時間へ戻す.
+	* @param[in] : FixTimeScaleDuration スローの残り時間も固定刻みで減らすか.
+	**********************************************************/
 	static void SetDebugFixedDeltaTime(float Seconds, bool FixTimeScaleDuration = false) noexcept;
 #endif
 
