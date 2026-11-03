@@ -2311,7 +2311,7 @@
         "BOM and diff check passed; full link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BossCombatViewの宣言とコメントを整理"
+        "f4de6f0"
       ],
       "exceptions": [
         "Copy retained because CombatCoordinator stores the view by value; Boss friend access remains required"
@@ -2377,11 +2377,21 @@
         "PlayerCombatView"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerCombatView"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; view and consumers rebuilt",
+        "Only comments and function declaration/definition order changed; non-owning Player pointer and calls retained",
+        "BOM and diff check passed; full link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: PlayerCombatViewの宣言とコメントを整理"
+      ],
+      "exceptions": [
+        "Copy retained because CombatCoordinator stores the view by value"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/70_Physics/PhysicsBody.h",
