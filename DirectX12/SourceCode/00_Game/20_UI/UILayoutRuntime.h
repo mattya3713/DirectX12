@@ -8,18 +8,6 @@
 #include "00_Game/10_Object/30_UIObject/UILayoutModel.h"
 #include "99_Utility/FileManager/FileManager.h"
 
-/**********************************************************************************
-* @author    : Coder 玄武(閃斬 Production Loop).
-* @date      : 2026-08-23.
-* @brief     : UI Layout Editorの保存形式(layout.json)をランタイムへ取り込む.
-*            : JSON解析は起動時/切替時の1回のみ(毎フレームI/Oはしない).
-*            : Nameが"PlayerHP"/"BossHP"の要素にはHP比率が幅へ反映され、
-*            : ファイル欠損/破損時はLoadDefaultLayout()の既定表示へフォールバックする.
-*            : 描画(Draw)のみ.cpp側(D3D12依存). 純粋部分はヘッダinlineで単体テスト可能.
-**********************************************************************************/
-
-class Player;
-class Boss;
 class SpriteRenderer;
 
 // HUD反映用のゲーム値スナップショット(単体テスト可能な純データ).
@@ -29,10 +17,23 @@ struct UIHudSnapshot
 	float BossHpRatio   = 1.0f; // 0〜1.
 };
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : UIレイアウトの読み込みとHUD表示.
+**********************************************************************************/
+
 class UILayoutRuntime final
 {
 public:
-	UILayoutRuntime() = default;
+	UILayoutRuntime()
+		: m_Model              {}
+		, m_BaseWidths         {}
+		, m_PlayerHealthTrail  {}
+		, m_BossHealthTrail    {}
+		, m_IsLoaded           { false }
+	{
+	}
 	~UILayoutRuntime() = default;
 
 	UILayoutRuntime(const UILayoutRuntime&)            = delete;
@@ -105,7 +106,11 @@ public:
 	const UILayoutModel& GetModel() const noexcept { return m_Model; }
 	UILayoutModel&       GetModel() noexcept { return m_Model; }
 
-	// 毎フレーム: ゲーム値をHUD要素へ反映する(Name一致要素のWidth=基準幅x比率).
+	/**
+	 * @brief : ゲーム値をHUDに反映.
+	 * @param Snapshot : HPの割合.
+	 * @param DeltaTime : 前回からの経過時間(秒).
+	 */
 	void BindGameValues(const UIHudSnapshot& Snapshot, float DeltaTime = 0.0f)
 	{
 		UpdateHealthTrail(m_PlayerHealthTrail, Snapshot.PlayerHpRatio, DeltaTime);
@@ -126,7 +131,11 @@ public:
 		}
 	}
 
-	// 描画する(.cpp側で実装. D3D12/SpriteRendererへ依存).
+	/**
+	 * @brief : レイアウトを描画.
+	 * @param Renderer : 描画に使うレンダラー.
+	 * @param EntranceProgress : HUDの表示進行度(0〜1).
+	 */
 	void Draw(SpriteRenderer& Renderer, float EntranceProgress = 1.0f);
 
 private:
@@ -182,7 +191,7 @@ private:
 
 	UILayoutModel m_Model;                     // 起動時に1度だけ解析したレイアウト.
 	std::map<std::string, float> m_BaseWidths; // 要素ID→基準幅(HPバーの満タン時幅).
-	HealthTrail m_PlayerHealthTrail;
-	HealthTrail m_BossHealthTrail;
-	bool m_IsLoaded = false;                   // layout.jsonまたは既定表示のいずれかが読み込まれた.
+	HealthTrail m_PlayerHealthTrail;           // 主人公のダメージ残量.
+	HealthTrail m_BossHealthTrail;             // ボスのダメージ残量.
+	bool m_IsLoaded;                          // layout.jsonまたは既定表示のいずれかが読み込まれた.
 };
