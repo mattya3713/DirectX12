@@ -4890,12 +4890,12 @@
       "declarations": [
         "EditorSceneView"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "EditorSceneView; display, hover and resize flow reviewed",
+      "status": "committed",
+      "reviewed_classes": ["EditorSceneView"],
+      "verification": ["Debug/Release x64 ClCompile; BOM and diff checked", "Game link, editor view and camera input runtime not verified"],
+      "commits": ["subject: EditorSceneViewの初期化とコメントを整理"],
+      "exceptions": ["Existing static interface and hover lifecycle retained"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/GameView.h",

@@ -6,12 +6,13 @@
 
 namespace
 {
-	ImVec2 s_ContentSize = { 0.0f, 0.0f };
+	ImVec2 s_ContentSize{ 0.0f, 0.0f };
 	// 二重描画を避け、使うときだけ開く.
-	bool s_IsOpen = false;
-	bool s_IsHovered = false;
+	bool s_IsOpen{ false };
+	bool s_IsHovered{ false };
 }
 
+// 編集用カメラの画面を表示.
 void EditorSceneView::Draw()
 {
 	if (!s_IsOpen)
@@ -29,7 +30,7 @@ void EditorSceneView::Draw()
 	const D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle = p_imgui_manager->GetEditorSceneTextureGpuHandle();
 	const ImTextureID texture_id = reinterpret_cast<ImTextureID>(gpu_handle.ptr);
 
-	bool is_image_hovered = false;
+	bool is_image_hovered{ false };
 	const ImVec2 available = ImGui::GetContentRegionAvail();
 	if (available.x > 0.0f && available.y > 0.0f)
 	{
@@ -51,21 +52,25 @@ void EditorSceneView::Draw()
 	ImGui::End();
 }
 
+// 画像の表示サイズを取得.
 ImVec2 EditorSceneView::GetContentSize() noexcept
 {
 	return s_ContentSize;
 }
 
+// 画像上にカーソルがあるか確認.
 bool EditorSceneView::IsViewportHovered() noexcept
 {
 	return s_IsOpen && s_IsHovered;
 }
 
+// パネルの表示状態を取得.
 bool EditorSceneView::IsOpen() noexcept
 {
 	return s_IsOpen;
 }
 
+// メニュー操作用の表示状態を取得.
 bool& EditorSceneView::OpenRef() noexcept
 {
 	return s_IsOpen;
