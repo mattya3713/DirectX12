@@ -3527,11 +3527,31 @@
         "DecoratorNode"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "DecoratorNode",
+        "DecoratorNode::Mode"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; BTTreeEditor rebuilt",
+        "All 4 existing method bodies identical after local/parameter rename; all 4 members initialized explicitly in original order, retry count remains zero by default",
+        "Debug/Release old/current CPU comparisons each match 30 rows: inversion, success conversion, Running propagation, retry threshold/reset, ownership and exception behavior",
+        "Boundary limits 0/1, reset exceptions, success preserving failures, child replacement/detach preserving count and unrecognized-mode fallback all match baseline",
+        "Class layout 32/8 and default/copy/destruction traits unchanged in both configurations; mode underlying type unchanged and saved numeric meanings 0/1/2 preserved",
+        "JSON/editor mode references inspected: stored int values and three UI entries unchanged; _MAX=3 is an unused count sentinel",
+        "Comment formerly called retry count an attempt count; corrected to failure count based on actual increment condition; no behavior change",
+        "Missing author/date completed from introduction 0ac0fb3 (2026/08/23); actual Decorator role and function parameter/return comments recorded",
+        "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: DecoratorNodeの初期化と再試行コメントを統一"
+      ],
+      "exceptions": [
+        "Retry deliberately retains failure count across Success, Running, child replacement and detachment; only Reset clears it, preserving existing behavior",
+        "MaxRetry=0/1 still returns Failure on first child Failure; no new clamping or retry policy introduced",
+        "AddChild, Tick and Reset retain potentially-throwing child construction/callback contracts; SetChild keeps by-value unique_ptr ownership transfer",
+        "Header-only BehaviorTree implementation retained; no new runtime module or allocation policy added"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/BehaviorTree/NodeBase.h",
@@ -3611,7 +3631,7 @@
         "UTF-8 BOM and git diff --check passed; game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: RootNodeの初期化と子ノード設定を整理"
+        "48a5781"
       ],
       "exceptions": [
         "SetChild retains unique_ptr by-value ownership transfer; no unnecessary Getter introduced",
