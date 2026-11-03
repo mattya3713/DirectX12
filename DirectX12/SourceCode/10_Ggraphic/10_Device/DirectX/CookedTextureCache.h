@@ -153,22 +153,22 @@ private:
 	**********************************************************************************/
 	struct CacheHeader
 	{
-		char magic[8]{};
-		std::uint32_t version{ 0 };
-		std::uint32_t header_bytes{ 0 };
-		unsigned char source_sha256[32]{};
-		unsigned char dds_sha256[32]{};
-		std::uint64_t dds_bytes{ 0 };
-		std::uint64_t decoded_bytes{ 0 };
-		std::uint64_t width{ 0 };
-		std::uint64_t height{ 0 };
-		std::uint64_t depth{ 0 };
-		std::uint64_t array_size{ 0 };
-		std::uint64_t mip_levels{ 0 };
-		std::uint32_t misc_flags{ 0 };
-		std::uint32_t misc_flags2{ 0 };
-		std::uint32_t dxgi_format{ 0 };
-		std::uint32_t dimension{ 0 };
+		char magic[8]{};                    // ファイル識別子.
+		std::uint32_t version{ 0 };         // 形式のバージョン.
+		std::uint32_t header_bytes{ 0 };    // ヘッダーサイズ(バイト).
+		unsigned char source_sha256[32]{};  // 元画像のハッシュ.
+		unsigned char dds_sha256[32]{};     // DDSデータのハッシュ.
+		std::uint64_t dds_bytes{ 0 };       // DDSデータのサイズ(バイト).
+		std::uint64_t decoded_bytes{ 0 };   // 展開後のサイズ(バイト).
+		std::uint64_t width{ 0 };           // 画像の幅.
+		std::uint64_t height{ 0 };          // 画像の高さ.
+		std::uint64_t depth{ 0 };           // 画像の奥行き.
+		std::uint64_t array_size{ 0 };      // 画像配列数.
+		std::uint64_t mip_levels{ 0 };      // ミップ数.
+		std::uint32_t misc_flags{ 0 };      // 画像の追加フラグ.
+		std::uint32_t misc_flags2{ 0 };     // 画像の追加フラグ2.
+		std::uint32_t dxgi_format{ 0 };     // 画素形式.
+		std::uint32_t dimension{ 0 };       // テクスチャの次元.
 	};
 
 	static constexpr std::uint32_t kVersion = 1;
@@ -544,6 +544,12 @@ private:
 		return true;
 	}
 
+	/**********************************************************
+	* @brief     : 元画像を変換・検証してキャッシュに保存する.
+	* @param[in] : Source    元画像のパス.
+	* @param[in] : CacheRoot キャッシュ保存先の絶対パス.
+	* @return    : 保存できた場合はtrue.
+	**********************************************************/
 	static bool PrepareInner(const wchar_t* Source, const wchar_t* CacheRoot)
 	{
 		if (Source == nullptr || CacheRoot == nullptr) {
@@ -695,6 +701,14 @@ private:
 		return true;
 	}
 
+	/**********************************************************
+	* @brief      : キャッシュの内容を検証して読み込む.
+	* @param[in]  : Source      元画像のパス.
+	* @param[in]  : CacheRoot   キャッシュ保存先の絶対パス.
+	* @param[out] : OutMetadata 読み込んだ画像の情報.
+	* @param[out] : OutImage    読み込んだ画像.
+	* @return     : 読み込めた場合はtrue.
+	**********************************************************/
 	static bool TryLoadInner(const wchar_t* Source, const wchar_t* CacheRoot, DirectX::TexMetadata& OutMetadata, DirectX::ScratchImage& OutImage)
 	{
 		if (Source == nullptr || CacheRoot == nullptr) {
