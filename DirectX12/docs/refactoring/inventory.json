@@ -2123,11 +2123,10 @@
         "UTF-8 BOM and diff check passed; full game link/runtime and actual Enemy construction not verified"
       ],
       "commits": [
-        "subject: refactor: EnemyFactoryのコメントと例外指定を整理"
+        "bd3f6c5"
       ],
       "exceptions": [
-        "Create now propagates allocation/construction exceptions rather than terminating; no allocation failure injection performed",
-        "EnemySpawnRequest remains a separate unreviewed unit; existing comment block above it is historical and will be addressed in that unit"
+        "Create now propagates allocation/construction exceptions rather than terminating; no allocation failure injection performed"
       ]
     },
     {
@@ -5139,11 +5138,23 @@
         "EnemySpawnRequest"
       ],
       "discovery": "Request data separated from factory review",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "EnemySpawnRequest"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0; standalone header and CPU fixture compiled separately because no product translation unit includes this header",
+        "CPU fixture confirmed null definition, zero position, unit scale, and valid/unknown request resolution",
+        "Definition and Transform initialized in original declaration order; IsValid logic unchanged",
+        "UTF-8 BOM and diff check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: EnemySpawnRequestの初期化を明示"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; no tracked positional aggregate uses found",
+        "Transform remains a value and definition pointer remains non-owning; actual Enemy construction was not tested"
+      ]
     }
   ]
 }

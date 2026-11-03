@@ -8,21 +8,20 @@
 #include "99_Utility/Transform/Transform.h"
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : EnemyDefinitionカタログから安全にEnemyを生成するファクトリ.
-*            : 未知ID・不正定義では生成せずnullptrを返す(部分生成も登録残りも無し.
-*            : 唯一の副作用であるコライダー登録はEnemyのctor内で完結しており、
-*            : unique_ptr破棄時にCharacter dtor経由で解除される).
-*            : 初期化規約: 構築(コライダー登録)→定義適用(ApplyTuning)→
-*            : Transform設定→AI接続(Idleステートはctor内で初期化済み).
-*            : モデルの割り当て(AttachMesh)はGPUを要するため呼び出し側の責務.
+* @brief     : 敵生成に使う定義と初期Transform.
 **********************************************************************************/
-// 生成要求(解決済み定義+初期Transform). Factoryが組み立てる.
-struct EnemySpawnRequest
+struct EnemySpawnRequest final
 {
-	const EnemyDefinition* Definition = nullptr; // カタログ内の有効な定義への非所有参照.
-	Transform              InitialTransform{};   // スポーン時のTransform.
+	EnemySpawnRequest() noexcept
+		: Definition		{ nullptr }
+		, InitialTransform	{ }
+	{
+	}
+
+	const EnemyDefinition* Definition;       // カタログ内の定義への非所有参照.
+	Transform              InitialTransform; // スポーン時のTransform.
 
 	// 要求として成立しているか.
 	bool IsValid() const noexcept { return Definition != nullptr && Definition->IsValid(); }
