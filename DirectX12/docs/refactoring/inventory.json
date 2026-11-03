@@ -5055,12 +5055,23 @@
         "Entry",
         "Item"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "DebugBridgeError, DebugBridgeRegistry and nested data structures; server dispatch and Main registration reviewed",
+      "status": "committed",
+      "reviewed_classes": ["DebugBridgeError", "DebugBridgeRegistry", "Entry", "Item"],
+      "verification": ["Debug standalone registry test passed for registration, listing, execution and unknown-command exception; Debug/Release x64 ClCompile passed", "BOM and diff checked; full game link and live bridge communication not tested"],
+      "commits": ["subject: DebugBridgeの登録クラスを整理"],
+      "exceptions": ["DebugBridgeError and registry share one header, so related documentation and layout changes will be committed together", "Server catches handler exceptions as E_INTERNAL; previous description claiming detailed error code/message propagation was inaccurate, runtime protocol preserved", "Exception type remains copyable for throw/catch; Entry and Item remain aggregates", "Code() accessor name retained for interface compatibility"]
+    },
+    {
+      "id": "DirectX12/Tools/Tests/DebugBridgeRegistryTest.cpp",
+      "files": ["DirectX12/Tools/Tests/DebugBridgeRegistryTest.cpp"],
+      "declarations": [],
+      "discovery": "DebugBridge command registry regression test",
+      "status": "committed",
+      "reviewed_classes": ["main"],
+      "verification": ["Standalone Debug test passed"],
+      "commits": ["subject: DebugBridgeの登録クラスを整理"],
+      "exceptions": ["The test exercises registry calls directly, not live bridge communication"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/DebugBridge/DebugBridgeServer.h",
