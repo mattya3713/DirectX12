@@ -45,7 +45,7 @@ public:
 	void Update();
 
 	/**
-	 * @brief : 演出カメラを再生し、終了後に元のカメラへ戻す.
+	 * @brief : 演出カメラを再生し、戻り先があれば終了後に戻す.
 	 * @param Name : 演出カメラの登録名.
 	 * @param Keyframes : 再生するキーフレーム列.
 	 * @param IsRelativeToFirst : 先頭以外を相対座標として扱うか.

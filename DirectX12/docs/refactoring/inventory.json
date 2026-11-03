@@ -2310,14 +2310,17 @@
       "verification": [
         "Register, activation and one-shot callback paths reviewed; only comments changed; source diff and BOM checked; no build or runtime test",
         "CPU test reproduced null replacement before fix; invalid registration now throws before changing active state and normal registration/switch passed",
-        "Debug/Release x64 ClCompile exit 0 after change; no full link or runtime test"
+        "Debug/Release x64 ClCompile exit 0 after change; no full link or runtime test",
+        "CPU test reproduced exception when a one-shot starts without an active camera; after fix, no-return case retains final camera and ordinary case returns to original",
+        "Debug/Release x64 ClCompile exit 0; full link and runtime not tested"
       ],
       "commits": [
         "subject: docs: カメラ管理の操作を明記",
-        "subject: fix: 空のカメラ登録で既存状態を壊さない"
+        "subject: fix: 空のカメラ登録で既存状態を壊さない",
+        "subject: fix: 戻り先がない演出カメラの終了を扱う"
       ],
       "exceptions": [
-        "PlayOneShot with no active camera or same name as current camera may not restore original camera; requires lifecycle review"
+        "PlayOneShot with same name as active camera can replace its own return target; repeated parry/cutscene behavior requires lifecycle review"
       ]
     },
     {

@@ -26,5 +26,15 @@ int main()
 	manager.Update();
 	manager.Register("replacement", std::make_unique<TestCamera>());
 	manager.SetActive("replacement");
-	return manager.GetActive() == manager.Find("replacement") ? 0 : 2;
+	if (manager.GetActive() != manager.Find("replacement")) { return 2; }
+	const CameraKeyframe frame{ { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, 1.0f, 0.0f };
+	CameraBase* return_to = manager.GetActive();
+	manager.PlayOneShot("shot", { frame });
+	manager.Update();
+	if (manager.GetActive() != return_to) { return 3; }
+	CameraManager empty_manager{};
+	empty_manager.PlayOneShot("shot", { frame });
+	try { empty_manager.Update(); }
+	catch (const std::exception&) { return 4; }
+	return empty_manager.GetActive() == empty_manager.Find("shot") ? 0 : 5;
 }
