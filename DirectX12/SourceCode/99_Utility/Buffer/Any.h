@@ -6,7 +6,11 @@
 #include <vector>
 #include <utility>
 
-// 型消去クラス.
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2024/09/10.
+* @brief     : 任意の型の値を保持する.
+**********************************************************************************/
 
 class Any
 {
@@ -20,7 +24,7 @@ private:
 
     // 値型を保持するホルダー.
     template<typename T>
-    struct Holder : Base
+    struct Holder final : Base
     {
         Holder(T value) : value(std::move(value)) {}
         std::unique_ptr<Base> Clone() const override
@@ -38,7 +42,7 @@ private:
 
     // 生ポを保持するホルダー.
     template<typename T>
-    struct PtrHolder : Base
+    struct PtrHolder final : Base
     {
         PtrHolder(T* value) : value(value) {}
         std::unique_ptr<Base> Clone() const override
@@ -56,7 +60,7 @@ private:
 
     // std::unique_ptr<T> を保持するホルダー.
     template<typename T>
-    struct UniquePtrHolder : Base
+    struct UniquePtrHolder final : Base
     {
         UniquePtrHolder(std::unique_ptr<T> value) : value(std::move(value)) {}
         std::unique_ptr<Base> Clone() const override
@@ -74,13 +78,13 @@ private:
 
     // std::vector<std::unique_ptr<T>> を保持するホルダー.
     template<typename T>
-    struct VectorUniquePtrHolder : Base
+    struct VectorUniquePtrHolder final : Base
     {
         VectorUniquePtrHolder(std::vector<std::unique_ptr<T>> value) : value(std::move(value)) {}
 
         std::unique_ptr<Base> Clone() const override
         {
-            std::vector<std::unique_ptr<T>> clonedValue;
+            std::vector<std::unique_ptr<T>> clonedValue {};
             clonedValue.reserve(value.size());
             for (const auto& item : value)
             {

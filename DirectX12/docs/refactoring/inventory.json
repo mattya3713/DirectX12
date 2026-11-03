@@ -4217,14 +4217,17 @@
       "verification": [
         "AnySafetyTest /MDd /W4 /WX passed for all four empty getters, deep copies and null unique_ptr elements",
         "Debug/Release x64 ClCompile exit 0 after changes",
-        "No full game link or runtime validation"
+        "No full game link or runtime validation",
+        "AnySafetyTest /MDd /W4 /WX and Debug/Release ClCompile passed after final on private holders"
       ],
       "commits": [
-        "subject: fix: 空のAny取得と所有ポインタのコピーを安全化"
+        "67001ca",
+        "subject: refactor: Anyの内部ホルダーを整理"
       ],
       "exceptions": [
-        "Class conventions and const access semantics still require review",
-        "Copying null unique_ptr or vector entries now retains null; empty access throws bad_cast"
+        "Public const getters retain mutable access for compatibility; class ordering and comments remain under review",
+        "Copying null unique_ptr or vector entries now retains null; empty access throws bad_cast",
+        "No full game link or runtime validation"
       ]
     },
     {
