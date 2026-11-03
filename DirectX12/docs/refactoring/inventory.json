@@ -3106,7 +3106,7 @@
       "reviewed_classes": ["CutScenePlayer"],
       "verification": ["Initial constructor and interface review; Debug and Release x64 ClCompile"],
       "commits": [],
-      "exceptions": ["Runtime cutscene and looped audio not verified; editor can call PlayEvent while playing, and previous loop sounds remain tracked until Stop (code-level finding; not reproduced)"]
+      "exceptions": ["Runtime cutscene and looped audio not verified; editor can restart while playing and prior loop sounds remain tracked until Stop (not reproduced). StopLooping stops every same-name loop, including other owners; fix requires ownership-aware testing"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/80_CutScene/FinisherChoreography.h",

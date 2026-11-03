@@ -16,7 +16,7 @@
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace {
-	constexpr float kDegToRad     = DirectX::XM_PI / 180.0f;
+	constexpr float DEG_TO_RAD{ DirectX::XM_PI / 180.0f };
 }
 
 // 初期化.
@@ -86,12 +86,12 @@ void CutScenePlayer::Update(float DeltaTime)
 
 	m_ElapsedTime += DeltaTime;
 
-	for (size_t i = 0; i < m_Tracks.size(); ++i) {
+	for (size_t i{ 0 }; i < m_Tracks.size(); ++i) {
 		const CutSceneTrack& track{ m_Tracks[i] };
 
 		if (track.Keyframes.empty()) { continue; }
 
-		const float start_time = track.Keyframes.front().Time;
+		const float start_time{ track.Keyframes.front().Time };
 		if (m_ElapsedTime < start_time) { continue; }
 
 		if (!m_TrackStarted[i]) {
@@ -107,7 +107,7 @@ void CutScenePlayer::Update(float DeltaTime)
 
 	// 全トラック終了(=イベント時間経過)で停止しコールバック.
 	if (m_ElapsedTime >= m_TotalDuration) {
-		std::function<void()> finished = std::move(m_OnFinished);
+		std::function<void()> finished{ std::move(m_OnFinished) };
 		Stop();
 		if (finished) { finished(); }
 	}
@@ -121,7 +121,7 @@ void CutScenePlayer::BeginTrack(const CutSceneTrack& Track)
 	{
 		// キーフレームをKeyframeCameraへ変換し、OneShotとして再生する
 		// (ParryReaction演出カメラと同じ仕組み. 再生後に自動で元カメラへ戻る).
-		std::vector<CameraKeyframe> frames;
+		std::vector<CameraKeyframe> frames{};
 		frames.reserve(Track.Keyframes.size());
 		float previous_time{ 0.0f };
 		for (const CutSceneKeyframe& frame : Track.Keyframes) {
@@ -139,7 +139,7 @@ void CutScenePlayer::BeginTrack(const CutSceneTrack& Track)
 
 	case eCutSceneTrackType::SkinMesh:
 	{
-		// アニメクリップ指定があれば開始時に切り替える(実インスタンスのみ対応).
+		// 対象のアニメーションを切り替える.
 		if (Track.AnimClipName.empty() || Track.TargetMode != eCutSceneTargetMode::ExistingInstance) { break; }
 
 		if (Track.TargetKey == "Player") {
@@ -181,7 +181,7 @@ void CutScenePlayer::ProcessSkinMeshTrack(const CutSceneTrack& Track, float Loca
 	}
 
 	if (p_target == nullptr) {
-		// 再生ごとに1回だけ警告する(m_TargetResolveWarnedはPlayEvent()でリセットされる).
+		// 対象が見つからない場合は再生ごとに1回だけ警告する.
 		if (!m_TargetResolveWarned) {
 			m_TargetResolveWarned = true;
 			if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
@@ -192,34 +192,34 @@ void CutScenePlayer::ProcessSkinMeshTrack(const CutSceneTrack& Track, float Loca
 	}
 
 	// 現在時刻を挟むキーフレーム対を見つけて補間する.
-	const size_t frame_count = Track.Keyframes.size();
+	const size_t frame_count{ Track.Keyframes.size() };
 	if (frame_count == 0) { return; }
 
-	const CutSceneKeyframe* p_prev = &Track.Keyframes.front();
-	const CutSceneKeyframe* p_next = &Track.Keyframes.back();
+	const CutSceneKeyframe* cp_prev{ &Track.Keyframes.front() };
+	const CutSceneKeyframe* cp_next{ &Track.Keyframes.back() };
 
-	for (size_t i = 0; i + 1 < frame_count; ++i) {
+	for (size_t i{ 0 }; i + 1 < frame_count; ++i) {
 		if (LocalTime >= Track.Keyframes[i].Time && LocalTime < Track.Keyframes[i + 1].Time) {
-			p_prev = &Track.Keyframes[i];
-			p_next = &Track.Keyframes[i + 1];
+			cp_prev = &Track.Keyframes[i];
+			cp_next = &Track.Keyframes[i + 1];
 			break;
 		}
 	}
 
-	const float segment = (p_next->Time > p_prev->Time) ? (p_next->Time - p_prev->Time) : 1.0f;
-	const float local   = std::clamp(LocalTime - p_prev->Time, 0.0f, segment);
+	const float segment = (cp_next->Time > cp_prev->Time) ? (cp_next->Time - cp_prev->Time) : 1.0f;
+	const float local   = std::clamp(LocalTime - cp_prev->Time, 0.0f, segment);
 
 	DirectX::XMFLOAT3 position{};
 	DirectX::XMFLOAT3 rotation{};
 	float scale{ 1.0f };
 
-	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->Position.x, p_next->Position.x, position.x);
-	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->Position.y, p_next->Position.y, position.y);
-	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->Position.z, p_next->Position.z, position.z);
-	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->RotationDeg.x * kDegToRad, p_next->RotationDeg.x * kDegToRad, rotation.x);
-	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->RotationDeg.y * kDegToRad, p_next->RotationDeg.y * kDegToRad, rotation.y);
-	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->RotationDeg.z * kDegToRad, p_next->RotationDeg.z * kDegToRad, rotation.z);
-	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->Scale, p_next->Scale, scale);
+	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->Position.x, cp_next->Position.x, position.x);
+	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->Position.y, cp_next->Position.y, position.y);
+	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->Position.z, cp_next->Position.z, position.z);
+	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->RotationDeg.x * DEG_TO_RAD, cp_next->RotationDeg.x * DEG_TO_RAD, rotation.x);
+	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->RotationDeg.y * DEG_TO_RAD, cp_next->RotationDeg.y * DEG_TO_RAD, rotation.y);
+	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->RotationDeg.z * DEG_TO_RAD, cp_next->RotationDeg.z * DEG_TO_RAD, rotation.z);
+	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->Scale, cp_next->Scale, scale);
 
 	Transform transform{};
 	transform.Position = position;
