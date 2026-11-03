@@ -700,6 +700,7 @@ void MotionCompareScene::Update()
 {
 	try {
 		if (m_ProbeFinished) { return; }
+		// 描画済みフレームを保存してから、次の姿勢へ進める.
 		CaptureProbeFrame();
 		if (m_ProbeFinished) { return; }
 		const bool hold_probe_start = m_ProbeEnabled && m_ProbeFrameIndex == 0;
@@ -718,6 +719,7 @@ void MotionCompareScene::Update()
 			}
 		}
 		if ((!m_ProbeEnabled && !m_SequenceEnabled) || (m_SequenceEnabled && !m_LoadError.empty())) { DrawControls(); }
+		// 移動量に合わせてカメラを追従させる.
 		if (m_ProbeEnabled) {
 			if (hold_probe_start) { m_Travel = 0.0f; }
 			else if (m_DeadBlendProbe || m_DeadBlendBaseline) { m_Travel += m_MoveSpeed * m_ProbeStepSeconds; }
@@ -733,6 +735,7 @@ void MotionCompareScene::Update()
 		p_dx12->Update();
 		const float scale = m_ActorScale;
 		const DirectX::XMMATRIX model_scale = DirectX::XMMatrixScaling(scale, scale, scale);
+		// 連続再生では選択中のクリップを進める.
 		if (m_SequenceEnabled && m_upCandidateActor && m_LoadError.empty()) {
 			if (m_SequenceSamplePoses) {
 				if (m_ProbeFrameIndex > 0 && m_ProbeFrameIndex % 3 == 0 && !m_ProbeRendered) {
@@ -757,6 +760,7 @@ void MotionCompareScene::Update()
 			m_upCandidateActor->Update();
 			return;
 		}
+		// 左右のモデルの移動と再生を更新する.
 		const float playback_speed = m_MoveSpeed > 0.0f && m_LinkGaitSpeed
 			? std::clamp(m_MoveSpeed / m_GaitReferenceSpeed, 0.4f, 3.0f) : m_PlaybackSpeed;
 		if (m_upBaselineActor) {
@@ -798,9 +802,14 @@ void MotionCompareScene::Update()
 			}
 			if (m_ProbeEnabled && m_MotionMatching && m_ProbeWarmupFrames == 0) {
 				{
+					const int clip_index{ m_upCandidateActor->GetCurrentClipIndex() };
+					const auto& clips{ m_upCandidateActor->GetClips() };
+					if (clip_index < 0 || static_cast<size_t>(clip_index) >= clips.size()) {
+						throw std::runtime_error("Motion matching clip unavailable");
+					}
 					std::ofstream output = OpenProbeOutput(m_ProbeDirectory / "matching.csv", std::ios::app);
 					output
-					<< m_ProbeFrameIndex << ',' << m_upCandidateActor->GetClips()[m_upCandidateActor->GetCurrentClipIndex()].Name << ','
+					<< m_ProbeFrameIndex << ',' << clips[static_cast<size_t>(clip_index)].Name << ','
 					<< m_upCandidateActor->GetCurrentAnimationSeconds() << ',' << m_upCandidateActor->GetPlaybackSpeed() << '\n';
 					CloseProbeOutput(output);
 				}
