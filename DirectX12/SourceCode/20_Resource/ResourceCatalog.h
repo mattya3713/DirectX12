@@ -1,14 +1,5 @@
 ﻿#pragma once
 
-/**********************************************************************************
-* @author    : mattya3713.
-* @date      : 2026/08/23.
-* @brief     : リソースの論理カテゴリと正規化済みキーのカタログ(パス規約の単一窓口).
-*            : ロード処理は持たない(AssetManager<T>と責務分離。呼び出し側が
-*            : このカタログでキーを作り、AssetManagerへ渡す形を想定).
-*            : 不正カテゴリ・空ID・絶対パス・パス脱出(..)は拒否する.
-**********************************************************************************/
-
 #include <cstdint>
 #include <filesystem>
 #include <string>
@@ -25,10 +16,18 @@ enum class eResourceCategory : std::uint32_t
 	_Invalid = 0xFFFFFFFF, // 範囲外判定用.
 };
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : リソースのカテゴリとキーを管理する.
+**********************************************************************************/
 class ResourceCatalog final
 {
 public:
-	ResourceCatalog() : m_Keys{} {}
+	ResourceCatalog()
+		: m_Keys{}
+	{
+	}
 	~ResourceCatalog() = default;
 
 	ResourceCatalog(const ResourceCatalog&)            = delete;
@@ -57,48 +56,48 @@ public:
 	**********************************************************/
 	static bool TryMakeKey(eResourceCategory Category, const std::string& ResourceId, std::string& OutKey)
 	{
-		const char* root = GetCategoryRoot(Category);
-		if (root == nullptr) { return false; }       // 不正カテゴリ.
+		const char* cp_root{ GetCategoryRoot(Category) };
+		if (cp_root == nullptr) { return false; }       // 不正カテゴリ.
 		if (ResourceId.empty()) { return false; }    // 空ID.
 
-		// バックスラッシュはスラッシュへ統一(Windows表記ゆれの吸収).
-		std::string id = ResourceId;
+		// パスの区切りを統一する.
+		std::string id{ ResourceId };
 		for (char& c : id)
 		{
 			if (c == '\\') { c = '/'; }
 		}
 
-		const std::filesystem::path normalized = std::filesystem::path(id).lexically_normal();
+		const std::filesystem::path normalized{ std::filesystem::path(id).lexically_normal() };
 
 		if (normalized.empty()) { return false; }
 		if (normalized.is_absolute() || normalized.has_root_name()) { return false; } // 絶対パスとドライブ指定を拒否.
 
-		// lexically_normal後も".."が残る=カテゴリルート外への脱出なので拒否する.
+		// カテゴリのルート外へ出るパスを拒否する.
 		{
-			static const std::string parent = "..";
-			std::string current = normalized.generic_string();
-			size_t start = 0;
+			constexpr const char* PARENT{ ".." };
+			const std::string current{ normalized.generic_string() };
+			size_t start{ 0 };
 			while (start <= current.size())
 			{
-				const size_t end = current.find('/', start);
-				const std::string component = current.substr(start, (end == std::string::npos) ? std::string::npos : end - start);
-				if (component == parent || component.empty()) { return false; } // 脱出または空要素(連続スラッシュの末尾処理漏れ).
+				const size_t end{ current.find('/', start) };
+				const std::string component{ current.substr(start, (end == std::string::npos) ? std::string::npos : end - start) };
+				if (component == PARENT || component.empty()) { return false; } // 脱出または空要素(連続スラッシュの末尾処理漏れ).
 				if (end == std::string::npos) { break; }
 				start = end + 1;
 			}
 		}
 
-		OutKey = std::string(root) + "/" + normalized.generic_string();
+		OutKey = std::string(cp_root) + "/" + normalized.generic_string();
 		return true;
 	}
 
-	// キーをカタログへ登録する(二重登録はfalse).
+	// キーを登録する(二重登録はfalse).
 	bool Register(const std::string& Key) { return m_Keys.insert(Key).second; }
 
 	// キーがカタログに登録されているか.
 	bool Contains(const std::string& Key) const { return m_Keys.count(Key) > 0; }
 
-	// キーをカタログから解除する(存在しなければfalse).
+	// キーの登録を解除する(存在しなければfalse).
 	bool Unregister(const std::string& Key) { return m_Keys.erase(Key) > 0; }
 
 	// 登録数.
