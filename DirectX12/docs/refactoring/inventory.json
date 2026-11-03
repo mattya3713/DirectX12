@@ -4300,7 +4300,7 @@
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; editor and model rebuilt",
-        "CPU checks passed for node creation, attachment, cycle rejection, duplication, JSON round trip, deletion and detachment",
+        "CPU checks passed for node creation, attachment, cycle rejection, duplication, JSON round trip, deletion and detachment; cyclic subtree rejection and unchanged data tested in Debug/Release",
         "Constructor initializes existing public members empty in the original declaration order; public access retained for existing editor consumers",
         "UTF-8 BOM and git diff --check verified; full game link/runtime not verified"
       ],

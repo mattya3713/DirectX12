@@ -54,5 +54,22 @@ int main()
 	editor.ApplyModel(cyclic);
 	root = editor.BuildRuntime(registry);
 	if (!root || root->Tick() != NodeStatus::Success || calls != 5) { return 6; }
+
+	BTTreeModel malformed{};
+	BTNodeDesc parent{};
+	parent.Id = "root";
+	parent.Type = "Sequence";
+	parent.Children = { "loop" };
+	BTNodeDesc loop{};
+	loop.Id = "loop";
+	loop.Type = "Sequence";
+	loop.Children = { "loop" };
+	malformed.RootId = parent.Id;
+	malformed.Nodes = { parent, loop };
+	const auto before{ malformed.ToJson() };
+	if (malformed.Attach("root", "loop")) { return 7; }
+	if (malformed.DeleteSubtree("loop")) { return 8; }
+	if (!malformed.DuplicateSubtree("loop").empty()) { return 9; }
+	if (malformed.ToJson() != before) { return 10; }
 	return 0;
 }

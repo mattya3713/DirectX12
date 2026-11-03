@@ -24,16 +24,18 @@ namespace {
 	 * @param Id    : 部分木の根のID.
 	 * @param Out   : IDの追加先.
 	 */
-	void CollectSubtreeIds(BTTreeModel& Model, const std::string& Id, std::vector<std::string>& Out)
+	bool CollectSubtreeIds(const BTTreeModel& Model, const std::string& Id, std::vector<std::string>& Out)
 	{
-		BTNodeDesc* p_node = Model.Find(Id);
-		if (!p_node) { return; }
+		const BTNodeDesc* cp_node = Model.Find(Id);
+		if (!cp_node) { return true; }
+		if (std::find(Out.begin(), Out.end(), Id) != Out.end()) { return false; }
 
 		Out.push_back(Id);
-		for (const std::string& child : p_node->Children)
+		for (const std::string& child : cp_node->Children)
 		{
-			CollectSubtreeIds(Model, child, Out);
+			if (!CollectSubtreeIds(Model, child, Out)) { return false; }
 		}
+		return true;
 	}
 
 } // namespace
@@ -124,7 +126,7 @@ bool BTTreeModel::Attach(const std::string& ParentId, const std::string& ChildId
 	// 循環防止(子の部分木に親がいるなら接続不可).
 	if (ParentId == ChildId) { return false; }
 	std::vector<std::string> subtree;
-	CollectSubtreeIds(*this, ChildId, subtree);
+	if (!CollectSubtreeIds(*this, ChildId, subtree)) { return false; }
 	if (std::find(subtree.begin(), subtree.end(), ParentId) != subtree.end()) { return false; }
 
 	const int max_children = BTMaxChildren(p_parent->Type);
@@ -174,7 +176,7 @@ bool BTTreeModel::DeleteSubtree(const std::string& Id)
 	if (!p_node) { return false; }
 
 	std::vector<std::string> subtree;
-	CollectSubtreeIds(*this, Id, subtree);
+	if (!CollectSubtreeIds(*this, Id, subtree)) { return false; }
 
 	Detach(Id);
 
@@ -195,7 +197,7 @@ std::string BTTreeModel::DuplicateSubtree(const std::string& Id)
 	if (!p_source) { return ""; }
 
 	std::vector<std::string> subtree;
-	CollectSubtreeIds(*this, Id, subtree);
+	if (!CollectSubtreeIds(*this, Id, subtree)) { return ""; }
 
 	// 複製元→新IDの対応を作ってから全ノード複製(子参照も張り替える).
 	std::map<std::string, std::string> id_map;
