@@ -21,17 +21,17 @@ class StopSoleSelection final
 public:
 	StopSoleSelection() = delete;
 
-	/**
-	 * @brief : 左右の足に影響される頂点を選ぶ.
-	 * @param Model       : 選択対象の頂点とインデックス.
-	 * @param Skeleton    : ボーンとスキンスロット.
-	 * @param LeftAnkle   : 左足首のボーン番号.
-	 * @param LeftToe     : 左つま先のボーン番号.
-	 * @param RightAnkle  : 右足首のボーン番号.
-	 * @param RightToe    : 右つま先のボーン番号.
-	 * @param OutVertices : 左右それぞれの頂点番号.
-	 * @return : 両足の頂点を選択できた場合はtrue.
-	 */
+	/**********************************************************
+	* @brief      : 左右の足に影響される頂点を選ぶ.
+	* @param[in]  : Model       選択対象の頂点とインデックス.
+	* @param[in]  : Skeleton    ボーンとスキンスロット.
+	* @param[in]  : LeftAnkle   左足首のボーン番号.
+	* @param[in]  : LeftToe     左つま先のボーン番号.
+	* @param[in]  : RightAnkle  右足首のボーン番号.
+	* @param[in]  : RightToe    右つま先のボーン番号.
+	* @param[out] : OutVertices 左右それぞれの頂点番号.
+	* @return     : bool        両足の頂点を選択できた場合はtrue.
+	**********************************************************/
 	static bool Build(const Model::ModelData& Model, const XSkeleton::SkeletalData& Skeleton,
 		int LeftAnkle, int LeftToe, int RightAnkle, int RightToe, std::vector<int>(&OutVertices)[2])
 	{
