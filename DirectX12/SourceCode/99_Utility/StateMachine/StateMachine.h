@@ -34,7 +34,7 @@ public:
 	 */
 	void ChangeState(std::shared_ptr<StateBase<FsmOwner>> spNewState)
 	{
-		// 現在のステートが遷移を許可するまで待つ.
+		// 現在のステートが遷移を禁止していれば切り替えない.
 		if (m_spCurrentState && !m_spCurrentState->CanChangeState())
 		{
 			return;
