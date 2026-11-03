@@ -76,6 +76,7 @@ public:
 #endif
 
 private:
-	FsmOwner*                          m_pOwner;           // 所有者(非所有).
+	FsmOwner* m_pOwner; // 所有者(非所有).
+
 	std::shared_ptr<StateBase<FsmOwner>> m_spCurrentState; // 現在のステート.
 };
