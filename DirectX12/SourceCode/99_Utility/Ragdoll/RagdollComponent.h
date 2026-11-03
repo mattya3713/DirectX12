@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <DirectXMath.h>
+#include <cstdint>
 #include <vector>
 
 class RagdollDefinition;
@@ -27,10 +28,9 @@ public:
 public:
 	RagdollComponent() noexcept;
 
-	// 定義を設定する(非所有. 生存期間は呼び出し側で管理し、親子関係は活性化時に記録する).
-	void SetDefinition(const RagdollDefinition* pDefinition);
-
+	// 定義の設定(非所有. 生存期間は呼び出し側で管理する).
 	const RagdollDefinition* GetDefinition() const noexcept { return m_pDefinition; }
+	void SetDefinition(const RagdollDefinition* pDefinition);
 
 	// アニメーション姿勢(ボーンワールド位置)を受け取り、物理姿勢へ引き継いで活性化する.
 	// 既にActiveの場合はfalse(二重生成しない). Definition未設定/空もfalse.
@@ -60,10 +60,11 @@ public:
 	std::vector<DirectX::XMFLOAT4X4> GetBodyMatrices() const;
 
 private:
-	enum class eState
+	enum class eState : uint8_t
 	{
-		Inactive,
+		Inactive = 0,
 		Active,
+		_MAX,
 	};
 
 	// 親子間距離を初期長へ保つ位置ベース制約を解決する.
