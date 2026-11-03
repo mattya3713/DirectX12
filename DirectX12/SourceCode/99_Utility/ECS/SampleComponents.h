@@ -16,11 +16,15 @@ namespace ECS {
 		float Scale        = 1.0f; // 拡大率.
 	};
 
-	// HPの最小構成(0以下で死亡扱い. サンプルSystemから破棄要求を出す).
-	struct HealthComponent
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : HPを持つサンプルコンポーネント.
+	**********************************************************************************/
+	struct HealthComponent final
 	{
-		float HP    = 1.0f;
-		float MaxHP = 1.0f;
+		float HP    = 1.0f; // 現在のHP.
+		float MaxHP = 1.0f; // 最大HP.
 	};
 
 } // namespace ECS
