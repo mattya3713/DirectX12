@@ -88,6 +88,9 @@ void CutSceneEditor::Draw()
 		DrawKeyframeList();
 	}
 
+	// 編集した時刻を保存とプレビューに反映する.
+	m_Event.RecalculateDuration();
+
 	// 保存/読込/プレビュー.
 	ImGui::Separator();
 	if (ImGui::Button(IMGUI_JP("保存"))) {

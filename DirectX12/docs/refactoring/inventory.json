@@ -4799,11 +4799,11 @@
         "CutSceneEditor"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["CutSceneEditor"],
+      "verification": ["Debug/Release x64 ClCompile passed", "Duration recalculation test passed with Debug and Release objects"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["GUI preview and save not tested at runtime; unsorted keyframe handling remains unresolved"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/DebugConsole.h",
