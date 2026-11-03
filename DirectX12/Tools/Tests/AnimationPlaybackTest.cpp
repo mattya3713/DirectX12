@@ -5,6 +5,10 @@
 #include <type_traits>
 
 static_assert(std::is_aggregate_v<MmdlPlayback::LocalPoseBlend>);
+static_assert(std::is_aggregate_v<XSkeleton::Bone>);
+static_assert(std::is_aggregate_v<XSkeleton::BoneAnimation>);
+static_assert(std::is_aggregate_v<XSkeleton::AnimationClip>);
+static_assert(std::is_aggregate_v<XSkeleton::SkeletalData>);
 
 int main()
 {
@@ -15,6 +19,10 @@ int main()
 
 	XSkeleton::SkeletalData skeleton{};
 	skeleton.Bones.resize(2);
+	skeleton.Bones[0].Name = "root";
+	skeleton.Bones[1].Name = "child";
+	if (skeleton.FindBoneIndex("root") != 0 || skeleton.FindBoneIndex("child") != 1 ||
+		skeleton.FindBoneIndex("missing") != -1) { return 8; }
 	skeleton.Bones[0].LocalBindMatrix._41 = 2.0f;
 	skeleton.Bones[1].ParentIndex = 0;
 	XSkeleton::AnimationClip clip{};

@@ -3725,7 +3725,8 @@
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlSkeletonData.h",
       "files": [
-        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlSkeletonData.h"
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlSkeletonData.h",
+        "DirectX12/Tools/Tests/AnimationPlaybackTest.cpp"
       ],
       "declarations": [
         "AnimationClip",
@@ -3735,12 +3736,12 @@
         "SkinSlot",
         "TimedKey"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Skeleton aggregate types and bone lookup reviewed; serializer and asset integration remain to review",
+      "status": "in_progress",
+      "reviewed_classes": ["Bone", "SkinSlot", "TimedKey", "BoneAnimation", "AnimationClip", "SkeletalData"],
+      "verification": ["Debug/Release CPU tests cover aggregate traits and existing/missing bone lookup; Debug/Release project ClCompile passed"],
+      "commits": ["subject: 骨格データ構造と名前検索を整理"],
+      "exceptions": ["Member defaults preserved for aggregate construction and model loading compatibility; asset integration, runtime and full link unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.h",
