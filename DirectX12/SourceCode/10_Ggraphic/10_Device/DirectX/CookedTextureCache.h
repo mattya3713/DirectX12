@@ -41,9 +41,15 @@ public:
 	static bool TryLoad(const wchar_t* Source, const wchar_t* CacheRoot, DirectX::TexMetadata& OutMetadata, DirectX::ScratchImage& OutImage) noexcept;
 
 private:
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : ファイルハンドルを閉じる.
+	* @pattern   : RAII.
+	**********************************************************************************/
 	struct FileCloser
 	{
-		HANDLE h{ INVALID_HANDLE_VALUE };
+		HANDLE h;
 		explicit FileCloser(HANDLE v) noexcept : h{ v } {}
 		~FileCloser() noexcept
 		{
@@ -60,16 +66,20 @@ private:
 	};
 
 	// 所有する一時ファイルだけを消す.先に閉じてから消す.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 一時ファイルを閉じて削除する.
+	* @pattern   : RAII.
+	**********************************************************************************/
 	struct TempCleanup
 	{
-		HANDLE h{ INVALID_HANDLE_VALUE };
+		HANDLE h;
 		std::wstring path;
-		bool armed{ false };
-		TempCleanup() noexcept = default;
-		TempCleanup(HANDLE v, std::wstring p) : h{ v }, path{ static_cast<std::wstring&&>(p) }
-		{
-			armed = (v != nullptr && v != INVALID_HANDLE_VALUE);
-		}
+		bool armed;
+		TempCleanup() noexcept : h{ INVALID_HANDLE_VALUE }, path{}, armed{ false } {}
+		TempCleanup(HANDLE v, std::wstring p)
+			: h{ v }, path{ static_cast<std::wstring&&>(p) }, armed{ v != nullptr && v != INVALID_HANDLE_VALUE } {}
 		~TempCleanup() noexcept
 		{
 			if (!armed) {
@@ -94,9 +104,15 @@ private:
 		void dismiss() noexcept { armed = false; }
 	};
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : ハッシュアルゴリズムのハンドルを閉じる.
+	* @pattern   : RAII.
+	**********************************************************************************/
 	struct AlgCloser
 	{
-		BCRYPT_ALG_HANDLE h{ nullptr };
+		BCRYPT_ALG_HANDLE h;
 		explicit AlgCloser(BCRYPT_ALG_HANDLE v) noexcept : h{ v } {}
 		~AlgCloser() noexcept
 		{
@@ -110,9 +126,15 @@ private:
 		AlgCloser& operator=(AlgCloser&&) = delete;
 	};
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : ハッシュのハンドルを破棄する.
+	* @pattern   : RAII.
+	**********************************************************************************/
 	struct HashCloser
 	{
-		BCRYPT_HASH_HANDLE h{ nullptr };
+		BCRYPT_HASH_HANDLE h;
 		explicit HashCloser(BCRYPT_HASH_HANDLE v) noexcept : h{ v } {}
 		~HashCloser() noexcept
 		{

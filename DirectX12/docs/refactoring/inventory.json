@@ -3141,8 +3141,8 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["Public comments compared with implementation; Debug and Release ClCompile passed"],
-      "commits": ["subject: テクスチャキャッシュの公開操作を整理"],
-      "exceptions": ["Cache lookup reads and hashes the source file; performance and optimization unmeasured", "Persisted cache header layout and resource lifetime unchanged; cache runtime and full link unverified"]
+      "commits": ["subject: テクスチャキャッシュの公開操作を整理", "subject: キャッシュ資源ガードの初期化を整理"],
+      "exceptions": ["File, hash and temporary-file guard initialization reviewed; runtime failure paths unverified; cache lookup reads and hashes the source file and performance is unmeasured", "Persisted cache header layout and resource lifetime unchanged; cache runtime and full link unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.h",
