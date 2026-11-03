@@ -4223,7 +4223,8 @@
         "AnySafetyTest /MDd /W4 /WX passed and Debug/Release ClCompile passed after internal constructors changed",
         "AnySafetyTest /MDd /W4 /WX and Debug/Release ClCompile passed after private member rename",
         "AnySafetyTest /MDd /W4 /WX passed implicit conversion, copy assignment, self-assignment and empty assignment; Debug/Release ClCompile exit 0",
-        "AnySafetyTest /MDd /W4 /WX and Debug/Release x64 ClCompile passed after declaration reorder"
+        "AnySafetyTest /MDd /W4 /WX and Debug/Release x64 ClCompile passed after declaration reorder",
+        "Diff inspected with whitespace ignored: only comments and indentation changed; previous AnySafetyTest and Debug/Release ClCompile passed"
       ],
       "commits": [
         "67001ca",
@@ -4232,11 +4233,12 @@
         "57198f6",
         "f3bcfb8",
         "4b82e01",
-        "subject: refactor: Anyの宣言順を整理"
+        "e6c87f1",
+        "subject: docs: Any内部のコメントと書式を整理"
       ],
       "exceptions": [
         "Public const getters retain mutable access for Buffer::GetBuffer compatibility",
-        "Private holder declaration comments and formatting remain under review",
+        "Nested holder type documentation and remaining naming conventions need review",
         "No full game link or runtime validation"
       ]
     },
