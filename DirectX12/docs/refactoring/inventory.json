@@ -5405,17 +5405,21 @@
     {
       "id": "DirectX12/SourceCode/99_Utility/ObjectPool/ReusableSlotPool.h",
       "files": [
-        "DirectX12/SourceCode/99_Utility/ObjectPool/ReusableSlotPool.h"
+        "DirectX12/SourceCode/99_Utility/ObjectPool/ReusableSlotPool.h",
+        "DirectX12/Tools/Tests/ReusableSlotPoolTest.cpp"
       ],
       "declarations": [
         "ReusableSlotPool"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Pool allocation failure and PooledEnemyFactory caller reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["ReusableSlotPool"],
+      "verification": [
+        "Standalone allocation-failure test passed return rollback, acquisition failure, normal reuse and capacity limit",
+        "Debug/Release x64 ClCompile passed; full game link and runtime not tested"
+      ],
+      "commits": ["subject: 再利用プールの確保失敗時に状態を保つ"],
+      "exceptions": ["PooledEnemyFactory reinitialization failure rollback requires separate review"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Profiling/Profiler.h",

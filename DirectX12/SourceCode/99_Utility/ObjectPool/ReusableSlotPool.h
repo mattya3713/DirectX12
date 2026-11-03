@@ -1,25 +1,29 @@
 ﻿#pragma once
 
-#include <cassert>
+#include <algorithm>
+#include <cstddef>
 #include <memory>
+#include <stdexcept>
 #include <vector>
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : 所有権付きインスタンスのフリーリスト再利用プール.
-*            : ObjectPool(玄武)との違い: 二重返却・所有権外ポインタをassertせず
-*            : 「falseを返す」ことで検出する(ゲームループ内で落ちたくない用途向け).
-*            : 容量超過(MaxActive)時はAcquireがnullptrを返す.
-*            : スレッドセーフではない.
+* @brief     : インスタンスを所有し、返却後に再利用する.
+* @pattern   : Object Pool.
 **********************************************************************************/
-
 template<typename T>
 class ReusableSlotPool final
 {
 public:
 	explicit ReusableSlotPool(size_t MaxActive = static_cast<size_t>(-1)) noexcept
-		: m_MaxActive(MaxActive)
+		: m_Owned         {}
+		, m_Active        {}
+		, m_Free          {}
+		, m_MaxActive     { MaxActive }
+		, m_CreatedCount  { 0 }
+		, m_ReusedCount   { 0 }
+		, m_ReturnedCount { 0 }
 	{
 	}
 
@@ -37,7 +41,15 @@ public:
 	{
 		if (!HasFreeCapacity()) { return nullptr; }
 
-		T* p_instance = nullptr;
+		// 後の登録で失敗しても、再利用待ちの要素を失わない.
+		if (m_Active.size() == m_Active.capacity()) {
+			const size_t capacity{ m_Active.capacity() };
+			const size_t next{ capacity == 0 ? 1 :
+				(capacity <= m_Active.max_size() / 2 ? capacity * 2 : m_Active.max_size()) };
+			if (next <= capacity) { throw std::length_error("ReusableSlotPool: active capacity exceeded."); }
+			m_Active.reserve(next);
+		}
+		T* p_instance{ nullptr };
 
 		if (!m_Free.empty())
 		{
@@ -59,15 +71,16 @@ public:
 	}
 
 	// 使用済みインスタンスを返却する(false=二重返却または所有権外ポインタ. 状態は変更しない).
-	bool Return(T* pInstance) noexcept
+	bool Return(T* pInstance)
 	{
 		if (!pInstance) { return false; }
 
 		const auto it = std::find(m_Active.begin(), m_Active.end(), pInstance);
 		if (it == m_Active.end()) { return false; }
 
-		m_Active.erase(it);
+		// 確保に失敗した場合は使用中のまま残す.
 		m_Free.push_back(pInstance);
+		m_Active.erase(it);
 		++m_ReturnedCount;
 		return true;
 	}
@@ -97,8 +110,8 @@ private:
 	std::vector<T*>                 m_Active; // 使用中.
 	std::vector<T*>                 m_Free;   // 再利用待ち.
 
-	size_t m_MaxActive      = 0;
-	size_t m_CreatedCount   = 0;
-	size_t m_ReusedCount    = 0;
-	size_t m_ReturnedCount  = 0;
+	size_t m_MaxActive;
+	size_t m_CreatedCount;
+	size_t m_ReusedCount;
+	size_t m_ReturnedCount;
 };
