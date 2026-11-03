@@ -29,6 +29,11 @@ bool RagdollComponent::Activate(const std::vector<DirectX::XMFLOAT3>& BoneWorldP
 	if (m_State == eState::Active) { return false; }         // 二重生成しない.
 	if (!m_pDefinition || m_pDefinition->IsEmpty()) { return false; }
 
+	// 確保失敗時に途中のボディが残らないよう、先に容量を揃える.
+	const size_t count{ m_pDefinition->Bones.size() };
+	m_Bodies.reserve(count);
+	m_ParentIndices.reserve(count);
+	m_RestLengths.reserve(count);
 	m_Bodies.clear();
 	m_ParentIndices.clear();
 	for (size_t index{ 0 }; index < m_pDefinition->Bones.size(); ++index)
@@ -43,11 +48,11 @@ bool RagdollComponent::Activate(const std::vector<DirectX::XMFLOAT3>& BoneWorldP
 	}
 
 	// 親子間の初期距離を制約の静止長として記録する.
-	m_RestLengths.assign(m_Bodies.size(), 0.0f);
+	m_RestLengths.assign(count, 0.0f);
 	for (size_t i = 0; i < m_ParentIndices.size(); ++i)
 	{
 		const int parent = m_ParentIndices[i];
-		if (parent < 0 || parent >= static_cast<int>(m_Bodies.size())) { continue; }
+		if (parent < 0 || static_cast<size_t>(parent) >= m_Bodies.size()) { continue; }
 
 		const DirectX::XMFLOAT3& child  = m_Bodies[i].Position;
 		const DirectX::XMFLOAT3& parent_pos = m_Bodies[static_cast<size_t>(parent)].Position;
