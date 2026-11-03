@@ -16,16 +16,20 @@ namespace {
 
 } // namespace
 
+// 戦闘パラメータの取得.
 CombatTuningData& CombatTuning::Get() noexcept
 {
 	static CombatTuningData tuning{};
 	return tuning;
 }
 
+// 既定値へ戻す.
 void CombatTuning::ResetToDefaults() noexcept
 {
 	Get() = Defaults();
-}// フィールドを妥当範囲へクランプする(Editorスライダー範囲と同一の定義).
+}
+
+// フィールドをエディタの範囲内に収める.
 namespace {
 
 	void ClampField(float& Value, float Min, float Max) noexcept
@@ -44,6 +48,7 @@ namespace {
 
 }
 
+// 各調整値を範囲内に収める.
 void CombatTuning::ClampToValidRange(CombatTuningData& Tuning) noexcept
 {
 	ClampField(Tuning.ComboRushDistance,  0.0f, 10.0f);
@@ -189,6 +194,7 @@ void to_json(nlohmann::json& Data, const CombatTuningData& Tuning)
 	Data["SpinAmount"]         = Tuning.SpinAmount;
 }
 
+// プリセットを保存.
 bool CombatTuning::Save(const std::filesystem::path& Path)
 {
 	nlohmann::json data = Get();
@@ -198,6 +204,7 @@ bool CombatTuning::Save(const std::filesystem::path& Path)
 	return true;
 }
 
+// プリセットを読み込む.
 bool CombatTuning::Load(const std::filesystem::path& Path)
 {
 	std::ifstream file(Path);

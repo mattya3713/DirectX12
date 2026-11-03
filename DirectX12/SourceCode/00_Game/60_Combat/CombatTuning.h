@@ -127,22 +127,27 @@ struct CombatTuningData final
 void from_json(const nlohmann::json& Data, CombatTuningData& Tuning);
 void to_json(nlohmann::json& Data, const CombatTuningData& Tuning);
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 戦闘パラメータの管理と保存を行う.
+**********************************************************************************/
 class CombatTuning final
 {
 public:
 	CombatTuning() = delete;
 
-	// 調整値本体(静的生存. MainSceneや各Stateから直接参照する).
+	// 戦闘パラメータの設定.
 	static CombatTuningData& Get() noexcept;
 
 	// 既定値へ戻す.
 	static void ResetToDefaults() noexcept;
 
-	// 各フィールドを妥当範囲へクランプする(JSON読込値の不正値・極端値防止用.
-	// 範囲はEditorのスライダー範囲と一致させる).
+	// 調整値をエディタの範囲内に収める.
 	static void ClampToValidRange(CombatTuningData& Tuning) noexcept;
 
-	// プリセットとしてJSONへ保存/から読込(既定値との差分ではなく全値を書き出す).
+	// プリセットをJSONへ保存.
 	static bool Save(const std::filesystem::path& Path);
+	// プリセットをJSONから読み込む.
 	static bool Load(const std::filesystem::path& Path);
 };

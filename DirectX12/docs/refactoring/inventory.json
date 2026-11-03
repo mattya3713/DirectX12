@@ -2395,11 +2395,21 @@
         "CombatTuningData"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "CombatTuning"
+      ],
+      "verification": [
+        "Verified non-comment code identical to HEAD; JSON keys and save/load behavior unchanged",
+        "BOM and diff check passed; JSON runtime and full link not verified"
+      ],
+      "commits": [
+        "subject: refactor: CombatTuningのコメントを整理"
+      ],
+      "exceptions": [
+        "JSON conversion and clamp helper free functions tracked separately",
+        "Get remains before action methods to preserve existing definition order"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/60_Combat/PlayerCombatView.h",
@@ -5539,12 +5549,25 @@
         "BOM and diff check passed; combat runtime and JSON preset load not verified"
       ],
       "commits": [
-        "subject: refactor: CombatTuningDataの初期化を明示"
+        "5138591"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked callers use default construction",
         "CombatTuning service and JSON conversion remain pending"
       ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatTuning.cpp#JsonAndHelpers",
+      "files": [
+        "DirectX12/SourceCode/00_Game/60_Combat/CombatTuning.cpp"
+      ],
+      "declarations": [],
+      "discovery": "JSON conversion and clamp helper free functions",
+      "status": "not_started",
+      "reviewed_classes": [],
+      "verification": [],
+      "commits": [],
+      "exceptions": []
     }
   ]
 }
