@@ -5567,12 +5567,12 @@
       "declarations": [
         "SingleTrigger"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "SingleTrigger; once and reset sequence reviewed",
+      "status": "committed",
+      "reviewed_classes": ["SingleTrigger"],
+      "verification": ["Standalone Debug/Release test covers initial execution, reset checks and deferred reexecution", "Debug/Release x64 ClCompile, BOM and diff checked; game link and runtime not verified"],
+      "commits": ["subject: SingleTriggerの状態管理を整理"],
+      "exceptions": ["Original comment had no date; 2024/09/10 is the earliest date found in the file history", "Copy behavior retained; no project consumers found"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Singleton/SingletonTemplate.h",

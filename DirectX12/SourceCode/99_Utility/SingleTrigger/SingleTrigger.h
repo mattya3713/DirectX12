@@ -1,35 +1,37 @@
 ﻿#pragma once
 
-#include <functional>
-
-/****************************
-*	一回だけ処理を通すクラス.
-*   担当:淵脇未来.
-****/
-
-
-class SingleTrigger
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2024/09/10.
+* @brief     : 処理を一度だけ実行し、条件を満たすと再実行可能にする.
+**********************************************************************************/
+class SingleTrigger final
 {
-private:
-    bool _triggered;
-
 public:
-    SingleTrigger() : _triggered(false) {}
+	SingleTrigger() noexcept
+		: m_IsTriggered{ false }
+	{
+	}
 
-    // Action.
-    template<typename Once, typename ResetFunc>
-    void CheckAndTrigger(Once OnceFunc, ResetFunc Reset)
-    {
-        if (!_triggered)
-        {
-            // 条件を満たしたときに実行する処理.
-            _triggered = true;
-            OnceFunc();
-        }
-        else if (_triggered == true && Reset())
-        {
-            // 条件がリセットされたら、再度実行可能にする.
-            _triggered = false;
-        }
-    }
+	/**********************************************************
+	* @brief     : 未実行なら処理し、実行済みなら解除条件を確認する.
+	* @param[in] : OnceFunc 一度だけ実行する処理.
+	* @param[in] : Reset    再実行を許可する条件.
+	**********************************************************/
+	template<typename Once, typename ResetFunc>
+	void CheckAndTrigger(Once OnceFunc, ResetFunc Reset)
+	{
+		if (!m_IsTriggered)
+		{
+			m_IsTriggered = true;
+			OnceFunc();
+		}
+		else if (Reset())
+		{
+			m_IsTriggered = false;
+		}
+	}
+
+private:
+	bool m_IsTriggered; // 実行済みか.
 };
