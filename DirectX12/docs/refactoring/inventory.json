@@ -1134,8 +1134,8 @@
       "discovery": "Boss death ragdoll setup and bone coordinate conversion reviewed; remaining Boss code requires review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Static review showed no SetDefinition caller and model-space bone positions mixed with world-space fallback; Boss now supplies definition and calls MeshObject world-space conversion; Debug/Release ClCompile and RagdollComponent tests passed"],
-      "commits": ["subject: ボスのラグドール初期化を修正"],
+      "verification": ["Static review showed no SetDefinition caller and model-space bone positions mixed with world-space fallback; Boss now supplies definition and calls MeshObject world-space conversion; Debug/Release ClCompile and RagdollComponent tests passed", "Debug joint drawing uses activation snapshot and bounds checks; Debug/Release ClCompile passed"],
+      "commits": ["subject: ボスのラグドール初期化を修正", "subject: ラグドール親子のデバッグ表示を保護"],
       "exceptions": ["Boss death path and actual bone-name coverage not tested in game; body matrices are not currently applied to the rendered skeleton", "Remaining Boss declarations and behavior require review; full game link not tested"]
     },
     {
@@ -5555,8 +5555,8 @@
       "discovery": "Ragdoll component lifecycle, initialization and constraints partially reviewed",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Standalone Debug/Release /W4 /WX tests cover activation, gravity, parent distance, translation matrices and deactivation; Debug/Release x64 ClCompile passed", "Active parent changes reproduced differing physics before fix; snapshot tests cover parent changes, bone addition and reactivation in Debug/Release; project Debug/Release ClCompile passed"],
-      "commits": ["subject: ラグドール状態の初期化と説明を整理", "subject: ラグドール活性中の親子関係を保持"],
+      "verification": ["Standalone Debug/Release /W4 /WX tests cover activation, gravity, parent distance, translation matrices and deactivation; Debug/Release x64 ClCompile passed", "Active parent changes reproduced differing physics before fix; snapshot tests cover parent changes, bone addition and reactivation in Debug/Release; project Debug/Release ClCompile passed", "Snapshot accessor tested before and after reactivation; Debug/Release ClCompile passed"],
+      "commits": ["subject: ラグドール状態の初期化と説明を整理", "subject: ラグドール活性中の親子関係を保持", "subject: ラグドール親子のデバッグ表示を保護"],
       "exceptions": ["BodyState retains member initializers to preserve aggregate initialization", "Definition remains non-owning and must stay alive when accessed or reactivated", "Boss setup now uses MeshObject world-space conversion; actual death path and bone-name coverage not verified", "Game runtime and full link not tested"]
     },
     {

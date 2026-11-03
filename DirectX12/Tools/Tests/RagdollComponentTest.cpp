@@ -30,6 +30,7 @@ int main()
 	const std::vector<DirectX::XMFLOAT3> near_ground{ { 0.0f, 0.1f, 0.0f }, { 0.0f, 1.1f, 0.0f } };
 	if (!reference.Activate(near_ground) || !changed.Activate(near_ground)) { return 6; }
 	changed_definition.Bones[1].ParentIndex = -1;
+	if (changed.GetParentIndices().size() != 2 || changed.GetParentIndices()[1] != 0) { return 10; }
 	reference.Update(0.1f);
 	changed.Update(0.1f);
 	if (std::fabs(reference.GetBodyStates()[1].Position.y - changed.GetBodyStates()[1].Position.y) > 0.0001f) { return 7; }
@@ -39,5 +40,6 @@ int main()
 	if (changed.GetBodyStates().size() != 2 ||
 		std::fabs(reference.GetBodyStates()[1].Position.y - changed.GetBodyStates()[1].Position.y) > 0.0001f) { return 8; }
 	if (!changed.Deactivate() || !changed.Activate(near_ground) || changed.GetBodyStates().size() != 3) { return 9; }
+	if (changed.GetParentIndices().size() != 3 || changed.GetParentIndices()[1] != -1) { return 11; }
 	return 0;
 }

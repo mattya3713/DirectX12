@@ -542,10 +542,10 @@ void Boss::DrawDebugColliders() const
 	}
 
 	// Joint: 親子間を細いカプセルで表示する.
-	if (!m_Ragdoll.GetDefinition()) { return; }
-	for (size_t i = 0; i < m_Ragdoll.GetDefinition()->Bones.size(); ++i)
+	const auto& parents = m_Ragdoll.GetParentIndices();
+	for (size_t i = 0; i < parents.size() && i < states.size(); ++i)
 	{
-		const int parent = m_Ragdoll.GetDefinition()->Bones[i].ParentIndex;
+		const int parent = parents[i];
 		if (parent < 0 || parent >= static_cast<int>(states.size())) { continue; }
 
 		p_renderer->RegisterCapsule(states[static_cast<size_t>(parent)].Position,

@@ -53,6 +53,8 @@ public:
 	void Update(float DeltaTime, float Gravity = 20.0f, float DampingRate = 0.5f);
 
 	const std::vector<BodyState>& GetBodyStates() const noexcept { return m_Bodies; }
+	// 活性化時の親ボーン番号を取得する.
+	const std::vector<int>& GetParentIndices() const noexcept { return m_ParentIndices; }
 
 	// 各ボディの平行移動行列を取得する.
 	std::vector<DirectX::XMFLOAT4X4> GetBodyMatrices() const;
