@@ -4,7 +4,7 @@
 
 // 初期化.
 HealthSystem::HealthSystem(float MaxHP) noexcept
-	: m_MaxHP    { (std::max)(MaxHP, 0.0f) }
+	: m_MaxHP    { std::isfinite(MaxHP) ? (std::max)(MaxHP, 0.0f) : 0.0f }
 	, m_MinHP    { 0.0f }
 	, m_HP       { m_MaxHP }
 	, m_OnDamage {}
@@ -15,6 +15,8 @@ HealthSystem::HealthSystem(float MaxHP) noexcept
 // ダメージを適用する.
 void HealthSystem::ApplyDamage(float DamageAmount)
 {
+	if (!std::isfinite(DamageAmount)) { return; }
+
 	const bool was_alive = IsAlive();
 
 	m_HP = std::clamp(m_HP - DamageAmount, m_MinHP, m_MaxHP);

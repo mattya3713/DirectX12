@@ -1,5 +1,7 @@
 ﻿#include <cassert>
 
+#include <limits>
+
 #include "99_Utility/HealthSystem/HealthSystem.h"
 
 int main()
@@ -29,4 +31,23 @@ int main()
 	invalid.SetMinHP(1.0f);
 	invalid.ApplyDamage(1.0f);
 	assert(invalid.GetMaxHP() == 0.0f && invalid.GetHP() == 0.0f);
+
+	const float nan { std::numeric_limits<float>::quiet_NaN() };
+	const float infinity { std::numeric_limits<float>::infinity() };
+	HealthSystem invalid_initial { nan };
+	assert(invalid_initial.GetMaxHP() == 0.0f && invalid_initial.GetHP() == 0.0f);
+	HealthSystem finite { 100.0f };
+	int notifications {};
+	finite.SetOnDamage([&notifications](float) { ++notifications; });
+	finite.SetMaxHP(nan);
+	finite.SetMaxHP(infinity);
+	finite.SetHP(nan);
+	finite.SetHP(infinity);
+	finite.SetMinHP(nan);
+	finite.SetMinHP(infinity);
+	finite.ApplyDamage(nan);
+	finite.ApplyDamage(infinity);
+	assert(finite.GetMaxHP() == 100.0f && finite.GetHP() == 100.0f && notifications == 0);
+	finite.ApplyDamage(10.0f);
+	assert(finite.GetHP() == 90.0f && notifications == 1);
 }

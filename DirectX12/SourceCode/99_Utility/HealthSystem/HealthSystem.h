@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 #include "99_Utility/HealthSystem/IHealthSystem.h"
@@ -25,6 +26,7 @@ public:
 	float GetMaxHP() const noexcept override { return m_MaxHP; }
 	void SetMaxHP(float MaxHP) noexcept
 	{
+		if (!std::isfinite(MaxHP)) { return; }
 		m_MaxHP = (std::max)(MaxHP, 0.0f);
 		m_MinHP = (std::min)(m_MinHP, m_MaxHP);
 		m_HP = (std::min)(m_HP, m_MaxHP);
@@ -32,10 +34,10 @@ public:
 
 	// HPの設定(通知とダメージ下限を通さない).
 	float GetHP() const noexcept override { return m_HP; }
-	void SetHP(float HP) noexcept { m_HP = std::clamp(HP, 0.0f, m_MaxHP); }
+	void SetHP(float HP) noexcept { if (std::isfinite(HP)) { m_HP = std::clamp(HP, 0.0f, m_MaxHP); } }
 
 	// ダメージ下限の設定.
-	void SetMinHP(float MinHP) noexcept { m_MinHP = std::clamp(MinHP, 0.0f, m_MaxHP); }
+	void SetMinHP(float MinHP) noexcept { if (std::isfinite(MinHP)) { m_MinHP = std::clamp(MinHP, 0.0f, m_MaxHP); } }
 
 	// 生存しているか.
 	bool IsAlive() const noexcept override { return m_HP > 0.0f; }
