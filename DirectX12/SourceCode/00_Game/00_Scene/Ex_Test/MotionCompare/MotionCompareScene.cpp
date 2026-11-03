@@ -59,7 +59,60 @@ namespace {
 	}
 }
 
-MotionCompareScene::MotionCompareScene(bool Sequence) : m_SequenceEnabled{ Sequence } {}
+// 初期化.
+MotionCompareScene::MotionCompareScene(bool Sequence)
+	: m_pMmdlRenderer                 {}
+	, m_upBaselineActor               {}
+	, m_upCandidateActor              {}
+	, m_upDebugGrid                   {}
+	, m_BaselineOptions               {}
+	, m_CandidateOptions              {}
+	, m_BaselineClip                  { "player_run" }
+	, m_CandidateClip                 { "player_run_speed8_stride_v4" }
+	, m_LoadError                     {}
+	, m_PlaybackSpeed                 { 1.0f }
+	, m_ScrubSeconds                  { 0.0f }
+	, m_ViewYawDegrees                { 0.0f }
+	, m_ActorScale                    { 1.0f }
+	, m_Travel                        { 0.0f }
+	, m_MoveSpeed                     { 8.0f }
+	, m_GaitReferenceSpeed            { 8.0f }
+	, m_LinkGaitSpeed                 { true }
+	, m_MotionMatching                { false }
+	, m_FootIKEnabled                 { false }
+	, m_ShowFootMarkers               { true }
+	, m_Paused                        { false }
+	, m_FootSamples                   { 0 }
+	, m_LockedSamples                 {}
+	, m_MaxAnchorError                {}
+	, m_ProbeDirectory                {}
+	, m_ProbeFrameIndex               { 0 }
+	, m_ProbeFrameCount               { 60 }
+	, m_ProbeCaptureStride            { 1 }
+	, m_ProbeWarmupFrames             { 2 }
+	, m_ProbeStepSeconds              { 1.0f / 30.0f }
+	, m_ProbeRequested                { false }
+	, m_ProbeEnabled                  { false }
+	, m_ProbeFinished                 { false }
+	, m_ProbeMatchingInitialized      { false }
+	, m_ProbeOneShot                  { false }
+	, m_ProbeRendered                 { false }
+	, m_SequenceEnabled               { Sequence }
+	, m_SequenceSamplePoses           { false }
+	, m_SequencePaused                { false }
+	, m_SequenceIndex                 { 0 }
+	, m_SequenceSeconds               { 0.0f }
+	, m_SequenceAtEnd                 { false }
+	, m_SequenceCycles                { 0 }
+	, m_SequenceClips                 {}
+	, m_ReviewClips                   {}
+	, m_DeadBlendRightEnabled         { false }
+	, m_DeadBlendProbe                { false }
+	, m_DeadBlendBaseline             { false }
+	, m_DeadBlendBaseSpeed            { 0.0f }
+{
+}
+
 MotionCompareScene::~MotionCompareScene()
 {
 	// 描画キューがシーンのバッファを参照し終えるまで解放しない.
