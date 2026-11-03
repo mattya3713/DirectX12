@@ -3141,9 +3141,9 @@
       "discovery": "Public cache operations and call site partially reviewed; internal file handling and ownership require further review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Public comments compared with implementation; Debug and Release ClCompile passed", "Debug/Release standalone cache tests: missing cache, PNG preparation, load, corrupted header rejection and unchanged output on failure"],
-      "commits": ["subject: テクスチャキャッシュの公開操作を整理", "subject: キャッシュ資源ガードの初期化を整理", "subject: テクスチャキャッシュの読み書きを検証"],
-      "exceptions": ["File, hash and temporary-file guard initialization reviewed; failure cleanup and game runtime unverified; cache lookup reads and hashes the source file and performance is unmeasured", "Persisted cache header layout and resource lifetime unchanged; cache runtime and full link unverified"]
+      "verification": ["Public comments compared with implementation; Debug and Release ClCompile passed", "Debug/Release standalone cache tests: missing cache, PNG preparation, load, corrupted header rejection, unchanged output, and temporary-file cleanup when final replacement fails"],
+      "commits": ["subject: テクスチャキャッシュの公開操作を整理", "subject: キャッシュ資源ガードの初期化を整理", "subject: テクスチャキャッシュの読み書きを検証", "subject: キャッシュ保存失敗時の後始末を検証"],
+      "exceptions": ["File, hash and temporary-file guard initialization reviewed; write and flush failure paths and game runtime unverified; cache lookup reads and hashes the source file and performance is unmeasured", "Persisted cache header layout and resource lifetime unchanged; cache runtime and full link unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.h",

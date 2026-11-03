@@ -11,6 +11,8 @@ int wmain(int argc, wchar_t** argv)
 	if (FAILED(com_result)) { return 2; }
 	const std::filesystem::path source{ argv[1] };
 	const std::filesystem::path cache{ argv[2] };
+	std::error_code error{};
+	if (std::filesystem::exists(cache, error) || error) { return 10; }
 	DirectX::TexMetadata metadata{};
 	DirectX::ScratchImage image{};
 	if (CookedTextureCache::TryLoad(source.c_str(), cache.c_str(), metadata, image)) { return 3; }
@@ -34,6 +36,14 @@ int wmain(int argc, wchar_t** argv)
 	const size_t old_size{ image.GetPixelsSize() };
 	if (CookedTextureCache::TryLoad(source.c_str(), cache.c_str(), metadata, image) ||
 		metadata.width != old_width || image.GetPixelsSize() != old_size) { return 9; }
+	// 保存先をディレクトリにして、最後の置き換えだけを失敗させる.
+	if (!std::filesystem::remove(cache_file, error) || error ||
+		!std::filesystem::create_directory(cache_file, error) || error) { return 11; }
+	if (CookedTextureCache::Prepare(source.c_str(), cache.c_str())) { return 12; }
+	for (const auto& entry : std::filesystem::directory_iterator{ cache })
+	{
+		if (entry.path().extension() == L".tmp") { return 13; }
+	}
 	CoUninitialize();
 	return 0;
 }
