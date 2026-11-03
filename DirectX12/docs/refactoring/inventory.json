@@ -3367,11 +3367,19 @@
         "IModelParser"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "IModelParser"
+      ],
+      "verification": [
+        "Reviewed PMD/PMX/X parser implementations and call signatures; interface and behavior unchanged; comments and include spacing only, diff and BOM checked; no new compilation or runtime test"
+      ],
+      "commits": [
+        "subject: docs: モデル読み込み口の引数を明記"
+      ],
+      "exceptions": [
+        "ModelData include retained because existing parser headers and consumers may depend on the transitive definition; safe forward declaration requires coordinated consumer review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/ModelData.h",

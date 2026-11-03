@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include<string>
-#include"ModelData.h"
+#include <string>
+#include "ModelData.h"
 
 /**********************************************************************************
 * @author    : mattya3713.
@@ -14,6 +14,11 @@ class IModelParser
 public:
 	virtual ~IModelParser() = default;
 
-	// エラーの扱いは各Parserの実装に従う.
+	/**
+	 * @brief : モデルファイルを読み込む. エラーの扱いは各実装に従う.
+	 * @param FilePath : 読み込むファイルのパス.
+	 * @param OutData : モデルデータの出力先.
+	 * @return : 読み込みに成功した場合はtrue.
+	 */
 	virtual bool Load(const std::string& FilePath, Model::ModelData& OutData) = 0;
 };
