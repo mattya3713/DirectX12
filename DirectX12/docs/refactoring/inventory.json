@@ -872,7 +872,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BossのAttackステートを規約へ統一"
+        "86a28f3"
       ],
       "exceptions": []
     },
@@ -886,11 +886,22 @@
         "Attack2"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BossState::Attack2"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "Implementation unchanged except original elapsed-time default moved to constructor and include/comment/whitespace changes",
+        "GetStateID noexcept verified; exception paths, sword traces and active-window boundary conditions preserved",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BossのAttack2ステートを規約へ統一"
+      ],
+      "exceptions": [
+        "Compatibility-only attack remains outside normal AI selection; no functionality or exception behavior changed"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/22_BeamAttack/BeamAttack.h",

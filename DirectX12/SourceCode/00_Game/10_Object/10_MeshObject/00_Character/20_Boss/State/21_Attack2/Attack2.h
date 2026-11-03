@@ -7,9 +7,8 @@ namespace BossState {
 	/**********************************************************************************
 	* @author    : mattya3713.
 	* @date      : 2026/08/23.
-	* @brief     : Bossの2つ目の攻撃ステート(boss_attack2クリップ). 構造はAttackと同じ
-	*            : 予備動作→攻撃判定有効化→硬直だが、予備動作が長い代わりに高威力.
-	*            : 互換用. 通常AIの行動選択には含めない.
+	* @brief     : ボスの互換用攻撃ステート. 通常AIの行動選択には含めない.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class Attack2 final : public BossStateBase
@@ -18,14 +17,15 @@ namespace BossState {
 		explicit Attack2(Boss* pOwner) noexcept;
 		~Attack2() override = default;
 
-		BossState::eID GetStateID() const override { return BossState::eID::Attack2; }
-
 		void Enter() override;
 		void Update() override;
 		void Exit() override;
 
+		// StateIDの設定.
+		BossState::eID GetStateID() const noexcept override { return BossState::eID::Attack2; }
+
 	private:
-		float m_ElapsedTime = 0.0f; // Enterからの経過時間(秒).
+		float m_ElapsedTime; // 攻撃開始からの経過時間(秒).
 	};
 
 } // namespace BossState

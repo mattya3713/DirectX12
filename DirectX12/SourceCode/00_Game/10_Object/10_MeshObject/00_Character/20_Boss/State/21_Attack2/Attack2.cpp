@@ -1,25 +1,28 @@
 ﻿#include "Attack2.h"
 
-#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
-#include "00_Game/00_GameLoop/Time/Time.h"
-#include "00_Game/60_Combat/CombatTuning.h"
-
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <stdexcept>
 
+#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
+#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/60_Combat/CombatTuning.h"
+
 namespace {
-	constexpr float ATTACK_ROTATE_SPEED = 360.0f; // 度/秒(大振りな分、攻撃中の追い回しはAttackより遅い).
+	constexpr float ATTACK_ROTATE_SPEED = 360.0f; // 攻撃中の振り向き速度(度/秒).
 }
 
 namespace BossState {
 
+// 初期化.
 Attack2::Attack2(Boss* pOwner) noexcept
-	: BossStateBase(pOwner)
+	: BossStateBase	( pOwner )
+	, m_ElapsedTime	{ 0.0f }
 {
 }
 
+// 互換用の攻撃を開始.
 void Attack2::Enter()
 {
 	BeginAttackClip("boss_attack2");
@@ -28,9 +31,10 @@ void Attack2::Enter()
 	GetBoss()->SetAttackAmount(CombatTuning::Get().Boss2Amount);
 }
 
+// 攻撃の再生と剣の通過判定を更新.
 void Attack2::Update()
 {
-	// 判定窓・硬直はCombatTuningから毎フレーム参照(エディタでの変更を即時反映).
+	// 編集中の変更を反映するため、判定窓を毎フレーム読む.
 	const float windup   = CombatTuning::Get().Boss2Windup;
 	const float active   = CombatTuning::Get().Boss2Active;
 	const float recovery = CombatTuning::Get().Boss2Recovery;
@@ -52,6 +56,7 @@ void Attack2::Update()
 
 	GetBoss()->RotateToTarget(AngleToTargetDeg(), ATTACK_ROTATE_SPEED);
 
+	// 更新間の有効区間をサンプルし、旋回中の剣の軌跡を判定へ渡す.
 	bool trace_queued = false;
 	const float end = windup + active;
 	if (m_ElapsedTime >= windup && previous < end)
@@ -89,6 +94,7 @@ void Attack2::Update()
 	}
 }
 
+// 再生速度と攻撃判定を戻す.
 void Attack2::Exit()
 {
 	GetBoss()->SetAnimPlaybackSpeed(1.0f);
