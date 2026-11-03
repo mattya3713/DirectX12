@@ -4939,9 +4939,9 @@
         "LevelEditor"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
+      "verification": ["Save failure reporting wired; Debug/Release x64 ClCompile passed; interactive UI and full link not tested"],
       "commits": [],
       "exceptions": []
     },

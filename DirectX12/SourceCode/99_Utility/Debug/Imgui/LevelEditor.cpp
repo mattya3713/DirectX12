@@ -13,7 +13,6 @@
 #include "10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h"
 #include "99_Utility/Debug/Imgui/ImGuiManager.h"
 #include "99_Utility/Debug/Log/DebugLog.h"
-#include "99_Utility/Debug/Log/DebugLog.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace {
@@ -145,6 +144,7 @@ namespace {
 }
 
 LevelEditor::LevelEditor()
+	: m_IsSaveFailed{ false }
 {
 	m_Catalog.Load(kEnemyDefinitionJson); // 失敗しても空カタログとして動作する.
 
@@ -452,6 +452,8 @@ void LevelEditor::DrawHierarchyPanel()
 		}
 	}
 
+	if (m_IsSaveFailed) { ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), IMGUI_JP("レベルの保存に失敗しました.")); }
+
 	ImGui::Separator();
 
 	// ----- シーンヒエラルキー -----
@@ -755,6 +757,7 @@ bool LevelEditor::SaveSelected()
 	desc.BossSpawn   = m_BossSpawn;
 
 	const bool saved = LevelData::WriteToFile(m_SelectedPath, desc);
+	m_IsSaveFailed = !saved;
 	if (saved) { RunLint(); }
 	return saved;
 }

@@ -10,7 +10,7 @@
 #include "00_Game/50_Enemy/Definition/EnemyDefinitionCatalog.h"
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : レベルシーンエディター(v1). .mstc静的オブジェクトの配置
 *            : (位置・回転・スケール)、敵スポーン(定義ID+Transform)、
@@ -134,6 +134,8 @@ private:
 
 	std::function<void(const std::filesystem::path&)> m_OnLevelChanged; // レベル確定時のコールバック.
 	std::function<void(const DirectX::XMFLOAT3&)> m_OnFocusRequested; // カメラフォーカス要求時のコールバック.
+
+	bool m_IsSaveFailed; // 保存失敗の表示.
 
 	bool m_bOpen = false; // 表示中か(既定は非表示. レベル編集時だけWindowメニューから開く運用にする).
 };
