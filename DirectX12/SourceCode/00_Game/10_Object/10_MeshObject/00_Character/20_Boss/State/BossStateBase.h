@@ -28,15 +28,15 @@ protected:
 	// 攻撃アニメーションを手動再生用に初期化.
 	void BeginAttackClip(const char* ClipName) const;
 
-	/**
-	 * @brief 攻撃の進行時間に合わせてアニメーションを進める.
-	 * @param Elapsed  : 攻撃開始からの経過時間(秒).
-	 * @param Windup   : 予備動作の時間(秒).
-	 * @param Active   : 攻撃判定の有効時間(秒).
-	 * @param Recovery : 後隙の時間(秒).
-	 * @param CueStart : 振り始めのアニメーション時刻(秒).
-	 * @param CueEnd   : 振り終わりのアニメーション時刻(秒).
-	 */
+	/**********************************************************
+	* @brief     : 攻撃の進行時間に合わせてアニメーションを進める.
+	* @param[in] : Elapsed  攻撃開始からの経過時間(秒).
+	* @param[in] : Windup   予備動作の時間(秒).
+	* @param[in] : Active   攻撃判定の有効時間(秒).
+	* @param[in] : Recovery 後隙の時間(秒).
+	* @param[in] : CueStart 振り始めのアニメーション時刻(秒).
+	* @param[in] : CueEnd   振り終わりのアニメーション時刻(秒).
+	**********************************************************/
 	void DriveAttackAnimation(float Elapsed, float Windup, float Active, float Recovery, float CueStart, float CueEnd) const;
 
 	// 閾値との比較に使う水平距離の2乗.
