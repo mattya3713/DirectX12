@@ -568,7 +568,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: PlayerStateBaseの宣言とコメントを規約へ統一"
+        "1fd5709"
       ],
       "exceptions": [
         "Pure virtual GetStateID keeps its existing exception contract until all derived implementations are reviewed",
@@ -678,11 +678,24 @@
         "EnemyStateBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "EnemyStateBase"
+      ],
+      "verification": [
+        "Debug x64 ClCompile: exit 0, no compiler diagnostics",
+        "Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "All four implementation definitions match after removing comments/whitespace and ignoring definition order",
+        "Header declarations and dependencies manually reviewed",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: EnemyStateBaseの宣言とコメントを規約へ統一"
+      ],
+      "exceptions": [
+        "Pure virtual GetStateID keeps its existing exception contract until derived implementations are reviewed",
+        "GetEnemy retains mutable non-owning pointer for existing state operations"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/10_Enemy/State/EnemyStateID.h",
@@ -3957,7 +3970,8 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "e33db39"
+        "e33db39",
+        "ecbe802"
       ],
       "exceptions": [
         "Template definitions remain in the header for instantiation",
