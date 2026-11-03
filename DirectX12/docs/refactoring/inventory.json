@@ -1755,7 +1755,7 @@
         "Window"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossStomp",
         "LegacyBossStomp::Window",
@@ -1765,18 +1765,20 @@
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossStompTest passed MSVC /Od and /O2 with /W4 /WX; landing crossing, no duplicate and insufficient output covered",
         "BOM and diff check passed; actual collision and rendering not verified",
-        "Follow-up changes only add function documentation; code unchanged by diff review"
+        "Follow-up changes only add function documentation; code unchanged by diff review",
+        "Follow-up initialization changes passed Debug/Release x64 ClCompile and LegacyBossStompTest /Od and /O2"
       ],
       "commits": [
         "a14799b",
         "66d1b6c",
         "f8fdae4",
-        "subject: docs: 踏みつけ計算の引数を明示"
+        "68358b7",
+        "subject: refactor: 踏みつけ計算の初期化を整理"
       ],
       "exceptions": [
         "Before and After are currently validated but do not change single-impact timing; retained for existing API compatibility",
-        "Nested aggregate defaults retained",
-        "Local initialization style remains to review"
+        "Nested aggregate defaults retained for initialization compatibility",
+        "Public constant names retained for existing callers"
       ]
     },
     {

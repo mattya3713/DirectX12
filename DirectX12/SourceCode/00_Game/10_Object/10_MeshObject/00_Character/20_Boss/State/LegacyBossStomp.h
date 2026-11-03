@@ -75,13 +75,13 @@ struct LegacyBossStomp final
 	 */
 	static float Vertical(float Elapsed, float Windup, float HorizontalSeconds, float ClipSeconds, float MaxHeight) noexcept
 	{
-		const float duration = GroundDuration(HorizontalSeconds, ClipSeconds);
+		const float duration{ GroundDuration(HorizontalSeconds, ClipSeconds) };
 		if (!std::isfinite(Elapsed) || !std::isfinite(Windup) || !std::isfinite(MaxHeight) ||
 			duration <= 0.0f || MaxHeight < 0.0f || Elapsed <= Windup || Elapsed >= Windup + duration) { return 0.0f; }
-		const float local = Elapsed - Windup;
-		const float rise = duration * (RiseSeconds / (RiseSeconds + FallSeconds));
+		const float local{ Elapsed - Windup };
+		const float rise{ duration * (RiseSeconds / (RiseSeconds + FallSeconds)) };
 		if (local < rise) { return MaxHeight * std::sin(local / rise * DirectX::XM_PIDIV2); }
-		const float fall = (local - rise) / (duration - rise);
+		const float fall{ (local - rise) / (duration - rise) };
 		return MaxHeight * (1.0f - fall * fall);
 	}
 	/**
@@ -95,7 +95,7 @@ struct LegacyBossStomp final
 	 */
 	static float TravelDelta(float Previous, float Current, float Windup, float HorizontalSeconds, float ClipSeconds) noexcept
 	{
-		const float end = Windup + AirDuration(HorizontalSeconds, ClipSeconds);
+		const float end{ Windup + AirDuration(HorizontalSeconds, ClipSeconds) };
 		return LegacyBossRootMotion::Delta((std::min)(Previous, end), (std::min)(Current, end), Windup,
 			HorizontalSeconds, 1.0f, MyEasing::Type::OutQuad);
 	}
@@ -109,9 +109,9 @@ struct LegacyBossStomp final
 	static float WindupClipTime(float Elapsed, float Windup, float ClipSeconds) noexcept
 	{
 		if (!std::isfinite(Elapsed) || !std::isfinite(Windup) || !std::isfinite(ClipSeconds) || Windup <= 0.0f || ClipSeconds <= 0.0f) { return 0.0f; }
-		constexpr float original_windup = 1.343f + (4.25f - 1.343f * 1.829f) / 1.5f;
-		const float time = std::clamp(Elapsed / Windup, 0.0f, 1.0f) * original_windup;
-		const float seconds = (std::min)(time, 1.343f) * 1.829f + (std::max)(time - 1.343f, 0.0f) * 1.5f;
+		constexpr float ORIGINAL_WINDUP{ 1.343f + (4.25f - 1.343f * 1.829f) / 1.5f };
+		const float time{ std::clamp(Elapsed / Windup, 0.0f, 1.0f) * ORIGINAL_WINDUP };
+		const float seconds{ (std::min)(time, 1.343f) * 1.829f + (std::max)(time - 1.343f, 0.0f) * 1.5f };
 		return std::clamp(seconds / 4.25f, 0.0f, 1.0f) * ClipSeconds;
 	}
 	/**
@@ -126,10 +126,10 @@ struct LegacyBossStomp final
 	 */
 	static bool TryWindow(float Windup, float HorizontalSeconds, float ClipSeconds, float Before, float After, Window& Output) noexcept
 	{
-		const float air = AirDuration(HorizontalSeconds, ClipSeconds);
+		const float air{ AirDuration(HorizontalSeconds, ClipSeconds) };
 		if (!std::isfinite(Windup) || !std::isfinite(Before) || !std::isfinite(After) ||
 			Windup < 0.0f || Before < 0.0f || After < 0.0f || air <= 0.0f) { return false; }
-		const float ground = Windup + GroundDuration(HorizontalSeconds, ClipSeconds);
+		const float ground{ Windup + GroundDuration(HorizontalSeconds, ClipSeconds) };
 		const Window result{ ground, ground };
 		if (!std::isfinite(result.Begin) || !std::isfinite(result.End)) { return false; }
 		Output = result;
@@ -157,7 +157,7 @@ struct LegacyBossStomp final
 			!TryWindow(Windup, HorizontalSeconds, ClipSeconds, Before, After, window)) { return false; }
 		if (Current == Previous || Previous >= window.Begin || Current < window.Begin) { return true; }
 		if (Output.empty()) { return false; }
-		Output[Count++] = {window.Begin, std::clamp((window.Begin - Previous) / (Current - Previous), 0.0f, 1.0f)};
+		Output[Count++] = { window.Begin, std::clamp((window.Begin - Previous) / (Current - Previous), 0.0f, 1.0f) };
 		return true;
 	}
 	/**
@@ -169,9 +169,9 @@ struct LegacyBossStomp final
 	 */
 	static CapsuleCollider::SegmentSample Segment(const DirectX::XMFLOAT3& Owner, float Yaw, float FrameFraction) noexcept
 	{
-		const DirectX::XMFLOAT3 center{Owner.x + std::sin(Yaw) * ForwardOffset, Owner.y,
-			Owner.z + std::cos(Yaw) * ForwardOffset};
-		constexpr float half_axis = Height * 0.5f - Radius;
-		return {{center.x, center.y - half_axis, center.z}, {center.x, center.y + half_axis, center.z}, Radius, FrameFraction};
+		const DirectX::XMFLOAT3 center{ Owner.x + std::sin(Yaw) * ForwardOffset, Owner.y,
+			Owner.z + std::cos(Yaw) * ForwardOffset };
+		constexpr float HALF_AXIS{ Height * 0.5f - Radius };
+		return { { center.x, center.y - HALF_AXIS, center.z }, { center.x, center.y + HALF_AXIS, center.z }, Radius, FrameFraction };
 	}
 };
