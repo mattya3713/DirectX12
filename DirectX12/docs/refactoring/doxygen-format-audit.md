@@ -13,7 +13,6 @@
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/MeshObject.h`
 - `DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.h`
-- `DirectX12/SourceCode/00_Game/20_UI/ScreenText.h`
 - `DirectX12/SourceCode/00_Game/20_UI/UILayoutRuntime.h`
 - `DirectX12/SourceCode/00_Game/30_Camera/60_LockOn/LockOnCamera.h`
 - `DirectX12/SourceCode/00_Game/60_Combat/CombatCoordinator.h`
