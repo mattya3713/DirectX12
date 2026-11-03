@@ -5131,10 +5131,10 @@
       ],
       "discovery": "ComponentStorage; addition exception safety reviewed",
       "status": "in_progress",
-      "reviewed_classes": ["ComponentStorage"],
+      "reviewed_classes": ["ComponentStorage", "IComponentStorage"],
       "verification": ["Standalone Debug/Release tests exercise failed entity-array allocation, const lookup and subsequent add/remove", "Debug/Release x64 ClCompile; game link and runtime not verified"],
-      "commits": ["subject: ComponentStorageの追加失敗時の整合性を保護", "subject: ComponentStorageの初期化と参照取得を整理"],
-      "exceptions": ["IComponentStorage and remaining component operations require separate review"]
+      "commits": ["subject: ComponentStorageの追加失敗時の整合性を保護", "subject: ComponentStorageの初期化と参照取得を整理", "subject: IComponentStorageのクラスコメントを整理"],
+      "exceptions": ["Remaining ComponentStorage operations require separate review"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/EntityRegistry.h",

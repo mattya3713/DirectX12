@@ -9,11 +9,16 @@
 
 namespace ECS {
 
-	// 型消去用の基底インターフェース(Worldが全ストレージへ一括削除指示を出すために使用).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : コンポーネントを型に関係なく削除するインターフェース.
+	**********************************************************************************/
 	class IComponentStorage
 	{
 	public:
 		virtual ~IComponentStorage() = default;
+		// 対象のコンポーネントがあれば削除する.
 		virtual bool RemoveIfPresent(const Entity& Entity) = 0;
 	};
 
