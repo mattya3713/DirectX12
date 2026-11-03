@@ -6,6 +6,16 @@
 
 #include <cmath>
 
+// 初期化.
+MeshObject::MeshObject()
+	: m_spMesh                 {}
+	, m_AnimationClip          {}
+	, m_AnimationSpeed         { 1.0f }
+	, m_AnimationLooping       { true }
+	, m_FootMatchedStopEnabled { false }
+{
+}
+
 MmdlActor* MeshObject::GetMmdlActor() const noexcept
 {
 	MMdlMesh* p_mesh = dynamic_cast<MMdlMesh*>(m_spMesh.get());

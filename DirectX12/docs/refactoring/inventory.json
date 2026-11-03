@@ -1685,7 +1685,7 @@
         "BOM and diff check passed; game runtime and linking not verified"
       ],
       "commits": [
-        "subject: refactor: ボス攻撃の移動量計算を整理"
+        "62fefa0"
       ],
       "exceptions": [
         "Existing InOutBack normalization and arithmetic order retained to preserve movement",
@@ -1836,11 +1836,21 @@
         "MeshObject"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "MeshObject"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Default animation settings and member initialization order retained",
+        "BOM and diff check passed; animation runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: MeshObjectの初期化を整理"
+      ],
+      "exceptions": [
+        "Further review required for declaration order, function comments, debug processing and animation attachment behavior"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/20_SpriteObject/SpriteObject.h",

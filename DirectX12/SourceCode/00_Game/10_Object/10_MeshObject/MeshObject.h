@@ -17,7 +17,7 @@ class MmdlActor;
 class MeshObject : public GameObject
 {
 public:
-	MeshObject() = default;
+	MeshObject();
 	~MeshObject() override = default;
 
 	void Update() override;
@@ -90,8 +90,8 @@ private:
 		const DirectX::XMFLOAT3& End, DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
 
 	// 非同期ロード前に入ったStateの再生要求を保持する.
-	std::string m_AnimationClip;
-	float m_AnimationSpeed = 1.0f;
-	bool m_AnimationLooping = true;
-	bool m_FootMatchedStopEnabled = false;
+	std::string m_AnimationClip;   // 予約中のクリップ名.
+	float m_AnimationSpeed;        // 再生速度の倍率.
+	bool m_AnimationLooping;       // 再生を繰り返すか.
+	bool m_FootMatchedStopEnabled; // 接地に合わせた停止補間を使うか.
 };
