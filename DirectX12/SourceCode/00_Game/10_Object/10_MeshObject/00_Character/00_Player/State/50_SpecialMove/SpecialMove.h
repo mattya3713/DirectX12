@@ -1,11 +1,19 @@
 ﻿#pragma once
 
+#include <array>
+#include <string>
+
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateBase.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.h"
 
 namespace PlayerState {
 
-	// 攻撃ヒットによる撃破シーケンスの入口。判定はMainScene側で行う。
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : 必殺技の初撃と両剣の判定軌跡を管理するステート.
+	* @pattern   : State.
+	**********************************************************************************/
 
 	class SpecialMove final : public PlayerStateBase
 	{
@@ -13,21 +21,25 @@ namespace PlayerState {
 		explicit SpecialMove(Player* pOwner) noexcept;
 		~SpecialMove() override = default;
 
-		PlayerState::eID GetStateID() const override;
-
 		void Enter() override;
 		void Update() override;
 		void LateUpdate() override;
 		void Exit() override;
 
+		// ステートIDの設定.
+		PlayerState::eID GetStateID() const noexcept override { return PlayerState::eID::SpecialMove; }
+
 	private:
-		float m_ElapsedTime = 0.0f; // Enterからの経過時間(秒).
-		float m_PreviousClipTime = 0.0f;
-		float m_CurrentClipTime = 0.0f;
-		float m_TraceFrameDelta = 0.0f;
-		Transform m_TraceFrameStart{};
-		std::array<ColliderWindow, 1> m_ContactWindows{};
-		std::string m_AnimationClip = "dual_sword_ue_special_combo5_fk_v1";
+		float m_ElapsedTime;      // ステート開始からの経過時間(秒).
+		float m_PreviousClipTime; // 前フレームのクリップ時刻(秒).
+		float m_CurrentClipTime;  // 今フレームのクリップ時刻(秒).
+		float m_TraceFrameDelta;  // 軌跡を補間するフレームの経過時間(秒).
+
+		Transform m_TraceFrameStart; // 軌跡を補間する開始姿勢.
+
+		std::array<ColliderWindow, 1> m_ContactWindows; // 初撃の判定区間.
+
+		std::string m_AnimationClip; // 必殺技のクリップ名.
 	};
 
 } // namespace PlayerState

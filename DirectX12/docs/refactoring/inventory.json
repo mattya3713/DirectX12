@@ -699,11 +699,26 @@
         "SpecialMove"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerState::SpecialMove"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player reference rebuilt",
+        "All 4 lifecycle bodies unchanged after comments/whitespace removal; literal GetStateID moved inline and noexcept",
+        "All 7 original defaults preserved in constructor in unchanged member order, including clip string and contact array",
+        "Clip identifier and all 4 local constants unchanged; FinisherChoreography/MainScene responsibility left intact",
+        "Missing class creation date established from introduction commit 4483411 (2026-08-23); author and State pattern specified",
+        "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: SpecialMoveの初期化とコメントを整理"
+      ],
+      "exceptions": [
+        "String construction already occurred under noexcept constructor; no additional exception guarantee introduced",
+        "Known ColliderBase Windows macro prerequisite inherited through Combat trace support",
+        "Header retains Combat include because contact window and shared trace types require complete definitions"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateBase.h",
@@ -2188,7 +2203,7 @@
         "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: PhysicsBodyの初期化と宣言を整理"
+        "01e6794"
       ],
       "exceptions": [
         "stdafx.h remains first in cpp because Win32 configurations use PCH without forced include; self-header-first rule cannot be applied uniformly without build configuration changes",

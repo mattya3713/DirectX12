@@ -1,31 +1,37 @@
 ﻿#include "SpecialMove.h"
 
+#include <cmath>
+
 #include "00_Game/00_GameLoop/Time/Time.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
 
 namespace {
-	// 撃破判定に使う既存の持続時間は変えない。
+	// 初撃ステートの終了時刻(秒).
 	constexpr float ATTACK_TOTAL_TIME = 3.6f;
 
-	// 必殺の初撃威力(通常攻撃の初段と同じ値). 通常攻撃側の設定には依存させない.
+	// 必殺技の初撃威力. 通常攻撃の設定とは分ける.
 	constexpr float FINISHER_CONTACT_AMOUNT = 25.0f;
-	// 双剣を開く振りから右剣の振り抜きまで。構えと戻しには当てない.
+	// 双剣を開く振りから右剣の振り抜きまで(秒). 構えと戻しには当てない.
 	constexpr float CONTACT_START = 0.7f;
 	constexpr float CONTACT_END = 1.6f;
 }
 
 namespace PlayerState {
 
+	// 初期化.
 	SpecialMove::SpecialMove(Player* pOwner) noexcept
-		: PlayerStateBase(pOwner)
+		: PlayerStateBase	( pOwner )
+		, m_ElapsedTime		{ 0.0f }
+		, m_PreviousClipTime	{ 0.0f }
+		, m_CurrentClipTime	{ 0.0f }
+		, m_TraceFrameDelta	{ 0.0f }
+		, m_TraceFrameStart	{}
+		, m_ContactWindows	{}
+		, m_AnimationClip	{ "dual_sword_ue_special_combo5_fk_v1" }
 	{
 	}
 
-	PlayerState::eID SpecialMove::GetStateID() const
-	{
-		return PlayerState::eID::SpecialMove;
-	}
-
+	// 初撃モーションと判定区間の準備.
 	void SpecialMove::Enter()
 	{
 		m_ElapsedTime = 0.0f;
@@ -42,6 +48,7 @@ namespace PlayerState {
 		GetPlayer()->SetAttackColliderActive(false);
 	}
 
+	// 初撃の進行時間と終了条件を更新.
 	void SpecialMove::Update()
 	{
 		Player* p_player = GetPlayer();
@@ -61,6 +68,7 @@ namespace PlayerState {
 		}
 	}
 
+	// 移動後の姿勢から両剣の軌跡を登録.
 	void SpecialMove::LateUpdate()
 	{
 		PlayerStateBase::LateUpdate();
@@ -74,6 +82,7 @@ namespace PlayerState {
 			p_player->SetAttackColliderActive(false);
 			return;
 		}
+		// 一振りの途中を補間しても、同じ攻撃IDを使う.
 		ColliderWindow& window = m_ContactWindows.front();
 		if (window.ActivationId == 0) { window.ActivationId = p_player->BeginPlayerSwordTraceWindow(); }
 		const Transform end_pose = p_player->GetTransform();
@@ -97,6 +106,7 @@ namespace PlayerState {
 		p_player->QueuePlayerSwordTrace({right.data(), count}, {left.data(), count});
 	}
 
+	// 初撃判定と再生速度を戻す.
 	void SpecialMove::Exit()
 	{
 		GetPlayer()->SetAttackColliderActive(false);
