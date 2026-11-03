@@ -45,8 +45,13 @@ namespace PlayerAccess {
 		MovementKey() {}
 	};
 
-	// コンボ数・必殺ゲージを変更してよいクラス(攻撃/パリィ/ジャスト回避成立時).
-	class ComboEconomyKey
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/10.
+	* @brief     : コンボ数と必殺ゲージを変更できるクラスを制限する.
+	* @pattern   : Passkey.
+	**********************************************************************************/
+	class ComboEconomyKey final
 	{
 		friend class PlayerState::AttackCombo_0;
 		friend class PlayerState::AttackCombo_1;

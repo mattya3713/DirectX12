@@ -6018,11 +6018,37 @@
         "BOM and diff check passed; runtime and linking not verified"
       ],
       "commits": [
-        "subject: refactor: MovementKeyを整理"
+        "4b8b0b5"
       ],
       "exceptions": [
         "Friends are required for the passkey access restriction",
         "Other passkeys in this header remain pending"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h#ComboEconomyKey",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h"
+      ],
+      "declarations": [
+        "PlayerAccess::ComboEconomyKey"
+      ],
+      "discovery": "Passkey class separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerAccess::ComboEconomyKey"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Friend list and constructor access preserved",
+        "BOM and diff check passed; runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: ComboEconomyKeyを整理"
+      ],
+      "exceptions": [
+        "Friends are required for the passkey access restriction",
+        "FinisherKey remains pending"
       ]
     }
   ]
