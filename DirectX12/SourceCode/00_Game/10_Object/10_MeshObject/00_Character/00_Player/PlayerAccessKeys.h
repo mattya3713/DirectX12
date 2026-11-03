@@ -62,6 +62,12 @@ namespace PlayerAccess {
 		ComboEconomyKey() {}
 	};
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/10.
+	* @brief     : 必殺ゲージを消費できるクラスを制限する.
+	* @pattern   : Passkey.
+	**********************************************************************************/
 	class FinisherKey final
 	{
 		friend class ::MainScene;

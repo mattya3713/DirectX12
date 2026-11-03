@@ -448,11 +448,24 @@
         "MovementKey"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerAccess::MovementKey",
+        "PlayerAccess::ComboEconomyKey",
+        "PlayerAccess::FinisherKey"
+      ],
+      "verification": [
+        "All passkey classes reviewed; friend restrictions and private constructors preserved",
+        "Header shares related access keys to keep existing include dependencies"
+      ],
+      "commits": [
+        "4b8b0b5",
+        "26348a4",
+        "subject: refactor: FinisherKeyを整理"
+      ],
+      "exceptions": [
+        "Related passkey classes intentionally share this header"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/00_Idle/Idle.h",
@@ -6021,8 +6034,7 @@
         "4b8b0b5"
       ],
       "exceptions": [
-        "Friends are required for the passkey access restriction",
-        "Other passkeys in this header remain pending"
+        "Friends are required for the passkey access restriction"
       ]
     },
     {
@@ -6044,11 +6056,34 @@
         "BOM and diff check passed; runtime and linking not verified"
       ],
       "commits": [
-        "subject: refactor: ComboEconomyKeyを整理"
+        "26348a4"
       ],
       "exceptions": [
-        "Friends are required for the passkey access restriction",
-        "FinisherKey remains pending"
+        "Friends are required for the passkey access restriction"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h#FinisherKey",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h"
+      ],
+      "declarations": [
+        "PlayerAccess::FinisherKey"
+      ],
+      "discovery": "Passkey class separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerAccess::FinisherKey"
+      ],
+      "verification": [
+        "Diff contains only class documentation; access and implementation unchanged",
+        "BOM and diff check passed; runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: FinisherKeyを整理"
+      ],
+      "exceptions": [
+        "Friend is necessary to restrict finisher consumption to MainScene"
       ]
     }
   ]
