@@ -922,12 +922,20 @@
       ],
       "declarations": [],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
+      "status": "committed",
+      "reviewed_classes": [
+        "PlayerState::eID"
+      ],
+      "verification": [
+        "Comment-only change inspected; enum values and underlying type unchanged",
+        "Usage includes cast to int in gameplay replay; representation preserved",
+        "No runtime or full game link performed"
+      ],
+      "commits": [
+        "subject: docs: 主人公ステートIDの説明を更新"
+      ],
       "exceptions": [
-        "Observed while finishing Player states: SpecialMove enum comment still claims placeholder special_move1-3 sequence; actual clip and FinisherChoreography integration differ. Review this comment in the ID unit."
+        "Existing enum and _Max retained for compatibility with state identifiers"
       ]
     },
     {
