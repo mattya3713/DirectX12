@@ -3137,12 +3137,12 @@
         "HashCloser",
         "TempCleanup"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Public cache operations and call site partially reviewed; internal file handling and ownership require further review",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Public comments compared with implementation; Debug and Release ClCompile passed"],
+      "commits": ["subject: テクスチャキャッシュの公開操作を整理"],
+      "exceptions": ["Cache lookup reads and hashes the source file; performance and optimization unmeasured", "Persisted cache header layout and resource lifetime unchanged; cache runtime and full link unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.h",

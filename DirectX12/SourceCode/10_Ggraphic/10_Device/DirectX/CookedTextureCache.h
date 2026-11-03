@@ -11,13 +11,33 @@
 
 #pragma comment(lib, "bcrypt.lib")
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/02.
+* @brief     : 画像から生成したテクスチャキャッシュを保存・読み込みする.
+**********************************************************************************/
 class CookedTextureCache final
 {
 public:
 	CookedTextureCache() = delete;
 	~CookedTextureCache() = delete;
 
+	/**********************************************************
+	* @brief     : 元画像を検証し、キャッシュを作成する.
+	* @param[in] : Source    元画像のパス.
+	* @param[in] : CacheRoot キャッシュ保存先の絶対パス.
+	* @return    : 保存できた場合はtrue.
+	**********************************************************/
 	static bool Prepare(const wchar_t* Source, const wchar_t* CacheRoot) noexcept;
+
+	/**********************************************************
+	* @brief      : 元画像に対応するキャッシュを検証して読み込む.
+	* @param[in]  : Source      元画像のパス.
+	* @param[in]  : CacheRoot   キャッシュ保存先の絶対パス.
+	* @param[out] : OutMetadata 読み込んだ画像の情報.
+	* @param[out] : OutImage    読み込んだ画像.
+	* @return     : 読み込めた場合はtrue.
+	**********************************************************/
 	static bool TryLoad(const wchar_t* Source, const wchar_t* CacheRoot, DirectX::TexMetadata& OutMetadata, DirectX::ScratchImage& OutImage) noexcept;
 
 private:
