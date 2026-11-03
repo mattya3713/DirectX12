@@ -45,29 +45,29 @@ public:
 
 	int Loop();		// メインループ.
 
-	/**
-	 * @brief ウィンドウを初期化する.
-	 * @param hInstance : インスタンスハンドル.
-	 * @param x         : 予約済み(現在は中央に配置).
-	 * @param y         : 予約済み(現在は中央に配置).
-	 * @param width     : ウィンドウの幅.
-	 * @param height    : ウィンドウの高さ.
-	 * @return 初期化結果.
-	 */
+	/**********************************************************
+	* @brief     : ウィンドウを初期化する.
+	* @param[in] : hInstance インスタンスハンドル.
+	* @param[in] : x         予約済み(現在は中央に配置).
+	* @param[in] : y         予約済み(現在は中央に配置).
+	* @param[in] : width     ウィンドウの幅.
+	* @param[in] : height    ウィンドウの高さ.
+	* @return    : HRESULT   初期化結果.
+	**********************************************************/
 	HRESULT InitWindow(
 		HINSTANCE hInstance,
 		int x, int y,
 		int width, int height );
 
 private:
-	/**
-	 * @brief ウィンドウメッセージを処理する.
-	 * @param hWnd   : ウィンドウハンドル.
-	 * @param uMsg   : メッセージ.
-	 * @param wParam : メッセージの追加情報.
-	 * @param lParam : メッセージの追加情報.
-	 * @return メッセージの処理結果.
-	 */
+	/**********************************************************
+	* @brief     : ウィンドウメッセージを処理する.
+	* @param[in] : hWnd   ウィンドウハンドル.
+	* @param[in] : uMsg   メッセージ.
+	* @param[in] : wParam メッセージの追加情報.
+	* @param[in] : lParam メッセージの追加情報.
+	* @return    : LRESULT メッセージの処理結果.
+	**********************************************************/
 	static LRESULT CALLBACK MsgProc(
 		HWND hWnd, UINT uMsg,
 		WPARAM wParam, LPARAM lParam );
@@ -77,20 +77,20 @@ private:
 	void StartDebugBridge();
 	// 固定ステップ検証用の要求を登録.
 	void RegisterDebugReplay();
-	/**
-	 * @brief タイトル検証用の入力を設定する.
-	 * @param Frame     : 経過フレーム.
-	 * @param ExitProbe : 終了検証中か.
-	 * @param MoveProbe : 移動検証中か.
-	 */
+	/**********************************************************
+	* @brief     : タイトル検証用の入力を設定する.
+	* @param[in] : Frame     経過フレーム.
+	* @param[in] : ExitProbe 終了検証中か.
+	* @param[in] : MoveProbe 移動検証中か.
+	**********************************************************/
 	void SetTitleProbeInput(unsigned long long Frame, bool ExitProbe, bool MoveProbe);
-	/**
-	 * @brief タイトル検証の画像と移動位置を保存する.
-	 * @param Directory : 保存先.
-	 * @param Frame     : 経過フレーム.
-	 * @param ExitProbe : 終了検証中か.
-	 * @param MoveProbe : 移動検証中か.
-	 */
+	/**********************************************************
+	* @brief     : タイトル検証の画像と移動位置を保存する.
+	* @param[in] : Directory 保存先.
+	* @param[in] : Frame     経過フレーム.
+	* @param[in] : ExitProbe 終了検証中か.
+	* @param[in] : MoveProbe 移動検証中か.
+	**********************************************************/
 	void CaptureTitleProbe(const std::filesystem::path& Directory, unsigned long long Frame, bool ExitProbe, bool MoveProbe);
 	// 固定ステップ検証の結果を通知.
 	void FinishDebugReplay();

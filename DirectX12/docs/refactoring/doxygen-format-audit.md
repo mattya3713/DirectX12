@@ -5,7 +5,6 @@
 検索では全ての形式違いを検出できないため、完了時に再検索・目視確認する。
 
 対象ファイル:
-- `DirectX12/SourceCode/00_Game/00_GameLoop/Main.h`
 - `DirectX12/SourceCode/00_Game/00_Scene/00_Title/TitleScene.h`
 - `DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h`
 - `DirectX12/SourceCode/00_Game/00_Scene/Level/LevelLint.h`
