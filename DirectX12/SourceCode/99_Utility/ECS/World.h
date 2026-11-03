@@ -1,40 +1,42 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <memory>
 #include <stdexcept>
 #include <typeindex>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "ComponentStorage.h"
 #include "EntityRegistry.h"
 #include "SystemScheduler.h"
 
-/**********************************************************************************
-* @author    : Coder 青龍(せいりゅう).
-* @date      : 2026/08/23.
-* @brief     : EntityRegistry + ComponentStorage群 + SystemSchedulerを統括するWorld.
-*            : 更新中のEntity破棄はDestroy()でキューへ積み、FlushDestroyed()で
-*            : 遅延適用する(System実行中の反復を壊さないための規約).
-*            : Shutdown()でComponent/Systemを安全に解放する.
-**********************************************************************************/
-
 namespace ECS {
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : Entity、コンポーネント、Systemを管理する.
+	**********************************************************************************/
 	class World final
 	{
 	public:
-		World() = default;
+		World()
+			: m_Registry    { }
+			, m_Storages    { }
+			, m_Scheduler   { }
+			, m_DestroyQueue{ }
+		{
+		}
 		~World() { Shutdown(); }
 
 		World(const World&)            = delete;
 		World& operator=(const World&) = delete;
 
-		// ----- Entity -----
-
 		Entity CreateEntity() { return m_Registry.Create(); }
 
-		// Entityを遅延破棄する(FlushDestroyed()まで有効なまま. 反復中も安全に呼べる).
+		// Entityを遅延破棄する. 登録後はIsAliveがfalseを返す.
 		bool DestroyEntity(const Entity& Entity)
 		{
 			if (!m_Registry.IsAlive(Entity) || IsMarkedForDestruction(Entity)) { return false; }
@@ -61,21 +63,18 @@ namespace ECS {
 			m_DestroyQueue.clear();
 		}
 
-		// ----- Component -----
+		template<typename T>
+		ComponentStorage<T>& GetOrCreateStorage()
+		{
+			const std::type_index key{ typeid(T) };
+			const auto it{ m_Storages.find(key) };
+			if (it != m_Storages.end()) { return *static_cast<ComponentStorage<T>*>(it->second.get()); }
 
-	template<typename T>
-	ComponentStorage<T>& GetOrCreateStorage()
-	{
-		const std::type_index key(typeid(T));
-
-		const auto it = m_Storages.find(key);
-		if (it != m_Storages.end()) { return *static_cast<ComponentStorage<T>*>(it->second.get()); }
-
-		auto storage = std::make_unique<ComponentStorage<T>>();
-		ComponentStorage<T>* raw = storage.get();
-		m_Storages[key] = std::move(storage);
-		return *raw;
-	}
+			auto storage{ std::make_unique<ComponentStorage<T>>() };
+			ComponentStorage<T>* raw{ storage.get() };
+			m_Storages[key] = std::move(storage);
+			return *raw;
+		}
 		/**********************************************************
 		* @brief     : コンポーネントを追加する. 破棄済みなら例外を送出する.
 		* @param[in] : Entity 追加先のEntity.
@@ -133,9 +132,13 @@ namespace ECS {
 			}
 		}
 
-		// ----- System -----
-
-		size_t AddSystem(const std::string& Name, SystemScheduler::SystemFn System)
+		/**********************************************************
+		* @brief     : Systemを登録する.
+		* @param[in] : Name   System名.
+		* @param[in] : System 実行する処理.
+		* @return    : 登録順のインデックス.
+		**********************************************************/
+		std::size_t AddSystem(const std::string& Name, SystemScheduler::SystemFn System)
 		{
 			return m_Scheduler.Add(Name, std::move(System));
 		}
@@ -168,10 +171,10 @@ namespace ECS {
 			return false;
 		}
 
-		EntityRegistry                                                   m_Registry;
+		EntityRegistry m_Registry; // Entityの生存状態.
 		std::unordered_map<std::type_index, std::unique_ptr<IComponentStorage>> m_Storages; // 型消去されたComponentStorage群.
-		SystemScheduler                                                  m_Scheduler;
-		std::vector<Entity>                                              m_DestroyQueue;
+		SystemScheduler m_Scheduler; // Systemの実行順.
+		std::vector<Entity> m_DestroyQueue; // 破棄待ちのEntity.
 	};
 
 } // namespace ECS

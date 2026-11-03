@@ -5206,12 +5206,12 @@
       "declarations": [
         "World"
       ],
-      "discovery": "World; stale entity insertion reviewed",
+      "discovery": "World; class structure, stale insertion and deferred destruction reviewed",
       "status": "in_progress",
       "reviewed_classes": ["World"],
       "verification": ["Debug/Release tests cover entity insertion, allocation failure before deferred destruction and retry", "Debug/Release x64 ClCompile; game link and runtime not verified"],
-      "commits": ["subject: Worldで破棄済みEntityへの追加を拒否", "subject: ECS遅延破棄の確保失敗を保護"],
-      "exceptions": ["Full class review remains pending", "Direct ComponentStorage access cannot validate Entity liveness without a World", "Exceptions from component removal itself can still interrupt a multi-component flush"]
+      "commits": ["subject: Worldで破棄済みEntityへの追加を拒否", "subject: ECS遅延破棄の確保失敗を保護", "subject: ECS Worldの初期化とコメントを整理"],
+      "exceptions": ["Direct ComponentStorage access cannot validate Entity liveness without a World", "Exceptions from component removal itself can still interrupt a multi-component flush", "Additional interface and remaining method review pending"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Event/EventBus.h",
