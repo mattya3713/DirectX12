@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstdint>
 #include <memory>
 
 class SceneBase;
@@ -10,72 +11,87 @@ class GameplayReplayScene;
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/10.
-* @brief     : シーンを1つだけ所有し、切り替え・更新・描画を管理するシーンマネージャー.
-*            : フェード/当たり判定連携はこのプロジェクトにまだ無いため未対応(導入時に追加).
-* @pattern   : State(SceneBaseが状態、SceneManagerが状態を切り替えるコンテキスト).
+* @brief     : シーンの所有・切り替え予約・更新・描画を管理する.
+* @pattern   : State.
 **********************************************************************************/
-
 class SceneManager final
 {
 public:
 	// シーン一覧.
-	enum class eList
+	enum class eList : uint8_t
 	{
-		MainScene,	// 通常のメインシーン.
-
+		MainScene = 0, // 通常戦闘.
 #if _DEBUG
-		AnimationTuning,	// アニメーション調整用シーン(デバッグ専用).
-		MotionCompare,	// 移動アニメーション比較用シーン.
-		AnimationSequence,
-#endif // _DEBUG.
-
-		Title,
-		MAX,
+		AnimationTuning,   // アニメーション調整.
+		MotionCompare,     // 移動モーションの比較.
+		AnimationSequence, // モーションの順次再生.
+#endif
+		Title, // タイトル.
+		_MAX
 	};
 
 public:
-	SceneManager();
-	~SceneManager();	// unique_ptr<SceneBase>がここでSceneBaseの完全な型を要求するため.cpp側で定義する.
+	SceneManager() noexcept;
+	~SceneManager() noexcept;
 
 	SceneManager(const SceneManager&)            = delete;
 	SceneManager& operator=(const SceneManager&) = delete;
 
-	// 最初のシーンを読み込む(即時).
+	// 最初のシーンを即時に読み込む.
 	void LoadData(eList InitialScene);
 
-	// シーンの切り替えを予約する. 実際の切り替えは次のUpdate()の先頭で行う
-	// (シーン自身のUpdate()実行中に呼ばれても、自分自身を即座に破棄しないようにするため).
-	void LoadScene(eList Scene);
+	// 次のUpdate先頭で切り替えるシーンを予約. 更新中のシーンは破棄しない.
+	void LoadScene(eList Scene) noexcept;
 
-	// 敗北後の再挑戦を一度だけ予約する.
-	void RetryMainScene();
-	int GetContinueCount() const noexcept { return m_ContinueCount; }
-	bool IsTitleActive() const noexcept;
+	// 敗北後の再挑戦を一度だけ予約.
+	void RetryMainScene() noexcept;
 
-	// 毎フレーム更新(シーンのUpdate→LateUpdateの順で呼ぶ).
 	void Update();
-	// 描画.
 	void Draw();
+
+	// タイトルの最前面UIを描画.
 	void DrawTitleOverlay();
 
+	// コンテニュー回数の設定.
+	int GetContinueCount() const noexcept { return m_ContinueCount; }
+
+	// タイトル表示中か.
+	bool IsTitleActive() const noexcept;
+
 #if _DEBUG
-	// 現在アニメーション調整シーンが有効かを返す.
+	// アニメーション調整シーンが有効か.
 	bool IsAnimationTuningActive() const noexcept { return m_CurrentSceneID == eList::AnimationTuning || m_CurrentSceneID == eList::MotionCompare || m_CurrentSceneID == eList::AnimationSequence; }
+
+	// 固定リプレイの設定. 非所有.
 	GameplayReplayScene* GetDebugFixedReplay() const noexcept;
-	bool& ScenePanelOpenRef() noexcept { return m_IsScenePanelOpen; } // Scene切替パネル表示切替.
-#endif // _DEBUG.
+
+	// シーン切り替えパネルの表示状態の設定.
+	bool& ScenePanelOpenRef() noexcept { return m_IsScenePanelOpen; }
+#endif
 
 private:
-	// シーンを生成する.
+	// シーンを生成.
 	void MakeScene(eList Scene);
 
+#if _DEBUG
+	// 検証用の初期シーンを選択.
+	static eList SelectDebugInitialScene(eList InitialScene) noexcept;
+
+	// Player検証用のシーンへ差し替える.
+	void LoadDebugPlayerProbe();
+
+	// シーン切り替えパネルを描画.
+	void DrawDebugScenePanel();
+#endif
+
 private:
-	std::unique_ptr<SceneBase> m_upScene;				// 現在のシーン.
-	eList                      m_NextSceneID = eList::MAX;	// 予約中の切り替え先(MAXなら無し).
-	int m_ContinueCount = 0;
+	std::unique_ptr<SceneBase> m_upScene; // 現在のシーン(所有).
+
+	eList m_NextSceneID;   // 予約したシーン. _MAXなら予約なし.
+	int   m_ContinueCount; // コンテニュー回数.
 
 #if _DEBUG
-	eList m_CurrentSceneID = eList::MAX;	// デバッグ表示用.
-	bool m_IsScenePanelOpen = false; // Scene切替パネル表示切替(MainSceneのWindowメニュー連動).
-#endif // _DEBUG.
+	eList m_CurrentSceneID;   // デバッグ表示用のシーンID.
+	bool  m_IsScenePanelOpen; // 切り替えパネルを表示するか.
+#endif
 };

@@ -1,5 +1,14 @@
 ﻿#include "SceneManager.h"
 
+#include <algorithm>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <stdexcept>
+#include <string>
+
+#include <Windows.h>
+
 #include "00_Game/00_Scene/00_Base/SceneBase.h"
 #include "00_Game/00_Scene/00_Title/TitleScene.h"
 #include "00_Game/00_Scene/10_Main/MainScene.h"
@@ -8,62 +17,38 @@
 #include "10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
-#include <algorithm>
-#include <cstdlib>
-#include <cstring>
-#include <stdexcept>
-
 #if _DEBUG
 #include "00_Game/00_Scene/Ex_Test/AnimationTuning/AnimationTuningScene.h"
 #include "00_Game/00_Scene/Ex_Test/MotionCompare/MotionCompareScene.h"
 #include "00_Game/00_Scene/Ex_Test/MotionCompare/PlayerAnimationProbeScene.h"
 #include "99_Utility/Debug/Imgui/ImGuiManager.h"
-#endif // _DEBUG.
-
-SceneManager::SceneManager() = default;
-SceneManager::~SceneManager() = default;
-
-bool SceneManager::IsTitleActive() const noexcept
-{
-	const TitleScene* p_title = dynamic_cast<const TitleScene*>(m_upScene.get());
-	return p_title && p_title->IsTitleActive();
-}
-
-#if _DEBUG
-GameplayReplayScene* SceneManager::GetDebugFixedReplay() const noexcept
-{
-	GameplayReplayScene* p_replay = dynamic_cast<GameplayReplayScene*>(m_upScene.get());
-	return p_replay && p_replay->IsFixedQaMode() ? p_replay : nullptr;
-}
 #endif
 
+// 初期化.
+SceneManager::SceneManager() noexcept
+	: m_upScene				{}
+	, m_NextSceneID			{ eList::_MAX }
+	, m_ContinueCount		{ 0 }
+#if _DEBUG
+	, m_CurrentSceneID		{ eList::_MAX }
+	, m_IsScenePanelOpen	{ false }
+#endif
+{
+}
+
+// SceneBaseの完全型が必要なため、このファイルで破棄を定義.
+SceneManager::~SceneManager() noexcept = default;
+
+// 初期シーンを読み込み、検証設定を反映.
 void SceneManager::LoadData(eList InitialScene)
 {
 	m_ContinueCount = 0;
 #if _DEBUG
-	char* p_probe_path = nullptr;
-	std::size_t probe_path_size = 0;
-	if (_dupenv_s(&p_probe_path, &probe_path_size, "SENZAN_MOTION_PROBE") == 0) {
-		if (p_probe_path && p_probe_path[0] != '\0') {
-			InitialScene = GetEnvironmentVariableA("SENZAN_ANIMATION_SEQUENCE", nullptr, 0) > 1
-				? eList::AnimationSequence : eList::MotionCompare;
-		}
-		std::free(p_probe_path);
-	}
+	InitialScene = SelectDebugInitialScene(InitialScene);
 #endif
 	MakeScene(InitialScene);
 #if _DEBUG
-	char* p_player_probe = nullptr;
-	std::size_t player_probe_size = 0;
-	if (_dupenv_s(&p_player_probe, &player_probe_size, "SENZAN_PLAYER_PROBE") == 0) {
-		if (p_player_probe && p_player_probe[0] != '\0') {
-			m_CurrentSceneID = eList::MainScene;
-			const bool isolate_damage = GetEnvironmentVariableA("SENZAN_PLAYER_PROBE_ISOLATE", nullptr, 0) > 1;
-			const bool movement_probe = GetEnvironmentVariableA("SENZAN_PLAYER_PROBE_MOVEMENT", nullptr, 0) > 1;
-			m_upScene = std::make_unique<PlayerAnimationProbeScene>(std::filesystem::path(p_player_probe), isolate_damage, movement_probe);
-		}
-		std::free(p_player_probe);
-	}
+	LoadDebugPlayerProbe();
 #endif
 	char* p_replay_dir = nullptr;
 	std::size_t replay_dir_size = 0;
@@ -97,25 +82,28 @@ void SceneManager::LoadData(eList InitialScene)
 	}
 }
 
-void SceneManager::LoadScene(eList Scene)
+// シーンの切り替えを予約.
+void SceneManager::LoadScene(eList Scene) noexcept
 {
 	m_NextSceneID = Scene;
 }
 
-void SceneManager::RetryMainScene()
+// コンテニュー回数を進めて再挑戦を予約.
+void SceneManager::RetryMainScene() noexcept
 {
-	if (m_NextSceneID != eList::MAX) { return; }
+	if (m_NextSceneID != eList::_MAX) { return; }
 	m_ContinueCount = std::min(m_ContinueCount + 1, 4);
 	LoadScene(eList::MainScene);
 }
 
+// 予約したシーンの切り替えと更新.
 void SceneManager::Update()
 {
 	bool scene_loaded = false;
 	// 予約中をUpdate()実行中にしない.
-	if (m_NextSceneID != eList::MAX) {
+	if (m_NextSceneID != eList::_MAX) {
 		eList next = m_NextSceneID;
-		m_NextSceneID = eList::MAX;
+		m_NextSceneID = eList::_MAX;
 
 		// 同じシーンの再読込でも前の円を残さない.
 		if (PostProcessPipeline* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) {
@@ -147,39 +135,11 @@ void SceneManager::Update()
 	}
 
 #if _DEBUG
-	if (m_CurrentSceneID == eList::Title && !IsTitleActive()) { m_CurrentSceneID = eList::MainScene; }
-	if (m_CurrentSceneID == eList::Title) { return; }
-	const char* scene_name = "Unknown";
-	switch (m_CurrentSceneID) {
-		case eList::MainScene:       scene_name = "MainScene"; break;
-		case eList::AnimationTuning: scene_name = "AnimationTuning"; break;
-		case eList::MotionCompare:   scene_name = "MotionCompare"; break;
-		case eList::AnimationSequence: scene_name = "AnimationSequence"; break;
-		default: break;
-	}
-
-	// MainSceneのみWindowメニューで閉じられる(他シーンは切替手段確保のため常時表示).
-	const bool is_main = (m_CurrentSceneID == eList::MainScene);
-	if (!is_main || m_IsScenePanelOpen) {
-		// 常に同じ初期位置に置き、他のデバッグウィンドウと重ならないようにする(初回起動時のみ).
-		ImGui::SetNextWindowPos(ImVec2(20.0f, 290.0f), ImGuiCond_FirstUseEver);
-		if (m_CurrentSceneID == eList::AnimationSequence) {
-			ImGui::SetNextWindowPos(ImVec2(20.0f, 390.0f), ImGuiCond_Always);
-		}
-		ImGui::SetNextWindowSize(ImVec2(240.0f, 210.0f), ImGuiCond_Once);
-		if (ImGui::Begin("Scene", is_main ? &m_IsScenePanelOpen : nullptr)) {
-			ImGui::Text("Current: %s", scene_name);
-			ImGui::Separator();
-			if (ImGui::Button("MainScene")) { LoadScene(eList::MainScene); }
-			if (ImGui::Button("AnimationTuning")) { LoadScene(eList::AnimationTuning); }
-			if (ImGui::Button("MotionCompare")) { LoadScene(eList::MotionCompare); }
-			if (ImGui::Button("AnimationSequence")) { LoadScene(eList::AnimationSequence); }
-		}
-		ImGui::End();
-	}
-#endif // _DEBUG.
+	DrawDebugScenePanel();
+#endif
 }
 
+// 現在のシーンを描画.
 void SceneManager::Draw()
 {
 	if (m_upScene) {
@@ -188,11 +148,30 @@ void SceneManager::Draw()
 	}
 }
 
+// タイトルの最前面UIを描画.
 void SceneManager::DrawTitleOverlay()
 {
 	if (TitleScene* p_title = dynamic_cast<TitleScene*>(m_upScene.get())) { p_title->DrawOverlay(); }
 }
 
+// タイトル表示中か確認.
+bool SceneManager::IsTitleActive() const noexcept
+{
+	const TitleScene* cp_title = dynamic_cast<const TitleScene*>(m_upScene.get());
+	return cp_title && cp_title->IsTitleActive();
+}
+
+#if _DEBUG
+// 固定リプレイを取得.
+GameplayReplayScene* SceneManager::GetDebugFixedReplay() const noexcept
+{
+	GameplayReplayScene* p_replay = dynamic_cast<GameplayReplayScene*>(m_upScene.get());
+	return p_replay && p_replay->IsFixedQaMode() ? p_replay : nullptr;
+}
+
+#endif
+
+// 指定したシーンを生成.
 void SceneManager::MakeScene(eList Scene)
 {
 #if _DEBUG
@@ -221,8 +200,76 @@ void SceneManager::MakeScene(eList Scene)
 			m_upScene = std::make_unique<TitleScene>();
 			break;
 
-		case eList::MAX:
+		case eList::_MAX:
 		default:
 			break;
 	}
 }
+
+#if _DEBUG
+// 検証設定から初期シーンを選択.
+SceneManager::eList SceneManager::SelectDebugInitialScene(eList InitialScene) noexcept
+{
+	char* p_probe_path = nullptr;
+	std::size_t probe_path_size = 0;
+	if (_dupenv_s(&p_probe_path, &probe_path_size, "SENZAN_MOTION_PROBE") == 0) {
+		if (p_probe_path && p_probe_path[0] != '\0') {
+			InitialScene = GetEnvironmentVariableA("SENZAN_ANIMATION_SEQUENCE", nullptr, 0) > 1
+				? eList::AnimationSequence : eList::MotionCompare;
+		}
+		std::free(p_probe_path);
+	}
+	return InitialScene;
+}
+
+// Player検証用のシーンを読み込む.
+void SceneManager::LoadDebugPlayerProbe()
+{
+	char* p_player_probe = nullptr;
+	std::size_t player_probe_size = 0;
+	if (_dupenv_s(&p_player_probe, &player_probe_size, "SENZAN_PLAYER_PROBE") == 0) {
+		if (p_player_probe && p_player_probe[0] != '\0') {
+			m_CurrentSceneID = eList::MainScene;
+			const bool isolate_damage = GetEnvironmentVariableA("SENZAN_PLAYER_PROBE_ISOLATE", nullptr, 0) > 1;
+			const bool movement_probe = GetEnvironmentVariableA("SENZAN_PLAYER_PROBE_MOVEMENT", nullptr, 0) > 1;
+			m_upScene = std::make_unique<PlayerAnimationProbeScene>(std::filesystem::path(p_player_probe), isolate_damage, movement_probe);
+		}
+		std::free(p_player_probe);
+	}
+}
+
+// シーン切り替えパネルを描画.
+void SceneManager::DrawDebugScenePanel()
+{
+	if (m_CurrentSceneID == eList::Title && !IsTitleActive()) { m_CurrentSceneID = eList::MainScene; }
+	if (m_CurrentSceneID == eList::Title) { return; }
+	const char* scene_name = "Unknown";
+	switch (m_CurrentSceneID) {
+		case eList::MainScene:       scene_name = "MainScene"; break;
+		case eList::AnimationTuning: scene_name = "AnimationTuning"; break;
+		case eList::MotionCompare:   scene_name = "MotionCompare"; break;
+		case eList::AnimationSequence: scene_name = "AnimationSequence"; break;
+		default: break;
+	}
+
+	// MainSceneのみWindowメニューで閉じられる(他シーンは切替手段確保のため常時表示).
+	const bool is_main = (m_CurrentSceneID == eList::MainScene);
+	if (!is_main || m_IsScenePanelOpen) {
+		// 初回は他のデバッグウィンドウを避けた位置に置く.
+		ImGui::SetNextWindowPos(ImVec2(20.0f, 290.0f), ImGuiCond_FirstUseEver);
+		if (m_CurrentSceneID == eList::AnimationSequence) {
+			ImGui::SetNextWindowPos(ImVec2(20.0f, 390.0f), ImGuiCond_Always);
+		}
+		ImGui::SetNextWindowSize(ImVec2(240.0f, 210.0f), ImGuiCond_Once);
+		if (ImGui::Begin("Scene", is_main ? &m_IsScenePanelOpen : nullptr)) {
+			ImGui::Text("Current: %s", scene_name);
+			ImGui::Separator();
+			if (ImGui::Button("MainScene")) { LoadScene(eList::MainScene); }
+			if (ImGui::Button("AnimationTuning")) { LoadScene(eList::AnimationTuning); }
+			if (ImGui::Button("MotionCompare")) { LoadScene(eList::MotionCompare); }
+			if (ImGui::Button("AnimationSequence")) { LoadScene(eList::AnimationSequence); }
+		}
+		ImGui::End();
+	}
+}
+#endif

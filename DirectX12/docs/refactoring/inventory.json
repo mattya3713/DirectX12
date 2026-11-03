@@ -128,7 +128,7 @@
         "UTF-8 BOM and diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "subject: refactor: SceneBaseの初期化とコメントを整理"
+        "2e3ada5"
       ],
       "exceptions": [
         "Lifecycle methods may allocate/create GPU resources; noexcept not added to abstract methods",
@@ -286,11 +286,31 @@
         "SceneManager"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "SceneManager"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; scene consumers rebuilt",
+        "All 9 original method bodies preserved after expanding actual extracted debug helper implementations and normalizing identifier names",
+        "4 explicit header defaults plus implicit empty unique_ptr moved to constructor; conditional member order retained",
+        "Old/current compiled header probes preserve ID sequences and sizeof/alignof: Release 16/8 IDs 0,1,2; Debug 24/8 IDs 0,1,2,3,4,5",
+        "eList narrowed to uint8_t with MainScene=0 and _MAX; full repository search found no numeric persistence/raw binary use or external consumers",
+        "GPU wait, rewind reset, scene destruction, cache clear, creation and Initialize/Create order preserved by body comparison",
+        "Release-capable replay loading retained outside _DEBUG; three debug-only helpers extracted",
+        "Constructor/destructor nonthrowing; LoadScene assignment and RetryMainScene integer operations verified noexcept",
+        "Standalone header old/current probes /W3 /WX passed after using matching debug CRT for _DEBUG builds",
+        "UTF-8 BOM on both sources and diff --check passed; full game link/runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: SceneManagerの初期化とデバッグ処理を整理"
+      ],
+      "exceptions": [
+        "Enum width changes internal member offsets despite unchanged overall size/alignment; no serialization/raw object ABI use found, consumers recompiled",
+        "ScenePanelOpenRef retained as mutable UI binding reference, not a bool state-query getter",
+        "Incomplete SceneBase ownership keeps constructor/destructor definitions in cpp",
+        "No GPU/runtime transition test performed; source ordering and compilation are the evidence"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/00_Base/GameObject.h",
