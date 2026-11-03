@@ -64,12 +64,49 @@ public:
 	void SetAnimationLooping(bool Loop) noexcept { m_AnimationLooping = Loop; if (m_spMesh) { m_spMesh->SetAnimationLooping(Loop); } }
 	bool SetAnimationBlend(const std::string& First, const std::string& Second, float Weight) { return m_spMesh && m_spMesh->SetAnimationBlend(First, Second, Weight); }
 
-	// ボーン位置の参照用(計測のみ、姿勢は変えない).
+	/**
+	 * @brief ボーンのワールド位置を取得する.
+	 * @param BoneName : ボーン名.
+	 * @param Out      : 取得した位置.
+	 * @return 取得できた場合はtrue.
+	 */
 	bool TryGetBoneWorldPosition(const std::string& BoneName, DirectX::XMFLOAT3& Out) const;
+	/**
+	 * @brief ボーン上の点をワールド座標へ変換する.
+	 * @param BoneName   : ボーン名.
+	 * @param LocalPoint : ボーン上の点.
+	 * @param Out        : 変換した位置.
+	 * @return 取得できた場合はtrue.
+	 */
 	bool TryGetBoneWorldPoint(const std::string& BoneName, const DirectX::XMFLOAT3& LocalPoint, DirectX::XMFLOAT3& Out) const;
+	/**
+	 * @brief 指定クリップのボーン上の線分を取得する.
+	 * @param ClipName  : クリップ名.
+	 * @param BoneName  : ボーン名.
+	 * @param Seconds   : クリップ内の時刻(秒).
+	 * @param OwnerPose : オブジェクトの姿勢.
+	 * @param Start     : ボーン上の線分の始点.
+	 * @param End       : ボーン上の線分の終点.
+	 * @param OutStart  : ワールド座標での始点.
+	 * @param OutEnd    : ワールド座標での終点.
+	 * @return 取得できた場合はtrue.
+	 */
 	bool TrySampleUnblendedBoneWorldSegment(const std::string& ClipName, const std::string& BoneName, float Seconds,
 		const Transform& OwnerPose, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
 		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
+	/**
+	 * @brief クロスフェード中のボーン上の線分を取得する.
+	 * @param ClipName           : 再生中のクリップ名.
+	 * @param BoneName           : ボーン名.
+	 * @param Seconds            : クリップ内の時刻(秒).
+	 * @param BlendOffsetSeconds : クロスフェードの経過時間(秒).
+	 * @param OwnerPose          : オブジェクトの姿勢.
+	 * @param Start              : ボーン上の線分の始点.
+	 * @param End                : ボーン上の線分の終点.
+	 * @param OutStart           : ワールド座標での始点.
+	 * @param OutEnd             : ワールド座標での終点.
+	 * @return 取得できた場合はtrue.
+	 */
 	bool TrySampleCrossFadedBoneWorldSegment(const std::string& ClipName, const std::string& BoneName,
 		float Seconds, float BlendOffsetSeconds, const Transform& OwnerPose,
 		const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,

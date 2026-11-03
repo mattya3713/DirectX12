@@ -1844,11 +1844,13 @@
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Default animation settings and member initialization order retained",
         "BOM and diff check passed; animation runtime and linking not verified",
-        "Follow-up shared header change passed Debug/Release x64 ClCompile; getter/setter order only"
+        "Follow-up shared header change passed Debug/Release x64 ClCompile; getter/setter order only",
+        "Bone sampling documentation checked against MmdlActor implementation; code unchanged"
       ],
       "commits": [
         "154e35a",
-        "subject: refactor: MeshObjectの再生設定を整理"
+        "fdbcfa5",
+        "subject: docs: ボーン位置取得の引数を明示"
       ],
       "exceptions": [
         "Further review required for declaration order, remaining function comments, debug processing and animation attachment behavior"
