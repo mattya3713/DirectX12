@@ -142,6 +142,10 @@ const FontLoader::Glyph* FontLoader::GetGlyph(int FontId, wchar_t Char)
 		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
 		CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE,
 		p_cache->FaceName.c_str()); // キャッシュ生成時と同じフェイスでラスタライズする.
+	if (!font) {
+		DeleteDC(dc);
+		return nullptr;
+	}
 	HGDIOBJ old_font = SelectObject(dc, font);
 
 	MAT2 mat = { { 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 1 } };
