@@ -1,0 +1,35 @@
+﻿#include "99_Utility/ECS/ComponentStorage.h"
+
+#include <cstdlib>
+#include <new>
+
+int g_AllocationsBeforeFailure{ -1 };
+
+void* operator new(std::size_t Size)
+{
+	if (g_AllocationsBeforeFailure == 0) { throw std::bad_alloc{}; }
+	if (g_AllocationsBeforeFailure > 0) { --g_AllocationsBeforeFailure; }
+	if (void* p_memory = std::malloc(Size)) { return p_memory; }
+	throw std::bad_alloc{};
+}
+
+void operator delete(void* pMemory) noexcept { std::free(pMemory); }
+void operator delete(void* pMemory, std::size_t) noexcept { std::free(pMemory); }
+
+int main()
+{
+	ECS::ComponentStorage<int> storage{};
+	const ECS::Entity first{ 0, 1 };
+	const ECS::Entity second{ 1, 1 };
+	g_AllocationsBeforeFailure = 2;
+	try { storage.Add(first, 7); return 1; }
+	catch (const std::bad_alloc&) {}
+	g_AllocationsBeforeFailure = -1;
+	if (storage.Size() != 0 || storage.Has(first)) { return 2; }
+	storage.Add(first, 7);
+	storage.Add(second, 9);
+	if (storage.Size() != 2 || !storage.TryGet(first) || *storage.TryGet(first) != 7) { return 3; }
+	if (!storage.Remove(first) || !storage.TryGet(second) || *storage.TryGet(second) != 9) { return 4; }
+	if (storage.Size() != 1 || storage.Has(first)) { return 5; }
+	return 0;
+}

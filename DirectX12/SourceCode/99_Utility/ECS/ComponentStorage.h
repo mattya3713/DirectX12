@@ -42,7 +42,15 @@ namespace ECS {
 			GrowFor(Entity.Index);
 
 			m_DenseComponents.push_back(Value);
-			m_DenseEntities.push_back(Entity);
+			try
+			{
+				m_DenseEntities.push_back(Entity);
+			}
+			catch (...)
+			{
+				m_DenseComponents.pop_back();
+				throw;
+			}
 			m_SparseToDense[Entity.Index] = static_cast<std::uint32_t>(m_DenseEntities.size() - 1);
 
 			return m_DenseComponents.back();

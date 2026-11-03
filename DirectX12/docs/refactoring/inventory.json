@@ -5129,12 +5129,12 @@
         "ComponentStorage",
         "IComponentStorage"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "ComponentStorage; addition exception safety reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["ComponentStorage"],
+      "verification": ["Standalone Debug/Release tests exercise failed entity-array allocation and subsequent add/remove", "Debug/Release x64 ClCompile passed after disk space was restored; game link and runtime not verified"],
+      "commits": ["subject: ComponentStorageの追加失敗時の整合性を保護"],
+      "exceptions": ["Class style, IComponentStorage and remaining component operations require separate review"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/EntityRegistry.h",
