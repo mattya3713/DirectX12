@@ -25,11 +25,13 @@ DebugBridgeServer::DebugBridgeServer()
 {
 }
 
+// 終了.
 DebugBridgeServer::~DebugBridgeServer()
 {
 	Stop();
 }
 
+// サーバーを起動する.
 bool DebugBridgeServer::Start(const std::wstring& PipeName)
 {
 	if (m_Running) { return true; }
@@ -64,6 +66,7 @@ bool DebugBridgeServer::Start(const std::wstring& PipeName)
 	return true;
 }
 
+// サーバーを停止する.
 void DebugBridgeServer::Stop()
 {
 	m_Shutdown = true;
@@ -71,49 +74,21 @@ void DebugBridgeServer::Stop()
 	m_Running = false;
 }
 
-// 既定コマンド群を登録する.
-void DebugBridgeServer::RegisterDefaultCommands()
-{
-	m_Registry.Register("handshake", "接続初期化. Server情報と登録コマンド一覧を返す",
-		[this](const nlohmann::json&) -> nlohmann::json {
-			nlohmann::json commands = nlohmann::json::array();
-			for (const auto& entry : m_Registry.GetEntries()) { commands.push_back(entry.Name); }
-			return { { "server", "SenzanGame" }, { "commands", commands } };
-		});
-
-	m_Registry.Register("ping", "疎通確認. pongを返す",
-		[](const nlohmann::json&) -> nlohmann::json {
-			return { { "pong", true } };
-		});
-
-	m_Registry.Register("bridge.get_runtime_info", "Player/Boss/TimeScale等のランタイム状態を取得する",
-		[this](const nlohmann::json&) -> nlohmann::json {
-			return m_RuntimeInfoResolver ? m_RuntimeInfoResolver() : nlohmann::json{};
-		});
-
-	m_Registry.Register("debugbridge.get_snapshot", "runtime_infoにsnapshotフラグを付けたもの",
-		[this](const nlohmann::json&) -> nlohmann::json {
-			nlohmann::json payload = m_RuntimeInfoResolver ? m_RuntimeInfoResolver() : nlohmann::json{};
-			payload["snapshot"] = true;
-			return payload;
-		});
-}
-
 // 受信済み要求を実行して応答を積む(必ずメインスレッドから呼ぶ).
 void DebugBridgeServer::Pump()
 {
-	std::deque<PendingRequest> batch;
+	std::deque<PendingRequest> batch{};
 	{
 		std::lock_guard<std::mutex> lock(m_Mutex);
 		batch.swap(m_RequestQueue);
 	}
 
 	constexpr size_t kMaxBatchPerFrame = 16; // 溢れた要求は次フレームへ持ち越し.
-	size_t processed = 0;
+	size_t processed{ 0 };
 
 	while (!batch.empty() && processed < kMaxBatchPerFrame)
 	{
-		const PendingRequest request = batch.front();
+		const PendingRequest request{ batch.front() };
 		batch.pop_front();
 		++processed;
 
@@ -187,6 +162,7 @@ void DebugBridgeServer::Pump()
 	}
 }
 
+// 固定ステップの応答を完了する.
 void DebugBridgeServer::CompleteFixedStep(const nlohmann::json& Payload, bool Success)
 {
 	if (m_DeferredFixedStepId.empty()) { return; }
@@ -200,10 +176,38 @@ void DebugBridgeServer::CompleteFixedStep(const nlohmann::json& Payload, bool Su
 	m_ResponseQueue.push_back(response.dump() + "\n");
 }
 
+// 既定コマンド群を登録する.
+void DebugBridgeServer::RegisterDefaultCommands()
+{
+	m_Registry.Register("handshake", "接続初期化. Server情報と登録コマンド一覧を返す",
+		[this](const nlohmann::json&) -> nlohmann::json {
+			nlohmann::json commands = nlohmann::json::array();
+			for (const auto& entry : m_Registry.GetEntries()) { commands.push_back(entry.Name); }
+			return { { "server", "SenzanGame" }, { "commands", commands } };
+		});
+
+	m_Registry.Register("ping", "疎通確認. pongを返す",
+		[](const nlohmann::json&) -> nlohmann::json {
+			return { { "pong", true } };
+		});
+
+	m_Registry.Register("bridge.get_runtime_info", "Player/Boss/TimeScale等のランタイム状態を取得する",
+		[this](const nlohmann::json&) -> nlohmann::json {
+			return m_RuntimeInfoResolver ? m_RuntimeInfoResolver() : nlohmann::json{};
+		});
+
+	m_Registry.Register("debugbridge.get_snapshot", "runtime_infoにsnapshotフラグを付けたもの",
+		[this](const nlohmann::json&) -> nlohmann::json {
+			nlohmann::json payload = m_RuntimeInfoResolver ? m_RuntimeInfoResolver() : nlohmann::json{};
+			payload["snapshot"] = true;
+			return payload;
+		});
+}
+
 // 受信した1行JSONを解析して要求キューへ積む(不正入力は握りつぶしゲームを落とさない).
 void DebugBridgeServer::EnqueueParsedLine(const std::string& Line)
 {
-	std::string request_id;
+	std::string request_id{};
 	try
 	{
 		nlohmann::json parsed = nlohmann::json::parse(Line, nullptr, /*allow_exceptions=*/false);
@@ -262,13 +266,13 @@ void DebugBridgeServer::EnqueueParsedLine(const std::string& Line)
 // NOTE: ゲーム状態には一切触れず、キューの受け渡しのみを行う(スレッド境界).
 void DebugBridgeServer::ThreadMain(std::wstring PipeName)
 {
-	HANDLE pipe = CreateNamedPipeW(
+	HANDLE pipe{ CreateNamedPipeW(
 		PipeName.c_str(),
 		PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED,
 		PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
 		1,     // 同時接続は1クライアント(v1. 待ち受け中の2番目は接続できない).
 		4096, 4096,
-		0, nullptr);
+		0, nullptr) };
 
 	if (pipe == INVALID_HANDLE_VALUE)
 	{
@@ -281,23 +285,23 @@ void DebugBridgeServer::ThreadMain(std::wstring PipeName)
 
 	while (!m_Shutdown)
 	{
-		BOOL connected = ConnectNamedPipe(pipe, &connect_overlapped);
+		BOOL connected{ ConnectNamedPipe(pipe, &connect_overlapped) };
 		if (!connected)
 		{
-			const DWORD error = GetLastError();
+			const DWORD error{ GetLastError() };
 			if (error == ERROR_PIPE_CONNECTED)
 			{
 				// 接続待ち開始前にClientが繋がっていた場合もそのまま処理へ進む.
 			}
 			else if (error == ERROR_IO_PENDING)
 			{
-				bool signalled = false;
+				bool signalled{ false };
 				while (!m_Shutdown)
 				{
 					if (WaitForSingleObject(connect_overlapped.hEvent, 100) == WAIT_OBJECT_0) { signalled = true; break; }
 				}
 				if (m_Shutdown) { CancelIoEx(pipe, &connect_overlapped); break; }
-				DWORD bytes = 0;
+				DWORD bytes{ 0 };
 				if (!signalled || !GetOverlappedResult(pipe, &connect_overlapped, &bytes, FALSE)) { continue; }
 				connected = TRUE;
 			}
@@ -310,17 +314,17 @@ void DebugBridgeServer::ThreadMain(std::wstring PipeName)
 
 		if (m_Shutdown) { CancelIoEx(pipe, &connect_overlapped); break; }
 
-		// --- 接続済み: 行単位の読み取りと応答送信 ---
-		std::string buffer;
-		char chunk[1024];
-		DWORD read_bytes = 0;
-		bool disconnected = false;
+		// 行単位で要求を受け取り、応答を返す.
+		std::string buffer{};
+		char chunk[1024]{};
+		DWORD read_bytes{ 0 };
+		bool disconnected{ false };
 
 		while (!m_Shutdown && !disconnected)
 		{
 			try
 			{
-				DWORD available = 0;
+				DWORD available{ 0 };
 				if (!PeekNamedPipe(pipe, nullptr, 0, nullptr, &available, nullptr))
 				{
 					disconnected = true; // Client切断.
@@ -330,14 +334,14 @@ void DebugBridgeServer::ThreadMain(std::wstring PipeName)
 				// 応答の送信(入力の有無に関係なく毎回フラッシュする).
 				for (;;)
 				{
-					std::string line_to_send;
+					std::string line_to_send{};
 					{
 						std::lock_guard<std::mutex> lock(m_Mutex);
 						if (m_ResponseQueue.empty()) { break; }
 						line_to_send.swap(m_ResponseQueue.front());
 						m_ResponseQueue.pop_front();
 					}
-					DWORD written = 0;
+					DWORD written{ 0 };
 					if (!WriteFile(pipe, line_to_send.data(), static_cast<DWORD>(line_to_send.size()), &written, nullptr))
 					{
 						disconnected = true;
@@ -355,10 +359,10 @@ void DebugBridgeServer::ThreadMain(std::wstring PipeName)
 				}
 				buffer.append(chunk, read_bytes);
 
-				size_t newline_pos = 0;
+				size_t newline_pos{ 0 };
 				while ((newline_pos = buffer.find('\n')) != std::string::npos)
 				{
-					std::string line = buffer.substr(0, newline_pos);
+					std::string line{ buffer.substr(0, newline_pos) };
 					buffer.erase(0, newline_pos + 1);
 					if (!line.empty()) { EnqueueParsedLine(line); }
 					// エラー応答を送ってから切断する.
