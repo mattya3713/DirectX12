@@ -23,5 +23,9 @@ int main()
 	bus.UnsubscribeAll<TestEvent>();
 	bus.Publish(TestEvent{ 5 });
 	if (calls.size() != 3) { return 3; }
+	bus.Subscribe<OtherEvent>([count = 0, &calls](const OtherEvent&) mutable { calls.push_back(++count); });
+	bus.Publish(OtherEvent{});
+	bus.Publish(OtherEvent{});
+	if (calls != std::vector<int>{ 2, 3, 40, 1, 2 }) { return 4; }
 	return 0;
 }

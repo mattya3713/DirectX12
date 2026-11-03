@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <functional>
+#include <memory>
 #include <typeindex>
 #include <unordered_map>
 #include <utility>
@@ -28,13 +29,14 @@ public:
 	template<typename TEvent>
 	void Subscribe(std::function<void(const TEvent&)> Handler)
 	{
-		m_Handlers[std::type_index(typeid(TEvent))].push_back(
+		auto handler = std::make_shared<std::function<void(const void*)>>(
 			[Handler = std::move(Handler)](const void* p_event) {
 				Handler(*static_cast<const TEvent*>(p_event));
 			});
+		m_Handlers[std::type_index(typeid(TEvent))].push_back(std::move(handler));
 	}
 
-	// 配信中の購読変更は次の配信へ反映するため、リストをコピーする.
+	// 配信中に購読解除されても、今回のハンドラを保持する.
 	template<typename TEvent>
 	void Publish(const TEvent& Event)
 	{
@@ -44,7 +46,7 @@ public:
 		const auto handlers = it->second;
 		for (const auto& handler : handlers)
 		{
-			handler(&Event);
+			(*handler)(&Event);
 		}
 	}
 
@@ -55,5 +57,5 @@ public:
 	}
 
 private:
-	std::unordered_map<std::type_index, std::vector<std::function<void(const void*)>>> m_Handlers; // イベント型ごとの購読処理.
+	std::unordered_map<std::type_index, std::vector<std::shared_ptr<std::function<void(const void*)>>>> m_Handlers; // イベント型ごとの購読処理.
 };
