@@ -64,6 +64,7 @@
 #include "99_Utility/Debug/Imgui/ParticleSystemEditor.h"
 #include "99_Utility/Debug/Imgui/SoundEventEditor.h"
 #include "99_Utility/Async/AsyncModelLoader.h"
+#include "99_Utility/Async/AsyncModelRequest.h"
 #include "99_Utility/ECS/World.h"
 #include "99_Utility/ECS/SampleComponents.h"
 #include "99_Utility/Debug/PlaytestRecorder.h"

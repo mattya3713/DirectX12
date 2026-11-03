@@ -10,42 +10,44 @@
 #include <thread>
 #include <unordered_map>
 
-#include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlResource.h"
-#include "AsyncModelRequest.h"
+class AsyncModelRequest;
 
 /**********************************************************************************
-* @author    : Coder 青龍(せいりゅう).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : モデルCPUパースをワーカースレッドで実行する非同期ローダー.
-*            : スレッド境界: ワーカー=ファイル読込+CPUパース(LoadFromFiles) /
-*            : メインスレッド=GPUリソース生成(CreateResources)と描画への接続.
-*            : 同一パスの要求は同一リクエストへ収束(重複ロードなし).
+* @brief     : モデルのCPU読み込みをワーカーで実行する.
+* @pattern   : Producer-Consumer.
 **********************************************************************************/
 class AsyncModelLoader final
 {
 public:
-	AsyncModelLoader() = default;
-	~AsyncModelLoader() { Shutdown(); }
+	AsyncModelLoader();
+	~AsyncModelLoader() noexcept;
 
 	AsyncModelLoader(const AsyncModelLoader&)            = delete;
 	AsyncModelLoader& operator=(const AsyncModelLoader&) = delete;
 
-	// ワーカースレッドを起動する(MainScene::Createで呼ぶ).
+	// 読み込みワーカーを開始.
 	bool Initialize();
 
-	// ワーカーを停止し、残りのジョブを処理してから終了する.
+	// 残りの要求を処理してからワーカーを終了.
 	void Shutdown();
 
-	// モデルロードを要求する(同一正規化パスは同一リクエストを返す).
+	// 同じ正規化パスの読み込み要求を共有.
 	std::shared_ptr<AsyncModelRequest> Request(const std::filesystem::path& Path);
 
 private:
+	// キューから取り出してCPUデータを準備.
 	void WorkerLoop();
 
-	std::thread                                                    m_Worker;
-	std::mutex                                                     m_QueueMutex;
-	std::condition_variable                                        m_QueueCv;
-	std::deque<std::shared_ptr<AsyncModelRequest>>                 m_JobQueue;
-	std::unordered_map<std::string, std::weak_ptr<AsyncModelRequest>> m_RequestMap; // 重複要求排除用.
-	std::atomic<bool>                                              m_Shutdown{ false };
+private:
+	std::thread				m_Worker;		// 読み込みワーカー.
+	std::mutex				m_QueueMutex;	// キューと要求表の排他制御.
+	std::condition_variable m_QueueCv;		// 要求追加・終了の通知.
+
+	std::deque<std::shared_ptr<AsyncModelRequest>> m_JobQueue; // 処理待ちの要求.
+
+	std::unordered_map<std::string, std::weak_ptr<AsyncModelRequest>> m_RequestMap; // 重複要求の共有先.
+
+	std::atomic<bool> m_IsShutdown; // 終了要求済みか.
 };
