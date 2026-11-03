@@ -73,14 +73,27 @@ struct LevelPrimitiveDesc
 	bool HasCollision = false;
 };
 
-// 敵スポーン1体分(EnemyFactoryへ渡すデータ契約. 実体生成は別タスク).
-struct LevelEnemySpawnDesc
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 敵1体分の生成情報を保持する.
+**********************************************************************************/
+struct LevelEnemySpawnDesc final
 {
-	std::string          DefinitionId; // EnemyDefinitionカタログのID.
-	std::string          InstanceName; // デバッグ表示用の任意名(空可).
-	DirectX::XMFLOAT3    Position      = { 0.0f, 0.0f, 0.0f };
-	DirectX::XMFLOAT3    RotationDeg   = { 0.0f, 0.0f, 0.0f };
-	DirectX::XMFLOAT3    Scale         = { 1.0f, 1.0f, 1.0f };
+	LevelEnemySpawnDesc()
+		: DefinitionId { }
+		, InstanceName { }
+		, Position     { 0.0f, 0.0f, 0.0f }
+		, RotationDeg  { 0.0f, 0.0f, 0.0f }
+		, Scale        { 1.0f, 1.0f, 1.0f }
+	{
+	}
+
+	std::string DefinitionId; // 敵定義のID.
+	std::string InstanceName; // デバッグ表示用の任意名(空可).
+	DirectX::XMFLOAT3 Position;    // 生成位置.
+	DirectX::XMFLOAT3 RotationDeg; // 回転角(度).
+	DirectX::XMFLOAT3 Scale;       // 拡大率.
 };
 
 /**********************************************************************************
