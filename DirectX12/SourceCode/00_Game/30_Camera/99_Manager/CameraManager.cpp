@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "CameraManager.h"
 
+// 初期化.
 CameraManager::CameraManager()
 	: m_Cameras			{}
 	, m_pActiveCamera	{ nullptr }
@@ -8,10 +9,12 @@ CameraManager::CameraManager()
 {
 }
 
+// 終了.
 CameraManager::~CameraManager()
 {
 }
 
+// カメラの登録.
 void CameraManager::Register(std::string_view Name, std::unique_ptr<CameraBase> upCamera)
 {
 	auto key = std::string(Name);
@@ -28,6 +31,7 @@ void CameraManager::Register(std::string_view Name, std::unique_ptr<CameraBase> 
 	m_Cameras[key] = std::move(upCamera);
 }
 
+// 使用するカメラの切り替え.
 void CameraManager::SetActive(std::string_view Name)
 {
 	auto it = m_Cameras.find(std::string(Name));
@@ -42,17 +46,20 @@ void CameraManager::SetActive(std::string_view Name)
 	m_pActiveCamera->OnActivated();
 }
 
+// 使用中のカメラを取得.
 CameraBase* CameraManager::GetActive() const noexcept
 {
 	return m_pActiveCamera;
 }
 
+// 登録名からカメラを取得.
 CameraBase* CameraManager::Find(std::string_view Name) const
 {
 	auto it = m_Cameras.find(std::string(Name));
 	return it != m_Cameras.end() ? it->second.get() : nullptr;
 }
 
+// 使用中のカメラを更新.
 void CameraManager::Update()
 {
 	if (m_pActiveCamera) {
@@ -60,6 +67,7 @@ void CameraManager::Update()
 	}
 }
 
+// 演出カメラの再生.
 void CameraManager::PlayOneShot(std::string_view Name, std::vector<CameraKeyframe> Keyframes, bool IsRelativeToFirst)
 {
 	// 戻り先はこの時点でアクティブだったカメラの名前(KeyframeCamera再生後に自動で戻す).

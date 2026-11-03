@@ -12,9 +12,7 @@
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/07.
-* @brief     : 登録したカメラを名前で管理し、アクティブカメラを切り替えるマネージャー.
-*            : カメラは分割画面などで将来複数持ちうるため、シングルトンにはせず
-*            : Main(将来的にはScene)がメンバとして所有する想定.
+* @brief     : 登録したカメラの切り替えと再生を管理する.
 **********************************************************************************/
 
 class CameraManager final
@@ -26,7 +24,11 @@ public:
 	CameraManager(const CameraManager&)            = delete;
 	CameraManager& operator=(const CameraManager&) = delete;
 
-	// カメラを登録する.
+	/**
+	 * @brief : カメラを名前で登録する.
+	 * @param Name : 登録名.
+	 * @param upCamera : 登録するカメラ.
+	 */
 	void Register(std::string_view Name, std::unique_ptr<CameraBase> upCamera);
 
 	// アクティブカメラを切り替える.
@@ -42,9 +44,12 @@ public:
 	// アクティブカメラのUpdateを呼び出す.
 	void Update();
 
-	// Keyframesを一度だけ再生する演出用カメラにNameで切り替える. 再生が終わると
-	// 自動的に、この呼び出し時点でアクティブだったカメラへ戻る(呼び出し元はタイマー等を持たなくてよい).
-	// IsRelativeToFirst: trueなら先頭以外のキーフレームを先頭からの相対座標として扱う(KeyframeCamera参照).
+	/**
+	 * @brief : 演出カメラを再生し、終了後に元のカメラへ戻す.
+	 * @param Name : 演出カメラの登録名.
+	 * @param Keyframes : 再生するキーフレーム列.
+	 * @param IsRelativeToFirst : 先頭以外を相対座標として扱うか.
+	 */
 	void PlayOneShot(std::string_view Name, std::vector<CameraKeyframe> Keyframes, bool IsRelativeToFirst = false);
 
 private:

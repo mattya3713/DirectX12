@@ -2302,11 +2302,20 @@
         "CameraManager"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": [
+        "CameraManager"
+      ],
+      "verification": [
+        "Register, activation and one-shot callback paths reviewed; only comments changed; source diff and BOM checked; no build or runtime test"
+      ],
+      "commits": [
+        "subject: docs: カメラ管理の操作を明記"
+      ],
+      "exceptions": [
+        "Register accepts null and SetActive dereferences registered camera; null handling requires caller and test review",
+        "PlayOneShot with no active camera or same name as current camera may not restore the original camera; requires lifecycle review"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Box/BoxCollider.h",
