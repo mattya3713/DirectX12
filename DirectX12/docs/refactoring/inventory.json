@@ -5300,10 +5300,36 @@
         "BOM and diff check passed; resize probe runtime not verified"
       ],
       "commits": [
-        "subject: refactor: バックバッファ検証の初期化を整理"
+        "2071ce0"
       ],
       "exceptions": [
         "GPU resize and hidden-window behavior not executed in this review"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/00_Scene/00_Title/TitleScene.h#MotionKey",
+      "files": [
+        "DirectX12/SourceCode/00_Game/00_Scene/00_Title/TitleScene.h"
+      ],
+      "declarations": [
+        "TitleScene::MotionKey"
+      ],
+      "discovery": "Nested title animation key separated from scene review",
+      "status": "committed",
+      "reviewed_classes": [
+        "TitleScene::MotionKey"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors",
+        "Default values preserved; only default construction and copying used",
+        "BOM and diff check passed; title animation runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: TitleSceneのMotionKeyを整理"
+      ],
+      "exceptions": [
+        "Explicit constructor removes aggregate status; tracked usage default constructs the key",
+        "TitleScene and MotionTrack remain pending"
       ]
     }
   ]

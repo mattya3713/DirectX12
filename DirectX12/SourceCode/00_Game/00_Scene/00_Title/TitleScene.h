@@ -150,11 +150,24 @@ public:
 	bool IsTitleActive() const noexcept { return !m_IsBattleStarted; }
 
 private:
-	struct MotionKey {
-		float Time = 0.0f;
-		float Value = 0.0f;
-		std::array<float, 4> Ease{};
-		bool HasEase = false;
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : タイトル演出のキーフレーム.
+	**********************************************************************************/
+	struct MotionKey final {
+		MotionKey() noexcept
+			: Time    { 0.0f }
+			, Value   { 0.0f }
+			, Ease    { }
+			, HasEase { false }
+		{
+		}
+
+		float Time;                // 再生時刻(ミリ秒).
+		float Value;               // キーの値.
+		std::array<float, 4> Ease; // 補間曲線.
+		bool HasEase;              // 補間曲線の指定があるか.
 	};
 	struct MotionTrack {
 		float* pValue = nullptr;
