@@ -24,6 +24,17 @@
 
 ### `.cpp`の関数定義
 
+コンストラクタの初期化リストは、同じリスト内で`()`・`{}`の開始位置をタブで縦に揃える。括弧の内側には空白を入れる。
+
+```cpp
+Idle::Idle(Player* pOwner) noexcept
+	: PlayerStateBase		( pOwner )
+	, m_ElapsedTime			{ 0.0f }
+	, m_PreviousBobOffset	{ 0.0f }
+{
+}
+```
+
 関数定義は`.h`の宣言順に揃える。各定義の直前に`// コメント.`を置く。ヘッダーにDoxygenコメントがある関数も、実装側では短い行コメントを付ける。
 
 ```cpp

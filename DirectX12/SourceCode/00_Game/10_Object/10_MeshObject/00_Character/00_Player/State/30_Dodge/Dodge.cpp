@@ -17,11 +17,11 @@ namespace PlayerState {
 
 // 初期化.
 Dodge::Dodge(Player* pOwner) noexcept
-	: PlayerStateBase(pOwner)
-	, m_InputVec{ 0.0f, 0.0f }
-	, m_Distance{ 25.0f }
-	, m_MaxTime{ 1.7f }
-	, m_CurrentTime{ 0.0f }
+	: PlayerStateBase	( pOwner )
+	, m_InputVec		{ 0.0f, 0.0f }
+	, m_Distance		{ 25.0f }
+	, m_MaxTime			{ 1.7f }
+	, m_CurrentTime		{ 0.0f }
 {
 }
 
