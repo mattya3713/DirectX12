@@ -10,6 +10,7 @@ namespace PlayerState {
 	* @author    : mattya3713.
 	* @date      : 2026/08/11.
 	* @brief     : 回避方向の決定と被弾判定の無効化を行う基底ステート.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class Dodge : public PlayerStateBase

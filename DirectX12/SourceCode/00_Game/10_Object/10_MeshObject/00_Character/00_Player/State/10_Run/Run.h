@@ -12,6 +12,7 @@ namespace PlayerState {
 	* @author    : mattya3713.
 	* @date      : 2026/08/10.
 	* @brief     : プレイヤーの走りステート.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class Run final : public PlayerStateBase

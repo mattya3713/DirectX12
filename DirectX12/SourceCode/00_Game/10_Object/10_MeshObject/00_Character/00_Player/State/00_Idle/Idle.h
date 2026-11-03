@@ -8,6 +8,7 @@ namespace PlayerState {
 	* @author    : mattya3713.
 	* @date      : 2026/08/10.
 	* @brief     : プレイヤーの待機ステート.
+	* @pattern   : State.
 	**********************************************************************************/
 
 	class Idle final : public PlayerStateBase
