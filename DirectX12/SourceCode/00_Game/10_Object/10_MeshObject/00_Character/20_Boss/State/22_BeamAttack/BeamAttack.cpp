@@ -1,18 +1,23 @@
 ﻿#include "BeamAttack.h"
 
-#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
-#include "00_Game/00_GameLoop/Time/Time.h"
-#include "00_Game/60_Combat/CombatTuning.h"
 #include <algorithm>
 #include <cmath>
 
+#include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
+#include "00_Game/00_GameLoop/Time/Time.h"
+#include "00_Game/60_Combat/CombatTuning.h"
+
 namespace BossState {
 
+	// 初期化.
 	BeamAttack::BeamAttack(Boss* pOwner) noexcept
-		: BossStateBase(pOwner)
+		: BossStateBase	( pOwner )
+		, m_ElapsedTime	{ 0.0f }
+		, m_ClipPhase	{ 0 }
 	{
 	}
 
+	// レーザー攻撃の予備動作を開始.
 	void BeamAttack::Enter()
 	{
 		BeginAttackClip("boss_beem1");
@@ -22,6 +27,7 @@ namespace BossState {
 		GetBoss()->SetAttackAmount(CombatTuning::Get().BeamAmount);
 	}
 
+	// 発射段階に合わせて再生とレーザーの掃引判定を更新.
 	void BeamAttack::Update()
 	{
 		const float windup   = CombatTuning::Get().BeamWindup;
@@ -32,12 +38,14 @@ namespace BossState {
 		if (!std::isfinite(delta_time) || delta_time <= 0.0f) { return; }
 		const float previous = m_ElapsedTime;
 		m_ElapsedTime += delta_time;
+		// 発射前の向きを追尾.
 		if (previous < windup && DistanceSqToTargetXZ() > 1e-8f)
 		{
 			Transform transform = GetBoss()->GetTransform();
 			transform.Rotation.y = DirectX::XMConvertToRadians(AngleToTargetDeg());
 			GetBoss()->SetTransform(transform);
 		}
+		// 予備動作・発射・後隙に対応するクリップへ切り替える.
 		const unsigned int phase = m_ElapsedTime < windup ? 0u : (m_ElapsedTime < windup + active ? 1u : 2u);
 		if (phase != m_ClipPhase)
 		{
@@ -70,6 +78,7 @@ namespace BossState {
 		}
 	}
 
+	// 再生速度と攻撃判定を戻す.
 	void BeamAttack::Exit()
 	{
 		GetBoss()->SetAnimPlaybackSpeed(1.0f);

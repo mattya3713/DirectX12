@@ -897,7 +897,7 @@
         "Full link and runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BossのAttack2ステートを規約へ統一"
+        "cb53422"
       ],
       "exceptions": [
         "Compatibility-only attack remains outside normal AI selection; no functionality or exception behavior changed"
@@ -913,11 +913,23 @@
         "BeamAttack"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "BossState::BeamAttack"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile: exit 0, no compiler diagnostics",
+        "Implementation code matches except two original defaults relocated; phase values, laser sweep interval and exit deferral preserved",
+        "GetStateID noexcept verified; declaration order and inherited copy prohibition reviewed",
+        "Missing class date obtained from introduction commit 8b90fb0 (2026-08-13)",
+        "Full link and runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: BossのBeamAttackステートを規約へ統一"
+      ],
+      "exceptions": [
+        "Existing numeric phase retained to preserve type and representation; no enum introduced"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/23_JumpAttack/JumpAttack.h",
