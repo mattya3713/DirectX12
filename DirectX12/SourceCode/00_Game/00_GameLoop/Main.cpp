@@ -477,10 +477,12 @@ struct BackBufferResizeProbeState final
     std::filesystem::path SummaryPath; // 集計結果の保存先.
 };
 
+// バックバッファの縮小・復元を検証.
 void RunBackBufferResizeProbe(DirectX12& Dx12, unsigned long long CompletedFrames, bool Finished)
 {
-    static BackBufferResizeProbeState s_State;
+    static BackBufferResizeProbeState s_State{};
 
+    // 実際のサイズを確認して記録.
     auto append_row = [&Dx12](const BackBufferResizeProbeState& State, unsigned long long Completed, const char* Phase, unsigned long long RequestedWidth, unsigned long long RequestedHeight) {
         MyComPtr<IDXGISwapChain4> swap_chain = Dx12.GetSwapChain();
         if (swap_chain.Get() == nullptr) {
@@ -515,6 +517,7 @@ void RunBackBufferResizeProbe(DirectX12& Dx12, unsigned long long CompletedFrame
             << client.right - client.left << ',' << client.bottom - client.top << '\n';
     };
 
+    // 自プロセスの非表示ウィンドウだけをリサイズ.
     auto resize_hidden_window = [](const BackBufferResizeProbeState& State, UINT Width, UINT Height) {
         DWORD process_id = 0;
         const DWORD thread_id = GetWindowThreadProcessId(State.Window, &process_id);
@@ -539,6 +542,7 @@ void RunBackBufferResizeProbe(DirectX12& Dx12, unsigned long long CompletedFrame
         }
     };
 
+    // 環境変数と検証対象を確認.
     if (!s_State.Initialized) {
         s_State.Initialized = true;
 
@@ -557,7 +561,7 @@ void RunBackBufferResizeProbe(DirectX12& Dx12, unsigned long long CompletedFrame
 
         char replay_dir[1024] = {};
         const DWORD replay_len = GetEnvironmentVariableA("SENZAN_GAMEPLAY_REPLAY", replay_dir, sizeof(replay_dir));
-        std::error_code dir_error;
+        std::error_code dir_error{};
         if (replay_len == 0 || replay_len >= sizeof(replay_dir)
             || !std::filesystem::is_directory(replay_dir, dir_error) || dir_error) {
             throw std::runtime_error("SENZAN_GAMEPLAY_REPLAY must name an existing directory.");
@@ -608,6 +612,7 @@ void RunBackBufferResizeProbe(DirectX12& Dx12, unsigned long long CompletedFrame
         return;
     }
 
+    // GPUの処理完了後にエラーを集計.
     if (Finished) {
         if (!s_State.ShrinkDone || !s_State.RestoreDone) {
             throw std::runtime_error("The backbuffer resize probe did not complete both resize phases.");
@@ -619,7 +624,7 @@ void RunBackBufferResizeProbe(DirectX12& Dx12, unsigned long long CompletedFrame
         if (device.Get() == nullptr) {
             throw std::runtime_error("Device is unavailable for the backbuffer resize probe.");
         }
-        MyComPtr<ID3D12InfoQueue> info_queue;
+        MyComPtr<ID3D12InfoQueue> info_queue{};
         if (FAILED(device->QueryInterface(IID_PPV_ARGS(info_queue.GetAddressOf())))) {
             throw std::runtime_error("Failed to query ID3D12InfoQueue for the backbuffer resize probe.");
         }
@@ -631,7 +636,7 @@ void RunBackBufferResizeProbe(DirectX12& Dx12, unsigned long long CompletedFrame
         unsigned long long gpu_corruption = 0;
         unsigned long long gpu_errors = 0;
         unsigned long long gpu_warnings = 0;
-        std::vector<std::string> message_details;
+        std::vector<std::string> message_details{};
         for (UINT64 i = 0; i < stored_messages; ++i) {
             SIZE_T message_length = 0;
             if (FAILED(info_queue->GetMessage(i, nullptr, &message_length)) || message_length == 0) {
@@ -658,7 +663,7 @@ void RunBackBufferResizeProbe(DirectX12& Dx12, unsigned long long CompletedFrame
         const UINT64 gpu_discarded = info_queue->GetNumMessagesDiscardedByMessageCountLimit();
 
         auto escape_json = [](const std::string& Text) {
-            std::string escaped;
+            std::string escaped{};
             escaped.reserve(Text.size());
             for (const char ch : Text) {
                 switch (ch) {

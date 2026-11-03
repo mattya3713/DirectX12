@@ -5276,7 +5276,7 @@
         "BOM and diff check passed; resize probe runtime not verified"
       ],
       "commits": [
-        "subject: refactor: BackBufferResizeProbeStateの初期化を明示"
+        "696d2ba"
       ],
       "exceptions": [
         "Constructor removes aggregate status; no aggregate initialization found in tracked code",
@@ -5292,11 +5292,19 @@
         "RunBackBufferResizeProbe"
       ],
       "discovery": "Debug probe free function",
-      "status": "not_started",
+      "status": "committed",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors",
+        "Default initialization and comments only; GPU wait and hidden-window checks preserved",
+        "BOM and diff check passed; resize probe runtime not verified"
+      ],
+      "commits": [
+        "subject: refactor: バックバッファ検証の初期化を整理"
+      ],
+      "exceptions": [
+        "GPU resize and hidden-window behavior not executed in this review"
+      ]
     }
   ]
 }
