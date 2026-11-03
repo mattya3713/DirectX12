@@ -5221,12 +5221,12 @@
       "declarations": [
         "EventBus"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "EventBus; snapshot delivery and subscriber lifetime reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["EventBus"],
+      "verification": ["Standalone Debug/Release test checks notification order and subscription changes during dispatch", "Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "commits": ["subject: EventBusの初期化と購読動作を整理"],
+      "exceptions": ["Handlers are copied for each dispatch; mutable state held directly in a handler copy does not persist, existing behavior retained for further review"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/FileManager/FileManager.h",

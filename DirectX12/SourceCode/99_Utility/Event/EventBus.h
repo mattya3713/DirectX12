@@ -7,15 +7,16 @@
 #include <vector>
 
 /**********************************************************************************
-* @author    : Coder 玄武(閃斬 Production Loop).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : 即時配信用のイベントバス(シングルスレッド).
+* @pattern   : Observer.
 **********************************************************************************/
 
 class EventBus final
 {
 public:
-	EventBus() = default;
+	EventBus() : m_Handlers{ } {}
 	~EventBus() = default;
 
 	EventBus(const EventBus&)            = delete;
@@ -54,5 +55,5 @@ public:
 	}
 
 private:
-	std::unordered_map<std::type_index, std::vector<std::function<void(const void*)>>> m_Handlers;
+	std::unordered_map<std::type_index, std::vector<std::function<void(const void*)>>> m_Handlers; // イベント型ごとの購読処理.
 };
