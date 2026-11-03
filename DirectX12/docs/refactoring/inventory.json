@@ -947,13 +947,16 @@
       "verification": [
         "Debug/Release x64 ClCompile completed without reported warnings or errors",
         "Constructor initial values preserved; state changes and collision setup unchanged",
-        "Full game link and combat runtime not tested"
+        "Full game link and combat runtime not tested",
+        "Debug/Release x64 ClCompile passed after declaration reorder, including Boss and enemy state references"
       ],
       "commits": [
-        "subject: refactor: 敵の初期化と引数説明を整理"
+        "15f1113",
+        "subject: refactor: 敵クラスの宣言順を整理"
       ],
       "exceptions": [
-        "Remaining declaration order, comments, and class behavior review pending"
+        "Remaining Enemy behavior and noexcept contracts need review",
+        "Full game link and combat runtime not verified"
       ]
     },
     {
