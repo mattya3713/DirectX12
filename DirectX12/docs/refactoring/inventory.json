@@ -5501,9 +5501,9 @@
       "discovery": "SaveLoadManager; write result and basic save/load reviewed",
       "status": "in_progress",
       "reviewed_classes": ["SaveLoadManager"],
-      "verification": ["Debug/Release standalone tests cover round-trip, invalid UTF-8 serialization without truncation, other key preservation and inaccessible path", "Debug/Release x64 ClCompile; BOM and diff checked; game link and runtime not verified"],
-      "commits": ["subject: SaveLoadManagerの書込結果を確認", "subject: JSON変換失敗時の保存データを保護"],
-      "exceptions": ["Failure during an already-open write or close was not injected in tests", "Save overwrites the existing file directly; atomic recovery from interrupted writes remains a separate issue", "Remaining style and multi-object methods require further review"]
+      "verification": ["Debug/Release standalone tests cover round-trip, invalid UTF-8, inaccessible path and locked-destination replacement failure preserving original data and cleaning the temporary file", "Debug/Release x64 ClCompile; BOM and diff checked; game link and runtime not verified"],
+      "commits": ["subject: SaveLoadManagerの書込結果を確認", "subject: JSON変換失敗時の保存データを保護", "subject: 保存時の一時ファイル置換で元データを保護"],
+      "exceptions": ["The temporary-file test failed on initial save inside the restricted execution environment but passed outside it; cause not isolated", "Disk exhaustion, power loss and write/flush failure were not injected; durability depends on filesystem semantics", "Replacing a file may affect its metadata and permissions", "Remaining style and multi-object methods require further review"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ServiceLocator/ServiceLocator.h",
