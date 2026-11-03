@@ -31,6 +31,15 @@ int main()
 	assert(value_copy.Get<const int>() == 42);
 	value_copy.Get<int>() = 7;
 	assert(value.Get<int>() == 42);
+	Any assigned {};
+	assigned = value;
+	assert(assigned.Get<int>() == 42);
+	assigned = assigned;
+	assert(assigned.Get<int>() == 42);
+	assigned = empty;
+	assert(assigned.IsNull());
+	Any implicit = 12;
+	assert(implicit.Get<int>() == 12);
 	int number { 3 };
 	Any pointer { &number };
 	assert(pointer.GetPtr<int>() == &number);

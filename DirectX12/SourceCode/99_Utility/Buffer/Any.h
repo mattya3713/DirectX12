@@ -108,22 +108,22 @@ public:
 
     // 値型を受け取るコンストラクタ.
     template<typename T>
-    Any(T value) : m_upHolder(std::make_unique<Holder<T>>(std::move(value))) {}
+    Any(T value) : m_upHolder { std::make_unique<Holder<T>>(std::move(value)) } {}
 
     // 非所有ポインタを保持する.
     template<typename T>
-    Any(T* value) : m_upHolder(std::make_unique<PtrHolder<T>>(value)) {}
+    Any(T* value) : m_upHolder { std::make_unique<PtrHolder<T>>(value) } {}
 
     // std::unique_ptr<T> を受け取るコンストラクタ.
     template<typename T>
-    Any(std::unique_ptr<T> value) : m_upHolder(std::make_unique<UniquePtrHolder<T>>(std::move(value))) {}
+    Any(std::unique_ptr<T> value) : m_upHolder { std::make_unique<UniquePtrHolder<T>>(std::move(value)) } {}
 
     // std::vector<std::unique_ptr<T>> を受け取るコンストラクタ.
     template<typename T>
-    Any(std::vector<std::unique_ptr<T>> value) : m_upHolder(std::make_unique<VectorUniquePtrHolder<T>>(std::move(value))) {}
+    Any(std::vector<std::unique_ptr<T>> value) : m_upHolder { std::make_unique<VectorUniquePtrHolder<T>>(std::move(value)) } {}
 
     // コピーコンストラクタ.
-    Any(const Any& other) : m_upHolder(other.m_upHolder ? other.m_upHolder->Clone() : nullptr) {}
+    Any(const Any& other) : m_upHolder { other.m_upHolder ? other.m_upHolder->Clone() : nullptr } {}
 
     // コピー代入演算子.
     Any& operator=(const Any& other)
