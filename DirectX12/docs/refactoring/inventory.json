@@ -3140,15 +3140,18 @@
         "Getter/setter declarations, ownership and call sites reviewed; initialization, light math and GPU paths unchanged",
         "Debug/Release x64 ClCompile exit 0; full link and visual runtime not tested",
         "CPU test reproduced singular view for vertical direction; after fix both poles and near-pole directions yield finite nonsingular matrices; default view matches previous computation",
-        "Debug x64 ClCompile exit 0; test compiled without _DEBUG; full link, visual and GPU tests not performed"
+        "Debug x64 ClCompile exit 0; test compiled without _DEBUG; full link, visual and GPU tests not performed",
+        "CPU test reproduced invalid state with infinite light input before fix; nonfinite and overflowing lengths now preserve previous direction; ordinary normalization verified",
+        "Debug x64 ClCompile exit 0; GPU appearance and game runtime not tested"
       ],
       "commits": [
         "subject: refactor: 平行光源の宣言を整理",
-        "subject: fix: 垂直な平行光源のビュー行列を安定化"
+        "subject: fix: 垂直な平行光源のビュー行列を安定化",
+        "subject: fix: 不正な平行光源の方向を拒否"
       ],
       "exceptions": [
         "Fallback up axis may rotate shadow orientation near the pole threshold; visual behavior not tested",
-        "Non-finite light direction input handling remains unreviewed"
+        "Very large finite vectors whose squared length overflows are rejected instead of normalized"
       ]
     },
     {

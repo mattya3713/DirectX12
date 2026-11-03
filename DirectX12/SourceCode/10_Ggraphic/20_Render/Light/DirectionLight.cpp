@@ -26,7 +26,7 @@ void DirectionLight::SetDirection(const DirectX::XMFLOAT3& Direction) noexcept
 {
 	const float length = std::sqrt(
 		Direction.x * Direction.x + Direction.y * Direction.y + Direction.z * Direction.z);
-	if (length > 1e-6f)
+	if (std::isfinite(length) && length > 1e-6f)
 	{
 		m_Direction = { Direction.x / length, Direction.y / length, Direction.z / length };
 	}

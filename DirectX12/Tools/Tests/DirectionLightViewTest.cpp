@@ -1,4 +1,6 @@
 ﻿#include <cmath>
+#include <limits>
+#include <initializer_list>
 #include "10_Ggraphic/20_Render/Light/DirectionLight.h"
 
 bool IsValidView(const DirectX::XMMATRIX& Matrix)
@@ -33,5 +35,19 @@ int main()
 	light.SetDirection({ 0.001f, 1.0f, 0.0f });
 	if (!IsValidView(light.GetLightViewMatrix())) { return 4; }
 	light.SetDirection({ 0.000001f, -1.0f, 0.0f });
-	return IsValidView(light.GetLightViewMatrix()) ? 0 : 6;
+	if (!IsValidView(light.GetLightViewMatrix())) { return 6; }
+	const DirectX::XMFLOAT3 before = light.GetDirection();
+	const float infinity = std::numeric_limits<float>::infinity();
+	const float nan = std::numeric_limits<float>::quiet_NaN();
+	const float large = std::numeric_limits<float>::max();
+	for (const DirectX::XMFLOAT3 invalid : { DirectX::XMFLOAT3{ infinity, 1.0f, 0.0f },
+		DirectX::XMFLOAT3{ nan, 1.0f, 0.0f }, DirectX::XMFLOAT3{ large, large, 0.0f } }) {
+		light.SetDirection(invalid);
+		const DirectX::XMFLOAT3 after = light.GetDirection();
+		if (after.x != before.x || after.y != before.y || after.z != before.z ||
+			!IsValidView(light.GetLightViewMatrix())) { return 7; }
+	}
+	light.SetDirection({ 3.0f, 0.0f, 4.0f });
+	const DirectX::XMFLOAT3 normalized = light.GetDirection();
+	return std::fabs(normalized.x - 0.6f) < 0.001f && std::fabs(normalized.z - 0.8f) < 0.001f ? 0 : 8;
 }
