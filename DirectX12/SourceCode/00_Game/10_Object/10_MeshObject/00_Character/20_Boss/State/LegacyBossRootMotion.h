@@ -1,12 +1,27 @@
 ﻿#pragma once
 
-#include "99_Utility/Math/Easing/Easing.h"
-
 #include <algorithm>
 #include <cmath>
 
+#include "99_Utility/Math/Easing/Easing.h"
+
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/02.
+* @brief     : ボスの攻撃中の移動量を計算する.
+**********************************************************************************/
 struct LegacyBossRootMotion final
 {
+	/**
+	 * @brief 更新区間中の移動量を求める.
+	 * @param PreviousElapsed : 更新前の経過時間(秒).
+	 * @param Elapsed         : 更新後の経過時間(秒).
+	 * @param Start           : 移動開始時刻(秒).
+	 * @param Duration        : 移動にかかる時間(秒).
+	 * @param Distance        : 移動距離.
+	 * @param Easing          : 移動の補間方法.
+	 * @return 更新区間中の移動量. 入力が無効な場合は0.
+	 */
 	static float Delta(float PreviousElapsed, float Elapsed, float Start, float Duration,
 		float Distance, MyEasing::Type Easing) noexcept
 	{
@@ -18,12 +33,12 @@ struct LegacyBossRootMotion final
 		}
 
 		// 窓を丸ごと跨ぐtickでも、両端の差で移動量を残す.
-		const float previous_u = static_cast<float>(std::clamp(
-			(static_cast<double>(PreviousElapsed) - Start) / Duration, 0.0, 1.0));
-		const float current_u = static_cast<float>(std::clamp(
-			(static_cast<double>(Elapsed) - Start) / Duration, 0.0, 1.0));
-		float previous = 0.0f;
-		float current = 0.0f;
+		const float previous_u{ static_cast<float>(std::clamp(
+			(static_cast<double>(PreviousElapsed) - Start) / Duration, 0.0, 1.0)) };
+		const float current_u{ static_cast<float>(std::clamp(
+			(static_cast<double>(Elapsed) - Start) / Duration, 0.0, 1.0)) };
+		float previous{};
+		float current{};
 		if (Easing == MyEasing::Type::InOutBack)
 		{
 			// 共有版は終点が1へ戻らないため、攻撃移動では正規化した曲線を使う.
@@ -41,7 +56,7 @@ struct LegacyBossRootMotion final
 			MyEasing::UpdateEasing(Easing, previous_u, 1.0f, 0.0f, Distance, previous);
 			MyEasing::UpdateEasing(Easing, current_u, 1.0f, 0.0f, Distance, current);
 		}
-		const float delta = current - previous;
+		const float delta{ current - previous };
 		return std::isfinite(delta) ? delta : 0.0f;
 	}
 };

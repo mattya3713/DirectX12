@@ -1668,17 +1668,29 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossRootMotion.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossRootMotion.h"
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossRootMotion.h",
+        "DirectX12/Tools/Tests/LegacyBossRootMotionTest.cpp"
       ],
       "declarations": [
         "LegacyBossRootMotion"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "LegacyBossRootMotion"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "LegacyBossRootMotionTest passed MSVC /Od and /O2 with /W4 /WX; full interval, invalid inputs and segmented movement covered",
+        "BOM and diff check passed; game runtime and linking not verified"
+      ],
+      "commits": [
+        "subject: refactor: ボス攻撃の移動量計算を整理"
+      ],
+      "exceptions": [
+        "Existing InOutBack normalization and arithmetic order retained to preserve movement",
+        "Performance not measured"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossShout.h",
@@ -1773,7 +1785,7 @@
         "66d1b6c",
         "f8fdae4",
         "68358b7",
-        "subject: refactor: 踏みつけ計算の初期化を整理"
+        "35c9b0d"
       ],
       "exceptions": [
         "Before and After are currently validated but do not change single-impact timing; retained for existing API compatibility",
