@@ -25,13 +25,13 @@ public:
 	**********************************************************************************/
 	struct Stats final
 	{
-		/**
-		 * @brief 利用状況を初期化する.
-		 * @param CreatedCount  : 累積生成数.
-		 * @param ReusedCount   : 累積再利用数.
-		 * @param ActiveCount   : 使用中の数.
-		 * @param ReturnedCount : 累積返却数.
-		 */
+		/**********************************************************
+		* @brief     : 利用状況を初期化する.
+		* @param[in] : CreatedCount  累積生成数.
+		* @param[in] : ReusedCount   累積再利用数.
+		* @param[in] : ActiveCount   使用中の数.
+		* @param[in] : ReturnedCount 累積返却数.
+		**********************************************************/
 		Stats(size_t CreatedCount = 0, size_t ReusedCount = 0, size_t ActiveCount = 0, size_t ReturnedCount = 0) noexcept
 			: Created  { CreatedCount }
 			, Reused   { ReusedCount }
@@ -47,11 +47,11 @@ public:
 	};
 
 public:
-	/**
-	 * @brief 敵の生成元を初期化する.
-	 * @param Catalog   : 敵の定義一覧.
-	 * @param MaxActive : 同時に使用できる敵の上限.
-	 */
+	/**********************************************************
+	* @brief     : 敵の生成元を初期化する.
+	* @param[in] : Catalog   敵の定義一覧.
+	* @param[in] : MaxActive 同時に使用できる敵の上限.
+	**********************************************************/
 	explicit PooledEnemyFactory(const EnemyDefinitionCatalog& Catalog, size_t MaxActive = 32) noexcept
 		: m_Catalog { Catalog }
 		, m_Pool    { MaxActive }
@@ -61,12 +61,12 @@ public:
 	PooledEnemyFactory(const PooledEnemyFactory&)            = delete;
 	PooledEnemyFactory& operator=(const PooledEnemyFactory&) = delete;
 
-	/**
-	 * @brief 定義IDから敵を生成または再利用する.
-	 * @param DefinitionId   : 敵の定義ID.
-	 * @param SpawnTransform : 出現位置と姿勢.
-	 * @return 生成した敵. 定義が無効または容量超過の場合はnullptr.
-	 */
+	/**********************************************************
+	* @brief     : 定義IDから敵を生成または再利用する.
+	* @param[in] : DefinitionId   敵の定義ID.
+	* @param[in] : SpawnTransform 出現位置と姿勢.
+	* @return    : Enemy* 生成した敵. 定義が無効または容量超過の場合はnullptr.
+	**********************************************************/
 	Enemy* Spawn(const std::string& DefinitionId, const Transform& SpawnTransform)
 	{
 		const EnemyDefinition* p_definition{ m_Catalog.Find(DefinitionId) };
@@ -115,12 +115,12 @@ public:
 	}
 
 private:
-	/**
-	 * @brief 再利用する敵を初期状態に戻す.
-	 * @param Target         : 再利用する敵.
-	 * @param Definition     : 適用する敵の定義.
-	 * @param SpawnTransform : 出現位置と姿勢.
-	 */
+	/**********************************************************
+	* @brief         : 再利用する敵を初期状態に戻す.
+	* @param[in,out] : Target         再利用する敵.
+	* @param[in]     : Definition     適用する敵の定義.
+	* @param[in]     : SpawnTransform 出現位置と姿勢.
+	**********************************************************/
 	void Reinitialize(Enemy& Target, const EnemyDefinition& Definition, const Transform& SpawnTransform)
 	{
 		// 定義適用(移動速度・最大HP+現在HPリセット).
