@@ -16,6 +16,7 @@ namespace {
 	constexpr float DEFAULT_FAR  = 1000.0f;
 }
 
+// 初期化.
 CameraBase::CameraBase()
 	: m_upTransform	{ std::make_unique<Transform>() }
 	, m_LookPos		{ 0.0f, 0.0f, 0.0f }
@@ -32,53 +33,61 @@ CameraBase::CameraBase()
 {
 }
 
+// 終了.
 CameraBase::~CameraBase()
 {
 }
 
+// ビュー・プロジェクション行列の更新.
 void CameraBase::UpdateViewProjection()
 {
 	ViewUpdate();
 	ProjectionUpdate();
 }
 
+// 視点の取得.
 const DirectX::XMFLOAT3& CameraBase::GetPosition() const noexcept
 {
 	return m_upTransform->Position;
 }
 
+// 視点の設定.
 void CameraBase::SetPosition(const DirectX::XMFLOAT3& Position)
 {
 	m_upTransform->Position = Position;
 }
 
+// 注視点の取得.
 const DirectX::XMFLOAT3& CameraBase::GetLook() const noexcept
 {
 	return m_LookPos;
 }
 
+// 注視点の設定.
 void CameraBase::SetLook(const DirectX::XMFLOAT3& Look)
 {
 	m_LookPos = Look;
 }
 
+// ビュー行列の取得.
 const DirectX::XMMATRIX& CameraBase::GetViewMatrix() const noexcept
 {
 	return m_View;
 }
 
+// プロジェクション行列の取得.
 const DirectX::XMMATRIX& CameraBase::GetProjMatrix() const noexcept
 {
 	return m_Proj;
 }
 
+// ビュー・プロジェクション行列の取得.
 DirectX::XMMATRIX CameraBase::GetViewProjMatrix() const noexcept
 {
 	return m_View * m_Proj;
 }
 
-// Forward/Rightを1回の行列生成で両方出す(呼び出し側が2回Getすると行列が2回作っていた).
-// ※TransformのEuler角由来. LookAtで視点を作るカメラはGetForward/GetRightを使うこと.
+// 回転角から前方向と右方向を取得. LookAtのカメラでは使わない.
 void CameraBase::GetBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept
 {
 	const DirectX::XMVECTOR v_rotation = DirectX::XMLoadFloat3(&m_upTransform->Rotation);
@@ -128,19 +137,10 @@ void CameraBase::GetMovementBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3&
 	DirectX::XMStoreFloat3(&Right,   DirectX::XMVector3Normalize(v_right_raw));
 }
 
-// カメラの前・右方向はTransformのEuler角ではなく「実際のビュー行列」由来で返す.
-// (ThirdPerson/LockOn等はLookAtで視点を作るためRotationを持たない.
-//  Euler由来だと常にワールド固定方向になり、カメラ相対移動が破綻する).
-// ViewUpdate()未呼び出し等でビュー行列が空の場合は既定の+Z前方/+X右へフォールバックする.
-
+// ビュー行列から前方向を取得. 行列が空なら+Zを返す.
 DirectX::XMFLOAT3 CameraBase::GetForward() const noexcept
 {
-	// XMMatrixLookAtLH(実装:XMMatrixLookToLH)は基底ベクトルを行として組んだ後、
-	// 最後にXMMatrixTranspose()で転置してから返す(平行移動を最終行へ集約するため).
-	// そのため出来上がったView行列では、前方向(Forward)は「行」ではなく
-	// 各行のz成分を並べた「列」(m_View.r[0].z, r[1].z, r[2].z)に入っている.
-	// (誤って行r[2]をそのまま使うと、カメラYaw回転時に実際の前方向と食い違う
-	//  別のベクトルを返してしまい、カメラ相対移動が実カメラ向きに追従しなくなる).
+	// ビュー行列のZ列が前方向.
 	const DirectX::XMVECTOR v_forward_raw = DirectX::XMVectorSet(
 		DirectX::XMVectorGetZ(m_View.r[0]),
 		DirectX::XMVectorGetZ(m_View.r[1]),
@@ -160,10 +160,10 @@ DirectX::XMFLOAT3 CameraBase::GetForward() const noexcept
 	return { 0.0f, 0.0f, 1.0f };
 }
 
+// ビュー行列から右方向を取得. 行列が空なら+Xを返す.
 DirectX::XMFLOAT3 CameraBase::GetRight() const noexcept
 {
-	// GetForward()と同じ理由で、右方向(Right)は各行のx成分を並べた列
-	// (m_View.r[0].x, r[1].x, r[2].x)から復元する必要がある.
+	// ビュー行列のX列が右方向.
 	const DirectX::XMVECTOR v_right_raw = DirectX::XMVectorSet(
 		DirectX::XMVectorGetX(m_View.r[0]),
 		DirectX::XMVectorGetX(m_View.r[1]),
@@ -183,41 +183,49 @@ DirectX::XMFLOAT3 CameraBase::GetRight() const noexcept
 	return { 1.0f, 0.0f, 0.0f };
 }
 
+// Yawの取得.
 float CameraBase::GetYaw() const noexcept
 {
 	return m_upTransform->Rotation.y;
 }
 
+// Yawの設定.
 void CameraBase::SetYaw(float Yaw) noexcept
 {
 	m_upTransform->Rotation.y = Yaw;
 }
 
+// Pitchの取得.
 float CameraBase::GetPitch() const noexcept
 {
 	return m_upTransform->Rotation.x;
 }
 
+// Pitchの設定.
 void CameraBase::SetPitch(float Pitch) noexcept
 {
 	m_upTransform->Rotation.x = Pitch;
 }
 
+// 垂直画角の取得.
 float CameraBase::GetFovY() const noexcept
 {
 	return m_FovY;
 }
 
+// 垂直画角の設定.
 void CameraBase::SetFovY(float FovY) noexcept
 {
 	m_FovY = FovY;
 }
 
+// アスペクト比の設定.
 void CameraBase::SetAspect(float Aspect) noexcept
 {
 	m_Aspect = Aspect;
 }
 
+// ビュー行列の更新.
 void CameraBase::ViewUpdate()
 {
 	const DirectX::XMFLOAT3 shake_offset = UpdateShake();
@@ -234,11 +242,13 @@ void CameraBase::ViewUpdate()
 	m_View = DirectX::XMMatrixLookAtLH(v_position, v_look, v_up);
 }
 
+// プロジェクション行列の更新.
 void CameraBase::ProjectionUpdate()
 {
 	m_Proj = DirectX::XMMatrixPerspectiveFovLH(m_FovY, m_Aspect, m_NearClip, m_FarClip);
 }
 
+// 画面揺れの開始.
 void CameraBase::Shake(float Intensity, float Duration) noexcept
 {
 	m_ShakeIntensity = Intensity;
@@ -247,12 +257,14 @@ void CameraBase::Shake(float Intensity, float Duration) noexcept
 	m_IsShakeIndependent = false;
 }
 
+// 独立した乱数による画面揺れの開始.
 void CameraBase::ShakeIndependent(float Intensity, float Duration) noexcept
 {
 	Shake(Intensity, Duration);
 	m_IsShakeIndependent = true;
 }
 
+// 画面揺れの更新.
 DirectX::XMFLOAT3 CameraBase::UpdateShake() noexcept
 {
 	if (m_ShakeDuration <= 0.0f || m_ShakeElapsed >= m_ShakeDuration)

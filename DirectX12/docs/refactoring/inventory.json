@@ -2088,14 +2088,16 @@
         "Debug/Release x64 ClCompile exit 0 including camera subclasses and consumers",
         "Shake defaults preserved and DirectX qualification reviewed; no gameplay runtime test",
         "Full game link not performed",
-        "Camera direction and shake documentation compared against implementations; comment-only changes; runtime and full link not tested"
+        "Camera direction and shake documentation compared against implementations; comment-only changes; runtime and full link not tested",
+        "Camera basis callers and implementation reviewed; definition comments revised without changing executable code; runtime and performance not measured"
       ],
       "commits": [
         "subject: refactor: カメラの揺れ初期化を整理",
-        "subject: docs: カメラ方向と揺れの引数を明記"
+        "subject: docs: カメラ方向と揺れの引数を明記",
+        "subject: docs: カメラ基底の実装コメントを整理"
       ],
       "exceptions": [
-        "Remaining accessors, function comments and camera behavior require review"
+        "Definition ordering, accessor contracts and camera behavior still require review"
       ]
     },
     {
