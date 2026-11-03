@@ -1915,15 +1915,18 @@
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "UILayoutModelTest /Od linked and passed with MSVC /W4 /WX for add, copy, ordering, position and JSON roundtrip",
         "BOM and diff checked; full link and UI runtime not verified",
-        "After function comment and include cleanup, Debug/Release x64 ClCompile succeeded with no warnings reported"
+        "After function comment and include cleanup, Debug/Release x64 ClCompile succeeded with no warnings reported",
+        "Alignment and local initialization changes: UI layout standalone test passed, Debug/Release ClCompile exit 0"
       ],
       "commits": [
         "b28e685",
-        "subject: docs: UI配置モデルの関数説明を整理"
+        "4079dc2",
+        "subject: refactor: UI配置データの宣言を整理"
       ],
       "exceptions": [
         "UIElementDesc default member initializers retained to preserve aggregate initialization",
-        "Member alignment and remaining implementation conventions still need review"
+        "UILayoutModel public Elements retained for editor and runtime compatibility",
+        "Remaining implementation conventions and JSON failure behavior need review"
       ]
     },
     {

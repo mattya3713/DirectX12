@@ -13,24 +13,24 @@
 
 struct UIElementDesc
 {
-	std::string Id;        // 一意ID("ui1"等. エディタが採番).
-	std::string Type;      // "Sprite" / "Text".
-	std::string Name;      // 表示名.
-	std::string ImageId;   // Sprite用の画像アセット識別子.
-	std::string Text;      // Text用の文字列.
-	float AnchorX = 0.5f;  // アンカーX(画面幅に対する比0〜1).
-	float AnchorY = 0.5f;  // アンカーY(画面高さに対する比0〜1).
-	float OffsetX = 0.0f;  // アンカーからのオフセットX(px).
-	float OffsetY = 0.0f;  // アンカーからのオフセットY(px).
-	float Width   = 100.0f; // 幅(px).
-	float Height  = 32.0f;  // 高さ(px).
-	float RotationDeg = 0.0f; // 回転角(度. 要素中心周り).
-	int   Layer   = 0;     // レイヤー深度(大きいほど前面).
-	float ColorR  = 1.0f;  // 色(R).
-	float ColorG  = 1.0f;  // 色(G).
-	float ColorB  = 1.0f;  // 色(B).
-	float ColorA  = 1.0f;  // 色(A).
-	bool  IsVisible = true; // 表示状態.
+	std::string Id;                    // 一意ID("ui1"等. エディタが採番).
+	std::string Type;                  // "Sprite" / "Text".
+	std::string Name;                  // 表示名.
+	std::string ImageId;               // Sprite用の画像アセット識別子.
+	std::string Text;                  // Text用の文字列.
+	float       AnchorX     = 0.5f;    // アンカーX(画面幅に対する比0〜1).
+	float       AnchorY     = 0.5f;    // アンカーY(画面高さに対する比0〜1).
+	float       OffsetX     = 0.0f;    // アンカーからのオフセットX(px).
+	float       OffsetY     = 0.0f;    // アンカーからのオフセットY(px).
+	float       Width       = 100.0f;  // 幅(px).
+	float       Height      = 32.0f;   // 高さ(px).
+	float       RotationDeg = 0.0f;    // 回転角(度. 要素中心周り).
+	int         Layer       = 0;       // レイヤー深度(大きいほど前面).
+	float       ColorR      = 1.0f;    // 色(R).
+	float       ColorG      = 1.0f;    // 色(G).
+	float       ColorB      = 1.0f;    // 色(B).
+	float       ColorA      = 1.0f;    // 色(A).
+	bool        IsVisible   = true;    // 表示状態.
 
 	bool operator==(const UIElementDesc& Other) const noexcept
 	{
@@ -72,12 +72,8 @@ public:
 	 * @param Name : 表示名. 空の場合はIDを使う.
 	 * @return : 採番したID.
 	 */
-	std::string AddElement(const std::string& Type, const std::string& Name);
-
-	// 指定要素を削除する(存在しなければfalse).
-	bool RemoveElement(const std::string& Id);
-
-	// 指定要素を複製する(新IDを採番し、少し右へずらす). 成功時は複製IDを返す.
+	std::string AddElement(const std::string& Type, const std::string& Name); // 指定要素を削除する(存在しなければfalse).
+	bool RemoveElement(const std::string& Id); // 指定要素を複製する(新IDを採番し、少し右へずらす). 成功時は複製IDを返す.
 	std::string DuplicateElement(const std::string& Id);
 
 	/**

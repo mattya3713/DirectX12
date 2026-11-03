@@ -71,7 +71,7 @@ std::string UILayoutModel::AddElement(const std::string& Type, const std::string
 // 要素を削除する.
 bool UILayoutModel::RemoveElement(const std::string& Id)
 {
-	for (std::size_t i = 0; i < Elements.size(); ++i)
+	for (std::size_t i { 0 }; i < Elements.size(); ++i)
 	{
 		if (Elements[i].Id == Id)
 		{
@@ -111,7 +111,7 @@ void UILayoutModel::GetPosition(const UIElementDesc& Element, float ScreenWidth,
 // レイヤー順にIDを取得する.
 std::vector<std::string> UILayoutModel::GetSortedIdsByLayer() const
 {
-	std::vector<const UIElementDesc*> sorted;
+	std::vector<const UIElementDesc*> sorted {};
 	sorted.reserve(Elements.size());
 	for (const UIElementDesc& element : Elements) { sorted.push_back(&element); }
 
@@ -119,7 +119,7 @@ std::vector<std::string> UILayoutModel::GetSortedIdsByLayer() const
 	std::stable_sort(sorted.begin(), sorted.end(),
 		[](const UIElementDesc* p_a, const UIElementDesc* p_b) { return p_a->Layer < p_b->Layer; });
 
-	std::vector<std::string> ids;
+	std::vector<std::string> ids {};
 	ids.reserve(sorted.size());
 	for (const UIElementDesc* p_element : sorted) { ids.push_back(p_element->Id); }
 
@@ -197,7 +197,7 @@ bool UILayoutModel::Equal(const UILayoutModel& A, const UILayoutModel& B)
 {
 	if (A.Elements.size() != B.Elements.size()) { return false; }
 
-	for (std::size_t i = 0; i < A.Elements.size(); ++i)
+	for (std::size_t i { 0 }; i < A.Elements.size(); ++i)
 	{
 		if (A.Elements[i] != B.Elements[i]) { return false; }
 	}
