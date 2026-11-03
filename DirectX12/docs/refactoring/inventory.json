@@ -5175,12 +5175,12 @@
         "HealthComponent",
         "TransformComponent"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "TransformComponent reviewed; HealthComponent pending",
+      "status": "in_progress",
+      "reviewed_classes": ["TransformComponent"],
+      "verification": ["Debug/Release x64 ClCompile; aggregate field defaults retained; game link and runtime not verified"],
+      "commits": ["subject: TransformComponentのコメントを整理"],
+      "exceptions": ["Aggregate member initializers retained for existing aggregate construction", "HealthComponent awaits separate class review"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/SystemScheduler.h",
