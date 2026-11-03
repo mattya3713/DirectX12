@@ -7,6 +7,9 @@ int main()
 	assert(MyString::ExtractAmount("42,;") == "42");
 	assert(MyString::ExtractAmount("42,int;") == "42");
 	assert(MyString::ExtractAmount("1,bool;") == "true");
+	assert(MyString::ExtractAmount("false,bool;") == "false");
+	assert(MyString::ExtractAmount("text,custom;") == "text");
+	assert(MyString::ExtractAmount("text,").empty());
 	assert(MyString::ExtractAmount("3.14,float;") == "3.1");
 	assert(MyString::ExtractAmount("invalid").empty());
 	assert(MyString::WStringToString(L"").empty());

@@ -25,42 +25,24 @@ namespace MyString
 	// 特定の行の値を取り出す.
 	std::string ExtractAmount(const std::string& str)
 	{
-		std::istringstream iss(str);
-		std::string valueStr;
-		std::string typeStr;
+		std::istringstream input { str };
+		std::string value {};
+		std::string type {};
+		if (!std::getline(input, value, ',') || !std::getline(input, type, ';')) { return {}; }
 
-		// ','までの値部分とその後の型部分を分割.
-		if (std::getline(iss, valueStr, ',') && std::getline(iss, typeStr, ';')) {
-			// 改行を取り除く必要がある場合はここで行う.
-			if (!typeStr.empty() && typeStr.back() == '\n') {
-				typeStr.pop_back();
-			}
+		if (!type.empty() && type.back() == '\n') { type.pop_back(); }
 
-			// 型がfloatの場合、小数点第一位までを文字列として返す.
-			if (typeStr == "float") {
-				char* end;
-				float value = std::strtof(valueStr.c_str(), &end);
-
-				std::ostringstream oss;
-				oss << std::fixed << std::setprecision(1) << value;
-				return oss.str();
-			}
-
-			// 型がboolの場合真偽値を文字列として返す.
-			if (typeStr == "bool") {
-				// "true"または"1"の場合にtrueと判断
-				if (valueStr == "true" || valueStr == "1") {
-					return "true";
-				}
-				else {
-					return "false";
-				}
-			}
-			// 値部分を返す.
-			return valueStr;
+		// 浮動小数点は小数第一位までに揃える.
+		if (type == "float")
+		{
+			const float number { std::strtof(value.c_str(), nullptr) };
+			std::ostringstream output {};
+			output << std::fixed << std::setprecision(1) << number;
+			return output.str();
 		}
 
-		return "";
+		if (type == "bool") { return (value == "true" || value == "1") ? "true" : "false"; }
+		return value;
 	}
 
 	// 特定の行を取り出す.

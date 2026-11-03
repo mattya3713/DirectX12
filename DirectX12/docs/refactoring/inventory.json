@@ -5227,13 +5227,15 @@
         "StringExtractTest passed MSVC /MDd /W4 /WX for empty type and normal float/bool inputs",
         "Debug/Release x64 ClCompile exit 0 after empty type guard",
         "StringExtractTest /MDd /W4 /WX passed for empty and ASCII code-page conversions; Debug/Release ClCompile exit 0",
-        "StringEncodingTest /MDd /W4 /WX passed; non-ASCII roundtrip is checked if the current thread code page can represent it"
+        "StringEncodingTest /MDd /W4 /WX passed; non-ASCII roundtrip is checked if the current thread code page can represent it",
+        "ExtractAmount refactor: StringExtractTest /MDd /W4 /WX passed including false, unknown and incomplete types; Debug/Release ClCompile exit 0"
       ],
       "commits": [
         "cb5946b",
         "5bb9f50",
         "3d5458f",
-        "subject: test: 日本語文字列の現在の変換を確認"
+        "34ed975",
+        "subject: refactor: 文字列の値抽出を整理"
       ],
       "exceptions": [
         "Other String functions and header conventions remain to review",
