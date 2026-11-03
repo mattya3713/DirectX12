@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -43,17 +44,23 @@ namespace ECS {
 		}
 
 		/**********************************************************
-		* @brief     : コンポーネントを追加する. 既存の場合は上書きする.
+		* @brief     : 追加・上書きする. 無効IDや別世代の競合時は例外を送出する.
 		* @param[in] : Entity 追加先のEntity.
 		* @param[in] : Value  追加する値.
 		* @return    : 追加または更新した値への参照.
 		**********************************************************/
 		T& Add(const Entity& Entity, const T& Value)
 		{
+			if (!Entity.IsValid()) { throw std::invalid_argument("Invalid entity"); }
 			if (T* existing = TryGet(Entity))
 			{
 				*existing = Value;
 				return *existing;
+			}
+
+			if (Entity.Index < m_SparseToDense.size() && m_SparseToDense[Entity.Index] != kInvalidDense)
+			{
+				throw std::logic_error("Entity index belongs to another generation");
 			}
 
 			GrowFor(Entity.Index);

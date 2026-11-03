@@ -2,6 +2,7 @@
 
 #include <cstdlib>
 #include <new>
+#include <stdexcept>
 
 int g_AllocationsBeforeFailure{ -1 };
 
@@ -31,9 +32,17 @@ int main()
 	if (storage.Size() != 2 || !storage.TryGet(first) || *storage.TryGet(first) != 7) { return 3; }
 	storage.Add(first, 8);
 	if (storage.Size() != 2 || *storage.TryGet(first) != 8 || storage.Has(ECS::Entity{ 0, 2 })) { return 7; }
+	try { storage.Add(ECS::Entity{ 0, 2 }, 99); return 8; }
+	catch (const std::logic_error&) {}
+	try { storage.Add(ECS::Entity{}, 99); return 9; }
+	catch (const std::invalid_argument&) {}
+	if (storage.Size() != 2 || !storage.TryGet(first) || *storage.TryGet(first) != 8) { return 10; }
 	const ECS::ComponentStorage<int>& const_storage{ storage };
 	if (!const_storage.TryGet(second) || *const_storage.TryGet(second) != 9) { return 6; }
 	if (!storage.Remove(first) || !storage.TryGet(second) || *storage.TryGet(second) != 9) { return 4; }
 	if (storage.Size() != 1 || storage.Has(first)) { return 5; }
+	const ECS::Entity reused{ 0, 2 };
+	storage.Add(reused, 12);
+	if (!storage.TryGet(reused) || *storage.TryGet(reused) != 12 || storage.Has(first)) { return 11; }
 	return 0;
 }
