@@ -3102,11 +3102,11 @@
         "CutScenePlayer"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["CutScenePlayer"],
+      "verification": ["Initial constructor and interface review; Debug and Release x64 ClCompile"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Runtime cutscene, looped audio, and playback replacement behavior not verified; implementation review remains"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/80_CutScene/FinisherChoreography.h",

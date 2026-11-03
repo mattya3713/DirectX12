@@ -19,6 +19,22 @@ namespace {
 	constexpr float kDegToRad     = DirectX::XM_PI / 180.0f;
 }
 
+// 初期化.
+CutScenePlayer::CutScenePlayer()
+	: m_Tracks{}
+	, m_TrackStarted{}
+	, m_EventName{}
+	, m_TotalDuration{ 0.0f }
+	, m_ElapsedTime{ 0.0f }
+	, m_CameraFovDegrees{ 35.0f }
+	, m_IsPlaying{ false }
+	, m_OnFinished{}
+	, m_ActiveLoopSoundNames{}
+	, m_TargetResolveWarned{ false }
+{
+}
+
+// 名前を指定してカットシーンを再生.
 bool CutScenePlayer::Play(const std::string& CutSceneName, std::function<void()> OnFinished)
 {
 	const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ "Data/Json/CutScene/" } / (CutSceneName + ".json"));
@@ -30,6 +46,7 @@ bool CutScenePlayer::Play(const std::string& CutSceneName, std::function<void()>
 	return PlayEvent(event, std::move(OnFinished));
 }
 
+// カットシーンデータを直接再生.
 bool CutScenePlayer::PlayEvent(const CutSceneEvent& Event, std::function<void()> OnFinished, float CameraFovDegrees)
 {
 	if (Event.Tracks.empty() || !std::isfinite(CameraFovDegrees) || CameraFovDegrees <= 0.0f || CameraFovDegrees >= 180.0f) { return false; }
@@ -47,6 +64,7 @@ bool CutScenePlayer::PlayEvent(const CutSceneEvent& Event, std::function<void()>
 	return true;
 }
 
+// 再生を中断.
 void CutScenePlayer::Stop()
 {
 	m_IsPlaying   = false;
@@ -61,6 +79,7 @@ void CutScenePlayer::Stop()
 	m_ActiveLoopSoundNames.clear();
 }
 
+// 再生時間とトラックを更新.
 void CutScenePlayer::Update(float DeltaTime)
 {
 	if (!m_IsPlaying) { return; }
@@ -94,6 +113,7 @@ void CutScenePlayer::Update(float DeltaTime)
 	}
 }
 
+// トラックを開始.
 void CutScenePlayer::BeginTrack(CutSceneTrack& Track)
 {
 	switch (Track.Type) {
@@ -146,6 +166,7 @@ void CutScenePlayer::BeginTrack(CutSceneTrack& Track)
 	}
 }
 
+// 対象の姿勢を更新.
 void CutScenePlayer::ProcessSkinMeshTrack(CutSceneTrack& Track, float LocalTime)
 {
 	// 実インスタンスの解決(v1はExistingInstanceのみ. SpawnedInstanceは要MmdlRenderer登録で別タスク).
