@@ -1138,6 +1138,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h",
       "files": [
+        "DirectX12/Tools/Tests/RunBossColliderRegistrationTest.ps1",
         "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h",
         "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.cpp"
       ],
@@ -1148,7 +1149,7 @@
       "discovery": "Boss death ragdoll setup and bone coordinate conversion reviewed; remaining Boss code requires review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Static review showed no SetDefinition caller and model-space bone positions mixed with world-space fallback; Boss now supplies definition and calls MeshObject world-space conversion; Debug/Release ClCompile and RagdollComponent tests passed", "Debug joint drawing uses activation snapshot and bounds checks; Debug/Release ClCompile passed"],
+      "verification": ["Boss Idle setup now precedes registration and partial registration rolls back on exception; extracted test covers setup failure and each of three registration failures, unrelated collider and normal path. Debug/Release test and game ClCompile passed; full constructor/gameplay untested.", "Static review showed no SetDefinition caller and model-space bone positions mixed with world-space fallback; Boss now supplies definition and calls MeshObject world-space conversion; Debug/Release ClCompile and RagdollComponent tests passed", "Debug joint drawing uses activation snapshot and bounds checks; Debug/Release ClCompile passed"],
       "commits": ["subject: ボスのラグドール初期化を修正", "subject: ラグドール親子のデバッグ表示を保護"],
       "exceptions": ["Boss death path and actual bone-name coverage not tested in game; body matrices are not currently applied to the rendered skeleton", "Remaining Boss declarations and behavior require review; full game link not tested"]
     },

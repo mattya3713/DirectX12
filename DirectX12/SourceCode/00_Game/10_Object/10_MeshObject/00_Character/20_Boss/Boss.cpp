@@ -100,14 +100,25 @@ Boss::Boss(float HPMultiplier)
 	m_JumpOnlyCollider.SetHeight(LegacyBossJumpOnly::Height);
 	m_JumpOnlyCollider.SetAttackAmount(LegacyBossJumpOnly::Amount);
 	m_JumpOnlyCollider.SetActive(false);
+	ChangeState(BossState::eID::Idle);
+
 	if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>())
 	{
-		p_detector->RegisterCollider(m_LaserCollider);
-		p_detector->RegisterCollider(m_ShoutCollider);
-		p_detector->RegisterCollider(m_JumpOnlyCollider);
+		try
+		{
+			p_detector->RegisterCollider(m_LaserCollider);
+			p_detector->RegisterCollider(m_ShoutCollider);
+			p_detector->RegisterCollider(m_JumpOnlyCollider);
+		}
+		catch (...)
+		{
+			// 途中で失敗した場合は登録済みの判定を解除する.
+			p_detector->UnregisterCollider(&m_LaserCollider);
+			p_detector->UnregisterCollider(&m_ShoutCollider);
+			p_detector->UnregisterCollider(&m_JumpOnlyCollider);
+			throw;
+		}
 	}
-
-	ChangeState(BossState::eID::Idle);
 }
 
 Boss::~Boss()
