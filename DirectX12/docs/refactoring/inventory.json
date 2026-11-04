@@ -5093,11 +5093,31 @@
         "ImGuiManager"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "ImGuiManager: callers Main.cpp (Init/Shutdown order), DirectX12.cpp (scene SRV handles), GameView.cpp, EditorSceneView.cpp checked; public API unchanged",
+        "ImGuiManager: Init now rolls back every partial stage (context, Win32 backend, DX12 backend, SRV heap, m_pDx12) on any failure; previously only the prewarm failure path rolled back and Win32/DX12 init failures leaked the context",
+        "ImGuiManager: ToUtf8 returns empty string when the Win32 conversion reports length 0 instead of resizing to SIZE_MAX",
+        "ImGuiManager: Input<std::string> copies with _TRUNCATE; strncpy_s with count=sizeof(buffer) invoked the invalid-parameter handler for strings of 256 bytes or more",
+        "ImGuiManager: copy/move deleted (owns the single ImGui context and SRV heap)",
+        "ImGuiManager: framed Doxygen with [in]/[in,out]/@return for multi-argument functions; .cpp definitions reordered to header order with line comments; include order own/standard/external/project",
+        "ImGuiManager: cache comment corrected (lookup still builds a temporary std::string key every call); no performance change claimed",
+        "ImGuiManager: destructor intentionally does not call Shutdown because DirectX12 may already be destroyed; owner (Main) calls Shutdown"
+      ],
+      "verification": [
+        "BOM checked; files keep existing LF line endings",
+        "Debug/Release x64 ClCompile (per file) of ImGuiManager.cpp, DirectX12.cpp, GameView.cpp, EditorSceneView.cpp, Main.cpp exit 0 without reported warnings or errors",
+        "Link, game runtime, ImGui display and the failure rollback paths not verified at runtime"
+      ],
+      "commits": [
+        "subject: ImGui管理の初期化失敗時の巻き戻しを整理"
+      ],
+      "exceptions": [
+        "Init called twice while initialized is still unguarded (would create a second context); left as caller contract",
+        "Tweak button ID uses the raw ANSI label after ##; display unaffected, left unchanged",
+        "Combo replaces NowItem with List[0] when not found; existing behavior documented, not changed",
+        "SAME_LINE_OFFSET/FRAME_COUNT remain private constants after private functions; placement of private constants is not specified by the rules"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/LevelEditor.h",

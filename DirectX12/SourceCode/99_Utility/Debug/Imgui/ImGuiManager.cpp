@@ -1,15 +1,16 @@
 ﻿#include "ImGuiManager.h"
 
-#include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
-#include "99_Utility/Profiling/Profiler.h"
-#include "99_Utility/ServiceLocator/ServiceLocator.h"
+#include <cstdio>
+#include <cstring>
+#include <type_traits>
+#include <unordered_map>
 
 #include "ImGui/imgui_impl_win32.h"
 #include "ImGui/imgui_impl_dx12.h"
 
-#include <type_traits>
-#include <cstdio>
-#include <unordered_map>
+#include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
+#include "99_Utility/Profiling/Profiler.h"
+#include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 // imgui_impl_win32.hはWindows.hへの依存を避けるため、WndProcHandlerの宣言を#if 0で無効化している.
 // 実体はimgui_impl_win32.cppにあるため、ここで手動宣言してから呼び出す(公式ヘッダーのコメントに従った書き方).
@@ -26,11 +27,14 @@ namespace
 	// 呼び出し側は素の日本語リテラルをそのまま書けばよく、IMGUI_JPマクロで包む必要はなくなる.
 	std::string ToUtf8(const char* AnsiText)
 	{
-		int wide_len = MultiByteToWideChar(CP_ACP, 0, AnsiText, -1, nullptr, 0);
+		// 変換できない場合は長さ0が返るため、空文字で表示を続ける.
+		const int wide_len = MultiByteToWideChar(CP_ACP, 0, AnsiText, -1, nullptr, 0);
+		if (wide_len <= 0) { return {}; }
 		std::wstring wide_text(static_cast<size_t>(wide_len), L'\0');
 		MultiByteToWideChar(CP_ACP, 0, AnsiText, -1, wide_text.data(), wide_len);
 
-		int utf8_len = WideCharToMultiByte(CP_UTF8, 0, wide_text.c_str(), -1, nullptr, 0, nullptr, nullptr);
+		const int utf8_len = WideCharToMultiByte(CP_UTF8, 0, wide_text.c_str(), -1, nullptr, 0, nullptr, nullptr);
+		if (utf8_len <= 0) { return {}; }
 		std::string utf8_text(static_cast<size_t>(utf8_len), '\0');
 		WideCharToMultiByte(CP_UTF8, 0, wide_text.c_str(), -1, utf8_text.data(), utf8_len, nullptr, nullptr);
 
@@ -39,7 +43,7 @@ namespace
 	}
 
 	// ラベルは毎フレーム同じリテラルが渡されるため、変換結果をキャッシュして
-	// Win32変換APIとアロケーションを初回1回だけに抑える(シングルスレッド専用).
+	// Win32変換APIを初回1回だけに抑える(検索キーの一時文字列は毎回作る. シングルスレッド専用).
 	const std::string& ToUtf8Cached(const char* AnsiText)
 	{
 		static std::unordered_map<std::string, std::string> cache;
@@ -138,17 +142,32 @@ ImGuiManager::ImGuiManager()
 {
 }
 
+// 解放はDirectX12より先に行う必要があるため、所有者がShutdown()を呼ぶ.
 ImGuiManager::~ImGuiManager()
 {
 }
 
+// コンテキスト・Win32・DX12バックエンドを順に作る. 途中で失敗したら作った分だけ戻す.
 HRESULT ImGuiManager::Init(HWND hWnd, DirectX12& Dx12)
 {
+	if (!CreateSrvHeap(Dx12)) { return E_FAIL; }
 	m_pDx12 = &Dx12;
 
-	if (!CreateSrvHeap(Dx12)) { return E_FAIL; }
-
 	ImGui::CreateContext();
+
+	bool is_win32_ready = false;
+	bool is_dx12_ready  = false;
+
+	// Shutdown()はini保存を伴うため、ここでは初期化済みのものだけを逆順に巻き戻す.
+	const auto rollback = [&]()
+	{
+		if (is_dx12_ready)  { ImGui_ImplDX12_Shutdown(); }
+		if (is_win32_ready) { ImGui_ImplWin32_Shutdown(); }
+		ImGui::DestroyContext();
+		m_cpSrvHeap.Reset();
+		m_pDx12 = nullptr;
+		return E_FAIL;
+	};
 
 	ImGuiIO& io = ImGui::GetIO();
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
@@ -159,12 +178,13 @@ HRESULT ImGuiManager::Init(HWND hWnd, DirectX12& Dx12)
 	ImGui::StyleColorsDark();
 	ApplyEngineTheme();
 
-	if (ImGui_ImplWin32_Init(hWnd) == false) { return E_FAIL; }
+	if (ImGui_ImplWin32_Init(hWnd) == false) { return rollback(); }
+	is_win32_ready = true;
 
 	auto device = Dx12.GetDevice();
 	ID3D12Resource* p_back_buffer = Dx12.GetBackBuffer(0);
-	if (p_back_buffer == nullptr) { return E_FAIL; }
-	bool is_dx12_init = ImGui_ImplDX12_Init(
+	if (p_back_buffer == nullptr) { return rollback(); }
+	is_dx12_ready = ImGui_ImplDX12_Init(
 		device.Get(),
 		FRAME_COUNT,
 		p_back_buffer->GetDesc().Format,
@@ -172,7 +192,7 @@ HRESULT ImGuiManager::Init(HWND hWnd, DirectX12& Dx12)
 		m_cpSrvHeap->GetCPUDescriptorHandleForHeapStart(),
 		m_cpSrvHeap->GetGPUDescriptorHandleForHeapStart());
 
-	if (!is_dx12_init) { return E_FAIL; }
+	if (!is_dx12_ready) { return rollback(); }
 
 	// 初回描画の準備をゲームループ前に済ませる.
 	char prewarm_env[2] = {};
@@ -187,21 +207,13 @@ HRESULT ImGuiManager::Init(HWND hWnd, DirectX12& Dx12)
 		OutputDebugStringA("SENZAN_IMGUI_PREWARM_COMPARE must be 0 or 1; prewarm disabled.\n");
 	}
 
-	if (is_prewarm && !ImGui_ImplDX12_CreateDeviceObjects())
-	{
-		// Shutdown()はini保存を伴うため、ここでは初期化済みバックエンドだけを巻き戻す.
-		ImGui_ImplDX12_Shutdown();
-		ImGui_ImplWin32_Shutdown();
-		ImGui::DestroyContext();
-		m_cpSrvHeap.Reset();
-		m_pDx12 = nullptr;
-		return E_FAIL;
-	}
+	if (is_prewarm && !ImGui_ImplDX12_CreateDeviceObjects()) { return rollback(); }
 
 	m_IsInitialized = true;
 	return S_OK;
 }
 
+// ini保存の後、バックエンドとコンテキストを作成と逆順に破棄する.
 void ImGuiManager::Shutdown()
 {
 	if (!m_IsInitialized) { return; }
@@ -220,47 +232,7 @@ void ImGuiManager::Shutdown()
 	m_IsInitialized = false;
 }
 
-bool ImGuiManager::CreateSrvHeap(DirectX12& Dx12)
-{
-	D3D12_DESCRIPTOR_HEAP_DESC heap_desc = {};
-	heap_desc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-	heap_desc.NumDescriptors = 3; // スロット0=フォント, スロット1=オフスクリーンシーンテクスチャ, スロット2=エディター用.
-	heap_desc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-
-	auto device = Dx12.GetDevice();
-	HRESULT hr = device->CreateDescriptorHeap(&heap_desc, IID_PPV_ARGS(m_cpSrvHeap.GetAddressOf()));
-
-	return SUCCEEDED(hr);
-}
-
-D3D12_CPU_DESCRIPTOR_HANDLE ImGuiManager::GetSceneTextureCpuHandle() const noexcept
-{
-	D3D12_CPU_DESCRIPTOR_HANDLE handle = m_cpSrvHeap->GetCPUDescriptorHandleForHeapStart();
-	handle.ptr += m_pDx12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-	return handle;
-}
-
-D3D12_GPU_DESCRIPTOR_HANDLE ImGuiManager::GetSceneTextureGpuHandle() const noexcept
-{
-	D3D12_GPU_DESCRIPTOR_HANDLE handle = m_cpSrvHeap->GetGPUDescriptorHandleForHeapStart();
-	handle.ptr += m_pDx12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-	return handle;
-}
-
-D3D12_CPU_DESCRIPTOR_HANDLE ImGuiManager::GetEditorSceneTextureCpuHandle() const noexcept
-{
-	D3D12_CPU_DESCRIPTOR_HANDLE handle = m_cpSrvHeap->GetCPUDescriptorHandleForHeapStart();
-	handle.ptr += m_pDx12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV) * 2;
-	return handle;
-}
-
-D3D12_GPU_DESCRIPTOR_HANDLE ImGuiManager::GetEditorSceneTextureGpuHandle() const noexcept
-{
-	D3D12_GPU_DESCRIPTOR_HANDLE handle = m_cpSrvHeap->GetGPUDescriptorHandleForHeapStart();
-	handle.ptr += m_pDx12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV) * 2;
-	return handle;
-}
-
+// 各バックエンドとImGui本体のフレームを開始する.
 void ImGuiManager::NewFrame()
 {
 	ImGuiManager* p_instance = ServiceLocator::Get<ImGuiManager>();
@@ -280,6 +252,7 @@ void ImGuiManager::NewFrame()
 	}
 }
 
+// ImGuiのヒープをバインドして描画データを積む.
 void ImGuiManager::Render()
 {
 	ImGuiManager* p_instance = ServiceLocator::Get<ImGuiManager>();
@@ -295,6 +268,7 @@ void ImGuiManager::Render()
 	ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), cmd_list.Get());
 }
 
+// 初期化済みならWin32バックエンドへ渡す.
 LRESULT ImGuiManager::WndProcHandler(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
 {
 	ImGuiManager* p_instance = ServiceLocator::Get<ImGuiManager>();
@@ -395,7 +369,8 @@ bool ImGuiManager::Input(const char* Label, T& Value, bool IsLabel, float Step, 
 	else if constexpr (std::is_same_v<T, std::string>)
 	{
 		char buffer[256];
-		strncpy_s(buffer, Value.c_str(), sizeof(buffer));
+		// 入らない分は切り詰める(既定のstrncpy_sは範囲外で不正パラメータ扱いになる).
+		strncpy_s(buffer, Value.c_str(), _TRUNCATE);
 
 		if (ImGui::InputText(new_label.c_str(), buffer, sizeof(buffer)))
 		{
@@ -474,4 +449,50 @@ std::string ImGuiManager::Combo(const char* Label, std::string& NowItem, const s
 		NowItem = List[select_index];
 	}
 	return NowItem;
+}
+
+// スロット1のCPUハンドル.
+D3D12_CPU_DESCRIPTOR_HANDLE ImGuiManager::GetSceneTextureCpuHandle() const noexcept
+{
+	D3D12_CPU_DESCRIPTOR_HANDLE handle = m_cpSrvHeap->GetCPUDescriptorHandleForHeapStart();
+	handle.ptr += m_pDx12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+	return handle;
+}
+
+// スロット1のGPUハンドル.
+D3D12_GPU_DESCRIPTOR_HANDLE ImGuiManager::GetSceneTextureGpuHandle() const noexcept
+{
+	D3D12_GPU_DESCRIPTOR_HANDLE handle = m_cpSrvHeap->GetGPUDescriptorHandleForHeapStart();
+	handle.ptr += m_pDx12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+	return handle;
+}
+
+// スロット2のCPUハンドル.
+D3D12_CPU_DESCRIPTOR_HANDLE ImGuiManager::GetEditorSceneTextureCpuHandle() const noexcept
+{
+	D3D12_CPU_DESCRIPTOR_HANDLE handle = m_cpSrvHeap->GetCPUDescriptorHandleForHeapStart();
+	handle.ptr += m_pDx12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV) * 2;
+	return handle;
+}
+
+// スロット2のGPUハンドル.
+D3D12_GPU_DESCRIPTOR_HANDLE ImGuiManager::GetEditorSceneTextureGpuHandle() const noexcept
+{
+	D3D12_GPU_DESCRIPTOR_HANDLE handle = m_cpSrvHeap->GetGPUDescriptorHandleForHeapStart();
+	handle.ptr += m_pDx12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV) * 2;
+	return handle;
+}
+
+// フォント・シーン・エディター用の3スロットを持つヒープを作る.
+bool ImGuiManager::CreateSrvHeap(DirectX12& Dx12)
+{
+	D3D12_DESCRIPTOR_HEAP_DESC heap_desc = {};
+	heap_desc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
+	heap_desc.NumDescriptors = 3; // スロット0=フォント, スロット1=オフスクリーンシーンテクスチャ, スロット2=エディター用.
+	heap_desc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
+
+	auto device = Dx12.GetDevice();
+	HRESULT hr = device->CreateDescriptorHeap(&heap_desc, IID_PPV_ARGS(m_cpSrvHeap.GetAddressOf()));
+
+	return SUCCEEDED(hr);
 }

@@ -31,7 +31,18 @@ public:
 	ImGuiManager();
 	~ImGuiManager();
 
-	// 初期化(DirectX12構築後に1度だけ呼ぶ).
+	// ImGuiコンテキストとSRVヒープを1つだけ持つため、コピー・ムーブしない.
+	ImGuiManager(const ImGuiManager&)            = delete;
+	ImGuiManager& operator=(const ImGuiManager&) = delete;
+	ImGuiManager(ImGuiManager&&)                 = delete;
+	ImGuiManager& operator=(ImGuiManager&&)      = delete;
+
+	/**********************************************************
+	* @brief     : 初期化する(DirectX12構築後に1度だけ呼ぶ). 失敗時は作りかけの状態を巻き戻す.
+	* @param[in] : hWnd ImGuiの入力を受けるウィンドウ.
+	* @param[in] : Dx12 描画に使うDirectX12(非所有).
+	* @return    : 成功ならS_OK、失敗ならE_FAIL.
+	**********************************************************/
 	HRESULT Init(HWND hWnd, DirectX12& Dx12);
 
 	// 解放(DirectX12破棄前に1度だけ呼ぶ).
@@ -43,7 +54,14 @@ public:
 	// 描画コマンドを積む(BeginDraw〜EndDrawの間、他の描画がすべて終わった後に呼ぶ).
 	static void Render();
 
-	// Win32メッセージの転送(MsgProcの先頭で呼ぶ). 未初期化なら何もせず0を返す.
+	/**********************************************************
+	* @brief     : Win32メッセージを転送する(MsgProcの先頭で呼ぶ).
+	* @param[in] : hWnd   ウィンドウハンドル.
+	* @param[in] : Msg    メッセージ.
+	* @param[in] : wParam メッセージの追加情報.
+	* @param[in] : lParam メッセージの追加情報.
+	* @return    : ImGuiの処理結果. 未初期化なら何もせず0.
+	**********************************************************/
 	static LRESULT WndProcHandler(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam);
 
 public: // 値調整用ラッパー("##"でラベル表示とウィジェットIDを分離する).
@@ -52,29 +70,67 @@ public: // 値調整用ラッパー("##"でラベル表示とウィジェットI
 	// テキスト表示.
 	static void Text(const char* InText);
 
-	// スライダー表示(int/floatに対応).
+	/**********************************************************
+	* @brief         : スライダー表示(int/floatに対応).
+	* @param[in]     : Label    表示ラベル兼ウィジェットID.
+	* @param[in,out] : Value    調整する値.
+	* @param[in]     : ValueMin 最小値.
+	* @param[in]     : ValueMax 最大値.
+	* @param[in]     : IsLabel  trueならラベルをウィジェットの左に表示する.
+	**********************************************************/
 	template<typename T>
 	static void Slider(const char* Label, T& Value, T ValueMin, T ValueMax, bool IsLabel = true);
 
-	// スライダー + 現在値をC++リテラル文字列としてクリップボードにコピーするボタン.
-	// 調整した値をソースコードの初期値に貼り戻す用途(int/floatに対応).
+	/**********************************************************
+	* @brief         : スライダー + 現在値をC++リテラル文字列としてクリップボードにコピーするボタン.
+	*                : 調整した値をソースコードの初期値に貼り戻す用途(int/floatに対応).
+	* @param[in]     : Label    表示ラベル兼ウィジェットID.
+	* @param[in,out] : Value    調整する値.
+	* @param[in]     : ValueMin 最小値.
+	* @param[in]     : ValueMax 最大値.
+	* @param[in]     : IsLabel  trueならラベルをウィジェットの左に表示する.
+	**********************************************************/
 	template<typename T>
 	static void Tweak(const char* Label, T& Value, T ValueMin, T ValueMax, bool IsLabel = true);
 
-	// 数値入力ボックス表示(int/float/std::stringに対応). 値が変化した場合trueを返す.
+	/**********************************************************
+	* @brief         : 数値入力ボックス表示(int/float/std::stringに対応).
+	* @param[in]     : Label    表示ラベル兼ウィジェットID.
+	* @param[in,out] : Value    入力する値(std::stringは255バイトまで編集できる).
+	* @param[in]     : IsLabel  trueならラベルをウィジェットの左に表示する.
+	* @param[in]     : Step     +-ボタンの増減量(0で非表示. intは切り捨て).
+	* @param[in]     : StepFast Ctrl併用時の増減量.
+	* @param[in]     : Format   floatの表示書式.
+	* @return        : 値が変化したらtrue.
+	**********************************************************/
 	template<typename T>
 	static bool Input(const char* Label, T& Value, bool IsLabel = true, float Step = 0.0f, float StepFast = 0.0f, const char* Format = "%.3f");
 
-	// チェックボックス表示. 値が変化した場合trueを返す.
+	/**********************************************************
+	* @brief         : チェックボックス表示.
+	* @param[in]     : Label   表示ラベル兼ウィジェットID.
+	* @param[in,out] : Flag    切り替える値.
+	* @param[in]     : IsLabel trueならラベルをウィジェットの左に表示する.
+	* @return        : 値が変化したらtrue.
+	**********************************************************/
 	static bool CheckBox(const char* Label, bool& Flag, bool IsLabel = true);
 
-	// コンボボックス表示. 選択中の項目名を返す.
+	/**********************************************************
+	* @brief         : コンボボックス表示. NowItemが一覧に無ければ先頭の項目へ置き換える.
+	* @param[in]     : Label      表示ラベル兼ウィジェットID.
+	* @param[in,out] : NowItem    選択中の項目名.
+	* @param[in]     : List       選択肢.
+	* @param[in]     : IsLabel    trueならラベルをウィジェットの左に表示する.
+	* @param[in]     : Space      ラベルとウィジェットの横位置.
+	* @return        : 選択中の項目名.
+	**********************************************************/
 	static std::string Combo(const char* Label, std::string& NowItem, const std::vector<std::string>& List, bool IsLabel = false, float Space = 100.0f);
 
 public:
 	// オフスクリーンシーンテクスチャ用ディスクリプタ(SRVヒープのスロット1. スロット0はフォント用).
 	// ImGui::Image()に渡すため、DirectX12側がこのヒープへ直接SRVを作成する(ImGui_ImplDX12_Init時に
 	// 渡した1つのヒープしか描画時にバインドされないため、別ヒープを作っても使えない).
+	// NOTE: Init()成功後にだけ呼ぶ.
 	D3D12_CPU_DESCRIPTOR_HANDLE GetSceneTextureCpuHandle() const noexcept;
 	D3D12_GPU_DESCRIPTOR_HANDLE GetSceneTextureGpuHandle() const noexcept;
 
