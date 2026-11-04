@@ -32,9 +32,10 @@ void CombatTuning::ResetToDefaults() noexcept
 // フィールドをエディタの範囲内に収める.
 namespace {
 
-	// 値を上下限に収める.
-	void ClampField(float& Value, float Min, float Max) noexcept
+	// NaNを既定値へ戻し、上下限に収める.
+	void ClampField(float& Value, float Min, float Max, float Default) noexcept
 	{
+		if (std::isnan(Value)) { Value = Default; return; }
 		if (Value < Min) { Value = Min; }
 		if (Value > Max) { Value = Max; }
 	}
@@ -52,55 +53,55 @@ namespace {
 // 各調整値を範囲内に収める.
 void CombatTuning::ClampToValidRange(CombatTuningData& Tuning) noexcept
 {
-	ClampField(Tuning.ComboRushDistance,  0.0f, 10.0f);
-	ClampField(Tuning.HitPushDistance,    0.0f, 3.0f);
-	ClampField(Tuning.ComboSpeedPerCombo, 0.0f, 0.2f);
-	ClampField(Tuning.ComboSpeedMaxBonus, 0.0f, 1.0f);
+	ClampField(Tuning.ComboRushDistance,  0.0f, 10.0f, Defaults().ComboRushDistance);
+	ClampField(Tuning.HitPushDistance,    0.0f, 3.0f, Defaults().HitPushDistance);
+	ClampField(Tuning.ComboSpeedPerCombo, 0.0f, 0.2f, Defaults().ComboSpeedPerCombo);
+	ClampField(Tuning.ComboSpeedMaxBonus, 0.0f, 1.0f, Defaults().ComboSpeedMaxBonus);
 	ClampFieldOrDefault(Tuning.AttackBaseSpeed, 0.5f, 2.5f, Defaults().AttackBaseSpeed);
 	ClampFieldOrDefault(Tuning.ComboRushPhaseRatio, 0.1f, 1.0f, Defaults().ComboRushPhaseRatio);
-	ClampField(Tuning.Attack0Amount,      0.0f, 200.0f);
-	ClampField(Tuning.Attack1Amount,      0.0f, 200.0f);
-	ClampField(Tuning.Attack2Amount,      0.0f, 200.0f);
+	ClampField(Tuning.Attack0Amount,      0.0f, 200.0f, Defaults().Attack0Amount);
+	ClampField(Tuning.Attack1Amount,      0.0f, 200.0f, Defaults().Attack1Amount);
+	ClampField(Tuning.Attack2Amount,      0.0f, 200.0f, Defaults().Attack2Amount);
 
-	ClampField(Tuning.ParryMaxWaitTime, 0.0f, 5.0f);
-	ClampField(Tuning.DodgeDistance,    1.0f, 50.0f);
-	ClampField(Tuning.DodgeDuration,    0.05f, 5.0f);
+	ClampField(Tuning.ParryMaxWaitTime, 0.0f, 5.0f, Defaults().ParryMaxWaitTime);
+	ClampField(Tuning.DodgeDistance,    1.0f, 50.0f, Defaults().DodgeDistance);
+	ClampField(Tuning.DodgeDuration,    0.05f, 5.0f, Defaults().DodgeDuration);
 
-	ClampField(Tuning.ParryStaggerExtraDuration,  0.0f, 2.0f);
-	ClampField(Tuning.ParryStaggerKnockBackSpeed, 0.0f, 50.0f);
+	ClampField(Tuning.ParryStaggerExtraDuration,  0.0f, 2.0f, Defaults().ParryStaggerExtraDuration);
+	ClampField(Tuning.ParryStaggerKnockBackSpeed, 0.0f, 50.0f, Defaults().ParryStaggerKnockBackSpeed);
 
-	ClampField(Tuning.HitStopScale,        0.0f, 1.0f);
-	ClampField(Tuning.HitStopDuration,     0.0f, 0.5f);
-	ClampField(Tuning.ParrySlowScale,      0.0f, 1.0f);
-	ClampField(Tuning.ParrySlowDuration,   0.0f, 2.0f);
+	ClampField(Tuning.HitStopScale,        0.0f, 1.0f, Defaults().HitStopScale);
+	ClampField(Tuning.HitStopDuration,     0.0f, 0.5f, Defaults().HitStopDuration);
+	ClampField(Tuning.ParrySlowScale,      0.0f, 1.0f, Defaults().ParrySlowScale);
+	ClampField(Tuning.ParrySlowDuration,   0.0f, 2.0f, Defaults().ParrySlowDuration);
 
-	ClampField(Tuning.Boss1Windup,   0.0f, 5.0f);
-	ClampField(Tuning.Boss1Active,   0.0f, 3.0f);
-	ClampField(Tuning.Boss1Recovery, 0.0f, 5.0f);
-	ClampField(Tuning.Boss1Amount,   0.0f, 200.0f);
+	ClampField(Tuning.Boss1Windup,   0.0f, 5.0f, Defaults().Boss1Windup);
+	ClampField(Tuning.Boss1Active,   0.0f, 3.0f, Defaults().Boss1Active);
+	ClampField(Tuning.Boss1Recovery, 0.0f, 5.0f, Defaults().Boss1Recovery);
+	ClampField(Tuning.Boss1Amount,   0.0f, 200.0f, Defaults().Boss1Amount);
 
-	ClampField(Tuning.Boss2Windup,   0.0f, 5.0f);
-	ClampField(Tuning.Boss2Active,   0.0f, 3.0f);
-	ClampField(Tuning.Boss2Recovery, 0.0f, 5.0f);
-	ClampField(Tuning.Boss2Amount,   0.0f, 200.0f);
+	ClampField(Tuning.Boss2Windup,   0.0f, 5.0f, Defaults().Boss2Windup);
+	ClampField(Tuning.Boss2Active,   0.0f, 3.0f, Defaults().Boss2Active);
+	ClampField(Tuning.Boss2Recovery, 0.0f, 5.0f, Defaults().Boss2Recovery);
+	ClampField(Tuning.Boss2Amount,   0.0f, 200.0f, Defaults().Boss2Amount);
 
-	ClampField(Tuning.BeamWindup,    0.0f, 5.0f);
-	ClampField(Tuning.BeamActive,    0.0f, 3.0f);
-	ClampField(Tuning.BeamRecovery,  0.0f, 5.0f);
-	ClampField(Tuning.BeamAmount,    0.0f, 200.0f);
+	ClampField(Tuning.BeamWindup,    0.0f, 5.0f, Defaults().BeamWindup);
+	ClampField(Tuning.BeamActive,    0.0f, 3.0f, Defaults().BeamActive);
+	ClampField(Tuning.BeamRecovery,  0.0f, 5.0f, Defaults().BeamRecovery);
+	ClampField(Tuning.BeamAmount,    0.0f, 200.0f, Defaults().BeamAmount);
 
-	ClampField(Tuning.JumpCrouch,              0.0f, 3.0f);
-	ClampField(Tuning.JumpAirTime,             0.1f, 3.0f);
-	ClampField(Tuning.JumpHeight,              0.1f, 10.0f);
-	ClampField(Tuning.JumpLandingActiveBefore, 0.0f, 1.0f);
-	ClampField(Tuning.JumpLandingActiveAfter,  0.0f, 1.0f);
-	ClampField(Tuning.JumpRecovery,            0.0f, 3.0f);
-	ClampField(Tuning.JumpAmount,              0.0f, 200.0f);
+	ClampField(Tuning.JumpCrouch,              0.0f, 3.0f, Defaults().JumpCrouch);
+	ClampField(Tuning.JumpAirTime,             0.1f, 3.0f, Defaults().JumpAirTime);
+	ClampField(Tuning.JumpHeight,              0.1f, 10.0f, Defaults().JumpHeight);
+	ClampField(Tuning.JumpLandingActiveBefore, 0.0f, 1.0f, Defaults().JumpLandingActiveBefore);
+	ClampField(Tuning.JumpLandingActiveAfter,  0.0f, 1.0f, Defaults().JumpLandingActiveAfter);
+	ClampField(Tuning.JumpRecovery,            0.0f, 3.0f, Defaults().JumpRecovery);
+	ClampField(Tuning.JumpAmount,              0.0f, 200.0f, Defaults().JumpAmount);
 
-	ClampField(Tuning.SpinWindup,   0.0f, 5.0f);
-	ClampField(Tuning.SpinActive,   0.0f, 3.0f);
-	ClampField(Tuning.SpinRecovery, 0.0f, 5.0f);
-	ClampField(Tuning.SpinAmount,   0.0f, 200.0f);
+	ClampField(Tuning.SpinWindup,   0.0f, 5.0f, Defaults().SpinWindup);
+	ClampField(Tuning.SpinActive,   0.0f, 3.0f, Defaults().SpinActive);
+	ClampField(Tuning.SpinRecovery, 0.0f, 5.0f, Defaults().SpinRecovery);
+	ClampField(Tuning.SpinAmount,   0.0f, 200.0f, Defaults().SpinAmount);
 }
 
 // 欠損した項目は既定値を使って読み込む.

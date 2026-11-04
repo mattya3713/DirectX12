@@ -3012,10 +3012,12 @@
       ],
       "verification": [
         "Save checks stream state after close; CombatTuningSaveTest passed open failure and save/load roundtrip; mid-write failure not simulated",
-        "BOM and diff check passed; JSON runtime and full link not verified"
+        "CombatTuningFiniteTest covers NaN defaults for all 41 currently clamped fields, representative finite and infinite boundaries; Debug/Release tests and project ClCompile passed",
+        "BOM and diff check passed; game runtime and full link not verified"
       ],
       "commits": [
-        "6ad27c0"
+        "6ad27c0",
+        "subject: 戦闘調整値のNaNを既定値へ戻す"
       ],
       "exceptions": [
         "JSON conversion and clamp helper free functions tracked separately",
@@ -6535,15 +6537,16 @@
       "status": "committed",
       "reviewed_classes": [],
       "verification": [
-        "Verified non-comment lines identical to HEAD; JSON keys and conversions unchanged",
-        "BOM and diff check passed; JSON preset runtime not verified"
+        "JSON keys and conversions unchanged; 41 clamp fields tested for NaN, representative finite/infinite boundaries and save/load tested in Debug/Release",
+        "BOM and diff check passed; game runtime not verified"
       ],
       "commits": [
-        "885b5fe"
+        "885b5fe",
+        "subject: 戦闘調整値のNaNを既定値へ戻す"
       ],
       "exceptions": [
-        "ClampField does not explicitly replace non-finite values; existing behavior retained and not diagnosed as runtime defect",
-        "Runtime JSON preset load not tested"
+        "JustDodgeRadius is not included in the existing clamp list and requires separate behavior review",
+        "Game runtime and full link not verified"
       ]
     },
     {
