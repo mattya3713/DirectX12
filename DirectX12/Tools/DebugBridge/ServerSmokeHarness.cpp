@@ -85,6 +85,10 @@ int main()
 	DWORD wait_result = WAIT_TIMEOUT;
 	while (std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count() < 15.0)
 	{
+		if (!server.IsRunning()) {
+			std::cout << "[FAIL] server stopped before client completed" << std::endl;
+			break;
+		}
 		server.Pump();
 		drain_output();
 		wait_result = WaitForSingleObject(process.hProcess, 5);
