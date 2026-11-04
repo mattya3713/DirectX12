@@ -28,11 +28,11 @@ public:
 	};
 
 public:
-	/**
-	 * @brief 子ノードの結果変換を設定する.
-	 * @param TransformMode : 結果の変換方法.
-	 * @param MaxRetry      : Retryの失敗回数上限。0・1は最初の失敗で終了.
-	 */
+	/**********************************************************
+	* @brief     : 子ノードの結果変換を設定する.
+	* @param[in] : TransformMode 結果の変換方法.
+	* @param[in] : MaxRetry      失敗回数上限(0・1は最初の失敗で終了).
+	**********************************************************/
 	explicit DecoratorNode(Mode TransformMode = Mode::Invert, std::uint32_t MaxRetry = 1u) noexcept
 		: NodeBase		{ }
 		, m_upChild		{ }
@@ -44,11 +44,11 @@ public:
 
 	~DecoratorNode() noexcept override = default;
 
-	/**
-	 * @brief 子ノードを生成して設定する.
-	 * @param Args : 子ノードのコンストラクタ引数.
-	 * @return 生成した子ノードへの参照。子の置換で無効になる.
-	 */
+	/**********************************************************
+	* @brief     : 子ノードを生成して設定する.
+	* @param[in] : Args 子ノードのコンストラクタ引数.
+	* @return    : T&   生成した子への参照(子の置換で無効).
+	**********************************************************/
 	template<typename T, typename... TArgs>
 	T& AddChild(TArgs&&... Args)
 	{

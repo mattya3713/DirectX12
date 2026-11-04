@@ -4416,12 +4416,13 @@
         "DecoratorNode"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "DecoratorNode",
         "DecoratorNode::Mode"
       ],
       "verification": [
+        "Constructor and variadic child creation Doxygen aligned; comment-stripped source unchanged",
         "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; BTTreeEditor rebuilt",
         "All 4 existing method bodies identical after local/parameter rename; all 4 members initialized explicitly in original order, retry count remains zero by default",
         "Debug/Release old/current CPU comparisons each match 30 rows: inversion, success conversion, Running propagation, retry threshold/reset, ownership and exception behavior",
@@ -4433,6 +4434,7 @@
         "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
+        "subject: BTデコレータの引数コメントを整える",
         "f262519"
       ],
       "exceptions": [
