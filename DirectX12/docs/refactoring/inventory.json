@@ -2885,6 +2885,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/50_Input/XInput/XInput.h",
       "files": [
+        "DirectX12/Tools/Tests/RunXInputStickStateTest.ps1",
         "DirectX12/SourceCode/00_Game/50_Input/XInput/XInput.h",
         "DirectX12/SourceCode/00_Game/50_Input/XInput/XInput.cpp",
         "DirectX12/Tools/Tests/InputControllerBoundsTest.cpp"
@@ -2898,6 +2899,7 @@
         "XInput"
       ],
       "verification": [
+        "Unclassified stick direction now clears previous state; old behavior reproduced with -0.5 input after Right, and Debug/Release extracted-code tests and game ClCompile passed. No in-game direct caller found; physical controller untested.",
         "Reviewed button conversion and VirtualPad default sentinel; None and Max now return no input without indexing outside table; bounds test and Debug/Release ClCompile passed",
         "Added required Windows include and explicit constructor; controller bounds test passed without forced include, Debug/Release ClCompile passed"
       ],

@@ -478,6 +478,7 @@ bool XInput::IsStickInput(const DirectX::XMFLOAT2& UseStickDir, StickState& OutS
 		OutState = StickState::Down;
 	}
 	else {
+		OutState = StickState::None;
 		return false;
 	}
 
