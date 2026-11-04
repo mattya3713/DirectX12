@@ -50,7 +50,12 @@ public:
 	MyComPtr<ID3D12Resource>& GetGradTex();
 
 private:
-	// テクスチャの汎用素材を作成.
+	/**********************************************************
+	* @brief     : 共通テクスチャを作成する.
+	* @param[in] : Width 幅(ピクセル).
+	* @param[in] : Height 高さ(ピクセル).
+	* @return    : 作成したテクスチャ.
+	**********************************************************/
 	ID3D12Resource* CreateDefaultTexture(size_t Width, size_t Height);
 	// 透明テクスチャの生成.
 	ID3D12Resource* CreateAlphaTexture();
@@ -68,26 +73,26 @@ private:
 	// シャドウマップ用の深度テクスチャ・DSV・深度専用パイプラインの初期化.
 	void CreateShadowResources();
 
-	/*******************************************
-	* @brief	シェーダーのコンパイル.
-	* @param	ファイルパス.
-	* @param	エントリーポイント.
-	* @param	出力形式.
-	* @param	シェーダーブロブ(巨大バイナリ).
-	*******************************************/
+	/**********************************************************
+	* @brief     : シェーダーをコンパイルする.
+	* @param[in] : FilePath ソースファイルのパス.
+	* @param[in] : EntryPoint エントリーポイント.
+	* @param[in] : Target シェーダーモデル.
+	* @param[out]: ShaderBlob コンパイル結果.
+	* @return    : HRESULT 成功・失敗コード.
+	**********************************************************/
 	HRESULT CompileShaderFromFile(
 		const std::wstring& FilePath,
 		LPCSTR EntryPoint,
 		LPCSTR Target,
 		ID3DBlob** ShaderBlob);
 
-	/*******************************************
-	* @brief	事前コンパイル済みシェーダー(.cso)の読み込み(Releaseビルド用).
-	*            : ビルド時にfxc.exeで.hlsl→.csoへ変換したものをそのまま読むだけで、
-	*            : 実行時コンパイルもソース同梱も不要にする(配布物にシェーダーコードを含めないため).
-	* @param	ファイルパス(.cso).
-	* @param	シェーダーブロブ(巨大バイナリ).
-	*******************************************/
+	/**********************************************************
+	* @brief     : コンパイル済みシェーダーを読み込む.
+	* @param[in] : FilePath シェーダーファイルのパス.
+	* @param[out]: ShaderBlob 読み込み結果.
+	* @return    : HRESULT 成功時はS_OK. 読み込み失敗時は例外.
+	**********************************************************/
 	HRESULT LoadCompiledShader(
 		const std::wstring& FilePath,
 		ID3DBlob** ShaderBlob);
