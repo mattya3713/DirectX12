@@ -444,7 +444,7 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Fixed regression from 3fa6771a: unset clearance flags now retain their original true defaults. Regression test checks both initial values and 40 combinations in Debug/Release; game ClCompile passed.", "Consolidated clearance flag readers in 3fa6771a; original test wrongly assumed false defaults and missed unset-variable regression, corrected in subsequent change. Gameplay not run.", "Reviewed Player header entry points and aligned paired movement, run-speed and debug getter/setter comments; header code unchanged and BOM verified."],
+      "verification": ["Moved Player member defaults to constructor in declaration order; checked all 31 former defaults against constructor, clearance flag test and Debug/Release game ClCompile passed. Gameplay not run.", "Fixed regression from 3fa6771a: unset clearance flags now retain their original true defaults. Regression test checks both initial values and 40 combinations in Debug/Release; game ClCompile passed.", "Consolidated clearance flag readers in 3fa6771a; original test wrongly assumed false defaults and missed unset-variable regression, corrected in subsequent change. Gameplay not run.", "Reviewed Player header entry points and aligned paired movement, run-speed and debug getter/setter comments; header code unchanged and BOM verified."],
       "commits": [],
       "exceptions": ["Player implementation, collider lifetime, state transitions, remaining header conventions and gameplay behavior remain to be reviewed."]
     },

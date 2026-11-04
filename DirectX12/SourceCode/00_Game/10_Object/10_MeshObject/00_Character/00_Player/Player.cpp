@@ -86,8 +86,44 @@ const std::string* Player::GetDebugAnimationClip() const noexcept
 #endif
 
 Player::Player()
-	: m_StateMachine  { this }
-	, m_ParryCollider { &GetTransform() }
+	: m_StateMachine                  { this }
+	, m_ParryCollider                 { &GetTransform() }
+	, m_MoveVec                       { 0.0f, 0.0f, 0.0f }
+	, m_KnockBackVelocity             { 0.0f, 0.0f, 0.0f }
+	, m_RunMoveSpeed                  { 8.0f }
+#if _DEBUG
+	, m_IsRunAutoAnimSpeed            { true }
+	, m_RunManualAnimSpeed            { 1.0f }
+	, m_DebugRunAnimSpeed             { 1.0f }
+#endif
+	, m_CurrentStateID                { PlayerState::eID::None }
+	, m_pJustDodgeCounterTarget       { nullptr }
+	, m_JustDodgeCounterElapsed       { 0.0f }
+	, m_IsJustDodgeCounterPending     { false }
+	, m_LastParriedAttack             {}
+	, m_LastParriedAttackEndId        { 0 }
+	, m_ProcessedHitAttackIds         {}
+	, m_ModelFrontOffsetDeg           { 180.0f }
+	, m_IsDodgeYawCompare             { true }
+	, m_DodgeYawOffsetRad             { 0.0f }
+	, m_DodgeYawSeedRad               { 0.0f }
+	, m_DodgeYawElapsedSec            { 0.0f }
+	, m_IsCombatFootClearanceCompare  { true }
+	, m_IsRunAttackFootClearance      { false }
+	, m_IsIdleRunFootClearance        { false }
+	, m_IsRunIdleFootClearance        { false }
+	, m_IsRunEntryClearanceCompare    { true }
+	, m_IsRunStopClearanceCompare     { true }
+#if _DEBUG
+	, m_FootIKDebugEnabled            { false }
+#endif
+	, m_Combo                         { 0 }
+	, m_CurrentUltValue               { 0.0f }
+	, m_MaxUltValue                   { 10000.0f }
+	, m_HasParryReactionTarget        { false }
+	, m_ParryReactionTargetPos        { 0.0f, 0.0f, 0.0f }
+	, m_ParryReactionTargetYawDeg     { 0.0f }
+	, m_ParryReactionDuration         { 0.0f }
 {
 	char compare_env[4] = {};
 	const DWORD compare_env_len = GetEnvironmentVariableA("SENZAN_DODGE_YAW_COMPARE", compare_env, 4);

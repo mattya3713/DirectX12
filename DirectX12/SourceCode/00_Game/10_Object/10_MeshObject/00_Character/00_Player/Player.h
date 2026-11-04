@@ -183,55 +183,55 @@ protected:
 private:
 	StateMachine<Player> m_StateMachine;					// 現在ステートの保持・更新.
 	CapsuleCollider       m_ParryCollider;					// パリィ判定専用(m_DamageColliderとは別物. Parry中のみ有効).
-	DirectX::XMFLOAT3    m_MoveVec        { 0.0f, 0.0f, 0.0f };	// 現フレームの移動ベクトル.
-	DirectX::XMFLOAT3    m_KnockBackVelocity{ 0.0f, 0.0f, 0.0f };	// ノックバック初速(OnDamagedが計算し、KnockBack Stateが消費する).
-	float                m_RunMoveSpeed   = 8.0f;				// 走り移動速度(単位/秒).
+	DirectX::XMFLOAT3    m_MoveVec;	// 現フレームの移動ベクトル.
+	DirectX::XMFLOAT3    m_KnockBackVelocity;	// ノックバック初速(OnDamagedが計算し、KnockBack Stateが消費する).
+	float                m_RunMoveSpeed;				// 走り移動速度(単位/秒).
 #if _DEBUG
-	bool                 m_IsRunAutoAnimSpeed = true;		// 走りアニメの自動連動(既定true).
-	float                m_RunManualAnimSpeed = 1.0f;		// 走りアニメの手動倍率.
-	float                m_DebugRunAnimSpeed  = 1.0f;		// Runが最後に適用した再生倍率(表示用).
+	bool                 m_IsRunAutoAnimSpeed;		// 走りアニメの自動連動(既定true).
+	float                m_RunManualAnimSpeed;		// 走りアニメの手動倍率.
+	float                m_DebugRunAnimSpeed;		// Runが最後に適用した再生倍率(表示用).
 #endif
-	PlayerState::eID     m_CurrentStateID = PlayerState::eID::None;	// 現在ステートID(デバッグ表示用).
-	Boss* m_pJustDodgeCounterTarget = nullptr; // 非所有. 参照前に現Serviceとの一致を確認する.
-	float m_JustDodgeCounterElapsed = 0.0f;
-	bool m_IsJustDodgeCounterPending = false;
-	AttackIdentity m_LastParriedAttack{};
-	std::uint32_t m_LastParriedAttackEndId = 0;
+	PlayerState::eID     m_CurrentStateID;	// 現在ステートID(デバッグ表示用).
+	Boss* m_pJustDodgeCounterTarget; // 非所有. 参照前に現Serviceとの一致を確認する.
+	float m_JustDodgeCounterElapsed;
+	bool m_IsJustDodgeCounterPending;
+	AttackIdentity m_LastParriedAttack;
+	std::uint32_t m_LastParriedAttackEndId;
 	std::map<const ColliderBase*, std::uint32_t> m_ProcessedHitAttackIds;	// 相手コライダーごとに最後にヒット判定した攻撃の有効化ID(同一スイングの重複加算防止).
 	// モデル正面軸のズレ補正角(度). player.msknは-Z正面のため既定で180.
 	// 描画時の向き補正はReleaseでも必要なため、調整用のGetter/SetterのみDEBUG限定にしてメンバは常に持つ.
-	float m_ModelFrontOffsetDeg = 180.0f;
+	float m_ModelFrontOffsetDeg;
 
 	// 回避入りの表示のみを補償する. 判定用Transformには反映しない.
-	bool  m_IsDodgeYawCompare  = true;
-	float m_DodgeYawOffsetRad  = 0.0f;
-	float m_DodgeYawSeedRad    = 0.0f;
-	float m_DodgeYawElapsedSec = 0.0f;
+	bool  m_IsDodgeYawCompare;
+	float m_DodgeYawOffsetRad;
+	float m_DodgeYawSeedRad;
+	float m_DodgeYawElapsedSec;
 
 	// 走りから攻撃へつなぐときの足沈み込みを防ぐ.
-	bool m_IsCombatFootClearanceCompare = true;
+	bool m_IsCombatFootClearanceCompare;
 	// 直前の遷移がRun→AttackCombo_0だったか(その遷移のブレンド中だけ補正する).
-	bool m_IsRunAttackFootClearance = false;
+	bool m_IsRunAttackFootClearance;
 	// 直前の遷移がIdle→Runだったか(そのクロスフェード中だけ補正する).
-	bool m_IsIdleRunFootClearance = false;
+	bool m_IsIdleRunFootClearance;
 	// 直前の遷移がRun→Idleだったか(そのクロスフェード中だけ補正する).
-	bool m_IsRunIdleFootClearance = false;
+	bool m_IsRunIdleFootClearance;
 	// Idle→Runの足沈み込み補正(環境変数で無効化できる).
-	bool m_IsRunEntryClearanceCompare = true;
+	bool m_IsRunEntryClearanceCompare;
 	// Run→Idleの足沈み込み補正(環境変数で無効化できる).
-	bool m_IsRunStopClearanceCompare = true;
+	bool m_IsRunStopClearanceCompare;
 
 #if _DEBUG
-	bool m_FootIKDebugEnabled = false;
+	bool m_FootIKDebugEnabled;
 #endif
 
-	int   m_Combo           = 0;		// 現在のコンボ数.
-	float m_CurrentUltValue = 0.0f;	// 必殺ゲージ(現在値).
-	float m_MaxUltValue     = 10000.0f;	// 必殺ゲージ(最大値).
+	int   m_Combo;		// 現在のコンボ数.
+	float m_CurrentUltValue;	// 必殺ゲージ(現在値).
+	float m_MaxUltValue;	// 必殺ゲージ(最大値).
 
 	// パリィ成立時のリアクション目標(CombatCoordinatorが設定、PlayerState::Parryが消費する).
-	bool              m_HasParryReactionTarget    = false;
-	DirectX::XMFLOAT3 m_ParryReactionTargetPos    { 0.0f, 0.0f, 0.0f };
-	float             m_ParryReactionTargetYawDeg = 0.0f;
-	float             m_ParryReactionDuration     = 0.0f;
+	bool              m_HasParryReactionTarget;
+	DirectX::XMFLOAT3 m_ParryReactionTargetPos;
+	float             m_ParryReactionTargetYawDeg;
+	float             m_ParryReactionDuration;
 };
