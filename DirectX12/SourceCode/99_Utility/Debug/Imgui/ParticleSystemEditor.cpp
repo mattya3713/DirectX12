@@ -2,6 +2,7 @@
 #include "ParticleSystemEditor.h"
 
 #include <filesystem>
+#include <utility>
 
 #include "ImGuiManager.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
@@ -26,26 +27,43 @@ namespace {
 		};
 	}
 
-	void ParamsFromJson(const nlohmann::json& JsonData, ParticleSystem::EmitterParams& OutParams)
+	bool ParamsFromJson(const nlohmann::json& JsonData, ParticleSystem::EmitterParams& OutParams)
 	{
-		OutParams.Count        = JsonData.value("Count", OutParams.Count);
-		OutParams.SpeedMin     = JsonData.value("SpeedMin", OutParams.SpeedMin);
-		OutParams.SpeedMax     = JsonData.value("SpeedMax", OutParams.SpeedMax);
-		OutParams.LifeTimeMin  = JsonData.value("LifeTimeMin", OutParams.LifeTimeMin);
-		OutParams.LifeTimeMax  = JsonData.value("LifeTimeMax", OutParams.LifeTimeMax);
-		OutParams.Size         = JsonData.value("Size", OutParams.Size);
-		OutParams.GravityScale = JsonData.value("GravityScale", OutParams.GravityScale);
+		ParticleSystem::EmitterParams params = OutParams;
+		try {
+			params.Count        = JsonData.value("Count", params.Count);
+			params.SpeedMin     = JsonData.value("SpeedMin", params.SpeedMin);
+			params.SpeedMax     = JsonData.value("SpeedMax", params.SpeedMax);
+			params.LifeTimeMin  = JsonData.value("LifeTimeMin", params.LifeTimeMin);
+			params.LifeTimeMax  = JsonData.value("LifeTimeMax", params.LifeTimeMax);
+			params.Size         = JsonData.value("Size", params.Size);
+			params.GravityScale = JsonData.value("GravityScale", params.GravityScale);
 
-		if (JsonData.contains("Color") && JsonData["Color"].is_array() && JsonData["Color"].size() >= 4) {
-			OutParams.Color.x = JsonData["Color"][0].get<float>();
-			OutParams.Color.y = JsonData["Color"][1].get<float>();
-			OutParams.Color.z = JsonData["Color"][2].get<float>();
-			OutParams.Color.w = JsonData["Color"][3].get<float>();
+			if (JsonData.contains("Color") && JsonData["Color"].is_array() && JsonData["Color"].size() >= 4) {
+				params.Color.x = JsonData["Color"][0].get<float>();
+				params.Color.y = JsonData["Color"][1].get<float>();
+				params.Color.z = JsonData["Color"][2].get<float>();
+				params.Color.w = JsonData["Color"][3].get<float>();
+			}
+			params.TextureName = JsonData.value("TextureName", "");
 		}
-		OutParams.TextureName = JsonData.value("TextureName", "");
+		catch (const nlohmann::json::exception&) {
+			return false;
+		}
+		OutParams = std::move(params);
+		return true;
 	}
 }
 
+// 初期化.
+ParticleSystemEditor::ParticleSystemEditor()
+	: m_Params     {}
+	, m_PresetName { "default_hit" }
+	, m_bOpen      { false }
+{
+}
+
+// 編集画面を表示する.
 void ParticleSystemEditor::Draw()
 {
 	if (!m_bOpen) { return; }
@@ -112,8 +130,7 @@ void ParticleSystemEditor::Draw()
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("プリセット読込")) && !m_PresetName.empty()) {
 		const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ kJsonDir } / (m_PresetName + ".json"));
-		if (!data.is_null()) {
-			ParamsFromJson(data, m_Params);
+		if (!data.is_null() && ParamsFromJson(data, m_Params)) {
 			if (ParticleSystem* p_particle_system = ServiceLocator::Get<ParticleSystem>()) {
 				p_particle_system->SetEmitterParams(m_Params);
 			}

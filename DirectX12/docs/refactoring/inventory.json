@@ -3353,7 +3353,7 @@
       "reviewed_classes": [],
       "verification": [],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["SetEmitterParams is noexcept but copies an EmitterParams containing std::string, whose copy assignment may throw; review exception contract"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/SlashRibbon.h",
@@ -5014,11 +5014,11 @@
         "ParticleSystemEditor"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["ParticleSystemEditor"],
+      "verification": ["Isolated preset parser test: valid data applies; invalid color element leaves all previous values intact; game UI and effect preview not verified"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Preset file save/load feedback and numeric value bounds require review", "Actual particle rendering and preview behavior not tested"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/SoundEventEditor.h",

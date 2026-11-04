@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 /**********************************************************************************
-* @author    : Coder 青龍(せいりゅう).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : ParticleSystemの発生パラメータを編集し、プリセット保存/読込/
 *            : プレビュー再生を行うImGuiツール(_DEBUG限定).
@@ -14,7 +14,7 @@
 class ParticleSystemEditor final
 {
 public:
-	ParticleSystemEditor() = default;
+	ParticleSystemEditor();
 	~ParticleSystemEditor() = default;
 
 	// 毎フレーム呼ぶ(DebugビルドのMainSceneから). m_bOpenがfalseの間は即returnする.
@@ -25,6 +25,6 @@ public:
 
 private:
 	ParticleSystem::EmitterParams m_Params;      // 編集中のパラメータ.
-	std::string                   m_PresetName = "default_hit"; // プリセット名入力.
-	bool                          m_bOpen = false; // 表示中か(既定は非表示. 作業時だけWindowメニューから開く運用にする).
+	std::string m_PresetName; // プリセット名.
+	bool m_bOpen;             // 表示中か.
 };
