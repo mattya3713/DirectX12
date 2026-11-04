@@ -96,5 +96,4 @@ public:
 private:
 	static FontCache* FindCache(int FontId);
 	static int CreateCache(const std::wstring& FaceName, int PixelHeight);
-	static const Glyph* RasterizeGlyph(FontCache& Cache, HDC Dc, HFONT Font, wchar_t Char);
 };

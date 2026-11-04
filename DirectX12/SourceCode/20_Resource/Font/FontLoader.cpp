@@ -3,6 +3,8 @@
 #include <map>
 #include <windows.h>
 
+#include "d3dx12.h"
+
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
