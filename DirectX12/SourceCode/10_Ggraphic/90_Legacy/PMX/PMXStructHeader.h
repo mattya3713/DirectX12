@@ -107,12 +107,16 @@ namespace PMX {
 		DeformOuterParent = 0x2000,
 	};
 
-	// ワールド座標とボーン数を送る.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/04.
+	* @brief     : 描画用のワールド行列とボーン数.
+	**********************************************************************************/
 	struct TransformConstantBuffer
 	{
-		DirectX::XMMATRIX World;
-		uint32_t BoneCount; 
-		DirectX::XMFLOAT3 Padding; 
+		DirectX::XMMATRIX World;     // ワールド行列.
+		uint32_t BoneCount;        // ボーン数.
+		DirectX::XMFLOAT3 Padding; // 定数バッファの16バイト境界を揃える.
 	};
 
 	struct BoneNode
