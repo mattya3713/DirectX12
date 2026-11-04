@@ -48,10 +48,10 @@ float PMDActor::GetYFromXOnBezier(
 	return t * t * t + 3 * t * t * r * b.y + 3 * t * r * r * a.y;
 }
 
-PMDActor::PMDActor(const char* filepath,PMDRenderer& renderer):
-	m_pRenderer(renderer),
-	m_pDx12(renderer.m_pDx12),
-	_angle(0.0f)
+PMDActor::PMDActor(const char* filepath, PMDRenderer& renderer)
+	: _angle      { 0.0f }
+	, m_pRenderer { renderer }
+	, m_pDx12     { renderer.m_pDx12 }
 {
 	try {
 		m_Transform.world = DirectX::XMMatrixIdentity();
@@ -74,6 +74,7 @@ PMDActor::PMDActor(const char* filepath,PMDRenderer& renderer):
 		// エラーメッセージを表示.
 		std::wstring WStr = MyString::StringToWString(Msg.what());
 		_ASSERT_EXPR(false, WStr.c_str());
+		throw;
 	}
 }
 
