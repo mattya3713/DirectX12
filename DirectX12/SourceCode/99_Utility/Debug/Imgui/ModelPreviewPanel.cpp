@@ -104,15 +104,22 @@ void ModelPreviewPanel::ScanModels()
 	m_ModelDisplayNames.clear();
 
 	const fs::path mskin_root = "Data\\Model\\mmdl\\mskin";
-	if (fs::exists(mskin_root)) {
-		for (const auto& entry : fs::recursive_directory_iterator(mskin_root)) {
-			if (!entry.is_regular_file() || !HasExtension(entry.path(), ".mskn")) { continue; }
+	try {
+		if (fs::exists(mskin_root)) {
+			for (const auto& entry : fs::recursive_directory_iterator(mskin_root)) {
+				if (!entry.is_regular_file() || !HasExtension(entry.path(), ".mskn")) { continue; }
 
-			ModelEntry model;
-			model.FilePath    = entry.path().string();
-			model.DisplayName = fs::relative(entry.path(), mskin_root).string();
-			m_ModelDisplayNames.push_back(model.DisplayName);
-			m_ModelList.push_back(std::move(model));
+				ModelEntry model{};
+				model.FilePath    = entry.path().string();
+				model.DisplayName = fs::relative(entry.path(), mskin_root).string();
+				m_ModelDisplayNames.push_back(model.DisplayName);
+				m_ModelList.push_back(std::move(model));
+			}
+		}
+	}
+	catch (const fs::filesystem_error& Error) {
+		if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
+			p_debug_log->LogError("ModelPreviewPanel: モデル検索に失敗しました: " + std::string(Error.what()));
 		}
 	}
 }
