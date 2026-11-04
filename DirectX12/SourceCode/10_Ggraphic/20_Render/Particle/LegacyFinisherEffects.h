@@ -327,15 +327,41 @@ public:
 	}
 
 private:
-	struct Beam { float Birth{}; DirectX::XMFLOAT3 Position{}, Rotation{}; };
-	struct Ring { float Birth{}; DirectX::XMFLOAT3 Rotation{}; };
-	struct Glow { DirectX::XMFLOAT3 Position{}, Velocity{}; float Size{}; DirectX::XMFLOAT4 End{}; };
-	struct FinalSamples { std::array<Ring,20> Rings{}; std::array<Glow,1000> Particles{}; };
+	// 光線の発生情報.
+	struct Beam
+	{
+		float Birth{};                            // 発生時刻.
+		DirectX::XMFLOAT3 Position{}, Rotation{}; // 位置と回転.
+	};
+
+	// リングの発生情報.
+	struct Ring
+	{
+		float Birth{};                // 発生時刻.
+		DirectX::XMFLOAT3 Rotation{}; // 回転.
+	};
+
+	// 光の粒子情報.
+	struct Glow
+	{
+		DirectX::XMFLOAT3 Position{}, Velocity{}; // 位置と速度.
+		float Size{};                            // 大きさ.
+		DirectX::XMFLOAT4 End{};                 // 終了時の色.
+	};
+
+	// 最終斬撃の発生情報.
+	struct FinalSamples
+	{
+		std::array<Ring,20> Rings{};       // リング.
+		std::array<Glow,1000> Particles{}; // 粒子.
+	};
+
+	// 火花の発生情報.
 	struct SparkSample
 	{
-		DirectX::XMFLOAT3 Rotation{};
-		float Life{}, StartY{}, EndY{};
-		DirectX::XMFLOAT4 SmallColor{}, LargeColor{};
+		DirectX::XMFLOAT3 Rotation{};                 // 回転.
+		float Life{}, StartY{}, EndY{};               // 寿命と移動範囲.
+		DirectX::XMFLOAT4 SmallColor{}, LargeColor{}; // 小粒子と大粒子の色.
 	};
 	static bool Finite(const DirectX::XMFLOAT3& Value) noexcept { return std::isfinite(Value.x) && std::isfinite(Value.y) && std::isfinite(Value.z); }
 	/**********************************************************
