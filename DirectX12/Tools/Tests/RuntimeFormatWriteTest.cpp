@@ -42,5 +42,14 @@ int main()
 	if (!RuntimeFormatIO::WriteMskn("skin.mskn", skin) ||
 		!RuntimeFormatIO::ReadMskn("skin.mskn", read_skin) ||
 		read_skin.FrontCompositeOpacity != skin.FrontCompositeOpacity) { return 5; }
+
+	RuntimeFormat::MstcData empty_mesh{};
+	if (!RuntimeFormatIO::WriteMstc("empty.mstc", empty_mesh) ||
+		!RuntimeFormatIO::ReadMstc("empty.mstc", read_mesh) ||
+		!read_mesh.MaterialPath.empty()) { return 6; }
+	RuntimeFormat::MclpData empty_clip{};
+	if (!RuntimeFormatIO::WriteMclp("empty.mclp", empty_clip) ||
+		!RuntimeFormatIO::ReadMclp("empty.mclp", read_clip) ||
+		!read_clip.ClipName.empty()) { return 7; }
 	return 0;
 }

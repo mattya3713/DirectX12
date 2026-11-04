@@ -335,7 +335,9 @@ bool RuntimeFormatIO::ReadMstc(const std::filesystem::path& FilePath, RuntimeFor
 	{
 		return false;
 	}
-	data.MaterialPath.assign(payload.data() + offset, header.MaterialPathLength);
+	if (header.MaterialPathLength != 0) {
+		data.MaterialPath.assign(payload.data() + offset, header.MaterialPathLength);
+	}
 	OutData = std::move(data);
 	return true;
 }
@@ -590,7 +592,9 @@ bool RuntimeFormatIO::ReadMclp(const std::filesystem::path& FilePath, RuntimeFor
 	{
 		return false;
 	}
-	data.ClipName.assign(payload.data() + offset, header.ClipNameLength);
+	if (header.ClipNameLength != 0) {
+		data.ClipName.assign(payload.data() + offset, header.ClipNameLength);
+	}
 	OutData = std::move(data);
 	return true;
 }
