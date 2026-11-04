@@ -51,10 +51,8 @@ public:
 	void StartJustDodgeCounterEffect(Boss* pTarget) noexcept;
 	void ClearJustDodgeCounterEffect() noexcept;
 
-protected:
-	Transform GetMeshWorldTransform() const override;
-
-public:
+	// ステートを変更.
+	void ChangeState(PlayerState::eID Id);
 
 #if _DEBUG
 	/**********************************************************
@@ -167,9 +165,18 @@ public: // Getter・Setter.
 			(std::max)(ActivationId, m_LastParriedAttack.Source->GetActivationId()) : 0;
 	}
 
-public:
-	// ステートを変更する(PlayerState::eIDから対応するステートを生成しStateMachineへ渡す).
-	void ChangeState(PlayerState::eID Id);
+protected:
+	Transform GetMeshWorldTransform() const override;
+
+	// 被弾リアクション: 吹き飛び方向を計算してKnockBack Stateへ遷移する.
+	// (Boss/Enemyは既定の空実装のまま. ノックバック初速はKnockBack StateがGetKnockBackVelocity()で受け取る.)
+	void OnDamaged(const HitEvent& Event) override;
+
+	// パリィでキャンセルした攻撃の残留判定を無視する.
+	bool ShouldIgnoreHit(const CollisionInfo& Info) const noexcept override
+	{
+		return m_LastParriedAttack.MatchesThrough(Info.OtherCollider, Info.AttackActivationId, m_LastParriedAttackEndId);
+	}
 
 private:
 	/**********************************************************
@@ -192,17 +199,6 @@ private:
 	void UpdateDamageColliderPose();
 
 	void UpdateDodgeYawCompare();
-
-protected:
-	// 被弾リアクション: 吹き飛び方向を計算してKnockBack Stateへ遷移する.
-	// (Boss/Enemyは既定の空実装のまま. ノックバック初速はKnockBack StateがGetKnockBackVelocity()で受け取る.)
-	void OnDamaged(const HitEvent& Event) override;
-
-	// パリィでキャンセルした攻撃の残留判定を無視する.
-	bool ShouldIgnoreHit(const CollisionInfo& Info) const noexcept override
-	{
-		return m_LastParriedAttack.MatchesThrough(Info.OtherCollider, Info.AttackActivationId, m_LastParriedAttackEndId);
-	}
 
 private:
 	StateMachine<Player> m_StateMachine;  // ステートの保持・更新.
