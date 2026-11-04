@@ -4,7 +4,11 @@
 #include "d3dx12.h"
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
 
-AstralStageRenderer::AstralStageRenderer(DirectX12& Dx12) : m_Dx12{ Dx12 }
+// 初期化.
+AstralStageRenderer::AstralStageRenderer(DirectX12& Dx12)
+	: m_Dx12          { Dx12 }
+	, m_pRootSignature {}
+	, m_pPipelineState {}
 {
 	static_assert(sizeof(AstralStageParameters) == sizeof(float) * 12);
 	MyComPtr<ID3DBlob> vs;
@@ -50,6 +54,7 @@ AstralStageRenderer::AstralStageRenderer(DirectX12& Dx12) : m_Dx12{ Dx12 }
 		&pipeline, IID_PPV_ARGS(m_pPipelineState.ReleaseAndGetAddressOf()));
 }
 
+// 背景と床を描画する.
 void AstralStageRenderer::Draw(const AstralStageParameters& Parameters)
 {
 	ID3D12Resource* p_scene = m_Dx12.GetSceneConstantBuffer();

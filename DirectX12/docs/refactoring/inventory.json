@@ -3472,12 +3472,12 @@
         "AstralStageParameters",
         "AstralStageRenderer"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Stage renderer and root constant data; caller and initialization reviewed",
+      "status": "committed",
+      "reviewed_classes": ["AstralStageParameters", "AstralStageRenderer"],
+      "verification": ["MyComPtr default construction preserved; Debug/Release dependent ClCompile passed; source BOM verified"],
+      "commits": ["subject: 異空間ステージ描画の初期化を整理"],
+      "exceptions": ["GPU lifetime, drawing order and pipeline behavior unchanged; game rendering and full link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/IMesh.h",
