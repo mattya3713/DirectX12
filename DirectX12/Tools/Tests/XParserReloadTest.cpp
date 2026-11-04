@@ -15,21 +15,36 @@ int main(int argc, char** argv)
 	{
 		std::ofstream file{ path };
 		if (!file) { return 2; }
-		file << "xof 0303txt 0032\nMesh { 3; 0;0;0;, 1;0;0;, 0;1;0;; 1; 3;0,1,2;; }\n";
+		file << "xof 0303txt 0032\n"
+			"Frame root { Mesh { 3; 0;0;0;, 1;0;0;, 0;1;0;; 1; 3;0,1,2;; "
+			"SkinWeights { \"root\"; 3; 0,1,2; 1,1,1; "
+			"1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1;; } } }\n"
+			"AnimationSet motion { Animation { { root } AnimationKey { 2; 1; 0; 3; 1,2,3;; } } }\n";
 		file.close();
 		if (file.fail()) { return 3; }
 	}
 	XParser parser{};
 	Model::ModelData model{};
 	XSkeleton::SkeletalData skeleton{};
-	if (!parser.LoadSkeletal(path, model, skeleton) || model.Vertices.size() != 3) { return 4; }
-	if (!parser.LoadSkeletal(path, model, skeleton) || model.Vertices.size() != 3 || model.Indices.size() != 3) { return 5; }
+	if (!parser.LoadSkeletal(path, model, skeleton) || model.Vertices.size() != 3 ||
+		skeleton.Bones.size() != 1 || skeleton.SkinSlots.size() != 1 || skeleton.Clips.size() != 1 ||
+		skeleton.Clips[0].BoneAnimations.size() != 1 ||
+		skeleton.Clips[0].BoneAnimations[0].PositionKeys.size() != 1 ||
+		model.Vertices[0].BoneWeights[0] != 1.0f ||
+		skeleton.Clips[0].BoneAnimations[0].PositionKeys[0].Value.x != 1.0f) { return 4; }
+	if (!parser.LoadSkeletal(path, model, skeleton) || model.Vertices.size() != 3 || model.Indices.size() != 3 ||
+		skeleton.Bones.size() != 1 || skeleton.SkinSlots.size() != 1 || skeleton.Clips.size() != 1 ||
+		skeleton.Clips[0].BoneAnimations.size() != 1 ||
+		skeleton.Clips[0].BoneAnimations[0].PositionKeys.size() != 1 ||
+		model.Vertices[0].BoneWeights[0] != 1.0f ||
+		skeleton.Clips[0].BoneAnimations[0].PositionKeys[0].Value.x != 1.0f) { return 5; }
 	try {
 		parser.LoadSkeletal(path + ".missing", model, skeleton);
 		return 6;
 	}
 	catch (const std::runtime_error&) {
-		if (model.Vertices.size() != 3 || model.Indices.size() != 3) { return 7; }
+		if (model.Vertices.size() != 3 || model.Indices.size() != 3 ||
+			skeleton.Bones.size() != 1 || skeleton.SkinSlots.size() != 1 || skeleton.Clips.size() != 1) { return 7; }
 	}
 	return 0;
 }
