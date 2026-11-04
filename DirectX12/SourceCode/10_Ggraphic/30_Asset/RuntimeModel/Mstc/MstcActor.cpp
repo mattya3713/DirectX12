@@ -27,11 +27,13 @@ namespace {
 
 } // namespace
 
+// 初期化.
 MstcActor::MstcActor(const char* FilePath, MstcRenderer& Renderer)
 	: MstcActor(std::filesystem::path{ FilePath }, Renderer)
 {
 }
 
+// 初期化.
 MstcActor::MstcActor(const std::filesystem::path& FilePath, MstcRenderer& Renderer)
 	: m_Dx12                      { Renderer.m_Dx12 }
 	, m_Renderer                  { Renderer }
@@ -55,6 +57,7 @@ MstcActor::MstcActor(const std::filesystem::path& FilePath, MstcRenderer& Render
 	CreateResources();
 }
 
+// 解放.
 MstcActor::~MstcActor()
 {
 	if (m_pMappedTransformCB && m_pTransformConstantBuffer) {
@@ -63,6 +66,7 @@ MstcActor::~MstcActor()
 	}
 }
 
+// テクスチャを読み込む.
 MyComPtr<ID3D12Resource> MstcActor::LoadTexture(const std::string& Path)
 {
 	if (Path.empty()) { return m_Renderer.GetWhiteTex(); }
@@ -72,6 +76,7 @@ MyComPtr<ID3D12Resource> MstcActor::LoadTexture(const std::string& Path)
 	return texture ? texture : m_Renderer.GetWhiteTex();
 }
 
+// 描画リソースを作成する.
 void MstcActor::CreateResources()
 {
 	RuntimeFormat::MstcData mstc{};
@@ -114,10 +119,7 @@ void MstcActor::CreateResources()
 	const auto upload_heap_prop = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_UPLOAD); // Transform/Material CB(永続マップ用)が使う.
 	const auto default_heap_prop = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_DEFAULT);
 
-	// ===== 頂点バッファ(既定ヒープを作成し、UploadBufferSync()で同期アップロード) =====
-	// UploadBufferSync()はGPUの完了をフェンス待機してから戻るため、アップロード用の中間バッファを
-	// GPUがまだ読んでいる最中に破棄してしまう競合が起きない(過去にここで実際に起きていたバグの修正).
-	// StateAfterへの遷移バリアも内部で行うため、VB/IBがCOPY_DESTのまま使われることも無い.
+	// 頂点の転送完了を待ち、一時バッファの寿命を保証する.
 	{
 		const auto buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(vertex_buffer_size);
 		MyAssert::IsFailed(_T("MstcActor: 頂点バッファの作成"),
@@ -130,7 +132,7 @@ void MstcActor::CreateResources()
 			D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
 	}
 
-	// ===== インデックスバッファ(既定ヒープを作成し、UploadBufferSync()で同期アップロード) =====
+	// インデックスを転送する.
 	{
 		const auto buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(index_buffer_size);
 		MyAssert::IsFailed(_T("MstcActor: インデックスバッファの作成"),
@@ -153,13 +155,12 @@ void MstcActor::CreateResources()
 	m_IndexBufferView.SizeInBytes    = index_buffer_size;
 	m_IndexBufferView.Format         = DXGI_FORMAT_R16_UINT;
 
-	// ===== マテリアル読み込み(無し・読込失敗時はデフォルト値で続行) =====
+	// マテリアルがない場合は初期値を使う.
 	RuntimeFormat::MmatData material{};
 	bool use_normal_map = false;
 	if (!mstc.MaterialPath.empty())
 	{
-		// マテリアルはmsknと同じ規約(MSTCの親ディレクトリの兄弟"mmat"ディレクトリ)で
-		// 解決し、見つからない場合はMSTCと同じディレクトリへフォールバックする.
+		// 共有mmatを優先し、なければMSTCと同じフォルダを探す.
 		const std::filesystem::path shared_material_path =
 			m_FilePath.parent_path().parent_path() / "mmat" / mstc.MaterialPath;
 		const std::filesystem::path local_material_path =
@@ -192,7 +193,7 @@ void MstcActor::CreateResources()
 		}
 	}
 
-	// ===== Material Constant Buffer (b2) =====
+	// マテリアル定数を登録する.
 	{
 		const auto heap_prop = upload_heap_prop;
 		const auto desc = CD3DX12_RESOURCE_DESC::Buffer(MaterialCBAlignedSize);
@@ -231,7 +232,7 @@ void MstcActor::CreateResources()
 
 		CD3DX12_CPU_DESCRIPTOR_HANDLE current_cpu_handle(m_pCbvSrvUavHeap->GetCPUDescriptorHandleForHeapStart());
 
-		// --- b0(Scene CBV. DirectX12が持つ共有バッファを参照するだけ) ---
+		// b0は共通のシーン定数を参照する.
 		if (ID3D12Resource* p_scene_cb = m_Dx12.GetSceneConstantBuffer())
 		{
 			D3D12_CONSTANT_BUFFER_VIEW_DESC scene_cbv_desc = {};
@@ -254,7 +255,7 @@ void MstcActor::CreateResources()
 		p_device->CreateConstantBufferView(&m_MaterialCBVDesc, current_cpu_handle);
 		current_cpu_handle.Offset(m_CbvSrvUavDescriptorSize);
 
-		// --- t0(ベースカラー) / t1(オブジェクト空間法線マップ. 無ければ白=法線Z+方向) ---
+		// t0にベースカラー、t1にオブジェクト空間の法線マップを登録する.
 		D3D12_SHADER_RESOURCE_VIEW_DESC srv_desc = {};
 		srv_desc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 		srv_desc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;
@@ -273,6 +274,7 @@ void MstcActor::CreateResources()
 	}
 }
 
+// ワールド座標の三角形を追加する.
 void MstcActor::AppendWorldTriangles(std::vector<std::array<DirectX::XMFLOAT3, 3>>& Out) const
 {
 	const DirectX::XMMATRIX world = m_WorldMatrix;
@@ -288,6 +290,7 @@ void MstcActor::AppendWorldTriangles(std::vector<std::array<DirectX::XMFLOAT3, 3
 	}
 }
 
+// 描画する.
 void MstcActor::Draw()
 {
 	auto command_list = m_Dx12.GetCommandList();
