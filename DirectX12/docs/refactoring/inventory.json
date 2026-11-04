@@ -3129,18 +3129,20 @@
     {
       "id": "DirectX12/SourceCode/00_Game/80_CutScene/FinisherChoreography.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/80_CutScene/FinisherChoreography.h"
+        "DirectX12/SourceCode/00_Game/80_CutScene/FinisherChoreography.h",
+        "DirectX12/Tools/Tests/FinisherChoreographyTest.cpp",
+        "DirectX12/Tools/Tests/RunFinisherChoreographyTest.ps1"
       ],
       "declarations": [
         "Snapshot",
         "Vec3d"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Reviewed Build and static clearance entry; hoisted segment teleport predicate out of triangle loop; real choreography tested for baseline build, geometry, empty/invalid inputs and teleport in Debug/Release; Debug/Release ClCompile passed"],
+      "commits": ["subject: 必殺演出の軌道判定を整理"],
+      "exceptions": ["Snapshot remains aggregate to preserve initialization; Vec3d and remaining methods need review", "Performance not measured; in-game visuals and obstacle avoidance unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/CookedTextureCache.h",

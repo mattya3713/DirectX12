@@ -1,0 +1,46 @@
+﻿#include "00_Game/80_CutScene/FinisherChoreography.h"
+
+#include <array>
+#include <cmath>
+#include <limits>
+#include <vector>
+
+int main()
+{
+	FinisherChoreography::Snapshot snapshot{};
+	snapshot.Player.Position = { 0.0f, 0.0f, -5.0f };
+	snapshot.Boss.Position = { 0.0f, 0.0f, 0.0f };
+	snapshot.PlayerSphere = { 0.0f, 1.0f, -5.0f, 0.5f };
+	snapshot.BossSphere = { 0.0f, 2.0f, 0.0f, 1.5f };
+	snapshot.BurstCount = FinisherChoreography::MakeBurstTimes(snapshot.BurstTimes);
+	CutSceneEvent event{};
+	if (!FinisherChoreography::Build(snapshot, event)) { return 1; }
+	if (event.Tracks.size() != 13 || event.TotalDuration != snapshot.FinalSlashTime + 2.0f) { return 2; }
+	const auto& track = event.Tracks.front();
+	if (track.Type != eCutSceneTrackType::SkinMesh || track.TargetKey != "Player" || track.Keyframes.empty()) { return 3; }
+	const DirectX::XMFLOAT3 a{ -1.0f, 0.0f, 0.0f }, b{ 1.0f, 0.0f, 0.0f };
+	const DirectX::XMFLOAT3 v0{ 0.0f, -1.0f, -1.0f }, v1{ 0.0f, 1.0f, -1.0f }, v2{ 0.0f, 0.0f, 1.0f };
+	if (FinisherChoreography::DistanceSquaredSegmentTriangle(a, b, v0, v1, v2) > 1.0e-10) { return 4; }
+	const DirectX::XMFLOAT3 c{ -1.0f, 0.0f, 4.0f }, d{ 1.0f, 0.0f, 4.0f };
+	if (!(FinisherChoreography::DistanceSquaredSegmentTriangle(c, d, v0, v1, v2) > 0.0)) { return 5; }
+	std::vector<std::array<DirectX::XMFLOAT3, 3>> triangles{};
+	if (!FinisherChoreography::FitStaticClearance(snapshot, triangles, event)) { return 6; }
+	triangles.push_back({ v0, v1, v2 });
+	CutSceneEvent noPlayer{};
+	if (FinisherChoreography::FitStaticClearance(snapshot, triangles, noPlayer)) { return 7; }
+	FinisherChoreography::Snapshot teleportSnapshot{};
+	teleportSnapshot.PlayerSphere = { 0.0f, 0.0f, 0.0f, 0.1f };
+	CutSceneEvent teleportEvent{};
+	CutSceneTrack teleportTrack{};
+	teleportTrack.Type = eCutSceneTrackType::SkinMesh;
+	teleportTrack.TargetKey = "Player";
+	CutSceneKeyframe first{}, second{};
+	first.Position = a;
+	second.Position = b;
+	teleportTrack.Keyframes = { first, second };
+	teleportEvent.Tracks.push_back(teleportTrack);
+	if (!FinisherChoreography::FitStaticClearance(teleportSnapshot, triangles, teleportEvent)) { return 9; }
+	triangles[0][0].x = std::numeric_limits<float>::quiet_NaN();
+	if (FinisherChoreography::FitStaticClearance(snapshot, triangles, event)) { return 8; }
+	return 0;
+}

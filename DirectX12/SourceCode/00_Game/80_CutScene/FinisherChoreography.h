@@ -11,7 +11,7 @@
 #include "99_Utility/Transform/Transform.h"
 
 /**********************************************************************************
-* @author    : Coder(閃斬 Production Loop).
+* @author    : mattya3713.
 * @date      : 2026/10/21.
 * @brief     : 登録済みFinisher.jsonが無い時の内蔵撃破演出ビルダー.
 *            : スナップショットだけを受け取り、サービス/GPUに触れずに
@@ -37,7 +37,11 @@ namespace FinisherChoreography
 	inline constexpr float kStrikeAngles[kRushStrikeCount] = { 0.0f, 2.1f, -1.4f, 0.9f, -2.6f, 1.5f, -0.6f, 2.8f, -1.9f, 0.35f };
 	inline constexpr float kStrikeHeights[kRushStrikeCount] = { 0.0f, 1.0f, 0.3f, 1.6f, 0.6f, 0.0f, 1.2f, 0.5f, 1.8f, 0.2f };
 
-	// 再生開始時点のスナップショット. ここから先は書き換えない.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/10/21.
+	* @brief     : 演出開始時の位置とタイミング.
+	**********************************************************************************/
 	struct Snapshot
 	{
 		Transform Player;
@@ -708,8 +712,8 @@ namespace FinisherChoreography
 				const DirectX::XMFLOAT3 segment_end = Add(Track.Keyframes[next].Position, sphere_offset);
 				if (!IsFinite(segment_start) || !IsFinite(segment_end)) { return false; }
 
+				const bool teleport = next != i && Track.Keyframes[i].Time == Track.Keyframes[next].Time;
 				for (const std::array<DirectX::XMFLOAT3, 3>& triangle : Triangles) {
-					const bool teleport = next != i && Track.Keyframes[i].Time == Track.Keyframes[next].Time;
 					if (teleport) {
 						const double start_distance = DistanceSquaredPointTriangle(ToVec3d(segment_start),
 							ToVec3d(triangle[0]), ToVec3d(triangle[1]), ToVec3d(triangle[2]));
