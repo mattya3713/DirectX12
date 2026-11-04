@@ -58,6 +58,7 @@ SpriteRenderer::SpriteRenderer(DirectX12& Dx12)
 	CreateCommonResources();
 	CreatePipeline(false);
 	CreatePipeline(true);
+	static_assert(DirectX12::FrameBufferCount == 2);
 	static_assert(MAX_SPRITES_3D <= UINT_MAX / 4 / sizeof(Sprite3DVertex));
 	static_assert(MAX_SPRITES_3D <= UINT_MAX / 6 / sizeof(UINT));
 
@@ -408,7 +409,7 @@ void SpriteRenderer::DrawQuad(bool Is3D, const void* pVertices, UINT VertexSize,
 	cmd_list->SetGraphicsRootDescriptorTable(0, srv_gpu);
 
 	// b0(SceneBuffer)はフレーム×パスごとに用意したCBV.
-	const UINT cbv_slot = m_Dx12.GetFrameIndex() * SCENE_PASS_COUNT +
+	const UINT cbv_slot = frame * SCENE_PASS_COUNT +
 		(m_Dx12.IsDrawingEditorPass() ? 1u : 0u);
 	D3D12_GPU_DESCRIPTOR_HANDLE cbv_gpu = m_pSrvHeap->GetGPUDescriptorHandleForHeapStart();
 	cbv_gpu.ptr += static_cast<UINT64>(cbv_slot) * m_SrvDescriptorSize;
