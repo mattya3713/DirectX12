@@ -1,6 +1,7 @@
 ﻿#include "10_Ggraphic/30_Asset/Parser/PMDParser.h"
 
 #include <cstdio>
+#include <cstring>
 #include <stdexcept>
 #include <type_traits>
 
@@ -49,5 +50,36 @@ int main(int argc, char** argv)
 	catch (const std::runtime_error&) {
 		if (model.Indices.size() != 1 || model.Indices[0] != 99) { return 12; }
 	}
+	file = nullptr;
+	if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 13; }
+	PMD::Bone bone{};
+	std::memset(bone.BoneName, 'B', sizeof(bone.BoneName));
+	bone.ParentNo = 0x4242;
+	bone.NextNo = 0x4242;
+	bone.TypeNo = 0x42;
+	bone.IKBoneNo = 0x4242;
+	const uint16_t one_bone{ 1 };
+	if (fwrite(signature, sizeof(signature), 1, file) != 1 ||
+		fwrite(&header, sizeof(header), 1, file) != 1 ||
+		fwrite(&zero, sizeof(zero), 1, file) != 1 ||
+		fwrite(&zero, sizeof(zero), 1, file) != 1 ||
+		fwrite(&zero, sizeof(zero), 1, file) != 1 ||
+		fwrite(&one_bone, sizeof(one_bone), 1, file) != 1 ||
+		fwrite(&bone, sizeof(bone), 1, file) != 1 || fclose(file) != 0) { return 14; }
+	if (!parser.Load(argv[1], model) || model.Bones.size() != 1 ||
+		model.Bones[0].Name != std::string(20, 'B')) { return 15; }
+	file = nullptr;
+	if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 16; }
+	PMD::Material material{};
+	std::memset(material.TexFilePath, 'T', sizeof(material.TexFilePath));
+	if (fwrite(signature, sizeof(signature), 1, file) != 1 ||
+		fwrite(&header, sizeof(header), 1, file) != 1 ||
+		fwrite(&zero, sizeof(zero), 1, file) != 1 ||
+		fwrite(&zero, sizeof(zero), 1, file) != 1 ||
+		fwrite(&one, sizeof(one), 1, file) != 1 ||
+		fwrite(&material, sizeof(material), 1, file) != 1 ||
+		fwrite(&zero_bones, sizeof(zero_bones), 1, file) != 1 || fclose(file) != 0) { return 17; }
+	if (!parser.Load(argv[1], model) || model.Materials.size() != 1 ||
+		model.Materials[0].Textures.BaseTexture.filename().string() != std::string(20, 'T')) { return 18; }
 	return 0;
 }

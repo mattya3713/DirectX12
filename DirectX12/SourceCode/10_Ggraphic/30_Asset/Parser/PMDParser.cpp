@@ -122,10 +122,11 @@ void PMDParser::ReadMaterials(FILE* fp, const std::string& FilePath, Model::Mode
 		material.Textures.ToonTexture = toon_file_path;
 		material.Textures.UseToonMap = true;
 
-		if (strlen(src.TexFilePath) == 0) { continue; }
+		const char* p_tex_end = std::find(src.TexFilePath, src.TexFilePath + sizeof(src.TexFilePath), '\0');
+		if (p_tex_end == src.TexFilePath) { continue; }
 
 		// ベーステクスチャパスの分解(*区切りで sph/spa と併記されている場合がある).
-		std::string tex_file_name = src.TexFilePath;
+		std::string tex_file_name{ src.TexFilePath, p_tex_end };
 		std::string sph_file_name = "";
 		std::string spa_file_name = "";
 
@@ -185,7 +186,9 @@ void PMDParser::ReadBones(FILE* fp, Model::ModelData& OutData)
 		const PMD::Bone& src = pmd_bones[i];
 		Model::Bone& bone = OutData.Bones[i];
 
-		bone.Name = std::string(reinterpret_cast<const char*>(src.BoneName));
+		const auto* p_name = reinterpret_cast<const char*>(src.BoneName);
+		const char* p_name_end = std::find(p_name, p_name + sizeof(src.BoneName), '\0');
+		bone.Name.assign(p_name, p_name_end);
 		bone.Position = src.Pos;
 		bone.ParentBoneIndex = src.ParentNo;
 	}
