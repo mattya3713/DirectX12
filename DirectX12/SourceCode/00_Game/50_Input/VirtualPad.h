@@ -100,7 +100,7 @@ public:
 	VirtualPad();
 	~VirtualPad() = default;
 
-	// アクション -> バインディングのマップ。外部から直接参照する必要があるためメンバとして公開している.
+	// アクションごとの入力割り当て.
 	std::map<eGameAction, ActionBinding> m_KeyMap;
 
 public:
@@ -176,12 +176,12 @@ private:
 	float GetSingleAxisValue(eGameAction ComponentAction) const noexcept;
 
 private:
-	bool m_ProbeInputEnabled;
-	eGameAction m_ProbeHeld;
-	eGameAction m_ProbePrevious;
-	eGameAction m_ProbeExtraHeld;
-	eGameAction m_ProbeExtraPrevious;
-	DirectX::XMFLOAT2 m_ProbeMove;
+	bool m_ProbeInputEnabled;                // 入力再生の有効状態.
+	eGameAction m_ProbeHeld;                 // 現在の入力.
+	eGameAction m_ProbePrevious;             // 前回の入力.
+	eGameAction m_ProbeExtraHeld;            // 現在の追加入力.
+	eGameAction m_ProbeExtraPrevious;        // 前回の追加入力.
+	DirectX::XMFLOAT2 m_ProbeMove;           // 再生する移動入力.
 
 #if _DEBUG
 	std::optional<DirectX::XMFLOAT2> m_DebugMoveOverride;
