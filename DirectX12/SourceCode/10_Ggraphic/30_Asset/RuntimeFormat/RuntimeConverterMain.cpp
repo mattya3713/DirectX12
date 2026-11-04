@@ -102,35 +102,39 @@ namespace {
 		{
 			return false;
 		}
-		for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(SourceDirectory, error))
+		std::filesystem::directory_iterator it{ SourceDirectory, error };
+		if (error) { return false; }
+		const std::filesystem::directory_iterator end{};
+		for (; it != end; it.increment(error))
 		{
-			if (error)
-			{
-				return false;
-			}
-			if (!entry.is_regular_file(error) || entry.path().extension().string() != Extension)
+			const auto& entry = *it;
+			const bool is_file = entry.is_regular_file(error);
+			if (error) { return false; }
+			if (!is_file || entry.path().extension().string() != Extension)
 			{
 				continue;
 			}
-		const std::filesystem::path destination = DestinationDirectory / entry.path().filename();
-		if (std::filesystem::exists(destination, error))
-		{
-			if (Extension == ".mmat")
+			const std::filesystem::path destination = DestinationDirectory / entry.path().filename();
+			const bool destination_exists = std::filesystem::exists(destination, error);
+			if (error) { return false; }
+			if (destination_exists)
+			{
+				if (Extension == ".mmat")
 				{
 					std::filesystem::remove(entry.path(), error);
-				if (error) return false;
-				continue;
+					if (error) { return false; }
+					continue;
+				}
+				std::filesystem::remove(destination, error);
+				if (error) { return false; }
 			}
-			std::filesystem::remove(destination, error);
-			if (error) return false;
-		}
 			std::filesystem::rename(entry.path(), destination, error);
 			if (error)
 			{
 				return false;
 			}
 		}
-		return true;
+		return !error;
 	}
 
 	// 既存マテリアルを次の変換の共有候補として作業先へ反映する.
@@ -138,23 +142,27 @@ namespace {
 		const std::filesystem::path& ConversionDirectory)
 	{
 		std::error_code error;
-		for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(MaterialDirectory, error))
+		std::filesystem::directory_iterator it{ MaterialDirectory, error };
+		if (error) { return false; }
+		const std::filesystem::directory_iterator end{};
+		for (; it != end; it.increment(error))
 		{
-			if (error)
-			{
-				return false;
-			}
-			if (entry.is_regular_file(error) && entry.path().extension() == ".mmat")
+			const auto& entry = *it;
+			const bool is_file = entry.is_regular_file(error);
+			if (error) { return false; }
+			if (is_file && entry.path().extension() == ".mmat")
 			{
 				const std::filesystem::path destination = ConversionDirectory / entry.path().filename();
-				if (!std::filesystem::exists(destination, error))
+				const bool exists = std::filesystem::exists(destination, error);
+				if (error) { return false; }
+				if (!exists)
 				{
 					std::filesystem::copy_file(entry.path(), destination, std::filesystem::copy_options::skip_existing, error);
 					if (error) return false;
 				}
 			}
 		}
-		return true;
+		return !error;
 	}
 
 	// 変換先に残った旧命名のクリップを生成前に除去する.
@@ -162,16 +170,21 @@ namespace {
 	{
 		std::error_code error;
 		if (!std::filesystem::is_directory(Directory, error)) { return !error; }
-		for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(Directory, error))
+		std::filesystem::directory_iterator it{ Directory, error };
+		if (error) { return false; }
+		const std::filesystem::directory_iterator end{};
+		for (; it != end; it.increment(error))
 		{
+			const auto& entry = *it;
+			const bool is_file = entry.is_regular_file(error);
 			if (error) { return false; }
-			if (entry.is_regular_file(error) && entry.path().extension() == ".mclp")
+			if (is_file && entry.path().extension() == ".mclp")
 			{
 				std::filesystem::remove(entry.path(), error);
 				if (error) { return false; }
 			}
 		}
-		return true;
+		return !error;
 	}
 
 	// 指定した出力階層に存在する生成ファイルを標準出力へ列挙する.
