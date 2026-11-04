@@ -3405,12 +3405,12 @@
         "Request",
         "Vertex"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Primitive renderer and per-frame/per-pass buffers; caller and upload lifetimes reviewed",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Existing member defaults moved to constructor; Debug/Release dependent ClCompile passed; GPU upload and synchronization unchanged"],
+      "commits": ["subject: プリミティブ描画の初期化を整理"],
+      "exceptions": ["Private aggregate types and remaining methods require further review", "Public registration does not validate enum before indexing; current level parser maps to valid shapes, other invalid callers not verified", "GPU runtime and destructor synchronization unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Rewind/FrameRewind.h",

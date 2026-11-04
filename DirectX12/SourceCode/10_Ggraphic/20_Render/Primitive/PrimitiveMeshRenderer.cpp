@@ -19,7 +19,16 @@ namespace
 	}
 }
 
-PrimitiveMeshRenderer::PrimitiveMeshRenderer(DirectX12& Dx12) : m_Dx12{ Dx12 }
+// 初期化.
+PrimitiveMeshRenderer::PrimitiveMeshRenderer(DirectX12& Dx12)
+	: m_Dx12                  { Dx12 }
+	, m_pRootSignature        {}
+	, m_pPipelineState        {}
+	, m_Meshes                {}
+	, m_Pending               {}
+	, m_pConstantBuffer       {}
+	, m_pMappedConstantBuffer { nullptr }
+	, m_ConstantStride        { 0 }
 {
 	CreatePipeline();
 	CreateMeshes();
@@ -78,8 +87,7 @@ void PrimitiveMeshRenderer::CreatePipeline()
 	pipeline.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
 	pipeline.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
 	pipeline.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
-	// 4形状分の巻き順を個別に検証・統一するコストに対して効果が薄いため、カリングそのものを無効化する
-	// (ブロックアウト用の単色プリミティブは三角形数が少なく、両面描画のコストは無視できる).
+	// 面の向きに関係なく描画する.
 	pipeline.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
 	pipeline.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT);
 	pipeline.InputLayout = { layout, _countof(layout) };
@@ -92,8 +100,7 @@ void PrimitiveMeshRenderer::CreatePipeline()
 		m_Dx12.GetDevice(), &pipeline, IID_PPV_ARGS(m_pPipelineState.ReleaseAndGetAddressOf()));
 }
 
-// 頂点/インデックスバッファを作成するだけ(GPUへのアップロードはCreateMeshes()側で全メッシュぶん
-// まとめて1回で行う. 個別にUploadBufferSync()を呼ぶと同期GPU往復が形状数ぶん発生するため).
+// バッファを作成し、まとめて転送するための要求を追加する.
 void PrimitiveMeshRenderer::CreateMesh(ePrimitiveShape Shape, const std::vector<Vertex>& Vertices, const std::vector<std::uint16_t>& Indices,
 	std::vector<DX12BufferUploadRequest>& UploadRequests)
 {
@@ -116,9 +123,7 @@ void PrimitiveMeshRenderer::CreateMesh(ePrimitiveShape Shape, const std::vector<
 
 void PrimitiveMeshRenderer::CreateMeshes()
 {
-	// 頂点/インデックスの実データは、まとめてUploadBuffersSync()するまでの間ずっと生存させておく
-	// 必要がある(アップロード要求はポインタで元データを参照するだけのため、Create*()の引数が
-	// 一時オブジェクトだとUploadBuffersSync()実行前に破棄されダングリングポインタになる).
+	// 転送要求が参照する頂点・インデックスは、転送完了まで保持する.
 	const std::vector<Vertex> box_vertices =
 		{ {{-.5f,-.5f,-.5f}}, {{-.5f,.5f,-.5f}}, {{.5f,.5f,-.5f}}, {{.5f,-.5f,-.5f}}, {{-.5f,-.5f,.5f}}, {{.5f,-.5f,.5f}}, {{.5f,.5f,.5f}}, {{-.5f,.5f,.5f}} };
 	const std::vector<std::uint16_t> box_indices =
@@ -164,9 +169,7 @@ void PrimitiveMeshRenderer::Draw(const DirectX::XMMATRIX& ViewProj)
 {
 	if (m_Pending.empty() || m_pMappedConstantBuffer == nullptr) { return; }
 
-	// インスタンスごとに専用の256バイトスロットへ書き込んでからDrawする
-	// (1個の定数バッファをループ内で使い回すと、コマンドリスト記録がGPU実行より
-	// 先に全て終わるため、GPU実行時には最後の内容しか残らない).
+	// GPU実行中の値を上書きしないよう、各インスタンスのスロットへ書き込む.
 	const DirectX::XMMATRIX view_proj = ViewProj;
 	const D3D12_GPU_VIRTUAL_ADDRESS base_address = m_pConstantBuffer->GetGPUVirtualAddress();
 	// フレーム×パスごとに書き込み先を分ける(別フレーム/パスが同じスロットを上書きしないため).

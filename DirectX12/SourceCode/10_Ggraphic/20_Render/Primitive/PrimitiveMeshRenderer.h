@@ -12,6 +12,11 @@
 class DirectX12;
 struct DX12BufferUploadRequest;
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/09/06.
+* @brief     : プリミティブ形状を描画する.
+**********************************************************************************/
 class PrimitiveMeshRenderer final
 {
 public:
@@ -20,6 +25,12 @@ public:
 	PrimitiveMeshRenderer(const PrimitiveMeshRenderer&) = delete;
 	PrimitiveMeshRenderer& operator=(const PrimitiveMeshRenderer&) = delete;
 
+	/**********************************************************
+	* @brief     : 描画する形状を登録する.
+	* @param[in] : Shape  形状.
+	* @param[in] : World  ワールド行列.
+	* @param[in] : Color  描画色.
+	**********************************************************/
 	void RegisterPrimitive(ePrimitiveShape Shape, const DirectX::XMMATRIX& World, const DirectX::XMFLOAT4& Color);
 	void Draw(const DirectX::XMMATRIX& ViewProj);
 
@@ -43,6 +54,13 @@ private:
 
 	void CreatePipeline();
 	void CreateMeshes();
+	/**********************************************************
+	* @brief        : 形状のバッファを作成する.
+	* @param[in]    : Shape          形状.
+	* @param[in]    : Vertices       頂点.
+	* @param[in]    : Indices        インデックス.
+	* @param[in,out]: UploadRequests アップロード要求.
+	**********************************************************/
 	void CreateMesh(ePrimitiveShape Shape, const std::vector<Vertex>& Vertices, const std::vector<std::uint16_t>& Indices,
 		std::vector<DX12BufferUploadRequest>& UploadRequests);
 
@@ -52,13 +70,9 @@ private:
 	std::array<Mesh, 4> m_Meshes;
 	std::vector<Request> m_Pending;
 
-	// 登録数(最大kMaxInstances)ぶんの定数バッファを256バイト境界で並べて確保する.
-	// 1個の定数バッファをDraw()のループ内で使い回すと、コマンドリスト記録はGPU実行より
-	// 先に全て終わってしまうため、GPU実行時には最後に書き込んだ内容しか残らず
-	// 全インスタンスが最後の1個と同じTransform/Colorで描画される不具合になる
-	// (DebugColliderRenderer.cppの同種コメント参照).
+	// GPU実行中の値を上書きしないよう、定数バッファはインスタンスごとに分ける.
 	static constexpr UINT kMaxInstances = 256;
 	MyComPtr<ID3D12Resource> m_pConstantBuffer;
-	std::uint8_t* m_pMappedConstantBuffer = nullptr;
-	UINT m_ConstantStride = 0; // 1インスタンス分のアラインメント済みバイト数(256の倍数).
+	std::uint8_t* m_pMappedConstantBuffer;
+	UINT m_ConstantStride; // 1インスタンス分のアラインメント済みバイト数(256の倍数).
 };
