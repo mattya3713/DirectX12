@@ -137,6 +137,10 @@ namespace {
 	template <typename T>
 	bool WriteFile(const std::filesystem::path& FilePath, const T& Header, const std::vector<char>& Payload)
 	{
+		if (Payload.size() > static_cast<std::size_t>(std::numeric_limits<std::streamsize>::max()))
+		{
+			return false;
+		}
 		std::ofstream file(FilePath, std::ios::binary | std::ios::trunc);
 		if (!file.is_open())
 		{
@@ -147,7 +151,8 @@ namespace {
 		{
 			file.write(Payload.data(), static_cast<std::streamsize>(Payload.size()));
 		}
-		return file.good();
+		file.close();
+		return !file.fail();
 	}
 
 	// ファイルのマジックとバージョンが対応する形式か確認する.
@@ -230,7 +235,6 @@ bool RuntimeFormatIO::ReadMmat(const std::filesystem::path& FilePath, RuntimeFor
 	std::size_t offset = 0;
 	RuntimeFormat::MmatValues values{};
 	std::uint32_t use_sphere_map = 0;
-	std::uint32_t use_toon_map = 0;
 	if (header.Version == 2)
 	{
 		LegacyMmatValues legacy_values{};

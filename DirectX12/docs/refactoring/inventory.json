@@ -3655,15 +3655,16 @@
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.h",
       "files": [
         "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.h",
-        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.cpp"
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.cpp",
+        "DirectX12/Tools/Tests/RuntimeFormatWriteTest.cpp"
       ],
       "declarations": [],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Public IO function comments updated; Debug/Release x64 ClCompile exit 0 without reported warnings; no runtime or link validation"],
+      "verification": ["Debug/Release x64 ClCompile exit 0 without reported warnings; no game link or runtime validation", "Standalone test passed MMAT/MSTC/MSKN/MCLP write/read and invalid output path; actual close failure not simulated"],
       "commits": [],
-      "exceptions": ["WriteFile checks stream before closing; buffered close failures may be missed; investigate and test", "Payload is allocated before format validation; assess malformed or oversized files separately", "Internal helper functions and all formats require further review"]
+      "exceptions": ["Payload is allocated before format validation; assess malformed or oversized files separately", "Internal helper functions and all formats require further review"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/AnimationPlayback.h",
