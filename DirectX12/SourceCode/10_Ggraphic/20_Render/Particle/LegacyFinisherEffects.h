@@ -505,6 +505,13 @@ private:
 	bool m_FinalTriggered;  // 最終斬撃の開始済み.
 	bool m_SecondBorn;      // 2回目の発生済み.
 	bool m_FinishTriggered; // 締めの開始済み.
+
+	// 全素材の頂点を確保できる上限.
+	static_assert(kMaxQuads >= std::tuple_size_v<decltype(m_Beams)>
+		+ (std::tuple_size_v<decltype(m_Rings)>
+			+ std::tuple_size_v<decltype(m_Finals)> * std::tuple_size_v<decltype(FinalSamples::Rings)>) * 200
+		+ std::tuple_size_v<decltype(m_Finals)> * std::tuple_size_v<decltype(FinalSamples::Particles)>
+		+ std::tuple_size_v<decltype(m_Sparks)> * 2);
 };
 
 static_assert(sizeof(LegacyFinisherEffects) <= 200 * 1024);
