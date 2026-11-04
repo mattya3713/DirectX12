@@ -3560,7 +3560,7 @@
       "discovery": "Declaration, comments and initialization aligned; additional UV and index-width bounds, face vertex references, material draw ranges, parent bone bounds and cycles, file lifetime, short reads, count prechecks, model-info skip bounds and SDEF state on failure addressed; parser body requires further review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Debug/Release PMXParserHeaderTest verifies UV counts 4 and 5, truncated headers, all six index-width fields, vertex index bounds, cumulative material ranges, parent range/self-reference/cycles and SDEF state after successful and failed loads; Debug standalone Cube.pmx load and project Debug/Release ClCompile passed"],
+      "verification": ["Debug/Release PMXParserHeaderTest verifies UV counts 4 and 5, truncated headers, all six index-width fields, vertex index bounds, cumulative material ranges, parent range/self-reference/cycles, UTF-8/UTF-16 bone names, odd-length UTF-16 rejection and SDEF state after successful and failed loads; Debug standalone Cube.pmx load and project Debug/Release ClCompile passed"],
       "commits": ["subject: PMX追加UVの範囲を検証", "subject: PMX本文の読込不足を検出", "subject: PMX読込前に残量を検証", "subject: PMXインデックス幅を検証", "subject: PMX読込失敗時の状態を保持", "subject: PMXの範囲外頂点参照を拒否", "subject: PMX材質の描画範囲を検証", "subject: PMX読込クラスの宣言を整理", "subject: PMX親ボーンの範囲を検証", "subject: PMXボーン階層の循環を検出", "subject: PMXとVMDのボーン名をUTF-8で照合"],
       "exceptions": ["Counts use conservative minimum file-size checks before allocation; file-fitting large counts are not capped. Model-info skip bounds are checked. Sphere texture index is read but unused, UseSphereMap is set for mode 0, and the legacy PMX pixel shader samples sphere texture without checking the flag; visual behavior and supported modes need investigation. Complex assets, GPU rendering and full link remain unverified"]
     },
@@ -4030,8 +4030,8 @@
       "discovery": "Fixed-width names were truncated; fixed by reserving separate terminators. Repeated short-read checks consolidated; loader body needs further review",
       "status": "in_progress",
       "reviewed_classes": ["VMDLoader"],
-      "verification": ["VMDLoaderNameTest reproduces full-length name and header truncation before fixes; every truncation of a test file is rejected before and after short-read consolidation in Debug/Release; project Debug/Release ClCompile passed", "Cube.pmx and LateralMove.vmd had zero name matches before the encoding fix; PMXVMDNameMatchTest passes in Debug/Release after the fix"],
-      "commits": ["subject: VMDの固定長名を末尾まで保持", "subject: VMDヘッダーの固定長文字列を保持", "subject: VMD読込の不足検査を共通化", "subject: PMXとVMDのボーン名をUTF-8で照合"],
+      "verification": ["VMDLoaderNameTest reproduces full-length name and header truncation before fixes; every truncation of a test file is rejected before and after short-read consolidation, and valid/invalid Shift-JIS bone names are checked in Debug/Release; project Debug/Release ClCompile passed", "Cube.pmx and LateralMove.vmd had zero name matches before the encoding fix; PMXVMDNameMatchTest passes in Debug/Release after the fix"],
+      "commits": ["subject: VMDの固定長名を末尾まで保持", "subject: VMDヘッダーの固定長文字列を保持", "subject: VMD読込の不足検査を共通化", "subject: PMXとVMDのボーン名をUTF-8で照合", "subject: PMXとVMDの文字コード境界をテスト"],
       "exceptions": ["VMD bone map keys are UTF-8 while raw frame and morph names remain source bytes. PMX non-bone UTF-16 conversion still uses CP_THREAD_ACP for compatibility with existing texture paths. Other assets, invalid values beyond truncated reads, runtime rendering and full link require review"]
     },
     {

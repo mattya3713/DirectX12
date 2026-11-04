@@ -298,5 +298,34 @@ int main(int argc, char** argv)
 			if (second_parent != 0 || model.Indices.size() != 1 || model.Indices[0] != 42) { return 53; }
 		}
 	}
+	for (int variant = 0; variant < 3; ++variant) {
+		file = nullptr;
+		if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 54; }
+		PMX::Header current{ header };
+		current.Encoding = variant == 1 ? PMX::TextEncodingType::UTF8 : PMX::TextEncodingType::UTF16;
+		const uint32_t empty_sections[8]{};
+		const uint32_t one{ 1 }, zero{};
+		const uint8_t name16[]{ 0xbb, 0x30, 0xf3, 0x30, 0xbf, 0x30, 0xfc, 0x30 };
+		const uint8_t name8[]{ 0xe3, 0x82, 0xbb, 0xe3, 0x83, 0xb3, 0xe3, 0x82, 0xbf, 0xe3, 0x83, 0xbc };
+		const uint32_t length = variant == 1 ? sizeof(name8) : (variant == 2 ? 1u : sizeof(name16));
+		const uint8_t* name = variant == 1 ? name8 : name16;
+		const uint8_t position[12]{}, parent{ 255 };
+		const uint16_t flags{};
+		const bool ok = fwrite(&current, PMX::HEADER_SIZE, 1, file) == 1 &&
+			fwrite(empty_sections, sizeof(empty_sections), 1, file) == 1 &&
+			fwrite(&one, sizeof(one), 1, file) == 1 && fwrite(&length, sizeof(length), 1, file) == 1 &&
+			fwrite(name, length, 1, file) == 1 && fwrite(&zero, sizeof(zero), 1, file) == 1 &&
+			fwrite(position, sizeof(position), 1, file) == 1 && fwrite(&parent, 1, 1, file) == 1 &&
+			fwrite(&zero, sizeof(zero), 1, file) == 1 && fwrite(&flags, sizeof(flags), 1, file) == 1 &&
+			fwrite(position, sizeof(position), 1, file) == 1;
+		const int result = fclose(file);
+		if (!ok || result != 0) { return 55; }
+		try {
+			if (!parser.Load(argv[1], model)) { return 56; }
+			if (variant == 2 || model.Bones.size() != 1 ||
+				model.Bones[0].Name != "\xe3\x82\xbb\xe3\x83\xb3\xe3\x82\xbf\xe3\x83\xbc") { return 57; }
+		}
+		catch (const std::runtime_error&) { if (variant != 2) { return 58; } }
+	}
 	return 0;
 }

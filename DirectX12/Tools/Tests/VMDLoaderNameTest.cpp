@@ -47,5 +47,21 @@ int main(int argc, char** argv)
 		try { VMDLoader::Load(argv[1]); return 11; }
 		catch (const std::runtime_error&) {}
 	}
+	for (bool invalid : { false, true }) {
+		auto encoded = bytes;
+		const unsigned char name[]{ 0x83, 0x5a, 0x83, 0x93, 0x83, 0x5e, 0x81, 0x5b };
+		for (std::size_t i = 0; i < 15; ++i) { encoded[54 + i] = 0; }
+		for (std::size_t i = 0; i < sizeof(name); ++i) { encoded[54 + i] = static_cast<char>(name[i]); }
+		if (invalid) { encoded[54] = static_cast<char>(0x81); encoded[55] = 0; }
+		std::ofstream output{ argv[1], std::ios::binary | std::ios::trunc };
+		output.write(encoded.data(), static_cast<std::streamsize>(encoded.size()));
+		output.close();
+		if (!output) { return 12; }
+		try {
+			const auto decoded = VMDLoader::Load(argv[1]);
+			if (invalid || decoded.BoneKeyFrames.count("\xe3\x82\xbb\xe3\x83\xb3\xe3\x82\xbf\xe3\x83\xbc") != 1) { return 13; }
+		}
+		catch (const std::runtime_error&) { if (!invalid) { return 14; } }
+	}
 	return 0;
 }
