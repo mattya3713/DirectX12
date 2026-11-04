@@ -4178,10 +4178,10 @@
         "Debug and Release old/current CPU probes each match all 18 output rows: shared ownership, normalized paths, replacement, const expiration cleanup, reloading, missing/null loader and exception propagation",
         "Cache layout and constructor/destructor/copy/move traits match baseline in each CPU configuration; default map initialization made explicit in constructor",
         "Author corrected to mattya3713, existing 2026/08/23 date retained; two-argument methods document all arguments and Load return; no unsupported pattern claimed",
-        "UTF-8 BOM verified; git diff --check passed; full game link/runtime not verified"
+        "Debug/Release probes rechecked normalized paths, shared references, unload and expired cleanup; ClCompile passed", "UTF-8 BOM verified; git diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "11d056d"
+        "11d056d", "subject: アセットキャッシュの関数説明を統一"
       ],
       "exceptions": [
         "Constructor remains potentially throwing: actual MSVC unordered_map default construction is not nothrow; no noexcept added to allocation, path conversion or loader paths",
