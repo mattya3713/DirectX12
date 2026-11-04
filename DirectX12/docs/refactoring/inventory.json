@@ -6068,13 +6068,14 @@
     {
       "id": "DirectX12/Tools/DebugBridge/DebugBridgeContractTest.cpp",
       "files": [
+        "DirectX12/Tools/DebugBridge/test_contract_validator.py",
         "DirectX12/Tools/DebugBridge/DebugBridgeContractTest.cpp"
       ],
       "declarations": [],
       "discovery": "Unpaired implementation; manual class/free-function review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Empty/missing sample directory now fails; unreadable JSON is counted as failure. Standalone Debug/Release /W4 compile and valid/empty/missing cases passed; unreadable file not reproduced.", "Validated JSON field types before extraction to avoid exceptions; built standalone /W4 Debug, 8 existing samples passed and 6 malformed samples returned failures without crashing."],
+      "verification": ["Added repeatable regression tests for shipped samples, empty/missing directories and six invalid JSON types; 3 Python tests passed against Debug-built executable.", "Empty/missing sample directory now fails; unreadable JSON is counted as failure. Standalone Debug/Release /W4 compile and valid/empty/missing cases passed; unreadable file not reproduced.", "Validated JSON field types before extraction to avoid exceptions; built standalone /W4 Debug, 8 existing samples passed and 6 malformed samples returned failures without crashing."],
       "commits": [],
       "exceptions": []
     },

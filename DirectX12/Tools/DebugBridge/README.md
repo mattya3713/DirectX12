@@ -1,4 +1,4 @@
-﻿# DebugBridge Tools
+# DebugBridge Tools
 
 DebugBridge Protocol v1 (`docs/debug_bridge_protocol.md`) の共有契約テストと
 C# Editorツールの雛形。ゲーム側のNamed Pipeサーバーは
@@ -26,6 +26,8 @@ DebugBridgeTools.sln         C#ツール用ソリューション(ゲームvcxpro
 ```powershell
 cl /nologo /EHsc /std:c++20 /W4 /I Data\Library tools\DebugBridge\DebugBridgeContractTest.cpp
 .\DebugBridgeContractTest.exe tools\DebugBridge\samples
+$env:SENZAN_CONTRACT_TEST_EXE = (Resolve-Path .\DebugBridgeContractTest.exe).Path
+python tools\DebugBridge\test_contract_validator.py
 ```
 
 ### C# (このディレクトリから)
