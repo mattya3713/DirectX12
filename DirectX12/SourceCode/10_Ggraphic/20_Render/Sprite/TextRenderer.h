@@ -7,10 +7,9 @@
 class SpriteRenderer;
 
 /**********************************************************************************
-* @date      : 2026-08-23.
-* @brief     : FontLoaderのグリフを使った画面空間テキスト描画.
-*            : Sprite2Dパイプラインへグリフ四角形を流し込む薄いレイヤーで、
-*            : 改行・スケール・色に対応する。ローカライズキー版も用意.
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : フォントの文字を画面に描画する.
 **********************************************************************************/
 
 class TextRenderer final
@@ -18,26 +17,49 @@ class TextRenderer final
 public:
 	explicit TextRenderer(SpriteRenderer& Sprites);
 
-	// 既定フォントIDの取得/切替(FontRegistry::Resolveの結果を設定する).
+	// フォントIDの設定.
 	static int  GetActiveFontId() noexcept { return s_ActiveFontId; }
 	static void SetActiveFont(int FontId) noexcept { s_ActiveFontId = FontId; }
 
-	// 直接文字列(UTF-8)を画面座標へ描画する(アクティブフォント使用).
+	/**********************************************************
+	* @brief     : 選択中のフォントで文字列を描画する.
+	* @param[in] : Utf8Text UTF-8文字列.
+	* @param[in] : PosX     横位置.
+	* @param[in] : PosY     縦位置.
+	* @param[in] : Scale    拡大率.
+	* @param[in] : Color    文字色.
+	**********************************************************/
 	void DrawText2D(const std::string& Utf8Text,
 		float PosX, float PosY, float Scale,
 		const DirectX::XMFLOAT4& Color = { 1.0f, 1.0f, 1.0f, 1.0f });
 
-	// 直接文字列(UTF-8)を画面座標へ描画する(フォントID明示).
+	/**********************************************************
+	* @brief     : 指定フォントで文字列を描画する.
+	* @param[in] : FontId   フォントID.
+	* @param[in] : Utf8Text UTF-8文字列.
+	* @param[in] : PosX     横位置.
+	* @param[in] : PosY     縦位置.
+	* @param[in] : Scale    拡大率.
+	* @param[in] : Color    文字色.
+	**********************************************************/
 	void DrawText2D(int FontId, const std::string& Utf8Text,
 		float PosX, float PosY, float Scale,
 		const DirectX::XMFLOAT4& Color = { 1.0f, 1.0f, 1.0f, 1.0f });
 
-	// ローカライズキー版(LocalizationTable::GetText()で文字列を解決してから描画).
+	/**********************************************************
+	* @brief     : キーから文字列を取得して描画する.
+	* @param[in] : FontId フォントID.
+	* @param[in] : Key    ローカライズキー.
+	* @param[in] : PosX   横位置.
+	* @param[in] : PosY   縦位置.
+	* @param[in] : Scale  拡大率.
+	* @param[in] : Color  文字色.
+	**********************************************************/
 	void DrawTextLocalized(int FontId, const std::string& Key,
 		float PosX, float PosY, float Scale,
 		const DirectX::XMFLOAT4& Color = { 1.0f, 1.0f, 1.0f, 1.0f });
 
 private:
-	SpriteRenderer& m_Sprites;
+	SpriteRenderer& m_Sprites; // 文字描画先.
 	static inline int s_ActiveFontId = -1; // -1=FontLoader既定.
 };

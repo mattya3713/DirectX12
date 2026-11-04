@@ -44,15 +44,10 @@ static void RegisterFontDebugCommands()
 	});
 }
 #endif
-#include "99_Utility/Localization/LocalizationTable.h"
-#include "99_Utility/String/String.h"
-#include "99_Utility/Debug/Log/DebugLog.h"
-#include "99_Utility/ServiceLocator/ServiceLocator.h"
-#include "99_Utility/Debug/Imgui/DebugConsole.h"
 
-// コンストラクタ.
+// 初期化.
 TextRenderer::TextRenderer(SpriteRenderer& Sprites)
-	: m_Sprites(Sprites)
+	: m_Sprites { Sprites }
 {
 }
 
@@ -67,6 +62,7 @@ void TextRenderer::DrawText2D(const std::string& Utf8Text,
 	DrawText2D((s_ActiveFontId >= 0) ? s_ActiveFontId : FontLoader::GetDefaultFont(), Utf8Text, PosX, PosY, Scale, Color);
 }
 
+// 指定フォントで文字列を描画する.
 void TextRenderer::DrawText2D(int FontId, const std::string& Utf8Text,
 	float PosX, float PosY, float Scale,
 	const DirectX::XMFLOAT4& Color)

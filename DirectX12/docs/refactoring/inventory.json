@@ -3455,12 +3455,12 @@
       "declarations": [
         "TextRenderer"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "TextRenderer draws glyphs using SpriteRenderer; ScreenText and MainScene callers",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Duplicate includes removed and reference initialization retained; Debug/Release dependent ClCompile passed"],
+      "commits": ["subject: 文字描画の依存と説明を整理"],
+      "exceptions": ["When a drawable glyph has AdvanceX <= 0, fallback advances by Scale squared, unlike the missing/blank glyph paths; actual occurrence and intended behavior require verification", "Graphics and runtime output not tested"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Stage/AstralStageRenderer.h",
