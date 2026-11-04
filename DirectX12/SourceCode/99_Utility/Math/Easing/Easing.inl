@@ -3,10 +3,10 @@
 
 namespace MyEasing {
 
-    // M_PIはdouble型のため、float演算の中でそのまま使うと式全体がdoubleに昇格し、
-    // Out(T=float等)への代入でC4244(double→float)警告が大量に出る. float版を用意して使い回す.
+    // float演算に使う円周率.
     constexpr float PI_F = static_cast<float>(M_PI);
 
+    // 種類に応じて補間.
     template<typename T>
     void UpdateEasing(Type Type, float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -47,6 +47,7 @@ namespace MyEasing {
         }
     }
 
+    // イージング名を取得.
     const char* GetEasingTypeName(MyEasing::Type type)
     {
         switch (type)
@@ -86,6 +87,7 @@ namespace MyEasing {
         }
     }
 
+    // 等速で補間.
     template<typename T>
     void Liner(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -93,12 +95,14 @@ namespace MyEasing {
         Out = Start + (End - Start) * t;
     }
 
+    // 正弦で加速.
     template<typename T>
     void InSine(float Time, float MaxTime, T Start, T End, T& Out) {
         float t{ Time / MaxTime };
         Out = Start + (End - Start) * (1 - std::cos(t * (PI_F * 0.5f)));
     }
 
+    // 正弦で減速.
     template<typename T>
     void OutSine(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -106,6 +110,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * std::sin(t * (PI_F * 0.5f));
     }
 
+    // 正弦で加減速.
     template<typename T>
     void InOutSine(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -113,6 +118,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * (-(std::cos(PI_F * t) - 1) * 0.5f);
     }
 
+    // 2乗で加速.
     template<typename T>
     void InQuad(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -120,6 +126,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * t * t;
     }
 
+    // 2乗で減速.
     template<typename T>
     void OutQuad(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -127,6 +134,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * t * (2 - t);
     }
 
+    // 2乗で加減速.
     template<typename T>
     void InOutQuad(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -135,6 +143,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * (-1 + (4 - 2 * t) * t);
     }
 
+    // 3乗で加速.
     template<typename T>
     void InCubic(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -142,6 +151,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * t * t * t;
     }
 
+    // 3乗で減速.
     template<typename T>
     void OutCubic(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -150,6 +160,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * (t * t * t + 1);
     }
 
+    // 3乗で加減速.
     template<typename T>
     void InOutCubic(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -159,6 +170,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * (t * t * t * 4 + 1);
     }
 
+    // 4乗で加速.
     template<typename T>
     void InQuart(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -166,6 +178,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * t * t * t * t;
     }
 
+    // 4乗で減速.
     template<typename T>
     void OutQuart(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -174,6 +187,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * (1 - t * t * t * t);
     }
 
+    // 4乗で加減速.
     template<typename T>
     void InOutQuart(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -183,6 +197,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * (1 - 8 * t * t * t * t);
     }
 
+    // 5乗で加速.
     template<typename T>
     void InQuint(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -190,6 +205,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * t * t * t * t * t;
     }
 
+    // 5乗で減速.
     template<typename T>
     void OutQuint(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -198,6 +214,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * (t * t * t * t * t + 1);
     }
 
+    // 5乗で加減速.
     template<typename T>
     void InOutQuint(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -207,6 +224,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * (t * t * t * t * t * 16 + 1);
     }
 
+    // 指数関数で加速.
     template<typename T>
     void InExpo(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -214,6 +232,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * (t == 0 ? 0 : std::pow(2.0f, 10 * (t - 1)));
     }
 
+    // 指数関数で減速.
     template<typename T>
     void OutExpo(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -221,6 +240,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * (t == 1 ? 1 : 1 - std::pow(2.0f, -10 * t));
     }
 
+    // 指数関数で加減速.
     template<typename T>
     void InOutExpo(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -231,6 +251,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * 0.5f * (2 - std::pow(2.0f, -10 * (2 * t - 1)));
     }
 
+    // 円弧で加速.
     template<typename T>
     void InCirc(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -238,6 +259,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * (1 - std::sqrt(1 - t * t));
     }
 
+    // 円弧で減速.
     template<typename T>
     void OutCirc(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -246,6 +268,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * std::sqrt(1 - t * t);
     }
 
+    // 円弧で加減速.
     template<typename T>
     void InOutCirc(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -255,6 +278,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * 0.5f * (std::sqrt(1 - t * t) + 1);
     }
 
+    // 始点を越えてから進む.
     template<typename T>
     void InBack(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -263,6 +287,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * t * t * ((s + 1) * t - s);
     }
 
+    // 終点を越えてから戻る.
     template<typename T>
     void OutBack(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -272,6 +297,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * (t * t * ((s + 1) * t + s) + 1);
     }
 
+    // 両端を越えてから戻る.
     template<typename T>
     void InOutBack(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -286,6 +312,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * 0.5f * (t * t * ((s + 1) * t + s) + 2);
     }
 
+    // 始点で振動してから進む.
     template<typename T>
     void InElastic(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -295,6 +322,7 @@ namespace MyEasing {
         Out = Start - (End - Start) * std::pow(2.0f, 10 * (t - 1)) * std::sin((t - 1.1f) * 5 * PI_F);
     }
 
+    // 終点で振動してから止まる.
     template<typename T>
     void OutElastic(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -304,6 +332,7 @@ namespace MyEasing {
         Out = Start + (End - Start) * std::pow(2.0f, -10 * t) * std::sin((t - 0.1f) * 5 * PI_F) + (End - Start);
     }
 
+    // 両端で振動する.
     template<typename T>
     void InOutElastic(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -321,6 +350,7 @@ namespace MyEasing {
         }
     }
 
+    // 始点で跳ねてから進む.
     template<typename T>
     void InBounce(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -329,6 +359,7 @@ namespace MyEasing {
         Out = Start + End - Emp;
     }
 
+    // 終点で跳ねてから止まる.
     template<typename T>
     void OutBounce(float Time, float MaxTime, T Start, T End, T& Out)
     {
@@ -350,6 +381,7 @@ namespace MyEasing {
         }
     }
 
+    // 両端で跳ねる.
     template<typename T>
     void InOutBounce(float Time, float MaxTime, T Start, T End, T& Out)
     {
