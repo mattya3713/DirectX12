@@ -434,6 +434,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h",
       "files": [
+        "DirectX12/Tools/Tests/RunPlayerClearanceEnvTest.ps1",
         "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h",
         "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.cpp"
       ],
@@ -443,7 +444,7 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Consolidated three clearance environment flag readers; 20 mock length/value combinations matched previous return and warning behavior, Debug/Release game ClCompile passed. Gameplay not run.", "Reviewed Player header entry points and aligned paired movement, run-speed and debug getter/setter comments; header code unchanged and BOM verified."],
+      "verification": ["Fixed regression from 3fa6771a: unset clearance flags now retain their original true defaults. Regression test checks both initial values and 40 combinations in Debug/Release; game ClCompile passed.", "Consolidated clearance flag readers in 3fa6771a; original test wrongly assumed false defaults and missed unset-variable regression, corrected in subsequent change. Gameplay not run.", "Reviewed Player header entry points and aligned paired movement, run-speed and debug getter/setter comments; header code unchanged and BOM verified."],
       "commits": [],
       "exceptions": ["Player implementation, collider lifetime, state transitions, remaining header conventions and gameplay behavior remain to be reviewed."]
     },

@@ -58,10 +58,11 @@ namespace {
 	constexpr float kDodgeYawBlendSec = DodgeRootMotion::EntryBlendDuration;
 
 	// 足元補正の比較フラグを環境変数から取得.
-	bool ReadClearanceCompare(const char* Name, const char* Warning)
+	bool ReadClearanceCompare(const char* Name, const char* Warning, bool Default)
 	{
 		char value[4]{};
 		const DWORD length = GetEnvironmentVariableA(Name, value, 4);
+		if (length == 0) { return Default; }
 		if (length == 1 && value[0] == '1') { return true; }
 		if (length != 0 && !(length == 1 && value[0] == '0')) { OutputDebugStringA(Warning); }
 		return false;
@@ -101,11 +102,11 @@ Player::Player()
 	}
 
 	m_IsCombatFootClearanceCompare = ReadClearanceCompare(
-		"SENZAN_COMBAT_FOOT_CLEARANCE_COMPARE", "SENZAN_COMBAT_FOOT_CLEARANCE_COMPARE: invalid value, disabled.\n");
+		"SENZAN_COMBAT_FOOT_CLEARANCE_COMPARE", "SENZAN_COMBAT_FOOT_CLEARANCE_COMPARE: invalid value, disabled.\n", m_IsCombatFootClearanceCompare);
 	m_IsRunEntryClearanceCompare = ReadClearanceCompare(
-		"SENZAN_RUN_ENTRY_CLEARANCE_COMPARE", "SENZAN_RUN_ENTRY_CLEARANCE_COMPARE: invalid value, disabled.\n");
+		"SENZAN_RUN_ENTRY_CLEARANCE_COMPARE", "SENZAN_RUN_ENTRY_CLEARANCE_COMPARE: invalid value, disabled.\n", m_IsRunEntryClearanceCompare);
 	m_IsRunStopClearanceCompare = ReadClearanceCompare(
-		"SENZAN_RUN_STOP_CLEARANCE_COMPARE", "SENZAN_RUN_STOP_CLEARANCE_COMPARE: invalid value, disabled.\n");
+		"SENZAN_RUN_STOP_CLEARANCE_COMPARE", "SENZAN_RUN_STOP_CLEARANCE_COMPARE: invalid value, disabled.\n", m_IsRunStopClearanceCompare);
 
 	m_DamageCollider.SetMyMask(eCollisionGroup::PlayerDamage);
 	m_DamageCollider.SetTargetMask(eCollisionGroup::EnemyAttack);
