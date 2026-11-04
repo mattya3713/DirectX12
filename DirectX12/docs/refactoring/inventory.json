@@ -3113,6 +3113,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/70_Physics/PhysicsBody.h",
       "files": [
+        "DirectX12/Tools/Tests/PhysicsBodyTest.cpp",
         "DirectX12/SourceCode/00_Game/70_Physics/PhysicsBody.h",
         "DirectX12/SourceCode/00_Game/70_Physics/PhysicsBody.cpp"
       ],
@@ -3120,7 +3121,7 @@
         "PhysicsBody"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "PhysicsBody"
       ],
@@ -3131,15 +3132,18 @@
         "No derived classes found; final added, existing copy prohibition and noexcept retained",
         "Standalone header compile without PCH /std:c++20 /W3 /WX passed",
         "Author changed Coder to mattya3713 per latest explicit instruction; original date retained",
+        "Real PhysicsBodyTest checks initial velocity, gravity, damping, integration and split-step horizontal damping in Debug/Release /W4 /WX; game runtime not tested.",
         "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified"
       ],
       "commits": [
-        "01e6794"
+        "01e6794",
+        "subject: 吹き飛び物理の計算を検証"
       ],
       "exceptions": [
         "stdafx.h remains first in cpp because Win32 configurations use PCH without forced include; self-header-first rule cannot be applied uniformly without build configuration changes",
         "Existing borrowed velocity reference retained; 16-byte guideline is not a mandatory ABI rewrite",
-        "No formal design pattern tag added merely for member composition"
+        "No formal design pattern tag added merely for member composition",
+        "Behavior for negative or non-finite time and damping parameters remains unspecified and unchanged"
       ]
     },
     {
