@@ -16,7 +16,7 @@
 class LegacyDodgeImpact final
 {
 public:
-	static constexpr std::size_t kSpriteCount = 21;
+	static constexpr std::size_t SPRITE_COUNT = 21;
 
 	LegacyDodgeImpact() noexcept
 		: m_Sprites  {}
@@ -101,14 +101,14 @@ public:
 	{
 		if (!m_IsActive || !std::isfinite(DeltaTime) || DeltaTime <= 0.0f)
 			return;
-		m_Elapsed = (std::min)(kEndSeconds, m_Elapsed + static_cast<double>(DeltaTime));
-		if (m_Elapsed >= kEndSeconds)
+		m_Elapsed = (std::min)(END_SECONDS, m_Elapsed + static_cast<double>(DeltaTime));
+		if (m_Elapsed >= END_SECONDS)
 			m_IsActive = false;
 	}
 
 	void Clear() noexcept { *this = LegacyDodgeImpact{}; }
 	bool IsActive() const noexcept { return m_IsActive; }
-	static bool IsGlow(std::size_t SpriteIndex) noexcept { return SpriteIndex < kSpriteCount && SpriteIndex % 7 == 2; }
+	static bool IsGlow(std::size_t SpriteIndex) noexcept { return SpriteIndex < SPRITE_COUNT && SpriteIndex % 7 == 2; }
 
 	/**********************************************************
 	* @brief      : スプライトの頂点と色を取得する.
@@ -122,7 +122,7 @@ public:
 	bool WriteQuad(std::size_t SpriteIndex, const DirectX::XMFLOAT3& CameraRight,
 		const DirectX::XMFLOAT3& CameraUp, DirectX::XMFLOAT3 (&Corners)[4], DirectX::XMFLOAT4& Color) const noexcept
 	{
-		if (!m_IsActive || SpriteIndex >= kSpriteCount)
+		if (!m_IsActive || SpriteIndex >= SPRITE_COUNT)
 			return false;
 		const Sprite& sprite = m_Sprites[SpriteIndex];
 		const double age = m_Elapsed * 120.0 - sprite.Birth;
@@ -185,12 +185,16 @@ public:
 private:
 	struct Sprite
 	{
-		double Birth = 0.0, Life = 0.0;
-		float Width = 0.0f, HeightFactor = 0.0f, Roll = 0.0f;
-		DirectX::XMFLOAT4 StartColor{}, EndColor{};
+		double Birth = 0.0;        // 発生時刻(120fps基準).
+		double Life = 0.0;         // 寿命(120fps基準).
+		float Width = 0.0f;        // 幅.
+		float HeightFactor = 0.0f; // 高さの変化量.
+		float Roll = 0.0f;         // 回転角(ラジアン).
+		DirectX::XMFLOAT4 StartColor{}; // 開始色.
+		DirectX::XMFLOAT4 EndColor{};   // 終了色.
 	};
-	static constexpr double kEndSeconds = 95.02 / 120.0;
-	static constexpr double kRadians = 3.14159265358979323846 / 180.0;
+	static constexpr double END_SECONDS = 95.02 / 120.0;
+	static constexpr double RADIANS_PER_DEGREE = 3.14159265358979323846 / 180.0;
 	static bool Finite(const DirectX::XMFLOAT3& Value) noexcept
 	{
 		return std::isfinite(Value.x) && std::isfinite(Value.y) && std::isfinite(Value.z);
@@ -269,8 +273,8 @@ private:
 	static double Ease(double T, double StartSlope, double EndSlope) noexcept
 	{
 		const double t = std::clamp(T, 0.0, 1.0);
-		const double a0 = std::tan((45.0 + StartSlope) * kRadians);
-		const double a1 = std::tan((45.0 + EndSlope) * kRadians);
+		const double a0 = std::tan((45.0 + StartSlope) * RADIANS_PER_DEGREE);
+		const double a1 = std::tan((45.0 + EndSlope) * RADIANS_PER_DEGREE);
 		return ((a0 + a1 - 2.0) * t + 3.0 - 2.0 * a0 - a1) * t * t + a0 * t;
 	}
 	/**********************************************************
@@ -304,7 +308,7 @@ private:
 		return { A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0] };
 	}
 private:
-	std::array<Sprite, kSpriteCount> m_Sprites; // スプライトの設定.
+	std::array<Sprite, SPRITE_COUNT> m_Sprites; // スプライトの設定.
 	std::array<DirectX::XMFLOAT3, 3> m_Offsets; // 発生位置のずれ.
 	DirectX::XMFLOAT3 m_Start;    // 開始位置.
 	DirectX::XMFLOAT3 m_Target;   // 移動先.

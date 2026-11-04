@@ -19,7 +19,7 @@ int main()
 	if (impact.WriteQuad(0, right, up, corners, color)) { return 4; }
 	impact.Update(0.7f);
 	if (!impact.WriteQuad(0, right, up, corners, color)) { return 5; }
-	if (impact.WriteQuad(LegacyDodgeImpact::kSpriteCount, right, up, corners, color)) { return 6; }
+	if (impact.WriteQuad(LegacyDodgeImpact::SPRITE_COUNT, right, up, corners, color)) { return 6; }
 	if (impact.WriteQuad(0, right, right, corners, color)) { return 7; }
 	impact.Update(1.0f);
 	if (impact.IsActive()) { return 8; }

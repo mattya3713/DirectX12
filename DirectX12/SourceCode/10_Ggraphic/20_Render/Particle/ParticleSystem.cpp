@@ -461,7 +461,7 @@ void ParticleSystem::DrawLegacyDodgeWave(SpriteRenderer& Renderer, const DirectX
 	const std::array<ID3D12Resource*, 2> textures{ m_pLegacyHitLine, m_pLegacyHitGlow };
 	for (std::size_t material = 0; material < textures.size(); ++material) {
 		std::size_t vertices = 0;
-		for (std::size_t sprite = 0; sprite < LegacyDodgeImpact::kSpriteCount; ++sprite) {
+		for (std::size_t sprite = 0; sprite < LegacyDodgeImpact::SPRITE_COUNT; ++sprite) {
 			if (LegacyDodgeImpact::IsGlow(sprite) != (material == 1)) { continue; }
 			DirectX::XMFLOAT3 corners[4];
 			DirectX::XMFLOAT4 color;
