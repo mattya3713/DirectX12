@@ -195,6 +195,13 @@ private:
 	{
 		return std::isfinite(Value.x) && std::isfinite(Value.y) && std::isfinite(Value.z);
 	}
+	/**********************************************************
+	* @brief     : 衝撃の発生条件を確認する.
+	* @param[in] : StartPosition 開始位置.
+	* @param[in] : Target        移動先.
+	* @param[in] : Scale         大きさ.
+	* @return    : 発生可能ならtrue.
+	**********************************************************/
 	static bool ValidSpawn(const DirectX::XMFLOAT3& StartPosition, const DirectX::XMFLOAT3& Target, float Scale) noexcept
 	{
 		if (!Finite(StartPosition) || !Finite(Target) || !std::isfinite(Scale) || Scale <= 0.0f ||
@@ -218,18 +225,47 @@ private:
 		State ^= State << 5;
 		return State;
 	}
+	/**********************************************************
+	* @brief         : 指定範囲の乱数を取得する.
+	* @param[in,out] : State 乱数の状態.
+	* @param[in]     : Low   下限.
+	* @param[in]     : High  上限.
+	* @return        : 生成した値.
+	**********************************************************/
 	static float Range(std::uint32_t& State, float Low, float High) noexcept
 	{
 		return Low + (High - Low) * (static_cast<float>(NextRandom(State) >> 8) / 16777215.0f);
 	}
+	/**********************************************************
+	* @brief         : 色成分用の整数乱数を取得する.
+	* @param[in,out] : State 乱数の状態.
+	* @param[in]     : Low   下限.
+	* @param[in]     : High  上限.
+	* @return        : 生成した値.
+	**********************************************************/
 	static float Channel(std::uint32_t& State, std::uint32_t Low, std::uint32_t High) noexcept
 	{
 		return static_cast<float>(Low + NextRandom(State) % (High - Low + 1u));
 	}
+	/**********************************************************
+	* @brief     : 0～255の色成分を正規化する.
+	* @param[in] : R 赤.
+	* @param[in] : G 緑.
+	* @param[in] : B 青.
+	* @param[in] : A 不透明度.
+	* @return    : 正規化した色.
+	**********************************************************/
 	static DirectX::XMFLOAT4 Rgba(float R, float G, float B, float A) noexcept
 	{
 		return { R / 255.0f, G / 255.0f, B / 255.0f, A / 255.0f };
 	}
+	/**********************************************************
+	* @brief     : 色の補間係数を求める.
+	* @param[in] : T          補間位置.
+	* @param[in] : StartSlope 開始時の傾き(度).
+	* @param[in] : EndSlope   終了時の傾き(度).
+	* @return    : 補間係数.
+	**********************************************************/
 	static double Ease(double T, double StartSlope, double EndSlope) noexcept
 	{
 		const double t = std::clamp(T, 0.0, 1.0);
@@ -237,6 +273,13 @@ private:
 		const double a1 = std::tan((45.0 + EndSlope) * kRadians);
 		return ((a0 + a1 - 2.0) * t + 3.0 - 2.0 * a0 - a1) * t * t + a0 * t;
 	}
+	/**********************************************************
+	* @brief     : 色成分を補間する.
+	* @param[in] : Start 開始値.
+	* @param[in] : End   終了値.
+	* @param[in] : T     補間係数.
+	* @return    : 補間結果.
+	**********************************************************/
 	static float Lerp(float Start, float End, double T) noexcept
 	{
 		return static_cast<float>(static_cast<double>(Start) + (static_cast<double>(End) - Start) * T);
@@ -250,6 +293,12 @@ private:
 			component /= length;
 		return true;
 	}
+	/**********************************************************
+	* @brief     : 3次元ベクトルの外積を求める.
+	* @param[in] : A 左辺.
+	* @param[in] : B 右辺.
+	* @return    : 外積.
+	**********************************************************/
 	static std::array<double, 3> Cross(const std::array<double, 3>& A, const std::array<double, 3>& B) noexcept
 	{
 		return { A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0] };

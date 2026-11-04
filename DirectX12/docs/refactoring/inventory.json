@@ -3281,12 +3281,12 @@
         "LegacyDodgeImpact",
         "Sprite"
       ],
-      "discovery": "Impact initialization, spawn validation, generated geometry and copy usage reviewed; helper conventions remain",
+      "discovery": "Impact initialization, spawn validation, generated geometry, copy usage and helper documentation reviewed; constant and Sprite conventions remain",
       "status": "in_progress",
       "reviewed_classes": ["LegacyDodgeImpact"],
       "verification": ["LegacyDodgeImpactTest checks invalid spawn, RNG preservation, copy, quad output and expiry; Debug/Release ClCompile"],
-      "commits": ["subject: 回避衝撃エフェクトの初期化を整理"],
-      "exceptions": ["Copy preserved for ParticleSystem and atomic spawn setup; Sprite remains an aggregate; helper documentation and constants still to review; GPU rendering and appearance not verified"]
+      "commits": ["subject: 回避衝撃エフェクトの初期化を整理", "subject: 回避衝撃の内部関数コメントを整理"],
+      "exceptions": ["Copy preserved for ParticleSystem and atomic spawn setup; Sprite remains an aggregate; constants and Sprite conventions still to review; GPU rendering and appearance not verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/LegacyDodgeWave.h",
