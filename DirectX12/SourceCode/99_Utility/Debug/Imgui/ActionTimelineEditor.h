@@ -50,7 +50,7 @@ public:
 	// 編集データを一括差し替える(Undo/Redoコマンドから履歴復元に使う).
 	void ApplySettings(const SettingsData& Data);
 
-	// 編集中データの取得(デバッグ表示・単体テスト用).
+	// 編集中データの取得.
 	const SettingsData& GetSettings() const noexcept { return m_Data; }
 
 	// 数値直接入力等でドラッグ編集と異なる範囲外の値になった場合、同じ制約へ

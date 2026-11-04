@@ -327,11 +327,11 @@ void ActionTimelineEditor::DrawTimeline(MmdlActor& Actor)
 		const float x = time_to_x(tick);
 		draw->AddLine(ImVec2(x, origin.y + kBarHeight - 6.0f), ImVec2(x, origin.y + kBarHeight), IM_COL32(90, 90, 90, 255));
 		if (static_cast<int>(tick * 10.0f + 0.5f) % 5 == 0)
-	{
-		char text[16] = {};
-		snprintf(text, sizeof(text), "%.1fs", tick);
-		draw->AddText(ImVec2(x + 2.0f, origin.y + kBarHeight - 14.0f), IM_COL32(150, 150, 150, 255), text);
-	}
+		{
+			char text[16] = {};
+			snprintf(text, sizeof(text), "%.1fs", tick);
+			draw->AddText(ImVec2(x + 2.0f, origin.y + kBarHeight - 14.0f), IM_COL32(150, 150, 150, 255), text);
+		}
 	}
 
 	// ComboStartTime/MinComboTransTimeのマーカー(上から下への縦線).
@@ -373,7 +373,7 @@ void ActionTimelineEditor::DrawTimeline(MmdlActor& Actor)
 		ImGuiManager::Text(scrub_text);
 	}
 
-	// ドラッグ開始(押した場所で操作種別を決める. ハンドル>マーカー>区間本体>スクラブの優先順).
+	// 区間を先頭から調べ、右端または区間内を選択する. 該当しなければマーカー、スクラブの順で選択する.
 	if (is_hovered && ImGui::IsMouseClicked(0))
 	{
 		const float t = x_to_time(io.MousePos.x);
