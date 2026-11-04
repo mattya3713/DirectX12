@@ -75,11 +75,11 @@ private:
 	// ターゲットへの角度を算出(度、0度は+Z).
 	float AngleToTargetDeg() const noexcept;
 
-	/**
-	 * @brief 最短方向へ旋回する.
-	 * @param TargetAngleDeg : 目標角度(度).
-	 * @param SpeedDegPerSec : 旋回速度(度/秒).
-	 */
+	/**********************************************************
+	* @brief     : 最短方向へ旋回する.
+	* @param[in] : TargetAngleDeg 目標角度(度).
+	* @param[in] : SpeedDegPerSec 旋回速度(度/秒).
+	**********************************************************/
 	void RotateToTarget(float TargetAngleDeg, float SpeedDegPerSec) noexcept;
 
 	// フェーズを切り替えてログ出力.

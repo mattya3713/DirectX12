@@ -4276,10 +4276,10 @@
         "ePhase saved meanings Idle/Chase/Attack remain 0/1/2, width explicitly uint8_t and unused _MAX=3; tracked references limited to this demo implementation, no serialized/external usage found",
         "Attack active-window getter expression unchanged when moved to implementation with its private time constants; NodeBase forward-declared and destructor remains out of line",
         "Missing author/date completed from introduction 1330402 (2026/08/23); short comments replace obsolete assurances about current FSM equivalence; function definitions follow header order",
-        "UTF-8 BOM and git diff --check passed; CPU executables link successfully, full game link/runtime not verified"
+        "Debug/Release CPU probes rechecked chase, loss, attack window and project ClCompile", "UTF-8 BOM and git diff --check passed; CPU executables link successfully, full game link/runtime not verified"
       ],
       "commits": [
-        "fbf7981"
+        "fbf7981", "subject: デモ敵AIの初期化と関数説明を整理"
       ],
       "exceptions": [
         "Phase enum width changes int to uint8_t; all tracked consumers rebuilt, no binary ABI compatibility claim despite unchanged object size",

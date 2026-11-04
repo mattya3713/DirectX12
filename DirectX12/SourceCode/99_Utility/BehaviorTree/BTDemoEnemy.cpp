@@ -89,17 +89,17 @@ void BTDemoEnemy::BuildTree()
 	m_upRoot = std::make_unique<RootNode>();
 
 	// 攻撃・追跡・待機の順に評価する.
-	RootNode& root = *static_cast<RootNode*>(m_upRoot.get());
+	RootNode& root{ *static_cast<RootNode*>(m_upRoot.get()) };
 
-	SelectorNode& selector = root.AddChild<SelectorNode>();
+	SelectorNode& selector{ root.AddChild<SelectorNode>() };
 
 	// 攻撃中はRunningで再開位置を保つため、範囲外でも中断しない.
-	SequenceNode& seq_attack = selector.AddChild<SequenceNode>();
+	SequenceNode& seq_attack{ selector.AddChild<SequenceNode>() };
 	seq_attack.AddChild<ActionNode>([this] { return CondInAttackRange(); });
 	seq_attack.AddChild<ActionNode>([this] { return TickAttack(); });
 
 	// 追跡は毎回完了させ、次の更新で攻撃範囲を再評価する.
-	SequenceNode& seq_chase = selector.AddChild<SequenceNode>();
+	SequenceNode& seq_chase{ selector.AddChild<SequenceNode>() };
 	seq_chase.AddChild<ActionNode>([this] { return CondCanChase(); });
 	seq_chase.AddChild<ActionNode>([this] { return TickChase(); });
 
@@ -123,7 +123,7 @@ NodeStatus BTDemoEnemy::TickChase() noexcept
 	RotateToTarget(AngleToTargetDeg(), CHASE_ROTATE_SPEED);
 
 	// 向いている方向へ前進.
-	const float speed_and_delta = MOVE_SPEED * m_DeltaTime;
+	const float speed_and_delta{ MOVE_SPEED * m_DeltaTime };
 	m_Position.x += std::sinf(m_YawRad) * speed_and_delta;
 	m_Position.z += std::cosf(m_YawRad) * speed_and_delta;
 
@@ -165,7 +165,7 @@ NodeStatus BTDemoEnemy::CondInAttackRange() noexcept
 NodeStatus BTDemoEnemy::CondCanChase() noexcept
 {
 	// 追跡中だけロスト範囲まで追い、それ以外は索敵範囲で判断する.
-	const float distance_sq = DistanceSqToTargetXZ();
+	const float distance_sq{ DistanceSqToTargetXZ() };
 
 	if (distance_sq <= AGGRO_RANGE * AGGRO_RANGE) { return NodeStatus::Success; }
 	if (m_Phase == ePhase::Chase && distance_sq <= LOSE_RANGE * LOSE_RANGE) { return NodeStatus::Success; }
@@ -176,8 +176,8 @@ NodeStatus BTDemoEnemy::CondCanChase() noexcept
 // XZ距離の2乗を算出.
 float BTDemoEnemy::DistanceSqToTargetXZ() const noexcept
 {
-	const float dx = m_TargetPos.x - m_Position.x;
-	const float dz = m_TargetPos.z - m_Position.z;
+	const float dx{ m_TargetPos.x - m_Position.x };
+	const float dz{ m_TargetPos.z - m_Position.z };
 
 	return dx * dx + dz * dz;
 }
@@ -185,8 +185,8 @@ float BTDemoEnemy::DistanceSqToTargetXZ() const noexcept
 // ターゲットへの角度を算出.
 float BTDemoEnemy::AngleToTargetDeg() const noexcept
 {
-	const float dx = m_TargetPos.x - m_Position.x;
-	const float dz = m_TargetPos.z - m_Position.z;
+	const float dx{ m_TargetPos.x - m_Position.x };
+	const float dz{ m_TargetPos.z - m_Position.z };
 
 	// +Zを0度として角度を求める.
 	return std::atan2f(dx, dz) * (180.0f / DirectX::XM_PI);
@@ -195,14 +195,14 @@ float BTDemoEnemy::AngleToTargetDeg() const noexcept
 // 最短方向への旋回.
 void BTDemoEnemy::RotateToTarget(float TargetAngleDeg, float SpeedDegPerSec) noexcept
 {
-	const float target_rad = DirectX::XMConvertToRadians(TargetAngleDeg);
+	const float target_rad{ DirectX::XMConvertToRadians(TargetAngleDeg) };
 
 	// 角度差を[-π, π]へ収める.
-	float diff_rad = std::fmodf(target_rad - m_YawRad + DirectX::XM_PI, DirectX::XM_2PI);
+	float diff_rad{ std::fmodf(target_rad - m_YawRad + DirectX::XM_PI, DirectX::XM_2PI) };
 	if (diff_rad < 0.0f) { diff_rad += DirectX::XM_2PI; }
 	diff_rad -= DirectX::XM_PI;
 
-	const float max_step_rad = DirectX::XMConvertToRadians(SpeedDegPerSec) * m_DeltaTime;
+	const float max_step_rad{ DirectX::XMConvertToRadians(SpeedDegPerSec) * m_DeltaTime };
 
 	if (std::fabs(diff_rad) <= max_step_rad) {
 		m_YawRad = target_rad;
