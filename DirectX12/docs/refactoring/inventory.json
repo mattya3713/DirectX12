@@ -3580,6 +3580,17 @@
       "exceptions": ["Test covers one bone, one position key, missing file and unterminated quoted string after a valid mesh; other malformed input, complex animation, runtime model display and full link not verified"]
     },
     {
+      "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/XParser.cpp#Tokenizer",
+      "files": ["DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/XParser.cpp"],
+      "declarations": ["Tokenizer"],
+      "discovery": "Internal tokenizer initialization and ownership reviewed; numeric and block parsing behavior still requires review",
+      "status": "in_progress",
+      "reviewed_classes": ["Tokenizer"],
+      "verification": ["XParserReloadTest passed Debug/Release, including quoted string failure; project Debug/Release ClCompile passed"],
+      "commits": ["subject: Xモデル字句解析の初期化を整理"],
+      "exceptions": ["Other malformed numeric values and block termination not verified; runtime model display and full link not verified"]
+    },
+    {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverter.h",
       "files": [
         "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverter.h",

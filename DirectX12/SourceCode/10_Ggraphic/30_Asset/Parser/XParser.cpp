@@ -13,16 +13,22 @@
 
 namespace {
 
-	// 空白・;・,で区切る. 波括弧は単独トークン、クォート内は分割しない.
-	class Tokenizer
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/11.
+	* @brief     : Xファイルの文字列をトークンに分ける.
+	**********************************************************************************/
+	class Tokenizer final
 	{
 	public:
 		explicit Tokenizer(std::string Source) noexcept
 			: m_Source { std::move(Source) }
+			, m_Pos    { 0 }
 		{
 		}
 
-		// 次のトークンを取得する(ファイル終端ならfalseを返す).
+		// 空白・区切り文字で分割し、波括弧と引用文字列は個別に読む.
+		// ファイル終端ならfalseを返す.
 		bool Next(std::string& OutToken)
 		{
 			SkipSeparatorsAndComments();
@@ -58,14 +64,14 @@ namespace {
 
 		float NextFloat()
 		{
-			std::string token;
+			std::string token{};
 			Next(token);
 			return std::strtof(token.c_str(), nullptr);
 		}
 
 		uint32_t NextUInt()
 		{
-			std::string token;
+			std::string token{};
 			Next(token);
 			return static_cast<uint32_t>(std::strtoul(token.c_str(), nullptr, 10));
 		}
@@ -73,8 +79,8 @@ namespace {
 		// 直前に読み取った"{"に対応する"}"まで、中身を無視して読み飛ばす.
 		void SkipBlock()
 		{
-			int depth = 1;
-			std::string token;
+			int depth{ 1 };
+			std::string token{};
 			while (depth > 0 && Next(token))
 			{
 				if (token == "{") { ++depth; }
@@ -105,8 +111,9 @@ namespace {
 			}
 		}
 
-		std::string m_Source;
-		size_t      m_Pos = 0;
+	private:
+		std::string m_Source; // 読み込む文字列.
+		size_t      m_Pos;    // 次に読む位置.
 	};
 
 	// ブロック種別を読み終えた位置から、名前と中身を読み飛ばす.
