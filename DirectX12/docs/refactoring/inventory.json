@@ -3471,7 +3471,7 @@
       "discovery": "TextRenderer draws glyphs using SpriteRenderer; ScreenText and MainScene callers",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Removed unused D3D12/math includes and redundant debug comment; Debug/Release ClCompile passed. Glyph advance derives from GDI gmCellIncX; zero-advance semantics remain unresolved.", "Windows GDI with Meiryo 32px returned U+200D width 6, height 33, advance 0 and a nonempty bitmap; atlas placement and rendered result unverified", "Duplicate includes removed and reference initialization retained; Debug/Release dependent ClCompile passed"],
+      "verification": ["Deleted copying of the sprite-bound renderer and placed font accessors after drawing methods; call sites use owned instance or references and Debug/Release ClCompile passed.", "Removed unused D3D12/math includes and redundant debug comment; Debug/Release ClCompile passed. Glyph advance derives from GDI gmCellIncX; zero-advance semantics remain unresolved.", "Windows GDI with Meiryo 32px returned U+200D width 6, height 33, advance 0 and a nonempty bitmap; atlas placement and rendered result unverified", "Duplicate includes removed and reference initialization retained; Debug/Release dependent ClCompile passed"],
       "commits": ["subject: 文字送り幅の調査結果を記録", "subject: 文字描画の依存と説明を整理"],
       "exceptions": ["Drawable glyph with AdvanceX <= 0 uses Scale squared, unlike missing/blank glyph paths; zero-advance characters may need distinct treatment, so intended behavior remains unresolved", "Graphics and runtime output not tested"]
     },

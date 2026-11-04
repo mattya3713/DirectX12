@@ -15,10 +15,8 @@ class TextRenderer final
 {
 public:
 	explicit TextRenderer(SpriteRenderer& Sprites);
-
-	// フォントIDの設定.
-	static int  GetActiveFontId() noexcept { return s_ActiveFontId; }
-	static void SetActiveFont(int FontId) noexcept { s_ActiveFontId = FontId; }
+	TextRenderer(const TextRenderer&) = delete;
+	TextRenderer& operator=(const TextRenderer&) = delete;
 
 	/**********************************************************
 	* @brief     : 選択中のフォントで文字列を描画する.
@@ -57,6 +55,10 @@ public:
 	void DrawTextLocalized(int FontId, const std::string& Key,
 		float PosX, float PosY, float Scale,
 		const DirectX::XMFLOAT4& Color = { 1.0f, 1.0f, 1.0f, 1.0f });
+
+	// フォントIDの設定.
+	static int  GetActiveFontId() noexcept { return s_ActiveFontId; }
+	static void SetActiveFont(int FontId) noexcept { s_ActiveFontId = FontId; }
 
 private:
 	SpriteRenderer& m_Sprites; // 文字描画先.
