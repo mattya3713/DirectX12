@@ -43,6 +43,8 @@ SpriteRenderer::SpriteRenderer(DirectX12& Dx12)
 	, m_pPipelineEffectDepth  {}
 	, m_Buffer2D              {}
 	, m_Buffer3D              {}
+	, m_Count2D               {}
+	, m_LastFrame2D           { UINT_MAX }
 	, m_Count3D               {}
 	, m_LastFrame3D           { UINT_MAX }
 	, m_pIndexBuffer          {}
@@ -373,10 +375,8 @@ void SpriteRenderer::DrawQuad(bool Is3D, const void* pVertices, UINT VertexSize,
 	const UINT frame = m_Dx12.GetFrameIndex();
 	SpriteBuffer& buffer = Is3D ? m_Buffer3D[frame] : m_Buffer2D[frame];
 
-	static UINT s_Count2D[2] = {};
-	UINT& count = Is3D ? m_Count3D[frame] : s_Count2D[frame];
-	static UINT s_LastFrame2D = UINT_MAX;
-	UINT& last_frame = Is3D ? m_LastFrame3D : s_LastFrame2D;
+	UINT& count = Is3D ? m_Count3D[frame] : m_Count2D[frame];
+	UINT& last_frame = Is3D ? m_LastFrame3D : m_LastFrame2D;
 	if (last_frame != frame) { count = 0; last_frame = frame; }
 
 	if (count >= (Is3D ? MAX_SPRITES_3D : MAX_SPRITES)) { return; } // 上限を超えた分は描かない.

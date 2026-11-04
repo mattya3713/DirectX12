@@ -167,6 +167,8 @@ private:
 	};
 	SpriteBuffer	m_Buffer2D[2]; // FrameBufferCount分.
 	SpriteBuffer	m_Buffer3D[2];
+	UINT m_Count2D[2];
+	UINT m_LastFrame2D;
 	UINT m_Count3D[2];
 	UINT m_LastFrame3D;
 
