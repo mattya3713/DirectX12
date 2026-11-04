@@ -3232,8 +3232,8 @@
       "discovery": "Wireframe capsule and line renderer; caller and Main::Release ownership inspected",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Wireframe geometry now follows capsule axis; extracted geometry tests cover vertical, horizontal, diagonal, reversed and zero-length cases and exact legacy vertical output, Debug/Release passed", "Member defaults moved to constructor in declaration order; Debug/Release dependent ClCompile passed; GPU allocation and synchronization unchanged", "Main::Release waits for GPU before resetting debug renderer when graphics is ready; static inspection only"],
-      "commits": ["subject: 斜めカプセルのデバッグ描画を修正", "subject: 当たり判定デバッグ描画の初期値を整理"],
+      "verification": ["Capsule geometry test checks near-vertical directions and output boundary sentinels, Debug/Release passed", "Wireframe geometry now follows capsule axis; extracted geometry tests cover vertical, horizontal, diagonal, reversed and zero-length cases and exact legacy vertical output, Debug/Release passed", "Member defaults moved to constructor in declaration order; Debug/Release dependent ClCompile passed; GPU allocation and synchronization unchanged", "Main::Release waits for GPU before resetting debug renderer when graphics is ready; static inspection only"],
+      "commits": ["subject: カプセル描画の境界テストを追加", "subject: 斜めカプセルのデバッグ描画を修正", "subject: 当たり判定デバッグ描画の初期値を整理"],
       "exceptions": ["Nested request aggregates and remaining geometry helpers require review", "GPU rendering and initialization failure paths not exercised"]
     },
     {

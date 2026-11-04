@@ -22,12 +22,20 @@ float DistanceToSegment(const DirectX::XMFLOAT3& p, const DirectX::XMFLOAT3& a, 
     return std::sqrt(dx*dx+dy*dy+dz*dz);
 }
 int main() {
-    const DirectX::XMFLOAT3 start{1,2,3}, ends[] = {{1,5,3},{4,2,3},{2,5,7},{1,-1,3},{1,2,3}};
+    const DirectX::XMFLOAT3 start{1,2,3}, ends[] = {
+        {1,5,3},{4,2,3},{2,5,7},{1,-1,3},{1,2,3},{1.00001f,5,3},{1.00001f,-1,3}
+    };
     const DirectX::XMFLOAT3 color{0.2f,0.4f,0.6f};
+    const LineVertex sentinel{{123,456,789},{0.7f,0.8f,0.9f}};
     for (const auto& end : ends) {
-        LineVertex vertices[CAPSULE_VERTEX_COUNT]{};
-        BuildCapsuleVertices(vertices, start, end, 0.75f, color);
-        for (const auto& vertex : vertices) {
+        LineVertex vertices[CAPSULE_VERTEX_COUNT + 2]{};
+        vertices[0] = sentinel;
+        vertices[CAPSULE_VERTEX_COUNT + 1] = sentinel;
+        BuildCapsuleVertices(vertices + 1, start, end, 0.75f, color);
+        if (std::memcmp(&vertices[0], &sentinel, sizeof(sentinel)) != 0 ||
+            std::memcmp(&vertices[CAPSULE_VERTEX_COUNT + 1], &sentinel, sizeof(sentinel)) != 0) return 5;
+        for (int i = 1; i <= CAPSULE_VERTEX_COUNT; ++i) {
+            const LineVertex& vertex = vertices[i];
             if (!std::isfinite(vertex.Position.x) || !std::isfinite(vertex.Position.y) || !std::isfinite(vertex.Position.z)) return 1;
             if (std::fabs(DistanceToSegment(vertex.Position, start, end)-0.75f) > 0.001f) return 2;
             if (std::memcmp(&vertex.Color, &color, sizeof(color)) != 0) return 3;
