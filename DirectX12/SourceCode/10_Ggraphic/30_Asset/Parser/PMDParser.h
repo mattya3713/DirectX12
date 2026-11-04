@@ -20,9 +20,9 @@ namespace PMD {
 	**********************************************************************************/
 	struct Header
 	{
-		float Version;            // バージョン.
-		char ModelName[20];       // モデルの名前.
-		char ModelComment[256];   // モデルのコメント.
+		float Version;          // バージョン.
+		char ModelName[20];     // モデルの名前.
+		char ModelComment[256]; // モデルのコメント.
 
 		Header()
 			: Version		{ 0.0f }
@@ -37,16 +37,17 @@ namespace PMD {
 	* @date      : 2026/08/03.
 	* @brief     : PMD形式の材質データ.
 	**********************************************************************************/
-	struct Material {
-		DirectX::XMFLOAT3 Diffuse;  // ディフューズ色			: 12Byte.
-		float	 Alpha;				// α値					:  4Byte.
-		float    Specularity;		// スペキュラの強さ		:  4Byte.
-		DirectX::XMFLOAT3 Specular; // スペキュラ色			: 12Byte.
-		DirectX::XMFLOAT3 Ambient;  // アンビエント色			: 12Byte.
-		uint8_t  ToonIdx;			// トゥーン番号			:  1Byte.
-		uint8_t  EdgeFlg;			// Material毎の輪郭線ﾌﾗｸﾞ	:  1Byte.
-		uint32_t IndicesNum;		// 割り当たるインデックス数	:  4Byte.
-		char     TexFilePath[20];	// テクスチャファイル名	: 20Byte.
+	struct Material
+	{
+		DirectX::XMFLOAT3 Diffuse;  // ディフューズ色.
+		float Alpha;                // 不透明度.
+		float Specularity;          // スペキュラの強さ.
+		DirectX::XMFLOAT3 Specular; // スペキュラ色.
+		DirectX::XMFLOAT3 Ambient;  // アンビエント色.
+		uint8_t  ToonIdx;           // トゥーン番号.
+		uint8_t  EdgeFlg;           // 材質の輪郭線フラグ.
+		uint32_t IndicesNum;        // 割り当てるインデックス数.
+		char     TexFilePath[20];   // テクスチャファイル名.
 
 		Material()
 			: Diffuse		{ 0.0f, 0.0f, 0.0f }
@@ -68,12 +69,12 @@ namespace PMD {
 	**********************************************************************************/
 	struct Bone
 	{
-		unsigned char	BoneName[20];	// ボーン名.
-		unsigned short	ParentNo;		// 親ボーン名.
-		unsigned short	NextNo;			// 先端のボーン番号.
-		unsigned char	TypeNo;			// ボーンの種類.
-		unsigned short	IKBoneNo;		// IKボーン番号.
-		DirectX::XMFLOAT3 Pos;			// ボーンの基準座標.
+		unsigned char  BoneName[20]; // ボーン名.
+		unsigned short ParentNo;     // 親ボーンの番号.
+		unsigned short NextNo;       // 先端のボーン番号.
+		unsigned char  TypeNo;       // ボーンの種類.
+		unsigned short IKBoneNo;     // IKボーン番号.
+		DirectX::XMFLOAT3 Pos;       // ボーンの基準座標.
 
 		Bone()
 			: BoneName		{}
@@ -92,12 +93,12 @@ namespace PMD {
 	**********************************************************************************/
 	struct Vertex
 	{
-		DirectX::XMFLOAT3 Pos;		// 頂点座標		: 12Byte.
-		DirectX::XMFLOAT3 Normal;	// 法線ベクトル	: 12Byte.
-		DirectX::XMFLOAT2 UV;		// uv座標		:  8Byte.
-		uint16_t BoneNo[2];			// ボーン番号	:  4Byte.
-		uint8_t  BoneWeight;		// ボーン影響度	:  1Byte.
-		uint8_t  EdgeFlg;			// 輪郭線フラグ	:  1Byte.
+		DirectX::XMFLOAT3 Pos;    // 頂点座標.
+		DirectX::XMFLOAT3 Normal; // 法線ベクトル.
+		DirectX::XMFLOAT2 UV;     // UV座標.
+		uint16_t BoneNo[2];       // ボーン番号.
+		uint8_t  BoneWeight;      // ボーン影響度.
+		uint8_t  EdgeFlg;         // 輪郭線フラグ.
 
 		Vertex()
 			: Pos			{ 0.0f, 0.0f, 0.0f }

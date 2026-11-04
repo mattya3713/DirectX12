@@ -3544,7 +3544,7 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["PMDParserReadTest reproduced truncated header acceptance and passed Debug/Release for truncated header, truncated vertex and empty model; Debug standalone Cube.pmd load and project Debug/Release ClCompile passed"],
-      "commits": ["subject: PMD読込の短いファイルを検出", "subject: PMD固定長文字列を範囲内で読む", "subject: PMD読込前に残量を検証", "subject: PMD読込クラスの宣言を整理", "subject: PMDデータの初期化と配置を整理", "subject: PMDの範囲外頂点参照を拒否", "subject: PMD材質の描画範囲を検証"],
+      "commits": ["subject: PMD読込の短いファイルを検出", "subject: PMD固定長文字列を範囲内で読む", "subject: PMD読込前に残量を検証", "subject: PMD読込クラスの宣言を整理", "subject: PMDデータの初期化と配置を整理", "subject: PMDの範囲外頂点参照を拒否", "subject: PMD材質の描画範囲を検証", "subject: PMDデータ項目の表記を整理"],
       "exceptions": ["Packed layouts checked at compile time; PMD tests include out-of-range vertex indices and cumulative material ranges in Debug/Release. Counts fitting a genuinely large file have no additional size cap; GPU rendering and full link not verified"]
     },
     {
