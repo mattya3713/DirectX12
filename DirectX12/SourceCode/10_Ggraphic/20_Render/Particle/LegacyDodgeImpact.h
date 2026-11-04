@@ -8,11 +8,36 @@
 #include <cstdint>
 #include <limits>
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/02.
+* @brief     : 回避時の衝撃エフェクトを生成する.
+**********************************************************************************/
 class LegacyDodgeImpact final
 {
 public:
 	static constexpr std::size_t kSpriteCount = 21;
 
+	LegacyDodgeImpact() noexcept
+		: m_Sprites  {}
+		, m_Offsets  {}
+		, m_Start    {}
+		, m_Target   {}
+		, m_Yaw      { 0.0 }
+		, m_Elapsed  { 0.0 }
+		, m_Scale    { 0.0f }
+		, m_IsActive { false }
+	{
+	}
+
+	/**********************************************************
+	* @brief         : 回避時の衝撃を開始する.
+	* @param[in]     : StartPosition 開始位置.
+	* @param[in]     : Target        移動先.
+	* @param[in]     : EffectScale   エフェクトの大きさ.
+	* @param[in,out] : RandomState 乱数の状態.
+	* @return        : 開始できた場合はtrue.
+	**********************************************************/
 	bool Start(const DirectX::XMFLOAT3& StartPosition, const DirectX::XMFLOAT3& Target,
 		float EffectScale, std::uint32_t& RandomState) noexcept
 	{
@@ -21,7 +46,7 @@ public:
 			Clear();
 			return false;
 		}
-		LegacyDodgeImpact next;
+		LegacyDodgeImpact next{};
 		std::uint32_t random = RandomState == 0 ? 0x6d2b79f5u : RandomState;
 		next.m_Start = StartPosition;
 		next.m_Target = Target;
@@ -71,6 +96,7 @@ public:
 		return true;
 	}
 
+	// 経過時間を進める.
 	void Update(float DeltaTime) noexcept
 	{
 		if (!m_IsActive || !std::isfinite(DeltaTime) || DeltaTime <= 0.0f)
@@ -84,6 +110,15 @@ public:
 	bool IsActive() const noexcept { return m_IsActive; }
 	static bool IsGlow(std::size_t SpriteIndex) noexcept { return SpriteIndex < kSpriteCount && SpriteIndex % 7 == 2; }
 
+	/**********************************************************
+	* @brief      : スプライトの頂点と色を取得する.
+	* @param[in]  : SpriteIndex スプライトの番号.
+	* @param[in]  : CameraRight カメラの右方向.
+	* @param[in]  : CameraUp    カメラの上方向.
+	* @param[out] : Corners     頂点の出力先.
+	* @param[out] : Color       色の出力先.
+	* @return     : 出力できた場合はtrue.
+	**********************************************************/
 	bool WriteQuad(std::size_t SpriteIndex, const DirectX::XMFLOAT3& CameraRight,
 		const DirectX::XMFLOAT3& CameraUp, DirectX::XMFLOAT3 (&Corners)[4], DirectX::XMFLOAT4& Color) const noexcept
 	{
@@ -219,12 +254,15 @@ private:
 	{
 		return { A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0] };
 	}
-	std::array<Sprite, kSpriteCount> m_Sprites{};
-	std::array<DirectX::XMFLOAT3, 3> m_Offsets{};
-	DirectX::XMFLOAT3 m_Start{}, m_Target{};
-	double m_Yaw = 0.0, m_Elapsed = 0.0;
-	float m_Scale = 0.0f;
-	bool m_IsActive = false;
+private:
+	std::array<Sprite, kSpriteCount> m_Sprites; // スプライトの設定.
+	std::array<DirectX::XMFLOAT3, 3> m_Offsets; // 発生位置のずれ.
+	DirectX::XMFLOAT3 m_Start;    // 開始位置.
+	DirectX::XMFLOAT3 m_Target;   // 移動先.
+	double            m_Yaw;      // エフェクトの向き.
+	double            m_Elapsed;  // 経過時間(秒).
+	float             m_Scale;    // エフェクトの大きさ.
+	bool              m_IsActive; // 再生中か.
 };
 
 static_assert(sizeof(LegacyDodgeImpact) <= 4 * 1024);
