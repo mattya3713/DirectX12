@@ -238,5 +238,34 @@ int main(int argc, char** argv)
 			if (second_count != 1 || model.Indices.size() != 1 || model.Indices[0] != 42) { return 43; }
 		}
 	}
+	for (uint8_t parent : { uint8_t{ 255 }, uint8_t{ 1 }, uint8_t{ 0 } }) {
+		file = nullptr;
+		if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 44; }
+		const uint32_t empty_sections[8]{};
+		const uint32_t one{ 1 };
+		const uint32_t empty_names[2]{};
+		const uint8_t position[12]{};
+		const uint32_t deform_depth{};
+		const uint16_t flags{};
+		const bool ok = fwrite(&header, PMX::HEADER_SIZE, 1, file) == 1 &&
+			fwrite(empty_sections, sizeof(empty_sections), 1, file) == 1 &&
+			fwrite(&one, sizeof(one), 1, file) == 1 &&
+			fwrite(empty_names, sizeof(empty_names), 1, file) == 1 &&
+			fwrite(position, sizeof(position), 1, file) == 1 &&
+			fwrite(&parent, sizeof(parent), 1, file) == 1 &&
+			fwrite(&deform_depth, sizeof(deform_depth), 1, file) == 1 &&
+			fwrite(&flags, sizeof(flags), 1, file) == 1 &&
+			fwrite(position, sizeof(position), 1, file) == 1;
+		const int result = fclose(file);
+		if (!ok || result != 0) { return 45; }
+		model.Indices.assign(1, 42);
+		try {
+			if (!parser.Load(argv[1], model)) { return 46; }
+			if (parent != 255 || model.Bones.size() != 1) { return 47; }
+		}
+		catch (const std::runtime_error&) {
+			if (parent == 255 || model.Indices.size() != 1 || model.Indices[0] != 42) { return 48; }
+		}
+	}
 	return 0;
 }

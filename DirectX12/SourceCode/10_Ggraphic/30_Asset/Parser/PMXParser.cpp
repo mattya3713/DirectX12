@@ -369,6 +369,10 @@ void PMXParser::ReadBones(FILE* fp, const PMX::Header& Header, Model::ModelData&
 
 		ReadExact(&bone.Position, sizeof(DirectX::XMFLOAT3), 1, fp);
 		bone.ParentBoneIndex = ReadAndCastSignedIndices(fp, Header.BoneIndexSize);
+		if (bone.ParentBoneIndex != Model::Bone::NoParentIndex &&
+			(bone.ParentBoneIndex >= bone_num || bone.ParentBoneIndex == i)) {
+			throw std::runtime_error("Invalid PMX parent bone index");
+		}
 
 		uint32_t deform_depth = 0;
 		ReadExact(&deform_depth, sizeof(uint32_t), 1, fp);
