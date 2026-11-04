@@ -1,11 +1,25 @@
 ﻿#include "PMDParser.h"
 #include "99_Utility/String/FilePath/FilePath.h"
 
+#include <algorithm>
+#include <cstring>
+#include <memory>
+#include <stdexcept>
+
+namespace {
+	void ReadExact(void* pData, size_t Size, size_t Count, FILE* pFile)
+	{
+		if (Count != 0 && std::fread(pData, Size, Count, pFile) != Count) {
+			throw std::runtime_error("Truncated PMD file");
+		}
+	}
+}
+
 // PMDファイルを読み込み、Model::ModelDataへ変換する.
 bool PMDParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 {
 	// ヘッダー読み込み用のシグネチャ.
-	char signature[3];
+	char signature[3]{};
 	PMD::Header header = {};
 
 	FILE* fp = nullptr;
@@ -13,34 +27,39 @@ bool PMDParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 	if (err != 0 || !fp) {
 		throw std::runtime_error(FilePath + "ファイルを開くことができませんでした。");
 	}
+	std::unique_ptr<FILE, decltype(&std::fclose)> file{ fp, &std::fclose };
 
 	// ヘッダー情報を読み込む.
-	fread(signature, sizeof(signature), 1, fp);
-	fread(&header, sizeof(header), 1, fp);
+	ReadExact(signature, sizeof(signature), 1, file.get());
+	if (std::memcmp(signature, "Pmd", sizeof(signature)) != 0) {
+		throw std::runtime_error("Invalid PMD signature");
+	}
+	ReadExact(&header, sizeof(header), 1, file.get());
+	Model::ModelData loaded_data{};
 
 	// 頂点データ読み込み.
-	ReadVertices(fp, OutData);
+	ReadVertices(file.get(), loaded_data);
 
 	// インデックスデータ読み込み.
-	ReadFaces(fp, OutData);
+	ReadFaces(file.get(), loaded_data);
 
 	// マテリアルデータ読み込み.
-	ReadMaterials(fp, FilePath, OutData);
+	ReadMaterials(file.get(), FilePath, loaded_data);
 
 	// ボーンデータ読み込み.
-	ReadBones(fp, OutData);
+	ReadBones(file.get(), loaded_data);
 
-	fclose(fp);
+	OutData = std::move(loaded_data);
 	return true;
 }
 
 void PMDParser::ReadVertices(FILE* fp, Model::ModelData& OutData)
 {
 	uint32_t vert_num = 0;
-	fread(&vert_num, sizeof(vert_num), 1, fp);
+	ReadExact(&vert_num, sizeof(vert_num), 1, fp);
 
 	std::vector<PMD::Vertex> pmd_vertices(vert_num);
-	fread(pmd_vertices.data(), pmd_vertices.size() * sizeof(PMD::Vertex), 1, fp);
+	ReadExact(pmd_vertices.data(), sizeof(PMD::Vertex), pmd_vertices.size(), fp);
 
 	OutData.Vertices.resize(vert_num);
 	for (uint32_t i = 0; i < vert_num; ++i) {
@@ -64,10 +83,10 @@ void PMDParser::ReadVertices(FILE* fp, Model::ModelData& OutData)
 void PMDParser::ReadFaces(FILE* fp, Model::ModelData& OutData)
 {
 	uint32_t indices_num = 0;
-	fread(&indices_num, sizeof(indices_num), 1, fp);
+	ReadExact(&indices_num, sizeof(indices_num), 1, fp);
 
 	std::vector<uint16_t> indices(indices_num);
-	fread(indices.data(), indices.size() * sizeof(uint16_t), 1, fp);
+	ReadExact(indices.data(), sizeof(uint16_t), indices.size(), fp);
 
 	OutData.Indices.resize(indices_num);
 	for (uint32_t i = 0; i < indices_num; ++i) {
@@ -78,10 +97,11 @@ void PMDParser::ReadFaces(FILE* fp, Model::ModelData& OutData)
 void PMDParser::ReadMaterials(FILE* fp, const std::string& FilePath, Model::ModelData& OutData)
 {
 	int material_num = 0;
-	fread(&material_num, sizeof(material_num), 1, fp);
+	ReadExact(&material_num, sizeof(material_num), 1, fp);
+	if (material_num < 0) { throw std::runtime_error("Invalid PMD material count"); }
 
 	std::vector<PMD::Material> pmd_materials(material_num);
-	fread(pmd_materials.data(), pmd_materials.size() * sizeof(PMD::Material), 1, fp);
+	ReadExact(pmd_materials.data(), sizeof(PMD::Material), pmd_materials.size(), fp);
 
 	OutData.Materials.resize(material_num);
 	for (int i = 0; i < material_num; ++i) {
@@ -155,10 +175,10 @@ void PMDParser::ReadMaterials(FILE* fp, const std::string& FilePath, Model::Mode
 void PMDParser::ReadBones(FILE* fp, Model::ModelData& OutData)
 {
 	unsigned short bone_num = 0;
-	fread(&bone_num, sizeof(bone_num), 1, fp);
+	ReadExact(&bone_num, sizeof(bone_num), 1, fp);
 
 	std::vector<PMD::Bone> pmd_bones(bone_num);
-	fread(pmd_bones.data(), sizeof(PMD::Bone), bone_num, fp);
+	ReadExact(pmd_bones.data(), sizeof(PMD::Bone), bone_num, fp);
 
 	OutData.Bones.resize(bone_num);
 	for (size_t i = 0; i < pmd_bones.size(); ++i) {

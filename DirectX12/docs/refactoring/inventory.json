@@ -3540,12 +3540,12 @@
         "PMDParser",
         "Vertex"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Truncated PMD input acceptance reproduced and fixed; parser and data declarations still need review",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["PMDParserReadTest reproduced truncated header acceptance and passed Debug/Release for truncated header, truncated vertex and empty model; Debug standalone Cube.pmd load and project Debug/Release ClCompile passed"],
+      "commits": ["subject: PMD読込の短いファイルを検出"],
+      "exceptions": ["Fixed-size texture and bone strings may lack terminators and need bounded handling; file counts are allocated before validating remaining size; GPU rendering and full link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/PMXParser.h",
