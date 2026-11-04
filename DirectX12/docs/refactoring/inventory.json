@@ -3221,7 +3221,8 @@
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h",
       "files": [
         "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h",
-        "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugColliderRenderer.cpp"
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugColliderRenderer.cpp",
+        "DirectX12/Tools/Tests/RunDebugCapsuleGeometryTest.ps1"
       ],
       "declarations": [
         "CapsuleRequest",
@@ -3231,9 +3232,9 @@
       "discovery": "Wireframe capsule and line renderer; caller and Main::Release ownership inspected",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Member defaults moved to constructor in declaration order; Debug/Release dependent ClCompile passed; GPU allocation and synchronization unchanged", "Main::Release waits for GPU before resetting debug renderer when graphics is ready; static inspection only"],
-      "commits": ["subject: 当たり判定デバッグ描画の初期値を整理"],
-      "exceptions": ["Nested request aggregates and geometry generation remain to be reviewed", "GPU rendering and initialization failure paths not exercised"]
+      "verification": ["Wireframe geometry now follows capsule axis; extracted geometry tests cover vertical, horizontal, diagonal, reversed and zero-length cases and exact legacy vertical output, Debug/Release passed", "Member defaults moved to constructor in declaration order; Debug/Release dependent ClCompile passed; GPU allocation and synchronization unchanged", "Main::Release waits for GPU before resetting debug renderer when graphics is ready; static inspection only"],
+      "commits": ["subject: 斜めカプセルのデバッグ描画を修正", "subject: 当たり判定デバッグ描画の初期値を整理"],
+      "exceptions": ["Nested request aggregates and remaining geometry helpers require review", "GPU rendering and initialization failure paths not exercised"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugGrid.h",

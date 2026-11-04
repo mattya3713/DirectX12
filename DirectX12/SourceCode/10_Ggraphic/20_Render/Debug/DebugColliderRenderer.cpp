@@ -93,8 +93,15 @@ namespace
 		return Index;
 	}
 
-	// カプセル1本分のワイヤーフレーム頂点(線分リスト)をpOutに組み立てる(184頂点書き込む).
-	void BuildCapsuleVertices(LineVertex* pOut,
+	/**********************************************************
+	* @brief      : 上向きのカプセル頂点を作る.
+	* @param[out] : pOut     頂点の出力先.
+	* @param[in]  : SegStart 中心線の始点.
+	* @param[in]  : SegEnd   中心線の終点.
+	* @param[in]  : Radius   半径.
+	* @param[in]  : Color    描画色.
+	**********************************************************/
+	void BuildVerticalCapsuleVertices(LineVertex* pOut,
 		const DirectX::XMFLOAT3& SegStart, const DirectX::XMFLOAT3& SegEnd, float Radius, const DirectX::XMFLOAT3& Color) noexcept
 	{
 		int index = 0;
@@ -116,6 +123,43 @@ namespace
 		index = AppendCapArc(pOut, index, SegEnd, Radius, DirectX::XM_PIDIV2, true, Color);
 		index = AppendCapArc(pOut, index, SegEnd, Radius, DirectX::XM_PI, true, Color);
 		index = AppendCapArc(pOut, index, SegEnd, Radius, DirectX::XM_PI * 1.5f, true, Color);
+	}
+
+	/**********************************************************
+	* @brief      : 中心線に沿ったカプセル頂点を作る.
+	* @param[out] : pOut     頂点の出力先.
+	* @param[in]  : SegStart 中心線の始点.
+	* @param[in]  : SegEnd   中心線の終点.
+	* @param[in]  : Radius   半径.
+	* @param[in]  : Color    描画色.
+	**********************************************************/
+	void BuildCapsuleVertices(LineVertex* pOut,
+		const DirectX::XMFLOAT3& SegStart, const DirectX::XMFLOAT3& SegEnd, float Radius, const DirectX::XMFLOAT3& Color) noexcept
+	{
+		if (SegStart.x == SegEnd.x && SegStart.z == SegEnd.z && SegStart.y <= SegEnd.y) {
+			BuildVerticalCapsuleVertices(pOut, SegStart, SegEnd, Radius, Color);
+			return;
+		}
+		const DirectX::XMVECTOR start = DirectX::XMLoadFloat3(&SegStart);
+		const DirectX::XMVECTOR direction = DirectX::XMVectorSubtract(DirectX::XMLoadFloat3(&SegEnd), start);
+		const float length = DirectX::XMVectorGetX(DirectX::XMVector3Length(direction));
+		if (!(length > 0.0f) || !std::isfinite(length)) {
+			BuildVerticalCapsuleVertices(pOut, SegStart, SegEnd, Radius, Color);
+			return;
+		}
+		const DirectX::XMFLOAT3 vertical_end{ SegStart.x, SegStart.y + length, SegStart.z };
+		BuildVerticalCapsuleVertices(pOut, SegStart, vertical_end, Radius, Color);
+		const DirectX::XMVECTOR up = DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
+		const DirectX::XMVECTOR normalized = DirectX::XMVectorScale(direction, 1.0f / length);
+		DirectX::XMVECTOR axis = DirectX::XMVector3Cross(up, normalized);
+		const float axis_length = DirectX::XMVectorGetX(DirectX::XMVector3Length(axis));
+		const float dot = DirectX::XMVectorGetX(DirectX::XMVector3Dot(up, normalized));
+		if (!(axis_length > 0.0f)) { axis = DirectX::XMVectorSet(1.0f, 0.0f, 0.0f, 0.0f); }
+		const DirectX::XMMATRIX rotation = DirectX::XMMatrixRotationAxis(axis, std::atan2(axis_length, dot));
+		for (int i = 0; i < CAPSULE_VERTEX_COUNT; ++i) {
+			const DirectX::XMVECTOR local = DirectX::XMVectorSubtract(DirectX::XMLoadFloat3(&pOut[i].Position), start);
+			DirectX::XMStoreFloat3(&pOut[i].Position, DirectX::XMVectorAdd(start, DirectX::XMVector3TransformNormal(local, rotation)));
+		}
 	}
 }
 
