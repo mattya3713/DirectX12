@@ -2297,9 +2297,19 @@ private:
 		const bool turn_done = m_TurnCase != eTurnCase::None && m_TurnStarted && (m_TurnElapsed - m_TurnStartTime) >= 0.7;
 		const unsigned int stop_end = (m_ProbeHz == 30u) ? 120u : (m_StopFrame + static_cast<unsigned int>(std::ceil(1.5 * static_cast<double>(m_ProbeHz))));
 		const unsigned int combo_probe_end = ComboEndFrame();
-		const bool legacy_done = m_TurnCase == eTurnCase::None && m_Frame == ((m_StopCase != eStopCase::None) ? stop_end : (IsPriorityProbe() ? 32u : ((m_ComboProbe != eComboProbe::None || m_FootInspection || m_RushSpeed != 0.0f) ? combo_probe_end : (m_CombatDodge || m_ParryInspection ? 180u : (m_DodgeInspection ? 90u : 300u)))));
-		const bool done = m_BossAttackProbe != eBossAttackProbe::None ? m_Frame == 270u :
-			(m_CombatEntry != eCombatEntry::None ? m_Frame == 120u : (m_IsComputeLongRun ? m_Frame == 600u : (turn_done || legacy_done)));
+		// 検証内容に応じて終了フレームを決める.
+		unsigned int legacy_end = 300u;
+		if (m_StopCase != eStopCase::None) { legacy_end = stop_end; }
+		else if (IsPriorityProbe()) { legacy_end = 32u; }
+		else if (m_ComboProbe != eComboProbe::None || m_FootInspection || m_RushSpeed != 0.0f) { legacy_end = combo_probe_end; }
+		else if (m_CombatDodge || m_ParryInspection) { legacy_end = 180u; }
+		else if (m_DodgeInspection) { legacy_end = 90u; }
+		const bool legacy_done = m_TurnCase == eTurnCase::None && m_Frame == legacy_end;
+
+		bool done = turn_done || legacy_done;
+		if (m_BossAttackProbe != eBossAttackProbe::None) { done = m_Frame == 270u; }
+		else if (m_CombatEntry != eCombatEntry::None) { done = m_Frame == 120u; }
+		else if (m_IsComputeLongRun) { done = m_Frame == 600u; }
 		if (done) {
 			if (m_IsComputeLongRun || m_CombatDodge) { WriteGpuDiagnostics(); }
 			m_Finished = true;
