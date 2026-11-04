@@ -2226,7 +2226,7 @@ private:
 	void Capture()
 	{
 		DirectX12* p_dx = ServiceLocator::Get<DirectX12>();
-		if (!p_dx) { throw std::runtime_error("DirectX service missing"); }
+		if (!p_dx || !p_dx->GetDevice()) { throw std::runtime_error("DirectX device missing"); }
 		// 別キューの読み出しは描画完了後に行う.
 		p_dx->WaitForGPU();
 		D3D12_COMMAND_QUEUE_DESC desc{};
