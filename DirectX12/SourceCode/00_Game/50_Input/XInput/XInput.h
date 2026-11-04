@@ -82,7 +82,7 @@ public:
 	**********************************************************/
 	bool IsRStickDirectionDown(StickState Dir, const bool IsFirstPress = false);
 
-	// 指定方向にスティックが未入力になった瞬間か判定.
+	// スティックが未入力になった瞬間か判定.
 	bool IsLStickDirectionUp();
 	bool IsRStickDirectionUp();
 
@@ -108,7 +108,7 @@ public: // Getter、Setter.
 	const float GetPastLeftTrigger() const noexcept;
 	const float GetPastRightTrigger() const noexcept;
 
-	// スティックの入力方向を取得(デッドゾーン考慮・正規化済み).
+	// 各軸のデッドゾーンを差し引いた入力値を取得.
 	const DirectX::XMFLOAT2 GetLStickDirection() const noexcept;
 	const DirectX::XMFLOAT2 GetRStickDirection() const noexcept;
 
@@ -153,9 +153,19 @@ private:
 	bool IsKeyCore(WORD GamePad, const XINPUT_STATE& State);
 	// ボタン入力をWORD型に変換.
 	WORD GenerateGamePadValue(const Key TargetKey);
-	// スティック入力がデッドゾーンを超えているか判定.
+	/**********************************************************
+	* @brief     : スティック入力がデッドゾーンを超えているか判定.
+	* @param[in] : DeadZone   入力の長さの2乗と比較する閾値.
+	* @param[in] : StickSlope スティック入力.
+	* @return    : bool       閾値を超えていればtrue.
+	**********************************************************/
 	bool IsOutsideDeadZone(const float& DeadZone, const DirectX::XMFLOAT2& StickSlope);
-	// スティック入力の方向を判定.
+	/**********************************************************
+	* @brief      : スティック入力の方向を判定.
+	* @param[in]  : UseStickDir スティック入力.
+	* @param[out] : OutState    判定した方向.
+	* @return     : bool        方向を判定できたらtrue.
+	**********************************************************/
 	bool IsStickInput(const DirectX::XMFLOAT2& UseStickDir, StickState& OutState);
 
 public: // 定数.

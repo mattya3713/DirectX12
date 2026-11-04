@@ -2901,6 +2901,7 @@
         "XInput"
       ],
       "verification": [
+        "Corrected misleading release and stick normalization comments and documented private two-argument functions; declarations unchanged.",
         "Reordered thumb getters to match declarations; 12 function bodies unchanged and axis, clamp and direction tests passed in Debug/Release.",
         "Documented two-argument direction checks and actual squared-magnitude dead-zone comparison; comment-only comparison and BOM passed.",
         "Shared left/right per-axis dead-zone calculation; all 65,536 raw values compared with prior formula in Debug/Release, clamp and direction tests also passed, as did game ClCompile.",
@@ -2914,6 +2915,7 @@
       ],
       "commits": [],
       "exceptions": [
+        "Vibration timer does not restart on repeated requests or clear immediately on explicit stop; intended timing unclear. No production SetVibration caller found; physical vibration untested.",
         "IsLStickActive/IsRStickActive compare squared magnitude directly with DeadZone; retained current behavior pending intended threshold semantics; no production caller found.",
         "Other stick, trigger, connection and vibration processing not fully reviewed; no physical controller test",
         "Stick direction update timing changed to match current button sample; no production callers found and physical controller confirmation pending"
