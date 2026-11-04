@@ -65,7 +65,7 @@ private:
 	MyComPtr<ID3D12Resource>	m_pBlurTempA;				// ブラーピンポンバッファA(水平ブラー出力).
 	MyComPtr<ID3D12Resource>	m_pBlurTempB;				// ブラーピンポンバッファB(垂直ブラー出力).
 	MyComPtr<ID3D12DescriptorHeap>	m_pRtvHeap;				// 中間ターゲット3枚分のRTV.
-	MyComPtr<ID3D12DescriptorHeap>	m_pSrvHeap;				// SRVヒープ(scene/bright/A/Bの4個).
+	MyComPtr<ID3D12DescriptorHeap>	m_pSrvHeap;				// フレーム別領域を持つSRVヒープ.
 
 	UINT m_TargetWidth; // 現在の中間ターゲット幅(バックバッファの1/2).
 	UINT m_TargetHeight; // 現在の中間ターゲット高さ.

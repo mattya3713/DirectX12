@@ -320,8 +320,7 @@ void PostProcessPipeline::Apply()
 	CD3DX12_CPU_DESCRIPTOR_HANDLE srv_blur_b(srv_cpu);  srv_blur_b.Offset(3, srv_size);
 	CD3DX12_CPU_DESCRIPTOR_HANDLE srv_white(srv_cpu);   srv_white.Offset(4, srv_size);
 
-	// 中間ターゲット(bright/blurA/blurB)のSRV.
-	// これを作らないとPass2以降が未初期化ディスクリプタをサンプルしてGPUフォルト→デバイスロストになる.
+	// 中間ターゲットのSRVを現フレームへ登録する.
 	MyComPtr<ID3D12Resource>* const intermediates[3] = { &m_pBrightTexture, &m_pBlurTempA, &m_pBlurTempB };
 	const CD3DX12_CPU_DESCRIPTOR_HANDLE intermediate_srvs[3] = { srv_bright, srv_blur_a, srv_blur_b };
 	for (int i = 0; i < 3; ++i)
@@ -329,11 +328,11 @@ void PostProcessPipeline::Apply()
 		ID3D12Resource* const p_target = intermediates[i]->Get();
 		if (!p_target) { continue; }
 		srv_desc.Format              = p_target->GetDesc().Format;
-		srv_desc.Texture2D.MipLevels = 1; // 中間ターゲットはミップ無しで作成している.
+		srv_desc.Texture2D.MipLevels = 1; // 先頭ミップだけを参照する.
 		p_device->CreateShaderResourceView(p_target, &srv_desc, intermediate_srvs[i]);
 	}
 
-	// 白テクスチャのSRV(未使用スロットのダミー. 毎フレーム再作成で寿命問題を回避).
+	// 未使用入力用の白テクスチャ.
 	srv_desc.Format              = m_pWhiteTex->GetDesc().Format;
 	srv_desc.Texture2D.MipLevels = m_pWhiteTex->GetDesc().MipLevels;
 	p_device->CreateShaderResourceView(m_pWhiteTex.Get(), &srv_desc, srv_white);
@@ -350,9 +349,7 @@ void PostProcessPipeline::Apply()
 
 	// ===== 共通ステート =====
 	cmd_list->SetGraphicsRootSignature(m_pRootSignature.Get());
-	// MyComPtr::GetAddressOf()は中身をReleaseしてnullptrにする実装(標準のComPtrと挙動が違う)ため、
-	// 読み取り目的でここへ渡すとSRVヒープが解放されて以降のGetGPUDescriptorHandleForHeapStart()が落ちる.
-	// 他の描画クラスと同じく、ローカル配列にGet()した生ポインタを載せて渡す.
+	// 描画中のヒープを設定する.
 	ID3D12DescriptorHeap* pp_heaps[] = { m_pSrvHeap.Get() };
 	cmd_list->SetDescriptorHeaps(_countof(pp_heaps), pp_heaps);
 	cmd_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
