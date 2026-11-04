@@ -17,7 +17,7 @@ class DirectX12;
 class PostProcessPipeline final
 {
 public:
-	PostProcessPipeline() = default;
+	PostProcessPipeline();
 	~PostProcessPipeline() = default;
 
 	PostProcessPipeline(const PostProcessPipeline&)            = delete;
@@ -51,7 +51,7 @@ private:
 	HRESULT LoadCompiledShader(const std::wstring& FilePath, ID3DBlob** ShaderBlob);
 
 private:
-	DirectX12* m_pDx12 = nullptr; // Create()で設定される.
+	DirectX12* m_pDx12; // Create()で設定される.
 
 	MyComPtr<ID3D12RootSignature>	m_pRootSignature;	// ルートシグネチャ(t0/t1+RootConstants+静的サンプラー).
 	MyComPtr<ID3D12PipelineState>	m_pBrightExtractPso;	// 輝度抽出パス.
@@ -67,13 +67,13 @@ private:
 	MyComPtr<ID3D12DescriptorHeap>	m_pRtvHeap;				// 中間ターゲット3枚分のRTV.
 	MyComPtr<ID3D12DescriptorHeap>	m_pSrvHeap;				// SRVヒープ(scene/bright/A/Bの4個).
 
-	UINT m_TargetWidth  = 0; // 現在の中間ターゲット幅(バックバッファの1/2).
-	UINT m_TargetHeight = 0; // 現在の中間ターゲット高さ.
+	UINT m_TargetWidth; // 現在の中間ターゲット幅(バックバッファの1/2).
+	UINT m_TargetHeight; // 現在の中間ターゲット高さ.
 
-	float m_Threshold  = 0.6f; // 輝度しきい値(仮値. Playtestで調整).
-	float m_Intensity  = 0.8f; // Bloom強度(仮値).
-	float m_CircleExpandDuration = 0.2f;
-	float m_CircleHoldDuration = 1.5f;
-	float m_CircleRestoreDuration = 0.5f;
-	float m_JustDodgeCircleElapsed = -1.0f; // 負値は停止中.
+	float m_Threshold; // 輝度しきい値(仮値. Playtestで調整).
+	float m_Intensity; // Bloom強度(仮値).
+	float m_CircleExpandDuration;
+	float m_CircleHoldDuration;
+	float m_CircleRestoreDuration;
+	float m_JustDodgeCircleElapsed; // 負値は停止中.
 };

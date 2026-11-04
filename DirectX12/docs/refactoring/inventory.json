@@ -3398,8 +3398,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["White texture and shader diagnostics ownership fixed; fake-device tests cover data, reference count and write/compiler failure in Debug/Release; both ClCompile passed. GPU runtime unverified."],
-      "commits": ["subject: ポスト処理の資源所有権を修正"],
+      "verification": ["Moved PostProcessPipeline member defaults to declaration-order constructor; Debug/Release ClCompile and mock resource tests passed. GPU rendering unverified.", "White texture and shader diagnostics ownership fixed; fake-device tests cover data, reference count and write/compiler failure in Debug/Release; both ClCompile passed. GPU runtime unverified."],
+      "commits": ["subject: ポスト処理の初期化を整理", "subject: ポスト処理の資源所有権を修正"],
       "exceptions": ["Remaining API, initialization and GPU resource lifetime review pending; real GPU execution unverified."]
     },
     {

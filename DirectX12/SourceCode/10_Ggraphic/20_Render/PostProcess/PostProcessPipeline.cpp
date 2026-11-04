@@ -17,6 +17,30 @@ namespace {
 	constexpr float kCircleMaxRadius = 1.5f;
 }
 
+// 初期化.
+PostProcessPipeline::PostProcessPipeline()
+	: m_pDx12                    { nullptr }
+	, m_pRootSignature           {}
+	, m_pBrightExtractPso        {}
+	, m_pBlurPso                 {}
+	, m_pCompositePso            {}
+	, m_pWhiteTex                {}
+	, m_pBrightTexture           {}
+	, m_pBlurTempA               {}
+	, m_pBlurTempB               {}
+	, m_pRtvHeap                 {}
+	, m_pSrvHeap                 {}
+	, m_TargetWidth              { 0 }
+	, m_TargetHeight             { 0 }
+	, m_Threshold                { 0.6f }
+	, m_Intensity                { 0.8f }
+	, m_CircleExpandDuration     { 0.2f }
+	, m_CircleHoldDuration       { 1.5f }
+	, m_CircleRestoreDuration    { 0.5f }
+	, m_JustDodgeCircleElapsed   { -1.0f }
+{
+}
+
 bool PostProcessPipeline::Create(DirectX12& Dx12)
 {
 	m_pDx12 = &Dx12;
