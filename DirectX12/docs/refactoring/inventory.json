@@ -6773,6 +6773,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h#JsonFunctions",
       "files": [
+        "DirectX12/Tools/Tests/LevelDataFileTest.cpp",
         "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h"
       ],
       "declarations": [],
@@ -6780,6 +6781,7 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
+        "Debug/Release standalone tests confirm malformed value throws in Parse and LoadFromFile returns an empty level.",
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
         "CPU fixtures passed object, primitive and spawn parsing and primitive serialization",
         "LevelDataFileTest passed file save/load and invalid destination; write/close failure after open not separately induced",
