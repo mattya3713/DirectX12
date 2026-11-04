@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Math.h"
+#include <type_traits>
 
 namespace MyMath {
     //-----------------
@@ -14,7 +15,12 @@ namespace MyMath {
     // 絶対値クランプ.
     template <typename T>
     inline T Clamp(const T& Value, const T& MaxAbs) {
-        return std::max(MaxAbs * -1.f , std::min(Value, MaxAbs));
+        if constexpr (std::is_integral_v<T> && std::is_signed_v<T>) {
+            return std::max(static_cast<T>(-MaxAbs), std::min(Value, MaxAbs));
+        }
+        else {
+            return std::max(MaxAbs * -1.f, std::min(Value, MaxAbs));
+        }
     }
 
     //-----------------

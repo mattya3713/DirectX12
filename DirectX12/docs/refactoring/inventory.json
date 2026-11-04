@@ -5529,15 +5529,16 @@
       "id": "DirectX12/SourceCode/99_Utility/Math/Math.h",
       "files": [
         "DirectX12/SourceCode/99_Utility/Math/Math.h",
-        "DirectX12/SourceCode/99_Utility/Math/Math.inl"
+        "DirectX12/SourceCode/99_Utility/Math/Math.inl",
+        "DirectX12/Tools/Tests/MathClampTest.cpp"
       ],
       "declarations": [],
       "discovery": "Clamp and DecreaseToValue templates; implementation in Math.inl",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Standalone include and two-translation-unit float tests passed Debug/Release; dependent Debug/Release ClCompile passed"],
-      "commits": ["subject: 共通数値関数の依存と宣言を整理"],
-      "exceptions": ["Integer absolute clamp cannot be instantiated due to its float literal; existing behavior retained for separate review", "Game runtime not verified"]
+      "verification": ["Signed integer clamp supports valid nonnegative bounds; Debug/Release signed boundary and float tests and dependent ClCompile passed", "Standalone include and two-translation-unit float tests passed Debug/Release; dependent Debug/Release ClCompile passed before signed clamp change"],
+      "commits": ["subject: 符号付き整数の絶対値クランプを修正", "subject: 共通数値関数の依存と宣言を整理"],
+      "exceptions": ["Unsigned absolute clamp remains unsupported; game runtime not verified"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Math/Random/Random.h",
