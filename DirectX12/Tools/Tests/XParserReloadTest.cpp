@@ -1,6 +1,7 @@
 ﻿#include "10_Ggraphic/30_Asset/Parser/XParser.h"
 
 #include <fstream>
+#include <initializer_list>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -62,6 +63,36 @@ int main(int argc, char** argv)
 	catch (const std::runtime_error&) {
 		if (model.Vertices.size() != 3 || model.Indices.size() != 3 ||
 			skeleton.Bones.size() != 1 || skeleton.SkinSlots.size() != 1 || skeleton.Clips.size() != 1) { return 11; }
+	}
+	{
+		std::ofstream file{ invalid_path };
+		if (!file) { return 12; }
+		file << "xof 0303txt 0032\nMesh { 3invalid; 0;0;0;, 1;0;0;, 0;1;0;; 1; 3;0,1,2;; }\n";
+		file.close();
+		if (file.fail()) { return 13; }
+	}
+	try {
+		parser.LoadSkeletal(invalid_path, model, skeleton);
+		return 14;
+	}
+	catch (const std::runtime_error&) {
+		if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 15; }
+	}
+	for (const char* count : { "-1", "4294967296" }) {
+		{
+			std::ofstream file{ invalid_path };
+			if (!file) { return 16; }
+			file << "xof 0303txt 0032\nMesh { " << count << "; }\n";
+			file.close();
+			if (file.fail()) { return 17; }
+		}
+		try {
+			parser.LoadSkeletal(invalid_path, model, skeleton);
+			return 18;
+		}
+		catch (const std::runtime_error&) {
+			if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 19; }
+		}
 	}
 	return 0;
 }

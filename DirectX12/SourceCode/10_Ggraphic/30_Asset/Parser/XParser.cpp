@@ -1,9 +1,11 @@
 ﻿#include "XParser.h"
 
 #include <algorithm>
+#include <cerrno>
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <unordered_map>
@@ -72,8 +74,17 @@ namespace {
 		uint32_t NextUInt()
 		{
 			std::string token{};
-			Next(token);
-			return static_cast<uint32_t>(std::strtoul(token.c_str(), nullptr, 10));
+			if (!Next(token) || token.empty() || token[0] == '-') {
+				throw std::runtime_error("Invalid unsigned integer in X file");
+			}
+			char* p_end{};
+			errno = 0;
+			const unsigned long value = std::strtoul(token.c_str(), &p_end, 10);
+			if (p_end == token.c_str() || *p_end != '\0' || errno == ERANGE ||
+				value > (std::numeric_limits<uint32_t>::max)()) {
+				throw std::runtime_error("Invalid unsigned integer in X file");
+			}
+			return static_cast<uint32_t>(value);
 		}
 
 		// 直前に読み取った"{"に対応する"}"まで、中身を無視して読み飛ばす.
