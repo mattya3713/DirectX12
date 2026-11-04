@@ -185,7 +185,7 @@ void SpriteRenderer::CreateCommonResources()
 
 MyComPtr<ID3D12DescriptorHeap> SpriteRenderer::CreateSrvHeap(UINT Capacity)
 {
-	MyComPtr<ID3D12DescriptorHeap> heap;
+	MyComPtr<ID3D12DescriptorHeap> heap{};
 	D3D12_DESCRIPTOR_HEAP_DESC heap_desc = {};
 	heap_desc.NumDescriptors = Capacity;
 	heap_desc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
@@ -256,7 +256,7 @@ void SpriteRenderer::CreatePipeline(bool Is3D)
 #endif
 
 	// 頂点レイアウト.
-	D3D12_INPUT_ELEMENT_DESC layout[5];
+	D3D12_INPUT_ELEMENT_DESC layout[5]{};
 	UINT element_count = 0;
 
 	if (Is3D)
@@ -492,7 +492,7 @@ void SpriteRenderer::DrawSprite3D(
 	const DirectX::XMFLOAT3& Center, float Width, float Height,
 	const DirectX::XMFLOAT4& Color)
 {
-	Sprite3DVertex verts[4];
+	Sprite3DVertex verts[4]{};
 	const DirectX::XMFLOAT2 corners[4] = {
 		{ -0.5f,  0.5f }, // 左上.
 		{  0.5f,  0.5f }, // 右上.
