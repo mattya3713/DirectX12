@@ -463,18 +463,16 @@ void MmdlRenderer::CreateRootSignature()
 	Rootparams[1].DescriptorTable.pDescriptorRanges = &DescRanges[1];
 	Rootparams[1].DescriptorTable.NumDescriptorRanges = 1;
 
-	// マテリアル周り.	
-	// DescRanges[2] (b2) と DescRanges[3] (t0, t1, t2) を含む配列を作成し、
-	// それを Rootparams[2] に設定する。
+	// マテリアルとテクスチャを同じテーブルにまとめる.
 	D3D12_DESCRIPTOR_RANGE MaterialAndTextureRanges[] = { DescRanges[2], DescRanges[3] };
 	Rootparams[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
 	Rootparams[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 	Rootparams[2].DescriptorTable.pDescriptorRanges = MaterialAndTextureRanges;
-	Rootparams[2].DescriptorTable.NumDescriptorRanges = _countof(MaterialAndTextureRanges); // 配列のサイズを動的に取得
+	Rootparams[2].DescriptorTable.NumDescriptorRanges = _countof(MaterialAndTextureRanges);
 
 	Rootparams[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-	Rootparams[3].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX; // 頂点シェーダーからのみ見える
-	Rootparams[3].DescriptorTable.pDescriptorRanges = &DescRanges[4]; // DescRanges[4] を指す
+	Rootparams[3].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
+	Rootparams[3].DescriptorTable.pDescriptorRanges = &DescRanges[4];
 	Rootparams[3].DescriptorTable.NumDescriptorRanges = 1;
 
 	// シャドウマップ(ピクセルシェーダーからのみ見える).
@@ -488,7 +486,7 @@ void MmdlRenderer::CreateRootSignature()
 
 	RootSignatureDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 	RootSignatureDesc.pParameters = Rootparams;
-	RootSignatureDesc.NumParameters = _countof(Rootparams); // Rootparams のサイズを動的に取得
+	RootSignatureDesc.NumParameters = _countof(Rootparams);
 
 	// サンプラーの作成.
 	CD3DX12_STATIC_SAMPLER_DESC SamplerDesc[3] = {}; // s0/s1に加えシャドウ比較用s2を追加.
@@ -506,7 +504,7 @@ void MmdlRenderer::CreateRootSignature()
 		D3D12_STATIC_BORDER_COLOR_OPAQUE_BLACK);
 
 	RootSignatureDesc.pStaticSamplers = SamplerDesc;
-	RootSignatureDesc.NumStaticSamplers = _countof(SamplerDesc); // サンプラーの数を動的に取得
+	RootSignatureDesc.NumStaticSamplers = _countof(SamplerDesc);
 
 	MyComPtr<ID3DBlob> RootSigBlob(nullptr);
 	MyComPtr<ID3DBlob> ErrorBlob(nullptr);
@@ -521,7 +519,7 @@ void MmdlRenderer::CreateRootSignature()
 	);
 	
 	MyAssert::IsFailed(
-		_T("ルートシグネクチャをシリアライズする"),
+		_T("ルートシグネクチャを作成する"),
 		&ID3D12Device::CreateRootSignature, m_pDx12.GetDevice(),
 		0,
 		RootSigBlob->GetBufferPointer(),
