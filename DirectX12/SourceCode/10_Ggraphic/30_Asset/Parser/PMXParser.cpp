@@ -7,6 +7,27 @@
 #include <utility>
 
 namespace {
+	void CheckAvailable(FILE* pFile, size_t Size, size_t Count)
+	{
+		if (Count == 0) { return; }
+		const auto position = _ftelli64(pFile);
+		if (position < 0 || _fseeki64(pFile, 0, SEEK_END) != 0) {
+			throw std::runtime_error("Cannot inspect PMX file size");
+		}
+		const auto end = _ftelli64(pFile);
+		if (end < position || _fseeki64(pFile, position, SEEK_SET) != 0) {
+			throw std::runtime_error("Cannot inspect PMX file size");
+		}
+		const auto remaining = static_cast<unsigned long long>(end - position);
+		if (Count > remaining / Size) { throw std::runtime_error("Truncated PMX file"); }
+	}
+
+	void SkipBytes(FILE* pFile, uint32_t Count)
+	{
+		CheckAvailable(pFile, 1, Count);
+		if (_fseeki64(pFile, Count, SEEK_CUR) != 0) { throw std::runtime_error("Cannot skip PMX data"); }
+	}
+
 	void ReadExact(void* pData, size_t Size, size_t Count, FILE* pFile)
 	{
 		if (Count != 0 && std::fread(pData, Size, Count, pFile) != Count) {
@@ -86,28 +107,32 @@ void PMXParser::ReadModelInfo(FILE* fp, const PMX::Header& Header)
 	// モデル名(日本語).
 	uint32_t name_length = {};
 	ReadExact(&name_length, sizeof(name_length), 1, fp);
-	fseek(fp, name_length, SEEK_CUR);
+	SkipBytes(fp, name_length);
 
 	// モデル名(英語).
 	uint32_t name_english_length = {};
 	ReadExact(&name_english_length, sizeof(name_english_length), 1, fp);
-	fseek(fp, name_english_length, SEEK_CUR);
+	SkipBytes(fp, name_english_length);
 
 	// モデルコメント(日本語).
 	uint32_t comment_length = {};
 	ReadExact(&comment_length, sizeof(comment_length), 1, fp);
-	fseek(fp, comment_length, SEEK_CUR);
+	SkipBytes(fp, comment_length);
 
 	// モデルコメント(英語).
 	uint32_t comment_english_length = {};
 	ReadExact(&comment_english_length, sizeof(comment_english_length), 1, fp);
-	fseek(fp, comment_english_length, SEEK_CUR);
+	SkipBytes(fp, comment_english_length);
 }
 
 void PMXParser::ReadVertices(FILE* fp, const PMX::Header& Header, Model::ModelData& OutData)
 {
 	uint32_t vertices_num;
 	ReadExact(&vertices_num, sizeof(vertices_num), 1, fp);
+	// 追加UVなし・BDEF1・1バイトのボーン番号が最短.
+	constexpr size_t MIN_VERTEX_BYTES = sizeof(DirectX::XMFLOAT3) * 2 + sizeof(DirectX::XMFLOAT2) +
+		sizeof(uint8_t) * 2 + sizeof(float);
+	CheckAvailable(fp, MIN_VERTEX_BYTES, vertices_num);
 	OutData.Vertices.resize(vertices_num);
 
 	for (uint32_t i = 0; i < vertices_num; ++i) {
@@ -169,6 +194,7 @@ void PMXParser::ReadFaces(FILE* fp, const PMX::Header& Header, Model::ModelData&
 {
 	uint32_t indices_num;
 	ReadExact(&indices_num, sizeof(indices_num), 1, fp);
+	CheckAvailable(fp, 1, indices_num);
 	OutData.Indices.resize(indices_num);
 
 	for (uint32_t i = 0; i < indices_num; ++i) {
@@ -180,6 +206,7 @@ void PMXParser::ReadTextures(FILE* fp, const PMX::Header& Header, std::vector<st
 {
 	uint32_t textures_num;
 	ReadExact(&textures_num, sizeof(uint32_t), 1, fp);
+	CheckAvailable(fp, sizeof(uint32_t), textures_num);
 	OutTexturePaths.resize(textures_num);
 
 	for (uint32_t i = 0; i < textures_num; ++i) {
@@ -228,6 +255,7 @@ void PMXParser::ReadMaterials(FILE* fp, const PMX::Header& Header, const std::ve
 {
 	uint32_t material_num;
 	ReadExact(&material_num, sizeof(material_num), 1, fp);
+	CheckAvailable(fp, 1, material_num);
 	OutData.Materials.resize(material_num);
 
 	for (uint32_t i = 0; i < material_num; ++i) {
@@ -300,6 +328,7 @@ void PMXParser::ReadBones(FILE* fp, const PMX::Header& Header, Model::ModelData&
 {
 	uint32_t bone_num;
 	ReadExact(&bone_num, sizeof(bone_num), 1, fp);
+	CheckAvailable(fp, 1, bone_num);
 	OutData.Bones.resize(bone_num);
 
 	for (uint32_t i = 0; i < bone_num; ++i) {
@@ -413,6 +442,7 @@ void PMXParser::ReadString(FILE* fp, std::string& OutString, PMX::TextEncodingTy
 {
 	uint32_t len;
 	ReadExact(&len, sizeof(uint32_t), 1, fp);
+	CheckAvailable(fp, 1, len);
 	std::vector<uint8_t> buffer(len);
 	if (len > 0) {
 		ReadExact(buffer.data(), sizeof(uint8_t), len, fp);

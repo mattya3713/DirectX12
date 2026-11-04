@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <stdexcept>
+#include <limits>
 #include <type_traits>
 
 static_assert(std::is_nothrow_move_assignable_v<Model::ModelData>);
@@ -79,6 +80,41 @@ int main(int argc, char** argv)
 	}
 	catch (const std::runtime_error&) {
 		if (model.Indices.size() != 1 || model.Indices[0] != 42) { return 14; }
+	}
+	for (int section = -1; section < 5; ++section) {
+		file = nullptr;
+		if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 15; }
+		const uint32_t zero{};
+		const uint32_t large{ (std::numeric_limits<uint32_t>::max)() };
+		bool valid_write = fwrite(&header, PMX::HEADER_SIZE, 1, file) == 1;
+		if (section >= 0 && valid_write) { valid_write = fwrite(names, sizeof(names), 1, file) == 1; }
+		for (int i = 0; i < section && valid_write; ++i) {
+			valid_write = fwrite(&zero, sizeof(zero), 1, file) == 1;
+		}
+		if (valid_write) { valid_write = fwrite(&large, sizeof(large), 1, file) == 1; }
+		const int result = fclose(file);
+		if (!valid_write || result != 0) { return 16; }
+		try {
+			parser.Load(argv[1], model);
+			return 17;
+		}
+		catch (const std::runtime_error&) {
+			if (model.Indices.size() != 1 || model.Indices[0] != 42) { return 18; }
+		}
+	}
+	file = nullptr;
+	if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 19; }
+	const uint32_t prefix[]{ 0, 0, 1, (std::numeric_limits<uint32_t>::max)() };
+	const bool string_written = fwrite(&header, PMX::HEADER_SIZE, 1, file) == 1 &&
+		fwrite(names, sizeof(names), 1, file) == 1 && fwrite(prefix, sizeof(prefix), 1, file) == 1;
+	const int string_close = fclose(file);
+	if (!string_written || string_close != 0) { return 20; }
+	try {
+		parser.Load(argv[1], model);
+		return 21;
+	}
+	catch (const std::runtime_error&) {
+		if (model.Indices.size() != 1 || model.Indices[0] != 42) { return 22; }
 	}
 	return 0;
 }
