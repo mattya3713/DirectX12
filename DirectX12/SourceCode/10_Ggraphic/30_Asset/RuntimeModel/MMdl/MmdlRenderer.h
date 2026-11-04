@@ -21,12 +21,12 @@ public:
 	void BeforDraw();
 
 	// PMD用のパイプラインステートを取得.
-	ID3D12PipelineState* GetPipelineState();
+	ID3D12PipelineState* GetPipelineState() const noexcept;
 	// 半透明マテリアル用のパイプラインステートを取得.
-	ID3D12PipelineState* GetTransparentPipelineState();
+	ID3D12PipelineState* GetTransparentPipelineState() const noexcept;
 
 	// PMD用のルート署名を取得.
-	ID3D12RootSignature* GetRootSignature();
+	ID3D12RootSignature* GetRootSignature() const noexcept;
 
 	// シャドウ深度パスを開始する(光源視点への描画設定+シャドウマップのクリア).
 	void BeginShadowPass();
@@ -39,13 +39,13 @@ public:
 	ID3D12Resource* GetShadowMapResource() const noexcept { return m_pShadowMap.Get(); }
 	
 	// デフォルトの透明テクスチャを取得.
-	MyComPtr<ID3D12Resource>& GetAlphaTex();
+	const MyComPtr<ID3D12Resource>& GetAlphaTex() const noexcept;
 	// デフォルトの白テクスチャを取得.
-	MyComPtr<ID3D12Resource>& GetWhiteTex();
+	const MyComPtr<ID3D12Resource>& GetWhiteTex() const noexcept;
 	// デフォルトの黒テクスチャを取得.
-	MyComPtr<ID3D12Resource>& GetBlackTex();
+	const MyComPtr<ID3D12Resource>& GetBlackTex() const noexcept;
 	// デフォルトの白<->黒テクスチャを取得.
-	MyComPtr<ID3D12Resource>& GetGradTex();
+	const MyComPtr<ID3D12Resource>& GetGradTex() const noexcept;
 
 private:
 	/**********************************************************

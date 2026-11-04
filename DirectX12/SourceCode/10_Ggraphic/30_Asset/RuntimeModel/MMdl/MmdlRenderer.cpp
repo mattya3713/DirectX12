@@ -564,38 +564,38 @@ HRESULT MmdlRenderer::LoadCompiledShader(
 }
 
 // PMD用のパイプラインステートを取得.
-ID3D12PipelineState* MmdlRenderer::GetPipelineState()
+ID3D12PipelineState* MmdlRenderer::GetPipelineState() const noexcept
 {
 	return m_pPipelineState.Get();
 }
 
-ID3D12PipelineState* MmdlRenderer::GetTransparentPipelineState()
+ID3D12PipelineState* MmdlRenderer::GetTransparentPipelineState() const noexcept
 {
 	return m_pTransparentPipelineState.Get();
 }
 
 // PMD用のルート署名を取得.
-ID3D12RootSignature* MmdlRenderer::GetRootSignature()
+ID3D12RootSignature* MmdlRenderer::GetRootSignature() const noexcept
 {
 	return m_pRootSignature.Get();
 }
 
-MyComPtr<ID3D12Resource>& MmdlRenderer::GetAlphaTex()
+const MyComPtr<ID3D12Resource>& MmdlRenderer::GetAlphaTex() const noexcept
 {
 	return m_pAlphaTex;
 }
 
-MyComPtr<ID3D12Resource>& MmdlRenderer::GetWhiteTex()
+const MyComPtr<ID3D12Resource>& MmdlRenderer::GetWhiteTex() const noexcept
 {
 	return m_pWhiteTex;
 }
 
-MyComPtr<ID3D12Resource>& MmdlRenderer::GetBlackTex()
+const MyComPtr<ID3D12Resource>& MmdlRenderer::GetBlackTex() const noexcept
 {
 	return m_pBlackTex;
 }
 
-MyComPtr<ID3D12Resource>& MmdlRenderer::GetGradTex()
+const MyComPtr<ID3D12Resource>& MmdlRenderer::GetGradTex() const noexcept
 {
 	return m_pGradTex;
 }
