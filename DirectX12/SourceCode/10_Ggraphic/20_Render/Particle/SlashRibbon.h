@@ -33,8 +33,17 @@ public:
 	{
 	}
 
-	// 中心・平面法線・ロール・半径・幅・色・寿命を検証して開始する.
-	// 不正値の場合はスロットを非アクティブのまま返す.
+	/**********************************************************
+	* @brief     : 斬撃リボンを開始する.
+	* @param[in] : Center      中心位置.
+	* @param[in] : Normal      平面の法線.
+	* @param[in] : RollRadians 回転角(ラジアン).
+	* @param[in] : Radius      半径.
+	* @param[in] : Width       幅.
+	* @param[in] : Color       色.
+	* @param[in] : Lifetime    寿命(秒).
+	* @return    : bool        開始できた場合はtrue.
+	**********************************************************/
 	bool Start(const DirectX::XMFLOAT3& Center, const DirectX::XMFLOAT3& Normal, float RollRadians,
 		float Radius, float Width, const DirectX::XMFLOAT4& Color, float Lifetime) noexcept
 	{
@@ -114,6 +123,16 @@ public:
 		return true;
 	}
 
+	/**********************************************************
+	* @brief     : 移動する斬撃リボンを開始する.
+	* @param[in] : StartPosition 開始位置.
+	* @param[in] : Target        終了位置.
+	* @param[in] : Radius        半径.
+	* @param[in] : Width         幅.
+	* @param[in] : Color         色.
+	* @param[in] : Lifetime      寿命(秒).
+	* @return    : bool          開始できた場合はtrue.
+	**********************************************************/
 	bool StartMoving(const DirectX::XMFLOAT3& StartPosition, const DirectX::XMFLOAT3& Target,
 		float Radius, float Width, const DirectX::XMFLOAT4& Color, float Lifetime) noexcept
 	{
@@ -182,6 +201,12 @@ public:
 	bool IsActive() const noexcept { return m_IsActive && m_RemainingLife > 0.0f; }
 
 #if _DEBUG
+	/**********************************************************
+	* @brief      : 移動中の位置と残り寿命を取得する.
+	* @param[out] : Center    現在位置.
+	* @param[out] : Remaining 残り寿命(秒).
+	* @return     : bool      移動中ならtrue.
+	**********************************************************/
 	bool TryGetMotionSample(DirectX::XMFLOAT3& Center, float& Remaining) const noexcept
 	{
 		if (!m_IsMoving || !IsActive()) { return false; }
@@ -191,8 +216,13 @@ public:
 	}
 #endif
 
-	// 1セグメント分の四隅(内側始点/外側始点/外側終点/内側終点)と色を書き出す.
-	// 失敗時は描画されないようfalseを返す(値が非有限ならゼロで埋める).
+	/**********************************************************
+	* @brief      : セグメントの四隅と色を書き出す.
+	* @param[in]  : Index        セグメント番号.
+	* @param[out] : OutPositions 内側始点から順の四隅.
+	* @param[out] : OutColors    四隅に対応する色.
+	* @return     : bool         描画可能な場合はtrue.
+	**********************************************************/
 	bool WriteSegment(int Index, DirectX::XMFLOAT3 (&OutPositions)[4],
 		DirectX::XMFLOAT4 (&OutColors)[4]) const noexcept
 	{
@@ -284,6 +314,12 @@ private:
 		return std::isfinite(Value.x) && std::isfinite(Value.y) && std::isfinite(Value.z) && std::isfinite(Value.w);
 	}
 
+	/**********************************************************
+	* @brief     : 外積を求める.
+	* @param[in] : A 左辺のベクトル.
+	* @param[in] : B 右辺のベクトル.
+	* @return    : DirectX::XMFLOAT3 外積.
+	**********************************************************/
 	static DirectX::XMFLOAT3 Cross(const DirectX::XMFLOAT3& A, const DirectX::XMFLOAT3& B) noexcept
 	{
 		return {
@@ -298,21 +334,27 @@ private:
 		return std::sqrt(Value.x * Value.x + Value.y * Value.y + Value.z * Value.z);
 	}
 
+	/**********************************************************
+	* @brief     : ベクトルを拡大する.
+	* @param[in] : Value  対象ベクトル.
+	* @param[in] : Factor 倍率.
+	* @return    : DirectX::XMFLOAT3 拡大後のベクトル.
+	**********************************************************/
 	static DirectX::XMFLOAT3 Scale(const DirectX::XMFLOAT3& Value, float Factor) noexcept
 	{
 		return { Value.x * Factor, Value.y * Factor, Value.z * Factor };
 	}
 
-	DirectX::XMFLOAT3 m_Center;
-	DirectX::XMFLOAT3 m_MotionStart;
-	DirectX::XMFLOAT3 m_MotionTarget;
-	DirectX::XMFLOAT3 m_Right;
-	DirectX::XMFLOAT3 m_Up;
-	DirectX::XMFLOAT4 m_Color;
-	float m_Radius;
-	float m_Width;
-	float m_MaxLifeTime;
-	float m_RemainingLife;
-	bool  m_IsActive;
-	bool  m_IsMoving;
+	DirectX::XMFLOAT3 m_Center;       // 中心位置.
+	DirectX::XMFLOAT3 m_MotionStart;  // 移動開始位置.
+	DirectX::XMFLOAT3 m_MotionTarget; // 移動終了位置.
+	DirectX::XMFLOAT3 m_Right;        // 平面の右方向.
+	DirectX::XMFLOAT3 m_Up;           // 平面の上方向.
+	DirectX::XMFLOAT4 m_Color;        // 色.
+	float m_Radius;        // 半径.
+	float m_Width;         // 幅.
+	float m_MaxLifeTime;   // 寿命(秒).
+	float m_RemainingLife; // 残り寿命(秒).
+	bool  m_IsActive; // 有効中.
+	bool  m_IsMoving; // 移動中.
 };

@@ -3368,8 +3368,9 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
+        "Multi-argument documentation and member comments checked against implementation; comment-stripped comparison shows unchanged code",
         "Before/after comparison passed for initial state, geometry, update and reset assignment; Debug/Release ClCompile passed; visual GPU effects not tested"],
-      "commits": ["subject: 斬撃リボンの初期化を整理"],
+      "commits": ["subject: 斬撃リボンの入出力コメントを整理", "subject: 斬撃リボンの初期化を整理"],
       "exceptions": []
     },
     {
