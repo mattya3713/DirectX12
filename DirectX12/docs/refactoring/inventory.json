@@ -1852,6 +1852,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.h",
       "files": [
+        "DirectX12/Tools/Tests/RunDamagePopupConversionTest.ps1",
         "DirectX12/Tools/Tests/RunCharacterColliderRegistrationTest.ps1",
         "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.h",
         "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.cpp",
@@ -1872,7 +1873,8 @@
         "Reviewed collider registration, hit history, damage and body push paths; moved profile and trace defaults to constructor preserving values",
         "Debug/Release x64 ClCompile succeeded without reported warnings; constructor retains existing values; no runtime or full link",
         "ApplyDamage no longer asserts noexcept while calling potentially throwing callbacks; compile-time contract test and Debug/Release x64 ClCompile passed",
-        "Simplified unchanged-profile early return preserving trace clear order; documented dual sword trace; Debug/Release x64 ClCompile passed"
+        "Simplified unchanged-profile early return preserving trace clear order; documented dual sword trace; Debug/Release x64 ClCompile passed",
+        "Popup conversion handles non-finite and out-of-range attack values; extracted conversion tests and Debug/Release x64 ClCompile passed. Full game and rendered popup not tested."
       ],
       "commits": [],
       "exceptions": [

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h"
@@ -25,6 +26,16 @@ namespace {
 	constexpr DirectX::XMFLOAT3 BOSS_SWORD_START{0.0246137f,0.0529482f,0.3379918f};
 	constexpr DirectX::XMFLOAT3 BOSS_SWORD_END{0.3911167f,0.0574868f,-1.5737964f};
 	constexpr float BOSS_SWORD_RADIUS=0.2924399f;
+
+	// ダメージ表示の整数範囲を超えないようにする.
+	int DamageForPopup(float Amount) noexcept
+	{
+		if (!std::isfinite(Amount)) { return 0; }
+		const double value = std::clamp(static_cast<double>(Amount),
+			static_cast<double>((std::numeric_limits<int>::min)()),
+			static_cast<double>((std::numeric_limits<int>::max)()));
+		return static_cast<int>(value);
+	}
 }
 
 #if _DEBUG
@@ -463,7 +474,7 @@ void Character::ProcessHits()
 				p_event_bus->Publish(CombatHitEvent{ this, hit_event.ContactPoint });
 
 				// ダメージ数値ポップアップ(Boss被弾時のみ. 接触点のワールド座標に追従させる).
-				const int damage = static_cast<int>(hit_event.AttackAmount);
+				const int damage = DamageForPopup(hit_event.AttackAmount);
 				p_event_bus->Publish(DamagePopupEvent{ damage, 0.0f, 0.0f, hit_event.ContactPoint, true });
 			}
 		}
