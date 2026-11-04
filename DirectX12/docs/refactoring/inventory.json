@@ -4669,15 +4669,15 @@
         "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; enemy catalog consumers rebuilt",
         "Old/current CPU outputs match for malformed JSON, array, object and invalid key type",
         "Constructor initializes key and empty map in original order; Size renamed GetSize with tracked consumer updated",
-        "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
+        "Debug/Release JSON array load/save/reload probes and project ClCompile passed", "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "39fc057"
+        "39fc057", "subject: データテーブルの初期化と関数説明を整理"
       ],
       "exceptions": [
         "Original comment said all JSON syntax errors preserve the table; malformed { cleared it in both observed versions. Comment narrowed, behavior unchanged",
         "Constructor noexcept removed because the map default constructor can throw; allocation failure now propagates",
-        "JSON validation and partial-failure behavior retained; no production asset or settings file modified"
+        "JSON validation and partial-failure behavior retained; no production asset or settings file modified", "JSON copy initialization retained because brace initialization may select initializer_list and alter the saved structure"
       ]
     },
     {

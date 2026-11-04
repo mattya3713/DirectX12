@@ -36,7 +36,7 @@ public:
 	// ファイルを開けなければ現在のテーブルを残す.
 	bool Load(const std::filesystem::path& Path)
 	{
-		std::ifstream file(Path);
+		std::ifstream file{ Path };
 		if (!file) { return false; }
 
 		nlohmann::json root{};
@@ -62,7 +62,7 @@ public:
 			array.push_back(std::move(entry));
 		}
 
-		std::ofstream file(Path);
+		std::ofstream file{ Path };
 		if (!file) { return false; }
 		file << array.dump(2);
 		return true;
@@ -77,7 +77,7 @@ public:
 	// 見つからなければnullptr.
 	const T* Find(const std::string& Key) const noexcept
 	{
-		const auto it = m_Entries.find(Key);
+		const auto it{ m_Entries.find(Key) };
 		return (it != m_Entries.end()) ? &it->second : nullptr;
 	}
 
@@ -85,7 +85,7 @@ public:
 	const T& Get(const std::string& Key) const
 	{
 		static const T default_value{};
-		const auto it = m_Entries.find(Key);
+		const auto it{ m_Entries.find(Key) };
 		if (it == m_Entries.end())
 		{
 			assert(false && "DataTable: 指定キーが存在しません");
@@ -94,11 +94,11 @@ public:
 		return it->second;
 	}
 
-	/**
-	 * @brief 名前付きデータを設定する.
-	 * @param Key   : データのキー.
-	 * @param Value : 設定するデータ.
-	 */
+	/**********************************************************
+	* @brief     : 名前付きデータを設定する.
+	* @param[in] : Key   データのキー.
+	* @param[in] : Value 設定するデータ.
+	**********************************************************/
 	void Set(const std::string& Key, const T& Value)
 	{
 		m_Entries[Key] = Value;
@@ -129,7 +129,7 @@ private:
 				for (const nlohmann::json& entry : Root)
 				{
 					if (!entry.is_object() || !entry.contains(m_KeyField)) { continue; }
-					const std::string key = entry.at(m_KeyField).get<std::string>();
+					const std::string key{ entry.at(m_KeyField).get<std::string>() };
 					if (key.empty()) { continue; }
 					m_Entries[key] = entry.get<T>();
 				}
@@ -138,7 +138,7 @@ private:
 
 			if (Root.is_object())
 			{
-				for (auto it = Root.begin(); it != Root.end(); ++it)
+				for (auto it{ Root.begin() }; it != Root.end(); ++it)
 				{
 					m_Entries[it.key()] = it.value().get<T>();
 				}
