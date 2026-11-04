@@ -1,17 +1,10 @@
 ﻿#include <crtdbg.h>
 #include <cstdlib>
-#include <sstream>
-#include <streambuf>
+#include <fstream>
+#include <iterator>
 #include <windows.h>
 
 #include "../../SourceCode/99_Utility/Debug/PlaytestRecorderCsv.h"
-
-class FailingBuffer final : public std::streambuf
-{
-protected:
-	std::streamsize xsputn(const char*, std::streamsize) override { return 0; }
-	int_type overflow(int_type) override { return traits_type::eof(); }
-};
 
 int main()
 {
@@ -22,11 +15,23 @@ int main()
 	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
 
 	const std::vector<std::string> lines{ "header", "1,2,3" };
-	std::ostringstream output{};
-	if (!PlaytestRecorderCsv::WriteLines(output, lines) || output.str() != "header\n1,2,3\n") { return 1; }
+	std::string first_path{};
+	std::FILE* p_first = PlaytestRecorderCsv::OpenUnique("recorder_test", first_path);
+	if (!p_first || !PlaytestRecorderCsv::WriteLines(p_first, lines) || std::fclose(p_first) != 0) { return 1; }
 
-	FailingBuffer failing_buffer{};
-	std::ostream failing_output{ &failing_buffer };
-	if (PlaytestRecorderCsv::WriteLines(failing_output, lines)) { return 2; }
+	std::string second_path{};
+	std::FILE* p_second = PlaytestRecorderCsv::OpenUnique("recorder_test", second_path);
+	if (!p_second || first_path == second_path || std::fclose(p_second) != 0) { return 2; }
+	std::ifstream original{ first_path };
+	const std::string contents{ std::istreambuf_iterator<char>{ original }, std::istreambuf_iterator<char>{} };
+	if (contents != "header\n1,2,3\n") { return 3; }
+
+	std::FILE* p_read_only{};
+	if (fopen_s(&p_read_only, first_path.c_str(), "r") != 0) { return 4; }
+	const bool written = PlaytestRecorderCsv::WriteLines(p_read_only, lines);
+	std::fclose(p_read_only);
+	if (written) { return 5; }
+	std::string invalid_path{};
+	if (PlaytestRecorderCsv::OpenUnique("missing_directory/recorder_test", invalid_path)) { return 6; }
 	return 0;
 }

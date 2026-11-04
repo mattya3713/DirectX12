@@ -6,7 +6,6 @@
 
 #include <chrono>
 #include <filesystem>
-#include <fstream>
 #include <iomanip>
 #include <sstream>
 
@@ -59,7 +58,7 @@ namespace {
 		}
 	}
 
-	// 現在時刻から保存ファイル名を生成する(PlaytestLogs/Playtest_yyyymmdd_hhmmss.csv).
+	// 現在時刻から保存ファイル名を生成する.
 	std::string MakeSavePath()
 	{
 		const std::time_t now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
@@ -68,7 +67,7 @@ namespace {
 
 		std::ostringstream stream;
 		stream << "PlaytestLogs/Playtest_"
-			<< std::put_time(&local_time, "%Y%m%d_%H%M%S") << ".csv";
+			<< std::put_time(&local_time, "%Y%m%d_%H%M%S");
 		return stream.str();
 	}
 
@@ -202,26 +201,27 @@ void PlaytestRecorder::Tick()
 // 記録をCSVへ保存する.
 bool PlaytestRecorder::SaveToCsv()
 {
-	const std::string path = MakeSavePath();
+	const std::string base_path = MakeSavePath();
 
 	// 保存先ディレクトリは実行時に生成されるため初回保存前に作る(ofstreamはディレクトリを作らない).
 	std::error_code error;
-	std::filesystem::create_directories(std::filesystem::path(path).parent_path(), error);
+	std::filesystem::create_directories(std::filesystem::path(base_path).parent_path(), error);
 	if (error) {
-		m_Events.emplace_back("SAVE FAILED: " + path);
+		m_Events.emplace_back("SAVE FAILED: " + base_path);
 		return false;
 	}
 
-	std::ofstream file(path);
-	if (!file.is_open())
+	std::string path{};
+	std::FILE* p_file = PlaytestRecorderCsv::OpenUnique(base_path, path);
+	if (!p_file)
 	{
-		m_Events.emplace_back("SAVE FAILED: " + path);
+		m_Events.emplace_back("SAVE FAILED: " + base_path);
 		return false;
 	}
 
-	const bool written = PlaytestRecorderCsv::WriteLines(file, m_CsvLines);
-	file.close();
-	if (!written || !file) {
+	const bool written = PlaytestRecorderCsv::WriteLines(p_file, m_CsvLines);
+	const bool closed = std::fclose(p_file) == 0;
+	if (!written || !closed) {
 		m_Events.emplace_back("SAVE FAILED: " + path);
 		return false;
 	}
