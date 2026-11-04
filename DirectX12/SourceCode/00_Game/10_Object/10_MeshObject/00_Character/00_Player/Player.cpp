@@ -406,13 +406,6 @@ Transform Player::GetMeshWorldTransform() const
 	return drawn_transform;
 }
 
-// 描画.
-void Player::Draw()
-{
-
-	Character::Draw();
-}
-
 #if _DEBUG
 // 判定形状を描画.
 void Player::DrawDebugColliders() const

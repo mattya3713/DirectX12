@@ -41,8 +41,6 @@ public:
 	// 毎フレーム更新(現在ステートのUpdate/LateUpdateを順に呼ぶ).
 	void Update() override;
 
-	// 描画(player.msknは正面が-Zで作られているため、デバッグパネルで調整したオフセット角を描画時に加算する).
-	void Draw() override;
 	void DrawJustDodgeAfterimages();
 	void StartJustDodgeAfterimages() noexcept;
 	void StartFinisherAfterimages(float Duration) noexcept;
@@ -166,6 +164,7 @@ public: // Getter・Setter.
 	}
 
 protected:
+	// モデル正面と回避時の表示角度を補正.
 	Transform GetMeshWorldTransform() const override;
 
 	// 被弾リアクション: 吹き飛び方向を計算してKnockBack Stateへ遷移する.
