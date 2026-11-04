@@ -25,6 +25,7 @@ int main()
 		&CombatTuningData::HitStopDuration,
 		&CombatTuningData::ParrySlowScale,
 		&CombatTuningData::ParrySlowDuration,
+		&CombatTuningData::JustDodgeRadius,
 		&CombatTuningData::Boss1Windup,
 		&CombatTuningData::Boss1Active,
 		&CombatTuningData::Boss1Recovery,
@@ -61,5 +62,11 @@ int main()
     values.DodgeDistance = -(std::numeric_limits<float>::infinity)();
     CombatTuning::ClampToValidRange(values);
     if (values.Boss2Windup != 5.0f || values.DodgeDistance != 1.0f) { return 3; }
+    values.JustDodgeRadius = -1.0f;
+    CombatTuning::ClampToValidRange(values);
+    if (values.JustDodgeRadius != 0.0f) { return 4; }
+    values.JustDodgeRadius = 6.0f;
+    CombatTuning::ClampToValidRange(values);
+    if (values.JustDodgeRadius != 5.0f) { return 5; }
     return 0;
 }

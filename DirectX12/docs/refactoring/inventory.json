@@ -3012,12 +3012,13 @@
       ],
       "verification": [
         "Save checks stream state after close; CombatTuningSaveTest passed open failure and save/load roundtrip; mid-write failure not simulated",
-        "CombatTuningFiniteTest covers NaN defaults for all 41 currently clamped fields, representative finite and infinite boundaries; Debug/Release tests and project ClCompile passed",
+        "CombatTuningFiniteTest covers NaN defaults for all 42 clamped fields, including JustDodgeRadius's editor range, representative finite and infinite boundaries; Debug/Release tests and project ClCompile passed",
         "BOM and diff check passed; game runtime and full link not verified"
       ],
       "commits": [
         "6ad27c0",
-        "subject: 戦闘調整値のNaNを既定値へ戻す"
+        "subject: 戦闘調整値のNaNを既定値へ戻す",
+        "subject: ジャスト回避距離の設定範囲を検証"
       ],
       "exceptions": [
         "JSON conversion and clamp helper free functions tracked separately",
@@ -6537,15 +6538,16 @@
       "status": "committed",
       "reviewed_classes": [],
       "verification": [
-        "JSON keys and conversions unchanged; 41 clamp fields tested for NaN, representative finite/infinite boundaries and save/load tested in Debug/Release",
+        "JSON keys and conversions unchanged; 42 clamp fields tested for NaN, representative finite/infinite boundaries and save/load tested in Debug/Release",
         "BOM and diff check passed; game runtime not verified"
       ],
       "commits": [
         "885b5fe",
-        "subject: 戦闘調整値のNaNを既定値へ戻す"
+        "subject: 戦闘調整値のNaNを既定値へ戻す",
+        "subject: ジャスト回避距離の設定範囲を検証"
       ],
       "exceptions": [
-        "JustDodgeRadius is not included in the existing clamp list and requires separate behavior review",
+        "JustDodgeRadius now uses the editor's existing 0 to 5 range; out-of-range persisted values are clamped on load",
         "Game runtime and full link not verified"
       ]
     },

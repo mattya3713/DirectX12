@@ -74,6 +74,7 @@ void CombatTuning::ClampToValidRange(CombatTuningData& Tuning) noexcept
 	ClampField(Tuning.HitStopDuration,     0.0f, 0.5f, Defaults().HitStopDuration);
 	ClampField(Tuning.ParrySlowScale,      0.0f, 1.0f, Defaults().ParrySlowScale);
 	ClampField(Tuning.ParrySlowDuration,   0.0f, 2.0f, Defaults().ParrySlowDuration);
+	ClampField(Tuning.JustDodgeRadius,     0.0f, 5.0f, Defaults().JustDodgeRadius);
 
 	ClampField(Tuning.Boss1Windup,   0.0f, 5.0f, Defaults().Boss1Windup);
 	ClampField(Tuning.Boss1Active,   0.0f, 3.0f, Defaults().Boss1Active);
