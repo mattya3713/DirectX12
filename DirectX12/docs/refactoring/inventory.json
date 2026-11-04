@@ -3409,9 +3409,9 @@
       "discovery": "Primitive renderer and per-frame/per-pass buffers; caller and upload lifetimes reviewed",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Repeatable registration harness extracts the real enum, array size, capacity and method; Debug/Release passed", "Invalid shape registration rejected before mesh indexing; extracted method with lightweight stubs tested for valid shapes, negative and large values, and capacity in Debug/Release; dependent ClCompile passed", "Existing member defaults moved to constructor; Debug/Release dependent ClCompile passed; GPU upload and synchronization unchanged"],
-      "commits": ["subject: プリミティブ登録テストを追加", "subject: 不正なプリミティブ形状を除外", "subject: プリミティブ描画の初期化を整理"],
-      "exceptions": ["Private aggregate types and remaining methods require further review", "Registration harness uses stubs and does not test actual GPU drawing", "GPU runtime and destructor synchronization unverified"]
+      "verification": ["Shape count and mesh array size checked at compile time; Debug/Release dependent ClCompile and registration harness passed", "Repeatable registration harness extracts the real enum, array size, capacity and method; Debug/Release passed", "Invalid shape registration rejected before mesh indexing; extracted method with lightweight stubs tested for valid shapes, negative and large values, and capacity in Debug/Release; dependent ClCompile passed", "Existing member defaults moved to constructor; Debug/Release dependent ClCompile passed; GPU upload and synchronization unchanged"],
+      "commits": ["subject: プリミティブ形状数の整合を確認", "subject: プリミティブ登録テストを追加", "subject: 不正なプリミティブ形状を除外", "subject: プリミティブ描画の初期化を整理"],
+      "exceptions": ["Private aggregate types retain initialization for existing layout; remaining methods require further review", "Registration harness uses stubs and does not test actual GPU drawing", "GPU runtime and destructor synchronization unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Rewind/FrameRewind.h",

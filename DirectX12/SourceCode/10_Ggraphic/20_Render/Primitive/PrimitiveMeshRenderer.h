@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <d3d12.h>
 #include <DirectXMath.h>
@@ -35,21 +36,25 @@ public:
 	void Draw(const DirectX::XMMATRIX& ViewProj);
 
 private:
+	// 形状の頂点.
 	struct Vertex { DirectX::XMFLOAT3 Position; };
+	// 描画ごとの行列と色.
 	struct ConstantData { DirectX::XMFLOAT4X4 WorldViewProj; DirectX::XMFLOAT4 Color; };
+	// GPU上の形状データ.
 	struct Mesh
 	{
-		MyComPtr<ID3D12Resource> VertexBuffer;
-		MyComPtr<ID3D12Resource> IndexBuffer;
-		D3D12_VERTEX_BUFFER_VIEW VertexView{};
-		D3D12_INDEX_BUFFER_VIEW IndexView{};
-		UINT IndexCount = 0;
+		MyComPtr<ID3D12Resource> VertexBuffer; // 頂点バッファ.
+		MyComPtr<ID3D12Resource> IndexBuffer;  // インデックスバッファ.
+		D3D12_VERTEX_BUFFER_VIEW VertexView{}; // 頂点ビュー.
+		D3D12_INDEX_BUFFER_VIEW IndexView{};   // インデックスビュー.
+		UINT IndexCount = 0;                   // インデックス数.
 	};
+	// 描画待ちの形状.
 	struct Request
 	{
-		ePrimitiveShape Shape;
-		DirectX::XMMATRIX World;
-		DirectX::XMFLOAT4 Color;
+		ePrimitiveShape Shape;      // 形状.
+		DirectX::XMMATRIX World;     // ワールド行列.
+		DirectX::XMFLOAT4 Color;     // 色.
 	};
 
 	void CreatePipeline();
@@ -68,6 +73,7 @@ private:
 	MyComPtr<ID3D12RootSignature> m_pRootSignature;
 	MyComPtr<ID3D12PipelineState> m_pPipelineState;
 	std::array<Mesh, 4> m_Meshes;
+	static_assert(static_cast<std::size_t>(ePrimitiveShape::_MAX) == std::tuple_size_v<decltype(m_Meshes)>);
 	std::vector<Request> m_Pending;
 
 	// GPU実行中の値を上書きしないよう、定数バッファはインスタンスごとに分ける.
