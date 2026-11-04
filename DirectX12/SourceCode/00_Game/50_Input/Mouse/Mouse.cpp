@@ -15,10 +15,6 @@ Mouse::Mouse()
 {
 }
 
-Mouse::~Mouse()
-{
-}
-
 void Mouse::Update()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
@@ -207,7 +203,7 @@ int Mouse::GetWheelDirection()
 	return p_instance ? p_instance->m_WheelDirection : 0;
 }
 
-void Mouse::SetWheelDirection(const int& Direction)
+void Mouse::SetWheelDirection(int Direction)
 {
 	if (Mouse* p_instance = ServiceLocator::Get<Mouse>()) { p_instance->m_WheelDirection = Direction; }
 }
@@ -218,7 +214,7 @@ bool Mouse::IsCenterMouseCursor()
 	return p_instance ? p_instance->m_IsCenterMouseCursor : false;
 }
 
-void Mouse::SetCenterMouseCursor(const bool& IsCenter)
+void Mouse::SetCenterMouseCursor(bool IsCenter)
 {
 	if (Mouse* p_instance = ServiceLocator::Get<Mouse>()) { p_instance->m_IsCenterMouseCursor = IsCenter; }
 }
@@ -229,12 +225,12 @@ bool Mouse::IsMouseGrab()
 	return p_instance ? p_instance->m_IsGrab : false;
 }
 
-void Mouse::SetMouseGrab(const bool& IsGrab)
+void Mouse::SetMouseGrab(bool IsGrab)
 {
 	if (Mouse* p_instance = ServiceLocator::Get<Mouse>()) { p_instance->m_IsGrab = IsGrab; }
 }
 
-void Mouse::SetShowCursor(const bool& IsShowCursor)
+void Mouse::SetShowCursor(bool IsShowCursor)
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
 	if (!p_instance) { return; }

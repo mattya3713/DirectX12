@@ -13,7 +13,9 @@ class Mouse final
 {
 public:
 	Mouse();
-	~Mouse();
+	~Mouse() = default;
+	Mouse(const Mouse&) = delete;
+	Mouse& operator=(const Mouse&) = delete;
 
 	// 更新.
 	static void Update();
@@ -27,7 +29,12 @@ public:
 	// マウスカーソルがウィンドウ内にあるか判定.
 	static bool IsCursorInWindow();
 
-	// マウスカーソルが指定領域にあるか判定.
+	/**********************************************************
+	* @brief     : マウスカーソルが指定領域にあるか判定する.
+	* @param[in] : Position 領域の左上座標.
+	* @param[in] : Size     領域の大きさ.
+	* @return    : bool     領域内ならtrue.
+	**********************************************************/
 	static bool IsCursorInRegion(const DirectX::XMFLOAT2& Position, const DirectX::XMFLOAT2& Size);
 
 public: // Getter、Setter.
@@ -50,21 +57,21 @@ public: // Getter、Setter.
 
 	// マウスホイールの操作方向を取得・設定.
 	static int GetWheelDirection();
-	static void SetWheelDirection(const int& Direction);
+	static void SetWheelDirection(int Direction);
 
 	// カーソルをウィンドウの中心に固定するか判定・設定.
 	static bool IsCenterMouseCursor();
-	static void SetCenterMouseCursor(const bool& IsCenter);
+	static void SetCenterMouseCursor(bool IsCenter);
 
 	// マウスの掴み状態を判定・設定.
 	static bool IsMouseGrab();
-	static void SetMouseGrab(const bool& IsGrab);
+	static void SetMouseGrab(bool IsGrab);
 
 	// カーソルの表示を設定.
-	static void SetShowCursor(const bool& IsShowCursor);
+	static void SetShowCursor(bool IsShowCursor);
 
 private:
-	HWND	m_hWnd;
+	HWND	m_hWnd;				// 対象ウィンドウ.
 	POINT	m_NowMousePoint;		// 現在のマウス座標.
 	POINT	m_PastMousePoint;		// 過去のマウス座標.
 	POINT	m_NowClientMousePoint;	// 現在のマウス座標(クライアント座標).

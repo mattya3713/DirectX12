@@ -2829,6 +2829,7 @@
         "Mouse"
       ],
       "verification": [
+        "Mouse copy disabled, scalar setters use values, and region API documented; Debug/Release ClCompile and no-service/registered-state tests passed.",
         "Coordinate acquisition/conversion failures preserve positions and clear delta; extracted-update mock tests and game ClCompile passed in Debug/Release. Physical mouse behavior untested.",
         "Mouse accessors return values and safe defaults and setters no-op when service is absent; no-input Debug/Release test covers absent and registered state; game ClCompile passed.",
         "Mouse Update, wrap and region/window queries safely return when service is absent; standalone no-input Debug/Release test and game ClCompile passed.",
