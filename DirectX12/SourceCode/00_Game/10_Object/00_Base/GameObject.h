@@ -39,6 +39,7 @@ public:
 	* @brief     : 目標方向へ最短経路で回転する.
 	* @param[in] : TargetAngleDeg 目標Yaw角(度).
 	* @param[in] : SpeedDegPerSec 回転速度(度/秒).
+	*            : 非有限値や0以下の速度・経過時間では回転しない.
 	**********************************************************/
 	void RotateToTarget(float TargetAngleDeg, float SpeedDegPerSec) noexcept;
 
