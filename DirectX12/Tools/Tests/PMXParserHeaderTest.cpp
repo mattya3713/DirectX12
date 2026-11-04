@@ -2,6 +2,9 @@
 
 #include <cstdio>
 #include <stdexcept>
+#include <type_traits>
+
+static_assert(std::is_nothrow_move_assignable_v<Model::ModelData>);
 
 int main(int argc, char** argv)
 {
@@ -50,6 +53,32 @@ int main(int argc, char** argv)
 	}
 	catch (const std::runtime_error&) {
 		if (model.Indices.size() != 1 || model.Indices[0] != 42) { return 10; }
+	}
+	file = nullptr;
+	if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 11; }
+	PMX::Header header{};
+	header.Signature = PMX::SIGNATURE;
+	header.Version = 2.0f;
+	header.NextDataSize = 8;
+	header.VertexIndexSize = 1;
+	header.TextureIndexSize = 1;
+	header.MaterialIndexSize = 1;
+	header.BoneIndexSize = 1;
+	header.MorphIndexSize = 1;
+	header.RigidBodyIndexSize = 1;
+	const uint32_t names[4]{};
+	const uint32_t vertex_count{ 1 };
+	const bool body_written = fwrite(&header, PMX::HEADER_SIZE, 1, file) == 1 &&
+		fwrite(names, sizeof(names), 1, file) == 1 &&
+		fwrite(&vertex_count, sizeof(vertex_count), 1, file) == 1;
+	const int body_close = fclose(file);
+	if (!body_written || body_close != 0) { return 12; }
+	try {
+		parser.Load(argv[1], model);
+		return 13;
+	}
+	catch (const std::runtime_error&) {
+		if (model.Indices.size() != 1 || model.Indices[0] != 42) { return 14; }
 	}
 	return 0;
 }

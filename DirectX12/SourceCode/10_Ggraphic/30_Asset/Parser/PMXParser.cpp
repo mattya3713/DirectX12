@@ -4,6 +4,16 @@
 #include <iterator>
 #include <memory>
 #include <stdexcept>
+#include <utility>
+
+namespace {
+	void ReadExact(void* pData, size_t Size, size_t Count, FILE* pFile)
+	{
+		if (Count != 0 && std::fread(pData, Size, Count, pFile) != Count) {
+			throw std::runtime_error("Truncated PMX file");
+		}
+	}
+}
 
 // PMXファイルを読み込み、Model::ModelDataへ変換する.
 bool PMXParser::Load(const std::string& FilePath, Model::ModelData& OutData)
@@ -18,15 +28,16 @@ bool PMXParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 
 	PMX::Header header{};
 	ReadHeader(fp, header);
+	Model::ModelData loaded_data{};
 
 	// モデル情報を読み込む(内容はスキップ).
 	ReadModelInfo(fp, header);
 
 	// 頂点データ読み込み.
-	ReadVertices(fp, header, OutData);
+	ReadVertices(fp, header, loaded_data);
 
 	// インデックスデータ読み込み.
-	ReadFaces(fp, header, OutData);
+	ReadFaces(fp, header, loaded_data);
 
 	// テクスチャパス読み込み.
 	std::vector<std::string> texture_paths;
@@ -44,11 +55,12 @@ bool PMXParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 	}
 
 	// マテリアルデータ読み込み.
-	ReadMaterials(fp, header, texture_paths, OutData);
+	ReadMaterials(fp, header, texture_paths, loaded_data);
 
 	// ボーンデータ読み込み.
-	ReadBones(fp, header, OutData);
+	ReadBones(fp, header, loaded_data);
 
+	OutData = std::move(loaded_data);
 	return true;
 }
 
@@ -73,42 +85,42 @@ void PMXParser::ReadModelInfo(FILE* fp, const PMX::Header& Header)
 {
 	// モデル名(日本語).
 	uint32_t name_length = {};
-	fread(&name_length, sizeof(name_length), 1, fp);
+	ReadExact(&name_length, sizeof(name_length), 1, fp);
 	fseek(fp, name_length, SEEK_CUR);
 
 	// モデル名(英語).
 	uint32_t name_english_length = {};
-	fread(&name_english_length, sizeof(name_english_length), 1, fp);
+	ReadExact(&name_english_length, sizeof(name_english_length), 1, fp);
 	fseek(fp, name_english_length, SEEK_CUR);
 
 	// モデルコメント(日本語).
 	uint32_t comment_length = {};
-	fread(&comment_length, sizeof(comment_length), 1, fp);
+	ReadExact(&comment_length, sizeof(comment_length), 1, fp);
 	fseek(fp, comment_length, SEEK_CUR);
 
 	// モデルコメント(英語).
 	uint32_t comment_english_length = {};
-	fread(&comment_english_length, sizeof(comment_english_length), 1, fp);
+	ReadExact(&comment_english_length, sizeof(comment_english_length), 1, fp);
 	fseek(fp, comment_english_length, SEEK_CUR);
 }
 
 void PMXParser::ReadVertices(FILE* fp, const PMX::Header& Header, Model::ModelData& OutData)
 {
 	uint32_t vertices_num;
-	fread(&vertices_num, sizeof(vertices_num), 1, fp);
+	ReadExact(&vertices_num, sizeof(vertices_num), 1, fp);
 	OutData.Vertices.resize(vertices_num);
 
 	for (uint32_t i = 0; i < vertices_num; ++i) {
-		fread(&OutData.Vertices[i].Position, sizeof(DirectX::XMFLOAT3), 1, fp);
-		fread(&OutData.Vertices[i].Normal, sizeof(DirectX::XMFLOAT3), 1, fp);
-		fread(&OutData.Vertices[i].UV, sizeof(DirectX::XMFLOAT2), 1, fp);
+		ReadExact(&OutData.Vertices[i].Position, sizeof(DirectX::XMFLOAT3), 1, fp);
+		ReadExact(&OutData.Vertices[i].Normal, sizeof(DirectX::XMFLOAT3), 1, fp);
+		ReadExact(&OutData.Vertices[i].UV, sizeof(DirectX::XMFLOAT2), 1, fp);
 
 		if (Header.AdditionalUV > 0) {
-			fread(&OutData.Vertices[i].AdditionalUV[0], sizeof(DirectX::XMFLOAT4) * static_cast<size_t>(Header.AdditionalUV), 1, fp);
+			ReadExact(&OutData.Vertices[i].AdditionalUV[0], sizeof(DirectX::XMFLOAT4) * static_cast<size_t>(Header.AdditionalUV), 1, fp);
 		}
 
 		uint8_t weight_type;
-		fread(&weight_type, sizeof(uint8_t), 1, fp);
+		ReadExact(&weight_type, sizeof(uint8_t), 1, fp);
 
 		for (int j = 0; j < 4; ++j) { // 念のため初期化しておく.
 			OutData.Vertices[i].BoneIndices[j] = 0;
@@ -123,7 +135,7 @@ void PMXParser::ReadVertices(FILE* fp, const PMX::Header& Header, Model::ModelDa
 			case 1: // BDEF2
 				OutData.Vertices[i].BoneIndices[0] = ReadAndCastSignedIndices(fp, Header.BoneIndexSize);
 				OutData.Vertices[i].BoneIndices[1] = ReadAndCastSignedIndices(fp, Header.BoneIndexSize);
-				fread(&OutData.Vertices[i].BoneWeights[0], sizeof(float), 1, fp);
+				ReadExact(&OutData.Vertices[i].BoneWeights[0], sizeof(float), 1, fp);
 				OutData.Vertices[i].BoneWeights[1] = 1.0f - OutData.Vertices[i].BoneWeights[0];
 				break;
 			case 2: // BDEF4
@@ -131,32 +143,32 @@ void PMXParser::ReadVertices(FILE* fp, const PMX::Header& Header, Model::ModelDa
 				OutData.Vertices[i].BoneIndices[1] = ReadAndCastSignedIndices(fp, Header.BoneIndexSize);
 				OutData.Vertices[i].BoneIndices[2] = ReadAndCastSignedIndices(fp, Header.BoneIndexSize);
 				OutData.Vertices[i].BoneIndices[3] = ReadAndCastSignedIndices(fp, Header.BoneIndexSize);
-				fread(&OutData.Vertices[i].BoneWeights[0], sizeof(float), 1, fp);
-				fread(&OutData.Vertices[i].BoneWeights[1], sizeof(float), 1, fp);
-				fread(&OutData.Vertices[i].BoneWeights[2], sizeof(float), 1, fp);
-				fread(&OutData.Vertices[i].BoneWeights[3], sizeof(float), 1, fp);
+				ReadExact(&OutData.Vertices[i].BoneWeights[0], sizeof(float), 1, fp);
+				ReadExact(&OutData.Vertices[i].BoneWeights[1], sizeof(float), 1, fp);
+				ReadExact(&OutData.Vertices[i].BoneWeights[2], sizeof(float), 1, fp);
+				ReadExact(&OutData.Vertices[i].BoneWeights[3], sizeof(float), 1, fp);
 				break;
 			case 3: // SDEF
 				m_HasUnsupportedSdef = true;
 				OutData.Vertices[i].BoneIndices[0] = ReadAndCastSignedIndices(fp, Header.BoneIndexSize);
 				OutData.Vertices[i].BoneIndices[1] = ReadAndCastSignedIndices(fp, Header.BoneIndexSize);
-				fread(&OutData.Vertices[i].BoneWeights[0], sizeof(float), 1, fp);
-				fread(&OutData.Vertices[i].SDEF_C, sizeof(DirectX::XMFLOAT3), 1, fp);
-				fread(&OutData.Vertices[i].SDEF_R0, sizeof(DirectX::XMFLOAT3), 1, fp);
-				fread(&OutData.Vertices[i].SDEF_R1, sizeof(DirectX::XMFLOAT3), 1, fp);
+				ReadExact(&OutData.Vertices[i].BoneWeights[0], sizeof(float), 1, fp);
+				ReadExact(&OutData.Vertices[i].SDEF_C, sizeof(DirectX::XMFLOAT3), 1, fp);
+				ReadExact(&OutData.Vertices[i].SDEF_R0, sizeof(DirectX::XMFLOAT3), 1, fp);
+				ReadExact(&OutData.Vertices[i].SDEF_R1, sizeof(DirectX::XMFLOAT3), 1, fp);
 				OutData.Vertices[i].BoneWeights[1] = 1.0f - OutData.Vertices[i].BoneWeights[0];
 				break;
 			default:
 				throw std::runtime_error("Unknown WeightType.");
 		}
-		fread(&OutData.Vertices[i].Edge, sizeof(float), 1, fp);
+		ReadExact(&OutData.Vertices[i].Edge, sizeof(float), 1, fp);
 	}
 }
 
 void PMXParser::ReadFaces(FILE* fp, const PMX::Header& Header, Model::ModelData& OutData)
 {
 	uint32_t indices_num;
-	fread(&indices_num, sizeof(indices_num), 1, fp);
+	ReadExact(&indices_num, sizeof(indices_num), 1, fp);
 	OutData.Indices.resize(indices_num);
 
 	for (uint32_t i = 0; i < indices_num; ++i) {
@@ -167,7 +179,7 @@ void PMXParser::ReadFaces(FILE* fp, const PMX::Header& Header, Model::ModelData&
 void PMXParser::ReadTextures(FILE* fp, const PMX::Header& Header, std::vector<std::string>& OutTexturePaths)
 {
 	uint32_t textures_num;
-	fread(&textures_num, sizeof(uint32_t), 1, fp);
+	ReadExact(&textures_num, sizeof(uint32_t), 1, fp);
 	OutTexturePaths.resize(textures_num);
 
 	for (uint32_t i = 0; i < textures_num; ++i) {
@@ -215,7 +227,7 @@ void PMXParser::ResolveMaterialTextures(
 void PMXParser::ReadMaterials(FILE* fp, const PMX::Header& Header, const std::vector<std::string>& TexturePaths, Model::ModelData& OutData)
 {
 	uint32_t material_num;
-	fread(&material_num, sizeof(material_num), 1, fp);
+	ReadExact(&material_num, sizeof(material_num), 1, fp);
 	OutData.Materials.resize(material_num);
 
 	for (uint32_t i = 0; i < material_num; ++i) {
@@ -226,26 +238,26 @@ void PMXParser::ReadMaterials(FILE* fp, const PMX::Header& Header, const std::ve
 		ReadString(fp, english_name, Header.Encoding);
 		material.Name = name;
 
-		fread(&material.Diffuse, sizeof(DirectX::XMFLOAT4), 1, fp);
-		fread(&material.Specular, sizeof(DirectX::XMFLOAT3), 1, fp);
-		fread(&material.SpecularPower, sizeof(float), 1, fp);
-		fread(&material.Ambient, sizeof(DirectX::XMFLOAT3), 1, fp);
+		ReadExact(&material.Diffuse, sizeof(DirectX::XMFLOAT4), 1, fp);
+		ReadExact(&material.Specular, sizeof(DirectX::XMFLOAT3), 1, fp);
+		ReadExact(&material.SpecularPower, sizeof(float), 1, fp);
+		ReadExact(&material.Ambient, sizeof(DirectX::XMFLOAT3), 1, fp);
 
 		uint8_t draw_mode = 0;
-		fread(&draw_mode, sizeof(uint8_t), 1, fp);
+		ReadExact(&draw_mode, sizeof(uint8_t), 1, fp);
 
 		DirectX::XMFLOAT4 edge_color = {};
 		float edge_size = 0.0f;
-		fread(&edge_color, sizeof(DirectX::XMFLOAT4), 1, fp);
-		fread(&edge_size, sizeof(float), 1, fp);
+		ReadExact(&edge_color, sizeof(DirectX::XMFLOAT4), 1, fp);
+		ReadExact(&edge_size, sizeof(float), 1, fp);
 
 		uint32_t texture_index = ReadAndCastSignedIndices(fp, Header.TextureIndexSize);
 		uint32_t sphere_texture_index = ReadAndCastSignedIndices(fp, Header.TextureIndexSize);
 
 		uint8_t sphere_mode = 0;
 		uint8_t toon_flag = 0;
-		fread(&sphere_mode, sizeof(uint8_t), 1, fp);
-		fread(&toon_flag, sizeof(uint8_t), 1, fp);
+		ReadExact(&sphere_mode, sizeof(uint8_t), 1, fp);
+		ReadExact(&toon_flag, sizeof(uint8_t), 1, fp);
 
 		uint32_t toon_texture_index = 0;
 		if (toon_flag == 0) { // モデル固有のトゥーン.
@@ -253,13 +265,13 @@ void PMXParser::ReadMaterials(FILE* fp, const PMX::Header& Header, const std::ve
 		}
 		else { // 共通トゥーン(PMXファイル内のindexは1?10).
 			uint8_t common_toon_index = 0;
-			fread(&common_toon_index, sizeof(uint8_t), 1, fp);
+			ReadExact(&common_toon_index, sizeof(uint8_t), 1, fp);
 			toon_texture_index = common_toon_index;
 		}
 
 		std::string memo;
 		ReadString(fp, memo, Header.Encoding);
-		fread(&material.NumFaceCount, sizeof(uint32_t), 1, fp);
+		ReadExact(&material.NumFaceCount, sizeof(uint32_t), 1, fp);
 
 		// ベーステクスチャ/スフィアテクスチャのパス解決.
 		std::string base_texture_path, sphere_texture_path;
@@ -287,7 +299,7 @@ void PMXParser::ReadMaterials(FILE* fp, const PMX::Header& Header, const std::ve
 void PMXParser::ReadBones(FILE* fp, const PMX::Header& Header, Model::ModelData& OutData)
 {
 	uint32_t bone_num;
-	fread(&bone_num, sizeof(bone_num), 1, fp);
+	ReadExact(&bone_num, sizeof(bone_num), 1, fp);
 	OutData.Bones.resize(bone_num);
 
 	for (uint32_t i = 0; i < bone_num; ++i) {
@@ -297,19 +309,19 @@ void PMXParser::ReadBones(FILE* fp, const PMX::Header& Header, Model::ModelData&
 		ReadString(fp, bone.Name, Header.Encoding);
 		ReadString(fp, english_name, Header.Encoding);
 
-		fread(&bone.Position, sizeof(DirectX::XMFLOAT3), 1, fp);
+		ReadExact(&bone.Position, sizeof(DirectX::XMFLOAT3), 1, fp);
 		bone.ParentBoneIndex = ReadAndCastSignedIndices(fp, Header.BoneIndexSize);
 
 		uint32_t deform_depth = 0;
-		fread(&deform_depth, sizeof(uint32_t), 1, fp);
+		ReadExact(&deform_depth, sizeof(uint32_t), 1, fp);
 
 		uint16_t bone_flag = 0;
-		fread(&bone_flag, sizeof(uint16_t), 1, fp);
+		ReadExact(&bone_flag, sizeof(uint16_t), 1, fp);
 
 		// 以下、ゲームでは未使用のためファイルカーソルを進めるためだけに読み込む.
 		if (!(bone_flag & PMX::BoneFlags::TargetShowMode)) {
 			DirectX::XMFLOAT3 position_offset = {};
-			fread(&position_offset, sizeof(DirectX::XMFLOAT3), 1, fp);
+			ReadExact(&position_offset, sizeof(DirectX::XMFLOAT3), 1, fp);
 		}
 		else {
 			ReadAndCastSignedIndices(fp, Header.BoneIndexSize); // LinkBoneIndex.
@@ -318,42 +330,42 @@ void PMXParser::ReadBones(FILE* fp, const PMX::Header& Header, Model::ModelData&
 		if ((bone_flag & PMX::BoneFlags::AppendRotate) || (bone_flag & PMX::BoneFlags::AppendTranslate)) {
 			ReadAndCastSignedIndices(fp, Header.BoneIndexSize); // AppendBoneIndex.
 			float append_weight = 0.0f;
-			fread(&append_weight, sizeof(float), 1, fp);
+			ReadExact(&append_weight, sizeof(float), 1, fp);
 		}
 
 		if (bone_flag & PMX::BoneFlags::FixedAxis) {
 			DirectX::XMFLOAT3 fixed_axis = {};
-			fread(&fixed_axis, sizeof(DirectX::XMFLOAT3), 1, fp);
+			ReadExact(&fixed_axis, sizeof(DirectX::XMFLOAT3), 1, fp);
 		}
 
 		if (bone_flag & PMX::BoneFlags::LocalAxis) {
 			DirectX::XMFLOAT3 local_x_axis = {}, local_z_axis = {};
-			fread(&local_x_axis, sizeof(DirectX::XMFLOAT3), 1, fp);
-			fread(&local_z_axis, sizeof(DirectX::XMFLOAT3), 1, fp);
+			ReadExact(&local_x_axis, sizeof(DirectX::XMFLOAT3), 1, fp);
+			ReadExact(&local_z_axis, sizeof(DirectX::XMFLOAT3), 1, fp);
 		}
 
 		if (bone_flag & PMX::BoneFlags::DeformOuterParent) {
 			uint32_t key_value = 0;
-			fread(&key_value, sizeof(uint32_t), 1, fp);
+			ReadExact(&key_value, sizeof(uint32_t), 1, fp);
 		}
 
 		if (bone_flag & PMX::BoneFlags::IK) {
 			ReadAndCastSignedIndices(fp, Header.BoneIndexSize); // IKTargetBoneIndex.
 			uint32_t ik_iteration_count = 0;
 			float ik_limit = 0.0f;
-			fread(&ik_iteration_count, sizeof(uint32_t), 1, fp);
-			fread(&ik_limit, sizeof(float), 1, fp);
+			ReadExact(&ik_iteration_count, sizeof(uint32_t), 1, fp);
+			ReadExact(&ik_limit, sizeof(float), 1, fp);
 
 			uint32_t link_count = 0;
-			fread(&link_count, sizeof(uint32_t), 1, fp);
+			ReadExact(&link_count, sizeof(uint32_t), 1, fp);
 			for (uint32_t link = 0; link < link_count; ++link) {
 				ReadAndCastSignedIndices(fp, Header.BoneIndexSize); // IKBoneIndex.
 				uint8_t enable_limit = 0;
-				fread(&enable_limit, sizeof(uint8_t), 1, fp);
+				ReadExact(&enable_limit, sizeof(uint8_t), 1, fp);
 				if (enable_limit != 0) {
 					DirectX::XMFLOAT3 limit_min = {}, limit_max = {};
-					fread(&limit_min, sizeof(DirectX::XMFLOAT3), 1, fp);
-					fread(&limit_max, sizeof(DirectX::XMFLOAT3), 1, fp);
+					ReadExact(&limit_min, sizeof(DirectX::XMFLOAT3), 1, fp);
+					ReadExact(&limit_max, sizeof(DirectX::XMFLOAT3), 1, fp);
 				}
 			}
 		}
@@ -365,13 +377,13 @@ uint32_t PMXParser::ReadAndCastIndices(FILE* fp, uint8_t IndexSize)
 {
 	uint32_t value = 0;
 	if (IndexSize == 1) {
-		uint8_t val; fread(&val, sizeof(uint8_t), 1, fp); value = val;
+		uint8_t val; ReadExact(&val, sizeof(uint8_t), 1, fp); value = val;
 	}
 	else if (IndexSize == 2) {
-		uint16_t val; fread(&val, sizeof(uint16_t), 1, fp); value = val;
+		uint16_t val; ReadExact(&val, sizeof(uint16_t), 1, fp); value = val;
 	}
 	else if (IndexSize == 4) {
-		fread(&value, sizeof(uint32_t), 1, fp);
+		ReadExact(&value, sizeof(uint32_t), 1, fp);
 	}
 	else {
 		throw std::runtime_error("Unknown index size.");
@@ -383,13 +395,13 @@ uint32_t PMXParser::ReadAndCastSignedIndices(FILE* fp, uint8_t IndexSize)
 {
 	int32_t value = 0;
 	if (IndexSize == 1) {
-		int8_t val; fread(&val, sizeof(int8_t), 1, fp); value = val;
+		int8_t val; ReadExact(&val, sizeof(int8_t), 1, fp); value = val;
 	}
 	else if (IndexSize == 2) {
-		int16_t val; fread(&val, sizeof(int16_t), 1, fp); value = val;
+		int16_t val; ReadExact(&val, sizeof(int16_t), 1, fp); value = val;
 	}
 	else if (IndexSize == 4) {
-		fread(&value, sizeof(int32_t), 1, fp);
+		ReadExact(&value, sizeof(int32_t), 1, fp);
 	}
 	else {
 		throw std::runtime_error("Unknown index size.");
@@ -400,10 +412,10 @@ uint32_t PMXParser::ReadAndCastSignedIndices(FILE* fp, uint8_t IndexSize)
 void PMXParser::ReadString(FILE* fp, std::string& OutString, PMX::TextEncodingType EncodingType)
 {
 	uint32_t len;
-	fread(&len, sizeof(uint32_t), 1, fp);
+	ReadExact(&len, sizeof(uint32_t), 1, fp);
 	std::vector<uint8_t> buffer(len);
 	if (len > 0) {
-		fread(buffer.data(), sizeof(uint8_t), len, fp);
+		ReadExact(buffer.data(), sizeof(uint8_t), len, fp);
 	}
 
 	if (buffer.empty()) {
