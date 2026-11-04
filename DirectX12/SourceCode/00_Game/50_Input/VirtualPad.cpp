@@ -5,7 +5,6 @@
 // 初期化.
 VirtualPad::VirtualPad()
 	: m_KeyMap             {}
-	, m_CoyoteTimeTimer    { 0.0f }
 	, m_ProbeInputEnabled  { false }
 	, m_ProbeHeld          { eGameAction::None }
 	, m_ProbePrevious      { eGameAction::None }

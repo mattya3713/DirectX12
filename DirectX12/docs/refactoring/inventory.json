@@ -2868,6 +2868,7 @@
         "VirtualPad"
       ],
       "verification": [
+        "Moved constructor declarations after public types and removed unused private coyote timer; real VirtualPad replay CPU test passed. Aggregate input defaults preserved.",
         "Member initialization moved to constructor in declaration order; defaults and aggregate input bindings preserved",
         "Debug/Release x64 ClCompile exit 0; no gameplay input test or full link",
         "TitleScene also reads analog axis directly for navigation; its behavior cannot be inferred solely from missing button dispatch. InputBufferTime is unused and documentation corrected",

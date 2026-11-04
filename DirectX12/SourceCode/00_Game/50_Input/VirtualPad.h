@@ -18,9 +18,6 @@
 class VirtualPad final
 {
 public:
-	VirtualPad();
-	~VirtualPad() = default;
-
 	// ゲーム内アクション列挙.
 	enum class eGameAction
 	{
@@ -100,6 +97,9 @@ public:
 	};
 
 public:
+	VirtualPad();
+	~VirtualPad() = default;
+
 	// アクション -> バインディングのマップ。外部から直接参照する必要があるためメンバとして公開している.
 	std::map<eGameAction, ActionBinding> m_KeyMap;
 
@@ -176,9 +176,6 @@ private:
 	float GetSingleAxisValue(eGameAction ComponentAction) const noexcept;
 
 private:
-	// TODO(未実装): コヨーテタイム等の入力補正.
-	float m_CoyoteTimeTimer;
-
 	bool m_ProbeInputEnabled;
 	eGameAction m_ProbeHeld;
 	eGameAction m_ProbePrevious;
