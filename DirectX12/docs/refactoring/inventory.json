@@ -3012,13 +3012,14 @@
       ],
       "verification": [
         "Save checks stream state after close; CombatTuningSaveTest passed open failure and save/load roundtrip; mid-write failure not simulated",
-        "CombatTuningFiniteTest covers NaN defaults for all 42 clamped fields, including JustDodgeRadius's editor range, representative finite and infinite boundaries; Debug/Release tests and project ClCompile passed",
+        "CombatTuningFiniteTest covers NaN and infinity defaults for all 42 clamped fields, including JustDodgeRadius's editor range and representative finite boundaries; Debug/Release tests and project ClCompile passed",
         "BOM and diff check passed; game runtime and full link not verified"
       ],
       "commits": [
         "6ad27c0",
         "subject: 戦闘調整値のNaNを既定値へ戻す",
-        "subject: ジャスト回避距離の設定範囲を検証"
+        "subject: ジャスト回避距離の設定範囲を検証",
+        "subject: 戦闘調整値の非有限値処理を統一"
       ],
       "exceptions": [
         "JSON conversion and clamp helper free functions tracked separately",
@@ -4823,9 +4824,9 @@
       "discovery": "Preset validation, constructor and save failure handling reviewed; remaining declarations require review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Debug/Release standalone extraction of preset validation checks valid and invalid names and injected allocation failure; project Debug/Release ClCompile passed", "CombatTuningRuleConsistencyTest compares every editor rule against load-time clamping for boundaries, interior values and NaN in Debug/Release"],
-      "commits": ["subject: 戦闘調整プリセット検証の例外指定を修正", "subject: 戦闘調整エディターの初期化を整理", "subject: 戦闘調整プリセット保存失敗を通知", "subject: 戦闘調整エディタと読込の範囲を照合"],
-      "exceptions": ["Standalone test extracts the helper; full UI, game runtime and link remain unverified", "Other declarations, editor UI behavior, and full link still need review; constructor extraction test checks default closed state and copy prohibition; save failure display not verified in live UI", "Editor sanitization replaces infinity with defaults, while most load-time clamps use bounds; non-finite JSON values are not valid JSON and this existing difference remains"]
+      "verification": ["Debug/Release standalone extraction of preset validation checks valid and invalid names and injected allocation failure; project Debug/Release ClCompile passed", "CombatTuningRuleConsistencyTest compares every editor rule against load-time clamping for boundaries, interior values, NaN and infinities in Debug/Release"],
+      "commits": ["subject: 戦闘調整プリセット検証の例外指定を修正", "subject: 戦闘調整エディターの初期化を整理", "subject: 戦闘調整プリセット保存失敗を通知", "subject: 戦闘調整エディタと読込の範囲を照合", "subject: 戦闘調整値の非有限値処理を統一"],
+      "exceptions": ["Standalone test extracts the helper; full UI, game runtime and link remain unverified", "Other declarations, editor UI behavior, and full link still need review; constructor extraction test checks default closed state and copy prohibition; save failure display not verified in live UI"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/CutSceneEditor.h",
@@ -6538,13 +6539,14 @@
       "status": "committed",
       "reviewed_classes": [],
       "verification": [
-        "JSON keys and conversions unchanged; 42 clamp fields tested for NaN, representative finite/infinite boundaries and save/load tested in Debug/Release",
+        "JSON keys and conversions unchanged; 42 clamp fields tested for non-finite values, representative finite boundaries and save/load tested in Debug/Release",
         "BOM and diff check passed; game runtime not verified"
       ],
       "commits": [
         "885b5fe",
         "subject: 戦闘調整値のNaNを既定値へ戻す",
-        "subject: ジャスト回避距離の設定範囲を検証"
+        "subject: ジャスト回避距離の設定範囲を検証",
+        "subject: 戦闘調整値の非有限値処理を統一"
       ],
       "exceptions": [
         "JustDodgeRadius now uses the editor's existing 0 to 5 range; out-of-range persisted values are clamped on load",

@@ -8,7 +8,8 @@ int main()
 	std::size_t tested{};
 	CombatTuningRules::ForEachRule([&](const CombatTuningFieldRule& rule) {
 		for (float value : { rule.Min - 1.0f, rule.Min, (rule.Min + rule.Max) * 0.5f,
-			rule.Max, rule.Max + 1.0f, (std::numeric_limits<float>::quiet_NaN)() }) {
+			rule.Max, rule.Max + 1.0f, (std::numeric_limits<float>::quiet_NaN)(),
+			(std::numeric_limits<float>::infinity)(), -(std::numeric_limits<float>::infinity)() }) {
 			CombatTuningData editor{}, loader{};
 			editor.*rule.Field = value;
 			loader.*rule.Field = value;

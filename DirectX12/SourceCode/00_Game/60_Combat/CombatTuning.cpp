@@ -32,16 +32,8 @@ void CombatTuning::ResetToDefaults() noexcept
 // フィールドをエディタの範囲内に収める.
 namespace {
 
-	// NaNを既定値へ戻し、上下限に収める.
+	// 非有限値を既定値へ戻し、上下限に収める.
 	void ClampField(float& Value, float Min, float Max, float Default) noexcept
-	{
-		if (std::isnan(Value)) { Value = Default; return; }
-		if (Value < Min) { Value = Min; }
-		if (Value > Max) { Value = Max; }
-	}
-
-	// 非有限は既定へ、範囲外は上下限へ(比較用の2項目).
-	void ClampFieldOrDefault(float& Value, float Min, float Max, float Default) noexcept
 	{
 		if (!std::isfinite(Value)) { Value = Default; return; }
 		if (Value < Min) { Value = Min; }
@@ -57,8 +49,8 @@ void CombatTuning::ClampToValidRange(CombatTuningData& Tuning) noexcept
 	ClampField(Tuning.HitPushDistance,    0.0f, 3.0f, Defaults().HitPushDistance);
 	ClampField(Tuning.ComboSpeedPerCombo, 0.0f, 0.2f, Defaults().ComboSpeedPerCombo);
 	ClampField(Tuning.ComboSpeedMaxBonus, 0.0f, 1.0f, Defaults().ComboSpeedMaxBonus);
-	ClampFieldOrDefault(Tuning.AttackBaseSpeed, 0.5f, 2.5f, Defaults().AttackBaseSpeed);
-	ClampFieldOrDefault(Tuning.ComboRushPhaseRatio, 0.1f, 1.0f, Defaults().ComboRushPhaseRatio);
+	ClampField(Tuning.AttackBaseSpeed, 0.5f, 2.5f, Defaults().AttackBaseSpeed);
+	ClampField(Tuning.ComboRushPhaseRatio, 0.1f, 1.0f, Defaults().ComboRushPhaseRatio);
 	ClampField(Tuning.Attack0Amount,      0.0f, 200.0f, Defaults().Attack0Amount);
 	ClampField(Tuning.Attack1Amount,      0.0f, 200.0f, Defaults().Attack1Amount);
 	ClampField(Tuning.Attack2Amount,      0.0f, 200.0f, Defaults().Attack2Amount);

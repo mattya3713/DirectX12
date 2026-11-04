@@ -50,9 +50,11 @@ int main()
 		&CombatTuningData::SpinRecovery,
 		&CombatTuningData::SpinAmount,
     };
-    for (auto field : fields) { values.*field = (std::numeric_limits<float>::quiet_NaN)(); }
-    CombatTuning::ClampToValidRange(values);
-    for (auto field : fields) { if (!std::isfinite(values.*field) || values.*field != defaults.*field) { return 1; } }
+    for (float invalid : { (std::numeric_limits<float>::quiet_NaN)(), (std::numeric_limits<float>::infinity)(), -(std::numeric_limits<float>::infinity)() }) {
+        for (auto field : fields) { values.*field = invalid; }
+        CombatTuning::ClampToValidRange(values);
+        for (auto field : fields) { if (!std::isfinite(values.*field) || values.*field != defaults.*field) { return 1; } }
+    }
     values.Boss2Windup = -1.0f;
     values.DodgeDistance = 1000.0f;
     values.HitStopScale = 0.25f;
@@ -61,7 +63,7 @@ int main()
     values.Boss2Windup = (std::numeric_limits<float>::infinity)();
     values.DodgeDistance = -(std::numeric_limits<float>::infinity)();
     CombatTuning::ClampToValidRange(values);
-    if (values.Boss2Windup != 5.0f || values.DodgeDistance != 1.0f) { return 3; }
+    if (values.Boss2Windup != defaults.Boss2Windup || values.DodgeDistance != defaults.DodgeDistance) { return 3; }
     values.JustDodgeRadius = -1.0f;
     CombatTuning::ClampToValidRange(values);
     if (values.JustDodgeRadius != 0.0f) { return 4; }
