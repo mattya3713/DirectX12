@@ -136,26 +136,18 @@ void MstcRenderer::CreateGraphicsPipeline()
 // ルートシグネチャを作成する.
 void MstcRenderer::CreateRootSignature()
 {
-	// ディスクリプタレンジの作成.
-	D3D12_DESCRIPTOR_RANGE desc_ranges[3] = {};
+	// b0はルートCBV、b1とb2はディスクリプタテーブルで参照する.
+	D3D12_DESCRIPTOR_RANGE transform_range{};
+	transform_range.NumDescriptors = 1;
+	transform_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_CBV;
+	transform_range.BaseShaderRegister = 1;
+	transform_range.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
-	// 定数[b0](ビュープロジェクション用. DirectX12の共有バッファ).
-	desc_ranges[0].NumDescriptors = 1;
-	desc_ranges[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_CBV;
-	desc_ranges[0].BaseShaderRegister = 0;
-	desc_ranges[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
-
-	// 定数[b1](ワールド変換用. VS/PS両方で使用するためALL).
-	desc_ranges[1].NumDescriptors = 1;
-	desc_ranges[1].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_CBV;
-	desc_ranges[1].BaseShaderRegister = 1;
-	desc_ranges[1].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
-
-	// 定数[b2](マテリアル用)とテクスチャ2枚(t0=ベースカラー, t1=オブジェクト空間法線マップ).
-	desc_ranges[2].NumDescriptors = 1;
-	desc_ranges[2].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_CBV;
-	desc_ranges[2].BaseShaderRegister = 2;
-	desc_ranges[2].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+	D3D12_DESCRIPTOR_RANGE material_range{};
+	material_range.NumDescriptors = 1;
+	material_range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_CBV;
+	material_range.BaseShaderRegister = 2;
+	material_range.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
 	D3D12_DESCRIPTOR_RANGE texture_range{};
 	texture_range.NumDescriptors = 2;
@@ -172,10 +164,10 @@ void MstcRenderer::CreateRootSignature()
 
 	root_params[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
 	root_params[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-	root_params[1].DescriptorTable.pDescriptorRanges = &desc_ranges[1];
+	root_params[1].DescriptorTable.pDescriptorRanges = &transform_range;
 	root_params[1].DescriptorTable.NumDescriptorRanges = 1;
 
-	D3D12_DESCRIPTOR_RANGE material_and_texture_ranges[] = { desc_ranges[2], texture_range };
+	D3D12_DESCRIPTOR_RANGE material_and_texture_ranges[] = { material_range, texture_range };
 	root_params[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
 	root_params[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 	root_params[2].DescriptorTable.pDescriptorRanges = material_and_texture_ranges;

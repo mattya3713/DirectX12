@@ -31,12 +31,12 @@ public:
 	const MyComPtr<ID3D12Resource>& GetWhiteTex() const noexcept { return m_pWhiteTex; }
 
 private:
+	// テクスチャがない場合に使う白テクスチャを作成する.
+	MyComPtr<ID3D12Resource> CreateWhiteTexture();
 	// パイプラインを作成する.
 	void CreateGraphicsPipeline();
 	// ルートシグネチャを作成する.
 	void CreateRootSignature();
-	// テクスチャがない場合に使う白テクスチャを作成する.
-	MyComPtr<ID3D12Resource> CreateWhiteTexture();
 
 	/**********************************************************
 	* @brief      : シェーダーをコンパイルする.
