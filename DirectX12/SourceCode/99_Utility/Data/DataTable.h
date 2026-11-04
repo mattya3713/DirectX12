@@ -65,7 +65,8 @@ public:
 		std::ofstream file{ Path };
 		if (!file) { return false; }
 		file << array.dump(2);
-		return true;
+		file.close();
+		return !file.fail();
 	}
 
 	// キーが存在するか.

@@ -4655,7 +4655,8 @@
     {
       "id": "DirectX12/SourceCode/99_Utility/Data/DataTable.h",
       "files": [
-        "DirectX12/SourceCode/99_Utility/Data/DataTable.h"
+        "DirectX12/SourceCode/99_Utility/Data/DataTable.h",
+        "DirectX12/Tools/Tests/DataTableSaveTest.cpp"
       ],
       "declarations": [
         "DataTable"
@@ -4669,10 +4670,10 @@
         "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; enemy catalog consumers rebuilt",
         "Old/current CPU outputs match for malformed JSON, array, object and invalid key type",
         "Constructor initializes key and empty map in original order; Size renamed GetSize with tracked consumer updated",
-        "Debug/Release JSON array load/save/reload probes and project ClCompile passed", "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
+        "Debug/Release JSON array load/save/reload probes and project ClCompile passed", "Debug/Release save tests cover successful roundtrip and unopenable destination; post-open write failure not injected", "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "39fc057", "subject: データテーブルの初期化と関数説明を整理"
+        "39fc057", "subject: データテーブルの初期化と関数説明を整理", "subject: データテーブル保存の失敗を検出"
       ],
       "exceptions": [
         "Original comment said all JSON syntax errors preserve the table; malformed { cleared it in both observed versions. Comment narrowed, behavior unchanged",
