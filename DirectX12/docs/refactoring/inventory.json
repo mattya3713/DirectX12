@@ -4045,12 +4045,12 @@
         "MorphFrame",
         "MotionData"
       ],
-      "discovery": "BoneFrame, MorphFrame and Header string buffers enlarged for terminators; remaining data declarations require review",
-      "status": "in_progress",
-      "reviewed_classes": [],
-      "verification": ["Full-length name and header tests and Debug/Release ClCompile passed; in-memory name arrays are not read as binary structs"],
-      "commits": ["subject: VMDの固定長名を末尾まで保持", "subject: VMDヘッダーの固定長文字列を保持"],
-      "exceptions": ["Remaining declarations and in-memory layout consumers require further review"]
+      "discovery": "Reviewed Header, BoneFrame, MorphFrame and MotionData; documented file-byte and UTF-8 name distinctions and added direct dependencies",
+      "status": "committed",
+      "reviewed_classes": ["Header", "BoneFrame", "MorphFrame", "MotionData"],
+      "verification": ["Full-length name, header and encoding tests passed in Debug/Release; all four types remain aggregates, header compiles standalone and project Debug/Release ClCompile passed; in-memory name arrays are not read as binary structs"],
+      "commits": ["subject: VMDの固定長名を末尾まで保持", "subject: VMDヘッダーの固定長文字列を保持", "subject: VMDデータ構造の宣言を整理"],
+      "exceptions": ["Member initializers and constructors omitted to retain aggregate initialization; VMD names in frame arrays and morph keys retain source bytes, while bone map keys use UTF-8. Full link and runtime animation remain unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/X/XActor.h",
