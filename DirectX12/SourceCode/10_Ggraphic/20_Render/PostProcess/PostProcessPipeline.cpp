@@ -1,6 +1,7 @@
 ﻿#include "PostProcessPipeline.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <d3dcompiler.h>
 
@@ -108,8 +109,8 @@ MyComPtr<ID3D12Resource> PostProcessPipeline::CreateWhiteTexture()
 		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, nullptr,
 		IID_PPV_ARGS(buffer.ReleaseAndGetAddressOf()));
 
-	std::vector<unsigned char> data(tex_size * tex_size * 4);
-	std::fill(data.begin(), data.end(), static_cast<unsigned char>(0xff));
+	std::array<unsigned char, tex_size * tex_size * 4> data{};
+	data.fill(0xff);
 
 	MyAssert::IsFailed(_T("PostProcess: テクスチャを白で塗りつぶし"),
 		&ID3D12Resource::WriteToSubresource, buffer.Get(),
