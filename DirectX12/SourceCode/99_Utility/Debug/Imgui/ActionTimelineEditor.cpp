@@ -57,7 +57,20 @@ namespace {
 	};
 }
 
+// 初期化.
 ActionTimelineEditor::ActionTimelineEditor()
+	: m_FileNames        {}
+	, m_SelectedFile     {}
+	, m_SelectedPath     {}
+	, m_Data             {}
+	, m_ClipName         {}
+	, m_SelectedWindow   { -1 }
+	, m_ScrubSeconds     { 0.0f }
+	, m_DragMode         { DragMode::None }
+	, m_DragWindow       { -1 }
+	, m_DragGrabOffset   { 0.0f }
+	, m_DragStartSnapshot{}
+	, m_Commands         {}
 {
 	ScanFiles();
 

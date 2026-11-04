@@ -10,7 +10,7 @@
 class MmdlActor;
 
 /**********************************************************************************
-* @author    : Coder(閃斬 Production Loop).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : Player攻撃アクションJSON(Data\Json\Player\AttackCombo配下)の
 *            : ComboStartTime/MinComboTransTime/ComboEndTime/ColliderWindowsを
@@ -22,13 +22,6 @@ class MmdlActor;
 
 class ActionTimelineEditor final
 {
-public:
-	ActionTimelineEditor();
-	~ActionTimelineEditor() = default;
-
-	// 毎フレーム呼ぶ. JSON選択・数値編集・タイムライン編集・スクラブ・保存を行う.
-	void Draw(MmdlActor& Actor);
-
 public:
 	// ColliderWindowの編集用データ(Combat::ColliderWindowから実行時フラグを除いたもの).
 	struct WindowParam
@@ -47,6 +40,12 @@ public:
 		float ComboEndTime      = 1.0f;
 		std::vector<WindowParam> Windows;
 	};
+
+public:
+	ActionTimelineEditor();
+	~ActionTimelineEditor() = default;
+
+	void Draw(MmdlActor& Actor);
 
 	// 編集データを一括差し替える(Undo/Redoコマンドから履歴復元に使う).
 	void ApplySettings(const SettingsData& Data);
@@ -130,11 +129,11 @@ private:
 	SettingsData             m_Data;         // 編集中の値.
 	std::string              m_ClipName;     // 対応するアニメーションクリップ名.
 
-	int      m_SelectedWindow = -1;             // 強調表示中のColliderWindow(-1=なし).
-	float    m_ScrubSeconds   = 0.0f;           // スクラブ中の再生位置(秒).
-	DragMode m_DragMode       = DragMode::None; // 現在のドラッグ状態.
-	int      m_DragWindow     = -1;             // ドラッグ中のColliderWindow(-1=なし).
-	float    m_DragGrabOffset = 0.0f;           // 掴んだ位置から区間Startまでのオフセット(秒).
+	int      m_SelectedWindow; // 強調表示中のColliderWindow(-1=なし).
+	float    m_ScrubSeconds;   // スクラブ中の再生位置(秒).
+	DragMode m_DragMode;       // 現在のドラッグ状態.
+	int      m_DragWindow;     // ドラッグ中のColliderWindow(-1=なし).
+	float    m_DragGrabOffset; // 掴んだ位置から区間Startまでのオフセット(秒).
 	SettingsData m_DragStartSnapshot;            // ドラッグ開始時の値(Undo用の旧状態スナップショット).
 	EditorCommandStack m_Commands;               // Undo/Redo履歴(共通Editorフレームワーク).
 };
