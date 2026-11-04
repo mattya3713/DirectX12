@@ -3659,11 +3659,11 @@
       ],
       "declarations": [],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
+      "verification": ["Public IO function comments updated; Debug/Release x64 ClCompile exit 0 without reported warnings; no runtime or link validation"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["WriteFile checks stream before closing; buffered close failures may be missed; investigate and test", "Payload is allocated before format validation; assess malformed or oversized files separately", "Internal helper functions and all formats require further review"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/AnimationPlayback.h",

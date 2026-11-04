@@ -12,21 +12,68 @@
 
 namespace RuntimeFormatIO {
 
-	// マテリアルデータをMMAT形式で書き出す.
+	/**********************************************************
+	* @brief     : MMAT形式でマテリアルを書き出す.
+	* @param[in] : FilePath ファイルのパス.
+	* @param[in] : Data     書き出すマテリアル.
+	* @return    : 処理に成功したか.
+	**********************************************************/
 	bool WriteMmat(const std::filesystem::path& FilePath, const RuntimeFormat::MmatData& Data);
-	// MMAT形式を読み込む.
+
+	/**********************************************************
+	* @brief     : MMAT形式のマテリアルを読み込む.
+	* @param[in] : FilePath ファイルのパス.
+	* @param[out]: OutData  読み込んだマテリアル.
+	* @return    : 処理に成功したか.
+	**********************************************************/
 	bool ReadMmat(const std::filesystem::path& FilePath, RuntimeFormat::MmatData& OutData);
-	// 静的メッシュデータをMSTC形式で書き出す。パスが開けない場合やサイズが表現範囲を超える場合はfalseを返す.
+
+	/**********************************************************
+	* @brief     : MSTC形式で静的メッシュを書き出す.
+	* @param[in] : FilePath ファイルのパス.
+	* @param[in] : Data     書き出すメッシュ.
+	* @return    : パスを開けない場合やサイズが表現範囲を超える場合はfalse.
+	**********************************************************/
 	bool WriteMstc(const std::filesystem::path& FilePath, const RuntimeFormat::MstcData& Data);
-	// MSTC形式を読み込み、マジック・バージョン・ペイロード長が不正な場合はfalseを返す.
+
+	/**********************************************************
+	* @brief     : MSTC形式の静的メッシュを読み込む.
+	* @param[in] : FilePath ファイルのパス.
+	* @param[out]: OutData  読み込んだメッシュ.
+	* @return    : マジック・バージョン・データ長が不正な場合はfalse.
+	**********************************************************/
 	bool ReadMstc(const std::filesystem::path& FilePath, RuntimeFormat::MstcData& OutData);
-	// スキニングメッシュデータをMSKN形式で書き出す。固定長ボーン名が終端されない場合はfalseを返す.
+
+	/**********************************************************
+	* @brief     : MSKN形式でスキニングメッシュを書き出す.
+	* @param[in] : FilePath ファイルのパス.
+	* @param[in] : Data     書き出すメッシュ.
+	* @return    : 固定長ボーン名が終端されない場合はfalse.
+	**********************************************************/
 	bool WriteMskn(const std::filesystem::path& FilePath, const RuntimeFormat::MsknData& Data);
-	// MSKN形式を読み込み、ヘッダーの要素数から算出した長さと実データが一致しない場合はfalseを返す.
+
+	/**********************************************************
+	* @brief     : MSKN形式のスキニングメッシュを読み込む.
+	* @param[in] : FilePath ファイルのパス.
+	* @param[out]: OutData  読み込んだメッシュ.
+	* @return    : 要素数から算出した長さと実データが一致しない場合はfalse.
+	**********************************************************/
 	bool ReadMskn(const std::filesystem::path& FilePath, RuntimeFormat::MsknData& OutData);
-	// アニメーションクリップデータをMCLP形式で書き出す。要素数がuint32_tで表せない場合はfalseを返す.
+
+	/**********************************************************
+	* @brief     : MCLP形式でアニメーションを書き出す.
+	* @param[in] : FilePath ファイルのパス.
+	* @param[in] : Data     書き出すアニメーション.
+	* @return    : 要素数がuint32_tで表せない場合はfalse.
+	**********************************************************/
 	bool WriteMclp(const std::filesystem::path& FilePath, const RuntimeFormat::MclpData& Data);
-	// MCLP形式を読み込み、トラックまたはクリップ名の範囲が不正な場合はfalseを返す.
+
+	/**********************************************************
+	* @brief     : MCLP形式のアニメーションを読み込む.
+	* @param[in] : FilePath ファイルのパス.
+	* @param[out]: OutData  読み込んだアニメーション.
+	* @return    : トラックまたはクリップ名の範囲が不正な場合はfalse.
+	**********************************************************/
 	bool ReadMclp(const std::filesystem::path& FilePath, RuntimeFormat::MclpData& OutData);
 
 } // namespace RuntimeFormatIO

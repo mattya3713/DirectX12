@@ -171,6 +171,7 @@ namespace {
 
 }
 
+// MMAT形式でマテリアルを書き出す.
 bool RuntimeFormatIO::WriteMmat(const std::filesystem::path& FilePath, const RuntimeFormat::MmatData& Data)
 {
 	std::uint64_t path_size = 0;
@@ -201,6 +202,7 @@ bool RuntimeFormatIO::WriteMmat(const std::filesystem::path& FilePath, const Run
 		WriteFile(FilePath, header, payload);
 }
 
+// MMAT形式のマテリアルを読み込む.
 bool RuntimeFormatIO::ReadMmat(const std::filesystem::path& FilePath, RuntimeFormat::MmatData& OutData)
 {
 	RuntimeFormat::MmatHeader header{};
@@ -255,6 +257,7 @@ bool RuntimeFormatIO::ReadMmat(const std::filesystem::path& FilePath, RuntimeFor
 	return true;
 }
 
+// MSTC形式で静的メッシュを書き出す.
 bool RuntimeFormatIO::WriteMstc(const std::filesystem::path& FilePath, const RuntimeFormat::MstcData& Data)
 {
 	// 頂点数と各可変長データがファイル形式の範囲内か確認する.
@@ -299,6 +302,7 @@ bool RuntimeFormatIO::WriteMstc(const std::filesystem::path& FilePath, const Run
 	return WriteFile(FilePath, header, payload);
 }
 
+// MSTC形式の静的メッシュを読み込む.
 bool RuntimeFormatIO::ReadMstc(const std::filesystem::path& FilePath, RuntimeFormat::MstcData& OutData)
 {
 	RuntimeFormat::MstcHeader header{};
@@ -332,6 +336,7 @@ bool RuntimeFormatIO::ReadMstc(const std::filesystem::path& FilePath, RuntimeFor
 	return true;
 }
 
+// MSKN形式でスキニングメッシュを書き出す.
 bool RuntimeFormatIO::WriteMskn(const std::filesystem::path& FilePath, const RuntimeFormat::MsknData& Data)
 {
 	if (!CanRepresentAsUint32(Data.Vertices.size()) ||
@@ -413,6 +418,7 @@ bool RuntimeFormatIO::WriteMskn(const std::filesystem::path& FilePath, const Run
 	return WriteFile(FilePath, header, payload);
 }
 
+// MSKN形式のスキニングメッシュを読み込む.
 bool RuntimeFormatIO::ReadMskn(const std::filesystem::path& FilePath, RuntimeFormat::MsknData& OutData)
 {
 	RuntimeFormat::MsknHeader header{};
@@ -514,6 +520,7 @@ bool RuntimeFormatIO::ReadMskn(const std::filesystem::path& FilePath, RuntimeFor
 	return true;
 }
 
+// MCLP形式でアニメーションを書き出す.
 bool RuntimeFormatIO::WriteMclp(const std::filesystem::path& FilePath, const RuntimeFormat::MclpData& Data)
 {
 	if (!CanRepresentAsUint32(Data.ClipName.size()) || !CanRepresentAsUint32(Data.Tracks.size()))
@@ -540,6 +547,7 @@ bool RuntimeFormatIO::WriteMclp(const std::filesystem::path& FilePath, const Run
 	return WriteFile(FilePath, header, payload);
 }
 
+// MCLP形式のアニメーションを読み込む.
 bool RuntimeFormatIO::ReadMclp(const std::filesystem::path& FilePath, RuntimeFormat::MclpData& OutData)
 {
 	RuntimeFormat::MclpHeader header{};
