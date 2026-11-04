@@ -3450,11 +3450,11 @@
         "TextureEntry"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Added author and Doxygen for sprite draw APIs; comment-only comparison and BOM passed."],
+      "commits": ["subject: スプライト描画の引数説明を整理"],
+      "exceptions": ["Remaining APIs, initialization and GPU descriptor lifetime require review; runtime unverified."]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Sprite/TextRenderer.h",

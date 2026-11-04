@@ -14,6 +14,7 @@
 class DirectX12;
 
 /**********************************************************************************
+* @author    : mattya3713.
 * @date      : 2026-08-23.
 * @brief     : UI・ビルボード・エフェクトの即時描画.
 **********************************************************************************/
@@ -30,26 +31,62 @@ public:
 	// Game/Editorを描く前に1回だけ呼ぶ.
 	void BeginFrame();
 
-	// 画面座標(ピクセル)にテクスチャ矩形を描画する(UI用. 深度テスト無し).
+	/**********************************************************
+	* @brief     : 画面座標に矩形を描画する. 深度テスト無し.
+	* @param[in] : pTexture 描画する画像.
+	* @param[in] : PosX 左端の座標(ピクセル).
+	* @param[in] : PosY 上端の座標(ピクセル).
+	* @param[in] : Width 幅(ピクセル).
+	* @param[in] : Height 高さ(ピクセル).
+	* @param[in] : Color 描画色.
+	**********************************************************/
 	void DrawSprite2D(
 		ID3D12Resource* pTexture,
 		float PosX, float PosY, float Width, float Height,
 		const DirectX::XMFLOAT4& Color = { 1.0f, 1.0f, 1.0f, 1.0f });
 
-	// 画面上の中心を軸に回転する(正角は時計回り).
+	/**********************************************************
+	* @brief     : 矩形を中心の周りに回して描画する.
+	* @param[in] : pTexture 描画する画像.
+	* @param[in] : CenterX 中心のX座標(ピクセル).
+	* @param[in] : CenterY 中心のY座標(ピクセル).
+	* @param[in] : Width 幅(ピクセル).
+	* @param[in] : Height 高さ(ピクセル).
+	* @param[in] : AngleRadians 回転角(ラジアン). 正は時計回り.
+	* @param[in] : Color 描画色.
+	**********************************************************/
 	void DrawSprite2DRotated(
 		ID3D12Resource* pTexture,
 		float CenterX, float CenterY, float Width, float Height, float AngleRadians,
 		const DirectX::XMFLOAT4& Color = { 1.0f, 1.0f, 1.0f, 1.0f });
 
-	// UV矩形を指定して画面座標へ描画する(TextRendererのグリフ描画で使用).
+	/**********************************************************
+	* @brief     : 画像内の矩形を指定して画面に描画する.
+	* @param[in] : pTexture 描画する画像.
+	* @param[in] : PosX 左端の座標(ピクセル).
+	* @param[in] : PosY 上端の座標(ピクセル).
+	* @param[in] : Width 幅(ピクセル).
+	* @param[in] : Height 高さ(ピクセル).
+	* @param[in] : U0 左端のU座標.
+	* @param[in] : V0 上端のV座標.
+	* @param[in] : U1 右端のU座標.
+	* @param[in] : V1 下端のV座標.
+	* @param[in] : Color 描画色.
+	**********************************************************/
 	void DrawSprite2DUV(
 		ID3D12Resource* pTexture,
 		float PosX, float PosY, float Width, float Height,
 		float U0, float V0, float U1, float V1,
 		const DirectX::XMFLOAT4& Color = { 1.0f, 1.0f, 1.0f, 1.0f });
 
-	// ワールド座標にカメラ向きのビルボード矩形を描画する(深度テスト有り/書き込み無し).
+	/**********************************************************
+	* @brief     : カメラ向きの矩形を描画する. 深度書き込み無し.
+	* @param[in] : pTexture 描画する画像.
+	* @param[in] : Center ワールド座標の中心.
+	* @param[in] : Width 幅.
+	* @param[in] : Height 高さ.
+	* @param[in] : Color 描画色.
+	**********************************************************/
 	void DrawSprite3D(
 		ID3D12Resource* pTexture,
 		const DirectX::XMFLOAT3& Center, float Width, float Height,
