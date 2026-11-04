@@ -1,7 +1,5 @@
 ﻿#pragma once
 
-#include "RuntimeFormat.h"
-
 #include <filesystem>
 #include <string>
 #include <vector>
