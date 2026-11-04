@@ -3540,11 +3540,11 @@
         "PMDParser",
         "Vertex"
       ],
-      "discovery": "Truncated PMD input, unbounded fixed-width names and counts exceeding remaining file size fixed; parser and data declarations still need review",
+      "discovery": "Truncated input, fixed-width names and counts exceeding remaining file size fixed; PMDParser declarations reviewed; PMD data declarations still need review",
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["PMDParserReadTest reproduced truncated header acceptance and passed Debug/Release for truncated header, truncated vertex and empty model; Debug standalone Cube.pmd load and project Debug/Release ClCompile passed"],
-      "commits": ["subject: PMD読込の短いファイルを検出", "subject: PMD固定長文字列を範囲内で読む", "subject: PMD読込前に残量を検証"],
+      "commits": ["subject: PMD読込の短いファイルを検出", "subject: PMD固定長文字列を範囲内で読む", "subject: PMD読込前に残量を検証", "subject: PMD読込クラスの宣言を整理"],
       "exceptions": ["Texture and bone fields are bounded and tested; counts exceeding the remaining file size are rejected before allocation; counts fitting a genuinely large file have no additional size cap; GPU rendering and full link not verified"]
     },
     {

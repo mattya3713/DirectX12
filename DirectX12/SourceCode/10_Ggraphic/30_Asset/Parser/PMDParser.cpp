@@ -7,6 +7,12 @@
 #include <stdexcept>
 
 namespace {
+	/**********************************************************
+	* @brief     : 要素を確保する前にファイルの残量を確認する.
+	* @param[in] : pFile 読込中のファイル.
+	* @param[in] : Size  要素1件のバイト数.
+	* @param[in] : Count 要素数.
+	**********************************************************/
 	void CheckAvailable(FILE* pFile, size_t Size, size_t Count)
 	{
 		if (Count == 0) { return; }
@@ -22,6 +28,13 @@ namespace {
 		if (Count > remaining / Size) { throw std::runtime_error("Truncated PMD file"); }
 	}
 
+	/**********************************************************
+	* @brief      : 指定した要素数を読み込む.
+	* @param[out] : pData 読込先.
+	* @param[in]  : Size  要素1件のバイト数.
+	* @param[in]  : Count 要素数.
+	* @param[in]  : pFile 読込中のファイル.
+	**********************************************************/
 	void ReadExact(void* pData, size_t Size, size_t Count, FILE* pFile)
 	{
 		if (Count != 0 && std::fread(pData, Size, Count, pFile) != Count) {
@@ -68,6 +81,7 @@ bool PMDParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 	return true;
 }
 
+// 頂点を読み込む.
 void PMDParser::ReadVertices(FILE* fp, Model::ModelData& OutData)
 {
 	uint32_t vert_num = 0;
@@ -96,6 +110,7 @@ void PMDParser::ReadVertices(FILE* fp, Model::ModelData& OutData)
 	}
 }
 
+// 面のインデックスを読み込む.
 void PMDParser::ReadFaces(FILE* fp, Model::ModelData& OutData)
 {
 	uint32_t indices_num = 0;
@@ -111,6 +126,7 @@ void PMDParser::ReadFaces(FILE* fp, Model::ModelData& OutData)
 	}
 }
 
+// 材質を読み込む.
 void PMDParser::ReadMaterials(FILE* fp, const std::string& FilePath, Model::ModelData& OutData)
 {
 	int material_num = 0;
@@ -191,6 +207,7 @@ void PMDParser::ReadMaterials(FILE* fp, const std::string& FilePath, Model::Mode
 	}
 }
 
+// ボーンを読み込む.
 void PMDParser::ReadBones(FILE* fp, Model::ModelData& OutData)
 {
 	unsigned short bone_num = 0;

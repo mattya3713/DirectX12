@@ -101,14 +101,42 @@ namespace PMD {
 * @brief     : PMDファイル(.pmd)をModel::ModelDataへ変換するパーサー.
 **********************************************************************************/
 
-class PMDParser : public IModelParser
+class PMDParser final : public IModelParser
 {
 public:
+	/**********************************************************
+	* @brief      : PMDファイルを読み込む.
+	* @param[in]  : FilePath 読み込むファイル.
+	* @param[out] : OutData  読み込んだモデルデータ.
+	* @return     : 読込に成功した場合はtrue.
+	* @throw      : std::runtime_error ファイルや読込内容が不正な場合.
+	**********************************************************/
 	bool Load(const std::string& FilePath, Model::ModelData& OutData) override;
 
 private:
+	/**********************************************************
+	* @brief      : 頂点を読み込む.
+	* @param[in]  : fp      読込中のファイル.
+	* @param[out] : OutData モデルデータ.
+	**********************************************************/
 	void ReadVertices(FILE* fp, Model::ModelData& OutData);
+	/**********************************************************
+	* @brief      : 面のインデックスを読み込む.
+	* @param[in]  : fp      読込中のファイル.
+	* @param[out] : OutData モデルデータ.
+	**********************************************************/
 	void ReadFaces(FILE* fp, Model::ModelData& OutData);
+	/**********************************************************
+	* @brief      : 材質を読み込む.
+	* @param[in]  : fp       読込中のファイル.
+	* @param[in]  : FilePath モデルのファイル名.
+	* @param[out] : OutData  モデルデータ.
+	**********************************************************/
 	void ReadMaterials(FILE* fp, const std::string& FilePath, Model::ModelData& OutData);
+	/**********************************************************
+	* @brief      : ボーンを読み込む.
+	* @param[in]  : fp      読込中のファイル.
+	* @param[out] : OutData モデルデータ.
+	**********************************************************/
 	void ReadBones(FILE* fp, Model::ModelData& OutData);
 };
