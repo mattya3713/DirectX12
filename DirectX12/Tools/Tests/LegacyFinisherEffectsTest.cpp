@@ -39,7 +39,19 @@ int main()
 	if (!CheckGeometry(effects) || !effects.TriggerFinish(position, 1.1f)) { return 5; }
 	if (!effects.IsFinishTriggered() || !CheckGeometry(effects)) { return 6; }
 	if (effects.TriggerFinish(position, 1.1f)) { return 7; }
+
+	// 時間を戻そうとしても、表示中の形状は変わらない.
+	const std::size_t before = effects.CountQuads(LegacyFinisherEffects::Texture::Particle);
+	effects.SetElapsed(0.0f);
+	if (effects.CountQuads(LegacyFinisherEffects::Texture::Particle) != before) { return 8; }
+
+	// 発生から消滅まで、各素材の数と頂点出力を照合する.
+	for (int step = 1; step <= 16; ++step) {
+		effects.SetElapsed(1.1f + static_cast<float>(step) * 0.25f);
+		if (!CheckGeometry(effects)) { return 9; }
+	}
+	if (effects.IsActive()) { return 10; }
 	effects.Clear();
-	if (effects.IsStarted() || effects.IsActive() || effects.IsFinishTriggered()) { return 8; }
+	if (effects.IsStarted() || effects.IsActive() || effects.IsFinishTriggered()) { return 11; }
 	return 0;
 }
