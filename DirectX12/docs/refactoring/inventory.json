@@ -5252,11 +5252,11 @@
       ],
       "declarations": [],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Reviewed approximate comparisons and vector arithmetic; documentation updated without changing non-comment code; BOM and diff verified", "Transform and camera/combat include paths inspected; no direct references to NearlyEqual outside this header found"],
+      "commits": ["subject: ベクトル演算の説明を整理"],
+      "exceptions": ["Approximate equality is non-transitive and treats NaN and same-sign infinity as unequal; existing semantics retained pending caller review", "Division by zero retains floating-point behavior; no runtime tests in this comment-only change", "Transitive standard includes retained pending dependency audit"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/ComponentStorage.h",
