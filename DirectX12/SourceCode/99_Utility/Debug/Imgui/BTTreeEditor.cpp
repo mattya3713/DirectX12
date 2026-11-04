@@ -88,6 +88,174 @@ BTTreeEditor::BTTreeEditor()
 	// 空の状態から始める(読込ボタンまたは子追加で構築する).
 }
 
+// 編集画面を描画する.
+void BTTreeEditor::Draw()
+{
+	ImGui::SetNextWindowPos(ImVec2(860.0f, 430.0f), ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSize(ImVec2(420.0f, 380.0f), ImGuiCond_FirstUseEver);
+	if (!ImGui::Begin(IMGUI_JP("Behavior Tree Editor"))) { ImGui::End(); return; }
+
+	// Ctrl+Z / Ctrl+Y(Ctrl+Shift+Z).
+	m_Commands.HandleShortcuts();
+
+	// ---- ファイル操作 ----
+	if (ImGui::Button(IMGUI_JP("保存")))
+	{
+		m_SaveStatus = FileManager::JsonSave(m_FilePath, m_Model.ToJson())
+			? std::string(IMGUI_JP("保存しました: ")) + m_FilePath
+			: std::string(IMGUI_JP("保存に失敗しました"));
+	}
+	ImGui::SameLine();
+	if (ImGui::Button(IMGUI_JP("読込")))
+	{
+		nlohmann::json data{};
+		if (TryReadJson(m_FilePath, data))
+		{
+			BTTreeModel loaded{};
+			if (TryReadModel(data, loaded)) {
+				Mutate("JSON読込", [&loaded](BTTreeModel& model) { model = std::move(loaded); });
+				m_SaveStatus = std::string(IMGUI_JP("読み込みました: ")) + m_FilePath;
+			}
+			else { m_SaveStatus = IMGUI_JP("データの形式が不正です"); }
+		}
+		else
+		{
+			m_SaveStatus = std::string(IMGUI_JP("ファイルを読み込めません: ")) + m_FilePath;
+		}
+	}
+	ImGui::SameLine();
+
+	// 履歴状況の表示(Ctrl+Z / Ctrl+Yの案内を兼ねる).
+	{
+		char undo_text[48] = {};
+		snprintf(undo_text, sizeof(undo_text), "Undo:%d Redo:%d",
+			static_cast<int>(m_Commands.GetUndoDepth()), static_cast<int>(m_Commands.GetRedoDepth()));
+		ImGuiManager::Text(undo_text);
+	}
+
+	if (!m_SaveStatus.empty())
+	{
+		ImGuiManager::Text(m_SaveStatus.c_str());
+	}
+
+	ImGui::Separator();
+
+	// ---- ツリー階層 ----
+	if (m_Model.RootId.empty())
+	{
+		if (ImGui::Button(IMGUI_JP("根ノードを作成(Selector)")))
+		{
+			Mutate("根ノード作成", [](BTTreeModel& model) {
+				model.RootId = model.AddNode("Selector", "root");
+			});
+		}
+	}
+	else
+	{
+		std::vector<std::string_view> path{};
+		DrawNodeTree(m_Model.RootId, 0, path);
+	}
+
+	DrawSelectedPanel();
+
+#if _DEBUG
+	if (!m_spLastActiveAction->empty())
+	{
+		ImGui::Separator();
+		ImGui::Text(IMGUI_JP("直近実行Action: %s"), m_spLastActiveAction->c_str());
+	}
+#endif
+
+	ImGui::End();
+}
+
+// 実行用のツリーを構築する.
+std::unique_ptr<RootNode> BTTreeEditor::BuildRuntime(const ActionRegistry& Actions)
+{
+	// 再帰構築ヘルパ(モデルID→ランタイムノード).
+	std::vector<std::string> path{};
+	std::function<std::unique_ptr<NodeBase>(const std::string&)> build = [&](const std::string& id) -> std::unique_ptr<NodeBase>
+	{
+		const BTNodeDesc* p_desc = m_Model.Find(id);
+		if (!p_desc || std::find(path.begin(), path.end(), id) != path.end()) { return nullptr; }
+
+		// 現在の経路だけを追跡し、循環した枝を除く.
+		path.push_back(id);
+		struct PathGuard final {
+			std::vector<std::string>& Path;
+			~PathGuard() { Path.pop_back(); }
+		} guard{ path };
+
+		if (p_desc->Type == "Selector")
+		{
+			auto up_selector{ std::make_unique<SelectorNode>() };
+			for (const std::string& child : p_desc->Children)
+			{
+				if (auto up_child = build(child)) { up_selector->AdoptChild(std::move(up_child)); }
+			}
+			return up_selector;
+		}
+
+		if (p_desc->Type == "Sequence")
+		{
+			auto up_sequence{ std::make_unique<SequenceNode>() };
+			for (const std::string& child : p_desc->Children)
+			{
+				if (auto up_child = build(child)) { up_sequence->AdoptChild(std::move(up_child)); }
+			}
+			return up_sequence;
+		}
+
+		if (p_desc->Type == "Decorator")
+		{
+			auto up_decorator = std::make_unique<DecoratorNode>(
+				static_cast<DecoratorNode::Mode>(p_desc->DecoratorMode), p_desc->MaxRetry);
+			for (const std::string& child : p_desc->Children)
+			{
+				if (auto up_child = build(child))
+				{
+					up_decorator->SetChild(std::move(up_child));
+					break; // 子は1件まで.
+				}
+			}
+			return up_decorator;
+		}
+
+		if (p_desc->Type == "Action")
+		{
+#if _DEBUG
+			// 実行中ノード表示のため、Action実行時に名前を記録してからレジストリ処理へ委譲する.
+			const std::string action_name = p_desc->Name;
+			const auto it = Actions.find(action_name);
+			std::function<NodeStatus()> action = (it != Actions.end())
+				? it->second
+				: []() { return NodeStatus::Failure; };
+			std::function<NodeStatus()> wrapped = [state = m_spLastActiveAction, action_name, action = std::move(action)]() -> NodeStatus {
+				*state = action_name;
+				return action();
+			};
+			return std::make_unique<ActionNode>(std::move(wrapped));
+#else
+			const auto it = Actions.find(p_desc->Name);
+			std::function<NodeStatus()> func = (it != Actions.end())
+				? it->second
+				: []() { return NodeStatus::Failure; };
+			return std::make_unique<ActionNode>(std::move(func));
+#endif
+		}
+
+		return nullptr;
+	};
+
+	std::unique_ptr<RootNode> p_root = std::make_unique<RootNode>();
+	if (auto up_child = build(m_Model.RootId))
+	{
+		p_root->SetChild(std::move(up_child));
+	}
+
+	return p_root;
+}
+
 // 編集データを一括差し替える.
 void BTTreeEditor::ApplyModel(const BTTreeModel& Model)
 {
@@ -100,22 +268,7 @@ void BTTreeEditor::ApplyModel(const BTTreeModel& Model)
 	}
 }
 
-// 編集操作をスナップショット経由でUndoスタックへ積みながら実行する.
-void BTTreeEditor::Mutate(const char* pLabel, const std::function<void(BTTreeModel&)>& Operation)
-{
-	BTTreeModel before = m_Model;
-	Operation(m_Model);
-
-	// 変化がなければ履歴に積まない.
-	const bool changed = !(before.Nodes == m_Model.Nodes && before.RootId == m_Model.RootId);
-	if (changed)
-	{
-		auto p_command = std::make_unique<BTModelCommand>(this, std::move(before), m_Model, pLabel);
-		m_Commands.Execute(std::move(p_command));
-	}
-}
-
-// ツリー階層の再帰描画.
+// ツリー階層を描画する.
 void BTTreeEditor::DrawNodeTree(const std::string& Id, int Depth, std::vector<std::string_view>& Path)
 {
 	if (std::find(Path.begin(), Path.end(), Id) != Path.end()) {
@@ -151,7 +304,7 @@ void BTTreeEditor::DrawNodeTree(const std::string& Id, int Depth, std::vector<st
 	}
 }
 
-// 選択中ノードに対する操作UI.
+// 選択中ノードの操作を描画する.
 void BTTreeEditor::DrawSelectedPanel()
 {
 	const BTNodeDesc* p_selected = m_Model.Find(m_SelectedId);
@@ -246,170 +399,17 @@ void BTTreeEditor::DrawSelectedPanel()
 	}
 }
 
-// 毎フレーム呼ぶ.
-void BTTreeEditor::Draw()
+// 編集操作を履歴に記録する.
+void BTTreeEditor::Mutate(const char* pLabel, const std::function<void(BTTreeModel&)>& Operation)
 {
-	ImGui::SetNextWindowPos(ImVec2(860.0f, 430.0f), ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowSize(ImVec2(420.0f, 380.0f), ImGuiCond_FirstUseEver);
-	if (!ImGui::Begin(IMGUI_JP("Behavior Tree Editor"))) { ImGui::End(); return; }
+	BTTreeModel before = m_Model;
+	Operation(m_Model);
 
-	// Ctrl+Z / Ctrl+Y(Ctrl+Shift+Z).
-	m_Commands.HandleShortcuts();
-
-	// ---- ファイル操作 ----
-	if (ImGui::Button(IMGUI_JP("保存")))
+	// 変化がなければ履歴に積まない.
+	const bool changed = !(before.Nodes == m_Model.Nodes && before.RootId == m_Model.RootId);
+	if (changed)
 	{
-		m_SaveStatus = FileManager::JsonSave(m_FilePath, m_Model.ToJson())
-			? std::string(IMGUI_JP("保存しました: ")) + m_FilePath
-			: std::string(IMGUI_JP("保存に失敗しました"));
+		auto p_command = std::make_unique<BTModelCommand>(this, std::move(before), m_Model, pLabel);
+		m_Commands.Execute(std::move(p_command));
 	}
-	ImGui::SameLine();
-	if (ImGui::Button(IMGUI_JP("読込")))
-	{
-		nlohmann::json data{};
-		if (TryReadJson(m_FilePath, data))
-		{
-			BTTreeModel loaded{};
-			if (TryReadModel(data, loaded)) {
-				Mutate("JSON読込", [&loaded](BTTreeModel& model) { model = std::move(loaded); });
-				m_SaveStatus = std::string(IMGUI_JP("読み込みました: ")) + m_FilePath;
-			}
-			else { m_SaveStatus = IMGUI_JP("データの形式が不正です"); }
-		}
-		else
-		{
-			m_SaveStatus = std::string(IMGUI_JP("ファイルを読み込めません: ")) + m_FilePath;
-		}
-	}
-	ImGui::SameLine();
-
-	// 履歴状況の表示(Ctrl+Z / Ctrl+Yの案内を兼ねる).
-	{
-		char undo_text[48] = {};
-		snprintf(undo_text, sizeof(undo_text), "Undo:%d Redo:%d",
-			static_cast<int>(m_Commands.GetUndoDepth()), static_cast<int>(m_Commands.GetRedoDepth()));
-		ImGuiManager::Text(undo_text);
-	}
-
-	if (!m_SaveStatus.empty())
-	{
-		ImGuiManager::Text(m_SaveStatus.c_str());
-	}
-
-	ImGui::Separator();
-
-	// ---- ツリー階層 ----
-	if (m_Model.RootId.empty())
-	{
-		if (ImGui::Button(IMGUI_JP("根ノードを作成(Selector)")))
-		{
-			Mutate("根ノード作成", [](BTTreeModel& model) {
-				model.RootId = model.AddNode("Selector", "root");
-			});
-		}
-	}
-	else
-	{
-		std::vector<std::string_view> path{};
-		DrawNodeTree(m_Model.RootId, 0, path);
-	}
-
-	DrawSelectedPanel();
-
-#if _DEBUG
-	if (!m_spLastActiveAction->empty())
-	{
-		ImGui::Separator();
-		ImGui::Text(IMGUI_JP("直近実行Action: %s"), m_spLastActiveAction->c_str());
-	}
-#endif
-
-	ImGui::End();
-}
-
-// 現在のモデルからランタイムツリーを構築する.
-std::unique_ptr<RootNode> BTTreeEditor::BuildRuntime(const ActionRegistry& Actions)
-{
-	// 再帰構築ヘルパ(モデルID→ランタイムノード).
-	std::vector<std::string> path{};
-	std::function<std::unique_ptr<NodeBase>(const std::string&)> build = [&](const std::string& id) -> std::unique_ptr<NodeBase>
-	{
-		const BTNodeDesc* p_desc = m_Model.Find(id);
-		if (!p_desc || std::find(path.begin(), path.end(), id) != path.end()) { return nullptr; }
-
-		// 現在の経路だけを追跡し、循環した枝を除く.
-		path.push_back(id);
-		struct PathGuard final {
-			std::vector<std::string>& Path;
-			~PathGuard() { Path.pop_back(); }
-		} guard{ path };
-
-		if (p_desc->Type == "Selector")
-		{
-			auto up_selector{ std::make_unique<SelectorNode>() };
-			for (const std::string& child : p_desc->Children)
-			{
-				if (auto up_child = build(child)) { up_selector->AdoptChild(std::move(up_child)); }
-			}
-			return up_selector;
-		}
-
-		if (p_desc->Type == "Sequence")
-		{
-			auto up_sequence{ std::make_unique<SequenceNode>() };
-			for (const std::string& child : p_desc->Children)
-			{
-				if (auto up_child = build(child)) { up_sequence->AdoptChild(std::move(up_child)); }
-			}
-			return up_sequence;
-		}
-
-		if (p_desc->Type == "Decorator")
-		{
-			auto up_decorator = std::make_unique<DecoratorNode>(
-				static_cast<DecoratorNode::Mode>(p_desc->DecoratorMode), p_desc->MaxRetry);
-			for (const std::string& child : p_desc->Children)
-			{
-				if (auto up_child = build(child))
-				{
-					up_decorator->SetChild(std::move(up_child));
-					break; // 子は1件まで.
-				}
-			}
-			return up_decorator;
-		}
-
-		if (p_desc->Type == "Action")
-		{
-#if _DEBUG
-			// 実行中ノード表示のため、Action実行時に名前を記録してからレジストリ処理へ委譲する.
-			const std::string action_name = p_desc->Name;
-			const auto it = Actions.find(action_name);
-			std::function<NodeStatus()> action = (it != Actions.end())
-				? it->second
-				: []() { return NodeStatus::Failure; };
-			std::function<NodeStatus()> wrapped = [state = m_spLastActiveAction, action_name, action = std::move(action)]() -> NodeStatus {
-				*state = action_name;
-				return action();
-			};
-			return std::make_unique<ActionNode>(std::move(wrapped));
-#else
-			const auto it = Actions.find(p_desc->Name);
-			std::function<NodeStatus()> func = (it != Actions.end())
-				? it->second
-				: []() { return NodeStatus::Failure; };
-			return std::make_unique<ActionNode>(std::move(func));
-#endif
-		}
-
-		return nullptr;
-	};
-
-	std::unique_ptr<RootNode> p_root = std::make_unique<RootNode>();
-	if (auto up_child = build(m_Model.RootId))
-	{
-		p_root->SetChild(std::move(up_child));
-	}
-
-	return p_root;
 }
