@@ -12,12 +12,7 @@ class MmdlActor;
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : Player攻撃アクションJSON(Data\Json\Player\AttackCombo配下)の
-*            : ComboStartTime/MinComboTransTime/ComboEndTime/ColliderWindowsを
-*            : タイムラインバー上で視覚編集するImGuiツール.
-*            : 区間のドラッグでStart/Durationを調整でき、バーのスクラブで
-*            : MmdlActor::SetCurrentFrame()によるポーズ固定プレビューを行う.
-*            : 保存はFileManager::JsonSaveによる元JSONへの書き戻し.
+* @brief     : 攻撃アクションの判定時間を編集する.
 **********************************************************************************/
 
 class ActionTimelineEditor final

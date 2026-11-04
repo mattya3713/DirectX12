@@ -25,7 +25,12 @@ namespace {
 
 	constexpr float kTimelinePadRate = 1.05f; // 最長時刻に対する表示余白の割合.
 
-	// SettingsData同士の同値比較(Undoコマンドの要否判定用).
+	/**********************************************************
+	* @brief     : 編集データを比較する.
+	* @param[in] : A 比較するデータ.
+	* @param[in] : B 比較するデータ.
+	* @return    : bool 同じ内容ならtrue.
+	**********************************************************/
 	bool SettingsEquals(const ActionTimelineEditor::SettingsData& A, const ActionTimelineEditor::SettingsData& B)
 	{
 		return A.ComboStartTime == B.ComboStartTime &&
@@ -43,6 +48,13 @@ namespace {
 	class TimelineStateCommand final : public IEditorCommand
 	{
 	public:
+		/**********************************************************
+		* @brief     : 編集履歴を初期化する.
+		* @param[in] : pOwner   編集対象.
+		* @param[in] : OldState 編集前の値.
+		* @param[in] : NewState 編集後の値.
+		* @param[in] : pLabel   履歴より長く保持される操作名.
+		**********************************************************/
 		TimelineStateCommand(ActionTimelineEditor* pOwner, ActionTimelineEditor::SettingsData OldState,
 			ActionTimelineEditor::SettingsData NewState, const char* pLabel)
 			: m_pOwner  { pOwner }
