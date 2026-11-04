@@ -320,7 +320,7 @@
         "LevelSpawnDesc",
         "LevelDesc"
       ],
-      "verification": [
+      "verification": ["Reviewed JSON parse/load exception behavior; corrected comments that claimed malformed values never throw. Comment-only comparison passed.",
         "Individual classes, JSON functions and shape enum tracked separately"
       ],
       "commits": [
