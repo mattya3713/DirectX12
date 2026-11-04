@@ -249,7 +249,14 @@ const FontLoader::Glyph* FontLoader::GetGlyph(int FontId, wchar_t Char)
 
 
 	p_cache->Chars.push_back(Char);
-	p_cache->Glyphs.push_back(glyph);
+	try {
+		p_cache->Glyphs.push_back(glyph);
+	}
+	catch (...) {
+		// 文字とグリフの対応を維持する.
+		p_cache->Chars.pop_back();
+		throw;
+	}
 	return &p_cache->Glyphs.back();
 }
 
