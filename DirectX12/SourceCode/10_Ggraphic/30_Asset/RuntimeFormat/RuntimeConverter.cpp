@@ -27,6 +27,13 @@ namespace {
 		float MaxDistance = 0.0f;
 	};
 
+	/**********************************************************
+	* @brief      : 前面合成の設定を読み込む.
+	* @param[in]  : InputPath モデルのパス.
+	* @param[out] : OutConfig 読み込んだ設定.
+	* @param[out] : OutError  エラー内容.
+	* @return     : bool      読み込みに成功した場合はtrue.
+	**********************************************************/
 	bool ReadFrontCompositeConfig(const std::filesystem::path& InputPath, FrontCompositeConfig& OutConfig, std::string& OutError)
 	{
 		const std::filesystem::path config_path = InputPath.parent_path() / (InputPath.stem().string() + ".mmdl.json");
@@ -41,24 +48,33 @@ namespace {
 				!composite.at("sourceSubmeshes").is_array() || !composite.at("relaxedOccluders").is_array() ||
 				composite.at("sourceSubmeshes").empty() || composite.at("relaxedOccluders").empty())
 			{
-				OutError = config_path.string() + ": sourceSubmeshesとrelaxedOccludersは空でない整数配列が必要です。"; return false;
+				OutError = config_path.string() + ": sourceSubmeshesとrelaxedOccludersは空でない整数配列が必要です。";
+				return false;
 			}
 			for (const nlohmann::json& value : composite.at("sourceSubmeshes"))
 			{
-				if (!value.is_number_integer() || value.get<std::int64_t>() < 0 || value.get<std::uint64_t>() > MaximumRuntimeIndex) { OutError = config_path.string() + ": sourceSubmeshesの番号が不正です。"; return false; }
+				if (!value.is_number_integer() || value.get<std::int64_t>() < 0 || value.get<std::uint64_t>() > MaximumRuntimeIndex) {
+					OutError = config_path.string() + ": sourceSubmeshesの番号が不正です。";
+					return false;
+				}
 				OutConfig.SourceSubmeshes.push_back(value.get<std::uint32_t>());
 			}
 			for (const nlohmann::json& value : composite.at("relaxedOccluders"))
 			{
-				if (!value.is_number_integer() || value.get<std::int64_t>() < 0 || value.get<std::uint64_t>() > MaximumRuntimeIndex) { OutError = config_path.string() + ": relaxedOccludersの番号が不正です。"; return false; }
+				if (!value.is_number_integer() || value.get<std::int64_t>() < 0 || value.get<std::uint64_t>() > MaximumRuntimeIndex) {
+					OutError = config_path.string() + ": relaxedOccludersの番号が不正です。";
+					return false;
+				}
 				OutConfig.RelaxedOccluders.push_back(value.get<std::uint32_t>());
 			}
 			for (const std::uint32_t source : OutConfig.SourceSubmeshes)
 				if (std::find(OutConfig.RelaxedOccluders.begin(), OutConfig.RelaxedOccluders.end(), source) != OutConfig.RelaxedOccluders.end()) { OutError = config_path.string() + ": 同じサブメッシュを両方の役割に指定できません。"; return false; }
 			if (!composite.contains("opacity") || !composite.contains("maxDistance") || !composite.at("opacity").is_number() || !composite.at("maxDistance").is_number()) { OutError = config_path.string() + ": opacityとmaxDistanceが必要です。"; return false; }
-			OutConfig.Opacity = composite.at("opacity").get<float>(); OutConfig.MaxDistance = composite.at("maxDistance").get<float>();
+			OutConfig.Opacity = composite.at("opacity").get<float>();
+			OutConfig.MaxDistance = composite.at("maxDistance").get<float>();
 			if (!std::isfinite(OutConfig.Opacity) || OutConfig.Opacity < 0.0f || OutConfig.Opacity > 1.0f || !std::isfinite(OutConfig.MaxDistance) || OutConfig.MaxDistance < 0.0f) { OutError = config_path.string() + ": opacityまたはmaxDistanceの値が不正です。"; return false; }
-			OutConfig.Enabled = true; return true;
+			OutConfig.Enabled = true;
+			return true;
 		}
 		catch (const std::exception& exception) { OutError = config_path.string() + ": " + exception.what(); return false; }
 	}
