@@ -32,10 +32,10 @@ public:
 	**********************************************************/
 	static bool LoadPMDMesh(DirectX12& pDx12, PMDRenderer& Renderer);
 
-	// PMDメッシュの取得.
+	// PMDメッシュの取得. 未登録の場合はnullptr.
 	static PMDActor* GetPMDMesh(const std::string& Name);
 
-	// PMDメッシュ名の一覧を取得.
+	// PMDメッシュ名の一覧を取得. 管理サービスが無い場合は空.
 	static std::vector<std::string> GetPMDMeshList();
 
 private:

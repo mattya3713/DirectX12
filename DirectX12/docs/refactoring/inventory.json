@@ -4265,6 +4265,7 @@
     {
       "id": "DirectX12/SourceCode/20_Resource/ResourceManager/MeshManager/MeshManager.h",
       "files": [
+        "DirectX12/Tools/Tests/RunMeshManagerServiceTest.ps1",
         "DirectX12/SourceCode/20_Resource/ResourceManager/MeshManager/MeshManager.h",
         "DirectX12/SourceCode/20_Resource/ResourceManager/MeshManager/MeshManager.cpp"
       ],
@@ -4274,9 +4275,9 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": ["MeshManager"],
-      "verification": ["Debug/Release x64 ClCompile passed after declaration cleanup and forward declarations; no current calls to static loading or lookup functions found", "Reviewed PMD scan and ownership; added direct algorithm include and defaulted empty destructor; Debug/Release ClCompile passed. No PMD runtime test."],
+      "verification": ["Debug/Release x64 ClCompile passed after declaration cleanup and forward declarations; no current calls to static loading or lookup functions found", "Reviewed PMD scan and ownership; added direct algorithm include and defaulted empty destructor; Debug/Release ClCompile passed. No PMD runtime test.", "Absent service returns failure/null/empty; extracted implementation test with stub PMDActor covers absent, registered, file filtering and unregistered cases in Debug/Release /W4 /WX. Game Debug/Release ClCompile passed; real PMD loading untested."],
       "commits": [],
-      "exceptions": ["Legacy PMD loading not executed; missing ServiceLocator registration can dereference null and repeated loads can duplicate names; investigate before behavior changes", "Class date inferred from earliest tracked revision"]
+      "exceptions": ["Legacy PMD loading not executed; repeated loads can duplicate names; investigate before behavior changes", "Class date inferred from earliest tracked revision"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Asset/AssetManager.h",

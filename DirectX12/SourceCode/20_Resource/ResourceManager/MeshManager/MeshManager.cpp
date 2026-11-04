@@ -21,9 +21,10 @@ MeshManager::MeshManager()
 MeshManager::~MeshManager() = default;
 
 // PMDメッシュの読み込み.
-bool MeshManager::LoadPMDMesh(DirectX12& pDx12, PMDRenderer& Renderer)
+bool MeshManager::LoadPMDMesh(DirectX12&, PMDRenderer& Renderer)
 {
 	MeshManager* p_manager{ ServiceLocator::Get<MeshManager>() };
+	if (!p_manager) { return false; }
 
 	auto load_mesh = [&](const std::filesystem::directory_entry& Entry)
 		{
@@ -59,6 +60,7 @@ bool MeshManager::LoadPMDMesh(DirectX12& pDx12, PMDRenderer& Renderer)
 PMDActor* MeshManager::GetPMDMesh(const std::string& Name)
 {
 	const MeshManager* cp_manager{ ServiceLocator::Get<MeshManager>() };
+	if (!cp_manager) { return nullptr; }
 	const auto model_it{ cp_manager->m_PMDMesh.find(Name) };
 	if (model_it != cp_manager->m_PMDMesh.end()) { return model_it->second.get(); }
 	_ASSERT_EXPR(false, L"Not Error Message");
@@ -68,5 +70,6 @@ PMDActor* MeshManager::GetPMDMesh(const std::string& Name)
 // PMDメッシュ名の一覧を取得.
 std::vector<std::string> MeshManager::GetPMDMeshList()
 {
-	return ServiceLocator::Get<MeshManager>()->m_PMDMeshList;
+	const MeshManager* cp_manager{ ServiceLocator::Get<MeshManager>() };
+	return cp_manager ? cp_manager->m_PMDMeshList : std::vector<std::string>{};
 }
