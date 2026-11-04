@@ -1578,8 +1578,8 @@
       "declarations": [
         "BossStateBase"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "discovery": "Boss state base declarations and shared animation/distance logic reviewed; sole DriveAttackAnimation caller validates timing values",
+      "status": "committed",
       "reviewed_classes": [
         "BossStateBase"
       ],
@@ -1591,11 +1591,13 @@
         "Full link and runtime not verified",
         "Follow-up: all 13 derived GetStateID implementations inspected and are literal enum returns declared noexcept",
         "Follow-up: base GetStateID noexcept added; all Boss state translation units Debug/Release ClCompile exit 0 without warnings or errors",
-        "Follow-up: UTF-8 BOM and diff --check passed; full link/runtime remain unverified"
+        "Follow-up: UTF-8 BOM and diff --check passed; full link/runtime remain unverified",
+        "DriveAttackAnimation's sole caller Attack2 checks finite positive timing and duration; parameter documentation aligned, Debug/Release ClCompile passed"
       ],
       "commits": [
         "1dbac6f",
-        "eae24f4"
+        "eae24f4",
+        "subject: ボス共通ステートのコメントを整理"
       ],
       "exceptions": [
         "Animation methods retain existing exception specifications; called animation operations are not proven nonthrowing"
