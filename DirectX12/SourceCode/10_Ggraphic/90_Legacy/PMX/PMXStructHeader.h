@@ -1,5 +1,13 @@
 ﻿#pragma once
 
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include <DirectXMath.h>
+
 /**************************************************
 *	PMX用構造体.
 *	担当：淵脇 未来
@@ -17,7 +25,11 @@ namespace PMX {
 		UTF8 = 1   // UTF-8
 	};
 
-	// ヘッダー構造体.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2025/01/10.
+	* @brief     : PMXファイルのヘッダー.
+	**********************************************************************************/
 	struct Header
 	{
 		std::array<uint8_t, 4>	Signature;		// シグネチャ.
@@ -32,18 +44,18 @@ namespace PMX {
 		uint8_t				MorphIndexSize;		// モーフインデックスサイズ.
 		uint8_t				RigidBodyIndexSize;	// 剛体インデックスサイズ.
 
-		Header()
-			: Signature			{ }
-			, Version			( 0.0f )
-			, Encoding			{ }
-			, NextDataSize		( 0 )
-			, AdditionalUV		( 0 )
-			, VertexIndexSize	( 0 )
-			, TextureIndexSize	( 0 )
-			, MaterialIndexSize	( 0 )
-			, BoneIndexSize		( 0 )
-			, MorphIndexSize	( 0 )
-			, RigidBodyIndexSize( 0 )
+		Header() noexcept
+			: Signature			{}
+			, Version			{ 0.0f }
+			, NextDataSize		{ 0 }
+			, Encoding			{}
+			, AdditionalUV		{ 0 }
+			, VertexIndexSize	{ 0 }
+			, TextureIndexSize	{ 0 }
+			, MaterialIndexSize	{ 0 }
+			, BoneIndexSize		{ 0 }
+			, MorphIndexSize	{ 0 }
+			, RigidBodyIndexSize	{ 0 }
 		{}
 	};
 

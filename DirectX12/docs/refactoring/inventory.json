@@ -4107,11 +4107,11 @@
         "Vertex"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["PMX::Header"],
+      "verification": ["PMX header constructor initialized in declaration order with existing values; standalone header /W4 /WX compile and runtime zero-initialization check passed; 17-byte file field offsets confirmed on MSVC x64. Debug/Release ClCompile passed."],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Parser reads 17 bytes directly into Header; field order and layout retained. Other PMX structures remain to review; actual PMX load and GPU rendering untested."]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/VMD/VMDFrameSampler.h",
