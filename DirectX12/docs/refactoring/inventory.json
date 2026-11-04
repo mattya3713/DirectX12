@@ -4027,12 +4027,12 @@
       "declarations": [
         "VMDLoader"
       ],
-      "discovery": "Fixed-width bone, morph, header and model names were truncated; fixed by reserving separate terminators. Loader body needs further review",
+      "discovery": "Fixed-width names were truncated; fixed by reserving separate terminators. Repeated short-read checks consolidated; loader body needs further review",
       "status": "in_progress",
       "reviewed_classes": ["VMDLoader"],
-      "verification": ["VMDLoaderNameTest reproduces full-length name and header truncation before fixes and passes in Debug/Release; existing Cube LateralMove.vmd load and project Debug/Release ClCompile passed"],
-      "commits": ["subject: VMDの固定長名を末尾まで保持", "subject: VMDヘッダーの固定長文字列を保持"],
-      "exceptions": ["VMD names are kept as source bytes, while PMX UTF-16 conversion uses CP_THREAD_ACP despite its UTF8 name and PMX UTF-8 strings remain UTF-8; matching depends on encoding and OS settings. Malformed file handling, runtime rendering and full link require review"]
+      "verification": ["VMDLoaderNameTest reproduces full-length name and header truncation before fixes; every truncation of a test file is rejected before and after short-read consolidation in Debug/Release; existing Cube LateralMove.vmd load passed before consolidation; project Debug/Release ClCompile passed"],
+      "commits": ["subject: VMDの固定長名を末尾まで保持", "subject: VMDヘッダーの固定長文字列を保持", "subject: VMD読込の不足検査を共通化"],
+      "exceptions": ["VMD names are kept as source bytes, while PMX UTF-16 conversion uses CP_THREAD_ACP despite its UTF8 name and PMX UTF-8 strings remain UTF-8; matching depends on encoding and OS settings. Invalid values beyond truncated reads, runtime rendering and full link require review"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/VMD/VMDStructHeader.h",

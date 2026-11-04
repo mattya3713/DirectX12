@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <fstream>
 #include <map>
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include "10_Ggraphic/90_Legacy/PMX/VMD/VMDLoader.h"
@@ -35,5 +36,16 @@ int main(int argc, char** argv)
 	if (std::string(motion.MorphKeyFrames.at("ABCDEFGHIJKLMNO")[0].MorphName) != "ABCDEFGHIJKLMNO") { return 7; }
 	if (std::string(motion.header.VMDHeader) != std::string(30, 'H')) { return 8; }
 	if (std::string(motion.header.ModelName) != std::string(20, 'M')) { return 9; }
+	std::ifstream input{ argv[1], std::ios::binary };
+	const std::vector<char> bytes{ std::istreambuf_iterator<char>{ input }, std::istreambuf_iterator<char>{} };
+	input.close();
+	for (std::size_t length = 0; length < bytes.size(); ++length) {
+		std::ofstream truncated{ argv[1], std::ios::binary | std::ios::trunc };
+		truncated.write(bytes.data(), static_cast<std::streamsize>(length));
+		truncated.close();
+		if (!truncated) { return 10; }
+		try { VMDLoader::Load(argv[1]); return 11; }
+		catch (const std::runtime_error&) {}
+	}
 	return 0;
 }
