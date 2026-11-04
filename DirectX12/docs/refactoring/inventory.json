@@ -4788,12 +4788,12 @@
         "CombatTuningValidationReport",
         "PhaseRule"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Preset validation exception safety and class comments partially reviewed; UI and remaining declarations require review",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Debug/Release standalone extraction of preset validation checks valid and invalid names and injected allocation failure; project Debug/Release ClCompile passed"],
+      "commits": ["subject: 戦闘調整プリセット検証の例外指定を修正"],
+      "exceptions": ["Standalone test extracts the helper; full UI, game runtime and link remain unverified", "Other declarations and editor member initialization still need review"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/CutSceneEditor.h",

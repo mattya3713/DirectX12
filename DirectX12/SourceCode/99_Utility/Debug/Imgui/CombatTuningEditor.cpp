@@ -28,11 +28,11 @@ namespace {
 	}
 
 	// プリセット名が安全か(空文字・パス区切り・".."は任意ディレクトリ読み書きになるため拒否).
-	bool IsPresetNameValid(const char* Name) noexcept
+	bool IsPresetNameValid(const char* Name)
 	{
 		if (Name == nullptr || Name[0] == '\0') { return false; }
 
-		const std::string name(Name);
+		const std::string name{ Name };
 		if (name.find("..") != std::string::npos) { return false; }
 		if (name.find('/') != std::string::npos) { return false; }
 		if (name.find('\\') != std::string::npos) { return false; }

@@ -7,16 +7,10 @@
 #include "00_Game/60_Combat/CombatTuning.h"
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : Combat調整値(CombatTuningData)を一画面で調整するImGuiツール.
-*            : スライダー編集・既定値リセット・プリセットJSONの保存/読込を行う.
-*            : _DEBUG限定(チート対策). 値は即時にゲームへ反映される.
-*            : スライダーの直接入力で混入した負値/NaN/範囲外の値は検証して
-*            : 自動補正し、不正な状態では保存を止める.
+* @brief     : 戦闘調整値の検証結果.
 **********************************************************************************/
-
-// 検証結果1件分(LevelLintのIssueと同じ考え方).
 struct CombatTuningIssue
 {
 	bool        IsError = false; // true=保存禁止 / false=警告(保存は可).
@@ -244,6 +238,11 @@ namespace CombatTuningRules {
 
 } // namespace CombatTuningRules
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 戦闘調整値の編集とプリセット保存・読込を行う.
+**********************************************************************************/
 class CombatTuningEditor final
 {
 public:
