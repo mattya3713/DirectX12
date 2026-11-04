@@ -160,13 +160,14 @@ Player::Player()
 	// 実体判定(Boss/Enemy実体との押し出し専用).
 	SetBodyCollisionMasks(eCollisionGroup::PlayerBody, eCollisionGroup::EnemyBody | eCollisionGroup::StaticGeometry | eCollisionGroup::BossPush);
 
+	SetFootMatchedStopEnabled(true);
+	ChangeState(PlayerState::eID::Idle);
+
+	// 失敗しうる初期化の後に登録する.
 	if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>())
 	{
 		p_detector->RegisterCollider(m_ParryCollider);
 	}
-
-	SetFootMatchedStopEnabled(true);
-	ChangeState(PlayerState::eID::Idle);
 }
 
 // 終了.
