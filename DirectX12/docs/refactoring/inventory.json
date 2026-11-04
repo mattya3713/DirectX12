@@ -3556,12 +3556,12 @@
       "declarations": [
         "PMXParser"
       ],
-      "discovery": "Additional UV and index-width bounds, file lifetime, short reads, count prechecks and model-info skip bounds addressed; parser body requires further review",
+      "discovery": "Additional UV and index-width bounds, file lifetime, short reads, count prechecks, model-info skip bounds and SDEF state on failure addressed; parser body requires further review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Debug/Release PMXParserHeaderTest verifies UV counts 4 and 5, truncated headers and all six index-width fields; Debug standalone Cube.pmx load and project Debug/Release ClCompile passed"],
-      "commits": ["subject: PMX追加UVの範囲を検証", "subject: PMX本文の読込不足を検出", "subject: PMX読込前に残量を検証", "subject: PMXインデックス幅を検証"],
-      "exceptions": ["Counts use conservative minimum file-size checks before allocation; file-fitting large counts are not capped. Model-info skip bounds are checked. SDEF flag on failure, complex assets, GPU rendering and full link remain unverified"]
+      "verification": ["Debug/Release PMXParserHeaderTest verifies UV counts 4 and 5, truncated headers, all six index-width fields and SDEF state after successful and failed loads; Debug standalone Cube.pmx load and project Debug/Release ClCompile passed"],
+      "commits": ["subject: PMX追加UVの範囲を検証", "subject: PMX本文の読込不足を検出", "subject: PMX読込前に残量を検証", "subject: PMXインデックス幅を検証", "subject: PMX読込失敗時の状態を保持"],
+      "exceptions": ["Counts use conservative minimum file-size checks before allocation; file-fitting large counts are not capped. Model-info skip bounds are checked. Complex assets, GPU rendering and full link remain unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/XParser.h",

@@ -39,7 +39,6 @@ namespace {
 // PMXファイルを読み込み、Model::ModelDataへ変換する.
 bool PMXParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 {
-	m_HasUnsupportedSdef = false;
 	FILE* fp = nullptr;
 	auto err = fopen_s(&fp, FilePath.c_str(), "rb");
 	if (err != 0 || !fp) {
@@ -50,12 +49,13 @@ bool PMXParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 	PMX::Header header{};
 	ReadHeader(fp, header);
 	Model::ModelData loaded_data{};
+	bool has_sdef{};
 
 	// モデル情報を読み込む(内容はスキップ).
 	ReadModelInfo(fp, header);
 
 	// 頂点データ読み込み.
-	ReadVertices(fp, header, loaded_data);
+	ReadVertices(fp, header, loaded_data, has_sdef);
 
 	// インデックスデータ読み込み.
 	ReadFaces(fp, header, loaded_data);
@@ -82,6 +82,7 @@ bool PMXParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 	ReadBones(fp, header, loaded_data);
 
 	OutData = std::move(loaded_data);
+	m_HasUnsupportedSdef = has_sdef;
 	return true;
 }
 
@@ -133,7 +134,7 @@ void PMXParser::ReadModelInfo(FILE* fp, const PMX::Header& Header)
 	SkipBytes(fp, comment_english_length);
 }
 
-void PMXParser::ReadVertices(FILE* fp, const PMX::Header& Header, Model::ModelData& OutData)
+void PMXParser::ReadVertices(FILE* fp, const PMX::Header& Header, Model::ModelData& OutData, bool& OutHasSdef)
 {
 	uint32_t vertices_num;
 	ReadExact(&vertices_num, sizeof(vertices_num), 1, fp);
@@ -182,7 +183,7 @@ void PMXParser::ReadVertices(FILE* fp, const PMX::Header& Header, Model::ModelDa
 				ReadExact(&OutData.Vertices[i].BoneWeights[3], sizeof(float), 1, fp);
 				break;
 			case 3: // SDEF
-				m_HasUnsupportedSdef = true;
+				OutHasSdef = true;
 				OutData.Vertices[i].BoneIndices[0] = ReadAndCastSignedIndices(fp, Header.BoneIndexSize);
 				OutData.Vertices[i].BoneIndices[1] = ReadAndCastSignedIndices(fp, Header.BoneIndexSize);
 				ReadExact(&OutData.Vertices[i].BoneWeights[0], sizeof(float), 1, fp);

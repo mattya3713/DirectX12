@@ -141,5 +141,34 @@ int main(int argc, char** argv)
 			}
 		}
 	}
+	for (int variant = 0; variant < 5; ++variant) {
+		file = nullptr;
+		if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 29; }
+		const uint8_t vertex_prefix[32]{};
+		const uint8_t sdef{ 3 };
+		const uint8_t bone_indices[2]{};
+		const float vertex_values[11]{};
+		const uint32_t empty_sections[4]{};
+		bool ok = fwrite(&header, PMX::HEADER_SIZE, 1, file) == 1 &&
+			fwrite(names, sizeof(names), 1, file) == 1;
+		const uint32_t count = (variant >= 1 && variant <= 3) ? 1 : 0;
+		ok = ok && fwrite(&count, sizeof(count), 1, file) == 1;
+		if (count != 0) {
+			ok = ok && fwrite(vertex_prefix, sizeof(vertex_prefix), 1, file) == 1 &&
+				fwrite(&sdef, sizeof(sdef), 1, file) == 1 &&
+				fwrite(bone_indices, sizeof(bone_indices), 1, file) == 1 &&
+				fwrite(vertex_values, sizeof(vertex_values), 1, file) == 1;
+		}
+		if (variant != 1 && variant != 3) { ok = ok && fwrite(empty_sections, sizeof(empty_sections), 1, file) == 1; }
+		const int result = fclose(file);
+		if (!ok || result != 0) { return 30; }
+		if (variant == 1 || variant == 3) {
+			try { parser.Load(argv[1], model); return 31; }
+			catch (const std::runtime_error&) {
+				if (parser.HasUnsupportedSdef() != (variant == 3) || model.Vertices.size() != (variant == 3 ? 1u : 0u)) { return 32; }
+			}
+		}
+		else if (!parser.Load(argv[1], model) || parser.HasUnsupportedSdef() != (variant == 2)) { return 33; }
+	}
 	return 0;
 }

@@ -14,13 +14,13 @@ class PMXParser : public IModelParser
 {
 public:
 	bool Load(const std::string& FilePath, Model::ModelData& OutData) override;
-	// 直前の読み込みでSDEF頂点を検出したか返す.
+	// 直前に読み込んだモデルでSDEF頂点を検出したか返す.
 	bool HasUnsupportedSdef() const noexcept { return m_HasUnsupportedSdef; }
 
 private:
 	void ReadHeader(FILE* fp, PMX::Header& OutHeader);
 	void ReadModelInfo(FILE* fp, const PMX::Header& Header);
-	void ReadVertices(FILE* fp, const PMX::Header& Header, Model::ModelData& OutData);
+	void ReadVertices(FILE* fp, const PMX::Header& Header, Model::ModelData& OutData, bool& OutHasSdef);
 	void ReadFaces(FILE* fp, const PMX::Header& Header, Model::ModelData& OutData);
 	void ReadTextures(FILE* fp, const PMX::Header& Header, std::vector<std::string>& OutTexturePaths);
 	void ReadMaterials(FILE* fp, const PMX::Header& Header, const std::vector<std::string>& TexturePaths, Model::ModelData& OutData);
