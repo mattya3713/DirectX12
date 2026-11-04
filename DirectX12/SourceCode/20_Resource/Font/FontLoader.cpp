@@ -24,14 +24,14 @@ namespace {
 		// (グリフを随時書き足す用途のため、ステージング経由ではなく常時CPU書き込み可能にしておく).
 		D3D12_HEAP_PROPERTIES heap = CD3DX12_HEAP_PROPERTIES(
 			D3D12_CPU_PAGE_PROPERTY_WRITE_BACK, D3D12_MEMORY_POOL_L0);
-		ID3D12Resource* p_page = nullptr;
+		MyComPtr<ID3D12Resource> page{};
 		MyAssert::IsFailed(
 			_T("フォントアトラステクスチャの作成"),
 			&ID3D12Device::CreateCommittedResource, pDx12->GetDevice(),
 			&heap, D3D12_HEAP_FLAG_NONE, &desc,
 			D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-			IID_PPV_ARGS(&p_page));
-		return MyComPtr<ID3D12Resource>(p_page);
+			IID_PPV_ARGS(page.ReleaseAndGetAddressOf()));
+		return page;
 	}
 
 	std::map<int, FontLoader::FontCache>& Caches()
