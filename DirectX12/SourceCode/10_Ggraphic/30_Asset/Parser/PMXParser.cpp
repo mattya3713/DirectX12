@@ -36,6 +36,12 @@ namespace {
 	}
 }
 
+// 初期化.
+PMXParser::PMXParser() noexcept
+	: m_HasUnsupportedSdef{ false }
+{
+}
+
 // PMXファイルを読み込み、Model::ModelDataへ変換する.
 bool PMXParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 {
@@ -134,6 +140,7 @@ void PMXParser::ReadModelInfo(FILE* fp, const PMX::Header& Header)
 	SkipBytes(fp, comment_english_length);
 }
 
+// 頂点の読み込み.
 void PMXParser::ReadVertices(FILE* fp, const PMX::Header& Header, Model::ModelData& OutData, bool& OutHasSdef)
 {
 	uint32_t vertices_num;
@@ -199,6 +206,7 @@ void PMXParser::ReadVertices(FILE* fp, const PMX::Header& Header, Model::ModelDa
 	}
 }
 
+// 面の読み込み.
 void PMXParser::ReadFaces(FILE* fp, const PMX::Header& Header, Model::ModelData& OutData)
 {
 	uint32_t indices_num;
@@ -214,6 +222,7 @@ void PMXParser::ReadFaces(FILE* fp, const PMX::Header& Header, Model::ModelData&
 	}
 }
 
+// テクスチャの読み込み.
 void PMXParser::ReadTextures(FILE* fp, const PMX::Header& Header, std::vector<std::string>& OutTexturePaths)
 {
 	uint32_t textures_num;
@@ -226,6 +235,7 @@ void PMXParser::ReadTextures(FILE* fp, const PMX::Header& Header, std::vector<st
 	}
 }
 
+// 材質のテクスチャパスを解決.
 void PMXParser::ResolveMaterialTextures(
 	uint32_t TextureIndex, uint8_t SphereMode,
 	const std::vector<std::string>& TexturePaths,
@@ -263,6 +273,7 @@ void PMXParser::ResolveMaterialTextures(
 	}
 }
 
+// 材質の読み込み.
 void PMXParser::ReadMaterials(FILE* fp, const PMX::Header& Header, const std::vector<std::string>& TexturePaths, Model::ModelData& OutData)
 {
 	uint32_t material_num;
@@ -341,6 +352,7 @@ void PMXParser::ReadMaterials(FILE* fp, const PMX::Header& Header, const std::ve
 	}
 }
 
+// ボーンの読み込み.
 void PMXParser::ReadBones(FILE* fp, const PMX::Header& Header, Model::ModelData& OutData)
 {
 	uint32_t bone_num;
@@ -437,6 +449,7 @@ uint32_t PMXParser::ReadAndCastIndices(FILE* fp, uint8_t IndexSize)
 	return value;
 }
 
+// 符号ありインデックスの読み込み.
 uint32_t PMXParser::ReadAndCastSignedIndices(FILE* fp, uint8_t IndexSize)
 {
 	int32_t value = 0;
@@ -455,6 +468,7 @@ uint32_t PMXParser::ReadAndCastSignedIndices(FILE* fp, uint8_t IndexSize)
 	return static_cast<uint32_t>(value);
 }
 
+// 文字列の読み込み.
 void PMXParser::ReadString(FILE* fp, std::string& OutString, PMX::TextEncodingType EncodingType)
 {
 	uint32_t len;

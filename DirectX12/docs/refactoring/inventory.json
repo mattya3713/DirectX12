@@ -3556,11 +3556,11 @@
       "declarations": [
         "PMXParser"
       ],
-      "discovery": "Additional UV and index-width bounds, face vertex references, material draw ranges, file lifetime, short reads, count prechecks, model-info skip bounds and SDEF state on failure addressed; parser body requires further review",
+      "discovery": "Declaration, comments and initialization aligned; additional UV and index-width bounds, face vertex references, material draw ranges, file lifetime, short reads, count prechecks, model-info skip bounds and SDEF state on failure addressed; parser body requires further review",
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["Debug/Release PMXParserHeaderTest verifies UV counts 4 and 5, truncated headers, all six index-width fields, vertex index bounds, cumulative material ranges and SDEF state after successful and failed loads; Debug standalone Cube.pmx load and project Debug/Release ClCompile passed"],
-      "commits": ["subject: PMX追加UVの範囲を検証", "subject: PMX本文の読込不足を検出", "subject: PMX読込前に残量を検証", "subject: PMXインデックス幅を検証", "subject: PMX読込失敗時の状態を保持", "subject: PMXの範囲外頂点参照を拒否", "subject: PMX材質の描画範囲を検証"],
+      "commits": ["subject: PMX追加UVの範囲を検証", "subject: PMX本文の読込不足を検出", "subject: PMX読込前に残量を検証", "subject: PMXインデックス幅を検証", "subject: PMX読込失敗時の状態を保持", "subject: PMXの範囲外頂点参照を拒否", "subject: PMX材質の描画範囲を検証", "subject: PMX読込クラスの宣言を整理"],
       "exceptions": ["Counts use conservative minimum file-size checks before allocation; file-fitting large counts are not capped. Model-info skip bounds are checked. Complex assets, GPU rendering and full link remain unverified"]
     },
     {
