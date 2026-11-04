@@ -198,6 +198,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.h",
       "files": [
+        "DirectX12/Tools/Tests/RunLevelColliderRegistrationTest.ps1",
         "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.h",
         "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.cpp",
         "DirectX12/Tools/Tests/RunLevelReloadLifetimeTest.ps1"
@@ -209,7 +210,7 @@
       "discovery": "MainScene review started with GPU lifetime during editor level reload",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Level editor callbacks run in scene update before drawing; reload waits for GPU before clearing old static actors", "Extracted reload prefix tested with stubs in Debug/Release for empty, live-device and missing-device cases; dependent ClCompile passed"],
+      "verification": ["Level primitive ownership is established before registering its collider; extracted regression covers ownership insertion failure, registration failure, normal, no collider and missing detector. Debug/Release tests and game ClCompile passed; actual editor reload untested.", "Level editor callbacks run in scene update before drawing; reload waits for GPU before clearing old static actors", "Extracted reload prefix tested with stubs in Debug/Release for empty, live-device and missing-device cases; dependent ClCompile passed"],
       "commits": ["subject: レベル再読込時のGPU使用完了を待機"],
       "exceptions": ["Full MainScene review is not complete", "Actual GPU/editor reload and graphics-device failure handling remain unverified"]
     },

@@ -1873,9 +1873,12 @@ void MainScene::LoadLevelFromJson(const std::filesystem::path& Path)
 			instance->Collider->SetSize(desc.Scale); // 単位立方体(-0.5〜0.5)をScaleで拡縮した実サイズに合わせる.
 			instance->Collider->SetMyMask(eCollisionGroup::StaticGeometry);
 			instance->Collider->SetTargetMask(eCollisionGroup::PlayerBody | eCollisionGroup::EnemyBody);
-			if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>()) { p_detector->RegisterCollider(*instance->Collider); }
 		}
 		m_LevelPrimitiveInstances.push_back(std::move(instance));
+		const auto& stored_instance = m_LevelPrimitiveInstances.back();
+		if (stored_instance->Collider) {
+			if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>()) { p_detector->RegisterCollider(*stored_instance->Collider); }
+		}
 	}
 
 	// スポーン地点(JSONにキーが有る場合のみ、MainScene::Createの既定値を上書きする).
