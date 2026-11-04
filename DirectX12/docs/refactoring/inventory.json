@@ -4027,12 +4027,12 @@
       "declarations": [
         "VMDLoader"
       ],
-      "discovery": "15-byte bone and morph names were truncated; fixed by reserving a separate terminator. Loader declarations and body need further review",
+      "discovery": "Fixed-width bone, morph, header and model names were truncated; fixed by reserving separate terminators. Loader body needs further review",
       "status": "in_progress",
       "reviewed_classes": ["VMDLoader"],
-      "verification": ["VMDLoaderNameTest reproduces full-length name truncation before the fix and passes in Debug/Release; project Debug/Release ClCompile passed"],
-      "commits": ["subject: VMDの固定長名を末尾まで保持"],
-      "exceptions": ["VMD header and model names still truncate a full-width field; input encoding and malformed file handling require review. Runtime rendering and full link not verified"]
+      "verification": ["VMDLoaderNameTest reproduces full-length name and header truncation before fixes and passes in Debug/Release; existing Cube LateralMove.vmd load and project Debug/Release ClCompile passed"],
+      "commits": ["subject: VMDの固定長名を末尾まで保持", "subject: VMDヘッダーの固定長文字列を保持"],
+      "exceptions": ["VMD names are kept as source bytes, while PMX UTF-16 conversion uses CP_THREAD_ACP despite its UTF8 name and PMX UTF-8 strings remain UTF-8; matching depends on encoding and OS settings. Malformed file handling, runtime rendering and full link require review"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/VMD/VMDStructHeader.h",
@@ -4045,11 +4045,11 @@
         "MorphFrame",
         "MotionData"
       ],
-      "discovery": "BoneFrame and MorphFrame name buffers enlarged for terminators; remaining data declarations require review",
+      "discovery": "BoneFrame, MorphFrame and Header string buffers enlarged for terminators; remaining data declarations require review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Full-length name test and Debug/Release ClCompile passed; in-memory name arrays are not read as binary structs"],
-      "commits": ["subject: VMDの固定長名を末尾まで保持"],
+      "verification": ["Full-length name and header tests and Debug/Release ClCompile passed; in-memory name arrays are not read as binary structs"],
+      "commits": ["subject: VMDの固定長名を末尾まで保持", "subject: VMDヘッダーの固定長文字列を保持"],
       "exceptions": ["Remaining declarations and in-memory layout consumers require further review"]
     },
     {

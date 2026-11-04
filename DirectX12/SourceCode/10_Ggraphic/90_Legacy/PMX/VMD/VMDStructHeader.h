@@ -4,8 +4,8 @@ namespace VMD {
     // ヘッダー構造体
     struct Header
     {
-        char VMDHeader[30];     // "Vocaloid Motion Data".
-        char ModelName[20];     // モデル名 (通常は無視してもOK).
+        char VMDHeader[31];     // ヘッダー文字列 (30バイトと終端).
+        char ModelName[21];     // モデル名 (20バイトと終端).
         uint8_t Version;        // VMD バージョン (未使用の場合が多い).
     };
     

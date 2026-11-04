@@ -11,7 +11,9 @@ int main(int argc, char** argv)
 	if (argc != 2) { return 1; }
 	std::ofstream file{ argv[1], std::ios::binary };
 	if (!file) { return 2; }
-	const char header[50]{};
+	char header[50]{};
+	for (int i = 0; i < 30; ++i) { header[i] = 'H'; }
+	for (int i = 30; i < 50; ++i) { header[i] = 'M'; }
 	const uint32_t one{ 1 };
 	const char bone_name[15]{ 'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o' };
 	const char morph_name[15]{ 'A','B','C','D','E','F','G','H','I','J','K','L','M','N','O' };
@@ -31,5 +33,7 @@ int main(int argc, char** argv)
 	if (motion.MorphKeyFrames.count("ABCDEFGHIJKLMNO") != 1) { return 5; }
 	if (std::string(motion.BoneKeyFrames.at("abcdefghijklmno")[0].BoneName) != "abcdefghijklmno") { return 6; }
 	if (std::string(motion.MorphKeyFrames.at("ABCDEFGHIJKLMNO")[0].MorphName) != "ABCDEFGHIJKLMNO") { return 7; }
+	if (std::string(motion.header.VMDHeader) != std::string(30, 'H')) { return 8; }
+	if (std::string(motion.header.ModelName) != std::string(20, 'M')) { return 9; }
 	return 0;
 }

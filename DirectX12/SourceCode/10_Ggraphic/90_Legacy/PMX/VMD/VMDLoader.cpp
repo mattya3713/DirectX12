@@ -4,7 +4,7 @@
 // VMDファイルの読み込み.
 VMD::MotionData VMDLoader::Load(const std::string& filepath)
 {
-    VMD::MotionData motionData;
+    VMD::MotionData motionData{};
     std::ifstream ifs(filepath, std::ios::binary); // バイナリモードでファイルを開く
 
     if (!ifs.is_open()) {
@@ -17,16 +17,16 @@ VMD::MotionData VMDLoader::Load(const std::string& filepath)
         if (ifs.gcount() != 30) { // gcount() で実際に読み込まれたバイト数を確認.
             throw std::runtime_error("Failed to read VMD header VMDHeader.");
         }
-        motionData.header.VMDHeader[29] = '\0'; // 強制null終端.
+        motionData.header.VMDHeader[30] = '\0';
 
         ifs.read(motionData.header.ModelName, 20);
         if (ifs.gcount() != 20) {
             throw std::runtime_error("Failed to read VMD header ModelName.");
         }
-        motionData.header.ModelName[19] = '\0'; // 強制null終端.
+        motionData.header.ModelName[20] = '\0';
 
         // ボーンフレームの数を読み込み.
-        uint32_t numBoneFrames;
+        uint32_t numBoneFrames{};
         ifs.read(reinterpret_cast<char*>(&numBoneFrames), sizeof(uint32_t));
         if (ifs.gcount() != sizeof(uint32_t)) {
             throw std::runtime_error("Failed to read number of bone frames.");
@@ -34,7 +34,7 @@ VMD::MotionData VMDLoader::Load(const std::string& filepath)
 
         // 各ボーンフレームを読み込み.
         for (uint32_t i = 0; i < numBoneFrames; ++i) {
-            VMD::BoneFrame boneFrame;
+            VMD::BoneFrame boneFrame{};
 
             ReadString(ifs, boneFrame.BoneName, 15); // ボーン名.
 
@@ -61,7 +61,7 @@ VMD::MotionData VMDLoader::Load(const std::string& filepath)
         }
 
         // モーフフレームの数を読み込み.
-        uint32_t numMorphFrames;
+        uint32_t numMorphFrames{};
         ifs.read(reinterpret_cast<char*>(&numMorphFrames), sizeof(uint32_t));
         if (ifs.gcount() != sizeof(uint32_t)) {
             throw std::runtime_error("Failed to read number of morph frames.");
@@ -69,7 +69,7 @@ VMD::MotionData VMDLoader::Load(const std::string& filepath)
 
         // 各モーフフレームを読み込み.
         for (uint32_t i = 0; i < numMorphFrames; ++i) {
-            VMD::MorphFrame morphFrame;
+            VMD::MorphFrame morphFrame{};
             ReadString(ifs, morphFrame.MorphName, 15);
 
             ifs.read(reinterpret_cast<char*>(&morphFrame.FrameNo), sizeof(uint32_t));
