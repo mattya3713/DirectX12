@@ -86,6 +86,7 @@ PlaytestRecorder::PlaytestRecorder()
 	, m_PrevBossState   { "?" }
 	, m_LastSavePath    {}
 	, m_IsRecording     { false }
+	, m_IsSavePending   { false }
 	, m_IsOpen          { false }
 {
 }
@@ -102,6 +103,11 @@ void PlaytestRecorder::Toggle()
 {
 	if (!m_IsRecording)
 	{
+		// 未保存の記録を消さないよう、先に保存し直す.
+		if (m_IsSavePending) {
+			if (!SaveToCsv()) { return; }
+			m_IsSavePending = false;
+		}
 		m_IsRecording  = true;
 		m_Frame        = 0;
 		m_ElapsedTime  = 0.0f;
@@ -118,7 +124,7 @@ void PlaytestRecorder::Toggle()
 	{
 		m_IsRecording = false;
 		m_Events.emplace_back("RECORD STOP");
-		SaveToCsv();
+		m_IsSavePending = !SaveToCsv();
 	}
 }
 
@@ -209,6 +215,9 @@ void PlaytestRecorder::DrawImGui()
 		m_IsRecording ? ImVec4(1.0f, 0.3f, 0.3f, 1.0f) : ImVec4(0.6f, 0.6f, 0.6f, 1.0f),
 		m_IsRecording ? "[REC] %d frames (%.1fs)" : "[IDLE] (F9 to record)",
 		m_Frame, m_ElapsedTime);
+	if (m_IsSavePending) {
+		ImGui::TextUnformatted(IMGUI_JP("未保存の記録があります。記録開始時に保存を再試行します。"));
+	}
 
 	if (ImGui::Button(m_IsRecording ? IMGUI_JP("停止して保存") : IMGUI_JP("記録開始")))
 	{
@@ -241,7 +250,7 @@ bool PlaytestRecorder::SaveToCsv()
 {
 	const std::string base_path = MakeSavePath();
 
-	// 保存先ディレクトリは実行時に生成されるため初回保存前に作る(ofstreamはディレクトリを作らない).
+	// 保存先ディレクトリを用意する.
 	std::error_code error;
 	std::filesystem::create_directories(std::filesystem::path(base_path).parent_path(), error);
 	if (error) {

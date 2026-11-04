@@ -56,6 +56,7 @@ private:
 	std::string m_PrevBossState;         // 前フレームのボスステート.
 	std::string m_LastSavePath;          // 最後に保存したCSVのパス.
 	bool m_IsRecording;                  // 記録中か.
+	bool m_IsSavePending;                // 保存に失敗した記録があるか.
 	bool m_IsOpen;                       // 画面を表示するか.
 };
 

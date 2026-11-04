@@ -5083,9 +5083,9 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": ["PlaytestRecorder"],
-      "verification": ["Debug and Release x64 ClCompile exit 0 with no reported warnings; initial values preserved; no link or runtime verification", "CSV helper test passed for exact output, read-only write failure and consecutive exclusive saves; directory and close failures not simulated"],
+      "verification": ["Debug and Release x64 ClCompile exit 0 with no reported warnings; initial values preserved; no link or runtime verification", "CSV helper test passed for exact output, read-only write failure and consecutive exclusive saves; directory and close failures not simulated", "Isolated test compiled actual recorder constructor, Toggle and SaveToCsv bodies; failed saves preserve recording until retry succeeds; full game UI not tested"],
       "commits": [],
-      "exceptions": ["CSV recording allocates each frame; performance not measured", "After a failed save, starting a new recording clears the unsaved lines; retry/preservation requires follow-up", "Event history is unbounded despite old 100-entry comment; display performance unmeasured"]
+      "exceptions": ["CSV recording allocates each frame; performance not measured", "Event history is unbounded despite old 100-entry comment; display performance unmeasured", "Pending unsaved recording remains in memory only and is lost if the process exits"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/DebugBridge/DebugBridgeRegistry.h",
