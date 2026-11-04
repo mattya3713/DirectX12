@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <d3dcompiler.h>
+#include <vector>
 
 #include "d3dx12.h"
 #include "10_Device/DirectX/DirectX12.h"
@@ -12,7 +13,7 @@ MstcRenderer::MstcRenderer(DirectX12& dx12)
 	CreateRootSignature();
 	CreateGraphicsPipeline();
 
-	m_pWhiteTex = MyComPtr<ID3D12Resource>(CreateWhiteTexture());
+	m_pWhiteTex = CreateWhiteTexture();
 }
 
 MstcRenderer::~MstcRenderer()
@@ -26,7 +27,7 @@ void MstcRenderer::BeforDraw()
 	command_list->SetGraphicsRootSignature(m_pRootSignature.Get());
 }
 
-ID3D12Resource* MstcRenderer::CreateWhiteTexture()
+MyComPtr<ID3D12Resource> MstcRenderer::CreateWhiteTexture()
 {
 	constexpr size_t tex_size = 4;
 
@@ -38,20 +39,20 @@ ID3D12Resource* MstcRenderer::CreateWhiteTexture()
 	const auto heap_prop = CD3DX12_HEAP_PROPERTIES(
 		D3D12_CPU_PAGE_PROPERTY_WRITE_BACK, D3D12_MEMORY_POOL_L0);
 
-	ID3D12Resource* buffer = nullptr;
+	MyComPtr<ID3D12Resource> buffer{};
 	MyAssert::IsFailed(
 		_T("MstcRenderer: 白テクスチャの作成"),
 		&ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(),
 		&heap_prop, D3D12_HEAP_FLAG_NONE, &resource_desc,
 		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, nullptr,
-		IID_PPV_ARGS(&buffer));
+		IID_PPV_ARGS(buffer.ReleaseAndGetAddressOf()));
 
 	std::vector<unsigned char> data(tex_size * tex_size * 4);
-	std::fill(data.begin(), data.end(), 0xff);
+	std::fill(data.begin(), data.end(), static_cast<unsigned char>(0xff));
 
 	MyAssert::IsFailed(
 		_T("MstcRenderer: テクスチャリソースを白で塗りつぶし"),
-		&ID3D12Resource::WriteToSubresource, buffer,
+		&ID3D12Resource::WriteToSubresource, buffer.Get(),
 		0, nullptr,
 		static_cast<void*>(data.data()),
 		static_cast<UINT>(tex_size) * 4,

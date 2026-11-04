@@ -3882,17 +3882,18 @@
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcRenderer.h",
       "files": [
         "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcRenderer.h",
-        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcRenderer.cpp"
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcRenderer.cpp",
+        "DirectX12/Tools/Tests/RunMstcWhiteTextureLifetimeTest.ps1"
       ],
       "declarations": [
         "MstcRenderer"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["White texture now retains exactly one COM reference; extracted implementation tested with mock device for success and write failure in Debug/Release; Debug/Release ClCompile passed"],
+      "commits": ["subject: 静的メッシュ白テクスチャの参照管理を修正"],
+      "exceptions": ["GPU execution and actual failure injection unverified; remaining renderer convention and implementation review pending"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Texture/CpuTextureData.h",

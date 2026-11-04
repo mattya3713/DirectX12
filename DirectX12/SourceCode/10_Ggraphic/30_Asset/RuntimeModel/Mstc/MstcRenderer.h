@@ -1,7 +1,9 @@
 ﻿#pragma once
 
 #include<d3d12.h>
-#include<vector>
+#include<string>
+
+#include "99_Utility/ComPtr/ComPtr.h"
 
 // 前方宣言.
 class DirectX12;
@@ -33,7 +35,7 @@ private:
 	void CreateRootSignature();
 
 	// 白テクスチャの生成(法線マップ・ベースカラーのフォールバック用).
-	ID3D12Resource* CreateWhiteTexture();
+	MyComPtr<ID3D12Resource> CreateWhiteTexture();
 
 	/*******************************************
 	* @brief	シェーダーのコンパイル(Debug用. .hlslソースを実行時コンパイル).
