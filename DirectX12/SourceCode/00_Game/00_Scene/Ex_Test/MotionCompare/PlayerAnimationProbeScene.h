@@ -52,6 +52,11 @@ class PlayerAnimationProbeScene final : public SceneBase
 		output << Text;
 		CloseOutput(output);
 	}
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : CPU計測結果を保持しCSVに保存する.
+	**********************************************************************************/
 	class CpuTraceRecorder final
 	{
 	public:
@@ -68,8 +73,16 @@ class PlayerAnimationProbeScene final : public SceneBase
 			unsigned long long EndCycles = 0;
 			int CyclesValid = 0;
 		};
+		// 計測結果の保存先を設定する.
 		explicit CpuTraceRecorder(const std::wstring& Path)
-			: m_Path(Path)
+			: m_Records   {}
+			, m_Path      { Path }
+			, m_Frequency { 0 }
+			, m_Count     { 0 }
+			, m_Dropped   { 0 }
+			, m_NextIndex { 0 }
+			, m_Error     { false }
+			, m_Finished  { false }
 		{
 			LARGE_INTEGER frequency{};
 			if (!QueryPerformanceFrequency(&frequency) || frequency.QuadPart <= 0) { m_Error = true; }
@@ -126,14 +139,14 @@ class PlayerAnimationProbeScene final : public SceneBase
 		}
 		void MarkError() noexcept { m_Error = true; }
 	private:
-		Record m_Records[kCapacity]{};
-		std::wstring m_Path;
-		long long m_Frequency = 0;
-		unsigned int m_Count = 0;
-		unsigned int m_Dropped = 0;
-		unsigned long long m_NextIndex = 0;
-		bool m_Error = false;
-		bool m_Finished = false;
+		Record             m_Records[kCapacity]; // 計測結果.
+		std::wstring       m_Path;               // 保存先.
+		long long          m_Frequency;          // タイマーの周波数.
+		unsigned int       m_Count;              // 記録数.
+		unsigned int       m_Dropped;            // 容量超過で記録できなかった数.
+		unsigned long long m_NextIndex;          // 次の記録番号.
+		bool               m_Error;              // 計測エラーの有無.
+		bool               m_Finished;           // 保存処理の完了状態.
 	};
 	/**********************************************************************************
 	* @author    : mattya3713.

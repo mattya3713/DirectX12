@@ -278,7 +278,8 @@
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/PlayerAnimationProbeScene.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/PlayerAnimationProbeScene.h"
+        "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/PlayerAnimationProbeScene.h",
+        "DirectX12/Tools/Tests/RunCpuTraceRecorderTest.ps1"
       ],
       "declarations": [
         "BufferedProbeLogs",
@@ -289,10 +290,10 @@
       ],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
-      "reviewed_classes": ["CpuTraceScope"],
-      "verification": ["CpuTraceScope initializes non-owning pointers and cycle validity in constructor; preserves null-recorder and full-recorder early returns; Debug/Release ClCompile checked"],
-      "commits": ["subject: CPU計測スコープの初期化を整理"],
-      "exceptions": ["Probe scene and other nested classes remain unreviewed; actual CPU trace recording not run"]
+      "reviewed_classes": ["CpuTraceScope", "CpuTraceRecorder"],
+      "verification": ["Recorder constructor initializes previous defaults in declaration order; extracted real recorder passed Debug/Release capacity, overflow, CSV and finish tests; Debug/Release ClCompile passed", "CpuTraceScope initializes non-owning pointers and cycle validity in constructor; preserves null-recorder and full-recorder early returns; Debug/Release ClCompile checked"],
+      "commits": ["subject: CPU計測記録の初期化と保存を確認", "subject: CPU計測スコープの初期化を整理"],
+      "exceptions": ["Probe scene and other nested classes remain unreviewed; actual in-game CPU trace recording not run"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h",
