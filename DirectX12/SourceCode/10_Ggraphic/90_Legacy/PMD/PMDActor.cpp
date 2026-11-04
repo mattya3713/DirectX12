@@ -1,10 +1,12 @@
 ﻿#include "PMDActor.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdio>
 #include <iterator>
 #include <memory>
 #include <string>
+#include <unordered_set>
 #include "PMDRenderer.h"
 #include "10_Device\\DirectX\\DirectX12.h"
 #include "99_Utility\\String\\FilePath\\FilePath.h"
@@ -136,6 +138,27 @@ void PMDActor::InitializeBoneNodeTable()
 {
 	const auto& bones = m_ModelData.Bones;
 	std::vector<std::string> boneNames(bones.size());
+
+	// 名前の重複や親子関係の循環を検出する.
+	std::unordered_set<std::string> names;
+	for (const Model::Bone& bone : bones) {
+		if (!names.insert(bone.Name).second) { throw std::runtime_error("PMDボーン名が重複しています。"); }
+	}
+	std::vector<unsigned char> visit_state(bones.size(), 0);
+	std::vector<std::size_t> path;
+	for (std::size_t start = 0; start < bones.size(); ++start) {
+		path.clear();
+		std::size_t index = start;
+		while (index < bones.size() && visit_state[index] == 0) {
+			visit_state[index] = 1;
+			path.push_back(index);
+			index = bones[index].ParentBoneIndex;
+		}
+		if (index < bones.size() && visit_state[index] == 1) {
+			throw std::runtime_error("PMDボーンの親子関係が循環しています。");
+		}
+		for (const std::size_t visited : path) { visit_state[visited] = 2; }
+	}
 
 	// ボーンノードを作成.
 	for (size_t i = 0; i < bones.size(); ++i)
