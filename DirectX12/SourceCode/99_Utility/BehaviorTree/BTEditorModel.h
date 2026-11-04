@@ -24,13 +24,6 @@ struct BTNodeDesc final
 	{
 	}
 
-	std::string Id;                      // 一意ID("n1"等. エディタが採番).
-	std::string Type;                    // "Selector" / "Sequence" / "Decorator" / "Action".
-	std::string Name;                    // 表示名(Actionは実行関数の識別子を兼ねる).
-	int         DecoratorMode;           // Decorator専用(0=Invert, 1=AlwaysSucceed, 2=Retry).
-	std::uint32_t MaxRetry;              // Decorator(Retry)専用.
-	std::vector<std::string> Children;   // 子ノードID(Decorator/Rootは最大1件).
-
 	// ノードの内容を比較.
 	bool operator==(const BTNodeDesc& Other) const noexcept
 	{
@@ -38,6 +31,14 @@ struct BTNodeDesc final
 		       DecoratorMode == Other.DecoratorMode && MaxRetry == Other.MaxRetry &&
 		       Children == Other.Children;
 	}
+
+public:
+	std::string Id;                      // 一意ID("n1"等. エディタが採番).
+	std::string Type;                    // "Selector" / "Sequence" / "Decorator" / "Action".
+	std::string Name;                    // 表示名(Actionは実行関数の識別子を兼ねる).
+	int         DecoratorMode;           // Decorator専用(0=Invert, 1=AlwaysSucceed, 2=Retry).
+	std::uint32_t MaxRetry;              // Decorator(Retry)専用.
+	std::vector<std::string> Children;   // 子ノードID(Decorator/Rootは最大1件).
 };
 
 // 種類ごとの子ノード上限(Decorator=1、Action=0、それ以外=8).

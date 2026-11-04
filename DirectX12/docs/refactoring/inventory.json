@@ -6193,22 +6193,24 @@
         "BTNodeDesc"
       ],
       "discovery": "Serialized node data separated for class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "BTNodeDesc"
       ],
       "verification": [
+        "Node equality method moved above member declarations; member layout/order unchanged; Debug/Release ClCompile and editor load test passed",
         "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; BTTreeEditor and BTEditorModel rebuilt",
         "CPU JSON read/write round trip and omitted-field defaults passed; default mode 0 and retry 1 preserved",
         "All tracked uses inspected: no positional aggregate initialization or inheritance found; member order and types preserved",
         "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
+        "subject: BTノードデータの宣言順を整理",
         "subject: refactor: BTNodeDescの初期値とコメントを整理"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked brace uses are default initialization only, and serialized field names and values remain unchanged",
-        "BTTreeModel and related free functions remain pending review"
+        "BTTreeModel review recorded separately; related free functions remain pending"
       ]
     },
     {
