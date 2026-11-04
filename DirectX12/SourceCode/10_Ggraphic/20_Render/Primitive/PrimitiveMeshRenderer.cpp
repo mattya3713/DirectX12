@@ -158,6 +158,7 @@ void PrimitiveMeshRenderer::CreateMeshes()
 
 void PrimitiveMeshRenderer::RegisterPrimitive(ePrimitiveShape Shape, const DirectX::XMMATRIX& World, const DirectX::XMFLOAT4& Color)
 {
+	if (static_cast<std::size_t>(MeshIndex(Shape)) >= m_Meshes.size()) { return; }
 	if (m_Pending.size() >= kMaxInstances) {
 		_ASSERT_EXPR(false, _T("PrimitiveMeshRenderer: 同時登録数が上限(kMaxInstances)を超えました。"));
 		return;
