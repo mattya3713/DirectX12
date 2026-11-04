@@ -3847,12 +3847,12 @@
         "MstcActor",
         "MstcTransformConstantBuffer"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Static mesh actor; callers include MainScene level actors and MstcMesh",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["No derived types found in SourceCode/Tools; header dependencies declared; original member defaults moved into constructor in declaration order", "Debug/Release dependent ClCompile passed; upload, mapped buffer writes and resource lifetime unchanged"],
+      "commits": ["subject: 静的メッシュの宣言と初期値を整理"],
+      "exceptions": ["MstcMesh can update a single persistently mapped transform buffer each frame while previous GPU work may read it; effect and frame synchronization need investigation", "GPU runtime, resource lifetime and remaining actor implementation not fully verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcMesh.h",

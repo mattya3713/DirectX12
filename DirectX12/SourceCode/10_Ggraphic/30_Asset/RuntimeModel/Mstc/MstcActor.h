@@ -1,11 +1,14 @@
 ﻿#pragma once
 
 #include<array>
+#include<cstdint>
 #include<d3d12.h>
 #include<DirectXMath.h>
 #include<filesystem>
 #include<string>
 #include<vector>
+
+#include "99_Utility/ComPtr/ComPtr.h"
 
 // 前方宣言.
 class DirectX12;
@@ -18,18 +21,25 @@ struct MstcTransformConstantBuffer
 };
 
 /**********************************************************************************
-* @author    : Coder(閃斬 Production Loop).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : .mstc(静的メッシュ)を描画するアクター. 変形しない剛体オブジェクト
-*            : (地面・壁・障害物等)専用. スキニング・アニメーションは持たず、
-*            : ワールド行列の設定と描画のみを行う.
-*            : 法線マップはオブジェクト空間絶対法線(DESIGN.mdの.mstc設計準拠).
+* @brief     : 静的メッシュを読み込み描画する.
 **********************************************************************************/
 
-class MstcActor
+class MstcActor final
 {
 public:
+	/**********************************************************
+	* @brief     : 静的メッシュを読み込む.
+	* @param[in] : FilePath .mstcファイルのパス.
+	* @param[in] : Renderer 描画に使用するレンダラー.
+	**********************************************************/
 	MstcActor(const char* FilePath, MstcRenderer& Renderer);
+	/**********************************************************
+	* @brief     : 静的メッシュを読み込む.
+	* @param[in] : FilePath .mstcファイルのパス.
+	* @param[in] : Renderer 描画に使用するレンダラー.
+	**********************************************************/
 	MstcActor(const std::filesystem::path& FilePath, MstcRenderer& Renderer);
 	~MstcActor();
 
@@ -61,23 +71,23 @@ private:
 	std::filesystem::path m_FilePath;
 
 	MyComPtr<ID3D12Resource> m_pVertexBuffer;
-	D3D12_VERTEX_BUFFER_VIEW m_VertexBufferView{};
+	D3D12_VERTEX_BUFFER_VIEW m_VertexBufferView;
 	MyComPtr<ID3D12Resource> m_pIndexBuffer;
-	D3D12_INDEX_BUFFER_VIEW  m_IndexBufferView{};
+	D3D12_INDEX_BUFFER_VIEW  m_IndexBufferView;
 
 	MyComPtr<ID3D12Resource>      m_pTransformConstantBuffer;
-	MstcTransformConstantBuffer*  m_pMappedTransformCB = nullptr; // 永続マップ(SetWorldMatrixから即座に書き込まれる).
+	MstcTransformConstantBuffer*  m_pMappedTransformCB; // 永続マップ(SetWorldMatrixから即座に書き込まれる).
 	MyComPtr<ID3D12Resource>      m_pMaterialConstantBuffer;
-	D3D12_CONSTANT_BUFFER_VIEW_DESC m_MaterialCBVDesc{};
+	D3D12_CONSTANT_BUFFER_VIEW_DESC m_MaterialCBVDesc;
 
 	MyComPtr<ID3D12DescriptorHeap> m_pCbvSrvUavHeap;
-	UINT                           m_CbvSrvUavDescriptorSize = 0;
+	UINT                           m_CbvSrvUavDescriptorSize;
 
 	MyComPtr<ID3D12Resource> m_pBaseTexture;       // ベースカラー.
 	MyComPtr<ID3D12Resource> m_pNormalMapTexture;  // オブジェクト空間法線マップ(無ければ白).
 
-	std::uint32_t m_IndexCount = 0; // 描画インデックス数.
+	std::uint32_t m_IndexCount; // 描画インデックス数.
 
 	std::vector<std::array<DirectX::XMFLOAT3, 3>> m_LocalTriangles;
-	DirectX::XMMATRIX m_WorldMatrix = DirectX::XMMatrixIdentity();
+	DirectX::XMMATRIX m_WorldMatrix;
 };

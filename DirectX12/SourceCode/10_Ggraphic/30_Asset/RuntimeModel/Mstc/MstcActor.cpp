@@ -33,9 +33,24 @@ MstcActor::MstcActor(const char* FilePath, MstcRenderer& Renderer)
 }
 
 MstcActor::MstcActor(const std::filesystem::path& FilePath, MstcRenderer& Renderer)
-	: m_Dx12    { Renderer.m_Dx12 }
-	, m_Renderer{ Renderer }
-	, m_FilePath{ FilePath }
+	: m_Dx12                      { Renderer.m_Dx12 }
+	, m_Renderer                  { Renderer }
+	, m_FilePath                  { FilePath }
+	, m_pVertexBuffer             {}
+	, m_VertexBufferView          {}
+	, m_pIndexBuffer              {}
+	, m_IndexBufferView           {}
+	, m_pTransformConstantBuffer  {}
+	, m_pMappedTransformCB        { nullptr }
+	, m_pMaterialConstantBuffer   {}
+	, m_MaterialCBVDesc           {}
+	, m_pCbvSrvUavHeap            {}
+	, m_CbvSrvUavDescriptorSize   { 0 }
+	, m_pBaseTexture              {}
+	, m_pNormalMapTexture         {}
+	, m_IndexCount                { 0 }
+	, m_LocalTriangles            {}
+	, m_WorldMatrix               { DirectX::XMMatrixIdentity() }
 {
 	CreateResources();
 }
