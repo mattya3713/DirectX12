@@ -22,6 +22,35 @@ class PMDRenderer;
 class PMDActor final
 {
 	friend class PMDRenderer;
+public:
+	/**********************************************************
+	* @brief     : PMDモデルを読み込む.
+	* @param[in] : filepath PMDファイルのパス.
+	* @param[in] : renderer 描画用レンダラー.
+	**********************************************************/
+	PMDActor(const char* filepath, PMDRenderer& renderer);
+	~PMDActor();
+	PMDActor(const PMDActor&) = delete;
+	PMDActor& operator=(const PMDActor&) = delete;
+	// 頂点とマテリアルを共有するクローン(未実装).
+	PMDActor* Clone();
+	void Update();
+	void Draw();
+
+	// アニメーション開始.
+	void PlayAnimation();
+
+	// アニメーションの更新.
+	void MotionUpdate();
+
+	/**********************************************************
+	* @brief     : VMDモーションを読み込む.
+	* @param[in] : FilePath VMDファイルのパス.
+	* @param[in] : Name     モーション名(現在は未使用).
+	**********************************************************/
+	void LoadVMDFile(const char* FilePath, const char* Name);
+
+
 private:
 
 	struct Transform {
@@ -105,47 +134,27 @@ private:
 	//座標変換用ビューの生成
 	void CreateTransformView();
 
-	/*******************************************
-	* @brief	回転情報を末端まで伝播させる再帰関数.
-	* @param	回転させたいボーンノード.
-	* @param    回転行列.
-	*******************************************/
+	/**********************************************************
+	* @brief     : 回転行列を子ボーンへ伝える.
+	* @param[in] : node 対象ボーン.
+	* @param[in] : mat  親までの回転行列.
+	**********************************************************/
 	void RecursiveMatrixMultipy(BoneNode* node, const DirectX::XMMATRIX& mat);
 
 
+	/**********************************************************
+	* @brief     : ベジェ曲線上のxに対応するyを求める.
+	* @param[in] : x 入力値.
+	* @param[in] : a 制御点.
+	* @param[in] : b 制御点.
+	* @param[in] : n 計算回数の上限.
+	* @return    : 曲線上のy.
+	**********************************************************/
 	float GetYFromXOnBezier(
 		float x,
 		const DirectX::XMFLOAT2& a,
 		const DirectX::XMFLOAT2& b, uint8_t n = 12);
 
-
-public:
-	/**********************************************************
-	* @brief     : PMDモデルを読み込む.
-	* @param[in] : filepath PMDファイルのパス.
-	* @param[in] : renderer 描画用レンダラー.
-	**********************************************************/
-	PMDActor(const char* filepath, PMDRenderer& renderer);
-	~PMDActor();
-	PMDActor(const PMDActor&) = delete;
-	PMDActor& operator=(const PMDActor&) = delete;
-	///クローンは頂点およびマテリアルは共通のバッファを見るようにする
-	PMDActor* Clone();
-	void Update();
-	void Draw();
-
-	// アニメーション開始.
-	void PlayAnimation();
-
-	// アニメーションの更新.
-	void MotionUpdate();
-
-	/**********************************************************
-	* @brief     : VMDモーションを読み込む.
-	* @param[in] : FilePath VMDファイルのパス.
-	* @param[in] : Name     モーション名(現在は未使用).
-	**********************************************************/
-	void LoadVMDFile(const char* FilePath, const char* Name);
 
 private:
 	float _angle; // テスト用Y軸回転.
