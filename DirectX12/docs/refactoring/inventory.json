@@ -3140,8 +3140,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Reviewed Build and static clearance entry; hoisted segment teleport predicate out of triangle loop; real choreography tested for baseline build, geometry, empty/invalid inputs and teleport in Debug/Release; Debug/Release ClCompile passed"],
-      "commits": ["subject: 必殺演出の軌道判定を整理"],
+      "verification": ["Small-radius clearance tolerance no longer exceeds radius squared; actual geometry test reproduces prior overlap miss and checks overlap/tangency in Debug/Release; Debug/Release ClCompile passed", "Reviewed Build and static clearance entry; hoisted segment teleport predicate out of triangle loop; real choreography tested for baseline build, geometry, empty/invalid inputs and teleport in Debug/Release; Debug/Release ClCompile passed"],
+      "commits": ["subject: 必殺演出の小さい判定球を修正", "subject: 必殺演出の軌道判定を整理"],
       "exceptions": ["Snapshot remains aggregate to preserve initialization; Vec3d and remaining methods need review", "Performance not measured; in-game visuals and obstacle avoidance unverified"]
     },
     {

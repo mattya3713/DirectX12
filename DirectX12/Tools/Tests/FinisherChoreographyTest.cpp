@@ -40,6 +40,19 @@ int main()
 	teleportTrack.Keyframes = { first, second };
 	teleportEvent.Tracks.push_back(teleportTrack);
 	if (!FinisherChoreography::FitStaticClearance(teleportSnapshot, triangles, teleportEvent)) { return 9; }
+	FinisherChoreography::Snapshot smallSnapshot{};
+	smallSnapshot.PlayerSphere = { 0.0f, 0.0f, 0.0f, 1.0e-6f };
+	CutSceneEvent smallEvent{};
+	CutSceneTrack smallTrack{};
+	smallTrack.Type = eCutSceneTrackType::SkinMesh;
+	smallTrack.TargetKey = "Player";
+	smallTrack.Keyframes.emplace_back();
+	smallEvent.Tracks.push_back(smallTrack);
+	if (FinisherChoreography::FitStaticClearance(smallSnapshot, triangles, smallEvent)) { return 10; }
+	smallEvent.Tracks[0].Keyframes[0].Position.x = 0.5e-6f;
+	if (FinisherChoreography::FitStaticClearance(smallSnapshot, triangles, smallEvent)) { return 11; }
+	smallEvent.Tracks[0].Keyframes[0].Position.x = smallSnapshot.PlayerSphere.w;
+	if (!FinisherChoreography::FitStaticClearance(smallSnapshot, triangles, smallEvent)) { return 12; }
 	triangles[0][0].x = std::numeric_limits<float>::quiet_NaN();
 	if (FinisherChoreography::FitStaticClearance(snapshot, triangles, event)) { return 8; }
 	return 0;

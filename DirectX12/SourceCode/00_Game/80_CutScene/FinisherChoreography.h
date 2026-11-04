@@ -690,8 +690,8 @@ namespace FinisherChoreography
 		};
 		const double radius = static_cast<double>(In.PlayerSphere.w);
 		const double radius_squared = radius * radius;
-		// 接しているだけ(距離=半径)は貫通として扱わない.
-		const double tolerance = std::max(1.0e-9, radius_squared * 1.0e-6);
+		// 接触だけは許し、誤差が小さい球を覆わないようにする.
+		const double tolerance = std::max(std::min(1.0e-9, radius_squared * 1.0e-3), radius_squared * 1.0e-6);
 
 		const auto find_player_track = [](const CutSceneEvent& Event) -> const CutSceneTrack* {
 			for (const CutSceneTrack& track : Event.Tracks) {
