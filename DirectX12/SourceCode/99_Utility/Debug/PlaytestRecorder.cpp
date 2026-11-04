@@ -2,6 +2,8 @@
 
 #if _DEBUG
 
+#include "PlaytestRecorderCsv.h"
+
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -69,6 +71,7 @@ namespace {
 			<< std::put_time(&local_time, "%Y%m%d_%H%M%S") << ".csv";
 		return stream.str();
 	}
+
 
 } // namespace
 
@@ -204,7 +207,10 @@ bool PlaytestRecorder::SaveToCsv()
 	// 保存先ディレクトリは実行時に生成されるため初回保存前に作る(ofstreamはディレクトリを作らない).
 	std::error_code error;
 	std::filesystem::create_directories(std::filesystem::path(path).parent_path(), error);
-	if (error) { return false; }
+	if (error) {
+		m_Events.emplace_back("SAVE FAILED: " + path);
+		return false;
+	}
 
 	std::ofstream file(path);
 	if (!file.is_open())
@@ -213,9 +219,11 @@ bool PlaytestRecorder::SaveToCsv()
 		return false;
 	}
 
-	for (const std::string& line : m_CsvLines)
-	{
-		file << line << '\n';
+	const bool written = PlaytestRecorderCsv::WriteLines(file, m_CsvLines);
+	file.close();
+	if (!written || !file) {
+		m_Events.emplace_back("SAVE FAILED: " + path);
+		return false;
 	}
 
 	m_LastSavePath = path;

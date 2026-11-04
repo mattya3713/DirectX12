@@ -5073,7 +5073,9 @@
       "id": "DirectX12/SourceCode/99_Utility/Debug/PlaytestRecorder.h",
       "files": [
         "DirectX12/SourceCode/99_Utility/Debug/PlaytestRecorder.h",
-        "DirectX12/SourceCode/99_Utility/Debug/PlaytestRecorder.cpp"
+        "DirectX12/SourceCode/99_Utility/Debug/PlaytestRecorder.cpp",
+        "DirectX12/SourceCode/99_Utility/Debug/PlaytestRecorderCsv.h",
+        "DirectX12/Tools/Tests/PlaytestRecorderCsvTest.cpp"
       ],
       "declarations": [
         "PlaytestRecorder"
@@ -5081,9 +5083,9 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": ["PlaytestRecorder"],
-      "verification": ["Debug and Release x64 ClCompile exit 0 with no reported warnings; initial values preserved; no link or runtime verification"],
+      "verification": ["Debug and Release x64 ClCompile exit 0 with no reported warnings; initial values preserved; no link or runtime verification", "CSV helper test passed for exact output and a failing stream; directory failure and close failure not simulated"],
       "commits": [],
-      "exceptions": ["SaveToCsv reports success without checking stream write or close failures; same-second saves can overwrite; review and test separately", "CSV recording allocates each frame; performance not measured", "Declaration and definition ordering needs follow-up"]
+      "exceptions": ["Same-second saves can overwrite; review and test separately", "CSV recording allocates each frame; performance not measured", "Declaration and definition ordering needs follow-up"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/DebugBridge/DebugBridgeRegistry.h",
