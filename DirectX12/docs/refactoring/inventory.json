@@ -1850,6 +1850,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.h",
       "files": [
+        "DirectX12/Tools/Tests/RunCharacterColliderRegistrationTest.ps1",
         "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.h",
         "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/Character.cpp",
         "DirectX12/Tools/Tests/CharacterDamageExceptionTest.cpp"
@@ -1863,7 +1864,7 @@
       "reviewed_classes": [
         "Character"
       ],
-      "verification": [
+      "verification": ["Character constructor rolls back all collider registrations if any registration throws. Extracted registration test covers failure at each of four registrations, existing unrelated collider, normal path and absent detector in Debug/Release; game ClCompile passed. Full construction/gameplay not run.",
         "Reviewed collider registration, hit history, damage and body push paths; moved profile and trace defaults to constructor preserving values",
         "Debug/Release x64 ClCompile succeeded without reported warnings; constructor retains existing values; no runtime or full link",
         "ApplyDamage no longer asserts noexcept while calling potentially throwing callbacks; compile-time contract test and Debug/Release x64 ClCompile passed",

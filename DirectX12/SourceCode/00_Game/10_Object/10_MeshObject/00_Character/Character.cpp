@@ -75,10 +75,22 @@ Character::Character()
 
 	if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>())
 	{
-		p_detector->RegisterCollider(m_DamageCollider);
-		p_detector->RegisterCollider(m_AttackCollider);
-		p_detector->RegisterCollider(m_SecondaryAttackCollider);
-		p_detector->RegisterCollider(m_BodyCollider);
+		try
+		{
+			p_detector->RegisterCollider(m_DamageCollider);
+			p_detector->RegisterCollider(m_AttackCollider);
+			p_detector->RegisterCollider(m_SecondaryAttackCollider);
+			p_detector->RegisterCollider(m_BodyCollider);
+		}
+		catch (...)
+		{
+			// 途中で失敗した場合は登録済みの判定を解除する.
+			p_detector->UnregisterCollider(&m_DamageCollider);
+			p_detector->UnregisterCollider(&m_AttackCollider);
+			p_detector->UnregisterCollider(&m_SecondaryAttackCollider);
+			p_detector->UnregisterCollider(&m_BodyCollider);
+			throw;
+		}
 	}
 }
 
