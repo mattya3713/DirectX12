@@ -3,6 +3,7 @@
 #include "10_Ggraphic\\90_Legacy\\PMD\\PMDRenderer.h"
 #include "99_Utility\\String\\String.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
+#include <algorithm>
 #include <filesystem>
 
 namespace {
@@ -17,9 +18,7 @@ MeshManager::MeshManager()
 }
 
 // 終了.
-MeshManager::~MeshManager()
-{
-}
+MeshManager::~MeshManager() = default;
 
 // PMDメッシュの読み込み.
 bool MeshManager::LoadPMDMesh(DirectX12& pDx12, PMDRenderer& Renderer)
