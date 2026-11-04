@@ -5,59 +5,62 @@
 
 #include "99_Utility/ComPtr/ComPtr.h"
 
-// 前方宣言.
 class DirectX12;
 
-/**************************************************
-*	Mstc(静的メッシュ)用描画パイプラインクラス.
-*	ボーン無し・スキニング無しの単純な頂点シェーダーで、
-*	ベースカラー+オブジェクト空間法線マップを扱う.
-*	MmdlRendererと同じくScene CB(b0)はDirectX12の共有バッファを参照する.
-**/
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 静的メッシュの描画パイプラインを管理する.
+**********************************************************************************/
 
-class MstcRenderer
+class MstcRenderer final
 {
-	friend class MstcActor;
+	friend class MstcActor; // 描画用デバイスを共有する.
+
 public:
 	explicit MstcRenderer(DirectX12& dx12);
 	~MstcRenderer();
 
-	// 描画開始時にPSOとルートシグネチャをセットする.
+	MstcRenderer(const MstcRenderer&) = delete;
+	MstcRenderer& operator=(const MstcRenderer&) = delete;
+
+	// 描画パイプラインを設定する.
 	void BeforDraw();
 
-	// デフォルトの白テクスチャを取得(テクスチャ欠損時のフォールバック用).
-	MyComPtr<ID3D12Resource>& GetWhiteTex() { return m_pWhiteTex; }
+	// 白テクスチャの取得.
+	const MyComPtr<ID3D12Resource>& GetWhiteTex() const noexcept { return m_pWhiteTex; }
 
 private:
-	// パイプライン初期化.
+	// パイプラインを作成する.
 	void CreateGraphicsPipeline();
-	// ルートシグネチャ初期化.
+	// ルートシグネチャを作成する.
 	void CreateRootSignature();
-
-	// 白テクスチャの生成(法線マップ・ベースカラーのフォールバック用).
+	// テクスチャがない場合に使う白テクスチャを作成する.
 	MyComPtr<ID3D12Resource> CreateWhiteTexture();
 
-	/*******************************************
-	* @brief	シェーダーのコンパイル(Debug用. .hlslソースを実行時コンパイル).
-	*******************************************/
-	HRESULT CompileShaderFromFile(
-		const std::wstring& FilePath,
-		LPCSTR EntryPoint,
-		LPCSTR Target,
-		ID3DBlob** ShaderBlob);
+	/**********************************************************
+	* @brief      : シェーダーをコンパイルする.
+	* @param[in]  : FilePath   ソースファイルのパス.
+	* @param[in]  : EntryPoint エントリーポイント.
+	* @param[in]  : Target     シェーダーモデル.
+	* @param[out] : ShaderBlob コンパイル結果.
+	* @return     : HRESULT    コンパイル結果.
+	**********************************************************/
+	HRESULT CompileShaderFromFile(const std::wstring& FilePath, LPCSTR EntryPoint,
+		LPCSTR Target, ID3DBlob** ShaderBlob);
 
-	/*******************************************
-	* @brief	事前コンパイル済みシェーダー(.cso)の読み込み(Releaseビルド用).
-	*******************************************/
-	HRESULT LoadCompiledShader(
-		const std::wstring& FilePath,
-		ID3DBlob** ShaderBlob);
+	/**********************************************************
+	* @brief      : コンパイル済みシェーダーを読み込む.
+	* @param[in]  : FilePath   シェーダーファイルのパス.
+	* @param[out] : ShaderBlob 読み込み結果.
+	* @return     : HRESULT    読み込み結果.
+	**********************************************************/
+	HRESULT LoadCompiledShader(const std::wstring& FilePath, ID3DBlob** ShaderBlob);
 
 private:
-	DirectX12& m_Dx12;
+	DirectX12& m_Dx12; // 描画デバイス(非所有).
 
-	MyComPtr<ID3D12PipelineState>	m_pPipelineState;		// パイプライン(不透明のみ).
-	MyComPtr<ID3D12RootSignature>	m_pRootSignature;		// ルートシグネチャ.
-
-	MyComPtr<ID3D12Resource>		m_pWhiteTex;			// デフォルトの白テクスチャ.
+	MyComPtr<ID3D12PipelineState> m_pPipelineState; // 描画パイプライン.
+	MyComPtr<ID3D12RootSignature> m_pRootSignature; // ルートシグネチャ.
+	MyComPtr<ID3D12Resource>      m_pWhiteTex;      // 代替用白テクスチャ.
 };

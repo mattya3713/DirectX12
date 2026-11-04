@@ -4,17 +4,26 @@ $source = [IO.File]::ReadAllText((Join-Path $project 'SourceCode\10_Ggraphic\30_
 $begin = $source.IndexOf('MyComPtr<ID3D12Resource> MstcRenderer::CreateWhiteTexture()')
 $end = $source.IndexOf('void MstcRenderer::CreateGraphicsPipeline()', $begin)
 if ($begin -lt 0 -or $end -le $begin) { throw 'White texture function not found' }
+$shaderBegin = $source.IndexOf('HRESULT MstcRenderer::CompileShaderFromFile(')
+$shaderEnd = $source.IndexOf('HRESULT MstcRenderer::LoadCompiledShader(', $shaderBegin)
+if ($shaderBegin -lt 0 -or $shaderEnd -le $shaderBegin) { throw 'Shader compile function not found' }
 $comPtr = (Join-Path $project 'SourceCode\99_Utility\ComPtr\ComPtr.h').Replace('\', '/')
 $prefix = @'
 #include <algorithm>
 #include <vector>
 #include <stdexcept>
 #include <cstddef>
+#include <string>
 using UINT = unsigned int;
 using HRESULT = int;
+using LPCSTR = const char*;
 #define E_POINTER -1
 #define _T(x) x
 #define IID_PPV_ARGS(x) x
+#define FAILED(x) ((x) < 0)
+#define D3D_COMPILE_STANDARD_FILE_INCLUDE nullptr
+#define D3DCOMPILE_DEBUG 1
+#define D3DCOMPILE_SKIP_OPTIMIZATION 2
 #include "COM_PTR_PATH"
 constexpr int DXGI_FORMAT_R8G8B8A8_UNORM=1, D3D12_CPU_PAGE_PROPERTY_WRITE_BACK=2;
 constexpr int D3D12_MEMORY_POOL_L0=3, D3D12_HEAP_FLAG_NONE=0, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE=4;
@@ -22,6 +31,18 @@ struct CD3DX12_RESOURCE_DESC { static CD3DX12_RESOURCE_DESC Tex2D(int, UINT, UIN
 struct CD3DX12_HEAP_PROPERTIES { CD3DX12_HEAP_PROPERTIES(int, int) {} };
 int live = 0;
 bool failWrite = false;
+int liveBlobs = 0;
+bool failShader = false;
+struct ID3DBlob {
+    int refs = 1;
+    ID3DBlob() { ++liveBlobs; }
+    void AddRef() { ++refs; }
+    void Release() { if (--refs == 0) { --liveBlobs; delete this; } }
+};
+HRESULT D3DCompileFromFile(const wchar_t*, void*, void*, LPCSTR, LPCSTR, int, int, ID3DBlob**, ID3DBlob** errors) {
+    *errors = new ID3DBlob();
+    return failShader ? -1 : 0;
+}
 struct ID3D12Resource {
     int refs = 1;
     ID3D12Resource() { ++live; }
@@ -36,12 +57,17 @@ struct ID3D12Device {
 };
 struct DX { ID3D12Device device; ID3D12Device* GetDevice() { return &device; } };
 struct MyAssert {
+    static void ErrorBlob(HRESULT result, ID3DBlob* errors) {
+        if (!FAILED(result)) return;
+        if (errors) errors->Release();
+        throw std::runtime_error("shader failed");
+    }
     template<class Method, class Object, class... Args>
     static void IsFailed(const char*, Method method, Object* object, Args... args) {
         if ((object->*method)(args...) != 0) throw std::runtime_error("failed");
     }
 };
-class MstcRenderer { public: DX m_Dx12; MyComPtr<ID3D12Resource> CreateWhiteTexture(); };
+class MstcRenderer { public: DX m_Dx12; MyComPtr<ID3D12Resource> CreateWhiteTexture(); HRESULT CompileShaderFromFile(const std::wstring&, LPCSTR, LPCSTR, ID3DBlob**); };
 '@.Replace('COM_PTR_PATH', $comPtr)
 $test = @'
 int main() {
@@ -50,12 +76,18 @@ int main() {
     if (live != 0) return 2;
     failWrite = true;
     try { auto texture = renderer.CreateWhiteTexture(); return 3; } catch (const std::runtime_error&) {}
-    return live == 0 ? 0 : 4;
+    if (live != 0) return 4;
+    ID3DBlob* compiled = nullptr;
+    renderer.CompileShaderFromFile(L"test", "VS", "vs_5_0", &compiled);
+    if (liveBlobs != 0) return 5;
+    failShader = true;
+    try { renderer.CompileShaderFromFile(L"test", "VS", "vs_5_0", &compiled); return 6; } catch (const std::runtime_error&) {}
+    return liveBlobs == 0 ? 0 : 7;
 }
 '@
 $temp = Join-Path $env:TEMP ('senzan-mstc-white-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp | Out-Null
-[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
+[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $source.Substring($shaderBegin, $shaderEnd - $shaderBegin) + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vcvars = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC\Auxiliary\Build\vcvars64.bat' | Select-Object -First 1
 if (!$vcvars) { throw 'Visual C++ tools not found' }

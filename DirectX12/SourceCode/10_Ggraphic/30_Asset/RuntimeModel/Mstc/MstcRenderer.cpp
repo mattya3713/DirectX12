@@ -7,8 +7,12 @@
 #include "d3dx12.h"
 #include "10_Device/DirectX/DirectX12.h"
 
+// 初期化.
 MstcRenderer::MstcRenderer(DirectX12& dx12)
-	: m_Dx12(dx12)
+	: m_Dx12           { dx12 }
+	, m_pPipelineState {}
+	, m_pRootSignature {}
+	, m_pWhiteTex      {}
 {
 	CreateRootSignature();
 	CreateGraphicsPipeline();
@@ -16,10 +20,12 @@ MstcRenderer::MstcRenderer(DirectX12& dx12)
 	m_pWhiteTex = CreateWhiteTexture();
 }
 
+// 解放.
 MstcRenderer::~MstcRenderer()
 {
 }
 
+// 描画パイプラインを設定する.
 void MstcRenderer::BeforDraw()
 {
 	auto command_list = m_Dx12.GetCommandList();
@@ -27,6 +33,7 @@ void MstcRenderer::BeforDraw()
 	command_list->SetGraphicsRootSignature(m_pRootSignature.Get());
 }
 
+// 代替用の白テクスチャを作成する.
 MyComPtr<ID3D12Resource> MstcRenderer::CreateWhiteTexture()
 {
 	constexpr size_t tex_size = 4;
@@ -61,6 +68,7 @@ MyComPtr<ID3D12Resource> MstcRenderer::CreateWhiteTexture()
 	return buffer;
 }
 
+// パイプラインを作成する.
 void MstcRenderer::CreateGraphicsPipeline()
 {
 	MyComPtr<ID3DBlob> vs_blob(nullptr);
@@ -125,6 +133,7 @@ void MstcRenderer::CreateGraphicsPipeline()
 		IID_PPV_ARGS(m_pPipelineState.ReleaseAndGetAddressOf()));
 }
 
+// ルートシグネチャを作成する.
 void MstcRenderer::CreateRootSignature()
 {
 	// ディスクリプタレンジの作成.
@@ -203,26 +212,28 @@ void MstcRenderer::CreateRootSignature()
 		IID_PPV_ARGS(m_pRootSignature.ReleaseAndGetAddressOf()));
 }
 
+// シェーダーをコンパイルする.
 HRESULT MstcRenderer::CompileShaderFromFile(
 	const std::wstring& FilePath,
 	LPCSTR EntryPoint,
 	LPCSTR Target,
 	ID3DBlob** ShaderBlob)
 {
-	ID3DBlob* error_blob = nullptr;
+	MyComPtr<ID3DBlob> error_blob{};
 	HRESULT result = D3DCompileFromFile(
 		FilePath.c_str(),
 		nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE,
 		EntryPoint, Target,
 		D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION,
-		0, ShaderBlob, &error_blob
+		0, ShaderBlob, error_blob.ReleaseAndGetAddressOf()
 	);
 
-	MyAssert::ErrorBlob(result, error_blob);
+	MyAssert::ErrorBlob(result, FAILED(result) ? error_blob.Detach() : nullptr);
 
 	return result;
 }
 
+// コンパイル済みシェーダーを読み込む.
 HRESULT MstcRenderer::LoadCompiledShader(
 	const std::wstring& FilePath,
 	ID3DBlob** ShaderBlob)

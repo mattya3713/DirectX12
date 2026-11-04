@@ -3891,8 +3891,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["White texture now retains exactly one COM reference; extracted implementation tested with mock device for success and write failure in Debug/Release; Debug/Release ClCompile passed"],
-      "commits": ["subject: 静的メッシュ白テクスチャの参照管理を修正"],
+      "verification": ["Shader warning blob lifetime verified on mock success and failure; explicit initialization and renderer declaration reviewed; Debug/Release ClCompile passed", "White texture now retains exactly one COM reference; extracted implementation tested with mock device for success and write failure in Debug/Release; Debug/Release ClCompile passed"],
+      "commits": ["subject: 静的メッシュ描画の宣言とシェーダー参照を整理", "subject: 静的メッシュ白テクスチャの参照管理を修正"],
       "exceptions": ["GPU execution and actual failure injection unverified; remaining renderer convention and implementation review pending"]
     },
     {
