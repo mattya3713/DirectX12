@@ -44,14 +44,14 @@ namespace FinisherChoreography
 	**********************************************************************************/
 	struct Snapshot
 	{
-		Transform Player;
-		DirectX::XMFLOAT4 PlayerSphere{ 0.0f, 0.0f, 0.0f, 0.0f };
-		Transform Boss;
-		DirectX::XMFLOAT4 BossSphere{ 0.0f, 0.0f, 0.0f, 0.0f };
-		float CameraAspect = 16.0f / 9.0f;
-		float FinalSlashTime = kFinalSlashTime;
-		int   BurstCount = kBurstCount;
-		float BurstTimes[kBurstCount]{};
+		Transform Player; // 主人公の開始姿勢.
+		DirectX::XMFLOAT4 PlayerSphere{ 0.0f, 0.0f, 0.0f, 0.0f }; // 主人公の判定球の中心と半径.
+		Transform Boss; // ボスの開始姿勢.
+		DirectX::XMFLOAT4 BossSphere{ 0.0f, 0.0f, 0.0f, 0.0f }; // ボスの判定球の中心と半径.
+		float CameraAspect = 16.0f / 9.0f; // カメラの画面比率.
+		float FinalSlashTime = kFinalSlashTime; // 最終斬撃までの時間(秒).
+		int   BurstCount = kBurstCount; // 斬撃回数.
+		float BurstTimes[kBurstCount]{}; // 各斬撃の時刻(秒).
 	};
 
 	inline int MakeBurstTimes(float (&OutTimes)[kBurstCount]) noexcept
@@ -462,12 +462,16 @@ namespace FinisherChoreography
 		return true;
 	}
 
-	// 距離計算用の倍精度ベクトル. floatのままだと接線付近で符号が暴れる.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 距離計算用の倍精度ベクトル.
+	**********************************************************************************/
 	struct Vec3d
 	{
-		double X = 0.0;
-		double Y = 0.0;
-		double Z = 0.0;
+		double X = 0.0; // X成分.
+		double Y = 0.0; // Y成分.
+		double Z = 0.0; // Z成分.
 	};
 
 	inline Vec3d ToVec3d(const DirectX::XMFLOAT3& Value) noexcept
