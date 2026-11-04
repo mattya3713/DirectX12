@@ -1,4 +1,6 @@
 ﻿#include "PMDActor.h"
+
+#include <algorithm>
 #include "PMDRenderer.h"
 #include "10_Device\\DirectX\\DirectX12.h"
 #include "99_Utility\\String\\FilePath\\FilePath.h"
@@ -183,13 +185,6 @@ void PMDActor::LoadVMDFile(const char* FilePath, const char* Name)
 			sizeof(keyframe.Bezier), 1, fp);						// 補間ベジェデータ.
 	}
 
-	for (auto& motion : m_MotionData) {
-		std::sort(motion.second.begin(), motion.second.end(),
-			[](const KeyFrame& lval, const KeyFrame& rval) {
-				return lval.FrameNo <= rval.FrameNo;
-			});
-	}
-
 	//VMDのキーフレームデータから、実際に使用するキーフレームテーブルへ変換.
 	for (auto& f : Keyframes) {
 		m_MotionData[f.BoneName].emplace_back(
@@ -199,6 +194,14 @@ void PMDActor::LoadVMDFile(const char* FilePath, const char* Name)
 				DirectX::XMFLOAT2((float)f.Bezier[3] / 127.0f, (float)f.Bezier[7] / 127.0f),
 				DirectX::XMFLOAT2((float)f.Bezier[11] / 127.0f, (float)f.Bezier[15] / 127.0f)
 			));
+	}
+
+	// 同じフレームは読み込んだ順を保つ.
+	for (auto& motion : m_MotionData) {
+		std::stable_sort(motion.second.begin(), motion.second.end(),
+			[](const KeyFrame& lval, const KeyFrame& rval) {
+				return lval.FrameNo < rval.FrameNo;
+			});
 	}
 
 	for (auto& bonemotion : m_MotionData) {
