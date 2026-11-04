@@ -151,7 +151,7 @@ namespace FinisherChoreography
 	inline void AddCameraKey(CutSceneTrack& Track, float Time, const DirectX::XMFLOAT3& Position,
 		const DirectX::XMFLOAT3& LookAt, MyEasing::Type Easing)
 	{
-		CutSceneKeyframe key;
+		CutSceneKeyframe key{};
 		key.Time = Time;
 		key.Position = Position;
 		key.LookAt = LookAt;
@@ -163,7 +163,7 @@ namespace FinisherChoreography
 	inline void AddPlayerKey(CutSceneTrack& Track, float Time, const DirectX::XMFLOAT3& Position,
 		float& PreviousYaw, float DesiredYaw, const Transform& Player, MyEasing::Type Easing)
 	{
-		CutSceneKeyframe key;
+		CutSceneKeyframe key{};
 		key.Time = Time;
 		key.Position = Position;
 		const float yaw = UnwrapYaw(PreviousYaw, DesiredYaw);
@@ -227,7 +227,7 @@ namespace FinisherChoreography
 		const float inner_radius = boss_radius * 0.6f + player_radius;
 		if (!(radius > 1.0e-4f) || !(inner_radius > 1.0e-4f) || inner_radius > radius + 1.0e-4f) { return false; }
 
-		CutSceneTrack player_track;
+		CutSceneTrack player_track{};
 		player_track.Type = eCutSceneTrackType::SkinMesh;
 		player_track.Name = "BuiltinFinisher_Player";
 		player_track.TargetMode = eCutSceneTargetMode::ExistingInstance;
@@ -289,7 +289,7 @@ namespace FinisherChoreography
 		AddPlayerKey(player_track, In.FinalSlashTime + kFinalHoldSeconds, final_position, previous_yaw, final_yaw,
 			In.Player, MyEasing::Type::Liner);
 
-		CutSceneTrack camera_track;
+		CutSceneTrack camera_track{};
 		camera_track.Type = eCutSceneTrackType::Camera;
 		camera_track.Name = "BuiltinFinisher_Camera";
 
@@ -433,13 +433,13 @@ namespace FinisherChoreography
 
 		// バーストごとに1本ずつ. 既存のSoundトラック処理に任せ、戦闘イベントは出さない.
 		for (int i = 0; i < In.BurstCount; ++i) {
-			CutSceneTrack sound_track;
+			CutSceneTrack sound_track{};
 			sound_track.Type = eCutSceneTrackType::Sound;
 			sound_track.Name = "BuiltinFinisher_Sound_" + std::to_string(i + 1);
 			sound_track.SoundName = (i < kRushStrikeCount) ? "se_finisher_legacy_hit" : "se_finisher_legacy_final";
 			sound_track.IsLoopSound = false;
 
-			CutSceneKeyframe sound_key;
+			CutSceneKeyframe sound_key{};
 			sound_key.Time = In.BurstTimes[i];
 			sound_key.Easing = MyEasing::Type::Liner;
 			sound_track.Keyframes.push_back(sound_key);
@@ -753,7 +753,7 @@ namespace FinisherChoreography
 		};
 		constexpr float kDegreesToRadians = kPi / 180.0f;
 
-		CutSceneEvent candidate;
+		CutSceneEvent candidate{};
 		for (const float offset_degrees : kCandidateOffsetsDegrees) {
 			if (!Build(In, candidate, offset_degrees * kDegreesToRadians)) { continue; }
 
