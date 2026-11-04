@@ -338,6 +338,12 @@ private:
 		DirectX::XMFLOAT4 SmallColor{}, LargeColor{};
 	};
 	static bool Finite(const DirectX::XMFLOAT3& Value) noexcept { return std::isfinite(Value.x) && std::isfinite(Value.y) && std::isfinite(Value.z); }
+	/**********************************************************
+	* @brief      : 位置と倍率を検証する.
+	* @param[in]  : Position 発生位置.
+	* @param[in]  : Unit     倍率.
+	* @return     : bool 使用可能ならtrue.
+	**********************************************************/
 	static bool ValidSpawn(const DirectX::XMFLOAT3& Position, float Unit) noexcept
 	{
 		if (!Finite(Position) || !std::isfinite(Unit) || Unit <= 0.0f) { return false; }
@@ -349,11 +355,31 @@ private:
 	}
 	static float Radians(float Degrees) noexcept { return Degrees*(DirectX::XM_PI/180.0f); }
 	static DirectX::XMMATRIX Rotation(const DirectX::XMFLOAT3& Value) noexcept { return DirectX::XMMatrixRotationRollPitchYaw(Value.x,Value.y,Value.z); }
+	/**********************************************************
+	* @brief      : 色成分を正規化する.
+	* @param[in]  : R 赤成分.
+	* @param[in]  : G 緑成分.
+	* @param[in]  : B 青成分.
+	* @param[in]  : A 不透明度.
+	* @return     : DirectX::XMFLOAT4 正規化した色.
+	**********************************************************/
 	static DirectX::XMFLOAT4 Rgba(float R,float G,float B,float A) noexcept { return {R/255.0f,G/255.0f,B/255.0f,A/255.0f}; }
+	/**********************************************************
+	* @brief      : 外積を求める.
+	* @param[in]  : A 左辺.
+	* @param[in]  : B 右辺.
+	* @return     : DirectX::XMFLOAT3 外積.
+	**********************************************************/
 	static DirectX::XMFLOAT3 Cross(const DirectX::XMFLOAT3& A,const DirectX::XMFLOAT3& B) noexcept
 	{
 		return { A.y*B.z-A.z*B.y,A.z*B.x-A.x*B.z,A.x*B.y-A.y*B.x };
 	}
+	/**********************************************************
+	* @brief      : ベクトルを正規化する.
+	* @param[in]  : Value  対象.
+	* @param[out] : Result 正規化した値.
+	* @return     : bool 正規化できた場合はtrue.
+	**********************************************************/
 	static bool Normalize(const DirectX::XMFLOAT3& Value,DirectX::XMFLOAT3& Result) noexcept
 	{
 		if (!Finite(Value)) { return false; }
@@ -362,6 +388,15 @@ private:
 		Result = {static_cast<float>(Value.x/length),static_cast<float>(Value.y/length),static_cast<float>(Value.z/length)};
 		return true;
 	}
+	/**********************************************************
+	* @brief      : 平面上の位置を求める.
+	* @param[in]  : Center 中心.
+	* @param[in]  : R      右方向.
+	* @param[in]  : X      右方向の距離.
+	* @param[in]  : U      上方向.
+	* @param[in]  : Y      上方向の距離.
+	* @return     : DirectX::XMFLOAT3 計算した位置.
+	**********************************************************/
 	static DirectX::XMFLOAT3 Offset(const DirectX::XMFLOAT3& Center,const DirectX::XMFLOAT3& R,float X,const DirectX::XMFLOAT3& U,float Y) noexcept
 	{
 		return {Center.x+R.x*X+U.x*Y,Center.y+R.y*X+U.y*Y,Center.z+R.z*X+U.z*Y};
@@ -379,10 +414,22 @@ private:
 		const float s1 = std::tan(Radians(25.0f));
 		return (s0+s1-2.0f)*t*t*t+(3.0f-2.0f*s0-s1)*t*t+s0*t;
 	}
+	/**********************************************************
+	* @brief      : 範囲内の乱数を生成する.
+	* @param[in]  : Low  下限.
+	* @param[in]  : High 上限.
+	* @return     : float 生成した値.
+	**********************************************************/
 	float Random(float Low,float High) noexcept
 	{
 		return Low+(High-Low)*(static_cast<float>(NextRandom() >> 8)/16777215.0f);
 	}
+	/**********************************************************
+	* @brief      : 色成分の乱数を生成する.
+	* @param[in]  : Low  下限.
+	* @param[in]  : High 上限.
+	* @return     : float 正規化した色成分.
+	**********************************************************/
 	float RandomColor(std::uint32_t Low,std::uint32_t High) noexcept
 	{
 		return static_cast<float>(Low+NextRandom()%(High-Low+1u))/255.0f;
@@ -392,11 +439,24 @@ private:
 		m_Random ^= m_Random << 13; m_Random ^= m_Random >> 17; m_Random ^= m_Random << 5;
 		return m_Random;
 	}
+	/**********************************************************
+	* @brief      : 発生からの経過フレームを求める.
+	* @param[in]  : BirthSeconds 基準時刻(秒).
+	* @param[in]  : BirthFrames  発生までのフレーム.
+	* @param[in]  : Life         寿命(フレーム).
+	* @return     : float 寿命内の経過フレーム、範囲外は-1.
+	**********************************************************/
 	float Age(float BirthSeconds,float BirthFrames,float Life) const noexcept
 	{
 		const double age = (static_cast<double>(m_Elapsed)-BirthSeconds)*60.0-BirthFrames;
 		return age >= 0.0 && age < Life ? static_cast<float>(age) : -1.0f;
 	}
+	/**********************************************************
+	* @brief      : 締めの発生からの経過フレームを求める.
+	* @param[in]  : BirthFrames 発生までのフレーム.
+	* @param[in]  : Life        寿命(フレーム).
+	* @return     : float 寿命内の経過フレーム、範囲外は-1.
+	**********************************************************/
 	float FinishAge(float BirthFrames,float Life) const noexcept
 	{
 		const double age = (static_cast<double>(m_Elapsed)-m_FinishBirth)*60.0-BirthFrames;
