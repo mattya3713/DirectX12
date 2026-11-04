@@ -3365,10 +3365,11 @@
         "SlashRibbon"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
+      "verification": [
+        "Before/after comparison passed for initial state, geometry, update and reset assignment; Debug/Release ClCompile passed; visual GPU effects not tested"],
+      "commits": ["subject: 斬撃リボンの初期化を整理"],
       "exceptions": []
     },
     {

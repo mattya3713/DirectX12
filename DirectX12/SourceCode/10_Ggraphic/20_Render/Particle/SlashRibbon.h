@@ -6,17 +6,32 @@
 #include <DirectXMath.h>
 
 /**********************************************************************************
-* @author    : Coder(閃斬 Production Loop).
+* @author    : mattya3713.
 * @date      : 2026/10/21.
-* @brief     : 撃破演出用のCPU側スラッシュリボン.
-*            : サービス/GPU/確保は持たず、ParticleSystemの既存頂点バッファへ
-*            : セグメント単位で書き出す.
+* @brief     : 撃破演出用の斬撃リボン.
 **********************************************************************************/
 
 class SlashRibbon final
 {
 public:
 	static constexpr int kSegmentCount = 12;
+
+public:
+	SlashRibbon() noexcept
+		: m_Center       { 0.0f, 0.0f, 0.0f }
+		, m_MotionStart  {}
+		, m_MotionTarget {}
+		, m_Right        { 1.0f, 0.0f, 0.0f }
+		, m_Up           { 0.0f, 1.0f, 0.0f }
+		, m_Color        { 1.0f, 1.0f, 1.0f, 1.0f }
+		, m_Radius       { 0.0f }
+		, m_Width        { 0.0f }
+		, m_MaxLifeTime  { 0.0f }
+		, m_RemainingLife{ 0.0f }
+		, m_IsActive     { false }
+		, m_IsMoving     { false }
+	{
+	}
 
 	// 中心・平面法線・ロール・半径・幅・色・寿命を検証して開始する.
 	// 不正値の場合はスロットを非アクティブのまま返す.
@@ -288,16 +303,16 @@ private:
 		return { Value.x * Factor, Value.y * Factor, Value.z * Factor };
 	}
 
-	DirectX::XMFLOAT3 m_Center{ 0.0f, 0.0f, 0.0f };
-	DirectX::XMFLOAT3 m_MotionStart{};
-	DirectX::XMFLOAT3 m_MotionTarget{};
-	DirectX::XMFLOAT3 m_Right{ 1.0f, 0.0f, 0.0f };
-	DirectX::XMFLOAT3 m_Up{ 0.0f, 1.0f, 0.0f };
-	DirectX::XMFLOAT4 m_Color{ 1.0f, 1.0f, 1.0f, 1.0f };
-	float m_Radius = 0.0f;
-	float m_Width = 0.0f;
-	float m_MaxLifeTime = 0.0f;
-	float m_RemainingLife = 0.0f;
-	bool  m_IsActive = false;
-	bool  m_IsMoving = false;
+	DirectX::XMFLOAT3 m_Center;
+	DirectX::XMFLOAT3 m_MotionStart;
+	DirectX::XMFLOAT3 m_MotionTarget;
+	DirectX::XMFLOAT3 m_Right;
+	DirectX::XMFLOAT3 m_Up;
+	DirectX::XMFLOAT4 m_Color;
+	float m_Radius;
+	float m_Width;
+	float m_MaxLifeTime;
+	float m_RemainingLife;
+	bool  m_IsActive;
+	bool  m_IsMoving;
 };
