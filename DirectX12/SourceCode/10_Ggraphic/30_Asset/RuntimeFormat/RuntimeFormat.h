@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 /**********************************************************************************
@@ -24,6 +25,7 @@ struct MmatHeader {
 	std::uint32_t SphereTexturePathLength;          // スフィア画像パスのバイト数.
 };
 static_assert(sizeof(MmatHeader) == 24, "MmatHeaderのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<MmatHeader>, "Serialized data must be trivially copyable");
 
 // マテリアルの固定長パラメーター.
 struct MmatValues {
@@ -35,6 +37,7 @@ struct MmatValues {
 	std::uint32_t UseToonMap;
 };
 static_assert(sizeof(MmatValues) == 52, "MmatValuesのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<MmatValues>, "Serialized data must be trivially copyable");
 
 // マテリアルの固定長テクスチャパス.
 struct MmatTexturePaths {
@@ -44,6 +47,7 @@ struct MmatTexturePaths {
 	char Sphere[128];                                 // スフィア画像パスの終端付き文字列.
 };
 static_assert(sizeof(MmatTexturePaths) == 512, "MmatTexturePathsのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<MmatTexturePaths>, "Serialized data must be trivially copyable");
 
 // マテリアルの実行時データ.
 struct MmatData {
@@ -68,6 +72,7 @@ struct MstcHeader {
 	std::uint32_t MaterialPathLength;               // マテリアルパスのバイト数.
 };
 static_assert(sizeof(MstcHeader) == 20, "MstcHeaderのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<MstcHeader>, "Serialized data must be trivially copyable");
 
 // 静的メッシュの頂点.
 struct StaticVertex {
@@ -76,6 +81,7 @@ struct StaticVertex {
 	DirectX::XMFLOAT2 UV;                           // テクスチャ座標.
 };
 static_assert(sizeof(StaticVertex) == 32, "StaticVertexのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<StaticVertex>, "Serialized data must be trivially copyable");
 
 // 静的メッシュの実行時データ.
 struct MstcData {
@@ -99,6 +105,7 @@ struct MsknHeader {
 	float FrontCompositeMaxDistance;                // 髪を奥へ緩和する距離.
 };
 static_assert(sizeof(MsknHeader) == 44, "MsknHeaderのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<MsknHeader>, "Serialized data must be trivially copyable");
 
 // サブメッシュがFrontCompositeで担う描画役割.
 enum class SkinSubmeshRole : std::uint32_t {
@@ -116,6 +123,7 @@ struct SkinVertex {
 	float BoneWeights[4];                            // 各ボーンの影響度.
 };
 static_assert(sizeof(SkinVertex) == 56, "SkinVertexのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<SkinVertex>, "Serialized data must be trivially copyable");
 
 // スキニングメッシュのボーン.
 struct SkinBone {
@@ -126,6 +134,7 @@ struct SkinBone {
 	DirectX::XMFLOAT3 BindScale;                    // バインドポーズのスケール.
 };
 static_assert(sizeof(SkinBone) == 108, "SkinBoneのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<SkinBone>, "Serialized data must be trivially copyable");
 
 // メッシュ・ボーン組ごとのスキニングスロット.
 struct SkinSlot {
@@ -133,6 +142,7 @@ struct SkinSlot {
 	DirectX::XMFLOAT4X4 OffsetMatrix; // スキニングのオフセット行列.
 };
 static_assert(sizeof(SkinSlot) == 68, "SkinSlotのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<SkinSlot>, "Serialized data must be trivially copyable");
 
 // スキニングメッシュのマテリアル単位のインデックス範囲.
 struct SkinSubmesh {
@@ -141,6 +151,7 @@ struct SkinSubmesh {
 	SkinSubmeshRole Role;                            // モデル固有の合成役割.
 };
 static_assert(sizeof(SkinSubmesh) == 136, "SkinSubmeshのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<SkinSubmesh>, "Serialized data must be trivially copyable");
 
 // スキニングメッシュの実行時データ.
 struct MsknData {
@@ -162,6 +173,7 @@ struct MclpHeader {
 	float Duration;                                  // クリップの再生時間.
 };
 static_assert(sizeof(MclpHeader) == 20, "MclpHeaderのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<MclpHeader>, "Serialized data must be trivially copyable");
 
 // ボーントラックのヘッダー.
 struct BoneTrackHeader {
@@ -169,6 +181,7 @@ struct BoneTrackHeader {
 	std::uint32_t KeyframeCount;                    // キーフレーム数.
 };
 static_assert(sizeof(BoneTrackHeader) == 8, "BoneTrackHeaderのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<BoneTrackHeader>, "Serialized data must be trivially copyable");
 
 // ボーンの一時点における完全な親相対ローカル姿勢.
 struct Keyframe {
@@ -178,6 +191,7 @@ struct Keyframe {
 	DirectX::XMFLOAT3 Scale;                        // 完全なローカルスケール.
 };
 static_assert(sizeof(Keyframe) == 44, "Keyframeのレイアウトが変わった場合はファイル形式のバージョンを上げること");
+static_assert(std::is_trivially_copyable_v<Keyframe>, "Serialized data must be trivially copyable");
 
 // ボーン1本分のアニメーショントラック.
 struct MclpBoneTrack {

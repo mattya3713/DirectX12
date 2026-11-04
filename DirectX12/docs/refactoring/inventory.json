@@ -3671,7 +3671,7 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Reviewed SkinSlot usage and binary layout; normalized namespace indentation and documented its fields. Comment/whitespace-only comparison and BOM passed." ],
+      "verification": ["Added compile-time trivial-copyability checks to all 13 size-checked serialized structures; Debug/Release game ClCompile passed. Binary round-trip not rerun.", "Reviewed SkinSlot usage and binary layout; normalized namespace indentation and documented its fields. Comment/whitespace-only comparison and BOM passed." ],
       "commits": [],
       "exceptions": ["Disk-format structs and runtime aggregates require compatibility review; preserve aggregate initialization and serialized layout. Remaining declarations and IO round-trip unreviewed."]
     },
