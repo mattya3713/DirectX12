@@ -3766,8 +3766,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Traced model-preview replacement and main shutdown GPU waits; documented prepared-image pointer lifetime; comment-only code comparison and BOM passed.", "Traced texture upload fence wait, shared vertex/index ownership, and scene-change GPU wait; corrected CPU image release comment. Comment-only code comparison and BOM passed.", "Traced async request publication under mutex and prepared texture use; function comments added, comment-only comparison and BOM passed.", "Documented multi-argument APIs and moved private declarations above fields; Debug/Release ClCompile passed.", "Moved existing initial values to constructor in declaration order; Debug/Release ClCompile and BOM passed."],
-      "commits": ["subject: 共有モデルの画像参照期間を明記", "subject: 共有モデルの画像解放コメントを修正", "subject: 共有モデル資源の処理コメントを整理", "subject: 共有モデル資源の宣言を整理", "subject: 共有モデル資源の初期化を整理"],
+      "verification": ["Grouped public operations ahead of accessors; Debug/Release ClCompile and BOM passed.", "Traced model-preview replacement and main shutdown GPU waits; documented prepared-image pointer lifetime; comment-only code comparison and BOM passed.", "Traced texture upload fence wait, shared vertex/index ownership, and scene-change GPU wait; corrected CPU image release comment. Comment-only code comparison and BOM passed.", "Traced async request publication under mutex and prepared texture use; function comments added, comment-only comparison and BOM passed.", "Documented multi-argument APIs and moved private declarations above fields; Debug/Release ClCompile passed.", "Moved existing initial values to constructor in declaration order; Debug/Release ClCompile and BOM passed."],
+      "commits": ["subject: 共有モデル資源の公開関数順を整理", "subject: 共有モデルの画像参照期間を明記", "subject: 共有モデルの画像解放コメントを修正", "subject: 共有モデル資源の処理コメントを整理", "subject: 共有モデル資源の宣言を整理", "subject: 共有モデル資源の初期化を整理"],
       "exceptions": ["Remaining interface and GPU resource lifetime outside scene changes need review; full link and runtime unverified."]
     },
     {

@@ -38,8 +38,6 @@ public:
 	// 未準備ならnullptr. 返した画像はStoreGpuResources()まで有効.
 	const CpuTextureData* FindPreparedTexture(const std::string& Path) const noexcept;
 
-	const std::filesystem::path& GetFilePath() const noexcept { return m_FilePath; }
-	bool HasCpuData() const noexcept { return m_IsCpuReady.load(std::memory_order_acquire); }
 	/**********************************************************
 	* @brief     : 読み込み済みのCPUデータを公開する.
 	* @param[in] : ModelData メッシュとマテリアル.
@@ -52,6 +50,24 @@ public:
 	void StoreCpuData(Model::ModelData ModelData, XSkeleton::SkeletalData Skeleton,
 		float LocalHeight, std::vector<RuntimeFormat::SkinSubmeshRole> SubmeshRoles,
 		float FrontCompositeOpacity, float FrontCompositeMaxDistance);
+
+	/**********************************************************
+	* @brief     : 共有するGPUリソースを保持する.
+	* @param[in] : VertexBuffer 頂点バッファ.
+	* @param[in] : IndexBuffer インデックスバッファ.
+	* @param[in] : MaterialBuffer マテリアルバッファ.
+	* @param[in] : BaseTextureResources ベーステクスチャ.
+	* @param[in] : ToonTextureResources トゥーンテクスチャ.
+	* @param[in] : SphereTextureResources スフィアテクスチャ.
+	**********************************************************/
+	void StoreGpuResources(MyComPtr<ID3D12Resource> VertexBuffer, MyComPtr<ID3D12Resource> IndexBuffer,
+		MyComPtr<ID3D12Resource> MaterialBuffer, std::vector<MyComPtr<ID3D12Resource>> BaseTextureResources,
+		std::vector<MyComPtr<ID3D12Resource>> ToonTextureResources,
+		std::vector<MyComPtr<ID3D12Resource>> SphereTextureResources);
+
+	const std::filesystem::path& GetFilePath() const noexcept { return m_FilePath; }
+	bool HasCpuData() const noexcept { return m_IsCpuReady.load(std::memory_order_acquire); }
+
 	// CPUデータはHasCpuData()がtrueになってから参照する.
 	const Model::ModelData& GetModelData() const noexcept { return m_ModelData; }
 	const XSkeleton::SkeletalData& GetSkeleton() const noexcept { return m_Skeleton; }
@@ -76,19 +92,7 @@ public:
 	const std::vector<MyComPtr<ID3D12Resource>>& GetBaseTextureResources() const noexcept { return m_pBaseTextureResources; }
 	const std::vector<MyComPtr<ID3D12Resource>>& GetToonTextureResources() const noexcept { return m_pToonTextureResources; }
 	const std::vector<MyComPtr<ID3D12Resource>>& GetSphereTextureResources() const noexcept { return m_pSphereTextureResources; }
-	/**********************************************************
-	* @brief     : 共有するGPUリソースを保持する.
-	* @param[in] : VertexBuffer 頂点バッファ.
-	* @param[in] : IndexBuffer インデックスバッファ.
-	* @param[in] : MaterialBuffer マテリアルバッファ.
-	* @param[in] : BaseTextureResources ベーステクスチャ.
-	* @param[in] : ToonTextureResources トゥーンテクスチャ.
-	* @param[in] : SphereTextureResources スフィアテクスチャ.
-	**********************************************************/
-	void StoreGpuResources(MyComPtr<ID3D12Resource> VertexBuffer, MyComPtr<ID3D12Resource> IndexBuffer,
-		MyComPtr<ID3D12Resource> MaterialBuffer, std::vector<MyComPtr<ID3D12Resource>> BaseTextureResources,
-		std::vector<MyComPtr<ID3D12Resource>> ToonTextureResources,
-		std::vector<MyComPtr<ID3D12Resource>> SphereTextureResources);
+
 
 private:
 	void LoadCpuDataFromFiles(); // 一時側でパースだけ行う(公開側では呼ばない).
