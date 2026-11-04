@@ -5993,15 +5993,16 @@
     {
       "id": "DirectX12/SourceCode/00_Game/00_GameLoop/WinMain.cpp",
       "files": [
-        "DirectX12/SourceCode/00_Game/00_GameLoop/WinMain.cpp"
+        "DirectX12/SourceCode/00_Game/00_GameLoop/WinMain.cpp",
+        "DirectX12/Tools/Tests/RunWinMainFlowTest.ps1"
       ],
       "declarations": [],
       "discovery": "Unpaired implementation; manual class/free-function review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Removed impossible make_unique null branch and clarified startup flow; extracted WinMain tested for window/create failure and loop return with cleanup in Debug/Release; Debug/Release ClCompile passed"],
+      "commits": ["subject: ゲーム起動と終了の流れを整理"],
+      "exceptions": ["Working-directory selection, allocation failure and actual window/game launch not verified", "Filesystem exceptions and truncated executable path handling unchanged"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverterMain.cpp",

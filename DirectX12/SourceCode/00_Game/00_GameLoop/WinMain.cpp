@@ -1,14 +1,19 @@
 ﻿#include "Main.h"
-#include <crtdbg.h>	//_ASSERT_EXPR()で必要.
+#include <crtdbg.h>
 #include <filesystem>
 #include "99_Utility/Diagnostics/CrashDumpHandler.h"
 
 
-//================================================
-//	メイン関数.
-//================================================
+/**********************************************************
+* @brief      : ゲームを起動する.
+* @param[in]  : hInstance     アプリケーションのインスタンス.
+* @param[in]  : hPrevInstance 未使用.
+* @param[in]  : lpCmdLine     コマンドライン.
+* @param[in]  : nCmdShow      初期表示方法.
+* @return     : 終了コード.
+**********************************************************/
 INT WINAPI WinMain(
-	_In_ HINSTANCE hInstance,	//インスタンス番号（ウィンドウの番号）.
+	_In_ HINSTANCE hInstance,
 	_In_opt_ HINSTANCE hPrevInstance,
 	_In_ PSTR lpCmdLine,
 	_In_ INT nCmdShow)
@@ -22,32 +27,19 @@ INT WINAPI WinMain(
 	// 未処理例外時にDumps\へクラッシュダンプを書き出すようにする.
 	Diagnostics::InstallCrashDumpHandler();
 
-	// メモリリーク検出
+	// メモリリークを検出する.
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
-	std::unique_ptr<Main> pCMain = std::make_unique<Main>();	//初期化＆クラス宣言.
+	std::unique_ptr<Main> p_main = std::make_unique<Main>();
 	int exit_code = 1;
 
-	if (pCMain != nullptr)
+	// ウィンドウとゲームを初期化できた場合だけ実行する.
+	if (SUCCEEDED(p_main->InitWindow(hInstance, 0, 0, WND_W, WND_H)) &&
+		SUCCEEDED(p_main->Create()))
 	{
-		//ウィンドウ作成成功したら.
-		if( SUCCEEDED(
-			pCMain->InitWindow(
-				hInstance,
-				0, 0,
-				WND_W, WND_H)))
-		{
-			//Dx11用の初期化.
-			if( SUCCEEDED( pCMain->Create() ))
-			{
-				//メッセージループ.
-				exit_code = pCMain->Loop();
-			}
-		}
-		//終了.
-		pCMain->Release();	//Direct3Dの解放.
-
+		exit_code = p_main->Loop();
 	}
 
+	p_main->Release();
 	return exit_code;
 }
