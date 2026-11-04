@@ -1,6 +1,10 @@
 ﻿#include "PMDActor.h"
 
 #include <algorithm>
+#include <cstdio>
+#include <iterator>
+#include <memory>
+#include <string>
 #include "PMDRenderer.h"
 #include "10_Device\\DirectX\\DirectX12.h"
 #include "99_Utility\\String\\FilePath\\FilePath.h"
@@ -167,27 +171,39 @@ void PMDActor::InitializeBoneNodeTable()
 void PMDActor::LoadVMDFile(const char* FilePath, const char* Name)
 {
 	FILE* fp = nullptr;
-	// fopen_sを使ってファイルをバイナリモードで開く.
-	auto err = fopen_s(&fp, FilePath, "rb");
-	if (err != 0 || !fp) {
+	if (fopen_s(&fp, FilePath, "rb") != 0 || !fp) {
 		throw std::runtime_error("ファイルを開くことができませんでした。");
 	}
-	fseek(fp, 50, SEEK_SET);//最初の50バイトは飛ばしてOK
+	std::unique_ptr<FILE, decltype(&std::fclose)> file{ fp, &std::fclose };
+
+	// ヘッダーとキーフレーム数を読み、ファイルの残りに収まるか確認する.
+	if (_fseeki64(file.get(), 50, SEEK_SET) != 0) { throw std::runtime_error("VMDヘッダーの読み込みに失敗しました。"); }
 	unsigned int keyframeNum = 0;
-	fread(&keyframeNum, sizeof(keyframeNum), 1, fp);
+	if (std::fread(&keyframeNum, sizeof(keyframeNum), 1, file.get()) != 1) {
+		throw std::runtime_error("VMDキーフレーム数の読み込みに失敗しました。");
+	}
+	const auto keyframe_start = _ftelli64(file.get());
+	if (keyframe_start < 0 || _fseeki64(file.get(), 0, SEEK_END) != 0) { throw std::runtime_error("VMDのサイズ取得に失敗しました。"); }
+	const auto file_end = _ftelli64(file.get());
+	constexpr std::size_t record_size = sizeof(VMDKeyFrame::BoneName) + sizeof(VMDKeyFrame::FrameNo) +
+		sizeof(VMDKeyFrame::Location) + sizeof(VMDKeyFrame::Quaternion) + sizeof(VMDKeyFrame::Bezier);
+	if (file_end < keyframe_start || static_cast<unsigned long long>(file_end - keyframe_start) / record_size < keyframeNum ||
+		_fseeki64(file.get(), keyframe_start, SEEK_SET) != 0) {
+		throw std::runtime_error("VMDキーフレームが不足しています。");
+	}
 
 	std::vector<VMDKeyFrame> Keyframes(keyframeNum);
 	for (auto& keyframe : Keyframes) {
-		fread(keyframe.BoneName, sizeof(keyframe.BoneName), 1, fp);	// ボーン名.
-		fread(&keyframe.FrameNo, sizeof(keyframe.FrameNo) +			// フレーム番号.
-			sizeof(keyframe.Location) +								// 位置(IKのときに使用予定).
-			sizeof(keyframe.Quaternion) +							// クオータニオン.
-			sizeof(keyframe.Bezier), 1, fp);						// 補間ベジェデータ.
+		if (std::fread(keyframe.BoneName, sizeof(keyframe.BoneName), 1, file.get()) != 1 ||
+			std::fread(&keyframe.FrameNo, record_size - sizeof(keyframe.BoneName), 1, file.get()) != 1) {
+			throw std::runtime_error("VMDキーフレームの読み込みに失敗しました。");
+		}
 	}
 
 	//VMDのキーフレームデータから、実際に使用するキーフレームテーブルへ変換.
 	for (auto& f : Keyframes) {
-		m_MotionData[f.BoneName].emplace_back(
+		const auto name_end = std::find(std::begin(f.BoneName), std::end(f.BoneName), '\0');
+		m_MotionData[std::string(f.BoneName, name_end)].emplace_back(
 			KeyFrame(
 				f.FrameNo,
 				DirectX::XMLoadFloat4(&f.Quaternion),

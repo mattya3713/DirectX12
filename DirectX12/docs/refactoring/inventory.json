@@ -3922,7 +3922,8 @@
         "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDActor.h",
         "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDActor.cpp",
         "DirectX12/Tools/Tests/RunPMDActorInitFailureTest.ps1",
-        "DirectX12/Tools/Tests/RunPMDMotionSortTest.ps1"
+        "DirectX12/Tools/Tests/RunPMDMotionSortTest.ps1",
+        "DirectX12/Tools/Tests/RunPMDVmdReadTest.ps1"
       ],
       "declarations": [
         "BoneNode",
@@ -3935,9 +3936,9 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["VMD motion sorting moved after insertion and changed to stable strict ordering; extracted actual sorting loop tested for unsorted, duplicate and appended frames in Debug/Release; Debug/Release ClCompile passed", "Constructor now rethrows runtime errors after assertion so MeshManager can reject a partially initialized actor; actual constructor tested with mocked failure at all six steps in Debug/Release; Debug/Release ClCompile passed"],
-      "commits": ["subject: PMDモーションのキー順を修正", "subject: PMDモデルの初期化失敗を通知"],
-      "exceptions": ["VMD parsing, file lifetime and real motion playback need further review", "Other PMDActor code and GPU lifecycle still need review; actual GPU and PMD files not tested; assertion dialog behavior mocked", "PMD transform and bone buffers may need frame-in-flight review"]
+      "verification": ["VMD file uses RAII, validates record count against remaining bytes and bounds bone names; extracted read logic tested with actual valid, truncated and oversized-count files in Debug/Release; Debug/Release ClCompile passed", "VMD motion sorting moved after insertion and changed to stable strict ordering; extracted actual sorting loop tested for unsorted, duplicate and appended frames in Debug/Release; Debug/Release ClCompile passed", "Constructor now rethrows runtime errors after assertion so MeshManager can reject a partially initialized actor; actual constructor tested with mocked failure at all six steps in Debug/Release; Debug/Release ClCompile passed"],
+      "commits": ["subject: PMDモーションの読み込みを安全化", "subject: PMDモーションのキー順を修正", "subject: PMDモデルの初期化失敗を通知"],
+      "exceptions": ["VMD bone matching, animation matrices and real motion playback need further review", "Other PMDActor code and GPU lifecycle still need review; actual GPU and PMD files not tested; assertion dialog behavior mocked", "PMD transform and bone buffers may need frame-in-flight review"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDRenderer.h",
