@@ -3458,9 +3458,9 @@
       "discovery": "TextRenderer draws glyphs using SpriteRenderer; ScreenText and MainScene callers",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Duplicate includes removed and reference initialization retained; Debug/Release dependent ClCompile passed"],
-      "commits": ["subject: 文字描画の依存と説明を整理"],
-      "exceptions": ["When a drawable glyph has AdvanceX <= 0, fallback advances by Scale squared, unlike the missing/blank glyph paths; actual occurrence and intended behavior require verification", "Graphics and runtime output not tested"]
+      "verification": ["Windows GDI with Meiryo 32px returned U+200D width 6, height 33, advance 0 and a nonempty bitmap; atlas placement and rendered result unverified", "Duplicate includes removed and reference initialization retained; Debug/Release dependent ClCompile passed"],
+      "commits": ["subject: 文字送り幅の調査結果を記録", "subject: 文字描画の依存と説明を整理"],
+      "exceptions": ["Drawable glyph with AdvanceX <= 0 uses Scale squared, unlike missing/blank glyph paths; zero-advance characters may need distinct treatment, so intended behavior remains unresolved", "Graphics and runtime output not tested"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Stage/AstralStageRenderer.h",
