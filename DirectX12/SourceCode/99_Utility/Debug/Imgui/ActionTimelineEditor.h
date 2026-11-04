@@ -73,7 +73,7 @@ public:
 		// 判定区間: 開始>=0、長さ>0、開始+長さ<=終了時刻.
 		for (WindowParam& window : Data.Windows)
 		{
-			window.Start    = clamp_check(window.Start, 0.0f, Data.ComboEndTime);
+			window.Start    = clamp_check(window.Start, 0.0f, std::max(0.0f, Data.ComboEndTime - 0.01f));
 			window.Duration = clamp_check(window.Duration, 0.01f,
 				std::max(0.01f, Data.ComboEndTime - window.Start));
 		}

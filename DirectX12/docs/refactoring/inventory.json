@@ -4754,7 +4754,8 @@
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/ActionTimelineEditor.h",
       "files": [
         "DirectX12/SourceCode/99_Utility/Debug/Imgui/ActionTimelineEditor.h",
-        "DirectX12/SourceCode/99_Utility/Debug/Imgui/ActionTimelineEditor.cpp"
+        "DirectX12/SourceCode/99_Utility/Debug/Imgui/ActionTimelineEditor.cpp",
+        "DirectX12/Tools/Tests/ActionTimelineClampTest.cpp"
       ],
       "declarations": [
         "ActionTimelineEditor",
@@ -4762,11 +4763,11 @@
         "WindowParam"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
+      "verification": ["Clamp boundary test reproduced pre-fix overshoot and passed Debug/Release after fix, including 0.1/0.3/3600 endpoints; game ClCompile passed"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Legacy timeline save test requires byte-identical historical header and is stale for this change; save/load and real ImGui interaction need separate verification", "Class declarations, initialization and malformed input handling remain to be reviewed"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/AnimationEditor.h",
