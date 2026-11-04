@@ -168,6 +168,7 @@ private:
 	// アニメーション関連.
 	std::unordered_map<std::string, std::vector<KeyFrame>> m_MotionData;	// モーションデータ.
 	DWORD							m_StartTime;				// アニメーションの開始時間(ミリ秒).
+	bool                            m_IsPlaying;                 // アニメーションの再生状態.
 
 };
 

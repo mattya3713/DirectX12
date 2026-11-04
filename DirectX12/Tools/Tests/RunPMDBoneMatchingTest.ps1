@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference = 'Stop'
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $source = [IO.File]::ReadAllText((Join-Path $project 'SourceCode\10_Ggraphic\90_Legacy\PMD\PMDActor.cpp'), [Text.Encoding]::UTF8)
-$begin = $source.IndexOf('void PMDActor::MotionUpdate()')
+$begin = $source.IndexOf('void PMDActor::PlayAnimation()')
 if ($begin -lt 0) { throw 'PMD motion update not found' }
 $prefix = @'
 #include <algorithm>
@@ -25,6 +25,7 @@ struct BoneNode { int BoneIndex = 0; DirectX::XMFLOAT3 StartPos{}; };
 class PMDActor {
 public:
     unsigned long m_StartTime = 0;
+    bool m_IsPlaying = false;
     std::vector<DirectX::XMMATRIX> m_BoneMatrix;
     std::map<std::string, BoneNode> m_BoneNodeTable;
     std::map<std::string, std::vector<KeyFrame>> m_MotionData;
@@ -33,6 +34,7 @@ public:
     int recursiveCalls = 0;
     float GetYFromXOnBezier(float x, const DirectX::XMFLOAT2&, const DirectX::XMFLOAT2&, unsigned char) { return x; }
     void RecursiveMatrixMultipy(BoneNode*, DirectX::XMMATRIX) { ++recursiveCalls; }
+    void PlayAnimation();
     void MotionUpdate();
 };
 '@
@@ -40,6 +42,10 @@ $test = @'
 int main() {
     PMDActor actor;
     actor.m_MotionData["unknown"].push_back({0, 9});
+    actor.MotionUpdate();
+    if (!actor.m_BoneNodeTable.empty() || actor.recursiveCalls != 0 || actor.buffer[1].value != 0) return 4;
+    actor.PlayAnimation();
+    if (!actor.m_IsPlaying || actor.m_StartTime != 1000) return 5;
     actor.MotionUpdate();
     if (!actor.m_BoneNodeTable.empty() || actor.recursiveCalls != 0) return 1;
     actor.m_BoneMatrix.resize(1);

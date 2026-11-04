@@ -21,8 +21,12 @@ class PMDActor {
     float _angle = 0;
     PMDRenderer& m_pRenderer;
     DirectX12& m_pDx12;
+    int m_pVertexBufferView = 0, m_pIndexBufferView = 0;
     struct Transform { DirectX::XMMATRIX world; } m_Transform;
+    DirectX::XMMATRIX* m_MappedMatrices = nullptr;
     ModelData m_ModelData;
+    unsigned long m_StartTime = 0;
+    bool m_IsPlaying = false;
     void InitializeBoneNodeTable() { Step(1); }
     void CreateVertexIndexBuffers() { Step(2); }
     void CreateTransformView() { Step(3); }

@@ -60,6 +60,12 @@ PMDActor::PMDActor(const char* filepath, PMDRenderer& renderer)
 	: _angle      { 0.0f }
 	, m_pRenderer { renderer }
 	, m_pDx12     { renderer.m_pDx12 }
+	, m_pVertexBufferView {}
+	, m_pIndexBufferView  {}
+	, m_Transform         {}
+	, m_MappedMatrices    { nullptr }
+	, m_StartTime         { 0 }
+	, m_IsPlaying         { false }
 {
 	try {
 		m_Transform.world = DirectX::XMMatrixIdentity();
@@ -517,10 +523,12 @@ void PMDActor::Draw() {
 void PMDActor::PlayAnimation()
 {
 	m_StartTime = timeGetTime();
+	m_IsPlaying = true;
 }
 
 void PMDActor::MotionUpdate()
 {
+	if (!m_IsPlaying) { return; }
 	auto elapsedTime = timeGetTime() - m_StartTime;
 	unsigned int frameNo = static_cast<unsigned int>(30 * (elapsedTime / 1000.0f));
 
