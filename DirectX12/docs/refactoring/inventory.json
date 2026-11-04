@@ -6225,20 +6225,23 @@
         "GenerateId",
         "CollectSubtreeIds"
       ],
-      "discovery": "Related free functions require separate review",
-      "status": "in_progress",
+      "discovery": "Reviewed identifier generation, subtree traversal, child limits and model validation",
+      "status": "committed",
       "reviewed_classes": [],
       "verification": [
+        "Return type documented; comment-stripped code unchanged; repeated reference and cyclic/missing subtree tests previously passed Debug/Release",
         "Repeated node reported as duplicate or cycle; existing lifetime tests pass Debug/Release and Debug ClCompile passed",
         "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors",
         "Non-comment code unchanged; BOM and diff check passed",
         "Corrected stale claims: Root falls through to limit 8; validation does not reject unknown types"
       ],
       "commits": [
+        "subject: BT共通関数の戻り値コメントを整理",
         "subject: BT検証の重複参照表示を明確化",
         "51bc586"
       ],
       "exceptions": [
+        "Recursive subtree traversal and linear lookup retained; unusually deep trees and performance not measured",
         "Existing limits and validation behavior retained; unknown-type rejection and Root limit are not added",
         "Validation allocates; no noexcept promise added"
       ]

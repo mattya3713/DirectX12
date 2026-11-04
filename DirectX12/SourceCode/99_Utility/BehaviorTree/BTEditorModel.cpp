@@ -23,7 +23,7 @@ namespace {
 	* @param[in]    : Model 検索するツリー.
 	* @param[in]    : Id    部分木の根のID.
 	* @param[in,out]: Out   IDの追加先.
-	* @return       : 不正な参照がなければtrue.
+	* @return       : bool 不正な参照がなければtrue.
 	**********************************************************/
 	bool CollectSubtreeIds(const BTTreeModel& Model, const std::string& Id, std::vector<std::string>& Out)
 	{
