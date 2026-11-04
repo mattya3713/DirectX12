@@ -3213,8 +3213,8 @@
       "discovery": "Pimpl async-compute demo; static owner in DirectX12::Update",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Impl destructor closes its event; extracted destructor with a stub passed null and 100-handle process count tests in Debug/Release; dependent ClCompile passed", "Header explicitly includes memory and documents Pimpl API; Debug/Release dependent ClCompile passed", "Static review: compute submission signals compute fence and graphics queue waits; shutdown and failure paths require further review"],
-      "commits": ["subject: 非同期計算の同期イベントを解放", "subject: 非同期計算デモの公開宣言を整理"],
+      "verification": ["Impl member defaults moved in declaration order; extracted constructor tested with stubs and dependent ClCompile passed Debug/Release", "Impl destructor closes its event; extracted destructor with a stub passed null and 100-handle process count tests in Debug/Release; dependent ClCompile passed", "Header explicitly includes memory and documents Pimpl API; Debug/Release dependent ClCompile passed", "Static review: compute submission signals compute fence and graphics queue waits; shutdown and failure paths require further review"],
+      "commits": ["subject: 非同期計算の初期値を整理", "subject: 非同期計算の同期イベントを解放", "subject: 非同期計算デモの公開宣言を整理"],
       "exceptions": ["Repeated successful Initialize could overwrite the existing event; caller normally initializes once after success; repeated GPU initialization requires separate lifetime review", "Fence event completion wait uses INFINITE with limited failure handling; GPU behavior and resource lifetime not tested"]
     },
     {

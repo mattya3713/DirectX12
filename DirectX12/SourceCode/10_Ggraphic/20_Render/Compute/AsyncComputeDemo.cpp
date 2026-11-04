@@ -231,10 +231,15 @@ ComputeCpuTrace& GetComputeCpuTrace() {
 } // namespace
 #endif
 
-// DirectX12依存の実体(pimpl).
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 非同期計算のリソースと実行状態を管理する.
+**********************************************************************************/
 class AsyncComputeDemo::Impl
 {
 public:
+	Impl();
 	~Impl();
 	bool Initialize(ID3D12Device* pDevice);
 	void Tick(DirectX12& Dx12);
@@ -245,7 +250,11 @@ private:
 	bool CreateBuffersAndCommands(ID3D12Device* pDevice);
 	void CreateTimestampResources(ID3D12Device* pDevice);
 	bool Execute(DirectX12& Dx12);
+#if _DEBUG
+	unsigned long long TraceFrame() const noexcept { return static_cast<unsigned long long>(m_FrameCounter); }
+#endif
 
+private:
 	MyComPtr<ID3D12RootSignature>       m_pRootSignature;
 	MyComPtr<ID3D12PipelineState>       m_pPipelineState;
 	MyComPtr<ID3D12CommandAllocator>    m_pAllocator;
@@ -256,20 +265,36 @@ private:
 
 	MyComPtr<ID3D12QueryHeap> m_pTimestampHeap;     // GPU所要時間計測用(開始/終了の2スロット).
 	MyComPtr<ID3D12Resource>  m_pTimestampReadback; // 計測結果の読み戻し先(常時マップ).
-	std::uint64_t*            m_pMappedTimestamps = nullptr;
-	UINT64                    m_TimestampFrequency = 0; // コンピュートキューのタイムスタンプ周波数.
+	std::uint64_t* m_pMappedTimestamps; // 計測結果のアドレス(非所有).
+	UINT64 m_TimestampFrequency;        // コンピュートキューのタイムスタンプ周波数.
 
-	HANDLE m_FenceEvent = nullptr;
+	HANDLE m_FenceEvent; // フェンス待機用イベント.
 
-	UINT   m_FrameCounter        = 0;
-	bool   m_InFlight            = false;
-	UINT64 m_PendingFenceValue   = 0;
-	int    m_RunCount            = 0;
-
-#if _DEBUG
-	unsigned long long TraceFrame() const noexcept { return static_cast<unsigned long long>(m_FrameCounter); }
-#endif
+	UINT   m_FrameCounter;      // 経過フレーム数.
+	bool   m_InFlight;          // 計算実行中.
+	UINT64 m_PendingFenceValue; // 完了待ちのフェンス値.
+	int    m_RunCount;          // 実行回数.
 };
+
+// 初期化.
+AsyncComputeDemo::Impl::Impl()
+	: m_pRootSignature         {}
+	, m_pPipelineState         {}
+	, m_pAllocator             {}
+	, m_pCommandList           {}
+	, m_pOutputBuffer          {}
+	, m_pReadbackBuffer        {}
+	, m_pTimestampHeap         {}
+	, m_pTimestampReadback     {}
+	, m_pMappedTimestamps      { nullptr }
+	, m_TimestampFrequency     { 0 }
+	, m_FenceEvent             { nullptr }
+	, m_FrameCounter           { 0 }
+	, m_InFlight               { false }
+	, m_PendingFenceValue      { 0 }
+	, m_RunCount               { 0 }
+{
+}
 
 // 同期イベントを解放する.
 AsyncComputeDemo::Impl::~Impl()
