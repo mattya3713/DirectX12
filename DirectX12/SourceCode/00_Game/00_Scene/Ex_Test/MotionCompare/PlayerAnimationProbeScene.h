@@ -203,7 +203,11 @@ class PlayerAnimationProbeScene final : public SceneBase
 		CpuTraceRecorder::Record* m_pRecord;          // 計測結果の書き込み先(非所有).
 		bool                      m_BeginCyclesValid; // 開始時のサイクル数を取得できたか.
 	};
-	// 計測中のopen/closeを減らすため、比較する4本だけ開いたまま追記する.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 検証用CSVを開いたまま追記する.
+	**********************************************************************************/
 	class BufferedProbeLogs final
 	{
 	public:
@@ -218,7 +222,16 @@ class PlayerAnimationProbeScene final : public SceneBase
 			}
 			return "states.csv";
 		}
+		/**********************************************************
+		* @brief     : 検証用CSVを開く.
+		* @param[in] : Directory   保存先フォルダ.
+		* @param[in] : UseRealTime リアルタイム計測を行うか.
+		**********************************************************/
 		BufferedProbeLogs(const std::filesystem::path& Directory, bool UseRealTime)
+			: m_States         {}
+			, m_FeetWorld      {}
+			, m_GameplayCamera {}
+			, m_Realtime       {}
 		{
 			m_States.open(Directory / FileName(eTarget::States), std::ios::app);
 			if (!m_States) { throw std::runtime_error("Buffered states.csv open failed"); }
@@ -279,10 +292,10 @@ class PlayerAnimationProbeScene final : public SceneBase
 			Stream.close();
 			if (Stream.fail()) { Failed = true; }
 		}
-		std::ofstream m_States;
-		std::ofstream m_FeetWorld;
-		std::ofstream m_GameplayCamera;
-		std::ofstream m_Realtime;
+		std::ofstream m_States;         // 状態.
+		std::ofstream m_FeetWorld;      // 足の位置.
+		std::ofstream m_GameplayCamera; // カメラ.
+		std::ofstream m_Realtime;       // 実時間計測.
 	};
 public:
 	explicit PlayerAnimationProbeScene(const std::filesystem::path& Directory, bool IsolateDamage, bool MovementProbe)
