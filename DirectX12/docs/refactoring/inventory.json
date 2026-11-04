@@ -3091,13 +3091,14 @@
         "PlayerCombatView"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "PlayerCombatView"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; view and consumers rebuilt",
         "Only comments and function declaration/definition order changed; non-owning Player pointer and calls retained",
+        "Coordinator copies non-owning view and MainScene clears it in destructor before member destruction; no runtime lifetime test. Standalone MSVC /W4 /WX confirms noexcept copy, non-default construction and getter contracts.",
         "BOM and diff check passed; full link/runtime not verified"
       ],
       "commits": [
