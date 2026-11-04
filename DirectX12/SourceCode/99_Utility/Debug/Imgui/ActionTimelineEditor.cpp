@@ -74,7 +74,7 @@ ActionTimelineEditor::ActionTimelineEditor()
 	, m_IsLoadFailed     { false }
 	, m_Commands         {}
 {
-	ScanFiles();
+	m_IsLoadFailed = !ScanFiles();
 
 	// 初回は先頭のファイルを選択して読み込んでおく(アクターは未確定なのでクリップ再生はしない).
 	if (!m_FileNames.empty())
@@ -84,20 +84,29 @@ ActionTimelineEditor::ActionTimelineEditor()
 	}
 }
 
-void ActionTimelineEditor::ScanFiles()
+// アクションのファイル一覧を更新する.
+bool ActionTimelineEditor::ScanFiles()
 {
-	m_FileNames.clear();
+	std::vector<std::string> files{};
+	std::error_code error{};
+	std::filesystem::directory_iterator it{ kJsonDir, error };
+	if (error) { return false; }
 
-	const std::filesystem::path dir = kJsonDir;
-	if (!std::filesystem::exists(dir)) { return; }
-
-	for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(dir))
+	const std::filesystem::directory_iterator end{};
+	for (; it != end; it.increment(error))
 	{
-		if (!entry.is_regular_file() || entry.path().extension() != ".json") { continue; }
-		m_FileNames.push_back(entry.path().filename().string());
+		if (error) { return false; }
+		const bool is_file = it->is_regular_file(error);
+		if (error) { return false; }
+		if (is_file && it->path().extension() == ".json") {
+			files.push_back(it->path().filename().string());
+		}
 	}
+	if (error) { return false; }
 
-	std::sort(m_FileNames.begin(), m_FileNames.end());
+	std::sort(files.begin(), files.end());
+	m_FileNames = std::move(files);
+	return true;
 }
 
 bool ActionTimelineEditor::LoadSelected(MmdlActor* pActor)
@@ -230,8 +239,8 @@ void ActionTimelineEditor::Draw(MmdlActor& Actor)
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("再読込")))
 	{
-		ScanFiles();
-		m_IsLoadFailed = !LoadSelected(&Actor);
+		m_IsLoadFailed = !ScanFiles();
+		if (!m_IsLoadFailed) { m_IsLoadFailed = !LoadSelected(&Actor); }
 		if (!m_IsLoadFailed) { m_IsSaveFailed = false; }
 	}
 

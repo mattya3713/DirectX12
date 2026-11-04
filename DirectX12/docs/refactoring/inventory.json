@@ -4766,12 +4766,13 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
+        "ScanFiles extracted test: missing folder preserves previous list; successful scan filters and sorts; Debug/Release ClCompile passed. Mid-iteration filesystem error and UI interaction not exercised",
         "Load/save failure flags reset after successful retry or selection; Debug/Release ClCompile passed; ImGui rendering and clicks not exercised",
         "Class member defaults moved to constructor in declaration order; aggregate WindowParam/SettingsData defaults retained for brace initialization; Debug/Release ClCompile passed",
         "SaveSelected extracted harness passed Debug/optimized: 28 save cases, missing path and injected write failure preserve settings; actual JsonFileWriter used on success; ImGui not exercised",
         "Extracted actual load function test: valid file loads; wrong field type, malformed JSON and missing file preserve settings, selection and command history; UI selection rollback not exercised","Clamp boundary test reproduced pre-fix overshoot and passed Debug/Release after fix, including 0.1/0.3/3600 endpoints; game ClCompile passed"],
-      "commits": ["subject: タイムライン編集で読込と保存の失敗を表示", "subject: タイムライン編集の初期化と宣言順を整理", "subject: タイムライン保存失敗時に編集内容を保持"],
-      "exceptions": ["Legacy timeline save test requires byte-identical historical header and is stale for this change; save/load and real ImGui interaction need separate verification", "Aggregate data defaults retained for brace initialization; remaining declaration order, scan failures and interactive UI error feedback need review"]
+      "commits": ["subject: タイムラインの一覧取得失敗を安全に扱う", "subject: タイムライン編集で読込と保存の失敗を表示", "subject: タイムライン編集の初期化と宣言順を整理", "subject: タイムライン保存失敗時に編集内容を保持"],
+      "exceptions": ["Legacy timeline save test requires byte-identical historical header and is stale for this change; save/load and real ImGui interaction need separate verification", "Aggregate data defaults retained for brace initialization; remaining declaration order, mid-iteration filesystem errors and interactive UI error feedback not tested"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/AnimationEditor.h",

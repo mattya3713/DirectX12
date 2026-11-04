@@ -98,7 +98,7 @@ private:
 
 private:
 	// AttackComboフォルダの*.jsonを走査して選択肢を作る.
-	void ScanFiles();
+	bool ScanFiles();
 
 	// 選択中のJSONを読み込む(pActorが非nullなら対応クリップを先頭から再生し直す).
 	bool LoadSelected(MmdlActor* pActor);
