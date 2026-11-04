@@ -203,11 +203,14 @@ void PMXParser::ReadFaces(FILE* fp, const PMX::Header& Header, Model::ModelData&
 {
 	uint32_t indices_num;
 	ReadExact(&indices_num, sizeof(indices_num), 1, fp);
-	CheckAvailable(fp, 1, indices_num);
+	CheckAvailable(fp, Header.VertexIndexSize, indices_num);
 	OutData.Indices.resize(indices_num);
 
 	for (uint32_t i = 0; i < indices_num; ++i) {
 		OutData.Indices[i] = ReadAndCastIndices(fp, Header.VertexIndexSize);
+		if (OutData.Indices[i] >= OutData.Vertices.size()) {
+			throw std::runtime_error("PMX vertex index out of range");
+		}
 	}
 }
 

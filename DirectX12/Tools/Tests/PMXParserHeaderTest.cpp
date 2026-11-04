@@ -170,5 +170,35 @@ int main(int argc, char** argv)
 		}
 		else if (!parser.Load(argv[1], model) || parser.HasUnsupportedSdef() != (variant == 2)) { return 33; }
 	}
+	for (uint8_t index : { uint8_t{ 0 }, uint8_t{ 1 } }) {
+		file = nullptr;
+		if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 34; }
+		const uint8_t vertex_prefix[32]{};
+		const uint8_t weight_type{};
+		const uint8_t bone_index{};
+		const float edge{};
+		const uint32_t index_count{ 1 };
+		const uint32_t empty_sections[3]{};
+		const bool ok = fwrite(&header, PMX::HEADER_SIZE, 1, file) == 1 &&
+			fwrite(names, sizeof(names), 1, file) == 1 &&
+			fwrite(&vertex_count, sizeof(vertex_count), 1, file) == 1 &&
+			fwrite(vertex_prefix, sizeof(vertex_prefix), 1, file) == 1 &&
+			fwrite(&weight_type, sizeof(weight_type), 1, file) == 1 &&
+			fwrite(&bone_index, sizeof(bone_index), 1, file) == 1 &&
+			fwrite(&edge, sizeof(edge), 1, file) == 1 &&
+			fwrite(&index_count, sizeof(index_count), 1, file) == 1 &&
+			fwrite(&index, sizeof(index), 1, file) == 1 &&
+			fwrite(empty_sections, sizeof(empty_sections), 1, file) == 1;
+		const int result = fclose(file);
+		if (!ok || result != 0) { return 35; }
+		model.Indices.assign(1, 42);
+		try {
+			if (!parser.Load(argv[1], model)) { return 36; }
+			if (index != 0 || model.Indices.size() != 1 || model.Indices[0] != 0) { return 37; }
+		}
+		catch (const std::runtime_error&) {
+			if (index != 1 || model.Indices.size() != 1 || model.Indices[0] != 42) { return 38; }
+		}
+	}
 	return 0;
 }
