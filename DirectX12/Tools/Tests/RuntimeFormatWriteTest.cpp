@@ -1,5 +1,7 @@
 ﻿#include <crtdbg.h>
+#include <array>
 #include <cstdlib>
+#include <fstream>
 #include <windows.h>
 
 #include "../../SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.h"
@@ -51,5 +53,27 @@ int main()
 	if (!RuntimeFormatIO::WriteMclp("empty.mclp", empty_clip) ||
 		!RuntimeFormatIO::ReadMclp("empty.mclp", read_clip) ||
 		!read_clip.ClipName.empty()) { return 7; }
+
+	const RuntimeFormat::MmatHeader legacy_header{ { 'M', 'M', 'A', 'T' }, 2, 0, 0, 0, 0 };
+	const std::array<char, 48> legacy_values{};
+	const RuntimeFormat::MmatTexturePaths legacy_paths{};
+	{
+		std::ofstream file{ "legacy.mmat", std::ios::binary };
+		file.write(reinterpret_cast<const char*>(&legacy_header), sizeof(legacy_header));
+		file.write(legacy_values.data(), legacy_values.size());
+		file.write(reinterpret_cast<const char*>(&legacy_paths), sizeof(legacy_paths));
+		if (!file) { return 8; }
+	}
+	if (!RuntimeFormatIO::ReadMmat("legacy.mmat", read_material)) { return 9; }
+
+	for (const char* path : { "material.mmat", "mesh.mstc", "skin.mskn", "clip.mclp" }) {
+		std::fstream file{ path, std::ios::binary | std::ios::in | std::ios::out };
+		file.put('X');
+		if (!file) { return 10; }
+	}
+	if (RuntimeFormatIO::ReadMmat("material.mmat", read_material) ||
+		RuntimeFormatIO::ReadMstc("mesh.mstc", read_mesh) ||
+		RuntimeFormatIO::ReadMskn("skin.mskn", read_skin) ||
+		RuntimeFormatIO::ReadMclp("clip.mclp", read_clip)) { return 11; }
 	return 0;
 }

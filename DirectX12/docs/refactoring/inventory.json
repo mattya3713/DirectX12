@@ -3662,9 +3662,9 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Debug/Release x64 ClCompile exit 0 without reported warnings; no game link or runtime validation", "Standalone test passed MMAT/MSTC/MSKN/MCLP write/read, empty MSTC/MCLP and invalid output path; actual close failure not simulated"],
+      "verification": ["Debug/Release x64 ClCompile exit 0 without reported warnings; no game link or runtime validation", "Standalone test passed MMAT/MSTC/MSKN/MCLP write/read, empty MSTC/MCLP, legacy MMAT v2, invalid magic and invalid output path; actual close failure not simulated"],
       "commits": [],
-      "exceptions": ["Payload is allocated before format validation; assess malformed or oversized files separately", "Internal helper functions and all formats require further review"]
+      "exceptions": ["Payload size/count consistency is still validated after allocation; assess malformed or oversized valid-header files separately", "Internal helper functions and all formats require further review"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/AnimationPlayback.h",

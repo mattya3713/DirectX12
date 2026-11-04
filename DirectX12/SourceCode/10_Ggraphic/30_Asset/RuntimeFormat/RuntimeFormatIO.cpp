@@ -96,8 +96,10 @@ namespace {
 	}
 
 	// ヘッダーを読み込み、残りをペイロードとして返す.
-	bool OpenAndReadPayload(const std::filesystem::path& FilePath, void* p_Header, std::size_t HeaderSize, std::vector<char>& OutPayload)
+	template <typename T, typename Validator>
+	bool OpenAndReadPayload(const std::filesystem::path& FilePath, T& Header, std::vector<char>& OutPayload, Validator Validate)
 	{
+		constexpr std::size_t header_size = sizeof(T);
 		std::ifstream file(FilePath, std::ios::binary | std::ios::ate);
 		if (!file.is_open())
 		{
@@ -105,18 +107,18 @@ namespace {
 		}
 
 		const std::streampos end_position = file.tellg();
-		if (end_position < static_cast<std::streamoff>(HeaderSize))
+		if (end_position < static_cast<std::streamoff>(header_size))
 		{
 			return false;
 		}
-		const std::uint64_t payload_size = static_cast<std::uint64_t>(end_position) - HeaderSize;
+		const std::uint64_t payload_size = static_cast<std::uint64_t>(end_position) - header_size;
 		if (payload_size > static_cast<std::uint64_t>(std::numeric_limits<std::size_t>::max()))
 		{
 			return false;
 		}
 		file.seekg(0, std::ios::beg);
-		file.read(static_cast<char*>(p_Header), static_cast<std::streamsize>(HeaderSize));
-		if (!file || payload_size > static_cast<std::uint64_t>(std::numeric_limits<std::streamsize>::max()))
+		file.read(reinterpret_cast<char*>(&Header), static_cast<std::streamsize>(header_size));
+		if (!file || !Validate(Header) || payload_size > static_cast<std::uint64_t>(std::numeric_limits<std::streamsize>::max()))
 		{
 			return false;
 		}
@@ -212,9 +214,10 @@ bool RuntimeFormatIO::ReadMmat(const std::filesystem::path& FilePath, RuntimeFor
 {
 	RuntimeFormat::MmatHeader header{};
 	std::vector<char> payload;
-	if (!OpenAndReadPayload(FilePath, &header, sizeof(header), payload) ||
-		std::memcmp(header.Magic, "MMAT", sizeof(header.Magic)) != 0 ||
-		(header.Version != MmatFormatVersion && header.Version != 2))
+	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MmatHeader& Header) {
+		return std::memcmp(Header.Magic, "MMAT", sizeof(Header.Magic)) == 0 &&
+			(Header.Version == MmatFormatVersion || Header.Version == 2);
+	}))
 	{
 		return false;
 	}
@@ -311,9 +314,9 @@ bool RuntimeFormatIO::ReadMstc(const std::filesystem::path& FilePath, RuntimeFor
 {
 	RuntimeFormat::MstcHeader header{};
 	std::vector<char> payload;
-	if (!OpenAndReadPayload(FilePath, &header, sizeof(header), payload) ||
-		!HasMagicAndVersion(header.Magic, "MSTC", header.Version) ||
-		header.VertexCount > MaximumVertexCount)
+	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MstcHeader& Header) {
+		return HasMagicAndVersion(Header.Magic, "MSTC", Header.Version) && Header.VertexCount <= MaximumVertexCount;
+	}))
 	{
 		return false;
 	}
@@ -429,8 +432,9 @@ bool RuntimeFormatIO::ReadMskn(const std::filesystem::path& FilePath, RuntimeFor
 {
 	RuntimeFormat::MsknHeader header{};
 	std::vector<char> payload;
-	if (!OpenAndReadPayload(FilePath, &header, sizeof(header), payload) ||
-		!HasMagicAndVersion(header.Magic, "MSKN", header.Version, MsknFormatVersion))
+	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MsknHeader& Header) {
+		return HasMagicAndVersion(Header.Magic, "MSKN", Header.Version, MsknFormatVersion);
+	}))
 	{
 		return false;
 	}
@@ -558,8 +562,9 @@ bool RuntimeFormatIO::ReadMclp(const std::filesystem::path& FilePath, RuntimeFor
 {
 	RuntimeFormat::MclpHeader header{};
 	std::vector<char> payload;
-	if (!OpenAndReadPayload(FilePath, &header, sizeof(header), payload) ||
-		!HasMagicAndVersion(header.Magic, "MCLP", header.Version, MclpFormatVersion))
+	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MclpHeader& Header) {
+		return HasMagicAndVersion(Header.Magic, "MCLP", Header.Version, MclpFormatVersion);
+	}))
 	{
 		return false;
 	}
