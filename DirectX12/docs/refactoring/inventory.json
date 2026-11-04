@@ -3999,17 +3999,18 @@
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXMesh.h",
       "files": [
         "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXMesh.h",
-        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXMesh.cpp"
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXMesh.cpp",
+        "DirectX12/Tools/Tests/RunPMXMeshTest.ps1"
       ],
       "declarations": [
         "PMXMesh"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": ["PMXMesh"],
+      "verification": ["Actor ownership is private and not shared; unique ownership applied; forwarding, clip selection and destruction tested with mock actor in Debug/Release; Debug/Release ClCompile passed"],
+      "commits": ["subject: PMXメッシュの所有関係を整理"],
+      "exceptions": ["GPU resource lifetime and actual PMX loading/rendering unverified; no PMXMesh construction found in current SourceCode"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXRenderer.h",

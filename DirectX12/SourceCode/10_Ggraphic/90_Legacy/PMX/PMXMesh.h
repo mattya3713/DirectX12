@@ -18,6 +18,11 @@ class MmdlRenderer;
 class PMXMesh final : public IMesh
 {
 public:
+	/**********************************************************
+	* @brief     : PMXモデルを読み込む.
+	* @param[in] : FilePath PMXファイルのパス.
+	* @param[in] : Renderer 描画に使うレンダラー.
+	**********************************************************/
 	PMXMesh(const std::string& FilePath, MmdlRenderer& Renderer);
 	~PMXMesh() override;
 
@@ -42,7 +47,12 @@ public:
 	// 再生を開始する(コンストラクタ時点で読み込まれているモーションを使う).
 	void Play();
 
-	// アニメーションの再生範囲・速度をまとめて適用する.
+	/**********************************************************
+	* @brief     : アニメーションの再生範囲と速度を設定する.
+	* @param[in] : StartFrame 開始フレーム.
+	* @param[in] : EndFrame   終了フレーム.
+	* @param[in] : Speed      再生速度.
+	**********************************************************/
 	void ApplyAnimationClip(float StartFrame, float EndFrame, float Speed);
 
 #if _DEBUG
@@ -50,5 +60,5 @@ public:
 #endif
 
 private:
-	std::shared_ptr<PMXActor> m_pActor;
+	std::unique_ptr<PMXActor> m_pActor; // 描画とモーションを管理するモデル.
 };
