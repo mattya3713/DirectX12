@@ -16,10 +16,10 @@
 class LegacyDodgeWave final
 {
 public:
-	static constexpr std::size_t kParents = 60;
-	static constexpr std::size_t kSectors = 48;
-	static constexpr std::size_t kMaxQuads = kParents * 3 * kSectors * 2;
-	static constexpr std::size_t kMaxVertices = kMaxQuads * 4;
+	static constexpr std::size_t PARENT_COUNT = 60;
+	static constexpr std::size_t SECTOR_COUNT = 48;
+	static constexpr std::size_t MAX_QUADS = PARENT_COUNT * 3 * SECTOR_COUNT * 2;
+	static constexpr std::size_t MAX_VERTICES = MAX_QUADS * 4;
 
 	LegacyDodgeWave() noexcept
 		: m_Start    {}
@@ -93,11 +93,11 @@ public:
 		if (!m_IsActive)
 			return 0;
 		std::size_t count = 0;
-		for (std::size_t parent = 0; parent < kParents; ++parent)
+		for (std::size_t parent = 0; parent < PARENT_COUNT; ++parent)
 		{
 			const double age = m_Elapsed * 120.0 - static_cast<double>(parent);
 			if (age >= 0.0 && age < 90.0)
-				count += 3 * kSectors * 2;
+				count += 3 * SECTOR_COUNT * 2;
 		}
 		return count;
 	}
@@ -130,14 +130,14 @@ public:
 				DirectX::XMMatrixRotationRollPitchYaw(DirectX::XMConvertToRadians(rotation.x),
 					DirectX::XMConvertToRadians(rotation.y), DirectX::XMConvertToRadians(rotation.z)), yaw);
 		}
-		std::array<double, kSectors + 1> cosines{}, sines{};
-		for (std::size_t edge = 0; edge <= kSectors; ++edge) {
-			const double angle = (30.0 + 120.0 * static_cast<double>(edge) / static_cast<double>(kSectors)) * kRadians;
+		std::array<double, SECTOR_COUNT + 1> cosines{}, sines{};
+		for (std::size_t edge = 0; edge <= SECTOR_COUNT; ++edge) {
+			const double angle = (30.0 + 120.0 * static_cast<double>(edge) / static_cast<double>(SECTOR_COUNT)) * RADIANS_PER_DEGREE;
 			cosines[edge] = std::cos(angle);
 			sines[edge] = std::sin(angle);
 		}
 		std::size_t written = 0;
-		for (std::size_t parent = 0; parent < kParents; ++parent)
+		for (std::size_t parent = 0; parent < PARENT_COUNT; ++parent)
 		{
 			const double age = m_Elapsed * 120.0 - static_cast<double>(parent);
 			if (age < 0.0 || age >= 90.0)
@@ -151,7 +151,7 @@ public:
 			const std::array<double, 3> radii{ outer, inner + (outer - inner) * (0.9 * easing), inner };
 			for (const auto& matrix : matrices)
 			{
-				for (std::size_t sector = 0; sector < kSectors; ++sector)
+				for (std::size_t sector = 0; sector < SECTOR_COUNT; ++sector)
 				{
 					for (std::size_t band = 0; band < 2; ++band)
 					{
@@ -159,7 +159,7 @@ public:
 						{
 							const std::size_t radial = band + (corner >= 2 ? 1 : 0);
 							const std::size_t edge = sector + ((corner == 1 || corner == 2) ? 1 : 0);
-							const double u = static_cast<double>(edge) / static_cast<double>(kSectors);
+							const double u = static_cast<double>(edge) / static_cast<double>(SECTOR_COUNT);
 							DirectX::XMFLOAT3 local{};
 							DirectX::XMStoreFloat3(&local, DirectX::XMVector3TransformNormal(
 								DirectX::XMVectorSet(static_cast<float>(cosines[edge] * radii[radial]),
@@ -197,17 +197,27 @@ public:
 	}
 
 private:
-	static constexpr double kRadians = 3.14159265358979323846 / 180.0;
+	static constexpr double RADIANS_PER_DEGREE = 3.14159265358979323846 / 180.0;
+
+	// 座標の各成分が有限か確認する.
 	static bool Finite(const DirectX::XMFLOAT3& Value) noexcept
 	{
 		return std::isfinite(Value.x) && std::isfinite(Value.y) && std::isfinite(Value.z);
 	}
+	/**********************************************************
+	* @brief     : 波形の半径を補間する.
+	* @param[in] : T          補間位置.
+	* @param[in] : StartSlope 開始時の傾き(度).
+	* @param[in] : EndSlope   終了時の傾き(度).
+	* @return    : 補間結果.
+	**********************************************************/
 	static double Ease(double T, double StartSlope, double EndSlope) noexcept
 	{
-		const double a0 = std::tan((45.0 + StartSlope) * kRadians);
-		const double a1 = std::tan((45.0 + EndSlope) * kRadians);
+		const double a0 = std::tan((45.0 + StartSlope) * RADIANS_PER_DEGREE);
+		const double a1 = std::tan((45.0 + EndSlope) * RADIANS_PER_DEGREE);
 		return ((a0 + a1 - 2.0) * T + 3.0 - 2.0 * a0 - a1) * T * T + a0 * T;
 	}
+	// 指定時間における波形の中心位置を取得する.
 	std::array<double, 3> RootPosition(double Seconds) const noexcept
 	{
 		const double t = std::clamp(Seconds, 0.0, 1.0);
@@ -215,6 +225,7 @@ private:
 			static_cast<double>(m_Start.y) + (static_cast<double>(m_Target.y) - m_Start.y) * t,
 			static_cast<double>(m_Start.z) + (static_cast<double>(m_Target.z) - m_Start.z) * t };
 	}
+private:
 	DirectX::XMFLOAT3 m_Start;    // 開始位置.
 	DirectX::XMFLOAT3 m_Target;   // 移動先.
 	float             m_Scale;    // 波形の大きさ.
