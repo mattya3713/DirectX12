@@ -47,6 +47,22 @@ int main()
 	teleportTrack.Keyframes = { first, second };
 	teleportEvent.Tracks.push_back(teleportTrack);
 	if (!FinisherChoreography::FitStaticClearance(teleportSnapshot, triangles, teleportEvent)) { return 9; }
+	// 元の経路が塞がれた場合、生成した代替経路に切り替わる.
+	CutSceneEvent blockedEvent{};
+	CutSceneTrack blockedTrack{};
+	blockedTrack.Type = eCutSceneTrackType::SkinMesh;
+	blockedTrack.TargetKey = "Player";
+	CutSceneKeyframe blockedKey{};
+	blockedKey.Position = { 100.0f, 0.0f, 0.0f };
+	blockedTrack.Keyframes.push_back(blockedKey);
+	blockedEvent.Tracks.push_back(blockedTrack);
+	const std::vector<std::array<DirectX::XMFLOAT3, 3>> distantWall{
+		{ DirectX::XMFLOAT3{ 100.0f, -2.0f, -2.0f }, DirectX::XMFLOAT3{ 100.0f, 4.0f, -2.0f },
+		  DirectX::XMFLOAT3{ 100.0f, 1.0f, 2.0f } }
+	};
+	if (!FinisherChoreography::FitStaticClearance(snapshot, distantWall, blockedEvent)) { return 16; }
+	if (blockedEvent.Tracks.size() != 13 || blockedEvent.Tracks.front().Keyframes.size() <= 1) { return 17; }
+	if (!FinisherChoreography::FitStaticClearance(snapshot, distantWall, blockedEvent)) { return 18; }
 	FinisherChoreography::Snapshot smallSnapshot{};
 	smallSnapshot.PlayerSphere = { 0.0f, 0.0f, 0.0f, 1.0e-6f };
 	CutSceneEvent smallEvent{};
