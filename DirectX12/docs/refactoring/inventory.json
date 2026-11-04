@@ -6115,10 +6115,10 @@
         "BuildSwordTraceTimeSamples"
       ],
       "discovery": "Separated from Combat class to avoid marking co-located data/functions reviewed prematurely",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
-        "Unchanged in Combat class refactor"
+        "Reviewed sampling and callers; documented aggregate fields, sample allocation and interface. Code unchanged; no gameplay runtime verification."
       ],
       "commits": [],
       "exceptions": [

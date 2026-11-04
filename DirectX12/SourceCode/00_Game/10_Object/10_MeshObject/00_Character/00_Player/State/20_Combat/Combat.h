@@ -15,23 +15,42 @@
 
 namespace PlayerState {
 
-	// 攻撃判定を有効にする時間帯(Enterからの経過時間(秒)基準).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/11.
+	* @brief     : 攻撃判定を有効にする時間帯.
+	**********************************************************************************/
 	struct ColliderWindow
 	{
-		float Start    = 0.0f;
-		float Duration = 0.1f;
+		float Start    = 0.0f; // ステート開始からの経過時間(秒).
+		float Duration = 0.1f; // 判定の持続時間(秒).
 		bool  IsAct    = false; // 現在有効化中か.
 		bool  IsEnd    = false; // 有効→無効を1度終えたか.
-		std::uint32_t ActivationId = 0;
+		std::uint32_t ActivationId = 0; // 判定窓を識別する番号.
 	};
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 攻撃判定の軌跡を取得する時刻.
+	**********************************************************************************/
 	struct SwordTraceTimeSample
 	{
-		size_t WindowIndex = 0;
-		float StateSeconds = 0.0f;
-		float FrameFraction = 0.0f;
+		size_t WindowIndex   = 0;    // 対応する判定窓.
+		float  StateSeconds  = 0.0f; // ステート開始からの経過時間(秒).
+		float  FrameFraction = 0.0f; // 現在フレーム内の位置(0〜1).
 	};
 
+	/**********************************************************
+	* @brief     : 判定窓と交差する軌跡の取得時刻を作成.
+	* @param[in] : Windows        時間順の判定窓.
+	* @param[in] : Previous       前回のステート経過時間(秒).
+	* @param[in] : Current        今回のステート経過時間(秒).
+	* @param[in] : AnimationSpeed アニメーションの再生倍率.
+	* @param[out]: Out            取得時刻の出力先.
+	* @param[out]: OutCount       出力した時刻の数.
+	* @return    : bool           処理できた場合true.
+	**********************************************************/
 	inline bool BuildSwordTraceTimeSamples(std::span<const ColliderWindow> Windows, float Previous, float Current,
 		float AnimationSpeed, std::span<SwordTraceTimeSample> Out, size_t& OutCount) noexcept
 	{
@@ -39,6 +58,7 @@ namespace PlayerState {
 		if (!std::isfinite(Previous) || !std::isfinite(Current) || Previous < 0.0f || Current < Previous ||
 			!std::isfinite(AnimationSpeed) || AnimationSpeed <= 0.0f) { return false; }
 		if (Previous == Current) { return true; }
+		// 判定窓ごとの必要数を求め、出力容量を確認.
 		const size_t capacity = (std::min)(Out.size(), CapsuleCollider::MAXIMUM_TRACE_SAMPLES);
 		size_t window_count = 0, needed = 0;
 		float total_span = 0.0f, previous_end = 0.0f;
@@ -59,6 +79,7 @@ namespace PlayerState {
 		}
 		if (window_count == 0) { return true; }
 		if (window_count > capacity / 2 || !std::isfinite(total_span)) { return false; }
+		// 容量に応じて窓ごとの時刻を分割.
 		for (size_t index = 0; index < Windows.size(); ++index)
 		{
 			const ColliderWindow& window = Windows[index];
