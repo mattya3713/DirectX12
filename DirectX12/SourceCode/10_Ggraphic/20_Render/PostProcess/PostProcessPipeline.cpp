@@ -10,6 +10,7 @@
 namespace {
 	// 中間ターゲットの解像度倍率(バックバッファの半分. Bloomは低解像度で十分).
 	constexpr UINT kTargetSizeDivisor = 2;
+	constexpr UINT kSrvCountPerFrame = 6;
 
 	// ブラーのテクセルオフセット倍率(大きいほど滲む. 仮値).
 	constexpr float kBlurRadiusScale = 2.0f;
@@ -234,9 +235,9 @@ void PostProcessPipeline::CreateIntermediateTargets(UINT Width, UINT Height)
 		&ID3D12Device::CreateDescriptorHeap, p_device,
 		&rtv_heap_desc, IID_PPV_ARGS(m_pRtvHeap.ReleaseAndGetAddressOf()));
 
-	// SRVヒープ(scene/bright/A/B/白 + フレーム別バックバッファ)を作り直す.
+	// フレームごとにSRVを書き分ける.
 	D3D12_DESCRIPTOR_HEAP_DESC srv_heap_desc = {};
-	srv_heap_desc.NumDescriptors = 5 + DirectX12::FrameBufferCount;
+	srv_heap_desc.NumDescriptors = kSrvCountPerFrame * DirectX12::FrameBufferCount;
 	srv_heap_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
 	srv_heap_desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 	MyAssert::IsFailed(_T("PostProcess: SRVヒープの作成"),
@@ -300,6 +301,9 @@ void PostProcessPipeline::Apply()
 
 	CD3DX12_CPU_DESCRIPTOR_HANDLE srv_cpu(m_pSrvHeap->GetCPUDescriptorHandleForHeapStart());
 	const UINT srv_size = p_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+	const UINT frame_index = m_pDx12->GetFrameIndex();
+	const INT frame_srv_offset = static_cast<INT>(frame_index * kSrvCountPerFrame);
+	srv_cpu.Offset(frame_srv_offset, srv_size);
 	const UINT rtv_size = p_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 
 	D3D12_SHADER_RESOURCE_VIEW_DESC srv_desc = {};
@@ -384,7 +388,8 @@ void PostProcessPipeline::Apply()
 	};
 
 	// ===== GPU側ディスクリプタ(パス入力) =====
-	const D3D12_GPU_DESCRIPTOR_HANDLE gpu_scene(m_pSrvHeap->GetGPUDescriptorHandleForHeapStart());
+	CD3DX12_GPU_DESCRIPTOR_HANDLE gpu_scene(m_pSrvHeap->GetGPUDescriptorHandleForHeapStart());
+	gpu_scene.Offset(frame_srv_offset, srv_size);
 	CD3DX12_GPU_DESCRIPTOR_HANDLE gpu_bright(gpu_scene); gpu_bright.Offset(1, srv_size);
 	CD3DX12_GPU_DESCRIPTOR_HANDLE gpu_blur_a(gpu_scene); gpu_blur_a.Offset(2, srv_size);
 	CD3DX12_GPU_DESCRIPTOR_HANDLE gpu_blur_b(gpu_scene); gpu_blur_b.Offset(3, srv_size);
@@ -478,9 +483,8 @@ void PostProcessPipeline::Apply()
 #if _DEBUG
 	// Game Viewが参照するSceneColorへ最終合成を戻す.
 	{
-		const UINT frame_index = m_pDx12->GetFrameIndex();
 		ID3D12Resource* const p_backbuffer = m_pDx12->GetBackBuffer(frame_index);
-		const INT backbuffer_srv_index = static_cast<INT>(5 + frame_index);
+		const INT backbuffer_srv_index = 5;
 		CD3DX12_CPU_DESCRIPTOR_HANDLE srv_backbuffer(srv_cpu);
 		srv_backbuffer.Offset(backbuffer_srv_index, srv_size);
 		CD3DX12_GPU_DESCRIPTOR_HANDLE gpu_backbuffer(gpu_scene);

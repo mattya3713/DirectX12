@@ -3398,9 +3398,9 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Moved PostProcessPipeline member defaults to declaration-order constructor; Debug/Release ClCompile and mock resource tests passed. GPU rendering unverified.", "White texture and shader diagnostics ownership fixed; fake-device tests cover data, reference count and write/compiler failure in Debug/Release; both ClCompile passed. GPU runtime unverified."],
-      "commits": ["subject: ポスト処理の初期化を整理", "subject: ポスト処理の資源所有権を修正"],
-      "exceptions": ["Remaining API, initialization and GPU resource lifetime review pending; real GPU execution unverified."]
+      "verification": ["Separated postprocess SRV descriptor slots per backbuffer frame (six per frame); checked BeginDraw frame-fence wait and resize WaitForGPU. Debug/Release ClCompile and existing texture mock tests passed; no descriptor/GPU runtime test.", "Moved PostProcessPipeline member defaults to declaration-order constructor; Debug/Release ClCompile and mock resource tests passed. GPU rendering unverified.", "White texture and shader diagnostics ownership fixed; fake-device tests cover data, reference count and write/compiler failure in Debug/Release; both ClCompile passed. GPU runtime unverified."],
+      "commits": ["subject: ポスト処理のSRVをフレーム別に分離", "subject: ポスト処理の初期化を整理", "subject: ポスト処理の資源所有権を修正"],
+      "exceptions": ["Per-frame descriptor reuse and visual output require GPU runtime/debug-layer validation; existing mock tests do not cover descriptor bindings.", "Remaining API, initialization and GPU resource lifetime review pending; real GPU execution unverified."]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Primitive/PrimitiveMeshRenderer.h",
