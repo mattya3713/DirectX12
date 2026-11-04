@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <vector>
 #include <d3dcompiler.h>
+#include "d3dx12.h"
 
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
 

@@ -8,7 +8,7 @@
 #include <span>
 #include <vector>
 
-#include "..\\..\\..\\Data\\Library\\DirectXTex\\Common\\d3dx12.h"
+#include "99_Utility/ComPtr/ComPtr.h"
 
 // 前方宣言.
 class DirectX12;
