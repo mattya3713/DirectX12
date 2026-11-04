@@ -2804,6 +2804,7 @@
         "KeyInput"
       ],
       "verification": [
+        "Simplified single-key state returns; extracted key transition tests and game ClCompile passed in Debug/Release.",
         "Extracted implementation test covers press, repeat, release, ordered chords, read failure and absent service with fake keyboard in Debug/Release; physical input not tested.","Single integer key arguments passed by value and empty destructor defaulted; Debug/Release ClCompile and KeyInputBoundsTest passed. Physical input untested.",
         "Reviewed key state transitions and Input/VirtualPad callers; invalid key indexes, empty key-down list and unregistered service return false; standalone bounds test and Debug/Release x64 ClCompile passed",
         "Update now safely ignores absent service; bounds test covers it; Debug/Release x64 ClCompile succeeded without warnings"

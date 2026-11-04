@@ -27,11 +27,7 @@ bool KeyInput::IsKeyPress(int Key)
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
 	if (!p_instance) { return false; }
-	if ((p_instance->m_NowKeyState[Key] & 0x80) != 0)
-	{
-		return true;
-	}
-	return false;
+	return (p_instance->m_NowKeyState[Key] & 0x80) != 0;
 }
 
 // キー状態を判定.
@@ -55,12 +51,8 @@ bool KeyInput::IsKeyDown(int Key)
 	if (!p_instance) { return false; }
 
 	// 現在入力で前回未入力なら押した瞬間.
-	if ((p_instance->m_NowKeyState[Key] & 0x80) != 0 &&
-		(p_instance->m_OldKeyState[Key] & 0x80) == 0)
-	{
-		return true;
-	}
-	return false;
+	return (p_instance->m_NowKeyState[Key] & 0x80) != 0 &&
+		(p_instance->m_OldKeyState[Key] & 0x80) == 0;
 }
 
 // キー状態を判定.
@@ -85,12 +77,8 @@ bool KeyInput::IsKeyUp(int Key)
 	if (!p_instance) { return false; }
 
 	// 現在未入力で前回入力なら離した瞬間.
-	if ((p_instance->m_NowKeyState[Key] & 0x80) == 0 &&
-		(p_instance->m_OldKeyState[Key] & 0x80) != 0)
-	{
-		return true;
-	}
-	return false;
+	return (p_instance->m_NowKeyState[Key] & 0x80) == 0 &&
+		(p_instance->m_OldKeyState[Key] & 0x80) != 0;
 }
 
 // キー状態を判定.
@@ -101,12 +89,8 @@ bool KeyInput::IsKeyRepeat(int Key)
 	if (!p_instance) { return false; }
 
 	// 現在入力で前回入力なら押し続けている.
-	if ((p_instance->m_NowKeyState[Key] & 0x80) != 0 &&
-		(p_instance->m_OldKeyState[Key] & 0x80) != 0)
-	{
-		return true;
-	}
-	return false;
+	return (p_instance->m_NowKeyState[Key] & 0x80) != 0 &&
+		(p_instance->m_OldKeyState[Key] & 0x80) != 0;
 }
 
 // キー状態を判定.
