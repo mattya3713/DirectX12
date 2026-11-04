@@ -118,18 +118,9 @@ bool Mouse::IsCursorInWindow()
 	RECT rect{};
 	if (!GetClientRect(p_instance->m_hWnd, &rect)) { return false; }
 
-	bool is_right_of_left = p_instance->m_NowClientMousePoint.x >= rect.left;	// x座標が左端より右にあるか.
-	bool is_left_of_right = p_instance->m_NowClientMousePoint.x < rect.right;	// x座標が右端より左にあるか.
-
-	bool is_bottom_of_top = p_instance->m_NowClientMousePoint.y >= rect.top;	// y座標が上端より下にあるか.
-	bool is_top_of_bottom = p_instance->m_NowClientMousePoint.y < rect.bottom;	// y座標が下端より上にあるか.
-
-	// X軸とY軸の境界を判定.
-	bool is_within_x = is_right_of_left && is_left_of_right;
-	bool is_within_y = is_bottom_of_top && is_top_of_bottom;
-
-	// クライアント領域内か判定.
-	return is_within_x && is_within_y;
+	// 右端と下端はクライアント領域に含まれない.
+	return p_instance->m_NowClientMousePoint.x >= rect.left && p_instance->m_NowClientMousePoint.x < rect.right &&
+		p_instance->m_NowClientMousePoint.y >= rect.top && p_instance->m_NowClientMousePoint.y < rect.bottom;
 }
 
 // マウスカーソルが指定領域にあるか判定.
