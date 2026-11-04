@@ -46,8 +46,8 @@ public:
 
 	/**********************************************************
 	* @brief     : 一時的な全体時間倍率を設定.
-	* @param[in] : Scale    時間倍率. 0以下なら現在の倍率を維持.
-	* @param[in] : Duration 実時間での有効秒数. 0以下なら等速へ戻す.
+	* @param[in] : Scale    時間倍率. 0以下・非有限なら現在の倍率を維持.
+	* @param[in] : Duration 実時間での有効秒数. 0以下・非有限なら等速へ戻す.
 	**********************************************************/
 	static void SetTimeScale(float Scale, float Duration) noexcept;
 

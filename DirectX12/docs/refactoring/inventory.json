@@ -109,7 +109,7 @@
       "declarations": [
         "GameTime"
       ],
-      "discovery": "GameTime; nested ScopedDeltaScale tracked separately",
+      "discovery": "GameTime; non-finite time scale and duration are rejected, nested ScopedDeltaScale tracked separately",
       "status": "in_progress",
       "reviewed_classes": [
         "GameTime"
@@ -123,10 +123,12 @@
         "Clock now() noexcept checked against actual standard library; getters/setters/Update use no throwing operations; MaintainFPS exception contract retained",
         "Missing creation date from first tracked GameTime introduction 2b97567 (2026-08-04), author specified mattya3713; Service Locator integration retained",
         "42 C++ consumer files change only include path; vcxproj/filters each register renamed header and source exactly once",
+        "GameTimeFiniteTest reproduces acceptance of infinite scale before fix and checks finite, non-finite and negative inputs in Debug/Release; subsequent project Debug/Release ClCompile passed",
         "UTF-8 BOM verified on current changed C++ files and git diff --check passed; full game link/runtime not verified"
       ],
       "commits": [
-        "916bc6a"
+        "916bc6a",
+        "subject: 時間倍率の非有限値を検出"
       ],
       "exceptions": [
         "MaintainFPS standard-library sleep path is not proven nonthrowing; noexcept not added",

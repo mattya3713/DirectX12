@@ -158,8 +158,8 @@ void GameTime::SetTimeScale(float Scale, float Duration) noexcept
 {
 	GameTime* p_time = ServiceLocator::Get<GameTime>();
 
-	if (Scale > 0.0f) { p_time->m_TimeScale = Scale; }
-	p_time->m_TimeScaleRemaining = (Duration > 0.0f) ? Duration : 0.0f;
+	if (std::isfinite(Scale) && Scale > 0.0f) { p_time->m_TimeScale = Scale; }
+	p_time->m_TimeScaleRemaining = (std::isfinite(Duration) && Duration > 0.0f) ? Duration : 0.0f;
 	if (p_time->m_TimeScaleRemaining <= 0.0f) { p_time->m_TimeScale = 1.0f; }
 }
 
