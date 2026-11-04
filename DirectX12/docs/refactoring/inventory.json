@@ -288,11 +288,11 @@
         "Record"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": ["CpuTraceScope"],
+      "verification": ["CpuTraceScope initializes non-owning pointers and cycle validity in constructor; preserves null-recorder and full-recorder early returns; Debug/Release ClCompile checked"],
+      "commits": ["subject: CPU計測スコープの初期化を整理"],
+      "exceptions": ["Probe scene and other nested classes remain unreviewed; actual CPU trace recording not run"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h",

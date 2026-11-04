@@ -135,10 +135,25 @@ class PlayerAnimationProbeScene final : public SceneBase
 		bool m_Error = false;
 		bool m_Finished = false;
 	};
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : スコープ内のCPU処理時間を計測する.
+	* @pattern   : Scope Guard.
+	**********************************************************************************/
 	class CpuTraceScope final
 	{
 	public:
+		/**********************************************************
+		* @brief     : CPU処理時間の計測を開始する.
+		* @param[in] : p_recorder 記録先.
+		* @param[in] : p_stage    計測箇所の名前.
+		* @param[in] : SceneFrame 計測するフレーム.
+		**********************************************************/
 		CpuTraceScope(CpuTraceRecorder* p_recorder, const char* p_stage, unsigned int SceneFrame) noexcept
+			: m_pRecorder         { nullptr }
+			, m_pRecord           { nullptr }
+			, m_BeginCyclesValid  { false }
 		{
 			if (!p_recorder) { return; }
 			CpuTraceRecorder::Record* p_record = p_recorder->Reserve(p_stage, SceneFrame);
@@ -171,9 +186,9 @@ class PlayerAnimationProbeScene final : public SceneBase
 		CpuTraceScope(CpuTraceScope&&) = delete;
 		CpuTraceScope& operator=(CpuTraceScope&&) = delete;
 	private:
-		CpuTraceRecorder* m_pRecorder = nullptr;
-		CpuTraceRecorder::Record* m_pRecord = nullptr;
-		bool m_BeginCyclesValid = false;
+		CpuTraceRecorder*         m_pRecorder;        // 記録先(非所有).
+		CpuTraceRecorder::Record* m_pRecord;          // 計測結果の書き込み先(非所有).
+		bool                      m_BeginCyclesValid; // 開始時のサイクル数を取得できたか.
 	};
 	// 計測中のopen/closeを減らすため、比較する4本だけ開いたまま追記する.
 	class BufferedProbeLogs final
