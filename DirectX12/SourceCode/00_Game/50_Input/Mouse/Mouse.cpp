@@ -22,6 +22,7 @@ Mouse::~Mouse()
 void Mouse::Update()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	if (!p_instance) { return; }
 
 	// フォーカスを失っている間はカーソル非表示(ShowCursor()はウィンドウ単位ではなく
 	// システム全体のカウンタを操作するAPIのため、ここで強制解除しないとウィンドウが
@@ -85,6 +86,7 @@ void Mouse::CenterMouseCursor()
 void Mouse::WrapCursorInScreen()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	if (!p_instance) { return; }
 
 	// 画面の解像度を取得.
 	int screen_width = GetSystemMetrics(SM_CXSCREEN);
@@ -114,6 +116,7 @@ void Mouse::WrapCursorInScreen()
 bool Mouse::IsCursorInWindow()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	if (!p_instance) { return false; }
 
 	// クライアント領域の位置とサイズを取得.
 	RECT rect{};
@@ -137,6 +140,7 @@ bool Mouse::IsCursorInWindow()
 bool Mouse::IsCursorInRegion(const DirectX::XMFLOAT2& Position, const DirectX::XMFLOAT2& Size)
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	if (!p_instance) { return false; }
 
 	return p_instance->m_NowClientMousePoint.x >= Position.x && p_instance->m_NowClientMousePoint.x <= Position.x + Size.x &&
 		p_instance->m_NowClientMousePoint.y >= Position.y && p_instance->m_NowClientMousePoint.y <= Position.y + Size.y;

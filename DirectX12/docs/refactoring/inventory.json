@@ -2814,6 +2814,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.h",
       "files": [
+        "DirectX12/Tools/Tests/MouseNoServiceTest.cpp",
         "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.h",
         "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.cpp",
         "DirectX12/Tools/Tests/MouseWindowBoundsTest.cpp"
@@ -2827,11 +2828,12 @@
         "Mouse"
       ],
       "verification": [
+        "Mouse Update, wrap and region/window queries safely return when service is absent; standalone no-input Debug/Release test and game ClCompile passed.",
         "IsCursorInWindow mixed screen and client coordinates; hidden window test failed against baseline and passed after correction; Debug/Release x64 ClCompile passed",
         "CenterMouseCursor now checks service, window and Windows API results; hidden window and absent window/service test passed without moving cursor; Debug/Release ClCompile passed"
       ],
       "commits": [],
-      "exceptions": [
+      "exceptions": ["Other Mouse getters and setters still assume a registered service; null-service behavior remains under review.",
         "Actual game focus and cursor locking behavior not tested; other mouse functions and lifetime need further review"
       ]
     },
