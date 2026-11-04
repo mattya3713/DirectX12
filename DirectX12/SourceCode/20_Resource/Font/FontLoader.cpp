@@ -14,6 +14,25 @@ namespace {
 	constexpr UINT kMaxAtlasPages = 4; // アトラスページ上限(512x512x4=1MB/フォント).
 	constexpr float GRAY_LEVELS = 64.0f; // GGO_GRAY8_BITMAPの濃淡値(1..64).
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/04.
+	* @brief     : 選択したフォントを戻してGDI資源を解放する.
+	**********************************************************************************/
+	class FontSelectionGuard final
+	{
+	public:
+		FontSelectionGuard(HDC Dc, HFONT Font, HGDIOBJ Previous) noexcept
+			: m_Dc { Dc }, m_Font { Font }, m_Previous { Previous } {}
+		~FontSelectionGuard() { SelectObject(m_Dc, m_Previous); DeleteObject(m_Font); DeleteDC(m_Dc); }
+		FontSelectionGuard(const FontSelectionGuard&) = delete;
+		FontSelectionGuard& operator=(const FontSelectionGuard&) = delete;
+	private:
+		HDC     m_Dc;       // 描画先.
+		HFONT   m_Font;     // 使用中のフォント.
+		HGDIOBJ m_Previous; // 元のフォント.
+	};
+
 	// アトラスページ1枚を生成する.
 	MyComPtr<ID3D12Resource> CreateAtlasPage(DirectX12* pDx12)
 	{
@@ -82,6 +101,8 @@ int FontLoader::CreateCache(const std::wstring& FaceName, int PixelHeight)
 	if (!font) { DeleteDC(dc); return -1; }
 
 	HGDIOBJ old_font = SelectObject(dc, font);
+	if (!old_font || old_font == HGDI_ERROR) { DeleteObject(font); DeleteDC(dc); return -1; }
+	FontSelectionGuard font_guard{ dc, font, old_font };
 
 	// 動作確認を兼ねて「M」がラスタライズできるかでフォントの有効性を判定する.
 	GLYPHMETRICS probe{};
@@ -89,9 +110,6 @@ int FontLoader::CreateCache(const std::wstring& FaceName, int PixelHeight)
 	const UINT probe_size = GetGlyphOutlineW(dc, L'M', GGO_GRAY8_BITMAP, &probe, 0, nullptr, &mat);
 	if (probe_size == GDI_ERROR || probe_size == 0)
 	{
-		SelectObject(dc, old_font);
-		DeleteObject(font);
-		DeleteDC(dc);
 		return -1;
 	}
 
@@ -110,9 +128,6 @@ int FontLoader::CreateCache(const std::wstring& FaceName, int PixelHeight)
 	const int new_id = g_NextId++;
 	Caches()[new_id] = std::move(cache);
 
-	SelectObject(dc, old_font);
-	DeleteObject(font);
-	DeleteDC(dc);
 
 	return new_id;
 }
@@ -147,6 +162,8 @@ const FontLoader::Glyph* FontLoader::GetGlyph(int FontId, wchar_t Char)
 		return nullptr;
 	}
 	HGDIOBJ old_font = SelectObject(dc, font);
+	if (!old_font || old_font == HGDI_ERROR) { DeleteObject(font); DeleteDC(dc); return nullptr; }
+	FontSelectionGuard font_guard{ dc, font, old_font };
 
 	MAT2 mat = { { 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 1 } };
 	GLYPHMETRICS gm{};
@@ -228,9 +245,6 @@ const FontLoader::Glyph* FontLoader::GetGlyph(int FontId, wchar_t Char)
 		++p_cache->Stats.Missing;
 	}
 
-	SelectObject(dc, old_font);
-	DeleteObject(font);
-	DeleteDC(dc);
 
 	p_cache->Chars.push_back(Char);
 	p_cache->Glyphs.push_back(glyph);

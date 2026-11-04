@@ -3,7 +3,9 @@ $project = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $source = [IO.File]::ReadAllText((Join-Path $project 'SourceCode\20_Resource\Font\FontLoader.cpp'), [Text.Encoding]::UTF8)
 $begin = $source.IndexOf('MyComPtr<ID3D12Resource> CreateAtlasPage(')
 $end = $source.IndexOf('std::map<int, FontLoader::FontCache>& Caches()', $begin)
-if ($begin -lt 0 -or $end -le $begin) { throw 'Font atlas factory not found' }
+$guardBegin = $source.IndexOf('class FontSelectionGuard final')
+$guardEnd = $source.IndexOf('MyComPtr<ID3D12Resource> CreateAtlasPage(', $guardBegin)
+if ($begin -lt 0 -or $end -le $begin -or $guardBegin -lt 0 -or $guardEnd -le $guardBegin) { throw 'Font atlas factory or GDI guard not found' }
 $comPtr = (Join-Path $project 'SourceCode\99_Utility\ComPtr\ComPtr.h').Replace('\', '/')
 $prefix = @'
 #include <stdexcept>
@@ -13,6 +15,13 @@ using HRESULT = int;
 #define IID_PPV_ARGS(x) x
 #include "COM_PTR_PATH"
 using UINT = unsigned int;
+using HDC = int;
+using HFONT = int;
+using HGDIOBJ = int;
+int cleanupOrder = 0;
+void SelectObject(HDC, HGDIOBJ) { cleanupOrder = cleanupOrder * 10 + 1; }
+void DeleteObject(HFONT) { cleanupOrder = cleanupOrder * 10 + 2; }
+void DeleteDC(HDC) { cleanupOrder = cleanupOrder * 10 + 3; }
 constexpr UINT ATLAS_W = 512, ATLAS_H = 512;
 constexpr int DXGI_FORMAT_R8G8B8A8_UNORM=1, D3D12_CPU_PAGE_PROPERTY_WRITE_BACK=2;
 constexpr int D3D12_MEMORY_POOL_L0=3, D3D12_HEAP_FLAG_NONE=0, D3D12_RESOURCE_STATE_GENERIC_READ=4;
@@ -50,12 +59,15 @@ int main() {
     if (live != 0) return 2;
     fail = true;
     try { auto page = CreateAtlasPage(&dx); return 3; } catch (const std::runtime_error&) {}
-    return live == 0 ? 0 : 4;
+    if (live != 0) return 4;
+    try { FontSelectionGuard guard{1, 2, 3}; throw std::runtime_error("test"); }
+    catch (const std::runtime_error&) {}
+    return cleanupOrder == 123 ? 0 : 5;
 }
 '@
 $temp = Join-Path $env:TEMP ('senzan-font-atlas-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp | Out-Null
-[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
+[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $source.Substring($guardBegin, $guardEnd - $guardBegin) + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vcvars = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC\Auxiliary\Build\vcvars64.bat' | Select-Object -First 1
 if (!$vcvars) { throw 'Visual C++ tools not found' }
