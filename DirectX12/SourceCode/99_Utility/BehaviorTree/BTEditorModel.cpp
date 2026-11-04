@@ -63,7 +63,7 @@ std::string BTValidateModel(const BTTreeModel& Model)
 		const std::string id = stack.back();
 		stack.pop_back();
 
-		if (visited.contains(id)) { return "循環参照があります: " + id; }
+		if (visited.contains(id)) { return "重複または循環参照があります: " + id; }
 		visited.insert(id);
 
 		const BTNodeDesc* p_node = Model.Find(id);

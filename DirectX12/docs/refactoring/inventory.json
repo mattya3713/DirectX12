@@ -6229,11 +6229,13 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
+        "Repeated node reported as duplicate or cycle; existing lifetime tests pass Debug/Release and Debug ClCompile passed",
         "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors",
         "Non-comment code unchanged; BOM and diff check passed",
         "Corrected stale claims: Root falls through to limit 8; validation does not reject unknown types"
       ],
       "commits": [
+        "subject: BT検証の重複参照表示を明確化",
         "51bc586"
       ],
       "exceptions": [

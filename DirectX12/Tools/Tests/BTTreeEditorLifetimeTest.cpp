@@ -114,5 +114,11 @@ int main()
 	if (parsing.ToJson() != parsing_before) { return 24; }
 	parsing.FromJson({ { "root", "empty" } });
 	if (parsing.RootId != "empty" || !parsing.Nodes.empty()) { return 25; }
+	BTTreeModel repeated{};
+	repeated.RootId = repeated.AddNode("Sequence", "root");
+	const std::string repeat_child = repeated.AddNode("Action", "child");
+	repeated.Find(repeated.RootId)->Children = { repeat_child, repeat_child };
+	const std::string repeat_error = BTValidateModel(repeated);
+	if (repeat_error.find("重複または循環") == std::string::npos) { return 26; }
 	return 0;
 }
