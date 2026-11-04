@@ -181,57 +181,51 @@ protected:
 	}
 
 private:
-	StateMachine<Player> m_StateMachine;					// 現在ステートの保持・更新.
-	CapsuleCollider       m_ParryCollider;					// パリィ判定専用(m_DamageColliderとは別物. Parry中のみ有効).
-	DirectX::XMFLOAT3    m_MoveVec;	// 現フレームの移動ベクトル.
-	DirectX::XMFLOAT3    m_KnockBackVelocity;	// ノックバック初速(OnDamagedが計算し、KnockBack Stateが消費する).
-	float                m_RunMoveSpeed;				// 走り移動速度(単位/秒).
+	StateMachine<Player> m_StateMachine;  // ステートの保持・更新.
+	CapsuleCollider m_ParryCollider;      // パリィ判定専用.
+
+	DirectX::XMFLOAT3 m_MoveVec;          // 現フレームの移動ベクトル.
+	DirectX::XMFLOAT3 m_KnockBackVelocity; // ノックバック初速.
+	float m_RunMoveSpeed;                 // 走り移動速度(単位/秒).
 #if _DEBUG
-	bool                 m_IsRunAutoAnimSpeed;		// 走りアニメの自動連動(既定true).
-	float                m_RunManualAnimSpeed;		// 走りアニメの手動倍率.
-	float                m_DebugRunAnimSpeed;		// Runが最後に適用した再生倍率(表示用).
+	bool  m_IsRunAutoAnimSpeed; // 走りアニメ速度の自動連動.
+	float m_RunManualAnimSpeed; // 手動倍率.
+	float m_DebugRunAnimSpeed;  // 適用済み倍率の表示用.
 #endif
-	PlayerState::eID     m_CurrentStateID;	// 現在ステートID(デバッグ表示用).
-	Boss* m_pJustDodgeCounterTarget; // 非所有. 参照前に現Serviceとの一致を確認する.
-	float m_JustDodgeCounterElapsed;
-	bool m_IsJustDodgeCounterPending;
-	AttackIdentity m_LastParriedAttack;
-	std::uint32_t m_LastParriedAttackEndId;
-	std::map<const ColliderBase*, std::uint32_t> m_ProcessedHitAttackIds;	// 相手コライダーごとに最後にヒット判定した攻撃の有効化ID(同一スイングの重複加算防止).
-	// モデル正面軸のズレ補正角(度). player.msknは-Z正面のため既定で180.
-	// 描画時の向き補正はReleaseでも必要なため、調整用のGetter/SetterのみDEBUG限定にしてメンバは常に持つ.
-	float m_ModelFrontOffsetDeg;
+	PlayerState::eID m_CurrentStateID; // 現在ステートID.
+	Boss* m_pJustDodgeCounterTarget;    // 非所有. 参照前に現Serviceとの一致を確認する.
+	float m_JustDodgeCounterElapsed;  // 回避反撃演出の経過時間.
+	bool m_IsJustDodgeCounterPending; // 回避反撃演出の待機中.
+
+	AttackIdentity m_LastParriedAttack;     // 最後にパリィした攻撃.
+	std::uint32_t m_LastParriedAttackEndId; // パリィで無効化する攻撃IDの終端.
+	std::map<const ColliderBase*, std::uint32_t> m_ProcessedHitAttackIds; // 相手ごとの処理済み攻撃ID.
+
+	float m_ModelFrontOffsetDeg; // モデル正面の補正角(度). player.msknは-Z正面.
 
 	// 回避入りの表示のみを補償する. 判定用Transformには反映しない.
-	bool  m_IsDodgeYawCompare;
-	float m_DodgeYawOffsetRad;
-	float m_DodgeYawSeedRad;
-	float m_DodgeYawElapsedSec;
+	bool  m_IsDodgeYawCompare;  // 補正の有効状態.
+	float m_DodgeYawOffsetRad;   // 表示用の補正角(ラジアン).
+	float m_DodgeYawSeedRad;     // 補正開始時の角度(ラジアン).
+	float m_DodgeYawElapsedSec;  // 補正開始からの経過時間(秒).
 
-	// 走りから攻撃へつなぐときの足沈み込みを防ぐ.
-	bool m_IsCombatFootClearanceCompare;
-	// 直前の遷移がRun→AttackCombo_0だったか(その遷移のブレンド中だけ補正する).
-	bool m_IsRunAttackFootClearance;
-	// 直前の遷移がIdle→Runだったか(そのクロスフェード中だけ補正する).
-	bool m_IsIdleRunFootClearance;
-	// 直前の遷移がRun→Idleだったか(そのクロスフェード中だけ補正する).
-	bool m_IsRunIdleFootClearance;
-	// Idle→Runの足沈み込み補正(環境変数で無効化できる).
-	bool m_IsRunEntryClearanceCompare;
-	// Run→Idleの足沈み込み補正(環境変数で無効化できる).
-	bool m_IsRunStopClearanceCompare;
-
+	bool m_IsCombatFootClearanceCompare; // 走りから攻撃への足沈み補正.
+	bool m_IsRunAttackFootClearance;     // 直前の遷移がRunからAttack.
+	bool m_IsIdleRunFootClearance;       // 直前の遷移がIdleからRun.
+	bool m_IsRunIdleFootClearance;       // 直前の遷移がRunからIdle.
+	bool m_IsRunEntryClearanceCompare;   // IdleからRunへの足沈み補正.
+	bool m_IsRunStopClearanceCompare;    // RunからIdleへの足沈み補正.
 #if _DEBUG
-	bool m_FootIKDebugEnabled;
+	bool m_FootIKDebugEnabled; // 足IKの有効状態(デバッグ用).
 #endif
 
-	int   m_Combo;		// 現在のコンボ数.
-	float m_CurrentUltValue;	// 必殺ゲージ(現在値).
-	float m_MaxUltValue;	// 必殺ゲージ(最大値).
+	int   m_Combo;           // 現在のコンボ数.
+	float m_CurrentUltValue; // 必殺ゲージの現在値.
+	float m_MaxUltValue;     // 必殺ゲージの最大値.
 
-	// パリィ成立時のリアクション目標(CombatCoordinatorが設定、PlayerState::Parryが消費する).
-	bool              m_HasParryReactionTarget;
-	DirectX::XMFLOAT3 m_ParryReactionTargetPos;
-	float             m_ParryReactionTargetYawDeg;
-	float             m_ParryReactionDuration;
+	// パリィ成立時のリアクション目標(CombatCoordinatorが設定し、Parryが消費する).
+	bool m_HasParryReactionTarget;               // 目標の有無.
+	DirectX::XMFLOAT3 m_ParryReactionTargetPos; // 目標位置.
+	float m_ParryReactionTargetYawDeg;           // 目標の向き(度).
+	float m_ParryReactionDuration;               // リアクション時間(秒).
 };
