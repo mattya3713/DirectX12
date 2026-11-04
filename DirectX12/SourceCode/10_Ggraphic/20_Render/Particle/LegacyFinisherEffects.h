@@ -188,6 +188,17 @@ public:
 		return count;
 	}
 
+	/**********************************************************
+	* @brief      : 指定素材の頂点を書き出す.
+	* @param[in]  : Material    素材の種類.
+	* @param[out] : Positions   位置の出力先.
+	* @param[out] : Uvs         UVの出力先.
+	* @param[out] : Colors      色の出力先.
+	* @param[in]  : CameraRight カメラの右方向.
+	* @param[in]  : CameraUp    カメラの上方向.
+	* @return     : std::size_t  書き出した頂点数.
+	**********************************************************/
+	// 出力先は同じ長さで、CountQuadsの4倍以上が必要.
 	std::size_t WriteQuads(Texture Material, std::span<DirectX::XMFLOAT3> Positions,
 		std::span<DirectX::XMFLOAT2> Uvs, std::span<DirectX::XMFLOAT4> Colors,
 		const DirectX::XMFLOAT3& CameraRight, const DirectX::XMFLOAT3& CameraUp) const noexcept
