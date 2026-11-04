@@ -38,7 +38,7 @@ public:
 		, m_IsStarted      { false }
 		, m_FinalTriggered { false }
 		, m_SecondBorn     { false }
-		, m_FinishTriggered{ false }
+		, m_FinishTriggered { false }
 	{
 	}
 
@@ -51,6 +51,7 @@ public:
 	bool Start(const DirectX::XMFLOAT3& Position, float WorldUnitScale) noexcept
 	{
 		if (!ValidSpawn(Position, WorldUnitScale)) { return false; }
+		// 前回の発生状態を戻す.
 		m_Position = Position;
 		m_Unit = WorldUnitScale;
 		m_Elapsed = 0.0f;
@@ -63,6 +64,7 @@ public:
 		m_FinishPosition = {};
 		m_FinishBirth = 0.0f;
 		m_Random = 0x6d2b79f5u;
+		// 開始時の光線とリングを用意する.
 		float birth = 0.0f;
 		for (Beam& beam : m_Beams) {
 			beam.Birth = birth;
@@ -76,6 +78,7 @@ public:
 			ring.Rotation = { Radians(Random(181.2f, 356.0f)), Radians(Random(-360.0f, 360.0f)), 0.0f };
 			birth += Random(0.00001f, 6.10001f);
 		}
+		// 最終斬撃のリングと粒子を用意する.
 		for (FinalSamples& final : m_Finals) {
 			for (std::size_t i = 0; i < final.Rings.size(); ++i) {
 				const bool red = i >= 10;
@@ -150,6 +153,11 @@ public:
 		return count;
 	}
 
+	/**********************************************************
+	* @brief     : 経過時間を更新する.
+	* @param[in] : Seconds 開始からの経過時間(秒).
+	**********************************************************/
+	// 時間を戻す指定は受け付けない.
 	void SetElapsed(float Seconds) noexcept
 	{
 		if (!m_IsStarted || !std::isfinite(Seconds) || Seconds < 0.0f || Seconds < m_Elapsed) { return; }
@@ -166,6 +174,7 @@ public:
 		return CountQuads(Texture::Laser) != 0 || CountQuads(Texture::Aurora) != 0 || CountQuads(Texture::Particle) != 0;
 	}
 
+	// 素材ごとに描画する四角形の数を求める.
 	std::size_t CountQuads(Texture Material) const noexcept
 	{
 		if (!m_IsStarted) { return 0; }
