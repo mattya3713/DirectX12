@@ -80,7 +80,7 @@ public:
 
 public: // Getter・Setter.
 
-	// 移動ベクトルの設定(ワールド空間、Y成分は常に0).
+	// 移動ベクトルの設定(ワールド空間).
 	const DirectX::XMFLOAT3& GetMoveVec() const noexcept { return m_MoveVec; }
 	void SetMoveVec(const DirectX::XMFLOAT3& MoveVec, PlayerAccess::MovementKey) noexcept { m_MoveVec = MoveVec; }
 
