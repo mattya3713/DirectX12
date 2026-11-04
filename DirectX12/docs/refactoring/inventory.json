@@ -4085,12 +4085,12 @@
         "SkinSlot",
         "TimedKey"
       ],
-      "discovery": "Data roles, aggregate initialization, bone lookup and parent sentinel reviewed; remaining field comments and legacy callers require review",
+      "discovery": "Legacy header now forwards to canonical MMdl skeleton definitions, eliminating conflicting XSkeleton types",
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["Non-comment code identical; standalone Debug header compile and missing bone lookup passed; project Debug/Release ClCompile does not compile these excluded legacy files"],
-      "commits": ["subject: Xモデル骨格データの説明を整理", "subject: Xモデル骨格の親番号と項目を整理"],
-      "exceptions": ["Aggregate initializers retained; Debug/Release standalone checks verify defaults and bone lookup; excluded XActor and XMesh callers not compiled; model rendering and link not verified"]
+      "commits": ["subject: Xモデル骨格データの説明を整理", "subject: Xモデル骨格の親番号と項目を整理", "subject: 旧X骨格を共有定義に統一"],
+      "exceptions": ["Legacy and current headers together reproduced C2011 before fix; Debug/Release compatibility test passes after fix. XActor and XMesh remain excluded from project build and uncompiled; runtime behavior, rendering and link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/20_Resource/Font/FontLoader.h",
