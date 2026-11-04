@@ -66,11 +66,13 @@ namespace {
 }
 
 #if _DEBUG
+// 戦闘ステートの取得.
 const PlayerState::Combat* Player::GetDebugCombatState() const noexcept
 {
 	return dynamic_cast<const PlayerState::Combat*>(m_StateMachine.GetDebugCurrentState());
 }
 
+// 再生中のアニメーション名の取得.
 const std::string* Player::GetDebugAnimationClip() const noexcept
 {
 	const MmdlActor* p_actor = GetMmdlActor();
@@ -81,6 +83,7 @@ const std::string* Player::GetDebugAnimationClip() const noexcept
 }
 #endif
 
+// 初期化.
 Player::Player()
 	: m_StateMachine                  { this }
 	, m_ParryCollider                 { &GetTransform() }
@@ -166,6 +169,7 @@ Player::Player()
 	ChangeState(PlayerState::eID::Idle);
 }
 
+// 終了.
 Player::~Player()
 {
 	if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>())
@@ -174,31 +178,37 @@ Player::~Player()
 	}
 }
 
+// ジャスト回避の残像を描画.
 void Player::DrawJustDodgeAfterimages()
 {
 	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->DrawAfterimages(); }
 }
 
+// ジャスト回避の残像を開始.
 void Player::StartJustDodgeAfterimages() noexcept
 {
 	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->StartAfterimages(1.25f); }
 }
 
+// 必殺技の残像を開始.
 void Player::StartFinisherAfterimages(float Duration) noexcept
 {
 	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->StartFinisherAfterimages(Duration); }
 }
 
+// 必殺技の残像発生を設定.
 void Player::SetFinisherAfterimageEmission(bool Enabled) noexcept
 {
 	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->SetFinisherAfterimageEmission(Enabled); }
 }
 
+// 残像を消去.
 void Player::ClearJustDodgeAfterimages() noexcept
 {
 	if (MmdlActor* p_actor = GetMmdlActor()) { p_actor->ClearAfterimages(); }
 }
 
+// ジャスト回避後の反撃演出を開始.
 void Player::StartJustDodgeCounterEffect(Boss* pTarget) noexcept
 {
 	ClearJustDodgeCounterEffect();
@@ -209,6 +219,7 @@ void Player::StartJustDodgeCounterEffect(Boss* pTarget) noexcept
 	m_IsJustDodgeCounterPending = true;
 }
 
+// 反撃演出を消去.
 void Player::ClearJustDodgeCounterEffect() noexcept
 {
 	m_pJustDodgeCounterTarget = nullptr;
@@ -217,6 +228,7 @@ void Player::ClearJustDodgeCounterEffect() noexcept
 	if (ParticleSystem* p_particles = ServiceLocator::Get<ParticleSystem>()) { p_particles->ClearLegacyDodgeWave(); }
 }
 
+// 反撃演出を更新.
 void Player::UpdateJustDodgeCounterEffect()
 {
 	if (!m_IsJustDodgeCounterPending) { return; }
@@ -264,6 +276,7 @@ void Player::UpdateJustDodgeCounterEffect()
 }
 
 #if _DEBUG
+// 残像のデバッグ情報を取得.
 bool Player::TryGetAfterimageDebugSample(size_t Slot, unsigned int& Serial, DirectX::XMFLOAT3& Position,
 	float& Alpha, std::uint64_t& CpuPoseHash, std::uint64_t& UploadPoseHash) const noexcept
 {
@@ -274,6 +287,7 @@ bool Player::TryGetAfterimageDebugSample(size_t Slot, unsigned int& Serial, Dire
 }
 #endif
 
+// 更新.
 void Player::Update()
 {
 	if (m_IsDodgeYawCompare) { UpdateDodgeYawCompare(); }
@@ -335,6 +349,7 @@ void Player::Update()
 	}
 }
 
+// 被弾とパリィの判定位置を更新.
 void Player::UpdateDamageColliderPose()
 {
 	DirectX::XMFLOAT3 offset{ 0.0f, 1.0f, 0.0f };
@@ -361,6 +376,7 @@ void Player::UpdateDamageColliderPose()
 	m_ParryCollider.SetPositionOffset(offset);
 }
 
+// 回避時の表示角度を更新.
 void Player::UpdateDodgeYawCompare()
 {
 	const float dt = GameTime::GetDeltaTime();
@@ -380,6 +396,7 @@ void Player::UpdateDodgeYawCompare()
 	}
 }
 
+// 描画用の姿勢を取得.
 Transform Player::GetMeshWorldTransform() const
 {
 	Transform drawn_transform = GetTransform();
@@ -388,6 +405,7 @@ Transform Player::GetMeshWorldTransform() const
 	return drawn_transform;
 }
 
+// 描画.
 void Player::Draw()
 {
 
@@ -395,6 +413,7 @@ void Player::Draw()
 }
 
 #if _DEBUG
+// 判定形状を描画.
 void Player::DrawDebugColliders() const
 {
 	Character::DrawDebugColliders();
@@ -403,6 +422,7 @@ void Player::DrawDebugColliders() const
 }
 #endif
 
+// 被弾時の処理.
 void Player::OnDamaged(const HitEvent& Event)
 {
 	// 被弾すると勢い(コンボ)はリセットされるが、必殺ゲージは保持する
@@ -447,6 +467,7 @@ void Player::OnDamaged(const HitEvent& Event)
 	ChangeState(PlayerState::eID::KnockBack);
 }
 
+// 攻撃命中時の処理.
 void Player::ProcessAttackHits()
 {
 	// 両方の攻撃判定から命中を集計する.
@@ -529,6 +550,7 @@ void Player::ProcessAttackHits()
 	}
 }
 
+// ステートを変更.
 void Player::ChangeState(PlayerState::eID Id)
 {
 	const PlayerState::eID previous = m_CurrentStateID;
