@@ -3700,7 +3700,8 @@
       "discovery": "Bone position coordinate space and direct callers reviewed; remaining declarations and processing require review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Bone hierarchy transforms exclude actor world matrix; MeshObject applies its world transform and direct Player/Boss and MotionCompare callers use model space; Debug/Release x64 ClCompile passed after comment correction", "Model-space accessor and storage renamed together with direct callers; Debug/Release x64 ClCompile passed"],
+      "verification": [
+        "Material upload copied 256 bytes from a smaller object; guard-page test reproduced prior overread and verified bounded copy with zero padding. GPU execution not verified.","Bone hierarchy transforms exclude actor world matrix; MeshObject applies its world transform and direct Player/Boss and MotionCompare callers use model space; Debug/Release x64 ClCompile passed after comment correction", "Model-space accessor and storage renamed together with direct callers; Debug/Release x64 ClCompile passed"],
       "commits": ["subject: ボーン位置の座標系の説明を修正", "subject: モデル座標のボーン取得名を整理"],
       "exceptions": ["Full MmdlActor review, game runtime and link not yet verified"]
     },
@@ -3969,7 +3970,8 @@
       "discovery": "VMD frame interval selection used integer-truncated time, causing held or extrapolated poses; changed to use fractional time. Remaining actor requires review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["VMDFrameSamplerTest checks empty, single-key, boundary and fractional frame intervals in Debug/Release; project Debug/Release ClCompile passed"],
+      "verification": [
+        "Material upload copied 256 bytes from a smaller object; guard-page test reproduced prior overread and verified bounded copy with zero padding. GPU execution not verified.","VMDFrameSamplerTest checks empty, single-key, boundary and fractional frame intervals in Debug/Release; project Debug/Release ClCompile passed"],
       "commits": ["subject: VMD再生のフレーム間補間を修正"],
       "exceptions": ["Runtime animation and visual smoothness not tested; remaining actor logic, full link and GPU behavior require review"]
     },
@@ -4087,9 +4089,9 @@
         "XActor"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
+      "verification": ["Material upload copied 256 bytes from a smaller object; guard-page test reproduced prior overread and verified bounded copy with zero padding. GPU execution not verified."],
       "commits": [],
       "exceptions": []
     },

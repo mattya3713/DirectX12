@@ -599,7 +599,9 @@ void PMXActor::CreateResources()
 		gpuMaterial.Ambient = material.Ambient;
 		gpuMaterial.UseSphereMap = material.Textures.UseSphereMap ? 1.f : 0.f; // スフィアマップの使用フラグ
 		gpuMaterial.UseToonMap = material.Textures.UseToonMap ? 1.f : 0.f; // トゥーン計算の使用フラグ
-		std::memcpy(pMappedMaterialUpload + i * MaterialBufferSizeAligned, &gpuMaterial, Model::GPU_MATERIAL_SIZE);
+		// 定数バッファの余白を初期化する.
+		std::memset(pMappedMaterialUpload + i * MaterialBufferSizeAligned, 0, MaterialBufferSizeAligned);
+		std::memcpy(pMappedMaterialUpload + i * MaterialBufferSizeAligned, &gpuMaterial, sizeof(gpuMaterial));
 
 		// テクスチャロード(パス自体はパーサーが解決済み).
 		// トゥーンテクスチャ: パスが無い場合はレンダラーのデフォルト(黒)を使う.

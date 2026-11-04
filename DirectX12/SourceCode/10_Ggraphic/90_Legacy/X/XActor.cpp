@@ -365,7 +365,9 @@ void XActor::CreateResources()
 		gpu_material.Ambient       = material.Ambient;
 		gpu_material.UseSphereMap  = 0.0f; // .xファイルにスフィアマップの概念は無い.
 		gpu_material.UseToonMap    = 0.0f; // .xファイルにトゥーン規格は無い.
-		std::memcpy(p_mapped_material_upload + i * material_buffer_size_aligned, &gpu_material, Model::GPU_MATERIAL_SIZE);
+		// 定数バッファの余白を初期化する.
+		std::memset(p_mapped_material_upload + i * material_buffer_size_aligned, 0, material_buffer_size_aligned);
+		std::memcpy(p_mapped_material_upload + i * material_buffer_size_aligned, &gpu_material, sizeof(gpu_material));
 
 		m_pTextureResource[i] = LoadTexture(material.Textures.BaseTexture.string());
 

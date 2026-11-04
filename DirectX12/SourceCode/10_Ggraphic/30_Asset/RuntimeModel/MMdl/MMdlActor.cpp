@@ -4235,7 +4235,9 @@ void MmdlActor::CreateResources()
 		gpu_material.UseToonMap    = material.Textures.UseToonMap ? 1.0f : 0.0f;
 		if (p_mapped_material_upload)
 		{
-			std::memcpy(p_mapped_material_upload + i * material_buffer_size_aligned, &gpu_material, Model::GPU_MATERIAL_SIZE);
+			// 定数バッファの余白を初期化する.
+			std::memset(p_mapped_material_upload + i * material_buffer_size_aligned, 0, material_buffer_size_aligned);
+			std::memcpy(p_mapped_material_upload + i * material_buffer_size_aligned, &gpu_material, sizeof(gpu_material));
 		}
 
 		if (!m_pTextureResource[i])
