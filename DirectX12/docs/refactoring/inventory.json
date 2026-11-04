@@ -4823,9 +4823,9 @@
       "discovery": "Preset validation, constructor and save failure handling reviewed; remaining declarations require review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Debug/Release standalone extraction of preset validation checks valid and invalid names and injected allocation failure; project Debug/Release ClCompile passed"],
-      "commits": ["subject: 戦闘調整プリセット検証の例外指定を修正", "subject: 戦闘調整エディターの初期化を整理", "subject: 戦闘調整プリセット保存失敗を通知"],
-      "exceptions": ["Standalone test extracts the helper; full UI, game runtime and link remain unverified", "Other declarations, editor UI behavior, and full link still need review; constructor extraction test checks default closed state and copy prohibition; save failure display not verified in live UI"]
+      "verification": ["Debug/Release standalone extraction of preset validation checks valid and invalid names and injected allocation failure; project Debug/Release ClCompile passed", "CombatTuningRuleConsistencyTest compares every editor rule against load-time clamping for boundaries, interior values and NaN in Debug/Release"],
+      "commits": ["subject: 戦闘調整プリセット検証の例外指定を修正", "subject: 戦闘調整エディターの初期化を整理", "subject: 戦闘調整プリセット保存失敗を通知", "subject: 戦闘調整エディタと読込の範囲を照合"],
+      "exceptions": ["Standalone test extracts the helper; full UI, game runtime and link remain unverified", "Other declarations, editor UI behavior, and full link still need review; constructor extraction test checks default closed state and copy prohibition; save failure display not verified in live UI", "Editor sanitization replaces infinity with defaults, while most load-time clamps use bounds; non-finite JSON values are not valid JSON and this existing difference remains"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/CutSceneEditor.h",
