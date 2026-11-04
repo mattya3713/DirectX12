@@ -169,7 +169,7 @@ void PostProcessPipeline::CreateRootSignatureAndPso()
 		signature->GetBufferPointer(), signature->GetBufferSize(),
 		IID_PPV_ARGS(m_pRootSignature.ReleaseAndGetAddressOf()));
 
-	// ===== シェーダーコンパイルとPSO作成 =====
+	// シェーダーとPSOを作成.
 	struct PassShader
 	{
 		LPCSTR Entry;
@@ -284,7 +284,7 @@ void PostProcessPipeline::Apply()
 	ID3D12GraphicsCommandList* cmd_list = m_pDx12->GetCommandList().Get();
 	ID3D12Device* const p_device = m_pDx12->GetDevice().Get();
 
-	// ===== 中間ターゲット整合チェック(リサイズ時はGPU完了待ちの上で作り直す) =====
+	// リサイズ時はGPUの完了を待って中間ターゲットを作り直す.
 	DXGI_SWAP_CHAIN_DESC1 swap_desc{};
 	MyAssert::IsFailed(_T("PostProcess: スワップチェーン情報の取得"),
 		&IDXGISwapChain4::GetDesc1, m_pDx12->GetSwapChain().Get(), &swap_desc);
@@ -293,7 +293,6 @@ void PostProcessPipeline::Apply()
 	const UINT target_h = std::max(1u, swap_desc.Height / kTargetSizeDivisor);
 	if (target_w != m_TargetWidth || target_h != m_TargetHeight)
 	{
-		// リサイズはレアイベントのため、GPU完了を待ってから作り直す(数フレームに1度のヒッチは許容).
 		m_pDx12->WaitForGPU();
 		CreateIntermediateTargets(target_w, target_h);
 	}
@@ -301,7 +300,7 @@ void PostProcessPipeline::Apply()
 	ID3D12Resource* const p_scene = m_pDx12->GetSceneColorBuffer();
 	if (!p_scene) { return; }
 
-	// ===== シーンカラー→SRV状態へ遷移し、毎フレームSRVを張り直す =====
+	// シーンカラーを読み取り状態にする.
 	{
 		const auto to_srv = CD3DX12_RESOURCE_BARRIER::Transition(p_scene,
 			D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
@@ -346,7 +345,7 @@ void PostProcessPipeline::Apply()
 	srv_desc.Texture2D.MipLevels = m_pWhiteTex->GetDesc().MipLevels;
 	p_device->CreateShaderResourceView(m_pWhiteTex.Get(), &srv_desc, srv_white);
 
-	// ===== バックバッファをレンダーターゲットへ(ImGui描画前の準備も兼ねる) =====
+	// バックバッファを描画状態にする.
 	{
 		const auto to_rt = CD3DX12_RESOURCE_BARRIER::Transition(
 			m_pDx12->GetBackBuffer(m_pDx12->GetFrameIndex()),
@@ -356,7 +355,7 @@ void PostProcessPipeline::Apply()
 
 	auto backbuffer_rtv = m_pDx12->GetBackBufferRtvHandle(m_pDx12->GetFrameIndex());
 
-	// ===== 共通ステート =====
+	// 各パスで共通の描画状態を設定.
 	cmd_list->SetGraphicsRootSignature(m_pRootSignature.Get());
 	// 描画中のヒープを設定する.
 	ID3D12DescriptorHeap* pp_heaps[] = { m_pSrvHeap.Get() };
@@ -393,7 +392,7 @@ void PostProcessPipeline::Apply()
 		cmd_list->DrawInstanced(3, 1, 0, 0);
 	};
 
-	// ===== GPU側ディスクリプタ(パス入力) =====
+	// 各パスの入力を設定.
 	CD3DX12_GPU_DESCRIPTOR_HANDLE gpu_scene(m_pSrvHeap->GetGPUDescriptorHandleForHeapStart());
 	gpu_scene.Offset(frame_srv_offset, srv_size);
 	CD3DX12_GPU_DESCRIPTOR_HANDLE gpu_bright(gpu_scene); gpu_bright.Offset(1, srv_size);
@@ -401,10 +400,9 @@ void PostProcessPipeline::Apply()
 	CD3DX12_GPU_DESCRIPTOR_HANDLE gpu_blur_b(gpu_scene); gpu_blur_b.Offset(3, srv_size);
 	CD3DX12_GPU_DESCRIPTOR_HANDLE gpu_white(gpu_scene);  gpu_white.Offset(4, srv_size);
 
-	// ===== Pass 1: 輝度抽出(シーン→bright) =====
+	// 輝度を抽出.
 	{
-		// 中間ターゲットはPIXEL_SHADER_RESOURCE状態で保持しているため、書き込む直前にRTへ遷移させる
-		// (この遷移が無いままRTVとして描くと、後段の「RENDER_TARGETから戻す」バリアと状態が食い違う).
+		// 描き込み前にレンダーターゲットへ遷移.
 		const auto to_rt = CD3DX12_RESOURCE_BARRIER::Transition(m_pBrightTexture.Get(),
 			D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
 		cmd_list->ResourceBarrier(1, &to_rt);
@@ -414,15 +412,14 @@ void PostProcessPipeline::Apply()
 			gpu_scene, gpu_white, m_Threshold, 0.0f, 0.0f, 0.0f);
 	}
 
-	// 次のパスがbrightをサンプルするため、書き終えた直後にSRVへ戻す
-	// (書き込み対象のまま読むと同一リソースがRTVとSRVで同時バインドされ、GPUフォルトになる).
+	// 次のパスで読むためSRVへ戻す.
 	{
 		const auto to_srv = CD3DX12_RESOURCE_BARRIER::Transition(m_pBrightTexture.Get(),
 			D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 		cmd_list->ResourceBarrier(1, &to_srv);
 	}
 
-	// ===== Pass 2: ガウシアンブラー水平(bright→blurA) =====
+	// 横方向にブラー.
 	{
 		const auto to_rt = CD3DX12_RESOURCE_BARRIER::Transition(m_pBlurTempA.Get(),
 			D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
@@ -441,7 +438,7 @@ void PostProcessPipeline::Apply()
 		cmd_list->ResourceBarrier(1, &to_srv);
 	}
 
-	// ===== Pass 3: ガウシアンブラー垂直(blurA→blurB) =====
+	// 縦方向にブラー.
 	{
 		const auto to_rt = CD3DX12_RESOURCE_BARRIER::Transition(m_pBlurTempB.Get(),
 			D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
@@ -460,7 +457,7 @@ void PostProcessPipeline::Apply()
 		cmd_list->ResourceBarrier(1, &to_srv);
 	}
 
-	// ===== Pass 4: 合成(シーン+Bloom→バックバッファ) =====
+	// シーンとBloomを合成.
 	{
 		float circle_radius = 0.0f;
 		float circle_mode = 0.0f;
