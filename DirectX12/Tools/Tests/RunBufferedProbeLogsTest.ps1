@@ -41,6 +41,13 @@ int main() {
     }
     if (Read(dir / "states.csv") != "first\nsecond\n" || Read(dir / "realtime.csv") != "time\n") return 3;
     try { BufferedProbeLogs logs(dir / "missing", false); return 4; } catch (const std::runtime_error&) {}
+    {
+        BufferedProbeLogs logs(dir, false);
+        logs.Stream(Target::FeetWorld) << "after-error\n";
+        logs.Stream(Target::States).setstate(std::ios::badbit);
+        try { logs.Finish(); return 5; } catch (const std::runtime_error&) {}
+    }
+    if (Read(dir / "feet_world.csv") != "feet\nafter-error\n") return 6;
     return 0;
 }
 '@

@@ -263,24 +263,14 @@ class PlayerAnimationProbeScene final : public SceneBase
 		}
 		~BufferedProbeLogs() noexcept
 		{
-			bool failed = false;
-			CloseAndCheck(m_States, failed);
-			CloseAndCheck(m_FeetWorld, failed);
-			CloseAndCheck(m_GameplayCamera, failed);
-			CloseAndCheck(m_Realtime, failed);
-			if (failed) {
+			if (!CloseAll()) {
 				OutputDebugStringA("SENZAN_PLAYER_PROBE_BUFFERED_LOGS flush or close failed\n");
 				std::fprintf(stderr, "SENZAN_PLAYER_PROBE_BUFFERED_LOGS flush or close failed\n");
 			}
 		}
 		void Finish()
 		{
-			bool failed = false;
-			CloseAndCheck(m_States, failed);
-			CloseAndCheck(m_FeetWorld, failed);
-			CloseAndCheck(m_GameplayCamera, failed);
-			CloseAndCheck(m_Realtime, failed);
-			if (failed) { throw std::runtime_error("Buffered probe log completion failed"); }
+			if (!CloseAll()) { throw std::runtime_error("Buffered probe log completion failed"); }
 		}
 		BufferedProbeLogs(const BufferedProbeLogs&) = delete;
 		BufferedProbeLogs& operator=(const BufferedProbeLogs&) = delete;
@@ -301,6 +291,17 @@ class PlayerAnimationProbeScene final : public SceneBase
 			if (!Stream(Target)) { throw std::runtime_error(std::string("Buffered probe log write failed: ") + FileName(Target)); }
 		}
 	private:
+		// 開いたログをすべて閉じる.
+		bool CloseAll() noexcept
+		{
+			bool failed = false;
+			CloseAndCheck(m_States, failed);
+			CloseAndCheck(m_FeetWorld, failed);
+			CloseAndCheck(m_GameplayCamera, failed);
+			CloseAndCheck(m_Realtime, failed);
+			return !failed;
+		}
+
 		static void CloseAndCheck(std::ofstream& Stream, bool& Failed) noexcept
 		{
 			if (!Stream.is_open()) { return; }
