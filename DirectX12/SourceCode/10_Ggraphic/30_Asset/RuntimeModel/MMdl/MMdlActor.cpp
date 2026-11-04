@@ -629,7 +629,7 @@ MmdlActor::MmdlActor(const char* FilePath, MmdlRenderer& Renderer)
 
 MmdlActor::MmdlActor(const std::filesystem::path& FilePath, MmdlRenderer& Renderer)
 	: m_Renderer { Renderer }
-	, m_Dx12     { Renderer.m_pDx12 }
+	, m_Dx12     { Renderer.GetDirectX12() }
 	, m_spResource { AcquireResource(FilePath) }
 	, m_Skeleton { SelectSkeletonForCompare(m_spResource.get(), m_OwnedSkeleton) }
 {
@@ -695,7 +695,7 @@ MmdlActor::MmdlActor(const std::filesystem::path& FilePath, MmdlRenderer& Render
 
 MmdlActor::MmdlActor(std::shared_ptr<MmdlResource> Resource, MmdlRenderer& Renderer)
 	: m_Renderer { Renderer }
-	, m_Dx12     { Renderer.m_pDx12 }
+	, m_Dx12     { Renderer.GetDirectX12() }
 	, m_spResource { std::move(Resource) }
 	, m_Skeleton { SelectSkeletonForCompare(m_spResource.get(), m_OwnedSkeleton) }
 {

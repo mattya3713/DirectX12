@@ -13,7 +13,7 @@
 // PMXActor コンストラクタ
 PMXActor::PMXActor(const char* filepath, MmdlRenderer& renderer)
 	: m_pRenderer(renderer)
-	, m_pDx12(renderer.m_pDx12)
+	, m_pDx12(renderer.GetDirectX12())
 	, m_ModelData{}
 	, m_pTextureResource{}
 	, m_pSphResource{}

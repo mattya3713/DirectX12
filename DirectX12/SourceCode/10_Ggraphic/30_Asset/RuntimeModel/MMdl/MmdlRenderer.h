@@ -5,8 +5,6 @@
 
 // 前方宣言.
 class DirectX12;
-class PMXActor;
-class MmdlActor;
 
 /**********************************************************************************
 * @author    : mattya3713.
@@ -15,8 +13,6 @@ class MmdlActor;
 **********************************************************************************/
 class MmdlRenderer final
 {
-	friend PMXActor; // Legacy PMXActorが既存のRenderer内部DirectX12を利用するため.
-	friend MmdlActor;
 public:
 	explicit MmdlRenderer(DirectX12& dx12);
 	~MmdlRenderer();
@@ -36,6 +32,8 @@ public:
 	void BeginShadowPass();
 	// シャドウ深度パスを終了する(シャドウマップをSRV状態へ遷移しメインパスのレンダーターゲットを復帰させる).
 	void EndShadowPass();
+	// 描画デバイスの設定.
+	DirectX12& GetDirectX12() const noexcept { return m_pDx12; }
 	bool IsShadowPassActive() const noexcept { return m_IsShadowPass; }
 	// シャドウマップテクスチャの取得(Actorがピクセルシェーダー用SRVを作るのに使う. 未初期化時はnullptr).
 	ID3D12Resource* GetShadowMapResource() const noexcept { return m_pShadowMap.Get(); }
