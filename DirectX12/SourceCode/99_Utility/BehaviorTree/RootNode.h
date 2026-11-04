@@ -24,11 +24,11 @@ public:
 	}
 	~RootNode() noexcept override = default;
 
-	/**
-	 * @brief 子ツリーを生成して設定する.
-	 * @param Args : 子ノードのコンストラクタ引数.
-	 * @return 生成した子ノードへの参照。子の置換で無効になる.
-	 */
+	/**********************************************************
+	* @brief     : 子ツリーを生成して設定する.
+	* @param[in] : Args 子ノードのコンストラクタ引数.
+	* @return    : T&   生成した子への参照(子の置換で無効).
+	**********************************************************/
 	template<typename T, typename... TArgs>
 	T& AddChild(TArgs&&... Args)
 	{

@@ -4506,11 +4506,12 @@
         "RootNode"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "RootNode"
       ],
       "verification": [
+        "Variadic AddChild Doxygen format aligned; comment-stripped code unchanged",
         "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; BTDemoEnemy and BTTreeEditor root construction rebuilt",
         "All 4 original method bodies match after SetChild parameter rename and declaration reordering; empty owned child and base explicitly initialized",
         "Debug/Release CPU baseline/current comparisons each match 14 rows: null root, forwarding, owning replacement, child destruction, failed constructor preserving old child, Tick/Reset exception propagation and virtual destruction",
@@ -4520,6 +4521,7 @@
         "UTF-8 BOM and git diff --check passed; game link/runtime not verified"
       ],
       "commits": [
+        "subject: BTルートの子生成コメントを整える",
         "48a5781"
       ],
       "exceptions": [
