@@ -5085,7 +5085,7 @@
       "reviewed_classes": ["PlaytestRecorder"],
       "verification": ["Debug and Release x64 ClCompile exit 0 with no reported warnings; initial values preserved; no link or runtime verification", "CSV helper test passed for exact output, read-only write failure and consecutive exclusive saves; directory and close failures not simulated"],
       "commits": [],
-      "exceptions": ["CSV recording allocates each frame; performance not measured", "Declaration and definition ordering needs follow-up"]
+      "exceptions": ["CSV recording allocates each frame; performance not measured", "After a failed save, starting a new recording clears the unsaved lines; retry/preservation requires follow-up", "Event history is unbounded despite old 100-entry comment; display performance unmeasured"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/DebugBridge/DebugBridgeRegistry.h",

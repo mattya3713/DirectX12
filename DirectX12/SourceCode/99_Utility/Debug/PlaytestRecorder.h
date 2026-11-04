@@ -20,14 +20,18 @@ public:
 
 	// 記録開始/停止をトグルする(停止時にCSVへ保存する).
 	void Toggle();
-	bool IsRecording() const noexcept { return m_IsRecording; }
-	bool& OpenRef() noexcept { return m_IsOpen; } // 表示切替(Windowメニュー連動).
 
 	// 毎フレーム呼ぶ(MainScene::Updateの_DEBUGブロックから呼ぶ想定).
 	void Tick();
 
 	// ImGui表示(記録状態・イベント履歴・保存先).
 	void DrawImGui();
+
+	// 記録状態の取得.
+	bool IsRecording() const noexcept { return m_IsRecording; }
+
+	// 表示状態の取得.
+	bool& OpenRef() noexcept { return m_IsOpen; }
 
 private:
 	PlaytestRecorder();

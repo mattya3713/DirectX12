@@ -198,6 +198,44 @@ void PlaytestRecorder::Tick()
 	m_CsvLines.push_back(row.str());
 }
 
+// 記録画面を表示する.
+void PlaytestRecorder::DrawImGui()
+{
+	if (!m_IsOpen) { return; }
+	ImGui::SetNextWindowPos(ImVec2(20.0f, 480.0f), ImGuiCond_FirstUseEver);
+	if (!ImGui::Begin(IMGUI_JP("Playtest Recorder"), &m_IsOpen)) { ImGui::End(); return; }
+
+	ImGui::TextColored(
+		m_IsRecording ? ImVec4(1.0f, 0.3f, 0.3f, 1.0f) : ImVec4(0.6f, 0.6f, 0.6f, 1.0f),
+		m_IsRecording ? "[REC] %d frames (%.1fs)" : "[IDLE] (F9 to record)",
+		m_Frame, m_ElapsedTime);
+
+	if (ImGui::Button(m_IsRecording ? IMGUI_JP("停止して保存") : IMGUI_JP("記録開始")))
+	{
+		Toggle();
+	}
+
+	if (!m_LastSavePath.empty())
+	{
+		ImGui::TextUnformatted(IMGUI_JP("保存先: "));
+		ImGui::SameLine();
+		ImGui::TextUnformatted(m_LastSavePath.c_str());
+	}
+
+	ImGui::Separator();
+
+	// 状態遷移とHP変化の履歴を表示する.
+	// NOTE: BeginChildの第3引数はImGuiChildFlags. WindowFlagsは第4引数へ(誤渡しするとアサート).
+	ImGui::BeginChild("events", ImVec2(0.0f, 200.0f), ImGuiChildFlags_Border, ImGuiWindowFlags_HorizontalScrollbar);
+	for (auto it = m_Events.rbegin(); it != m_Events.rend(); ++it)
+	{
+		ImGui::TextUnformatted(it->c_str());
+	}
+	ImGui::EndChild();
+
+	ImGui::End();
+}
+
 // 記録をCSVへ保存する.
 bool PlaytestRecorder::SaveToCsv()
 {
@@ -229,44 +267,6 @@ bool PlaytestRecorder::SaveToCsv()
 	m_LastSavePath = path;
 	m_Events.push_back("SAVED: " + path);
 	return true;
-}
-
-// 記録画面を表示する.
-void PlaytestRecorder::DrawImGui()
-{
-	if (!m_IsOpen) { return; }
-	ImGui::SetNextWindowPos(ImVec2(20.0f, 480.0f), ImGuiCond_FirstUseEver);
-	if (!ImGui::Begin(IMGUI_JP("Playtest Recorder"), &m_IsOpen)) { ImGui::End(); return; }
-
-	ImGui::TextColored(
-		m_IsRecording ? ImVec4(1.0f, 0.3f, 0.3f, 1.0f) : ImVec4(0.6f, 0.6f, 0.6f, 1.0f),
-		m_IsRecording ? "[REC] %d frames (%.1fs)" : "[IDLE] (F9 to record)",
-		m_Frame, m_ElapsedTime);
-
-	if (ImGui::Button(m_IsRecording ? IMGUI_JP("停止して保存") : IMGUI_JP("記録開始")))
-	{
-		Toggle();
-	}
-
-	if (!m_LastSavePath.empty())
-	{
-		ImGui::TextUnformatted(IMGUI_JP("保存先: "));
-		ImGui::SameLine();
-		ImGui::TextUnformatted(m_LastSavePath.c_str());
-	}
-
-	ImGui::Separator();
-
-	// イベント履歴(直近100件. State遷移とHP変化を追える).
-	// NOTE: BeginChildの第3引数はImGuiChildFlags. WindowFlagsは第4引数へ(誤渡しするとアサート).
-	ImGui::BeginChild("events", ImVec2(0.0f, 200.0f), ImGuiChildFlags_Border, ImGuiWindowFlags_HorizontalScrollbar);
-	for (auto it = m_Events.rbegin(); it != m_Events.rend(); ++it)
-	{
-		ImGui::TextUnformatted(it->c_str());
-	}
-	ImGui::EndChild();
-
-	ImGui::End();
 }
 
 #endif // _DEBUG
