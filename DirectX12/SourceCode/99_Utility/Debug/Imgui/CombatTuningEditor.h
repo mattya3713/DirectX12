@@ -273,5 +273,6 @@ private:
 	// 直接入力による不正値の検出記録(空なら問題なし). リセット/保存/読込の操作で消える.
 	std::string m_InvalidInputLog; // 自動補正した項目の記録.
 	bool m_WasSaveBlocked; // 保存直前の再検証で弾いて保存しなかった場合の表示用.
+	bool m_WasSaveFailed;  // プリセットの保存に失敗した場合の表示用.
 	bool m_bOpen; // 表示中か(既定は非表示. 調整作業時だけWindowメニューから開く運用にする).
 };

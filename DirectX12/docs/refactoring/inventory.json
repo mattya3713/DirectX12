@@ -3005,7 +3005,7 @@
         "CombatTuning"
       ],
       "verification": [
-        "Verified non-comment code identical to HEAD; JSON keys and save/load behavior unchanged",
+        "Save checks stream state after close; CombatTuningSaveTest passed open failure and save/load roundtrip; mid-write failure not simulated",
         "BOM and diff check passed; JSON runtime and full link not verified"
       ],
       "commits": [
@@ -4788,12 +4788,12 @@
         "CombatTuningValidationReport",
         "PhaseRule"
       ],
-      "discovery": "Preset validation exception safety and class comments partially reviewed; UI and remaining declarations require review",
+      "discovery": "Preset validation, constructor and save failure handling reviewed; remaining declarations require review",
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["Debug/Release standalone extraction of preset validation checks valid and invalid names and injected allocation failure; project Debug/Release ClCompile passed"],
-      "commits": ["subject: 戦闘調整プリセット検証の例外指定を修正", "subject: 戦闘調整エディターの初期化を整理"],
-      "exceptions": ["Standalone test extracts the helper; full UI, game runtime and link remain unverified", "Other declarations, editor UI behavior, and full link still need review; constructor extraction test checks default closed state and copy prohibition"]
+      "commits": ["subject: 戦闘調整プリセット検証の例外指定を修正", "subject: 戦闘調整エディターの初期化を整理", "subject: 戦闘調整プリセット保存失敗を通知"],
+      "exceptions": ["Standalone test extracts the helper; full UI, game runtime and link remain unverified", "Other declarations, editor UI behavior, and full link still need review; constructor extraction test checks default closed state and copy prohibition; save failure display not verified in live UI"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/CutSceneEditor.h",

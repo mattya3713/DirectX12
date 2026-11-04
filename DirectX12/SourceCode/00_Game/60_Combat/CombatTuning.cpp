@@ -204,7 +204,8 @@ bool CombatTuning::Save(const std::filesystem::path& Path)
 	std::ofstream file(Path);
 	if (!file) { return false; }
 	file << data.dump(2);
-	return true;
+	file.close();
+	return !file.fail();
 }
 
 // プリセットを読み込む.

@@ -54,6 +54,7 @@ CombatTuningEditor::CombatTuningEditor()
 	, m_FeelTrialName              {}
 	, m_InvalidInputLog            {}
 	, m_WasSaveBlocked             { false }
+	, m_WasSaveFailed              { false }
 	, m_bOpen                      { false }
 {
 }
@@ -95,6 +96,7 @@ void CombatTuningEditor::Draw()
 		m_WasLoadedFromMissingFile = false;
 		m_InvalidInputLog.clear();
 		m_WasSaveBlocked = false;
+		m_WasSaveFailed = false;
 		m_HasFeelBaseline = false;
 		m_FeelTrialName.clear();
 	}
@@ -107,13 +109,15 @@ void CombatTuningEditor::Draw()
 
 		// 書き出す直前にもう一度全項目を検証する. 不正値が残っているなら保存しない.
 		if (CombatTuningRules::Validate(CombatTuning::Get()).IsClean()) {
-			std::filesystem::create_directories(path.parent_path());
-			CombatTuning::Save(path);
-			m_InvalidInputLog.clear();
+			std::error_code error{};
+			std::filesystem::create_directories(path.parent_path(), error);
+			m_WasSaveFailed = error || !CombatTuning::Save(path);
+			if (!m_WasSaveFailed) { m_InvalidInputLog.clear(); }
 			m_WasSaveBlocked = false;
 		}
 		else {
 			m_WasSaveBlocked = true;
+			m_WasSaveFailed = false;
 		}
 	}
 
@@ -126,6 +130,7 @@ void CombatTuningEditor::Draw()
 			// 読み込んだ値の検査は次フレームの先頭で行われる.
 			m_InvalidInputLog.clear();
 			m_WasSaveBlocked = false;
+			m_WasSaveFailed = false;
 			// 新設定へ古い基準を戻さない.
 			m_HasFeelBaseline = false;
 			m_FeelTrialName.clear();
@@ -136,6 +141,9 @@ void CombatTuningEditor::Draw()
 	}
 	if (m_WasSaveBlocked) {
 		ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.3f, 1.0f), IMGUI_JP("値が不正なため保存を中止しました"));
+	}
+	if (m_WasSaveFailed) {
+		ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.3f, 1.0f), IMGUI_JP("プリセットの保存に失敗しました"));
 	}
 
 	// プリセット名の不正文字チェック(保存/読込ボタン押下時に表示).
