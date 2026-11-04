@@ -32,8 +32,19 @@
 #include "99_Utility/Math/Random/Random.h"
 #include "99_Utility/FileManager/FileManager.h"
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/02.
+* @brief     : プレイヤーの動きと戦闘を自動で検証する.
+**********************************************************************************/
 class PlayerAnimationProbeScene final : public SceneBase
 {
+	/**********************************************************
+	* @brief     : 出力ファイルを開く.
+	* @param[in] : Path 保存先.
+	* @param[in] : Mode ファイルのオープンモード.
+	* @return    : 出力ストリーム.
+	**********************************************************/
 	static std::ofstream OpenOutput(const std::filesystem::path& Path, std::ios::openmode Mode = std::ios::out)
 	{
 		std::ofstream output;
@@ -41,11 +52,17 @@ class PlayerAnimationProbeScene final : public SceneBase
 		output.open(Path, Mode);
 		return output;
 	}
+	// 出力を確定して閉じる.
 	static void CloseOutput(std::ofstream& Output)
 	{
 		Output.flush();
 		Output.close();
 	}
+	/**********************************************************
+	* @brief     : 文字列をファイルへ保存する.
+	* @param[in] : Path 保存先.
+	* @param[in] : Text 保存する文字列.
+	**********************************************************/
 	static void WriteText(const std::filesystem::path& Path, const std::string& Text)
 	{
 		std::ofstream output = OpenOutput(Path);
@@ -316,6 +333,7 @@ public:
 private:
 	void CreateProbe()
 	{
+		// 自動検証中は別ウィンドウと設定の保存を無効にする.
 		ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_ViewportsEnable;
 		ImGui::GetIO().IniFilename = nullptr;
 		std::filesystem::create_directories(m_Directory);
