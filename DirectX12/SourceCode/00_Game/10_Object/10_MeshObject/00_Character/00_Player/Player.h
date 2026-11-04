@@ -53,6 +53,16 @@ protected:
 public:
 
 #if _DEBUG
+	/**********************************************************
+	* @brief      : 残像のデバッグ情報を取得.
+	* @param[in]  : Slot           残像の番号.
+	* @param[out] : Serial         残像の識別番号.
+	* @param[out] : Position       残像の位置.
+	* @param[out] : Alpha          残像の不透明度.
+	* @param[out] : CpuPoseHash    CPU側の姿勢ハッシュ.
+	* @param[out] : UploadPoseHash 描画用の姿勢ハッシュ.
+	* @return     : bool           有効な残像を取得できたらtrue.
+	**********************************************************/
 	bool TryGetAfterimageDebugSample(size_t Slot, unsigned int& Serial, DirectX::XMFLOAT3& Position,
 		float& Alpha, std::uint64_t& CpuPoseHash, std::uint64_t& UploadPoseHash) const noexcept;
 
@@ -140,7 +150,11 @@ public: // Getter・Setter.
 	bool IsParryColliderActive() const noexcept { return m_ParryCollider.IsActive(); }
 #endif
 
-	// パリィ成立した攻撃の有効化IDを記録する(ProcessHitsがダメージ二重適用を防ぐために参照する).
+	/**********************************************************
+	* @brief     : パリィした攻撃を記録.
+	* @param[in] : ActivationId 攻撃の有効化ID.
+	* @param[in] : Source       攻撃元コライダー.
+	**********************************************************/
 	void NotifyParriedAttack(std::uint32_t ActivationId, const ColliderBase* Source = nullptr) noexcept
 	{
 		m_LastParriedAttack = AttackIdentity::From(Source, ActivationId);
@@ -154,6 +168,12 @@ public:
 	void ChangeState(PlayerState::eID Id);
 
 private:
+	/**********************************************************
+	* @brief     : パリィ成立後の目標姿勢を設定.
+	* @param[in] : TargetPosition 目標位置.
+	* @param[in] : TargetYawDeg   目標の向き(度).
+	* @param[in] : Duration       リアクション時間(秒).
+	**********************************************************/
 	void EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration) noexcept
 	{
 		m_ParryReactionTargetPos    = TargetPosition;
