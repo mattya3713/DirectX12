@@ -3556,11 +3556,11 @@
       "declarations": [
         "PMXParser"
       ],
-      "discovery": "Additional UV bounds, file lifetime, short reads, count prechecks and model-info skip bounds addressed; parser body requires further review",
+      "discovery": "Additional UV and index-width bounds, file lifetime, short reads, count prechecks and model-info skip bounds addressed; parser body requires further review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Debug/Release PMXParserHeaderTest verifies UV counts 4 and 5 and truncated headers; Debug standalone Cube.pmx load and project Debug/Release ClCompile passed"],
-      "commits": ["subject: PMX追加UVの範囲を検証", "subject: PMX本文の読込不足を検出", "subject: PMX読込前に残量を検証"],
+      "verification": ["Debug/Release PMXParserHeaderTest verifies UV counts 4 and 5, truncated headers and all six index-width fields; Debug standalone Cube.pmx load and project Debug/Release ClCompile passed"],
+      "commits": ["subject: PMX追加UVの範囲を検証", "subject: PMX本文の読込不足を検出", "subject: PMX読込前に残量を検証", "subject: PMXインデックス幅を検証"],
       "exceptions": ["Counts use conservative minimum file-size checks before allocation; file-fitting large counts are not capped. Model-info skip bounds are checked. SDEF flag on failure, complex assets, GPU rendering and full link remain unverified"]
     },
     {

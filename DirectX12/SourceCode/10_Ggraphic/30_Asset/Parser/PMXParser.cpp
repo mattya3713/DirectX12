@@ -99,6 +99,14 @@ void PMXParser::ReadHeader(FILE* fp, PMX::Header& OutHeader)
 	if (OutHeader.AdditionalUV > std::size(Model::Vertex{}.AdditionalUV)) {
 		throw std::runtime_error("Invalid PMX additional UV count");
 	}
+	const uint8_t index_sizes[]{ OutHeader.VertexIndexSize, OutHeader.TextureIndexSize,
+		OutHeader.MaterialIndexSize, OutHeader.BoneIndexSize, OutHeader.MorphIndexSize,
+		OutHeader.RigidBodyIndexSize };
+	for (uint8_t size : index_sizes) {
+		if (size != 1 && size != 2 && size != 4) {
+			throw std::runtime_error("Invalid PMX index size");
+		}
+	}
 }
 
 // モデル情報を読み飛ばす.

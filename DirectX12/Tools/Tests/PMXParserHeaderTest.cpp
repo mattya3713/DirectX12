@@ -116,5 +116,30 @@ int main(int argc, char** argv)
 	catch (const std::runtime_error&) {
 		if (model.Indices.size() != 1 || model.Indices[0] != 42) { return 22; }
 	}
+	uint8_t PMX::Header::* index_fields[]{ &PMX::Header::VertexIndexSize, &PMX::Header::TextureIndexSize,
+		&PMX::Header::MaterialIndexSize, &PMX::Header::BoneIndexSize,
+		&PMX::Header::MorphIndexSize, &PMX::Header::RigidBodyIndexSize };
+	for (auto field : index_fields) {
+		for (uint8_t width : { uint8_t{ 3 }, uint8_t{ 1 }, uint8_t{ 2 }, uint8_t{ 4 } }) {
+			PMX::Header current{ header };
+			current.*field = width;
+			file = nullptr;
+			if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 23; }
+			const uint32_t zeros[9]{};
+			const bool index_written = fwrite(&current, PMX::HEADER_SIZE, 1, file) == 1 &&
+				fwrite(zeros, sizeof(zeros), 1, file) == 1;
+			const int index_close = fclose(file);
+			if (!index_written || index_close != 0) { return 24; }
+			model.Indices.assign(1, 42);
+			try {
+				if (!parser.Load(argv[1], model)) { return 25; }
+				if (width == 3) { return 26; }
+				if (!model.Indices.empty()) { return 27; }
+			}
+			catch (const std::runtime_error&) {
+				if (width != 3 || model.Indices.size() != 1 || model.Indices[0] != 42) { return 28; }
+			}
+		}
+	}
 	return 0;
 }
