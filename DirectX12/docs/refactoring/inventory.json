@@ -2942,23 +2942,26 @@
     {
       "id": "DirectX12/SourceCode/00_Game/60_Combat/AttackIdentity.h",
       "files": [
+        "DirectX12/Tools/Tests/AttackIdentityTest.cpp",
         "DirectX12/SourceCode/00_Game/60_Combat/AttackIdentity.h"
       ],
       "declarations": [
         "AttackIdentity"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "AttackIdentity"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; player and combat consumers rebuilt",
         "Compared From, Matches and MatchesThrough expressions against original; matching conditions unchanged",
+        "AttackIdentityTest exercises shared source, mismatches, null/zero, and inclusive activation bounds with actual ColliderBase in Debug/Release /W4 /WX; combat runtime not tested.",
         "BOM and diff check passed; combat runtime not verified"
       ],
       "commits": [
-        "2de6abe"
+        "2de6abe",
+        "subject: 攻撃識別と発動番号の境界を検証"
       ],
       "exceptions": [
         "Constructor removes aggregate status; existing default and two-argument brace construction retained",
