@@ -246,8 +246,11 @@ namespace CombatTuningRules {
 class CombatTuningEditor final
 {
 public:
-	CombatTuningEditor() = default;
+	CombatTuningEditor();
 	~CombatTuningEditor() = default;
+
+	CombatTuningEditor(const CombatTuningEditor&) = delete;
+	CombatTuningEditor& operator=(const CombatTuningEditor&) = delete;
 
 	// 毎フレーム呼ぶ. 調整UI・リセット・プリセット保存/読込を行う. m_bOpenがfalseの間は即returnする.
 	void Draw();
@@ -256,19 +259,19 @@ public:
 	bool& OpenRef() noexcept { return m_bOpen; }
 
 private:
-	char m_PresetName[128] = { "tuning" }; // プリセット保存名(Data\Json\Combat配下).
-	bool m_WasLoadedFromMissingFile = false; // 初回読込でファイルが無かった場合の表示用.
+	char m_PresetName[128]; // プリセット保存名(Data\Json\Combat配下).
+	bool m_WasLoadedFromMissingFile; // 初回読込でファイルが無かった場合の表示用.
 
 	// 比較trial前の4項目の退避(他調整へ触れない用).
-	bool m_HasFeelBaseline = false;
-	float m_FeelBaseAttackSpeed = 1.0f;
-	float m_FeelBaseRushRatio = 1.0f;
-	float m_FeelBaseHitStopScale = 0.05f;
-	float m_FeelBaseHitStopDuration = 0.08f;
-	std::string m_FeelTrialName;
+	bool m_HasFeelBaseline;             // 比較前の値があるか.
+	float m_FeelBaseAttackSpeed;        // 比較前の攻撃速度.
+	float m_FeelBaseRushRatio;          // 比較前の踏み込み割合.
+	float m_FeelBaseHitStopScale;       // 比較前のヒットストップ倍率.
+	float m_FeelBaseHitStopDuration;    // 比較前のヒットストップ時間(秒).
+	std::string m_FeelTrialName;        // 選択した比較項目.
 
 	// 直接入力による不正値の検出記録(空なら問題なし). リセット/保存/読込の操作で消える.
-	std::string m_InvalidInputLog;
-	bool m_WasSaveBlocked = false; // 保存直前の再検証で弾いて保存しなかった場合の表示用.
-	bool m_bOpen = false; // 表示中か(既定は非表示. 調整作業時だけWindowメニューから開く運用にする).
+	std::string m_InvalidInputLog; // 自動補正した項目の記録.
+	bool m_WasSaveBlocked; // 保存直前の再検証で弾いて保存しなかった場合の表示用.
+	bool m_bOpen; // 表示中か(既定は非表示. 調整作業時だけWindowメニューから開く運用にする).
 };

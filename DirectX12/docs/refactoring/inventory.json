@@ -4792,8 +4792,8 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["Debug/Release standalone extraction of preset validation checks valid and invalid names and injected allocation failure; project Debug/Release ClCompile passed"],
-      "commits": ["subject: 戦闘調整プリセット検証の例外指定を修正"],
-      "exceptions": ["Standalone test extracts the helper; full UI, game runtime and link remain unverified", "Other declarations and editor member initialization still need review"]
+      "commits": ["subject: 戦闘調整プリセット検証の例外指定を修正", "subject: 戦闘調整エディターの初期化を整理"],
+      "exceptions": ["Standalone test extracts the helper; full UI, game runtime and link remain unverified", "Other declarations, editor UI behavior, and full link still need review; constructor extraction test checks default closed state and copy prohibition"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/CutSceneEditor.h",

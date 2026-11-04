@@ -42,6 +42,22 @@ namespace {
 	}
 }
 
+// 初期化.
+CombatTuningEditor::CombatTuningEditor()
+	: m_PresetName                 { "tuning" }
+	, m_WasLoadedFromMissingFile   { false }
+	, m_HasFeelBaseline            { false }
+	, m_FeelBaseAttackSpeed        { 1.0f }
+	, m_FeelBaseRushRatio          { 1.0f }
+	, m_FeelBaseHitStopScale       { 0.05f }
+	, m_FeelBaseHitStopDuration    { 0.08f }
+	, m_FeelTrialName              {}
+	, m_InvalidInputLog            {}
+	, m_WasSaveBlocked             { false }
+	, m_bOpen                      { false }
+{
+}
+
 void CombatTuningEditor::Draw()
 {
 	if (!m_bOpen) { return; }
