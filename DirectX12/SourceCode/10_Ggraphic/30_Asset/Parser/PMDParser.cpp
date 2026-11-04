@@ -139,8 +139,13 @@ void PMDParser::ReadMaterials(FILE* fp, const std::string& FilePath, Model::Mode
 	ReadExact(pmd_materials.data(), sizeof(PMD::Material), pmd_materials.size(), fp);
 
 	OutData.Materials.resize(material_num);
+	size_t index_offset{};
 	for (int i = 0; i < material_num; ++i) {
 		const PMD::Material& src = pmd_materials[i];
+		if (src.IndicesNum > OutData.Indices.size() - index_offset) {
+			throw std::runtime_error("Invalid PMD material index range");
+		}
+		index_offset += src.IndicesNum;
 		Model::Material& material = OutData.Materials[i];
 
 		material.Diffuse = DirectX::XMFLOAT4(src.Diffuse.x, src.Diffuse.y, src.Diffuse.z, src.Alpha);

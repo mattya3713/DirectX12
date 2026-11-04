@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <initializer_list>
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
@@ -140,5 +141,35 @@ int main(int argc, char** argv)
 		fwrite(&zero, sizeof(zero), 1, file) != 1 ||
 		fwrite(&zero_bones, sizeof(zero_bones), 1, file) != 1 || fclose(file) != 0) { return 29; }
 	if (!parser.Load(argv[1], model) || model.Indices.size() != 3 || model.Indices[0] != 0) { return 30; }
+	for (bool invalid : { true, false }) {
+		file = nullptr;
+		if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 31; }
+		PMD::Material range_material{};
+		range_material.ToonIdx = 255;
+		range_material.IndicesNum = 2;
+		PMD::Material second_material{};
+		second_material.ToonIdx = 255;
+		second_material.IndicesNum = invalid ? 2u : 1u;
+		const uint32_t two{ 2 };
+		if (fwrite(signature, sizeof(signature), 1, file) != 1 ||
+			fwrite(&header, sizeof(header), 1, file) != 1 ||
+			fwrite(&one, sizeof(one), 1, file) != 1 ||
+			fwrite(&vertex, sizeof(vertex), 1, file) != 1 ||
+			fwrite(&three, sizeof(three), 1, file) != 1 ||
+			fwrite(valid_indices, sizeof(valid_indices), 1, file) != 1 ||
+			fwrite(&two, sizeof(two), 1, file) != 1 ||
+			fwrite(&range_material, sizeof(range_material), 1, file) != 1 ||
+			fwrite(&second_material, sizeof(second_material), 1, file) != 1 ||
+			fwrite(&zero_bones, sizeof(zero_bones), 1, file) != 1 || fclose(file) != 0) { return 32; }
+		try {
+			if (!parser.Load(argv[1], model)) { return 33; }
+			if (invalid) { return 34; }
+			if (model.Materials.size() != 2 || model.Materials[0].NumFaceCount != 2 ||
+				model.Materials[1].NumFaceCount != 1) { return 35; }
+		}
+		catch (const std::runtime_error&) {
+			if (!invalid || model.Indices.size() != 3) { return 36; }
+		}
+	}
 	return 0;
 }
