@@ -6082,15 +6082,16 @@
     {
       "id": "DirectX12/Tools/DebugBridge/ServerSmokeHarness.cpp",
       "files": [
+        "DirectX12/Tools/DebugBridge/PipeClientSmokeTest.ps1",
         "DirectX12/Tools/DebugBridge/ServerSmokeHarness.cpp"
       ],
       "declarations": [],
       "discovery": "Unpaired implementation; manual class/free-function review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Replaced fixed output files and system/thread with a directly managed child process. Actual harness /W4 Debug compiled; stub server tests passed success, failure, sentinel preservation and 15-second timeout (15.13s).", "Reviewed harness and client: fixed output paths are removed before execution, shared named pipe is used, and timeout is followed by blocking thread join. No harness run performed."],
+      "verification": ["Per-process pipe name and client parameter isolate harness from game. Real standalone server/client build linked, but client connection timed out in current environment; mock verified pipe argument and child output. Pipe creation alone succeeded; cause of integration failure unconfirmed.", "Replaced fixed output files and system/thread with a directly managed child process. Actual harness /W4 Debug compiled; stub server tests passed success, failure, sentinel preservation and 15-second timeout (15.13s).", "Reviewed harness and client: fixed output paths are removed before execution, shared named pipe is used, and timeout is followed by blocking thread join. No harness run performed."],
       "commits": [],
-      "exceptions": ["Real server and client integration not run; fixed named pipe may collide with an existing DebugBridge server. Server Stop duration is not bounded by the client timeout."]
+      "exceptions": ["Real server/client integration failed because client connection timed out; cause unconfirmed. Server Stop duration is not bounded by the client timeout."]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.h#SwordTraceSupport",

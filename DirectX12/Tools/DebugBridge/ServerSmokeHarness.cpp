@@ -6,9 +6,11 @@
 //     tools\DebugBridge\ServerSmokeHarness.cpp ^
 //     SourceCode\99_Utility\DebugBridge\DebugBridgeServer.cpp
 
+#include <algorithm>
 #include <chrono>
 #include <Windows.h>
 #include <iostream>
+#include <string>
 
 #include "../../SourceCode/99_Utility/DebugBridge/DebugBridgeServer.h"
 
@@ -25,30 +27,66 @@ int main()
 		};
 	});
 
-	if (!server.Start(L"\\\\.\\pipe\\senzan.debugbridge.control.v1"))
+	const std::wstring pipe_name = L"senzan.debugbridge.smoke." + std::to_wstring(GetCurrentProcessId());
+	if (!server.Start(L"\\\\.\\pipe\\" + pipe_name))
 	{
 		std::cout << "[FAIL] server start" << std::endl;
 		return 1;
 	}
 
 	// クライアントを起動し、終了するまでサーバーを更新する.
-	wchar_t command[] = L"powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\\DebugBridge\\PipeClientSmokeTest.ps1";
+	std::wstring command = L"powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\\DebugBridge\\PipeClientSmokeTest.ps1 -PipeName " + pipe_name;
+	SECURITY_ATTRIBUTES security{};
+	security.nLength = sizeof(security);
+	security.bInheritHandle = TRUE;
+	HANDLE output_read{};
+	HANDLE output_write{};
+	if (!CreatePipe(&output_read, &output_write, &security, 0)) {
+		std::cout << "[FAIL] client output pipe" << std::endl;
+		server.Stop();
+		return 1;
+	}
+	if (!SetHandleInformation(output_read, HANDLE_FLAG_INHERIT, 0)) {
+		CloseHandle(output_read);
+		CloseHandle(output_write);
+		server.Stop();
+		return 1;
+	}
 	STARTUPINFOW startup{};
 	startup.cb = sizeof(startup);
+	startup.dwFlags = STARTF_USESTDHANDLES;
+	startup.hStdOutput = output_write;
+	startup.hStdError = output_write;
+	startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
 	PROCESS_INFORMATION process{};
-	if (!CreateProcessW(nullptr, command, nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process))
+	if (!CreateProcessW(nullptr, command.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process))
 	{
 		std::cout << "[FAIL] client start" << std::endl;
+		CloseHandle(output_read);
+		CloseHandle(output_write);
 		server.Stop();
 		return 1;
 	}
 	CloseHandle(process.hThread);
+	CloseHandle(output_write);
+
+	// 出力パイプが満杯にならないよう実行中も読み取る.
+	const auto drain_output = [&]() {
+		DWORD available{};
+		while (PeekNamedPipe(output_read, nullptr, 0, nullptr, &available, nullptr) && available > 0) {
+			char buffer[1024]{};
+			DWORD read{};
+			if (!ReadFile(output_read, buffer, (std::min)(available, static_cast<DWORD>(sizeof(buffer))), &read, nullptr) || read == 0) { break; }
+			std::cout.write(buffer, read);
+		}
+	};
 
 	const auto start = std::chrono::steady_clock::now();
 	DWORD wait_result = WAIT_TIMEOUT;
 	while (std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count() < 15.0)
 	{
 		server.Pump();
+		drain_output();
 		wait_result = WaitForSingleObject(process.hProcess, 5);
 		if (wait_result != WAIT_TIMEOUT) { break; }
 	}
@@ -63,6 +101,8 @@ int main()
 		WaitForSingleObject(process.hProcess, 1000);
 		std::cout << "[FAIL] client did not finish" << std::endl;
 	}
+	drain_output();
+	CloseHandle(output_read);
 	CloseHandle(process.hProcess);
 	server.Stop();
 

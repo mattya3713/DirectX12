@@ -1,10 +1,12 @@
-# DebugBridgeサーバーへの疎通確認クライアント(ServerSmokeHarness.cppから起動される).
+﻿# DebugBridgeサーバーへの疎通確認クライアント(ServerSmokeHarness.cppから起動される).
 # handshake → ping → bridge.get_runtime_info → debugbridge.get_snapshot → 未知コマンド の順に送信し、
 # 応答を検証して「SMOKE PASS」を出力する.
 
+param([string]$PipeName = 'senzan.debugbridge.control.v1')
+
 $ErrorActionPreference = 'Stop'
 
-$pipe = [System.IO.Pipes.NamedPipeClientStream]::new('.', 'senzan.debugbridge.control.v1', [System.IO.Pipes.PipeDirection]::InOut)
+$pipe = [System.IO.Pipes.NamedPipeClientStream]::new('.', $PipeName, [System.IO.Pipes.PipeDirection]::InOut)
 $pipe.Connect(10000)
 
 $writer = [System.IO.StreamWriter]::new($pipe)
