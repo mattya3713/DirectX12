@@ -21,13 +21,29 @@ namespace RuntimeConverter {
 		std::vector<std::string> Warnings;
 	};
 
-	// PMXと任意のVMDからMSKN/MMAT/MCLPを生成する.
+	/**********************************************************
+	* @brief     : PMXと任意のVMDを変換する.
+	* @param[in] : PmxPath         PMXのパス.
+	* @param[in] : VmdPath         VMDのパス. 空なら省略.
+	* @param[in] : OutputDirectory 出力先.
+	* @return    : ConversionResult 変換結果と警告.
+	**********************************************************/
 	ConversionResult ConvertPmx(const std::filesystem::path& PmxPath, const std::filesystem::path& VmdPath, const std::filesystem::path& OutputDirectory);
-	// XからMSKN/MMATとAnimationSetごとのMCLPを生成する.
+	/**********************************************************
+	* @brief     : Xモデルとアニメーションを変換する.
+	* @param[in] : XPath           Xファイルのパス.
+	* @param[in] : OutputDirectory 出力先.
+	* @return    : ConversionResult 変換結果と警告.
+	**********************************************************/
 	ConversionResult ConvertX(const std::filesystem::path& XPath, const std::filesystem::path& OutputDirectory);
-	// X(ボーン無しの単純モデル)から静的メッシュMSTCを生成する.
-	// MaterialDirectoryが空ならMMATはOutputDirectoryへ出力する(指定時はそちらへ出力し、
-	// MSTCのMaterialPathにはファイル名のみを記録する. ランタイム側でmmatディレクトリへ解決する).
+	/**********************************************************
+	* @brief     : Xモデルから静的メッシュを生成する.
+	* @param[in] : XPath             Xファイルのパス.
+	* @param[in] : OutputDirectory   メッシュの出力先.
+	* @param[in] : MaterialDirectory マテリアルの出力先. 空ならメッシュと同じ.
+	* @return    : ConversionResult   変換結果と警告.
+	**********************************************************/
+	// マテリアルパスはファイル名のみ記録し、実行時に解決する.
 	ConversionResult ConvertXStatic(const std::filesystem::path& XPath, const std::filesystem::path& OutputDirectory,
 		const std::filesystem::path& MaterialDirectory = {});
 

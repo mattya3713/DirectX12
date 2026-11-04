@@ -3623,12 +3623,12 @@
       "declarations": [
         "ConversionResult"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Conversion API and aggregate result; implementation review ongoing",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["API parameter documentation checked against conversion implementation; comment-stripped header unchanged"],
+      "commits": ["subject: モデル変換APIの入力を明記"],
+      "exceptions": ["Conversion implementation and runtime file outputs not fully reviewed"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormat.h",
