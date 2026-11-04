@@ -4999,11 +4999,11 @@
         "ModelPreviewPanel"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["ModelPreviewPanel", "ModelEntry"],
+      "verification": ["Updated obsolete PMX/X scanning comments to actual mskin search, preserved GPU wait and initialization; runtime not verified"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Exceptions after actor construction may leave a partially initialized actor; any cleanup must respect GPU lifetime", "Directory iteration may throw; error handling requires review", "Destruction synchronization and live model switching require GPU/runtime validation"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/ParticleSystemEditor.h",

@@ -24,8 +24,16 @@ namespace {
 	}
 }
 
+// 初期化.
 ModelPreviewPanel::ModelPreviewPanel(MmdlRenderer& Renderer)
-	: m_Renderer(Renderer)
+	: m_Renderer               { Renderer }
+	, m_upActor                {}
+	, m_upAnimationEditor      {}
+	, m_upActionTimelineEditor {}
+	, m_ModelList              {}
+	, m_ModelDisplayNames      {}
+	, m_SelectedDisplayName    {}
+	, m_ActionFrame            { 0.0f }
 {
 	ScanModels();
 	if (!m_ModelList.empty()) {
@@ -38,66 +46,10 @@ ModelPreviewPanel::ModelPreviewPanel(MmdlRenderer& Renderer)
 	m_upActionTimelineEditor = std::make_unique<ActionTimelineEditor>();
 }
 
+// 終了.
 ModelPreviewPanel::~ModelPreviewPanel() = default;
 
-// Data\Model\mmdl\mskin配下の.msknだけを再帰的に探す.
-void ModelPreviewPanel::ScanModels()
-{
-	namespace fs = std::filesystem;
-
-	m_ModelList.clear();
-	m_ModelDisplayNames.clear();
-
-	const fs::path mskin_root = "Data\\Model\\mmdl\\mskin";
-	if (fs::exists(mskin_root)) {
-		for (const auto& entry : fs::recursive_directory_iterator(mskin_root)) {
-			if (!entry.is_regular_file() || !HasExtension(entry.path(), ".mskn")) { continue; }
-
-			ModelEntry model;
-			model.FilePath    = entry.path().string();
-			model.DisplayName = fs::relative(entry.path(), mskin_root).string();
-			m_ModelDisplayNames.push_back(model.DisplayName);
-			m_ModelList.push_back(std::move(model));
-		}
-	}
-}
-
-void ModelPreviewPanel::LoadModel(int Index)
-{
-	if (Index < 0 || Index >= static_cast<int>(m_ModelList.size())) { return; }
-
-	// GPUがまだ参照中かもしれないリソースを破棄する前に完了を待つ
-	// (フレームインフライト方式のため、待たずに破棄するとアプリが不正終了する).
-	if (DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>()) {
-		p_dx12->WaitForGPU();
-	}
-
-	// 現在のランタイムアクターを破棄する.
-	m_upActor.reset();
-
-	const ModelEntry& model = m_ModelList[Index];
-
-	try {
-		m_upActor = std::make_unique<MmdlActor>(std::filesystem::path{ model.FilePath }, m_Renderer);
-		const float local_height = m_upActor->GetLocalHeight();
-		const float preview_scale = local_height > 0.0001f ? std::clamp(2.0f / local_height, 0.1f, 100.0f) : 1.0f;
-		m_upActor->SetWorldMatrix(DirectX::XMMatrixScaling(preview_scale, preview_scale, preview_scale));
-		const auto& clips = m_upActor->GetClips();
-		if (!clips.empty()) {
-			m_upActor->PlayAnimation(clips.front().Name);
-		}
-		m_SelectedDisplayName = model.DisplayName;
-	}
-	catch (const std::runtime_error& Msg) {
-		// 読込失敗はログに残すだけに留める(1モデルの読込失敗でアプリ全体を
-		// 止めないため. m_upActorは関数冒頭でreset済みなので未設定のままになる).
-		if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
-			p_debug_log->LogError("ModelPreviewPanel: モデル読込に失敗しました: " + std::string(Msg.what()));
-		}
-		m_SelectedDisplayName.clear();
-	}
-}
-
+// 選択画面とモデルを更新する.
 void ModelPreviewPanel::Update()
 {
 	// モデル切り替え用のドロップダウン(見つかった全モデルが対象).
@@ -137,7 +89,66 @@ void ModelPreviewPanel::Update()
 	}
 }
 
+// モデルを描画する.
 void ModelPreviewPanel::Draw()
 {
 	if (m_upActor) { m_upActor->Draw(); }
+}
+
+// Data\Model\mmdl\mskin配下の.msknだけを再帰的に探す.
+void ModelPreviewPanel::ScanModels()
+{
+	namespace fs = std::filesystem;
+
+	m_ModelList.clear();
+	m_ModelDisplayNames.clear();
+
+	const fs::path mskin_root = "Data\\Model\\mmdl\\mskin";
+	if (fs::exists(mskin_root)) {
+		for (const auto& entry : fs::recursive_directory_iterator(mskin_root)) {
+			if (!entry.is_regular_file() || !HasExtension(entry.path(), ".mskn")) { continue; }
+
+			ModelEntry model;
+			model.FilePath    = entry.path().string();
+			model.DisplayName = fs::relative(entry.path(), mskin_root).string();
+			m_ModelDisplayNames.push_back(model.DisplayName);
+			m_ModelList.push_back(std::move(model));
+		}
+	}
+}
+
+// 選択したモデルを読み込む.
+void ModelPreviewPanel::LoadModel(int Index)
+{
+	if (Index < 0 || Index >= static_cast<int>(m_ModelList.size())) { return; }
+
+	// GPUがまだ参照中かもしれないリソースを破棄する前に完了を待つ
+	// (フレームインフライト方式のため、待たずに破棄するとアプリが不正終了する).
+	if (DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>()) {
+		p_dx12->WaitForGPU();
+	}
+
+	// 現在のランタイムアクターを破棄する.
+	m_upActor.reset();
+
+	const ModelEntry& model = m_ModelList[Index];
+
+	try {
+		m_upActor = std::make_unique<MmdlActor>(std::filesystem::path{ model.FilePath }, m_Renderer);
+		const float local_height = m_upActor->GetLocalHeight();
+		const float preview_scale = local_height > 0.0001f ? std::clamp(2.0f / local_height, 0.1f, 100.0f) : 1.0f;
+		m_upActor->SetWorldMatrix(DirectX::XMMatrixScaling(preview_scale, preview_scale, preview_scale));
+		const auto& clips = m_upActor->GetClips();
+		if (!clips.empty()) {
+			m_upActor->PlayAnimation(clips.front().Name);
+		}
+		m_SelectedDisplayName = model.DisplayName;
+	}
+	catch (const std::runtime_error& Msg) {
+		// 読込失敗をログに残す.
+		if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
+			p_debug_log->LogError("ModelPreviewPanel: モデル読込に失敗しました: " + std::string(Msg.what()));
+		}
+		m_SelectedDisplayName.clear();
+	}
 }
