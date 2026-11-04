@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <fstream>
 #include <string>
 #include <utility>
 
@@ -35,6 +36,22 @@ namespace {
 		const BTTreeModel   m_NewModel;
 		const char* const   m_Label;
 	};
+
+	/**********************************************************
+	* @brief      : JSONファイルを読み込む.
+	* @param[in]  : FilePath 読み込み先.
+	* @param[out] : OutData  読み込んだJSON.
+	* @return     : bool     読み込めた場合はtrue.
+	**********************************************************/
+	bool TryReadJson(const std::filesystem::path& FilePath, nlohmann::json& OutData)
+	{
+		std::ifstream file{ FilePath };
+		if (!file) { return false; }
+		nlohmann::json data = nlohmann::json::parse(file, nullptr, false);
+		if (data.is_discarded() || data.empty()) { return false; }
+		OutData = std::move(data);
+		return true;
+	}
 
 	/**********************************************************
 	* @brief      : JSONから編集データを読み込む.
@@ -249,8 +266,8 @@ void BTTreeEditor::Draw()
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("読込")))
 	{
-		const nlohmann::json data = FileManager::JsonLoad(m_FilePath);
-		if (!data.empty())
+		nlohmann::json data{};
+		if (TryReadJson(m_FilePath, data))
 		{
 			BTTreeModel loaded{};
 			if (TryReadModel(data, loaded)) {
@@ -261,7 +278,7 @@ void BTTreeEditor::Draw()
 		}
 		else
 		{
-			m_SaveStatus = std::string(IMGUI_JP("ファイルが無いか空です: ")) + m_FilePath;
+			m_SaveStatus = std::string(IMGUI_JP("ファイルを読み込めません: ")) + m_FilePath;
 		}
 	}
 	ImGui::SameLine();
