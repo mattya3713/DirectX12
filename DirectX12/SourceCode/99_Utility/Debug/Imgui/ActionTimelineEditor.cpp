@@ -84,140 +84,7 @@ ActionTimelineEditor::ActionTimelineEditor()
 	}
 }
 
-// アクションのファイル一覧を更新する.
-bool ActionTimelineEditor::ScanFiles()
-{
-	std::vector<std::string> files{};
-	std::error_code error{};
-	std::filesystem::directory_iterator it{ kJsonDir, error };
-	if (error) { return false; }
-
-	const std::filesystem::directory_iterator end{};
-	for (; it != end; it.increment(error))
-	{
-		if (error) { return false; }
-		const bool is_file = it->is_regular_file(error);
-		if (error) { return false; }
-		if (is_file && it->path().extension() == ".json") {
-			files.push_back(it->path().filename().string());
-		}
-	}
-	if (error) { return false; }
-
-	std::sort(files.begin(), files.end());
-	m_FileNames = std::move(files);
-	return true;
-}
-
-bool ActionTimelineEditor::LoadSelected(MmdlActor* pActor)
-{
-	if (m_SelectedFile.empty()) { return false; }
-	const std::filesystem::path path = std::filesystem::path(kJsonDir) / m_SelectedFile;
-	std::ifstream file(path);
-	if (!file) { return false; }
-	const nlohmann::json data = nlohmann::json::parse(file, nullptr, false);
-	if (!data.is_object()) { return false; }
-
-	SettingsData loaded{};
-	try {
-		loaded.ComboStartTime    = data.value("ComboStartTime", 0.0f);
-		loaded.MinComboTransTime = data.value("MinComboTransTime", 0.0f);
-		loaded.ComboEndTime      = data.value("ComboEndTime", 1.0f);
-		if (data.contains("ColliderWindows")) {
-			if (!data["ColliderWindows"].is_array()) { return false; }
-			for (const nlohmann::json& window : data["ColliderWindows"]) {
-				if (!window.is_object()) { return false; }
-				loaded.Windows.push_back({ window.value("start", 0.0f), window.value("duration", 0.1f) });
-			}
-		}
-	}
-	catch (const nlohmann::json::exception&) { return false; }
-
-	// 正しく読み込めた場合だけ編集中の設定を切り替える.
-	m_SelectedPath   = path;
-	m_Data           = std::move(loaded);
-	m_SelectedWindow = -1;
-	m_ScrubSeconds   = 0.0f;
-	m_DragMode       = DragMode::None;
-	m_DragWindow     = -1;
-	m_ClipName       = FindClipName();
-	m_Commands.Clear();
-
-	// アクション切り替えに合わせて該当クリップを先頭から再生し直す
-	// (SetCurrentFrameによる外部駆動状態からの復帰も兼ねる).
-	if (pActor && !m_ClipName.empty())
-	{
-		pActor->PlayAnimation(m_ClipName);
-	}
-	return true;
-}
-
-bool ActionTimelineEditor::SaveSelected()
-{
-	// 保存用の値を補正する.
-	SettingsData saved = m_Data;
-	ClampSettings(saved);
-
-	// タイムラインで編集しない再生設定も残す.
-	nlohmann::json out;
-	{
-		std::ifstream file(m_SelectedPath);
-		if (!file) { return false; }
-		out = nlohmann::json::parse(file, nullptr, false);
-	}
-	if (!out.is_object()) { return false; }
-
-	nlohmann::json windows = nlohmann::json::array();
-	for (const WindowParam& window : saved.Windows)
-	{
-		windows.push_back({ { "start", window.Start }, { "duration", window.Duration } });
-	}
-
-	out["ComboStartTime"]    = saved.ComboStartTime;
-	out["MinComboTransTime"] = saved.MinComboTransTime;
-	out["ComboEndTime"]      = saved.ComboEndTime;
-	out["ColliderWindows"]   = windows;
-
-	if (!FileManager::JsonSave(m_SelectedPath, out)) { return false; }
-	m_Data = std::move(saved);
-	return true;
-}
-
-const char* ActionTimelineEditor::FindClipName() const
-{
-	for (const ClipMapping& mapping : kClipMappings)
-	{
-		if (m_SelectedFile == mapping.FileName) { return mapping.ClipName; }
-	}
-	return "";
-}
-
-void ActionTimelineEditor::ApplyScrub(MmdlActor& Actor)
-{
-	if (!m_ClipName.empty() && Actor.GetCurrentClipIndex() < 0)
-	{
-		// 未再生状態ではSetCurrentFrameが無視されるため、まずクリップを起動する.
-		Actor.PlayAnimation(m_ClipName);
-	}
-	Actor.SetCurrentFrame(m_ScrubSeconds * 30.0f);
-}
-
-float ActionTimelineEditor::TimeMax() const
-{
-	float latest = m_Data.ComboEndTime;
-	for (const WindowParam& window : m_Data.Windows)
-	{
-		latest = std::max(latest, window.Start + window.Duration);
-	}
-	return std::max(latest * kTimelinePadRate, 0.1f);
-}
-
-// 編集データを一括差し替える(Undo/Redoコマンドから履歴復元に使う).
-void ActionTimelineEditor::ApplySettings(const SettingsData& Data)
-{
-	m_Data = Data;
-}
-
+// 編集画面を描画する.
 void ActionTimelineEditor::Draw(MmdlActor& Actor)
 {
 	ImGui::SetNextWindowPos(ImVec2(500.0f, 430.0f), ImGuiCond_FirstUseEver);
@@ -308,6 +175,135 @@ void ActionTimelineEditor::Draw(MmdlActor& Actor)
 	ImGui::End();
 }
 
+// 編集データを差し替える.
+void ActionTimelineEditor::ApplySettings(const SettingsData& Data)
+{
+	m_Data = Data;
+}
+
+// アクションのファイル一覧を更新する.
+bool ActionTimelineEditor::ScanFiles()
+{
+	std::vector<std::string> files{};
+	std::error_code error{};
+	std::filesystem::directory_iterator it{ kJsonDir, error };
+	if (error) { return false; }
+
+	const std::filesystem::directory_iterator end{};
+	for (; it != end; it.increment(error))
+	{
+		if (error) { return false; }
+		const bool is_file = it->is_regular_file(error);
+		if (error) { return false; }
+		if (is_file && it->path().extension() == ".json") {
+			files.push_back(it->path().filename().string());
+		}
+	}
+	if (error) { return false; }
+
+	std::sort(files.begin(), files.end());
+	m_FileNames = std::move(files);
+	return true;
+}
+
+// 選択中のファイルを読み込む.
+bool ActionTimelineEditor::LoadSelected(MmdlActor* pActor)
+{
+	if (m_SelectedFile.empty()) { return false; }
+	const std::filesystem::path path = std::filesystem::path(kJsonDir) / m_SelectedFile;
+	std::ifstream file(path);
+	if (!file) { return false; }
+	const nlohmann::json data = nlohmann::json::parse(file, nullptr, false);
+	if (!data.is_object()) { return false; }
+
+	SettingsData loaded{};
+	try {
+		loaded.ComboStartTime    = data.value("ComboStartTime", 0.0f);
+		loaded.MinComboTransTime = data.value("MinComboTransTime", 0.0f);
+		loaded.ComboEndTime      = data.value("ComboEndTime", 1.0f);
+		if (data.contains("ColliderWindows")) {
+			if (!data["ColliderWindows"].is_array()) { return false; }
+			for (const nlohmann::json& window : data["ColliderWindows"]) {
+				if (!window.is_object()) { return false; }
+				loaded.Windows.push_back({ window.value("start", 0.0f), window.value("duration", 0.1f) });
+			}
+		}
+	}
+	catch (const nlohmann::json::exception&) { return false; }
+
+	// 正しく読み込めた場合だけ編集中の設定を切り替える.
+	m_SelectedPath   = path;
+	m_Data           = std::move(loaded);
+	m_SelectedWindow = -1;
+	m_ScrubSeconds   = 0.0f;
+	m_DragMode       = DragMode::None;
+	m_DragWindow     = -1;
+	m_ClipName       = FindClipName();
+	m_Commands.Clear();
+
+	// アクション切り替えに合わせて該当クリップを先頭から再生し直す
+	// (SetCurrentFrameによる外部駆動状態からの復帰も兼ねる).
+	if (pActor && !m_ClipName.empty())
+	{
+		pActor->PlayAnimation(m_ClipName);
+	}
+	return true;
+}
+
+// 選択中のファイルを保存する.
+bool ActionTimelineEditor::SaveSelected()
+{
+	// 保存用の値を補正する.
+	SettingsData saved = m_Data;
+	ClampSettings(saved);
+
+	// タイムラインで編集しない再生設定も残す.
+	nlohmann::json out;
+	{
+		std::ifstream file(m_SelectedPath);
+		if (!file) { return false; }
+		out = nlohmann::json::parse(file, nullptr, false);
+	}
+	if (!out.is_object()) { return false; }
+
+	nlohmann::json windows = nlohmann::json::array();
+	for (const WindowParam& window : saved.Windows)
+	{
+		windows.push_back({ { "start", window.Start }, { "duration", window.Duration } });
+	}
+
+	out["ComboStartTime"]    = saved.ComboStartTime;
+	out["MinComboTransTime"] = saved.MinComboTransTime;
+	out["ComboEndTime"]      = saved.ComboEndTime;
+	out["ColliderWindows"]   = windows;
+
+	if (!FileManager::JsonSave(m_SelectedPath, out)) { return false; }
+	m_Data = std::move(saved);
+	return true;
+}
+
+// 対応するクリップ名を取得する.
+const char* ActionTimelineEditor::FindClipName() const
+{
+	for (const ClipMapping& mapping : kClipMappings)
+	{
+		if (m_SelectedFile == mapping.FileName) { return mapping.ClipName; }
+	}
+	return "";
+}
+
+// 再生位置を反映する.
+void ActionTimelineEditor::ApplyScrub(MmdlActor& Actor)
+{
+	if (!m_ClipName.empty() && Actor.GetCurrentClipIndex() < 0)
+	{
+		// 未再生状態ではSetCurrentFrameが無視されるため、まずクリップを起動する.
+		Actor.PlayAnimation(m_ClipName);
+	}
+	Actor.SetCurrentFrame(m_ScrubSeconds * 30.0f);
+}
+
+// タイムラインを描画する.
 void ActionTimelineEditor::DrawTimeline(MmdlActor& Actor)
 {
 	const float time_max = TimeMax();
@@ -481,4 +477,15 @@ void ActionTimelineEditor::DrawTimeline(MmdlActor& Actor)
 
 		m_DragMode = DragMode::None;
 	}
+}
+
+// 表示範囲を取得する.
+float ActionTimelineEditor::TimeMax() const
+{
+	float latest = m_Data.ComboEndTime;
+	for (const WindowParam& window : m_Data.Windows)
+	{
+		latest = std::max(latest, window.Start + window.Duration);
+	}
+	return std::max(latest * kTimelinePadRate, 0.1f);
 }
