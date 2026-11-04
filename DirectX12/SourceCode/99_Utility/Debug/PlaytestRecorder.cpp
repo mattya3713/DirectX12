@@ -72,12 +72,30 @@ namespace {
 
 } // namespace
 
+// 初期化.
+PlaytestRecorder::PlaytestRecorder()
+	: m_CsvLines        {}
+	, m_Events          {}
+	, m_Frame           { 0 }
+	, m_ElapsedTime     { 0.0f }
+	, m_PrevPlayerHp    { -1.0f }
+	, m_PrevBossHp      { -1.0f }
+	, m_PrevPlayerState { "?" }
+	, m_PrevBossState   { "?" }
+	, m_LastSavePath    {}
+	, m_IsRecording     { false }
+	, m_IsOpen          { false }
+{
+}
+
+// 記録機能を取得する.
 PlaytestRecorder& PlaytestRecorder::Instance()
 {
 	static PlaytestRecorder instance;
 	return instance;
 }
 
+// 記録を開始または停止する.
 void PlaytestRecorder::Toggle()
 {
 	if (!m_IsRecording)
@@ -102,6 +120,7 @@ void PlaytestRecorder::Toggle()
 	}
 }
 
+// プレイ中の状態を記録する.
 void PlaytestRecorder::Tick()
 {
 	if (!m_IsRecording) { return; }
@@ -115,7 +134,7 @@ void PlaytestRecorder::Tick()
 	m_ElapsedTime += delta_time;
 	++m_Frame;
 
-	// --- 各種状態の取得(全て読み取り専用. ゲームロジックには介入しない) ---
+	// 各種状態を取得する.
 	const auto player_state = p_player ? p_player->GetCurrentStateID() : PlayerState::eID::None;
 	const auto boss_state   = p_boss ? p_boss->GetCurrentStateID() : BossState::eID::None;
 	const float player_hp = p_player ? p_player->GetHealth().GetHP() : -1.0f;
@@ -137,7 +156,7 @@ void PlaytestRecorder::Tick()
 		if (CameraBase* p_active = p_camera_manager->GetActive()) { cam_pos = p_active->GetPosition(); }
 	}
 
-	// --- イベント検出(State遷移・HP変化) ---
+	// 状態遷移とHP変化を記録する.
 	const std::string player_state_name = p_player ? ToString(player_state) : "-";
 	const std::string boss_state_name   = p_boss ? ToString(boss_state) : "-";
 
@@ -162,7 +181,7 @@ void PlaytestRecorder::Tick()
 	m_PrevPlayerHp    = player_hp;
 	m_PrevBossHp      = boss_hp;
 
-	// --- CSV行(1フレーム1行) ---
+	// 1フレーム分のCSV行を作る.
 	std::ostringstream row;
 	row << m_Frame << ','
 		<< std::fixed << std::setprecision(3) << m_ElapsedTime << ','
@@ -177,6 +196,7 @@ void PlaytestRecorder::Tick()
 	m_CsvLines.push_back(row.str());
 }
 
+// 記録をCSVへ保存する.
 bool PlaytestRecorder::SaveToCsv()
 {
 	const std::string path = MakeSavePath();
@@ -203,6 +223,7 @@ bool PlaytestRecorder::SaveToCsv()
 	return true;
 }
 
+// 記録画面を表示する.
 void PlaytestRecorder::DrawImGui()
 {
 	if (!m_IsOpen) { return; }

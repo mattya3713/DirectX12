@@ -6,19 +6,16 @@
 #include <vector>
 
 /**********************************************************************************
-* @author    : Coder 玄武(閃斬 Production Loop).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : Playtest Recorder(DEBUG限定. F9で記録開始/停止をトグル).
-*            : 毎フレームの入力・Player/BossのState・HP・コンボ・ゲージ・
-*            : TimeScale・カメラ位置を監視してCSVへ書き出し、State遷移と
-*            : HP変化はイベントとしてImGuiログに表示する。
-*            : ServiceLocator経由で状態を取得するためゲームロジックには
-*            : 一切介入しない(読み取り専用の監視).
+* @brief     : プレイ中の状態を記録しCSVへ保存する.
+* @pattern   : Singleton.
 **********************************************************************************/
 
 class PlaytestRecorder final
 {
 public:
+	// 記録機能を取得する.
 	static PlaytestRecorder& Instance();
 
 	// 記録開始/停止をトグルする(停止時にCSVへ保存する).
@@ -33,7 +30,7 @@ public:
 	void DrawImGui();
 
 private:
-	PlaytestRecorder() = default;
+	PlaytestRecorder();
 	~PlaytestRecorder() = default;
 
 	PlaytestRecorder(const PlaytestRecorder&)            = delete;
@@ -44,17 +41,18 @@ private:
 	// 停止時にこれまでの記録をCSVファイルへ書き出す.
 	bool SaveToCsv();
 
-	std::vector<std::string> m_CsvLines;   // 1フレーム1行のCSV本体.
-	std::vector<std::string> m_Events;     // State遷移・HP変化などのイベント行(ImGui表示用).
-	int    m_Frame        = 0;             // 記録中のフレーム数.
-	float  m_ElapsedTime  = 0.0f;          // 記録中の経過時間(秒).
-	float  m_PrevPlayerHp = -1.0f;         // 前フレームHP(変化検出用).
-	float  m_PrevBossHp   = -1.0f;
-	std::string m_PrevPlayerState = "?";   // 前フレームState名(遷移検出用).
-	std::string m_PrevBossState   = "?";
-	std::string m_LastSavePath;            // 最後に保存したCSVパス(表示用).
-	bool   m_IsRecording   = false;
-	bool   m_IsOpen        = false; // 表示切替(初期は閉じる).
+private:
+	std::vector<std::string> m_CsvLines; // CSVの記録行.
+	std::vector<std::string> m_Events;   // 状態遷移とHP変化の履歴.
+	int   m_Frame;                       // 記録フレーム数.
+	float m_ElapsedTime;                 // 記録時間(秒).
+	float m_PrevPlayerHp;                // 前フレームのプレイヤーHP.
+	float m_PrevBossHp;                  // 前フレームのボスHP.
+	std::string m_PrevPlayerState;       // 前フレームのプレイヤーステート.
+	std::string m_PrevBossState;         // 前フレームのボスステート.
+	std::string m_LastSavePath;          // 最後に保存したCSVのパス.
+	bool m_IsRecording;                  // 記録中か.
+	bool m_IsOpen;                       // 画面を表示するか.
 };
 
 #endif // _DEBUG
