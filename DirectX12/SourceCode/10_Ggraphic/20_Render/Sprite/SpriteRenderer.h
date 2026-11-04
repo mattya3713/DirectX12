@@ -150,9 +150,9 @@ private:
 	static constexpr UINT SCENE_PASS_COUNT  = 2;   // 1フレームあたりのシーン描画パス数(Game/Editor).
 	static constexpr UINT SCENE_CBV_COUNT   = 4;   // フレーム(2) x パス(2)分のSceneBuffer CBV.
 
-	DirectX12& m_Dx12;
+	DirectX12& m_Dx12; // 描画デバイス.
 
-	MyComPtr<ID3D12RootSignature>	m_pRootSignature;
+	MyComPtr<ID3D12RootSignature>	m_pRootSignature; // 共通ルート署名.
 	MyComPtr<ID3D12PipelineState>	m_pPipeline2D; // 深度テスト無し(UI用).
 	MyComPtr<ID3D12PipelineState>	m_pPipeline3D; // 深度テスト有り/書き込み無し(ビルボード用).
 	MyComPtr<ID3D12PipelineState>	m_pPipelineEffect; // 加算・深度テスト無し.
@@ -161,29 +161,29 @@ private:
 	// フレームごとに二重化した動的頂点バッファ(GPU読み書き競合の回避).
 	struct SpriteBuffer
 	{
-		MyComPtr<ID3D12Resource>          pVertexBuffer;
-		D3D12_VERTEX_BUFFER_VIEW          View{};
-		void*                             pMapped = nullptr;
+		MyComPtr<ID3D12Resource> pVertexBuffer; // 頂点バッファ.
+		D3D12_VERTEX_BUFFER_VIEW View{};        // 描画時の参照範囲.
+		void* pMapped = nullptr;                // 書き込み先.
 	};
 	SpriteBuffer	m_Buffer2D[2]; // FrameBufferCount分.
-	SpriteBuffer	m_Buffer3D[2];
-	UINT m_Count2D[2];
-	UINT m_LastFrame2D;
-	UINT m_Count3D[2];
-	UINT m_LastFrame3D;
+	SpriteBuffer	m_Buffer3D[2]; // FrameBufferCount分.
+	UINT m_Count2D[2];             // フレームごとの2D描画数.
+	UINT m_LastFrame2D;            // 最後に使用した2Dのフレーム番号.
+	UINT m_Count3D[2];             // フレームごとの3D描画数.
+	UINT m_LastFrame3D;            // 最後に使用した3Dのフレーム番号.
 
 	MyComPtr<ID3D12Resource>			m_pIndexBuffer;   // 全スプライト共用の四角形インデックス.
-	D3D12_INDEX_BUFFER_VIEW				m_IndexBufferView;
+	D3D12_INDEX_BUFFER_VIEW				m_IndexBufferView; // インデックスの参照範囲.
 
 	MyComPtr<ID3D12DescriptorHeap>		m_pSrvHeap;       // 先頭SCENE_CBV_COUNT=SceneCBV(フレーム×パス), 以降=テクスチャSRV.
-	UINT								m_SrvDescriptorSize;
-	UINT								m_NextSrvSlot;
+	UINT								m_SrvDescriptorSize; // 記述子のバイト間隔.
+	UINT								m_NextSrvSlot;       // 次に登録する番号.
 	struct TextureEntry
 	{
-		MyComPtr<ID3D12Resource> Resource;
-		UINT Slot;
+		MyComPtr<ID3D12Resource> Resource; // 登録中の画像.
+		UINT Slot;                        // SRVの番号.
 	};
-	std::map<ID3D12Resource*, TextureEntry> m_TextureTable;
+	std::map<ID3D12Resource*, TextureEntry> m_TextureTable; // 登録済み画像.
 	// 記録済みの描画が参照するため、交換前のヒープもシーン終了まで保持する.
 	std::vector<MyComPtr<ID3D12DescriptorHeap>> m_RetiredSrvHeaps;
 };
