@@ -38,15 +38,17 @@ namespace {
 	{
 		ValidationResult result{};
 
+		if (!Message.is_object()) { Fail(result, "", "message must be object"); return result; }
+
 		if (!Message.contains("protocolVersion")) { Fail(result, "protocolVersion", "missing"); return result; }
 		if (!Message["protocolVersion"].is_number_integer()) { Fail(result, "protocolVersion", "must be integer"); return result; }
-		if (Message["protocolVersion"].get<int>() != 1) {
+		if (Message["protocolVersion"] != 1) {
 			Fail(result, "protocolVersion",
-				"major mismatch: expected 1, got " + std::to_string(Message["protocolVersion"].get<int>()));
+				"major mismatch: expected 1, got " + Message["protocolVersion"].dump());
 			return result;
 		}
 
-		if (!Message.contains("type")) { Fail(result, "type", "missing"); return result; }
+		if (!Message.contains("type") || !Message["type"].is_string()) { Fail(result, "type", "must be string"); return result; }
 		const std::string type = Message.value("type", "");
 		if (type != "request" && type != "response" && type != "event") {
 			Fail(result, "type", "must be request/response/event, got: " + type);
@@ -64,7 +66,7 @@ namespace {
 
 		if (type == "request")
 		{
-			if (!Message.contains("command")) { Fail(result, "command", "request requires command"); return result; }
+			if (!Message.contains("command") || !Message["command"].is_string()) { Fail(result, "command", "request requires string command"); return result; }
 			const std::string command = Message["command"].get<std::string>();
 			if (command.find('.') == std::string::npos && command != "ping" && command != "handshake") {
 				Fail(result, "command", "expected '<domain>.<action>' or reserved name: " + command);
@@ -75,16 +77,16 @@ namespace {
 			if (!Message.contains("ok") || !Message["ok"].is_boolean()) { Fail(result, "ok", "response requires boolean ok"); return result; }
 			const bool ok = Message["ok"].get<bool>();
 			if (!ok) {
-				if (!Message.contains("error")) { Fail(result, "error", "required when ok=false"); return result; }
-				if (!Message["error"].contains("code") || Message["error"]["code"].get<std::string>().empty()) {
+				if (!Message.contains("error") || !Message["error"].is_object()) { Fail(result, "error", "object required when ok=false"); return result; }
+				if (!Message["error"].contains("code") || !Message["error"]["code"].is_string() || Message["error"]["code"].get<std::string>().empty()) {
 					Fail(result, "error.code", "required when ok=false");
 				}
-				if (!Message["error"].contains("message")) { Fail(result, "error.message", "required when ok=false"); }
+				if (!Message["error"].contains("message") || !Message["error"]["message"].is_string()) { Fail(result, "error.message", "string required when ok=false"); }
 			}
 		}
 		else // event
 		{
-			if (!Message.contains("event") || Message["event"].get<std::string>().empty()) {
+			if (!Message.contains("event") || !Message["event"].is_string() || Message["event"].get<std::string>().empty()) {
 				Fail(result, "event", "event message requires event name");
 			}
 		}
