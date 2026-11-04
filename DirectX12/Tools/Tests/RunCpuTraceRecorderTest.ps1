@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $source = [IO.File]::ReadAllText((Join-Path $project 'SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\PlayerAnimationProbeScene.h'), [Text.Encoding]::UTF8)
 $begin = $source.IndexOf('class CpuTraceRecorder final')
-$end = $source.IndexOf('class CpuTraceScope final', $begin)
+$end = $source.IndexOf('class BufferedProbeLogs final', $begin)
 if ($begin -lt 0 -or $end -le $begin) { throw 'CPU trace classes not found' }
 $prefix = @'
 #include <Windows.h>
@@ -29,6 +29,25 @@ int main() {
     const std::string csv((std::istreambuf_iterator<char>(input)), {});
     if (csv.find("event_index,stage,scene_frame") == std::string::npos ||
         csv.find("#rows=4096,capacity=4096,dropped=1,error=0") == std::string::npos) return 4;
+    {
+        CpuTraceScope disabled(nullptr, "disabled", 0);
+        CpuTraceRecorder recorder(L"scope.csv");
+        { CpuTraceScope scope(&recorder, "scope", 42); }
+        recorder.Finish();
+    }
+    std::ifstream scopeInput("scope.csv");
+    std::string header, row, summary;
+    std::getline(scopeInput, header);
+    std::getline(scopeInput, row);
+    std::getline(scopeInput, summary);
+    unsigned long long index = 99, beginCycles = 0, endCycles = 0;
+    unsigned int frame = 0;
+    long long beginTick = 0, endTick = 0, frequency = 0;
+    int cyclesValid = 0;
+    if (sscanf_s(row.c_str(), "%llu,scope,%u,%lld,%lld,%lld,%llu,%llu,%d", &index, &frame,
+        &beginTick, &endTick, &frequency, &beginCycles, &endCycles, &cyclesValid) != 8) return 5;
+    if (index != 0 || frame != 42 || beginTick <= 0 || endTick < beginTick || frequency <= 0 ||
+        !cyclesValid || endCycles < beginCycles || summary != "#rows=1,capacity=4096,dropped=0,error=0") return 6;
     return 0;
 }
 '@
