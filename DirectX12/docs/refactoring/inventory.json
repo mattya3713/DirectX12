@@ -2901,6 +2901,7 @@
         "XInput"
       ],
       "verification": [
+        "Documented two-argument direction checks and actual squared-magnitude dead-zone comparison; comment-only comparison and BOM passed.",
         "Shared left/right per-axis dead-zone calculation; all 65,536 raw values compared with prior formula in Debug/Release, clamp and direction tests also passed, as did game ClCompile.",
         "Shared duplicate left/right radial dead-zone calculation; zero, axis, intermediate and diagonal extracted-code tests and Debug/Release game ClCompile passed. Physical input untested.",
         "Both clamped thumb vectors now cap magnitude at 1; diagonal input previously yielded x=y=1.092259. Extracted-code zero, axis and diagonal tests and game ClCompile passed in Debug/Release. No game caller found; physical controller untested.",
@@ -2912,6 +2913,7 @@
       ],
       "commits": [],
       "exceptions": [
+        "IsLStickActive/IsRStickActive compare squared magnitude directly with DeadZone; retained current behavior pending intended threshold semantics; no production caller found.",
         "Other stick, trigger, connection and vibration processing not fully reviewed; no physical controller test",
         "Stick direction update timing changed to match current button sample; no production callers found and physical controller confirmation pending"
       ]

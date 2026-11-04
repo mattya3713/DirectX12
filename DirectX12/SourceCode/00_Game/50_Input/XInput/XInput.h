@@ -66,8 +66,20 @@ public:
 	// ボタンを押下し続けているか判定.
 	bool IsRepeat(const Key TargetKey);
 
-	// 指定方向にスティックが入力された瞬間か判定.
+	/**********************************************************
+	* @brief     : 左スティックの方向入力を判定する.
+	* @param[in] : Dir          判定する方向.
+	* @param[in] : IsFirstPress 無入力からの初回入力だけ判定するか.
+	* @return    : bool         入力された瞬間ならtrue.
+	**********************************************************/
 	bool IsLStickDirectionDown(StickState Dir, const bool IsFirstPress = false);
+
+	/**********************************************************
+	* @brief     : 右スティックの方向入力を判定する.
+	* @param[in] : Dir          判定する方向.
+	* @param[in] : IsFirstPress 無入力からの初回入力だけ判定するか.
+	* @return    : bool         入力された瞬間ならtrue.
+	**********************************************************/
 	bool IsRStickDirectionDown(StickState Dir, const bool IsFirstPress = false);
 
 	// 指定方向にスティックが未入力になった瞬間か判定.
@@ -78,7 +90,7 @@ public:
 	bool IsLStickDirectionRepeat(StickState Dir);
 	bool IsRStickDirectionRepeat(StickState Dir);
 
-	// スティック入力があるか判定.
+	// スティック入力の長さの2乗がDeadZoneを超えるか判定.
 	bool IsLStickActive(const float DeadZone = 0.0f);
 	bool IsRStickActive(const float DeadZone = 0.0f);
 
