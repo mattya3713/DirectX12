@@ -3452,8 +3452,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Added author and Doxygen for sprite draw APIs; comment-only comparison and BOM passed."],
-      "commits": ["subject: スプライト描画の引数説明を整理"],
+      "verification": ["Effect and internal multi-argument APIs documented against validation code; comment-only comparison and BOM passed.", "Added author and Doxygen for sprite draw APIs; comment-only comparison and BOM passed."],
+      "commits": ["subject: エフェクト描画の引数説明を整理", "subject: スプライト描画の引数説明を整理"],
       "exceptions": ["Remaining APIs, initialization and GPU descriptor lifetime require review; runtime unverified."]
     },
     {

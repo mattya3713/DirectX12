@@ -94,10 +94,23 @@ public:
 
 	// 描画中のSRV追加を避けるため、ロード時に登録する.
 	void PrepareTexture(ID3D12Resource* pTexture);
-	// 左上→右上→右下→左下のワールド頂点を加算・深度無効で描く.
+	/**********************************************************
+	* @brief     : 加算合成で矩形を描画する. 深度テスト無し.
+	* @param[in] : pTexture 描画する画像.
+	* @param[in] : Corners 左上から時計回りのワールド頂点.
+	* @param[in] : Color 描画色.
+	**********************************************************/
 	void DrawEffectQuad(ID3D12Resource* pTexture, const DirectX::XMFLOAT3 (&Corners)[4],
 		const DirectX::XMFLOAT4& Color);
-	// 未登録テクスチャや収まりきらないバッチは書き込まずに返す.
+	/**********************************************************
+	* @brief     : 複数の矩形を加算合成で描画する.
+	* @param[in] : pTexture 登録済みの画像.
+	* @param[in] : Positions 矩形ごとに4頂点のワールド座標.
+	* @param[in] : Uvs 頂点ごとのUV座標.
+	* @param[in] : Colors 頂点ごとの描画色.
+	* @param[in] : DepthTest 深度テストを使う場合はtrue.
+	* @return    : 描画できた場合はtrue. 不正値や容量不足はfalse.
+	**********************************************************/
 	bool DrawEffectQuads(ID3D12Resource* pTexture,
 		std::span<const DirectX::XMFLOAT3> Positions,
 		std::span<const DirectX::XMFLOAT2> Uvs,
@@ -108,12 +121,26 @@ private:
 	void CreatePipeline(bool Is3D);
 	MyComPtr<ID3D12DescriptorHeap> CreateSrvHeap(UINT Capacity);
 	void EnsureSrvCapacity(UINT Required);
+	/**********************************************************
+	* @brief     : テクスチャのSRVを書き込む.
+	* @param[in] : pHeap 書き込み先のヒープ.
+	* @param[in] : Slot 書き込み先の番号.
+	* @param[in] : pTexture 登録する画像.
+	**********************************************************/
 	void WriteTextureSrv(ID3D12DescriptorHeap* pHeap, UINT Slot, ID3D12Resource* pTexture);
 	D3D12_GPU_DESCRIPTOR_HANDLE GetTextureHandle(UINT Slot) const noexcept;
 
 	// テクスチャをSRVヒープへ登録し、GPUハンドルを返す(未登録のもののみ新規作成).
 	D3D12_GPU_DESCRIPTOR_HANDLE RegisterTexture(ID3D12Resource* pTexture);
 
+	/**********************************************************
+	* @brief     : 頂点データから矩形を描画する.
+	* @param[in] : Is3D ワールド座標の場合はtrue.
+	* @param[in] : pVertices 頂点データ.
+	* @param[in] : VertexSize 頂点1個のバイト数.
+	* @param[in] : pTexture 描画する画像.
+	* @param[in] : IsEffect 加算合成の場合はtrue.
+	**********************************************************/
 	void DrawQuad(bool Is3D, const void* pVertices, UINT VertexSize,
 		ID3D12Resource* pTexture, bool IsEffect = false);
 
