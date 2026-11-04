@@ -13,6 +13,14 @@ namespace
 {
 	constexpr UINT kPrimitivePassCount = 2;
 	int MeshIndex(ePrimitiveShape Shape) noexcept { return static_cast<int>(Shape); }
+	/**********************************************************
+	* @brief        : 四角形を2つの三角形として追加する.
+	* @param[in,out]: Indices インデックスの追加先.
+	* @param[in]    : A       1番目の頂点.
+	* @param[in]    : B       2番目の頂点.
+	* @param[in]    : C       3番目の頂点.
+	* @param[in]    : D       4番目の頂点.
+	**********************************************************/
 	void AddQuad(std::vector<std::uint16_t>& Indices, std::uint16_t A, std::uint16_t B, std::uint16_t C, std::uint16_t D)
 	{
 		Indices.insert(Indices.end(), { A, B, C, A, C, D });
@@ -47,11 +55,13 @@ PrimitiveMeshRenderer::PrimitiveMeshRenderer(DirectX12& Dx12)
 		m_pConstantBuffer.Get(), 0, nullptr, reinterpret_cast<void**>(&m_pMappedConstantBuffer));
 }
 
+// 解放.
 PrimitiveMeshRenderer::~PrimitiveMeshRenderer()
 {
 	if (m_pMappedConstantBuffer != nullptr && m_pConstantBuffer != nullptr) { m_pConstantBuffer->Unmap(0, nullptr); }
 }
 
+// 描画パイプラインを作成する.
 void PrimitiveMeshRenderer::CreatePipeline()
 {
 	MyComPtr<ID3DBlob> vs;
@@ -121,6 +131,7 @@ void PrimitiveMeshRenderer::CreateMesh(ePrimitiveShape Shape, const std::vector<
 	mesh.IndexCount = static_cast<UINT>(Indices.size());
 }
 
+// 各形状のメッシュを作成する.
 void PrimitiveMeshRenderer::CreateMeshes()
 {
 	// 転送要求が参照する頂点・インデックスは、転送完了まで保持する.
@@ -156,6 +167,7 @@ void PrimitiveMeshRenderer::CreateMeshes()
 	m_Dx12.UploadBuffersSync(upload_requests);
 }
 
+// 描画する形状を登録する.
 void PrimitiveMeshRenderer::RegisterPrimitive(ePrimitiveShape Shape, const DirectX::XMMATRIX& World, const DirectX::XMFLOAT4& Color)
 {
 	if (static_cast<std::size_t>(MeshIndex(Shape)) >= m_Meshes.size()) { return; }
@@ -166,6 +178,7 @@ void PrimitiveMeshRenderer::RegisterPrimitive(ePrimitiveShape Shape, const Direc
 	m_Pending.push_back({ Shape, World, Color });
 }
 
+// 登録した形状を描画する.
 void PrimitiveMeshRenderer::Draw(const DirectX::XMMATRIX& ViewProj)
 {
 	if (m_Pending.empty() || m_pMappedConstantBuffer == nullptr) { return; }
