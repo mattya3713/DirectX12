@@ -315,8 +315,98 @@ class PlayerAnimationProbeScene final : public SceneBase
 		std::ofstream m_Realtime;       // 実時間計測.
 	};
 public:
+	/**********************************************************
+	* @brief     : 検証シーンを作成する.
+	* @param[in] : Directory     計測結果の保存先.
+	* @param[in] : IsolateDamage 被弾を分離するか.
+	* @param[in] : MovementProbe 移動を検証するか.
+	**********************************************************/
 	explicit PlayerAnimationProbeScene(const std::filesystem::path& Directory, bool IsolateDamage, bool MovementProbe)
-		: m_Directory(Directory), m_IsolateDamage(IsolateDamage), m_MovementProbe(MovementProbe) {}
+		: m_Main                      {}
+		, m_EditorViewOverride        { false }
+		, m_PreviousEditorView        { false }
+		, m_Directory                 { Directory }
+		, m_CpuTrace                  {}
+		, m_BufferedLogs              {}
+		, m_Frame                     { 0 }
+		, m_TotalFrames               { 0 }
+		, m_Ready                     { false }
+		, m_IsComputeLongRun          { false }
+		, m_Rendered                  { false }
+		, m_Finished                  { false }
+		, m_CompletionPending         { false }
+		, m_CaptureFrames             { true }
+		, m_PresentStatistics         { false }
+		, m_IsGameplayCamera          { false }
+		, m_IsMovementLockOn          { false }
+		, m_LockOnFramingCompare      {}
+		, m_CameraFramingRequested    { false }
+		, m_CollisionShapes           { -1 }
+		, m_CameraShakeProbe          { false }
+		, m_ShakeTriggered            { false }
+		, m_ShakeRequested            { false }
+		, m_IsolateDamage             { IsolateDamage }
+		, m_MovementProbe             { MovementProbe }
+		, m_NeutralStart              { false }
+		, m_DodgeInspection           { false }
+		, m_CombatDodge               { false }
+		, m_ParryInspection           { false }
+		, m_HitInspection             { false }
+		, m_DodgeContact              { false }
+		, m_ContactControl            { false }
+		, m_ContactParry              { false }
+		, m_ParryCounterAttack        { false }
+		, m_ParryCounterReacted       { false }
+		, m_ParryCounterAttackSent    { false }
+		, m_ContactInputSent          { false }
+		, m_FixedContactSeed          { false }
+		, m_ContactSeedApplied        { false }
+		, m_FootInspection            { false }
+		, m_FootMetrics               { false }
+		, m_SpecialInspection         { false }
+		, m_SpecialContact            { false }
+		, m_FinisherPause             { false }
+		, m_StepJitter                { false }
+		, m_UseRealTime               { false }
+		, m_PriorityCompetingAttack   { true }
+		, m_CombatEntry               { eCombatEntry::None }
+		, m_CombatEntryInterrupt      { eCombatEntryInterrupt::None }
+		, m_CombatEntryFrame          { 20u }
+		, m_ComboProbe                { eComboProbe::None }
+		, m_RecoveryCase              { eRecoveryCase::None }
+		, m_DodgeDirection            { eDodgeDirection::Right }
+		, m_DodgeDirectionSet         { false }
+		, m_DodgeExitAction           { eDodgeExitAction::Control }
+		, m_DodgeExitProbe            { false }
+		, m_DodgeExitFrame            { 0u }
+		, m_DodgeExitHold             { 1u }
+		, m_StopCase                  { eStopCase::None }
+		, m_TurnCase                  { eTurnCase::None }
+		, m_RushContact               { eRushContact::None }
+		, m_BossAttackProbe           { eBossAttackProbe::None }
+		, m_CameraFraming             { eCameraFraming::Legacy }
+		, m_TurnElapsed               { 0.0 }
+		, m_TurnStartTime             { 0.0 }
+		, m_TurnStarted               { false }
+		, m_TurnInterruptSent         { false }
+		, m_StopFrame                 { 27u }
+		, m_ProbeHz                   { 30u }
+		, m_TurnDelay                 { 0u }
+		, m_StopStartFrame            { 10u }
+		, m_StopInterruptOffset       { 2u }
+		, m_StopSpeed                 { 8.0f }
+		, m_RushSpeed                 { 0.0f }
+		, m_ComboSpeed                { 0.0f }
+		, m_ComboStartTime            { 0.0f }
+		, m_ComboActionRate           { 0.0f }
+		, m_ComboAcceptanceFrame      { 0u }
+		, m_ComboElapsedClock         { false }
+		, m_ComboExpiredRepresentable { false }
+		, m_Move                      {}
+		, m_Held                      { VirtualPad::eGameAction::None }
+		, m_ExtraHeld                 { VirtualPad::eGameAction::None }
+	{
+	}
 	~PlayerAnimationProbeScene() override
 	{
 		if (DirectX12* p_dx = ServiceLocator::Get<DirectX12>()) { p_dx->WaitForGPU(); }
@@ -2217,98 +2307,98 @@ private:
 		}
 	}
 	MainScene m_Main;
-	bool m_EditorViewOverride = false;
-	bool m_PreviousEditorView = false;
+	bool m_EditorViewOverride;
+	bool m_PreviousEditorView;
 	std::filesystem::path m_Directory;
 	std::unique_ptr<CpuTraceRecorder> m_CpuTrace;
 	std::unique_ptr<BufferedProbeLogs> m_BufferedLogs;
-	unsigned int m_Frame = 0;
-	unsigned int m_TotalFrames = 0;
-	bool m_Ready = false;
-	bool m_IsComputeLongRun = false;
-	bool m_Rendered = false;
-	bool m_Finished = false;
-	bool m_CompletionPending = false;
-	bool m_CaptureFrames = true;
-	bool m_PresentStatistics = false;
-	bool m_IsGameplayCamera = false;
-	bool m_IsMovementLockOn = false;
+	unsigned int m_Frame;
+	unsigned int m_TotalFrames;
+	bool m_Ready;
+	bool m_IsComputeLongRun;
+	bool m_Rendered;
+	bool m_Finished;
+	bool m_CompletionPending;
+	bool m_CaptureFrames;
+	bool m_PresentStatistics;
+	bool m_IsGameplayCamera;
+	bool m_IsMovementLockOn;
 	std::string m_LockOnFramingCompare;
-	bool m_CameraFramingRequested = false;
-	int m_CollisionShapes = -1; // -1=既定(形状表示は変えない).
-	bool m_CameraShakeProbe = false;
-	bool m_ShakeTriggered = false;
-	bool m_ShakeRequested = false;
-	bool m_IsolateDamage = false;
-	bool m_MovementProbe = false;
-	bool m_NeutralStart = false;
-	bool m_DodgeInspection = false;
-	bool m_CombatDodge = false;
-	bool m_ParryInspection = false;
-	bool m_HitInspection = false;
-	bool m_DodgeContact = false;
-	bool m_ContactControl = false;
-	bool m_ContactParry = false;
-	bool m_ParryCounterAttack = false;
-	bool m_ParryCounterReacted = false;
-	bool m_ParryCounterAttackSent = false;
-	bool m_ContactInputSent = false;
-	bool m_FixedContactSeed = false;
-	bool m_ContactSeedApplied = false;
-	bool m_FootInspection = false;
-	bool m_FootMetrics = false;
-	bool m_SpecialInspection = false;
-	bool m_SpecialContact = false;
-	bool m_FinisherPause = false;
-	bool m_StepJitter = false;
-	bool m_UseRealTime = false;
-	bool m_PriorityCompetingAttack = true;
+	bool m_CameraFramingRequested;
+	int m_CollisionShapes; // -1=既定(形状表示は変えない).
+	bool m_CameraShakeProbe;
+	bool m_ShakeTriggered;
+	bool m_ShakeRequested;
+	bool m_IsolateDamage;
+	bool m_MovementProbe;
+	bool m_NeutralStart;
+	bool m_DodgeInspection;
+	bool m_CombatDodge;
+	bool m_ParryInspection;
+	bool m_HitInspection;
+	bool m_DodgeContact;
+	bool m_ContactControl;
+	bool m_ContactParry;
+	bool m_ParryCounterAttack;
+	bool m_ParryCounterReacted;
+	bool m_ParryCounterAttackSent;
+	bool m_ContactInputSent;
+	bool m_FixedContactSeed;
+	bool m_ContactSeedApplied;
+	bool m_FootInspection;
+	bool m_FootMetrics;
+	bool m_SpecialInspection;
+	bool m_SpecialContact;
+	bool m_FinisherPause;
+	bool m_StepJitter;
+	bool m_UseRealTime;
+	bool m_PriorityCompetingAttack;
 	enum class eCombatEntry { None, Idle, Run };
-	eCombatEntry m_CombatEntry = eCombatEntry::None;
+	eCombatEntry m_CombatEntry;
 	enum class eCombatEntryInterrupt { None, Dodge, Parry };
-	eCombatEntryInterrupt m_CombatEntryInterrupt = eCombatEntryInterrupt::None;
-	unsigned int m_CombatEntryFrame = 20u;
+	eCombatEntryInterrupt m_CombatEntryInterrupt;
+	unsigned int m_CombatEntryFrame;
 	enum class eComboProbe { None, Early, Expired, Direct, Defense, PriorityIdleDodge, PriorityIdleParry, PriorityRunDodge, PriorityRunParry, Chain };
-	eComboProbe m_ComboProbe = eComboProbe::None;
+	eComboProbe m_ComboProbe;
 	enum class eRecoveryCase { None, RunEarly, RunAfter, AttackEarly, AttackAfter, ParryEarly, ParryAfter, DodgeEarly, DodgeAfter };
-	eRecoveryCase m_RecoveryCase = eRecoveryCase::None;
+	eRecoveryCase m_RecoveryCase;
 	enum class eDodgeDirection { Right, Left, Back, Forward, None };
-	eDodgeDirection m_DodgeDirection = eDodgeDirection::Right;
-	bool m_DodgeDirectionSet = false;
+	eDodgeDirection m_DodgeDirection;
+	bool m_DodgeDirectionSet;
 	enum class eDodgeExitAction { Control, Parry, Dodge, Attack, Priority };
-	eDodgeExitAction m_DodgeExitAction = eDodgeExitAction::Control;
-	bool m_DodgeExitProbe = false;
-	unsigned int m_DodgeExitFrame = 0u;
-	unsigned int m_DodgeExitHold = 1u;
+	eDodgeExitAction m_DodgeExitAction;
+	bool m_DodgeExitProbe;
+	unsigned int m_DodgeExitFrame;
+	unsigned int m_DodgeExitHold;
 	enum class eStopCase { None, Left8, Right8, None8, Left4, Left12, Restart, Attack, Dodge, Parry };
-	eStopCase m_StopCase = eStopCase::None;
+	eStopCase m_StopCase;
 	enum class eTurnCase { None, Speed4, Speed12, Rate60, Rate144, Jitter, Stop, Attack, Dodge };
-	eTurnCase m_TurnCase = eTurnCase::None;
+	eTurnCase m_TurnCase;
 	enum class eRushContact { None, Hit, Body, HitStop, Control };
-	eRushContact m_RushContact = eRushContact::None;
+	eRushContact m_RushContact;
 	enum class eBossAttackProbe { None, Attack, Attack2, Beam, Jump, Spin };
-	eBossAttackProbe m_BossAttackProbe = eBossAttackProbe::None;
+	eBossAttackProbe m_BossAttackProbe;
 	enum class eCameraFraming { Legacy, Oblique45, Oblique60, LockOn };
-	eCameraFraming m_CameraFraming = eCameraFraming::Legacy;
-	double m_TurnElapsed = 0.0;
-	double m_TurnStartTime = 0.0;
-	bool m_TurnStarted = false;
-	bool m_TurnInterruptSent = false;
-	unsigned int m_StopFrame = 27u;
-	unsigned int m_ProbeHz = 30u;
-	unsigned int m_TurnDelay = 0u;
-	unsigned int m_StopStartFrame = 10u;
-	unsigned int m_StopInterruptOffset = 2u;
-	float m_StopSpeed = 8.0f;
-	float m_RushSpeed = 0.0f;
-	float m_ComboSpeed = 0.0f;
-	float m_ComboStartTime = 0.0f;
-	float m_ComboActionRate = 0.0f;
-	unsigned int m_ComboAcceptanceFrame = 0u;
-	bool m_ComboElapsedClock = false;
-	bool m_ComboExpiredRepresentable = false;
-	DirectX::XMFLOAT2 m_Move{};
-	VirtualPad::eGameAction m_Held = VirtualPad::eGameAction::None;
-	VirtualPad::eGameAction m_ExtraHeld = VirtualPad::eGameAction::None;
+	eCameraFraming m_CameraFraming;
+	double m_TurnElapsed;
+	double m_TurnStartTime;
+	bool m_TurnStarted;
+	bool m_TurnInterruptSent;
+	unsigned int m_StopFrame;
+	unsigned int m_ProbeHz;
+	unsigned int m_TurnDelay;
+	unsigned int m_StopStartFrame;
+	unsigned int m_StopInterruptOffset;
+	float m_StopSpeed;
+	float m_RushSpeed;
+	float m_ComboSpeed;
+	float m_ComboStartTime;
+	float m_ComboActionRate;
+	unsigned int m_ComboAcceptanceFrame;
+	bool m_ComboElapsedClock;
+	bool m_ComboExpiredRepresentable;
+	DirectX::XMFLOAT2 m_Move;
+	VirtualPad::eGameAction m_Held;
+	VirtualPad::eGameAction m_ExtraHeld;
 };
 #endif
