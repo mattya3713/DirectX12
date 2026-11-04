@@ -84,6 +84,11 @@ void BTTreeEditor::Mutate(const char* pLabel, const std::function<void(BTTreeMod
 // ツリー階層の再帰描画.
 void BTTreeEditor::DrawNodeTree(const std::string& Id, int Depth)
 {
+	if (static_cast<std::size_t>(Depth) >= m_Model.Nodes.size()) {
+		ImGui::TextUnformatted(IMGUI_JP("循環参照のため表示を中断しました"));
+		return;
+	}
+
 	const BTNodeDesc* p_node = m_Model.Find(Id);
 	if (!p_node) { return; }
 
