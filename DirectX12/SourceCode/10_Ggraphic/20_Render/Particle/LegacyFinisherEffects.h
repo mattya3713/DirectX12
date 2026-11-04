@@ -181,7 +181,7 @@ public:
 		}
 		else if (Material == Texture::Particle) {
 			for (std::size_t spawn = 0; spawn < FinalCount(); ++spawn) {
-				for (std::size_t i = 0; i < 1000; ++i) { if (Age(m_FinalBirth[spawn], static_cast<float>(i) * 0.00001f, 110.0f) >= 0.0f) { ++count; } }
+				for (std::size_t i = 0; i < m_Finals[spawn].Particles.size(); ++i) { if (Age(m_FinalBirth[spawn], static_cast<float>(i) * 0.00001f, 110.0f) >= 0.0f) { ++count; } }
 			}
 			count += CountFinishQuads();
 		}
@@ -274,7 +274,7 @@ public:
 				if (ring.Birth < 190.0f && age >= 0.0f) { ring_geometry(ring,age,8.0f*m_Unit,m_Position,0); }
 			}
 			for (std::size_t spawn = 0; spawn < FinalCount(); ++spawn) {
-				for (std::size_t i = 0; i < 20; ++i) {
+				for (std::size_t i = 0; i < m_Finals[spawn].Rings.size(); ++i) {
 					const Ring& ring = m_Finals[spawn].Rings[i];
 					const float age = Age(m_FinalBirth[spawn],ring.Birth,120.0f);
 					if (age >= 0.0f) { ring_geometry(ring,age,(spawn == 0 ? 10.0f : 8.0f)*m_Unit,m_FinalPosition,i < 10 ? 1 : 2); }
@@ -284,7 +284,7 @@ public:
 		else if (Material == Texture::Particle) {
 			for (std::size_t spawn = 0; spawn < FinalCount(); ++spawn) {
 				const float scale = (spawn == 0 ? 10.0f : 8.0f)*m_Unit;
-				for (std::size_t i = 0; i < 1000; ++i) {
+				for (std::size_t i = 0; i < m_Finals[spawn].Particles.size(); ++i) {
 					const float age = Age(m_FinalBirth[spawn],static_cast<float>(i)*0.00001f,110.0f);
 					if (age < 0.0f) { continue; }
 					const Glow& glow = m_Finals[spawn].Particles[i];
