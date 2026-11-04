@@ -1,6 +1,9 @@
 ﻿#include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MotionDatabase.h"
 
 #include <fstream>
+#if defined(_DEBUG)
+#include <crtdbg.h>
+#endif
 
 #if !defined(MOTION_USE_REAL_FILEMANAGER)
 // 読み込み後の状態を確認するため、テスト用のJSONだけを読む.
@@ -13,6 +16,10 @@ nlohmann::json FileManager::JsonLoad(const std::filesystem::path& path)
 
 int wmain(int argc, wchar_t** argv)
 {
+#if defined(_DEBUG)
+	_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
+#endif
 	if (argc != 2 && argc != 3) { return 1; }
 	if (argc == 3)
 	{
@@ -69,5 +76,14 @@ int wmain(int argc, wchar_t** argv)
 	try { database.Load(path); } catch (const std::exception&) { threw = true; }
 	if (!threw || database.GetClips().size() != 1 || database.GetClips()[0].Name != "second" ||
 		database.GetSamples().size() != 1 || !database.Search({}, true)) { return 7; }
+	// 構文が壊れたデータも既存のデータを変更しない.
+	{
+		std::ofstream file{ path };
+		if (!file || !(file << "{")) { return 15; }
+	}
+	threw = false;
+	try { database.Load(path); } catch (const std::exception&) { threw = true; }
+	if (!threw || database.GetClips().size() != 1 || database.GetClips()[0].Name != "second" ||
+		database.GetSamples().size() != 1 || !database.Search({}, true)) { return 16; }
 	return 0;
 }

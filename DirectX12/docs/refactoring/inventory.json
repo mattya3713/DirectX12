@@ -3775,8 +3775,8 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["Before fix, second load fails because samples accumulate; Debug/Release tests with both stub and real FileManager JsonLoad verify replacement, invalid-data preservation, trajectory, cost, search filtering and invalid query; project Debug/Release ClCompile passed"],
-      "commits": ["subject: モーションデータの再読込を安全化", "subject: モーションデータ構造と初期化を整理", "subject: モーション検索の処理を整理", "subject: モーションデータ読込の検証を整理", "subject: モーション再読込とファイル読込の連携を検証", "subject: 実モーションデータの読込を検証"],
-      "exceptions": ["Real file reader tested with generated valid JSON, invalid sample count and actual PlayerMotionDatabase.json; malformed JSON, game runtime, and full game link unverified", "Sample and Clip keep aggregate defaults; successful reload invalidates pointers to old samples"]
+      "commits": ["subject: モーションデータの再読込を安全化", "subject: モーションデータ構造と初期化を整理", "subject: モーション検索の処理を整理", "subject: モーションデータ読込の検証を整理", "subject: モーション再読込とファイル読込の連携を検証", "subject: 実モーションデータの読込を検証", "subject: 破損したモーションJSONの再読込を検証"],
+      "exceptions": ["Real file reader tested with generated valid JSON, invalid sample count, malformed JSON and actual PlayerMotionDatabase.json; malformed JSON emits expected Debug assertion to stderr; game runtime and full game link unverified", "Sample and Clip keep aggregate defaults; successful reload invalidates pointers to old samples"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/StopSoleSelection.h",
