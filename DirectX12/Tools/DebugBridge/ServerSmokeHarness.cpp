@@ -7,19 +7,13 @@
 //     SourceCode\99_Utility\DebugBridge\DebugBridgeServer.cpp
 
 #include <chrono>
-#include <filesystem>
-#include <fstream>
+#include <Windows.h>
 #include <iostream>
-#include <thread>
 
 #include "../../SourceCode/99_Utility/DebugBridge/DebugBridgeServer.h"
 
 int main()
 {
-	// 前回の成果物を掃除.
-	std::remove("smoke_out.txt");
-	std::remove("smoke_done.txt");
-
 	DebugBridgeServer server;
 
 	server.SetRuntimeInfoResolver([]() -> nlohmann::json {
@@ -37,40 +31,42 @@ int main()
 		return 1;
 	}
 
-	// PowerShellクライアントを非同期で起動(検証結果はsmoke_out.txtとsmoke_done.txt経由で受け取る).
-	std::thread client_thread([] {
-		std::system("powershell -NoProfile -ExecutionPolicy Bypass -File tools\\DebugBridge\\PipeClientSmokeTest.ps1 > smoke_out.txt 2>&1");
-		std::ofstream done("smoke_done.txt");
-		done << "done";
-	});
+	// クライアントを起動し、終了するまでサーバーを更新する.
+	wchar_t command[] = L"powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\\DebugBridge\\PipeClientSmokeTest.ps1";
+	STARTUPINFOW startup{};
+	startup.cb = sizeof(startup);
+	PROCESS_INFORMATION process{};
+	if (!CreateProcessW(nullptr, command, nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process))
+	{
+		std::cout << "[FAIL] client start" << std::endl;
+		server.Stop();
+		return 1;
+	}
+	CloseHandle(process.hThread);
 
-	// Client処理が完了するまでPumpを回し続ける(最大15秒).
 	const auto start = std::chrono::steady_clock::now();
-	bool done = false;
+	DWORD wait_result = WAIT_TIMEOUT;
 	while (std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count() < 15.0)
 	{
 		server.Pump();
-		if (std::filesystem::exists("smoke_done.txt")) { done = true; break; }
-		std::this_thread::sleep_for(std::chrono::milliseconds(5));
+		wait_result = WaitForSingleObject(process.hProcess, 5);
+		if (wait_result != WAIT_TIMEOUT) { break; }
 	}
 
+	DWORD exit_code = 1;
+	if (wait_result == WAIT_OBJECT_0) {
+		if (!GetExitCodeProcess(process.hProcess, &exit_code)) { exit_code = 1; }
+	}
+	else {
+		// このハーネスが起動した子プロセスだけを終了する.
+		TerminateProcess(process.hProcess, 1);
+		WaitForSingleObject(process.hProcess, 1000);
+		std::cout << "[FAIL] client did not finish" << std::endl;
+	}
+	CloseHandle(process.hProcess);
 	server.Stop();
-	client_thread.join();
 
-	if (!done)
-	{
-		std::cout << "[FAIL] client did not finish in time" << std::endl;
-		return 1;
-	}
-
-	std::ifstream out("smoke_out.txt");
-	std::string content((std::istreambuf_iterator<char>(out)), std::istreambuf_iterator<char>());
-	std::cout << content << std::endl;
-
-	const bool pass = content.find("SMOKE PASS") != std::string::npos;
+	const bool pass = wait_result == WAIT_OBJECT_0 && exit_code == 0;
 	std::cout << (pass ? "HARNESS PASS" : "HARNESS FAIL") << std::endl;
-
-	std::remove("smoke_out.txt");
-	std::remove("smoke_done.txt");
 	return pass ? 0 : 1;
 }
