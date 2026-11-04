@@ -10,8 +10,9 @@
 #include <span>
 
 /**********************************************************************************
-* @date  : 2026-10-24.
-* @brief : 旧Special/Special2/Sparkの生成時サンプルとCPU形状展開.
+* @author    : mattya3713.
+* @date      : 2026/10/24.
+* @brief     : 必殺技のエフェクト形状を生成する.
 **********************************************************************************/
 class LegacyFinisherEffects final
 {
@@ -20,6 +21,12 @@ public:
 	static constexpr std::size_t kMaxQuads = 19230;
 	static constexpr std::size_t kMaxVertices = kMaxQuads * 4;
 
+	/**********************************************************
+	* @brief     : 開始する.
+	* @param[in] : Position       発生位置.
+	* @param[in] : WorldUnitScale ワールド単位への倍率.
+	* @return    : bool           開始できた場合はtrue.
+	**********************************************************/
 	bool Start(const DirectX::XMFLOAT3& Position, float WorldUnitScale) noexcept
 	{
 		if (!ValidSpawn(Position, WorldUnitScale)) { return false; }
@@ -74,6 +81,12 @@ public:
 		return true;
 	}
 
+	/**********************************************************
+	* @brief     : 最終斬撃のエフェクトを開始する.
+	* @param[in] : Position 発生位置.
+	* @param[in] : Elapsed  開始からの経過時間(秒).
+	* @return    : bool     開始できた場合はtrue.
+	**********************************************************/
 	bool TriggerFinal(const DirectX::XMFLOAT3& Position, float Elapsed) noexcept
 	{
 		if (!m_IsStarted || m_FinalTriggered || !std::isfinite(Elapsed) || Elapsed < m_Elapsed ||
@@ -85,6 +98,12 @@ public:
 		return true;
 	}
 
+	/**********************************************************
+	* @brief     : 締めのエフェクトを開始する.
+	* @param[in] : Position 発生位置.
+	* @param[in] : Elapsed  開始からの経過時間(秒).
+	* @return    : bool     開始できた場合はtrue.
+	**********************************************************/
 	bool TriggerFinish(const DirectX::XMFLOAT3& Position, float Elapsed) noexcept
 	{
 		if (!m_IsStarted || !m_FinalTriggered || m_FinishTriggered || !std::isfinite(Elapsed) ||

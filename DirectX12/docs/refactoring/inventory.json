@@ -3329,11 +3329,11 @@
         "SparkSample"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Class metadata and start/trigger parameter comments aligned; comment-stripped code unchanged; GPU resource code untouched"],
+      "commits": ["subject: 旧必殺演出の開始処理コメントを整理"],
+      "exceptions": ["Geometry, nested sample data, member initialization and runtime rendering remain to be reviewed"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/ParticleSystem.h",
