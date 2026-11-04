@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <limits>
 #include <stdexcept>
 #include <type_traits>
 
@@ -81,5 +82,25 @@ int main(int argc, char** argv)
 		fwrite(&zero_bones, sizeof(zero_bones), 1, file) != 1 || fclose(file) != 0) { return 17; }
 	if (!parser.Load(argv[1], model) || model.Materials.size() != 1 ||
 		model.Materials[0].Textures.BaseTexture.filename().string() != std::string(20, 'T')) { return 18; }
+	for (int section = 0; section < 4; ++section) {
+		file = nullptr;
+		if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 19; }
+		const uint32_t large{ section == 2 ? 0x7fffffffu : (std::numeric_limits<uint32_t>::max)() };
+		const uint16_t large_bones{ (std::numeric_limits<uint16_t>::max)() };
+		bool written = fwrite(signature, sizeof(signature), 1, file) == 1 && fwrite(&header, sizeof(header), 1, file) == 1;
+		for (int i = 0; i < section && written; ++i) { written = fwrite(&zero, sizeof(zero), 1, file) == 1; }
+		if (written && section < 3) { written = fwrite(&large, sizeof(large), 1, file) == 1; }
+		if (written && section == 3) { written = fwrite(&large_bones, sizeof(large_bones), 1, file) == 1; }
+		const int close_result = fclose(file);
+		if (!written || close_result != 0) { return 20; }
+		try {
+			parser.Load(argv[1], model);
+			return 21;
+		}
+		catch (const std::runtime_error&) {
+			if (model.Materials.size() != 1 ||
+				model.Materials[0].Textures.BaseTexture.filename().string() != std::string(20, 'T')) { return 22; }
+		}
+	}
 	return 0;
 }

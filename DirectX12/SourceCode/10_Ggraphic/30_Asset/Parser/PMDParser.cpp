@@ -7,6 +7,21 @@
 #include <stdexcept>
 
 namespace {
+	void CheckAvailable(FILE* pFile, size_t Size, size_t Count)
+	{
+		if (Count == 0) { return; }
+		const auto position = _ftelli64(pFile);
+		if (position < 0 || _fseeki64(pFile, 0, SEEK_END) != 0) {
+			throw std::runtime_error("Cannot inspect PMD file size");
+		}
+		const auto end = _ftelli64(pFile);
+		if (end < position || _fseeki64(pFile, position, SEEK_SET) != 0) {
+			throw std::runtime_error("Cannot inspect PMD file size");
+		}
+		const auto remaining = static_cast<unsigned long long>(end - position);
+		if (Count > remaining / Size) { throw std::runtime_error("Truncated PMD file"); }
+	}
+
 	void ReadExact(void* pData, size_t Size, size_t Count, FILE* pFile)
 	{
 		if (Count != 0 && std::fread(pData, Size, Count, pFile) != Count) {
@@ -57,6 +72,7 @@ void PMDParser::ReadVertices(FILE* fp, Model::ModelData& OutData)
 {
 	uint32_t vert_num = 0;
 	ReadExact(&vert_num, sizeof(vert_num), 1, fp);
+	CheckAvailable(fp, sizeof(PMD::Vertex), vert_num);
 
 	std::vector<PMD::Vertex> pmd_vertices(vert_num);
 	ReadExact(pmd_vertices.data(), sizeof(PMD::Vertex), pmd_vertices.size(), fp);
@@ -84,6 +100,7 @@ void PMDParser::ReadFaces(FILE* fp, Model::ModelData& OutData)
 {
 	uint32_t indices_num = 0;
 	ReadExact(&indices_num, sizeof(indices_num), 1, fp);
+	CheckAvailable(fp, sizeof(uint16_t), indices_num);
 
 	std::vector<uint16_t> indices(indices_num);
 	ReadExact(indices.data(), sizeof(uint16_t), indices.size(), fp);
@@ -99,6 +116,7 @@ void PMDParser::ReadMaterials(FILE* fp, const std::string& FilePath, Model::Mode
 	int material_num = 0;
 	ReadExact(&material_num, sizeof(material_num), 1, fp);
 	if (material_num < 0) { throw std::runtime_error("Invalid PMD material count"); }
+	CheckAvailable(fp, sizeof(PMD::Material), static_cast<size_t>(material_num));
 
 	std::vector<PMD::Material> pmd_materials(material_num);
 	ReadExact(pmd_materials.data(), sizeof(PMD::Material), pmd_materials.size(), fp);
@@ -177,6 +195,7 @@ void PMDParser::ReadBones(FILE* fp, Model::ModelData& OutData)
 {
 	unsigned short bone_num = 0;
 	ReadExact(&bone_num, sizeof(bone_num), 1, fp);
+	CheckAvailable(fp, sizeof(PMD::Bone), bone_num);
 
 	std::vector<PMD::Bone> pmd_bones(bone_num);
 	ReadExact(pmd_bones.data(), sizeof(PMD::Bone), bone_num, fp);
