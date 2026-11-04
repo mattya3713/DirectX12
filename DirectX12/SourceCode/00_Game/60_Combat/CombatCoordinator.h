@@ -37,12 +37,12 @@ public:
 	void Clear() noexcept;
 
 	// パリィ成立時の演出を開始.
-	void OnParrySuccess() noexcept;
-	void OnProjectileParrySuccess() noexcept;
+	void OnParrySuccess();
+	void OnProjectileParrySuccess();
 
 private:
 	// 飛び道具の場合はPlayerの位置を維持する.
-	void BeginParryReaction(bool PreservePlayerPosition) noexcept;
+	void BeginParryReaction(bool PreservePlayerPosition);
 
 private:
 	std::optional<PlayerCombatView> m_PlayerView; // Playerへの限定公開View.

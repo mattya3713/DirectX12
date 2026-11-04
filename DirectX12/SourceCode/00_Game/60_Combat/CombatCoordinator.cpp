@@ -147,19 +147,19 @@ void CombatCoordinator::Clear() noexcept
 }
 
 // パリィ成立時の演出を開始.
-void CombatCoordinator::OnParrySuccess() noexcept
+void CombatCoordinator::OnParrySuccess()
 {
 	BeginParryReaction(false);
 }
 
 // 飛び道具のパリィ成立時の演出を開始.
-void CombatCoordinator::OnProjectileParrySuccess() noexcept
+void CombatCoordinator::OnProjectileParrySuccess()
 {
 	BeginParryReaction(true);
 }
 
 // パリィ成立時の反応を設定.
-void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition) noexcept
+void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition)
 {
 	// パリィ成功SEイベント(EventBus経由. 成立そのものの通知のためView未接続でも発火させる).
 	if (EventBus* p_event_bus = ServiceLocator::Get<EventBus>()) {

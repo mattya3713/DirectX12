@@ -2997,6 +2997,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/60_Combat/CombatCoordinator.h",
       "files": [
+        "DirectX12/Tools/Tests/CombatCoordinatorExceptionContractTest.cpp",
         "DirectX12/SourceCode/00_Game/60_Combat/CombatCoordinator.h",
         "DirectX12/SourceCode/00_Game/60_Combat/CombatCoordinator.cpp"
       ],
@@ -3011,6 +3012,7 @@
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; coordinator and consumers rebuilt",
         "Non-owning optional views remain empty at construction; parry and camera conditions retained",
+        "Removed noexcept from parry entry and helper because event handlers and boss state allocation can throw; compile-time public contract checked; Debug/Release ClCompile passed. Exception recovery and gameplay runtime not tested.",
         "BOM and diff check passed; parry runtime not verified"
       ],
       "commits": [
@@ -3018,7 +3020,7 @@
       ],
       "exceptions": [
         "Camera fitting helper free functions tracked separately",
-        "Parry and camera runtime not verified"
+        "Parry and camera runtime not verified; no exception-injection or recovery test performed"
       ]
     },
     {
