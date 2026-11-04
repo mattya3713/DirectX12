@@ -1,8 +1,14 @@
 ﻿#include <windows.h>
 #include <crtdbg.h>
 #include <cstdlib>
+#include <type_traits>
 
 #include "99_Utility/Debug/Imgui/ActionTimelineEditor.h"
+
+static_assert(!std::is_copy_constructible_v<ActionTimelineEditor>);
+static_assert(!std::is_copy_assignable_v<ActionTimelineEditor>);
+static_assert(!std::is_move_constructible_v<ActionTimelineEditor>);
+static_assert(!std::is_move_assignable_v<ActionTimelineEditor>);
 
 int main()
 {

@@ -45,6 +45,11 @@ public:
 	ActionTimelineEditor();
 	~ActionTimelineEditor() = default;
 
+	ActionTimelineEditor(const ActionTimelineEditor&) = delete;
+	ActionTimelineEditor& operator=(const ActionTimelineEditor&) = delete;
+	ActionTimelineEditor(ActionTimelineEditor&&) = delete;
+	ActionTimelineEditor& operator=(ActionTimelineEditor&&) = delete;
+
 	void Draw(MmdlActor& Actor);
 
 	// 編集データを一括差し替える(Undo/Redoコマンドから履歴復元に使う).
