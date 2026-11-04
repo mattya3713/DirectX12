@@ -118,7 +118,7 @@ namespace {
 		}
 		file.seekg(0, std::ios::beg);
 		file.read(reinterpret_cast<char*>(&Header), static_cast<std::streamsize>(header_size));
-		if (!file || !Validate(Header) || payload_size > static_cast<std::uint64_t>(std::numeric_limits<std::streamsize>::max()))
+		if (!file || !Validate(Header, payload_size) || payload_size > static_cast<std::uint64_t>(std::numeric_limits<std::streamsize>::max()))
 		{
 			return false;
 		}
@@ -214,9 +214,11 @@ bool RuntimeFormatIO::ReadMmat(const std::filesystem::path& FilePath, RuntimeFor
 {
 	RuntimeFormat::MmatHeader header{};
 	std::vector<char> payload;
-	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MmatHeader& Header) {
+	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MmatHeader& Header, std::uint64_t PayloadSize) {
+		const std::size_t values_size = Header.Version == 2 ? sizeof(LegacyMmatValues) : sizeof(RuntimeFormat::MmatValues);
 		return std::memcmp(Header.Magic, "MMAT", sizeof(Header.Magic)) == 0 &&
-			(Header.Version == MmatFormatVersion || Header.Version == 2);
+			(Header.Version == MmatFormatVersion || Header.Version == 2) &&
+			PayloadSize == values_size + sizeof(RuntimeFormat::MmatTexturePaths);
 	}))
 	{
 		return false;
@@ -314,18 +316,14 @@ bool RuntimeFormatIO::ReadMstc(const std::filesystem::path& FilePath, RuntimeFor
 {
 	RuntimeFormat::MstcHeader header{};
 	std::vector<char> payload;
-	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MstcHeader& Header) {
-		return HasMagicAndVersion(Header.Magic, "MSTC", Header.Version) && Header.VertexCount <= MaximumVertexCount;
+	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MstcHeader& Header, std::uint64_t PayloadSize) {
+		std::uint64_t expected = 0;
+		std::uint64_t bytes = 0;
+		return HasMagicAndVersion(Header.Magic, "MSTC", Header.Version) && Header.VertexCount <= MaximumVertexCount &&
+			CanMultiply(Header.VertexCount, sizeof(RuntimeFormat::StaticVertex), bytes) && CanAdd(expected, bytes, expected) &&
+			CanMultiply(Header.IndexCount, sizeof(std::uint16_t), bytes) && CanAdd(expected, bytes, expected) &&
+			CanAdd(expected, Header.MaterialPathLength, expected) && expected == PayloadSize;
 	}))
-	{
-		return false;
-	}
-	std::uint64_t expected = 0;
-	std::uint64_t bytes = 0;
-	if (!CanMultiply(header.VertexCount, sizeof(RuntimeFormat::StaticVertex), bytes) || !CanAdd(expected, bytes, expected) ||
-		!CanMultiply(header.IndexCount, sizeof(std::uint16_t), bytes) || !CanAdd(expected, bytes, expected) ||
-		!CanAdd(expected, header.MaterialPathLength, expected) ||
-		expected != payload.size())
 	{
 		return false;
 	}
@@ -432,25 +430,17 @@ bool RuntimeFormatIO::ReadMskn(const std::filesystem::path& FilePath, RuntimeFor
 {
 	RuntimeFormat::MsknHeader header{};
 	std::vector<char> payload;
-	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MsknHeader& Header) {
-		return HasMagicAndVersion(Header.Magic, "MSKN", Header.Version, MsknFormatVersion);
+	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MsknHeader& Header, std::uint64_t PayloadSize) {
+		std::uint64_t expected = 0;
+		std::uint64_t bytes = 0;
+		return HasMagicAndVersion(Header.Magic, "MSKN", Header.Version, MsknFormatVersion) &&
+			CanMultiply(Header.VertexCount, sizeof(RuntimeFormat::SkinVertex), bytes) && CanAdd(expected, bytes, expected) &&
+			CanMultiply(Header.IndexCount, sizeof(std::uint32_t), bytes) && CanAdd(expected, bytes, expected) &&
+			CanMultiply(Header.BoneCount, sizeof(RuntimeFormat::SkinBone), bytes) && CanAdd(expected, bytes, expected) &&
+			CanMultiply(Header.SkinSlotCount, sizeof(RuntimeFormat::SkinSlot), bytes) && CanAdd(expected, bytes, expected) &&
+			CanMultiply(Header.SubmeshCount, sizeof(RuntimeFormat::SkinSubmesh), bytes) && CanAdd(expected, bytes, expected) &&
+			expected == PayloadSize;
 	}))
-	{
-		return false;
-	}
-	std::uint64_t expected = 0;
-	std::uint64_t bytes = 0;
-	if (!CanMultiply(header.VertexCount, sizeof(RuntimeFormat::SkinVertex), bytes) ||
-		!CanAdd(expected, bytes, expected) ||
-		!CanMultiply(header.IndexCount, sizeof(std::uint32_t), bytes) ||
-		!CanAdd(expected, bytes, expected) ||
-		!CanMultiply(header.BoneCount, sizeof(RuntimeFormat::SkinBone), bytes) ||
-		!CanAdd(expected, bytes, expected) ||
-		!CanMultiply(header.SkinSlotCount, sizeof(RuntimeFormat::SkinSlot), bytes) ||
-		!CanAdd(expected, bytes, expected) ||
-		!CanMultiply(header.SubmeshCount, sizeof(RuntimeFormat::SkinSubmesh), bytes) ||
-		!CanAdd(expected, bytes, expected) ||
-		expected != payload.size())
 	{
 		return false;
 	}
@@ -562,8 +552,10 @@ bool RuntimeFormatIO::ReadMclp(const std::filesystem::path& FilePath, RuntimeFor
 {
 	RuntimeFormat::MclpHeader header{};
 	std::vector<char> payload;
-	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MclpHeader& Header) {
-		return HasMagicAndVersion(Header.Magic, "MCLP", Header.Version, MclpFormatVersion);
+	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MclpHeader& Header, std::uint64_t PayloadSize) {
+		return HasMagicAndVersion(Header.Magic, "MCLP", Header.Version, MclpFormatVersion) &&
+			Header.ClipNameLength <= PayloadSize &&
+			Header.BoneTrackCount <= (PayloadSize - Header.ClipNameLength) / sizeof(RuntimeFormat::BoneTrackHeader);
 	}))
 	{
 		return false;

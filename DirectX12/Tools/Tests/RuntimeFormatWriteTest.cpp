@@ -33,10 +33,15 @@ int main()
 	RuntimeFormat::MclpData clip{};
 	clip.ClipName = "test";
 	clip.Duration = 1.5f;
+	RuntimeFormat::MclpBoneTrack track{};
+	track.BoneIndex = 2;
+	track.Keyframes.push_back(RuntimeFormat::Keyframe{});
+	clip.Tracks.push_back(track);
 	RuntimeFormat::MclpData read_clip{};
 	if (!RuntimeFormatIO::WriteMclp("clip.mclp", clip) ||
 		!RuntimeFormatIO::ReadMclp("clip.mclp", read_clip) ||
-		read_clip.ClipName != clip.ClipName || read_clip.Duration != clip.Duration) { return 3; }
+		read_clip.ClipName != clip.ClipName || read_clip.Duration != clip.Duration ||
+		read_clip.Tracks.size() != 1 || read_clip.Tracks[0].Keyframes.size() != 1) { return 3; }
 
 	if (RuntimeFormatIO::WriteMmat("missing_directory/material.mmat", material)) { return 4; }
 	RuntimeFormat::MsknData skin{};
@@ -66,14 +71,35 @@ int main()
 	}
 	if (!RuntimeFormatIO::ReadMmat("legacy.mmat", read_material)) { return 9; }
 
-	for (const char* path : { "material.mmat", "mesh.mstc", "skin.mskn", "clip.mclp" }) {
-		std::fstream file{ path, std::ios::binary | std::ios::in | std::ios::out };
-		file.put('X');
+	for (const char* path : { "material.mmat", "mesh.mstc", "skin.mskn" }) {
+		std::ofstream file{ path, std::ios::binary | std::ios::app };
+		file.put('\0');
 		if (!file) { return 10; }
 	}
 	if (RuntimeFormatIO::ReadMmat("material.mmat", read_material) ||
 		RuntimeFormatIO::ReadMstc("mesh.mstc", read_mesh) ||
+		RuntimeFormatIO::ReadMskn("skin.mskn", read_skin)) { return 11; }
+	{
+		std::fstream file{ "clip.mclp", std::ios::binary | std::ios::in | std::ios::out };
+		const std::uint32_t invalid_count = 100;
+		file.seekp(8);
+		file.write(reinterpret_cast<const char*>(&invalid_count), sizeof(invalid_count));
+		if (!file) { return 12; }
+	}
+	if (RuntimeFormatIO::ReadMclp("clip.mclp", read_clip)) { return 13; }
+
+	if (!RuntimeFormatIO::WriteMmat("material.mmat", material) ||
+		!RuntimeFormatIO::WriteMstc("mesh.mstc", mesh) ||
+		!RuntimeFormatIO::WriteMskn("skin.mskn", skin) ||
+		!RuntimeFormatIO::WriteMclp("clip.mclp", clip)) { return 14; }
+	for (const char* path : { "material.mmat", "mesh.mstc", "skin.mskn", "clip.mclp" }) {
+		std::fstream file{ path, std::ios::binary | std::ios::in | std::ios::out };
+		file.put('X');
+		if (!file) { return 15; }
+	}
+	if (RuntimeFormatIO::ReadMmat("material.mmat", read_material) ||
+		RuntimeFormatIO::ReadMstc("mesh.mstc", read_mesh) ||
 		RuntimeFormatIO::ReadMskn("skin.mskn", read_skin) ||
-		RuntimeFormatIO::ReadMclp("clip.mclp", read_clip)) { return 11; }
+		RuntimeFormatIO::ReadMclp("clip.mclp", read_clip)) { return 16; }
 	return 0;
 }
