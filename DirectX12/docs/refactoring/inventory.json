@@ -4766,8 +4766,9 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
+        "SaveSelected extracted harness passed Debug/optimized: 28 save cases, missing path and injected write failure preserve settings; actual JsonFileWriter used on success; ImGui not exercised",
         "Extracted actual load function test: valid file loads; wrong field type, malformed JSON and missing file preserve settings, selection and command history; UI selection rollback not exercised","Clamp boundary test reproduced pre-fix overshoot and passed Debug/Release after fix, including 0.1/0.3/3600 endpoints; game ClCompile passed"],
-      "commits": [],
+      "commits": ["subject: タイムライン保存失敗時に編集内容を保持"],
       "exceptions": ["Legacy timeline save test requires byte-identical historical header and is stale for this change; save/load and real ImGui interaction need separate verification", "Class declarations, initialization, scan failures and UI error feedback remain to be reviewed"]
     },
     {

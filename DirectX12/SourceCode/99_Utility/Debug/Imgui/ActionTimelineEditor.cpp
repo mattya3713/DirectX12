@@ -130,8 +130,9 @@ bool ActionTimelineEditor::LoadSelected(MmdlActor* pActor)
 
 bool ActionTimelineEditor::SaveSelected()
 {
-	// 保存前に全項目を再検証し、範囲外の値をドラッグ編集と同じ制約へクランプする.
-	ClampSettings(m_Data);
+	// 保存用の値を補正する.
+	SettingsData saved = m_Data;
+	ClampSettings(saved);
 
 	// タイムラインで編集しない再生設定も残す.
 	nlohmann::json out;
@@ -143,17 +144,19 @@ bool ActionTimelineEditor::SaveSelected()
 	if (!out.is_object()) { return false; }
 
 	nlohmann::json windows = nlohmann::json::array();
-	for (const WindowParam& window : m_Data.Windows)
+	for (const WindowParam& window : saved.Windows)
 	{
 		windows.push_back({ { "start", window.Start }, { "duration", window.Duration } });
 	}
 
-	out["ComboStartTime"]    = m_Data.ComboStartTime;
-	out["MinComboTransTime"] = m_Data.MinComboTransTime;
-	out["ComboEndTime"]      = m_Data.ComboEndTime;
+	out["ComboStartTime"]    = saved.ComboStartTime;
+	out["MinComboTransTime"] = saved.MinComboTransTime;
+	out["ComboEndTime"]      = saved.ComboEndTime;
 	out["ColliderWindows"]   = windows;
 
-	return FileManager::JsonSave(m_SelectedPath, out);
+	if (!FileManager::JsonSave(m_SelectedPath, out)) { return false; }
+	m_Data = std::move(saved);
+	return true;
 }
 
 const char* ActionTimelineEditor::FindClipName() const
