@@ -273,12 +273,13 @@ nlohmann::json BTTreeModel::ToJson() const
 // JSONからの復元.
 void BTTreeModel::FromJson(const nlohmann::json& Data)
 {
-	Nodes.clear();
-	RootId.clear();
+	BTTreeModel loaded{};
+	loaded.RootId = Data.value("root", "");
 
-	RootId = Data.value("root", "");
-
-	if (!Data.contains("nodes") || !Data["nodes"].is_array()) { return; }
+	if (!Data.contains("nodes") || !Data["nodes"].is_array()) {
+		*this = std::move(loaded);
+		return;
+	}
 
 	for (const nlohmann::json& entry : Data["nodes"])
 	{
@@ -297,6 +298,7 @@ void BTTreeModel::FromJson(const nlohmann::json& Data)
 			}
 		}
 
-		if (!node.Id.empty()) { Nodes.push_back(std::move(node)); }
+		if (!node.Id.empty()) { loaded.Nodes.push_back(std::move(node)); }
 	}
+	*this = std::move(loaded);
 }

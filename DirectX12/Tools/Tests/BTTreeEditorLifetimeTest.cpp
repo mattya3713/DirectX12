@@ -103,5 +103,16 @@ int main()
 	if (!reparent.Attach(destination, reparent.Find(source)->Children[0])) { return 21; }
 	if (reparent.Find(source)->Children != std::vector<std::string>{ second } ||
 		reparent.Find(destination)->Children != std::vector<std::string>{ first }) { return 22; }
+	BTTreeModel parsing{};
+	parsing.RootId = parsing.AddNode("Action", "keep");
+	const auto parsing_before = parsing.ToJson();
+	try {
+		parsing.FromJson({ { "root", "new" }, { "nodes", {{{ "id", "new" }, { "type", 42 }}} } });
+		return 23;
+	}
+	catch (const nlohmann::json::exception&) {}
+	if (parsing.ToJson() != parsing_before) { return 24; }
+	parsing.FromJson({ { "root", "empty" } });
+	if (parsing.RootId != "empty" || !parsing.Nodes.empty()) { return 25; }
 	return 0;
 }
