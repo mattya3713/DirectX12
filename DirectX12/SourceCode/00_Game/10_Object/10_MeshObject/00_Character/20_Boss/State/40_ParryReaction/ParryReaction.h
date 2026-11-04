@@ -18,6 +18,16 @@ namespace BossState {
 	class ParryReaction final : public BossStateBase
 	{
 	public:
+		/**********************************************************
+		* @brief     : パリィ後の位置合わせとリアクションを設定.
+		* @param[in] : pOwner          所有するボス.
+		* @param[in] : TargetPosition  位置合わせの目標位置.
+		* @param[in] : TargetYawDeg    目標角度(度).
+		* @param[in] : Duration        位置合わせと最低硬直の時間(秒).
+		* @param[in] : DelayedReaction 怯み・復帰まで再生するか.
+		* @param[in] : pPauseClip      静止するクリップ(nullptrなら現在のクリップ).
+		* @param[in] : PauseSeconds    クリップの静止位置(秒).
+		**********************************************************/
 		ParryReaction(Boss* pOwner, const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration,
 			bool DelayedReaction = false, const char* pPauseClip = nullptr, float PauseSeconds = 0.0f) noexcept;
 		~ParryReaction() override = default;

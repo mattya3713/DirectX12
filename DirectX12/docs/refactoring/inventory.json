@@ -1570,6 +1570,7 @@
         "Private phase values remain 0..4; _MAX=5; no serialization or external phase access found",
         "Existing author/date preserved, State pattern and literal GetStateID noexcept verified",
         "Both C++ files UTF-8 BOM and git diff --check passed",
+        "Added constructor parameter documentation; code tokens and BOM verified. Reaction flow reviewed without behavioral changes.",
         "Full link and runtime not verified"
       ],
       "commits": [
