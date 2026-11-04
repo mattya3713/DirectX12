@@ -717,8 +717,8 @@
       "declarations": [
         "ComboInputBuffer"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "discovery": "Reviewed one-entry input buffer used by attack and dodge; retained timing and invalid-delta behavior",
+      "status": "committed",
       "reviewed_classes": [
         "ComboInputBuffer"
       ],
@@ -727,12 +727,14 @@
         "Only 0.0f member default relocated to constructor; remaining non-comment code identical",
         "2-argument Update documented; existing author/date preserved",
         "Value-only buffer: copying remains valid; no design pattern invented",
+        "ComboInputBufferTest covers one-shot consumption, expiry, hitstop, refresh, clear and invalid delta in Debug/Release; consumers compiled in Debug/Release",
         "UTF-8 BOM and git diff --check passed; link/runtime not verified"
       ],
       "commits": [
-        "769fe24"
+        "769fe24",
+        "subject: コンボ先行入力の動作を検証"
       ],
-      "exceptions": []
+      "exceptions": ["Invalid delta clears the buffer and ignores that frame's press, matching existing behavior; actual gameplay and link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/00_DodgeExecute/DodgeExecute.h",
