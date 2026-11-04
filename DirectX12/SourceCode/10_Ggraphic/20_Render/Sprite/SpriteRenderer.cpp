@@ -33,8 +33,25 @@ namespace {
 
 } // namespace
 
+// 初期化.
 SpriteRenderer::SpriteRenderer(DirectX12& Dx12)
-	: m_Dx12(Dx12)
+	: m_Dx12                 ( Dx12 )
+	, m_pRootSignature       {}
+	, m_pPipeline2D           {}
+	, m_pPipeline3D           {}
+	, m_pPipelineEffect       {}
+	, m_pPipelineEffectDepth  {}
+	, m_Buffer2D              {}
+	, m_Buffer3D              {}
+	, m_Count3D               {}
+	, m_LastFrame3D           { UINT_MAX }
+	, m_pIndexBuffer          {}
+	, m_IndexBufferView       {}
+	, m_pSrvHeap              {}
+	, m_SrvDescriptorSize    { 0 }
+	, m_NextSrvSlot          { SCENE_CBV_COUNT }
+	, m_TextureTable          {}
+	, m_RetiredSrvHeaps       {}
 {
 	CreateCommonResources();
 	CreatePipeline(false);

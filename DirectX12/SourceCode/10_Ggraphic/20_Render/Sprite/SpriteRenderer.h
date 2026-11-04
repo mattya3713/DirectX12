@@ -167,15 +167,15 @@ private:
 	};
 	SpriteBuffer	m_Buffer2D[2]; // FrameBufferCount分.
 	SpriteBuffer	m_Buffer3D[2];
-	UINT m_Count3D[2]{};
-	UINT m_LastFrame3D = UINT_MAX;
+	UINT m_Count3D[2];
+	UINT m_LastFrame3D;
 
 	MyComPtr<ID3D12Resource>			m_pIndexBuffer;   // 全スプライト共用の四角形インデックス.
-	D3D12_INDEX_BUFFER_VIEW				m_IndexBufferView{};
+	D3D12_INDEX_BUFFER_VIEW				m_IndexBufferView;
 
 	MyComPtr<ID3D12DescriptorHeap>		m_pSrvHeap;       // 先頭SCENE_CBV_COUNT=SceneCBV(フレーム×パス), 以降=テクスチャSRV.
-	UINT								m_SrvDescriptorSize = 0;
-	UINT								m_NextSrvSlot       = SCENE_CBV_COUNT;
+	UINT								m_SrvDescriptorSize;
+	UINT								m_NextSrvSlot;
 	struct TextureEntry
 	{
 		MyComPtr<ID3D12Resource> Resource;
