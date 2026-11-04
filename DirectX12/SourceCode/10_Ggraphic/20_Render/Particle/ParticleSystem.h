@@ -238,8 +238,9 @@ public: // Editor用のパラメータアクセス.
 		}
 	};
 
+	// 発生パラメータの設定.
 	const EmitterParams& GetEmitterParams() const noexcept { return m_Params; }
-	void SetEmitterParams(const EmitterParams& Params) noexcept { m_Params = Params; }
+	void SetEmitterParams(const EmitterParams& Params) { m_Params = Params; }
 
 	// 指定パラメータで1回emitする(Editorの現在パラメータは上書きしない).
 	void SpawnEffect(const DirectX::XMFLOAT3& Position, const EmitterParams& Params) { Emit(Position, Params); }

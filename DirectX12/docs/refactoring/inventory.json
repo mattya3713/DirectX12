@@ -3339,7 +3339,8 @@
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/ParticleSystem.h",
       "files": [
         "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/ParticleSystem.h",
-        "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/ParticleSystem.cpp"
+        "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/ParticleSystem.cpp",
+        "DirectX12/Tools/Tests/ParticleEmitterExceptionTest.cpp"
       ],
       "declarations": [
         "EmitterParams",
@@ -3349,11 +3350,11 @@
         "Sample"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
+      "verification": ["Compile-time assertions confirm EmitterParams copy and setter can throw while getter remains noexcept; GPU and runtime not verified"],
       "commits": [],
-      "exceptions": ["SetEmitterParams is noexcept but copies an EmitterParams containing std::string, whose copy assignment may throw; review exception contract"]
+      "exceptions": ["Other ParticleSystem responsibilities, GPU resource lifetimes and performance remain to be reviewed"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/SlashRibbon.h",
