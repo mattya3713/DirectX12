@@ -119,8 +119,18 @@ namespace
 	}
 }
 
+// 初期化.
 DebugColliderRenderer::DebugColliderRenderer(DirectX12& Dx12)
-	: m_Dx12{ Dx12 }
+	: m_Dx12                  { Dx12 }
+	, m_pRootSignature        {}
+	, m_pPipelineState        {}
+	, m_PendingCapsules       {}
+	, m_PendingLines          {}
+	, m_pVertexBuffer         {}
+	, m_VertexBufferView      {}
+	, m_pMappedVertexBuffer   { nullptr }
+	, m_pConstantBuffer       {}
+	, m_pMappedConstantBuffer { nullptr }
 {
 	CreatePipeline();
 
@@ -161,6 +171,7 @@ DebugColliderRenderer::DebugColliderRenderer(DirectX12& Dx12)
 	}
 }
 
+// 解放.
 DebugColliderRenderer::~DebugColliderRenderer()
 {
 	if (m_pMappedConstantBuffer != nullptr && m_pConstantBuffer != nullptr) {

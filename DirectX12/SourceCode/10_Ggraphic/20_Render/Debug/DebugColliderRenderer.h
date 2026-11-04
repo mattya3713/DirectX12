@@ -25,10 +25,21 @@ public:
 	DebugColliderRenderer(DebugColliderRenderer&&)                 = delete;
 	DebugColliderRenderer& operator=(DebugColliderRenderer&&)      = delete;
 
-	// ワールド座標、Colorは0〜1.
+	/**********************************************************
+	* @brief     : カプセルを登録する.
+	* @param[in] : SegStart 中心線の始点(ワールド座標).
+	* @param[in] : SegEnd   中心線の終点(ワールド座標).
+	* @param[in] : Radius   半径.
+	* @param[in] : Color    色(各成分0〜1).
+	**********************************************************/
 	void RegisterCapsule(const DirectX::XMFLOAT3& SegStart, const DirectX::XMFLOAT3& SegEnd, float Radius, const DirectX::XMFLOAT3& Color);
 
-	// 深度テストなしの線分.
+	/**********************************************************
+	* @brief     : 深度テストなしの線分を登録する.
+	* @param[in] : Start 始点(ワールド座標).
+	* @param[in] : End   終点(ワールド座標).
+	* @param[in] : Color 色(各成分0〜1).
+	**********************************************************/
 	void RegisterLine(const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, const DirectX::XMFLOAT3& Color);
 
 	// 描画後は登録キューを空にする.
@@ -62,9 +73,9 @@ private:
 	std::vector<LineRequest>    m_PendingLines;    // 今フレームに登録された線分(Draw()で消費してクリア).
 
 	MyComPtr<ID3D12Resource> m_pVertexBuffer;
-	D3D12_VERTEX_BUFFER_VIEW m_VertexBufferView{};
-	void* m_pMappedVertexBuffer = nullptr;
+	D3D12_VERTEX_BUFFER_VIEW m_VertexBufferView;
+	void* m_pMappedVertexBuffer;
 
 	MyComPtr<ID3D12Resource> m_pConstantBuffer;
-	DirectX::XMMATRIX* m_pMappedConstantBuffer = nullptr;
+	DirectX::XMMATRIX* m_pMappedConstantBuffer;
 };
