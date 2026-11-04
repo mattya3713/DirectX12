@@ -2814,6 +2814,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.h",
       "files": [
+        "DirectX12/Tools/Tests/RunMouseUpdateTest.ps1",
         "DirectX12/Tools/Tests/MouseNoServiceTest.cpp",
         "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.h",
         "DirectX12/SourceCode/00_Game/50_Input/Mouse/Mouse.cpp",
@@ -2828,6 +2829,7 @@
         "Mouse"
       ],
       "verification": [
+        "Coordinate acquisition/conversion failures preserve positions and clear delta; extracted-update mock tests and game ClCompile passed in Debug/Release. Physical mouse behavior untested.",
         "Mouse accessors return values and safe defaults and setters no-op when service is absent; no-input Debug/Release test covers absent and registered state; game ClCompile passed.",
         "Mouse Update, wrap and region/window queries safely return when service is absent; standalone no-input Debug/Release test and game ClCompile passed.",
         "IsCursorInWindow mixed screen and client coordinates; hidden window test failed against baseline and passed after correction; Debug/Release x64 ClCompile passed",

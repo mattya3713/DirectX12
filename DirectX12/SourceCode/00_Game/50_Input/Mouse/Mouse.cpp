@@ -34,16 +34,16 @@ void Mouse::Update()
 		p_instance->m_IsShowCursor = true;
 	}
 
-	// 過去の座標を保存.
+	// 座標の取得・変換に失敗したフレームは移動量を出さない.
+	POINT screen_point{};
+	if (!GetCursorPos(&screen_point)) { p_instance->m_ClientCursorDelta = {}; return; }
+	POINT client_point = screen_point;
+	if (!ScreenToClient(p_instance->m_hWnd, &client_point)) { p_instance->m_ClientCursorDelta = {}; return; }
+
 	p_instance->m_PastMousePoint       = p_instance->m_NowMousePoint;
 	p_instance->m_PastClientMousePoint = p_instance->m_NowClientMousePoint;
-
-	// マウス座標を取得.
-	GetCursorPos(&p_instance->m_NowMousePoint);
-
-	// マウス座標をクライアント座標に変換.
-	p_instance->m_NowClientMousePoint = p_instance->m_NowMousePoint;
-	ScreenToClient(p_instance->m_hWnd, &p_instance->m_NowClientMousePoint);
+	p_instance->m_NowMousePoint        = screen_point;
+	p_instance->m_NowClientMousePoint  = client_point;
 
 	// 移動距離を調べる.
 	p_instance->m_ClientCursorDelta.x = static_cast<float>(p_instance->m_NowClientMousePoint.x - p_instance->m_PastClientMousePoint.x);
