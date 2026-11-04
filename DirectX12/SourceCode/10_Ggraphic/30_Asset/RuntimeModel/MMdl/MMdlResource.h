@@ -32,10 +32,10 @@ public:
 	// MSKN/MCLPファイルからCPUデータ(頂点/ボーン/クリップ)を読み込む(非同期ロードのワーカーからも呼ばれる).
 	void LoadFromFiles();
 
-	// ワーカー専用. 要求を公開する前に呼ぶ.
+	// ワーカー専用. CPUデータの読み込み後、要求の公開前に呼ぶ.
 	void PrepareTextures();
 
-	// 未準備なら通常ロードへ戻す.
+	// 未準備ならnullptr. 返した画像はStoreGpuResources()まで有効.
 	const CpuTextureData* FindPreparedTexture(const std::string& Path) const noexcept;
 
 	const std::filesystem::path& GetFilePath() const noexcept { return m_FilePath; }
