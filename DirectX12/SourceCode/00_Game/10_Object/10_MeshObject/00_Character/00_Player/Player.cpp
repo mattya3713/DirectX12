@@ -28,11 +28,7 @@
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace {
-	// 状態切替が最も頻発するIdle/Runだけプーリングする(ObjectPoolの組込み動作確認兼.
-	// 本格導入(全State/パーティクル等)は別タスク). プール返却デリータ付きshared_ptrで
-	// StateMachine側の所有権インターフェイスは変更しない.
-	// NOTE: Idle/RunはChangeState呼び出し直後にreturnするため、自身がプールへ返却された
-	//       直後にメンバへ触れることがない(StateMachineの破棄タイミングと整合).
+	// ChangeState直後にreturnし、返却済みのステートには触れない.
 	ObjectPool<PlayerState::Idle>& GetIdleStatePool()
 	{
 		static ObjectPool<PlayerState::Idle> pool;
@@ -453,7 +449,7 @@ void Player::OnDamaged(const HitEvent& Event)
 
 void Player::ProcessAttackHits()
 {
-	// 攻撃コライダーが相手被弾判定と重なった情報(=実際に攻撃が当たった瞬間)を処理する.
+	// 両方の攻撃判定から命中を集計する.
 	for (const CapsuleCollider* p_attack : { &m_AttackCollider, &m_SecondaryAttackCollider })
 	{
 		const auto& events = p_attack->GetCollisionEvents();
@@ -521,6 +517,7 @@ void Player::ProcessAttackHits()
 			}
 		}
 	}
+	// 全判定の集計後にIDを更新し、同フレーム内の複数IDを取りこぼさない.
 	for (const CapsuleCollider* p_attack : {&m_AttackCollider, &m_SecondaryAttackCollider})
 	{
 		for (const CollisionInfo& info : p_attack->GetCollisionEvents())
