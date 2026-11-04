@@ -131,5 +131,19 @@ int main()
 	}
 	if (RuntimeFormatIO::ReadMstc("bounds.mstc", read_mesh) ||
 		RuntimeFormatIO::ReadMskn("bounds.mskn", read_skin)) { return 22; }
+	// 終端のないボーン名を拒否する.
+	RuntimeFormat::MsknData named_skin{};
+	named_skin.Bones.resize(1);
+	named_skin.Bones[0].ParentIndex = -1;
+	if (!RuntimeFormatIO::WriteMskn("name.mskn", named_skin)) { return 23; }
+	{
+		std::fstream file{ "name.mskn", std::ios::binary | std::ios::in | std::ios::out };
+		std::array<char, 64> name{};
+		name.fill('A');
+		file.seekp(sizeof(RuntimeFormat::MsknHeader));
+		file.write(name.data(), name.size());
+		if (!file) { return 24; }
+	}
+	if (RuntimeFormatIO::ReadMskn("name.mskn", read_skin)) { return 25; }
 	return 0;
 }

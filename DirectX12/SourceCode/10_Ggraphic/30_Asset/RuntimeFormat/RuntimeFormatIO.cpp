@@ -494,6 +494,7 @@ bool RuntimeFormatIO::ReadMskn(const std::filesystem::path& FilePath, RuntimeFor
 	}
 	for (std::size_t bone_index = 0; bone_index < data.Bones.size(); ++bone_index)
 	{
+		if (std::memchr(data.Bones[bone_index].Name, '\0', sizeof(data.Bones[bone_index].Name)) == nullptr) { return false; }
 		const std::int32_t parent_index = data.Bones[bone_index].ParentIndex;
 		if (parent_index != -1 && (parent_index < 0 || static_cast<std::size_t>(parent_index) >= bone_index))
 		{
