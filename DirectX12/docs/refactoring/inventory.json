@@ -5048,11 +5048,11 @@
         "UILayoutEditor"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["UILayoutEditor", "UIModelCommand"],
+      "verification": ["Actual selected-panel function with mocked ImGui and model replacement preserved its local snapshot; Debug/Release x64 ClCompile passed; real UI and undo/redo not tested"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Selected element snapshot copies strings per frame while editor is open; performance unmeasured", "Remaining declarations and helper class comment conventions need review", "Real ImGui interactions and undo/redo remain unverified"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Log/DebugLog.h",

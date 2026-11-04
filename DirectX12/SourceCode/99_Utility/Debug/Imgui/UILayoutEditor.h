@@ -7,6 +7,7 @@
 #include "00_Game/10_Object/30_UIObject/UILayoutModel.h"
 
 /**********************************************************************************
+* @author    : mattya3713.
 * @date      : 2026-08-23.
 * @brief     : UIレイアウトを編集・保存するImGuiツール(DEBUG限定運用).
 *            : Sprite/Text要素の追加・選択・移動(プレビュー内ドラッグ)・拡縮・
@@ -58,11 +59,11 @@ private:
 	EditorCommandStack  m_Commands;   // Undo/Redo履歴(共通Editorフレームワーク).
 	std::string         m_SelectedId; // 選択中要素ID(空=なし).
 	std::string         m_SaveStatus; // 保存/読込の結果表示.
-	std::string         m_FilePath    = kDefaultFile;
-	int                 m_NewElementType = 0;   // 追加用の種別選択.
-	int                 m_ResolutionIndex = 0;  // プレビュー解像度プリセット.
-	bool                m_IsDragging  = false;  // プレビュードラッグ中.
-	float               m_GrabOffsetX = 0.0f;   // 掴んだ位置と要素原点のずれX.
-	float               m_GrabOffsetY = 0.0f;   // 掴んだ位置と要素原点のずれY.
+	std::string         m_FilePath;             // 保存先のパス.
+	int                 m_NewElementType;       // 追加用の種別選択.
+	int                 m_ResolutionIndex;      // プレビュー解像度プリセット.
+	bool                m_IsDragging;           // プレビュードラッグ中.
+	float               m_GrabOffsetX;          // 掴んだ位置と要素原点のずれX.
+	float               m_GrabOffsetY;          // 掴んだ位置と要素原点のずれY.
 	UILayoutModel       m_DragOldModel;         // ドラッグ開始時のモデル(履歴用).
 };

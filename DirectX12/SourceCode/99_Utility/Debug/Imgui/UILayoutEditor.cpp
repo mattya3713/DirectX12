@@ -44,7 +44,19 @@ namespace {
 
 } // namespace
 
+// 初期化.
 UILayoutEditor::UILayoutEditor()
+	: m_Model           {}
+	, m_Commands        {}
+	, m_SelectedId      {}
+	, m_SaveStatus      {}
+	, m_FilePath        { kDefaultFile }
+	, m_NewElementType  { 0 }
+	, m_ResolutionIndex { 0 }
+	, m_IsDragging      { false }
+	, m_GrabOffsetX     { 0.0f }
+	, m_GrabOffsetY     { 0.0f }
+	, m_DragOldModel    {}
 {
 }
 
@@ -301,16 +313,19 @@ void UILayoutEditor::DrawPreview()
 // 選択中要素に対する操作UI.
 void UILayoutEditor::DrawSelectedPanel()
 {
-	const UIElementDesc* p_selected = m_Model.Find(m_SelectedId);
+	const UIElementDesc* p_current = m_Model.Find(m_SelectedId);
 
 	ImGui::Separator();
 
-	if (!p_selected)
+	if (!p_current)
 	{
 		ImGui::TextUnformatted(IMGUI_JP("要素を選択すると編集できます"));
 		return;
 	}
 
+	// 編集コマンドによるモデル差し替え後も参照できるようにする.
+	const UIElementDesc selected = *p_current;
+	const UIElementDesc* p_selected = &selected;
 	const std::string selected_id = m_SelectedId;
 
 	char name_buf[64] = {};
