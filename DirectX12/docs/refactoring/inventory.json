@@ -4347,11 +4347,12 @@
         "BTTreeModel"
       ],
       "discovery": "BTTreeModel; BTNodeDesc and free functions tracked separately",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "BTTreeModel"
       ],
       "verification": [
+        "Doxygen return types and duplication failure comment updated; comment-stripped source unchanged",
         "FromJson preserves previous model on type exception and preserves missing-nodes behavior; lifetime and editor load tests pass Debug/Release; game Debug ClCompile passed",
         "Attach child-list alias reproduced wrong reparent before fix; regression passes Debug/Release; Debug ClCompile passed",
         "Full parent duplication leaves model unchanged; duplicated node ID alias remains valid across vector reallocation; lifetime tests pass Debug/Release; Debug ClCompile passed",
@@ -4361,12 +4362,14 @@
         "UTF-8 BOM and git diff --check verified; full game link/runtime not verified"
       ],
       "commits": [
+        "subject: BT編集モデルの戻り値コメントを整える",
         "subject: BTモデル読込の失敗時に状態を保持",
         "subject: BT接続時の子ID参照を保持",
         "subject: BT部分木の複製失敗とID参照を安全に扱う",
         "bcfd65c"
       ],
       "exceptions": [
+        "Full editor GUI integration and allocation-failure behavior not exercised",
         "IsConnected previously declared noexcept despite allocation in validation; noexcept removed so allocation failure propagates instead of terminating",
         "Public data remains public for existing editor and serialization consumers; related free functions remain a separate pending unit",
         "Explicit constructor removes aggregate status; existing callers recompiled, no external ABI compatibility asserted"

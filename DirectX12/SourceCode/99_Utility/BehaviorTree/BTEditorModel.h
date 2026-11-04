@@ -68,7 +68,7 @@ public:
 	* @brief     : 新規ノードを追加する.
 	* @param[in] : Type ノードの種類.
 	* @param[in] : Name 表示名。空なら種類を使う.
-	* @return    : 追加したノードのID.
+	* @return    : std::string 追加したノードのID.
 	**********************************************************/
 	std::string AddNode(const std::string& Type, const std::string& Name);
 
@@ -76,7 +76,7 @@ public:
 	* @brief     : ノードを親へ接続する.
 	* @param[in] : ParentId 接続先の親ID.
 	* @param[in] : ChildId  接続する子ID.
-	* @return    : 接続できたらtrue.
+	* @return    : bool 接続できた場合はtrue.
 	**********************************************************/
 	bool Attach(const std::string& ParentId, const std::string& ChildId);
 
@@ -89,7 +89,7 @@ public:
 	// 指定ノードとその部分木を削除する(根は削除不可→false).
 	bool DeleteSubtree(const std::string& Id);
 
-	// 指定ノードの部分木を複製して同じ親へ追加する(新IDを採番). 成功時は複製した根のIDを返す.
+	// 部分木を複製する. 親に空きがなければ空文字を返す.
 	std::string DuplicateSubtree(const std::string& Id);
 
 	// 根が存在し、全ノードが根から到達可能か.
