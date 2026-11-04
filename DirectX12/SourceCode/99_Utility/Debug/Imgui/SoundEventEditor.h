@@ -43,14 +43,14 @@ public:
 	// 毎フレーム呼ぶ(DebugビルドのMainSceneから). m_bOpenがfalseの間は即returnする.
 	void Draw();
 
-	// 表示状態への参照(Debug Windowsパネルのチェックボックスから直接束縛する).
-	bool& OpenRef() noexcept { return m_bOpen; }
-
 	// イベント名を指定して再生する(Cooldown中なら無視. Combat等から呼ぶ想定).
 	static void PlayCombatEvent(const char* Name);
 
 	// イベント名を指定して再生中の音を停止する.
 	static void StopCombatEvent(const char* Name);
+
+	// 表示状態の取得.
+	bool& OpenRef() noexcept { return m_bOpen; }
 
 private:
 	// 試聴/Combatからの再生(Cooldown判定込み).

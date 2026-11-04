@@ -59,22 +59,7 @@ SoundEventEditor::SoundEventEditor()
 {
 }
 
-// Combat等からイベント名指定で再生する(Cooldown判定込み. 未定義なら何もしない).
-void SoundEventEditor::PlayCombatEvent(const char* Name)
-{
-	SoundEventEditor* p_editor = ServiceLocator::Get<SoundEventEditor>();
-	if (!p_editor) { return; }
-
-	for (SoundEventData& event : p_editor->m_Events)
-	{
-		if (event.Name == Name)
-		{
-			p_editor->PlayEvent(event);
-			return;
-		}
-	}
-}
-
+// 編集画面を表示する.
 void SoundEventEditor::Draw()
 {
 	if (!m_bOpen) { return; }
@@ -164,9 +149,27 @@ void SoundEventEditor::Draw()
 	ImGui::End();
 }
 
+// Combat等からイベント名指定で再生する(Cooldown判定込み. 未定義なら何もしない).
+void SoundEventEditor::PlayCombatEvent(const char* Name)
+{
+	if (!Name) { return; }
+	SoundEventEditor* p_editor = ServiceLocator::Get<SoundEventEditor>();
+	if (!p_editor) { return; }
+
+	for (SoundEventData& event : p_editor->m_Events)
+	{
+		if (event.Name == Name)
+		{
+			p_editor->PlayEvent(event);
+			return;
+		}
+	}
+}
+
 // イベント名を指定して再生中の音を停止する.
 void SoundEventEditor::StopCombatEvent(const char* Name)
 {
+	if (!Name) { return; }
 	SoundEventEditor* p_editor = ServiceLocator::Get<SoundEventEditor>();
 	if (!p_editor) { return; }
 
@@ -218,6 +221,7 @@ void SoundEventEditor::PlayEvent(SoundEventData& Event)
 	m_LastPlayed[cooldown_key] = now;
 }
 
+// プリセットを保存する.
 bool SoundEventEditor::SavePresets() const
 {
 	std::error_code ec{};
@@ -232,6 +236,7 @@ bool SoundEventEditor::SavePresets() const
 	return FileManager::JsonSave(std::filesystem::path{ kJsonDir } / (m_PresetName + ".json"), data);
 }
 
+// プリセットを読み込む.
 bool SoundEventEditor::LoadPresets(const std::string& Name)
 {
 	const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ kJsonDir } / (Name + ".json"));
