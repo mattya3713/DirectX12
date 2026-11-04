@@ -135,5 +135,7 @@ private:
 	int      m_DragWindow;     // ドラッグ中のColliderWindow(-1=なし).
 	float    m_DragGrabOffset; // 掴んだ位置から区間Startまでのオフセット(秒).
 	SettingsData m_DragStartSnapshot;            // ドラッグ開始時の値(Undo用の旧状態スナップショット).
+	bool m_IsSaveFailed; // 保存失敗.
+	bool m_IsLoadFailed; // 読み込み失敗.
 	EditorCommandStack m_Commands;               // Undo/Redo履歴(共通Editorフレームワーク).
 };

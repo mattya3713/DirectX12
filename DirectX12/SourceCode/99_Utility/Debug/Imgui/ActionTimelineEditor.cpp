@@ -70,6 +70,8 @@ ActionTimelineEditor::ActionTimelineEditor()
 	, m_DragWindow       { -1 }
 	, m_DragGrabOffset   { 0.0f }
 	, m_DragStartSnapshot{}
+	, m_IsSaveFailed     { false }
+	, m_IsLoadFailed     { false }
 	, m_Commands         {}
 {
 	ScanFiles();
@@ -78,7 +80,7 @@ ActionTimelineEditor::ActionTimelineEditor()
 	if (!m_FileNames.empty())
 	{
 		m_SelectedFile = m_FileNames.front();
-		if (!LoadSelected(nullptr)) { m_SelectedFile.clear(); }
+		if (!LoadSelected(nullptr)) { m_IsLoadFailed = true; m_SelectedFile.clear(); }
 	}
 }
 
@@ -223,13 +225,14 @@ void ActionTimelineEditor::Draw(MmdlActor& Actor)
 
 	if (!m_SelectedPath.empty() && ImGui::Button(IMGUI_JP("保存")))
 	{
-		SaveSelected();
+		m_IsSaveFailed = !SaveSelected();
 	}
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("再読込")))
 	{
 		ScanFiles();
-		LoadSelected(&Actor);
+		m_IsLoadFailed = !LoadSelected(&Actor);
+		if (!m_IsLoadFailed) { m_IsSaveFailed = false; }
 	}
 
 	// 対象JSONの選択(コンボ). 選択が変わったら読み直す.
@@ -237,8 +240,13 @@ void ActionTimelineEditor::Draw(MmdlActor& Actor)
 	ImGuiManager::Combo("アクション", m_SelectedFile, m_FileNames);
 	if (!m_FileNames.empty() && m_SelectedFile != previous)
 	{
-		if (!LoadSelected(&Actor)) { m_SelectedFile = previous; }
+		m_IsLoadFailed = !LoadSelected(&Actor);
+		if (m_IsLoadFailed) { m_SelectedFile = previous; }
+		else { m_IsSaveFailed = false; }
 	}
+
+	if (m_IsSaveFailed) { ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), IMGUI_JP("保存に失敗しました.")); }
+	if (m_IsLoadFailed) { ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), IMGUI_JP("読み込みに失敗しました.")); }
 
 	ImGui::Separator();
 
