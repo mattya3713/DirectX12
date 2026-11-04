@@ -11,6 +11,7 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "json/json.hpp"
@@ -102,13 +103,23 @@ int main(int ArgumentCount, char** p_Arguments)
 	if (ArgumentCount > 1) { samples_dir = p_Arguments[1]; }
 
 	int failures = 0, passed = 0;
+	std::error_code error{};
+	std::filesystem::directory_iterator entries(samples_dir, error);
+	if (error) {
+		std::cerr << "[FAIL] samples directory: " << error.message() << std::endl;
+		return 1;
+	}
 
-	for (const auto& entry : std::filesystem::directory_iterator(samples_dir))
+	for (const auto& entry : entries)
 	{
 		if (entry.path().extension() != ".json") { continue; }
 
 		std::ifstream file(entry.path());
-		if (!file.is_open()) { continue; }
+		if (!file.is_open()) {
+			std::cout << "[FAIL] " << entry.path().filename().string() << ": cannot open file" << std::endl;
+			++failures;
+			continue;
+		}
 
 		json message = json::parse(file, nullptr, /*allow_exceptions=*/false);
 		if (message.is_discarded())
@@ -131,6 +142,11 @@ int main(int ArgumentCount, char** p_Arguments)
 			std::cout << "[FAIL] " << entry.path().filename().string()
 				<< ": field '" << result.Field << "' - " << result.Message << std::endl;
 		}
+	}
+
+	if (passed == 0 && failures == 0) {
+		std::cout << "[FAIL] no JSON samples found" << std::endl;
+		return 1;
 	}
 
 	std::cout << "\nC++ contract test: " << passed << " passed, " << failures << " failed" << std::endl;
