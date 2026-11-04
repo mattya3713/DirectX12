@@ -66,16 +66,6 @@ MstcActor::~MstcActor()
 	}
 }
 
-// テクスチャを読み込む.
-MyComPtr<ID3D12Resource> MstcActor::LoadTexture(const std::string& Path)
-{
-	if (Path.empty()) { return m_Renderer.GetWhiteTex(); }
-
-	MyComPtr<ID3D12Resource> texture = m_Dx12.GetTextureByPath(Path.c_str());
-	// 読み込み失敗時(ファイル欠損等)も白テクスチャへフォールバックする.
-	return texture ? texture : m_Renderer.GetWhiteTex();
-}
-
 // 描画リソースを作成する.
 void MstcActor::CreateResources()
 {
@@ -204,7 +194,7 @@ void MstcActor::CreateResources()
 			D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
 			IID_PPV_ARGS(m_pMaterialConstantBuffer.ReleaseAndGetAddressOf()));
 
-		MstcMaterialConstantBuffer* p_mapped_material = nullptr;
+		MstcMaterialConstantBuffer* p_mapped_material{ nullptr };
 		MyAssert::IsFailed(_T("MstcActor: Material Constant Bufferをマップ"),
 			&ID3D12Resource::Map, m_pMaterialConstantBuffer.Get(),
 			0, nullptr, reinterpret_cast<void**>(&p_mapped_material));
@@ -272,6 +262,16 @@ void MstcActor::CreateResources()
 		srv_desc.Texture2D.MipLevels = m_pNormalMapTexture->GetDesc().MipLevels;
 		p_device->CreateShaderResourceView(m_pNormalMapTexture.Get(), &srv_desc, current_cpu_handle);
 	}
+}
+
+// テクスチャを読み込む.
+MyComPtr<ID3D12Resource> MstcActor::LoadTexture(const std::string& Path)
+{
+	if (Path.empty()) { return m_Renderer.GetWhiteTex(); }
+
+	MyComPtr<ID3D12Resource> texture = m_Dx12.GetTextureByPath(Path.c_str());
+	// 読み込み失敗時(ファイル欠損等)も白テクスチャへフォールバックする.
+	return texture ? texture : m_Renderer.GetWhiteTex();
 }
 
 // ワールド座標の三角形を追加する.

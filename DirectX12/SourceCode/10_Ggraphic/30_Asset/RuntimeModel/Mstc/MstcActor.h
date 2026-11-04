@@ -54,6 +54,7 @@ public:
 		m_WorldMatrix = World;
 	}
 
+	// ワールド座標の三角形を追加する.
 	void AppendWorldTriangles(std::vector<std::array<DirectX::XMFLOAT3, 3>>& Out) const;
 
 private:
