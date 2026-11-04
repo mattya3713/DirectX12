@@ -5951,11 +5951,11 @@
       ],
       "declarations": [],
       "discovery": "Unpaired implementation; manual class/free-function review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
+      "verification": ["Actual CLI entry linked to stub converter: xstatic success and failure cases passed; Debug/Release RuntimeConverter ClCompile exit 0 with no reported warnings; no real asset conversion or game execution"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Project-wide conversion deletes existing mclp files before conversion and may overwrite outputs; avoid running on real assets until transactional behavior is reviewed", "Directory iteration and error handling require further review"]
     },
     {
       "id": "DirectX12/Tools/DebugBridge/DebugBridgeContractTest.cpp",
