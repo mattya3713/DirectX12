@@ -3432,11 +3432,11 @@
         "FrameRewind"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Constructor initialization and class comment updated; Debug/Release ClCompile passed; BOM checked."],
+      "commits": ["subject: 巻き戻しの初期化を整理"],
+      "exceptions": ["GPU lifetime and rendering path need full review; no runtime or full link verification."]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Sprite/SpriteRenderer.h",

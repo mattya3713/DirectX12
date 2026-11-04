@@ -13,8 +13,22 @@ namespace {
 
 }
 
+// 初期化.
 FrameRewind::FrameRewind(DirectX12& Dx12)
-	: m_Dx12(Dx12)
+	: m_Dx12              ( Dx12 )
+	, m_Ring              {}
+	, m_pRtvHeap          {}
+	, m_pSrvHeap          {}
+	, m_SrvDescriptorSize { 0 }
+	, m_pPipelineState    {}
+	, m_pRootSignature    {}
+	, m_WriteIndex        { 0 }
+	, m_ValidCount        { 0 }
+	, m_PlayIndex         { 0 }
+	, m_FramesShown       { 0 }
+	, m_State             { RewindState::Capture }
+	, m_Finished          { false }
+	, m_IsCaptureEnabled  { true }
 {
 }
 
