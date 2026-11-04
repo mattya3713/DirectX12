@@ -45,6 +45,12 @@ public: // マウス.
 	static void CenterMouseCursor();
 	static void WrapCursorInScreen();
 	static const bool IsCursorInWindow();
+	/**********************************************************
+	* @brief     : カーソルが範囲内にあるか判定.
+	* @param[in] : Position 範囲の左上座標.
+	* @param[in] : Size     範囲の幅と高さ.
+	* @return    : bool     範囲内ならtrue.
+	**********************************************************/
 	static const bool IsCursorInRegion(const DirectX::XMFLOAT2& Position, const DirectX::XMFLOAT2& Size);
 
 	// GetCursorPosition       : ディスプレイ基準.
@@ -68,27 +74,77 @@ public: // マウス.
 
 public: // コントローラー.
 
-	// ボタンを押下した瞬間か判定(Idはコントローラー番号0～3).
+	/**********************************************************
+	* @brief     : ボタンを押した瞬間か判定.
+	* @param[in] : Key 判定するボタン.
+	* @param[in] : Id  コントローラー番号(0～3).
+	* @return    : bool 押した瞬間ならtrue.
+	**********************************************************/
 	static const bool IsButtonDown(const XInput::Key Key, const int Id = 0);
-	// ボタンを離した瞬間か判定.
+	/**********************************************************
+	* @brief     : ボタンを離した瞬間か判定.
+	* @param[in] : Key 判定するボタン.
+	* @param[in] : Id  コントローラー番号(0～3).
+	* @return    : bool 離した瞬間ならtrue.
+	**********************************************************/
 	static const bool IsButtonUp(const XInput::Key Key, const int Id = 0);
-	// ボタンを押下し続けているか判定.
+	/**********************************************************
+	* @brief     : ボタンを押し続けているか判定.
+	* @param[in] : Key 判定するボタン.
+	* @param[in] : Id  コントローラー番号(0～3).
+	* @return    : bool 押し続けていればtrue.
+	**********************************************************/
 	static const bool IsButtonRepeat(const XInput::Key Key, const int Id = 0);
 
-	// 指定方向にスティックが入力された瞬間か判定.
+	/**********************************************************
+	* @brief     : 左スティックの方向入力を判定.
+	* @param[in] : Dir          判定する方向.
+	* @param[in] : IsFirstPress 無入力からの入力だけ判定するか.
+	* @param[in] : Id           コントローラー番号(0～3).
+	* @return    : bool         入力された瞬間ならtrue.
+	**********************************************************/
 	static const bool IsLStickDirectionDown(const XInput::StickState Dir, const bool IsFirstPress = false, const int Id = 0);
+	/**********************************************************
+	* @brief     : 右スティックの方向入力を判定.
+	* @param[in] : Dir          判定する方向.
+	* @param[in] : IsFirstPress 無入力からの入力だけ判定するか.
+	* @param[in] : Id           コントローラー番号(0～3).
+	* @return    : bool         入力された瞬間ならtrue.
+	**********************************************************/
 	static const bool IsRStickDirectionDown(const XInput::StickState Dir, const bool IsFirstPress = false, const int Id = 0);
 
-	// 指定方向にスティックが未入力になった瞬間か判定.
+	// スティックが未入力になった瞬間か判定.
 	static const bool IsLStickDirectionUp(const int Id = 0);
 	static const bool IsRStickDirectionUp(const int Id = 0);
 
-	// 指定方向にスティックが入力し続けているか判定.
+	/**********************************************************
+	* @brief     : 左スティックの継続入力を判定.
+	* @param[in] : Dir 判定する方向.
+	* @param[in] : Id  コントローラー番号(0～3).
+	* @return    : bool 同じ方向を入力し続けていればtrue.
+	**********************************************************/
 	static const bool IsLStickDirectionRepeat(const XInput::StickState Dir, const int Id = 0);
+	/**********************************************************
+	* @brief     : 右スティックの継続入力を判定.
+	* @param[in] : Dir 判定する方向.
+	* @param[in] : Id  コントローラー番号(0～3).
+	* @return    : bool 同じ方向を入力し続けていればtrue.
+	**********************************************************/
 	static const bool IsRStickDirectionRepeat(const XInput::StickState Dir, const int Id = 0);
 
-	// スティック入力があるか判定.
+	/**********************************************************
+	* @brief     : 左スティックの入力を判定.
+	* @param[in] : DeadZone 入力の長さの2乗と比較する閾値.
+	* @param[in] : Id       コントローラー番号(0～3).
+	* @return    : bool     閾値を超えていればtrue.
+	**********************************************************/
 	static const bool IsLStickActive(const float DeadZone = 0.0f, const int Id = 0);
+	/**********************************************************
+	* @brief     : 右スティックの入力を判定.
+	* @param[in] : DeadZone 入力の長さの2乗と比較する閾値.
+	* @param[in] : Id       コントローラー番号(0～3).
+	* @return    : bool     閾値を超えていればtrue.
+	**********************************************************/
 	static const bool IsRStickActive(const float DeadZone = 0.0f, const int Id = 0);
 
 	// コントローラーを取得. 番号が範囲外、または未登録なら空.
