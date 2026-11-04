@@ -53,13 +53,13 @@ bool XInput::Update()
 	m_PastLStickState = m_LStickState;
 	m_PastRStickState = m_RStickState;
 
-	// スティックの入力判定.
+	EndProc();
+	if (!UpdateStatus()) { return false; }
+
+	// 最新の入力からスティックの方向を判定.
 	IsStickInput(GetLStickDirection(), m_LStickState);
 	IsStickInput(GetRStickDirection(), m_RStickState);
-
-	EndProc();
-
-	return UpdateStatus();
+	return true;
 }
 
 void XInput::EndProc()

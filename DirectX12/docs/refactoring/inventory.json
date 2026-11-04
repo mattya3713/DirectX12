@@ -2899,6 +2899,7 @@
         "XInput"
       ],
       "verification": [
+        "Poll controller before deriving stick direction; extracted Update/IsStickInput test covers same-frame transitions and disconnect in Debug/Release; game ClCompile passed.",
         "Unclassified stick direction now clears previous state; old behavior reproduced with -0.5 input after Right, and Debug/Release extracted-code tests and game ClCompile passed. No in-game direct caller found; physical controller untested.",
         "Reviewed button conversion and VirtualPad default sentinel; None and Max now return no input without indexing outside table; bounds test and Debug/Release ClCompile passed",
         "Added required Windows include and explicit constructor; controller bounds test passed without forced include, Debug/Release ClCompile passed"
@@ -2906,7 +2907,7 @@
       "commits": [],
       "exceptions": [
         "Other stick, trigger, connection and vibration processing not fully reviewed; no physical controller test",
-        "Direction state is computed before polling new controller state, creating a likely one-frame delay relative to button queries; no production callers found, physical controller confirmation pending"
+        "Stick direction update timing changed to match current button sample; no production callers found and physical controller confirmation pending"
       ]
     },
     {
