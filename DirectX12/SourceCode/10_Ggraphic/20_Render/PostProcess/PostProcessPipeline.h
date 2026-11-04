@@ -1,6 +1,11 @@
 ﻿#pragma once
 
 #include <d3d12.h>
+#include <string>
+
+#include "99_Utility/ComPtr/ComPtr.h"
+
+class DirectX12;
 
 /**********************************************************************************
 * @author    : mattya3713.
@@ -11,8 +16,6 @@
 *            : 合成の3段構成でBloomをかけ、バックバッファへ出力する.
 *            : Main::Draw()のシーン描画後にApply()を1度呼ぶだけで動く.
 **********************************************************************************/
-
-class DirectX12;
 
 class PostProcessPipeline final
 {

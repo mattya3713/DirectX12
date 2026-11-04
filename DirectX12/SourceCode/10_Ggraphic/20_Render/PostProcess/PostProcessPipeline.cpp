@@ -42,6 +42,7 @@ PostProcessPipeline::PostProcessPipeline()
 {
 }
 
+// 作成.
 bool PostProcessPipeline::Create(DirectX12& Dx12)
 {
 	m_pDx12 = &Dx12;
@@ -54,6 +55,7 @@ bool PostProcessPipeline::Create(DirectX12& Dx12)
 	return true;
 }
 
+// ジャスト回避の円演出を開始.
 void PostProcessPipeline::StartJustDodgeCircle() noexcept
 {
 	m_CircleExpandDuration = 0.2f;
@@ -62,6 +64,7 @@ void PostProcessPipeline::StartJustDodgeCircle() noexcept
 	m_JustDodgeCircleElapsed = 0.0f;
 }
 
+// パリィの円演出を開始.
 void PostProcessPipeline::StartParryCircle() noexcept
 {
 	m_CircleExpandDuration = 0.0f;
@@ -70,11 +73,13 @@ void PostProcessPipeline::StartParryCircle() noexcept
 	m_JustDodgeCircleElapsed = 0.0f;
 }
 
+// 円演出を終了.
 void PostProcessPipeline::ClearJustDodgeCircle() noexcept
 {
 	m_JustDodgeCircleElapsed = -1.0f;
 }
 
+// 円演出の時間を更新.
 void PostProcessPipeline::Update(float DeltaTime) noexcept
 {
 	if (m_JustDodgeCircleElapsed < 0.0f || !std::isfinite(DeltaTime) || DeltaTime <= 0.0f) { return; }
@@ -86,6 +91,7 @@ void PostProcessPipeline::Update(float DeltaTime) noexcept
 	}
 }
 
+// 白テクスチャを作成.
 MyComPtr<ID3D12Resource> PostProcessPipeline::CreateWhiteTexture()
 {
 	constexpr UINT tex_size = 4;
@@ -113,6 +119,7 @@ MyComPtr<ID3D12Resource> PostProcessPipeline::CreateWhiteTexture()
 	return buffer;
 }
 
+// ルートシグネチャとPSOを作成.
 void PostProcessPipeline::CreateRootSignatureAndPso()
 {
 	ID3D12Device* const p_device = m_pDx12->GetDevice().Get();
@@ -220,6 +227,7 @@ void PostProcessPipeline::CreateRootSignatureAndPso()
 	make_pso(passes[2].Blob.Get(), m_pCompositePso);
 }
 
+// 中間ターゲットを作成.
 void PostProcessPipeline::CreateIntermediateTargets(UINT Width, UINT Height)
 {
 	ID3D12Device* const p_device = m_pDx12->GetDevice().Get();
@@ -270,6 +278,7 @@ void PostProcessPipeline::CreateIntermediateTargets(UINT Width, UINT Height)
 	}
 }
 
+// Bloomと円演出を適用.
 void PostProcessPipeline::Apply()
 {
 	ID3D12GraphicsCommandList* cmd_list = m_pDx12->GetCommandList().Get();
@@ -530,6 +539,7 @@ void PostProcessPipeline::Apply()
 	}
 }
 
+// シェーダーをコンパイル.
 HRESULT PostProcessPipeline::CompileShaderFromFile(const std::wstring& FilePath, LPCSTR EntryPoint, LPCSTR Target, ID3DBlob** ShaderBlob)
 {
 	MyComPtr<ID3DBlob> error_blob{};
@@ -543,6 +553,7 @@ HRESULT PostProcessPipeline::CompileShaderFromFile(const std::wstring& FilePath,
 	return result;
 }
 
+// コンパイル済みシェーダーを読み込み.
 HRESULT PostProcessPipeline::LoadCompiledShader(const std::wstring& FilePath, ID3DBlob** ShaderBlob)
 {
 	MyAssert::IsFailed(_T("PostProcess: コンパイル済みシェーダー(.cso)の読み込み"),
