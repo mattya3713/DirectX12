@@ -13,7 +13,18 @@ nlohmann::json FileManager::JsonLoad(const std::filesystem::path& path)
 
 int wmain(int argc, wchar_t** argv)
 {
-	if (argc != 2) { return 1; }
+	if (argc != 2 && argc != 3) { return 1; }
+	if (argc == 3)
+	{
+		const std::filesystem::path production_path{ argv[2] };
+		std::ifstream input{ production_path };
+		if (!input || nlohmann::json::parse(input, nullptr, false).is_discarded()) { return 11; }
+		MotionDatabase production{};
+		try { production.Load(production_path); } catch (const std::exception&) { return 12; }
+		if (production.GetClips().empty() || production.GetSamples().empty()) { return 13; }
+		const auto& first{ production.GetSamples().front() };
+		if (!production.Nearest(first.Clip, first.Time)) { return 14; }
+	}
 	const std::filesystem::path path{ argv[1] };
 	std::error_code error{};
 	if (std::filesystem::exists(path, error) || error) { return 1; }
