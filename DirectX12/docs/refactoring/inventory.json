@@ -3526,7 +3526,8 @@
       "files": [
         "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/ModelData.h",
         "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/MaterialUpload.h",
-        "DirectX12/Tools/Tests/MaterialUploadBoundaryTest.cpp"
+        "DirectX12/Tools/Tests/MaterialUploadBoundaryTest.cpp",
+        "DirectX12/Tools/Tests/ModelGpuLayoutTest.cpp"
       ],
       "declarations": [
         "Bone",
@@ -3540,6 +3541,7 @@
       "status": "in_progress",
       "reviewed_classes": ["Vertex", "MaterialTextures", "Material", "MaterialForHLSL", "Bone", "ModelData"],
       "verification": [
+        "Compared vertex order to Mmdl, PMD and PMX input layouts and material offsets to PMX shader; compile-time layout checks passed for Debug and Release",
         "Shared material upload helper tested with guarded source and destination in Debug and Release; all three actor paths use helper; GPU runtime not verified","Verified no code token changes after stripping comments and whitespace; Debug/Release ClCompile passed for game and RuntimeConverter; GPU layout unchanged by this edit"],
       "commits": [],
       "exceptions": ["Aggregate member initializers retained to preserve model parser aggregate construction and defaults", "GPU consumers and input layouts require further review; runtime not verified"]
