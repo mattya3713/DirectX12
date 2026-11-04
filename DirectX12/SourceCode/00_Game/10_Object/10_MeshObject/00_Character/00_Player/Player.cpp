@@ -293,25 +293,27 @@ void Player::Update()
 #endif
 		m_spMesh->SetFootIKEnabled(foot_ik_enabled);
 
-		// 現在の平坦ステージで接地中の遷移だけを対象にする.
+		// 接地中のステート遷移だけ足沈みを補正する.
+		const float position_y = GetPosition().y;
+		const bool on_ground = position_y == 0.0f;
 		const bool combat_foot_clearance =
 			m_IsCombatFootClearanceCompare &&
 			m_IsRunAttackFootClearance &&
 			m_CurrentStateID == PlayerState::eID::AttackCombo_0 &&
-			GetPosition().y == 0.0f;
-		// 走り始めの足沈みも同じ補正で救う.
+			on_ground;
+		// 走り始めの足沈み.
 		const bool run_entry_clearance =
 			m_IsRunEntryClearanceCompare &&
 			m_IsIdleRunFootClearance &&
 			m_CurrentStateID == PlayerState::eID::Run &&
-			GetPosition().y == 0.0f;
-		// 止まり際の足沈みも同じ補正で救う.
+			on_ground;
+		// 止まり際の足沈み.
 		const bool run_stop_clearance =
 			m_IsRunStopClearanceCompare &&
 			m_IsRunIdleFootClearance &&
 			m_CurrentStateID == PlayerState::eID::Idle &&
-			GetPosition().y == 0.0f;
-		SetBlendFootClearance(combat_foot_clearance || run_entry_clearance || run_stop_clearance, GetPosition().y);
+			on_ground;
+		SetBlendFootClearance(combat_foot_clearance || run_entry_clearance || run_stop_clearance, position_y);
 	}
 
 	// 回避終端では、新しい攻撃の移動tickまで時計を進めない.
