@@ -3245,11 +3245,11 @@
         "DebugGrid"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["DebugGrid"],
+      "verification": ["Debug/Release x64 ClCompile exited 0 without reported warnings; initial values and draw operations preserved; link and GPU runtime not verified"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Single mapped view-projection buffer may be overwritten while a prior frame is in flight; GPU fence and frame slots require separate review", "Destruction relies on caller synchronization; GPU lifetime not verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Light/DirectionLight.h",

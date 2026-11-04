@@ -19,8 +19,17 @@ struct GridVertex
 };
 }
 
+// 初期化.
 DebugGrid::DebugGrid(DirectX12& Dx12)
-	: m_Dx12{ Dx12 }
+	: m_Dx12                  { Dx12 }
+	, m_pRootSignature        {}
+	, m_pPipelineState        {}
+	, m_pVertexBuffer         {}
+	, m_VertexBufferView      {}
+	, m_VertexCount           { 0 }
+	, m_pConstantBuffer       {}
+	, m_pMappedConstantBuffer { nullptr }
+	, m_OffsetZ               { 0.0f }
 {
 	CreatePipeline();
 	CreateGridVertices();
@@ -39,6 +48,7 @@ DebugGrid::DebugGrid(DirectX12& Dx12)
 	}
 }
 
+// 終了.
 DebugGrid::~DebugGrid()
 {
 	if (m_pMappedConstantBuffer != nullptr && m_pConstantBuffer != nullptr) {
@@ -47,6 +57,26 @@ DebugGrid::~DebugGrid()
 	}
 }
 
+// グリッドを描画する.
+void DebugGrid::Draw()
+{
+	CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>();
+	CameraBase* p_active_camera = p_camera_manager != nullptr ? p_camera_manager->GetActive() : nullptr;
+	if (p_active_camera == nullptr || m_pMappedConstantBuffer == nullptr) {
+		return;
+	}
+	*m_pMappedConstantBuffer = DirectX::XMMatrixTranslation(0.0f, 0.0f, m_OffsetZ) * p_active_camera->GetViewProjMatrix();
+
+	ID3D12GraphicsCommandList* p_command_list = m_Dx12.GetCommandList().Get();
+	p_command_list->SetGraphicsRootSignature(m_pRootSignature.Get());
+	p_command_list->SetPipelineState(m_pPipelineState.Get());
+	p_command_list->IASetVertexBuffers(0, 1, &m_VertexBufferView);
+	p_command_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
+	p_command_list->SetGraphicsRootConstantBufferView(0, m_pConstantBuffer->GetGPUVirtualAddress());
+	p_command_list->DrawInstanced(m_VertexCount, 1, 0, 0);
+}
+
+// 描画用パイプラインを作る.
 void DebugGrid::CreatePipeline()
 {
 	MyComPtr<ID3DBlob> vertex_shader_blob;
@@ -103,6 +133,7 @@ void DebugGrid::CreatePipeline()
 		m_Dx12.GetDevice(), &pipeline_desc, IID_PPV_ARGS(m_pPipelineState.ReleaseAndGetAddressOf()));
 }
 
+// グリッドの頂点を作る.
 void DebugGrid::CreateGridVertices()
 {
 	const DirectX::XMFLOAT3 gray{ 0.5f, 0.5f, 0.5f };
@@ -137,22 +168,4 @@ void DebugGrid::CreateGridVertices()
 	m_VertexBufferView.BufferLocation = m_pVertexBuffer->GetGPUVirtualAddress();
 	m_VertexBufferView.SizeInBytes = static_cast<UINT>(vertices.size() * sizeof(GridVertex));
 	m_VertexBufferView.StrideInBytes = sizeof(GridVertex);
-}
-
-void DebugGrid::Draw()
-{
-	CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>();
-	CameraBase* p_active_camera = p_camera_manager != nullptr ? p_camera_manager->GetActive() : nullptr;
-	if (p_active_camera == nullptr || m_pMappedConstantBuffer == nullptr) {
-		return;
-	}
-	*m_pMappedConstantBuffer = DirectX::XMMatrixTranslation(0.0f, 0.0f, m_OffsetZ) * p_active_camera->GetViewProjMatrix();
-
-	ID3D12GraphicsCommandList* p_command_list = m_Dx12.GetCommandList().Get();
-	p_command_list->SetGraphicsRootSignature(m_pRootSignature.Get());
-	p_command_list->SetPipelineState(m_pPipelineState.Get());
-	p_command_list->IASetVertexBuffers(0, 1, &m_VertexBufferView);
-	p_command_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
-	p_command_list->SetGraphicsRootConstantBufferView(0, m_pConstantBuffer->GetGPUVirtualAddress());
-	p_command_list->DrawInstanced(m_VertexCount, 1, 0, 0);
 }

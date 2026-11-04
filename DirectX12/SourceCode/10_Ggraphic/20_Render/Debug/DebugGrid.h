@@ -26,23 +26,27 @@ public:
 
 	// 現在のアクティブカメラのView-Projectionでグリッドを描画する.
 	void Draw();
+
+	// Z方向のオフセットの設定.
 	void SetOffsetZ(float Offset) noexcept { m_OffsetZ = Offset; }
 
 private:
+	// 描画用パイプラインを作る.
 	void CreatePipeline();
+	// グリッドの頂点を作る.
 	void CreateGridVertices();
 
 private:
-	DirectX12& m_Dx12;
+	DirectX12& m_Dx12; // 描画デバイス.
 
-	MyComPtr<ID3D12RootSignature> m_pRootSignature;
-	MyComPtr<ID3D12PipelineState> m_pPipelineState;
+	MyComPtr<ID3D12RootSignature> m_pRootSignature; // ルートシグネチャ.
+	MyComPtr<ID3D12PipelineState> m_pPipelineState; // 描画パイプライン.
 
-	MyComPtr<ID3D12Resource> m_pVertexBuffer;
-	D3D12_VERTEX_BUFFER_VIEW m_VertexBufferView{};
-	UINT m_VertexCount = 0;
+	MyComPtr<ID3D12Resource> m_pVertexBuffer; // グリッドの頂点バッファ.
+	D3D12_VERTEX_BUFFER_VIEW m_VertexBufferView; // 頂点バッファビュー.
+	UINT m_VertexCount; // 頂点数.
 
-	MyComPtr<ID3D12Resource> m_pConstantBuffer;
-	DirectX::XMMATRIX* m_pMappedConstantBuffer = nullptr;
-	float m_OffsetZ = 0.0f;
+	MyComPtr<ID3D12Resource> m_pConstantBuffer; // 変換行列バッファ.
+	DirectX::XMMATRIX* m_pMappedConstantBuffer; // マップ中の変換行列.
+	float m_OffsetZ; // Z方向のオフセット.
 };
