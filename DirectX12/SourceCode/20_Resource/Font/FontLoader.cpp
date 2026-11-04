@@ -1,5 +1,6 @@
 ﻿#include "FontLoader.h"
 
+#include <limits>
 #include <map>
 #include <windows.h>
 
@@ -67,6 +68,8 @@ namespace {
 // フォントを読み込み、フォントIDを返す.
 int FontLoader::LoadFont(const std::wstring& FontName, int PixelHeight)
 {
+	if (PixelHeight == (std::numeric_limits<int>::min)()) { return -1; }
+
 	const int id = CreateCache(FontName, PixelHeight);
 	if (id >= 0) { return id; }
 
