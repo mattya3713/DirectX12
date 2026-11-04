@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "VMDLoader.h"
 
+// VMDファイルの読み込み.
 VMD::MotionData VMDLoader::Load(const std::string& filepath)
 {
     VMD::MotionData motionData;
@@ -93,6 +94,7 @@ VMD::MotionData VMDLoader::Load(const std::string& filepath)
     }
 }
 
+// 固定長の文字列を読み込む.
 void VMDLoader::ReadString(std::ifstream& ifs, char* buffer, size_t bufferSize)
 {
     // ifs.read() は読み込みが成功したバイト数を返さないため、.
@@ -102,5 +104,5 @@ void VMDLoader::ReadString(std::ifstream& ifs, char* buffer, size_t bufferSize)
         throw std::runtime_error("Failed to read string data from VMD file.");
     }
     // 終端nullがない場合に備えて、強制的にnull終端.
-    buffer[bufferSize - 1] = '\0';
+    buffer[bufferSize] = '\0';
 }

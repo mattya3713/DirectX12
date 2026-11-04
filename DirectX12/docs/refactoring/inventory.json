@@ -4027,12 +4027,12 @@
       "declarations": [
         "VMDLoader"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "15-byte bone and morph names were truncated; fixed by reserving a separate terminator. Loader declarations and body need further review",
+      "status": "in_progress",
+      "reviewed_classes": ["VMDLoader"],
+      "verification": ["VMDLoaderNameTest reproduces full-length name truncation before the fix and passes in Debug/Release; project Debug/Release ClCompile passed"],
+      "commits": ["subject: VMDの固定長名を末尾まで保持"],
+      "exceptions": ["VMD header and model names still truncate a full-width field; input encoding and malformed file handling require review. Runtime rendering and full link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/VMD/VMDStructHeader.h",
@@ -4045,12 +4045,12 @@
         "MorphFrame",
         "MotionData"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "BoneFrame and MorphFrame name buffers enlarged for terminators; remaining data declarations require review",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Full-length name test and Debug/Release ClCompile passed; in-memory name arrays are not read as binary structs"],
+      "commits": ["subject: VMDの固定長名を末尾まで保持"],
+      "exceptions": ["Remaining declarations and in-memory layout consumers require further review"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/X/XActor.h",

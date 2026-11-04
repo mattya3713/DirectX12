@@ -1,0 +1,35 @@
+﻿#include <DirectXMath.h>
+#include <cstdint>
+#include <fstream>
+#include <map>
+#include <string>
+#include <vector>
+#include "10_Ggraphic/90_Legacy/PMX/VMD/VMDLoader.h"
+
+int main(int argc, char** argv)
+{
+	if (argc != 2) { return 1; }
+	std::ofstream file{ argv[1], std::ios::binary };
+	if (!file) { return 2; }
+	const char header[50]{};
+	const uint32_t one{ 1 };
+	const char bone_name[15]{ 'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o' };
+	const char morph_name[15]{ 'A','B','C','D','E','F','G','H','I','J','K','L','M','N','O' };
+	const char bone_data[96]{};
+	const char morph_data[8]{};
+	file.write(header, sizeof(header));
+	file.write(reinterpret_cast<const char*>(&one), sizeof(one));
+	file.write(bone_name, sizeof(bone_name));
+	file.write(bone_data, sizeof(bone_data));
+	file.write(reinterpret_cast<const char*>(&one), sizeof(one));
+	file.write(morph_name, sizeof(morph_name));
+	file.write(morph_data, sizeof(morph_data));
+	file.close();
+	if (!file) { return 3; }
+	const VMD::MotionData motion{ VMDLoader::Load(argv[1]) };
+	if (motion.BoneKeyFrames.count("abcdefghijklmno") != 1) { return 4; }
+	if (motion.MorphKeyFrames.count("ABCDEFGHIJKLMNO") != 1) { return 5; }
+	if (std::string(motion.BoneKeyFrames.at("abcdefghijklmno")[0].BoneName) != "abcdefghijklmno") { return 6; }
+	if (std::string(motion.MorphKeyFrames.at("ABCDEFGHIJKLMNO")[0].MorphName) != "ABCDEFGHIJKLMNO") { return 7; }
+	return 0;
+}

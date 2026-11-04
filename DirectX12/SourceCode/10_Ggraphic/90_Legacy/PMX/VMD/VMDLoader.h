@@ -1,11 +1,23 @@
 ﻿#pragma once
 #include "VMDStructHeader.h"
 
-// VMD ファイルを読み込むクラス (または静的関数群)
-class VMDLoader
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/04.
+* @brief     : VMDモーションデータの読み込み.
+**********************************************************************************/
+class VMDLoader final
 {
 public:
-    static VMD::MotionData Load(const std::string& filepath);
+	// VMDファイルを読み込む.
+	static VMD::MotionData Load(const std::string& filepath);
+
 private:
-    static void ReadString(std::ifstream& ifs, char* buffer, size_t bufferSize);
+	/**********************************************************
+	* @brief      : 固定長の文字列を読み込む.
+	* @param[in]  : ifs        読込中のファイル.
+	* @param[out] : buffer     読込先. 終端用に1バイト多く確保する.
+	* @param[in]  : bufferSize ファイルから読み込むバイト数.
+	**********************************************************/
+	static void ReadString(std::ifstream& ifs, char* buffer, size_t bufferSize);
 };

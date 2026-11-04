@@ -12,7 +12,7 @@ namespace VMD {
     // ボーンキーフレームデータ.
     struct BoneFrame
     {
-        char BoneName[15];          // ボーン名 (UTF-8, 終端null含む).
+        char BoneName[16];          // ボーン名 (15バイトと終端).
         uint32_t FrameNo;           // フレーム番号.
         DirectX::XMFLOAT3 Position; // 移動 (x, y, z).
         DirectX::XMFLOAT4 Rotation; // 回転 (x, y, z, w) Quaternion.
@@ -23,7 +23,7 @@ namespace VMD {
     // モーフキーフレームデータ.
     struct MorphFrame
     {
-        char MorphName[15];     // モーフ名 (UTF-8, 終端null含む).
+        char MorphName[16];     // モーフ名 (15バイトと終端).
         uint32_t FrameNo;       // フレーム番号.
         float Value;            // モーフの値.
     };
