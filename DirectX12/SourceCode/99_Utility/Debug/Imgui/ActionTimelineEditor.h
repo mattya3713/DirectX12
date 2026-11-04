@@ -102,7 +102,7 @@ private:
 	void ScanFiles();
 
 	// 選択中のJSONを読み込む(pActorが非nullなら対応クリップを先頭から再生し直す).
-	void LoadSelected(MmdlActor* pActor);
+	bool LoadSelected(MmdlActor* pActor);
 
 	// 選択中のJSONへ編集結果を書き戻す.
 	bool SaveSelected();

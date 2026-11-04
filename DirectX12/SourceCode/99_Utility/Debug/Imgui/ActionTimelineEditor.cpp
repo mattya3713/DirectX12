@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <fstream>
 #include <memory>
+#include <utility>
 
 #include "ImGuiManager.h"
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h"
@@ -64,7 +65,7 @@ ActionTimelineEditor::ActionTimelineEditor()
 	if (!m_FileNames.empty())
 	{
 		m_SelectedFile = m_FileNames.front();
-		LoadSelected(nullptr);
+		if (!LoadSelected(nullptr)) { m_SelectedFile.clear(); }
 	}
 }
 
@@ -84,34 +85,39 @@ void ActionTimelineEditor::ScanFiles()
 	std::sort(m_FileNames.begin(), m_FileNames.end());
 }
 
-void ActionTimelineEditor::LoadSelected(MmdlActor* pActor)
+bool ActionTimelineEditor::LoadSelected(MmdlActor* pActor)
 {
-	if (m_SelectedFile.empty()) { return; }
+	if (m_SelectedFile.empty()) { return false; }
+	const std::filesystem::path path = std::filesystem::path(kJsonDir) / m_SelectedFile;
+	std::ifstream file(path);
+	if (!file) { return false; }
+	const nlohmann::json data = nlohmann::json::parse(file, nullptr, false);
+	if (!data.is_object()) { return false; }
 
-	m_SelectedPath  = std::filesystem::path(kJsonDir) / m_SelectedFile;
-	m_Data          = SettingsData{};
+	SettingsData loaded{};
+	try {
+		loaded.ComboStartTime    = data.value("ComboStartTime", 0.0f);
+		loaded.MinComboTransTime = data.value("MinComboTransTime", 0.0f);
+		loaded.ComboEndTime      = data.value("ComboEndTime", 1.0f);
+		if (data.contains("ColliderWindows")) {
+			if (!data["ColliderWindows"].is_array()) { return false; }
+			for (const nlohmann::json& window : data["ColliderWindows"]) {
+				if (!window.is_object()) { return false; }
+				loaded.Windows.push_back({ window.value("start", 0.0f), window.value("duration", 0.1f) });
+			}
+		}
+	}
+	catch (const nlohmann::json::exception&) { return false; }
+
+	// 正しく読み込めた場合だけ編集中の設定を切り替える.
+	m_SelectedPath   = path;
+	m_Data           = std::move(loaded);
 	m_SelectedWindow = -1;
 	m_ScrubSeconds   = 0.0f;
 	m_DragMode       = DragMode::None;
 	m_DragWindow     = -1;
 	m_ClipName       = FindClipName();
-	m_Commands.Clear(); // ファイルが変わったためUndo/Redo履歴は無効化する.
-
-	const nlohmann::json data = FileManager::JsonLoad(m_SelectedPath);
-	if (!data.empty())
-	{
-		m_Data.ComboStartTime    = data.value("ComboStartTime", 0.0f);
-		m_Data.MinComboTransTime = data.value("MinComboTransTime", 0.0f);
-		m_Data.ComboEndTime      = data.value("ComboEndTime", 1.0f);
-
-		if (data.contains("ColliderWindows"))
-		{
-			for (const nlohmann::json& window : data["ColliderWindows"])
-			{
-				m_Data.Windows.push_back({ window.value("start", 0.0f), window.value("duration", 0.1f) });
-			}
-		}
-	}
+	m_Commands.Clear();
 
 	// アクション切り替えに合わせて該当クリップを先頭から再生し直す
 	// (SetCurrentFrameによる外部駆動状態からの復帰も兼ねる).
@@ -119,6 +125,7 @@ void ActionTimelineEditor::LoadSelected(MmdlActor* pActor)
 	{
 		pActor->PlayAnimation(m_ClipName);
 	}
+	return true;
 }
 
 bool ActionTimelineEditor::SaveSelected()
@@ -214,7 +221,7 @@ void ActionTimelineEditor::Draw(MmdlActor& Actor)
 	ImGuiManager::Combo("アクション", m_SelectedFile, m_FileNames);
 	if (!m_FileNames.empty() && m_SelectedFile != previous)
 	{
-		LoadSelected(&Actor);
+		if (!LoadSelected(&Actor)) { m_SelectedFile = previous; }
 	}
 
 	ImGui::Separator();

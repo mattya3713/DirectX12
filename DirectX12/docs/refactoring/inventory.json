@@ -4765,9 +4765,10 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Clamp boundary test reproduced pre-fix overshoot and passed Debug/Release after fix, including 0.1/0.3/3600 endpoints; game ClCompile passed"],
+      "verification": [
+        "Extracted actual load function test: valid file loads; wrong field type, malformed JSON and missing file preserve settings, selection and command history; UI selection rollback not exercised","Clamp boundary test reproduced pre-fix overshoot and passed Debug/Release after fix, including 0.1/0.3/3600 endpoints; game ClCompile passed"],
       "commits": [],
-      "exceptions": ["Legacy timeline save test requires byte-identical historical header and is stale for this change; save/load and real ImGui interaction need separate verification", "Class declarations, initialization and malformed input handling remain to be reviewed"]
+      "exceptions": ["Legacy timeline save test requires byte-identical historical header and is stale for this change; save/load and real ImGui interaction need separate verification", "Class declarations, initialization, scan failures and UI error feedback remain to be reviewed"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/AnimationEditor.h",
