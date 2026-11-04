@@ -1,9 +1,10 @@
 ﻿#pragma once
 
-#include<cstdio>
-#include<cstdint>
-#include<DirectXMath.h>
-#include"IModelParser.h"
+#include <cstdio>
+#include <cstddef>
+#include <cstdint>
+#include <DirectXMath.h>
+#include "IModelParser.h"
 
 /**********************************************************************************
 * @author    : mattya3713.
@@ -12,7 +13,11 @@
 **********************************************************************************/
 namespace PMD {
 
-	// PMDヘッダー構造体.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/03.
+	* @brief     : PMDヘッダーのデータ.
+	**********************************************************************************/
 	struct Header
 	{
 		float Version;            // バージョン.
@@ -20,14 +25,18 @@ namespace PMD {
 		char ModelComment[256];   // モデルのコメント.
 
 		Header()
-			: Version		(0.0f)
+			: Version		{ 0.0f }
 			, ModelName		{}
 			, ModelComment	{}
 		{}
 	};
 
 #pragma pack(push, 1)
-	// PMDマテリアル構造体(ファイルの生レイアウトそのまま、パディングなし70Byte).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/03.
+	* @brief     : PMD形式の材質データ.
+	**********************************************************************************/
 	struct Material {
 		DirectX::XMFLOAT3 Diffuse;  // ディフューズ色			: 12Byte.
 		float	 Alpha;				// α値					:  4Byte.
@@ -40,19 +49,23 @@ namespace PMD {
 		char     TexFilePath[20];	// テクスチャファイル名	: 20Byte.
 
 		Material()
-			: Diffuse		(0.0f, 0.0f, 0.0f)
-			, Alpha			(1.0f)
-			, Specularity	(0.0f)
-			, Specular		(0.0f, 0.0f, 0.0f)
-			, Ambient		(0.0f, 0.0f, 0.0f)
-			, ToonIdx		(0)
-			, EdgeFlg		(0)
-			, IndicesNum	(0)
+			: Diffuse		{ 0.0f, 0.0f, 0.0f }
+			, Alpha			{ 1.0f }
+			, Specularity	{ 0.0f }
+			, Specular		{ 0.0f, 0.0f, 0.0f }
+			, Ambient		{ 0.0f, 0.0f, 0.0f }
+			, ToonIdx		{ 0 }
+			, EdgeFlg		{ 0 }
+			, IndicesNum	{ 0 }
 			, TexFilePath	{}
 		{}
 	};
 
-	// PMDボーン構造体(ファイルの生レイアウトそのまま、パディングなし39Byte).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/03.
+	* @brief     : PMD形式のボーンデータ.
+	**********************************************************************************/
 	struct Bone
 	{
 		unsigned char	BoneName[20];	// ボーン名.
@@ -64,15 +77,19 @@ namespace PMD {
 
 		Bone()
 			: BoneName		{}
-			, ParentNo		(0)
-			, NextNo		(0)
-			, TypeNo		(0)
-			, IKBoneNo		(0)
-			, Pos			(0.0f, 0.0f, 0.0f)
+			, ParentNo		{ 0 }
+			, NextNo		{ 0 }
+			, TypeNo		{ 0 }
+			, IKBoneNo		{ 0 }
+			, Pos			{ 0.0f, 0.0f, 0.0f }
 		{}
 	};
 
-	// PMD頂点構造体(ファイルの生レイアウトそのまま、パディングなし38Byte).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/03.
+	* @brief     : PMD形式の頂点データ.
+	**********************************************************************************/
 	struct Vertex
 	{
 		DirectX::XMFLOAT3 Pos;		// 頂点座標		: 12Byte.
@@ -83,15 +100,20 @@ namespace PMD {
 		uint8_t  EdgeFlg;			// 輪郭線フラグ	:  1Byte.
 
 		Vertex()
-			: Pos			(0.0f, 0.0f, 0.0f)
-			, Normal		(0.0f, 0.0f, 0.0f)
-			, UV			(0.0f, 0.0f)
+			: Pos			{ 0.0f, 0.0f, 0.0f }
+			, Normal		{ 0.0f, 0.0f, 0.0f }
+			, UV			{ 0.0f, 0.0f }
 			, BoneNo		{}
-			, BoneWeight	(0)
-			, EdgeFlg		(0)
+			, BoneWeight	{ 0 }
+			, EdgeFlg		{ 0 }
 		{}
 	};
 #pragma pack(pop)
+
+	static_assert(sizeof(Header) == 280 && offsetof(Header, ModelComment) == 24);
+	static_assert(sizeof(Material) == 70 && offsetof(Material, TexFilePath) == 50);
+	static_assert(sizeof(Bone) == 39 && offsetof(Bone, Pos) == 27);
+	static_assert(sizeof(Vertex) == 38 && offsetof(Vertex, BoneNo) == 32);
 
 } // namespace PMD
 

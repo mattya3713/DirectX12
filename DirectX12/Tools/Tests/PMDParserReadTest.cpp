@@ -11,6 +11,12 @@ static_assert(std::is_nothrow_move_assignable_v<Model::ModelData>);
 int main(int argc, char** argv)
 {
 	if (argc != 2) { return 1; }
+	const PMD::Header default_header{};
+	const PMD::Material default_material{};
+	const PMD::Bone default_bone{};
+	const PMD::Vertex default_vertex{};
+	if (default_header.Version != 0.0f || default_material.Alpha != 1.0f ||
+		default_bone.ParentNo != 0 || default_vertex.BoneWeight != 0) { return 23; }
 	FILE* file{};
 	if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 2; }
 	const char signature[3]{ 'P', 'm', 'd' };
