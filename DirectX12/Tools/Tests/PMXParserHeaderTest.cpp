@@ -1,0 +1,55 @@
+﻿#include "10_Ggraphic/30_Asset/Parser/PMXParser.h"
+
+#include <cstdio>
+#include <stdexcept>
+
+int main(int argc, char** argv)
+{
+	if (argc != 2) { return 1; }
+	for (unsigned char uv_count : { static_cast<unsigned char>(5), static_cast<unsigned char>(4) }) {
+		FILE* file{};
+		if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 2; }
+		PMX::Header header{};
+		header.Signature = PMX::SIGNATURE;
+		header.Version = 2.0f;
+		header.NextDataSize = 8;
+		header.AdditionalUV = uv_count;
+		header.VertexIndexSize = 1;
+		header.TextureIndexSize = 1;
+		header.MaterialIndexSize = 1;
+		header.BoneIndexSize = 1;
+		header.MorphIndexSize = 1;
+		header.RigidBodyIndexSize = 1;
+		const uint32_t zeros[9]{};
+		const bool written = fwrite(&header, PMX::HEADER_SIZE, 1, file) == 1 &&
+			fwrite(zeros, sizeof(zeros), 1, file) == 1;
+		const int close_result = fclose(file);
+		if (!written || close_result != 0) { return 3; }
+		PMXParser parser{};
+		Model::ModelData model{};
+		model.Indices.push_back(42);
+		try {
+			if (!parser.Load(argv[1], model)) { return 4; }
+			if (uv_count == 5) { return 5; }
+		}
+		catch (const std::runtime_error&) {
+			if (uv_count != 5 || model.Indices.size() != 1 || model.Indices[0] != 42) { return 6; }
+		}
+	}
+	FILE* file{};
+	if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 7; }
+	const bool written = fwrite(PMX::SIGNATURE.data(), PMX::SIGNATURE.size(), 1, file) == 1;
+	const int close_result = fclose(file);
+	if (!written || close_result != 0) { return 8; }
+	PMXParser parser{};
+	Model::ModelData model{};
+	model.Indices.push_back(42);
+	try {
+		parser.Load(argv[1], model);
+		return 9;
+	}
+	catch (const std::runtime_error&) {
+		if (model.Indices.size() != 1 || model.Indices[0] != 42) { return 10; }
+	}
+	return 0;
+}

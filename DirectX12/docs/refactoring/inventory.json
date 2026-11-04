@@ -3556,12 +3556,12 @@
       "declarations": [
         "PMXParser"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Additional UV header overflow risk and file lifetime addressed; parser body requires further review",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Debug/Release PMXParserHeaderTest verifies UV counts 4 and 5 and truncated headers; Debug standalone Cube.pmx load and project Debug/Release ClCompile passed"],
+      "commits": ["subject: PMX追加UVの範囲を検証"],
+      "exceptions": ["Most PMX body reads and sizes are not validated; output may be partially changed on later failure; complex assets, GPU rendering and full link remain unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/XParser.h",

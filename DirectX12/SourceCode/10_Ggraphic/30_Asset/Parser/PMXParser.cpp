@@ -1,6 +1,10 @@
 ﻿#include "PMXParser.h"
 #include "99_Utility/String/FilePath/FilePath.h"
 
+#include <iterator>
+#include <memory>
+#include <stdexcept>
+
 // PMXファイルを読み込み、Model::ModelDataへ変換する.
 bool PMXParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 {
@@ -10,8 +14,9 @@ bool PMXParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 	if (err != 0 || !fp) {
 		throw std::runtime_error(FilePath + "ファイルを開くことができませんでした。");
 	}
+	std::unique_ptr<FILE, decltype(&std::fclose)> file{ fp, &std::fclose };
 
-	PMX::Header header;
+	PMX::Header header{};
 	ReadHeader(fp, header);
 
 	// モデル情報を読み込む(内容はスキップ).
@@ -44,18 +49,22 @@ bool PMXParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 	// ボーンデータ読み込み.
 	ReadBones(fp, header, OutData);
 
-	fclose(fp);
 	return true;
 }
 
 // PMXヘッダー読み込み.
 void PMXParser::ReadHeader(FILE* fp, PMX::Header& OutHeader)
 {
-	fread(&OutHeader, PMX::HEADER_SIZE, 1, fp);
+	if (std::fread(&OutHeader, PMX::HEADER_SIZE, 1, fp) != 1) {
+		throw std::runtime_error("Truncated PMX header");
+	}
 
 	// PMXファイルかどうかの判定.
 	if (OutHeader.Signature != PMX::SIGNATURE) {
 		throw std::runtime_error("This File is not PMX.");
+	}
+	if (OutHeader.AdditionalUV > std::size(Model::Vertex{}.AdditionalUV)) {
+		throw std::runtime_error("Invalid PMX additional UV count");
 	}
 }
 
