@@ -74,21 +74,21 @@ private:
 private:
 	DirectX12* m_pDx12; // Create()で設定される.
 
-	MyComPtr<ID3D12RootSignature>	m_pRootSignature;	// ルートシグネチャ(t0/t1+RootConstants+静的サンプラー).
-	MyComPtr<ID3D12PipelineState>	m_pBrightExtractPso;	// 輝度抽出パス.
-	MyComPtr<ID3D12PipelineState>	m_pBlurPso;				// ガウシアンブラーパス(H/V共用).
-	MyComPtr<ID3D12PipelineState>	m_pCompositePso;		// 合成パス.
+	MyComPtr<ID3D12RootSignature> m_pRootSignature; // ルートシグネチャ.
+	MyComPtr<ID3D12PipelineState>  m_pBrightExtractPso; // 輝度抽出パス.
+	MyComPtr<ID3D12PipelineState>  m_pBlurPso;          // ガウシアンブラーパス.
+	MyComPtr<ID3D12PipelineState>  m_pCompositePso;     // 合成パス.
 
-	MyComPtr<ID3D12Resource>	m_pWhiteTex;				// 未使用SRV用の白テクスチャ.
+	MyComPtr<ID3D12Resource> m_pWhiteTex; // 未使用SRV用の白テクスチャ.
 
 	// Bloom中間ターゲット(バックバッファの半分解像度).
-	MyComPtr<ID3D12Resource>	m_pBrightTexture;			// 輝度抽出結果.
-	MyComPtr<ID3D12Resource>	m_pBlurTempA;				// ブラーピンポンバッファA(水平ブラー出力).
-	MyComPtr<ID3D12Resource>	m_pBlurTempB;				// ブラーピンポンバッファB(垂直ブラー出力).
-	MyComPtr<ID3D12DescriptorHeap>	m_pRtvHeap;				// 中間ターゲット3枚分のRTV.
-	MyComPtr<ID3D12DescriptorHeap>	m_pSrvHeap;				// フレーム別領域を持つSRVヒープ.
+	MyComPtr<ID3D12Resource> m_pBrightTexture; // 輝度抽出結果.
+	MyComPtr<ID3D12Resource> m_pBlurTempA;     // 水平ブラー出力.
+	MyComPtr<ID3D12Resource> m_pBlurTempB;     // 垂直ブラー出力.
+	MyComPtr<ID3D12DescriptorHeap> m_pRtvHeap; // 中間ターゲット3枚分のRTV.
+	MyComPtr<ID3D12DescriptorHeap> m_pSrvHeap; // フレーム別領域を持つSRVヒープ.
 
-	UINT m_TargetWidth; // 現在の中間ターゲット幅(バックバッファの1/2).
+	UINT m_TargetWidth;  // 現在の中間ターゲット幅(バックバッファの1/2).
 	UINT m_TargetHeight; // 現在の中間ターゲット高さ.
 
 	float m_Threshold; // 輝度しきい値(仮値. Playtestで調整).
