@@ -3669,11 +3669,11 @@
         "StaticVertex"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
+      "verification": ["Reviewed SkinSlot usage and binary layout; normalized namespace indentation and documented its fields. Comment/whitespace-only comparison and BOM passed." ],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Disk-format structs and runtime aggregates require compatibility review; preserve aggregate initialization and serialized layout. Remaining declarations and IO round-trip unreviewed."]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.h",
