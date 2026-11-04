@@ -3213,9 +3213,9 @@
       "discovery": "Pimpl async-compute demo; static owner in DirectX12::Update",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Header explicitly includes memory and documents Pimpl API; Debug/Release dependent ClCompile passed", "Static review: compute submission signals compute fence and graphics queue waits; shutdown and failure paths require further review"],
-      "commits": ["subject: 非同期計算デモの公開宣言を整理"],
-      "exceptions": ["Impl creates m_FenceEvent without an observed CloseHandle; repeated successful Initialize could overwrite the handle; lifetime needs verification", "Fence event completion wait uses INFINITE with limited failure handling; GPU behavior and resource lifetime not modified or tested"]
+      "verification": ["Impl destructor closes its event; extracted destructor with a stub passed null and 100-handle process count tests in Debug/Release; dependent ClCompile passed", "Header explicitly includes memory and documents Pimpl API; Debug/Release dependent ClCompile passed", "Static review: compute submission signals compute fence and graphics queue waits; shutdown and failure paths require further review"],
+      "commits": ["subject: 非同期計算の同期イベントを解放", "subject: 非同期計算デモの公開宣言を整理"],
+      "exceptions": ["Repeated successful Initialize could overwrite the existing event; caller normally initializes once after success; repeated GPU initialization requires separate lifetime review", "Fence event completion wait uses INFINITE with limited failure handling; GPU behavior and resource lifetime not tested"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h",

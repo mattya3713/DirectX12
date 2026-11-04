@@ -235,6 +235,7 @@ ComputeCpuTrace& GetComputeCpuTrace() {
 class AsyncComputeDemo::Impl
 {
 public:
+	~Impl();
 	bool Initialize(ID3D12Device* pDevice);
 	void Tick(DirectX12& Dx12);
 	void Verify();
@@ -269,6 +270,12 @@ private:
 	unsigned long long TraceFrame() const noexcept { return static_cast<unsigned long long>(m_FrameCounter); }
 #endif
 };
+
+// 同期イベントを解放する.
+AsyncComputeDemo::Impl::~Impl()
+{
+	if (m_FenceEvent) { CloseHandle(m_FenceEvent); }
+}
 
 bool AsyncComputeDemo::Impl::Initialize(ID3D12Device* pDevice)
 {
