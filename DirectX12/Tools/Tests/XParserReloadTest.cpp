@@ -20,7 +20,8 @@ int main(int argc, char** argv)
 			"Frame root { Mesh { 3; 0;0;0;, 1;0;0;, 0;1;0;; 1; 3;0,1,2;; "
 			"SkinWeights { \"root\"; 3; 0,1,2; 1,1,1; "
 			"1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1;; } } }\n"
-			"AnimationSet motion { Animation { { root } AnimationKey { 2; 1; 0; 3; 1,2,3;; } } }\n";
+			"AnimationSet motion { Animation { { root } AnimationKey { 2; 1; 0; 3; 1,2,3;; } } }\n"
+			"UnknownBlock { NestedBlock { } }\n";
 		file.close();
 		if (file.fail()) { return 3; }
 	}
@@ -110,6 +111,21 @@ int main(int argc, char** argv)
 		catch (const std::runtime_error&) {
 			if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 23; }
 		}
+	}
+	{
+		std::ofstream file{ invalid_path };
+		if (!file) { return 24; }
+		file << "xof 0303txt 0032\nMesh { 3; 0;0;0;, 1;0;0;, 0;1;0;; 1; 3;0,1,2;; }\n"
+			"UnknownBlock { NestedBlock { }";
+		file.close();
+		if (file.fail()) { return 25; }
+	}
+	try {
+		parser.LoadSkeletal(invalid_path, model, skeleton);
+		return 26;
+	}
+	catch (const std::runtime_error&) {
+		if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 27; }
 	}
 	return 0;
 }

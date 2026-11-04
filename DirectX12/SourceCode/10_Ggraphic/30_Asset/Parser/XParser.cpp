@@ -103,6 +103,7 @@ namespace {
 				if (token == "{") { ++depth; }
 				else if (token == "}") { --depth; }
 			}
+			if (depth != 0) { throw std::runtime_error("Unterminated block in X file"); }
 		}
 
 	private:
