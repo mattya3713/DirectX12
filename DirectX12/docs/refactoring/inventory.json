@@ -3572,12 +3572,12 @@
       "declarations": [
         "XParser"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Reload output accumulation reproduced and fixed; parser style and remaining behavior need review",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["XParserReloadTest reproduced repeated-load vertex accumulation before fix and passed Debug/Release afterward; missing-file preserves outputs; project Debug/Release ClCompile passed"],
+      "commits": ["subject: Xモデル再読込時の出力混在を修正"],
+      "exceptions": ["Test uses an unskinned triangle; animation, skinning, later-stage failures, runtime model display and full link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverter.h",

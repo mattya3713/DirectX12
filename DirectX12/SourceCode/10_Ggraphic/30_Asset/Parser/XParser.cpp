@@ -807,13 +807,17 @@ bool XParser::LoadSkeletal(const std::string& FilePath, Model::ModelData& OutDat
 	}
 
 	ResolveSkinning(ctx);
-	BuildModelData(ctx.Meshes, OutData, OutSkeleton.VertexTransforms);
+	Model::ModelData loaded_data{};
+	XSkeleton::SkeletalData loaded_skeleton{};
+	BuildModelData(ctx.Meshes, loaded_data, loaded_skeleton.VertexTransforms);
 
 	// ボーン名の解決にctx.Bonesを使うため、moveで空にする前に呼ぶこと.
-	ResolveAnimationClips(ctx, OutSkeleton.Clips);
-	OutSkeleton.Bones = std::move(ctx.Bones);
-	OutSkeleton.SkinSlots = std::move(ctx.SkinSlots);
-	if (ctx.TicksPerSecond > 0) { OutSkeleton.TicksPerSecond = ctx.TicksPerSecond; }
+	ResolveAnimationClips(ctx, loaded_skeleton.Clips);
+	loaded_skeleton.Bones = std::move(ctx.Bones);
+	loaded_skeleton.SkinSlots = std::move(ctx.SkinSlots);
+	if (ctx.TicksPerSecond > 0) { loaded_skeleton.TicksPerSecond = ctx.TicksPerSecond; }
+	OutData = std::move(loaded_data);
+	OutSkeleton = std::move(loaded_skeleton);
 
 	return true;
 }
