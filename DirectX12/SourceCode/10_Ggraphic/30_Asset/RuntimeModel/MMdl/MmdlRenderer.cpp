@@ -537,17 +537,17 @@ HRESULT MmdlRenderer::CompileShaderFromFile(
 	LPCSTR Target,
 	ID3DBlob** ShaderBlob)
 {
-	ID3DBlob* ErrorBlob = nullptr;
+	MyComPtr<ID3DBlob> error_blob{};
 	HRESULT Result = D3DCompileFromFile(
 		FilePath.c_str(),
 		nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE,
 		EntryPoint, Target,
 		D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION, // デバッグオプション.
-		0, ShaderBlob, &ErrorBlob
+		0, ShaderBlob, error_blob.ReleaseAndGetAddressOf()
 	);
 
 	// コンパイルエラー時にエラーハンドリングを行う.
-	MyAssert::ErrorBlob(Result, ErrorBlob);
+	MyAssert::ErrorBlob(Result, FAILED(Result) ? error_blob.Detach() : nullptr);
 
 	return Result;
 }

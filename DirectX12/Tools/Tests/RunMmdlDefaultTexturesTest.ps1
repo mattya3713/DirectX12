@@ -4,6 +4,9 @@ $source = [IO.File]::ReadAllText((Join-Path $project 'SourceCode\10_Ggraphic\30_
 $begin = $source.IndexOf('MyComPtr<ID3D12Resource> MmdlRenderer::CreateDefaultTexture(')
 $end = $source.IndexOf('void MmdlRenderer::CreateGraphicsPipelineForPMX()', $begin)
 if ($begin -lt 0 -or $end -le $begin) { throw 'Default texture methods not found' }
+$shaderBegin = $source.IndexOf('HRESULT MmdlRenderer::CompileShaderFromFile(')
+$shaderEnd = $source.IndexOf('HRESULT MmdlRenderer::LoadCompiledShader(', $shaderBegin)
+if ($shaderBegin -lt 0 -or $shaderEnd -le $shaderBegin) { throw 'Shader compilation method not found' }
 $comPtr = (Join-Path $project 'SourceCode\99_Utility\ComPtr\ComPtr.h').Replace('\', '/')
 $prefix = @'
 #include <array>
@@ -93,12 +96,17 @@ int main() {
     failWrite = true;
     try { auto texture = renderer.CreateWhiteTexture(); return 7; } catch (const std::runtime_error&) {}
     if (live != 0) return 8;
-    return 0;
+    ID3DBlob* shader = nullptr;
+    renderer.CompileShaderFromFile(L"shader", "VS", "vs_5_0", &shader);
+    if (liveBlobs != 0) return 9;
+    failShader = true;
+    try { renderer.CompileShaderFromFile(L"shader", "VS", "vs_5_0", &shader); return 10; } catch (const std::runtime_error&) {}
+    return liveBlobs == 0 ? 0 : 11;
 }
 '@
 $temp = Join-Path $env:TEMP ('senzan-mmdl-textures-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp | Out-Null
-[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
+[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $source.Substring($shaderBegin, $shaderEnd - $shaderBegin) + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vcvars = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC\Auxiliary\Build\vcvars64.bat' | Select-Object -First 1
 if (!$vcvars) { throw 'Visual C++ tools not found' }
