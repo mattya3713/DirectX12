@@ -26,6 +26,20 @@ namespace {
 	static constexpr float MAX_VALUE = 32767.0f;
 	static constexpr float INVERSE_RANGE = 1.0f / (MAX_VALUE - DEADZONE);
 	static constexpr float STICK_THRESHOLD = 0.15f; // スティック入力ありと見なす閾値.
+
+	// 円形デッドゾーンを適用して入力の長さを1以下にする.
+	DirectX::XMFLOAT2 ClampThumb(SHORT X, SHORT Y) noexcept
+	{
+		const DirectX::XMVECTOR v_input = DirectX::XMVectorSet(static_cast<float>(X), static_cast<float>(Y), 0.0f, 0.0f);
+		const float magnitude = DirectX::XMVectorGetX(DirectX::XMVector2Length(v_input));
+		if (magnitude <= DEADZONE) { return { 0.0f, 0.0f }; }
+
+		const float normalized_magnitude = std::min(1.0f, (magnitude - DEADZONE) / (XInput::THUMB_MAX - DEADZONE));
+		const DirectX::XMVECTOR v_clamped = DirectX::XMVectorScale(DirectX::XMVector2Normalize(v_input), normalized_magnitude);
+		DirectX::XMFLOAT2 result{};
+		DirectX::XMStoreFloat2(&result, v_clamped);
+		return result;
+	}
 }
 
 XInput::XInput(DWORD PadId)
@@ -273,33 +287,7 @@ const float XInput::GetLThumbY() const noexcept
 
 const DirectX::XMFLOAT2 XInput::GetRThumb_Clamp() const noexcept
 {
-	// 生の入力値を取得.
-	float raw_x = static_cast<float>(m_State.Gamepad.sThumbRX);
-	float raw_y = static_cast<float>(m_State.Gamepad.sThumbRY);
-	DirectX::XMVECTOR v_input = DirectX::XMVectorSet(raw_x, raw_y, 0.0f, 0.0f);
-
-	// ベクトルの長さを計算.
-	DirectX::XMVECTOR v_magnitude = DirectX::XMVector2Length(v_input);
-	float magnitude = 0.0f;
-	DirectX::XMStoreFloat(&magnitude, v_magnitude);
-
-	// 円形デッドゾーン処理.
-	if (magnitude > DEADZONE)
-	{
-		// 正規化の実行.
-		float normalized_magnitude = std::min(1.0f, (magnitude - DEADZONE) / (THUMB_MAX - DEADZONE));
-
-		// ベクトルを正規化し、正規化された長さを掛ける.
-		DirectX::XMVECTOR v_normalized_dir = DirectX::XMVector2Normalize(v_input);
-		DirectX::XMVECTOR v_clamped = DirectX::XMVectorScale(v_normalized_dir, normalized_magnitude);
-
-		DirectX::XMFLOAT2 result;
-		DirectX::XMStoreFloat2(&result, v_clamped);
-		return result;
-	}
-
-	// デッドゾーン内の場合、(0.0, 0.0)を返す.
-	return DirectX::XMFLOAT2(0.0f, 0.0f);
+	return ClampThumb(m_State.Gamepad.sThumbRX, m_State.Gamepad.sThumbRY);
 }
 
 // X軸のクランプ値.
@@ -331,33 +319,7 @@ const float XInput::GetRThumbY() const noexcept
 
 const DirectX::XMFLOAT2 XInput::GetLThumb_Clamp() const noexcept
 {
-	// 生の入力値を取得.
-	float raw_x = static_cast<float>(m_State.Gamepad.sThumbLX);
-	float raw_y = static_cast<float>(m_State.Gamepad.sThumbLY);
-	DirectX::XMVECTOR v_input = DirectX::XMVectorSet(raw_x, raw_y, 0.0f, 0.0f);
-
-	// ベクトルの長さを計算.
-	DirectX::XMVECTOR v_magnitude = DirectX::XMVector2Length(v_input);
-	float magnitude = 0.0f;
-	DirectX::XMStoreFloat(&magnitude, v_magnitude);
-
-	// 円形デッドゾーン処理.
-	if (magnitude > DEADZONE)
-	{
-		// 正規化の実行.
-		float normalized_magnitude = std::min(1.0f, (magnitude - DEADZONE) / (THUMB_MAX - DEADZONE));
-
-		// ベクトルを正規化し、正規化された長さを掛ける.
-		DirectX::XMVECTOR v_normalized_dir = DirectX::XMVector2Normalize(v_input);
-		DirectX::XMVECTOR v_clamped = DirectX::XMVectorScale(v_normalized_dir, normalized_magnitude);
-
-		DirectX::XMFLOAT2 result;
-		DirectX::XMStoreFloat2(&result, v_clamped);
-		return result;
-	}
-
-	// デッドゾーン内の場合、(0.0, 0.0)を返す.
-	return DirectX::XMFLOAT2(0.0f, 0.0f);
+	return ClampThumb(m_State.Gamepad.sThumbLX, m_State.Gamepad.sThumbLY);
 }
 
 // X軸のクランプ値.
