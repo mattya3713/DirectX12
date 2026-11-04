@@ -221,7 +221,10 @@ void PMDActor::LoadVMDFile(const char* FilePath, const char* Name)
 	}
 
 	for (auto& bonemotion : m_MotionData) {
-		auto node = m_BoneNodeTable[bonemotion.first];
+		const auto bone_it = m_BoneNodeTable.find(bonemotion.first);
+		if (bone_it == m_BoneNodeTable.end() || bone_it->second.BoneIndex < 0 ||
+			static_cast<std::size_t>(bone_it->second.BoneIndex) >= m_BoneMatrix.size() || bonemotion.second.empty()) { continue; }
+		const auto& node = bone_it->second;
 		auto& pos = node.StartPos;
 		auto mat = DirectX::XMMatrixTranslation(-pos.x, -pos.y, -pos.z) *
 			DirectX::XMMatrixRotationQuaternion(bonemotion.second[0].Quaternion) *
@@ -229,7 +232,11 @@ void PMDActor::LoadVMDFile(const char* FilePath, const char* Name)
 		m_BoneMatrix[node.BoneIndex] = mat;
 	}
 
-	RecursiveMatrixMultipy(&m_BoneNodeTable["センター"], DirectX::XMMatrixIdentity());
+	const auto root = m_BoneNodeTable.find("センター");
+	if (root != m_BoneNodeTable.end() && root->second.BoneIndex >= 0 &&
+		static_cast<std::size_t>(root->second.BoneIndex) < m_BoneMatrix.size()) {
+		RecursiveMatrixMultipy(&root->second, DirectX::XMMatrixIdentity());
+	}
 	std::copy(m_BoneMatrix.begin(), m_BoneMatrix.end(), m_MappedMatrices + 1);
 
 }
@@ -500,9 +507,12 @@ void PMDActor::MotionUpdate()
 
 	//モーションデータ更新
 	for (auto& bonemotion : m_MotionData) {
-		auto node = m_BoneNodeTable[bonemotion.first];
+		const auto bone_it = m_BoneNodeTable.find(bonemotion.first);
+		if (bone_it == m_BoneNodeTable.end() || bone_it->second.BoneIndex < 0 ||
+			static_cast<std::size_t>(bone_it->second.BoneIndex) >= m_BoneMatrix.size() || bonemotion.second.empty()) { continue; }
+		const auto& node = bone_it->second;
 		//一致するものを探す
-		auto keyframes = bonemotion.second;
+		const auto& keyframes = bonemotion.second;
 
 		auto rit = find_if(keyframes.rbegin(), keyframes.rend(), [frameNo](const KeyFrame& keyframe) {
 			return keyframe.FrameNo <= frameNo;
@@ -529,6 +539,10 @@ void PMDActor::MotionUpdate()
 			DirectX::XMMatrixTranslation(pos.x, pos.y, pos.z);//元の座標に戻す
 		m_BoneMatrix[node.BoneIndex] = mat;
 	}
-	RecursiveMatrixMultipy(&m_BoneNodeTable["センター"], DirectX::XMMatrixIdentity());
+	const auto root = m_BoneNodeTable.find("センター");
+	if (root != m_BoneNodeTable.end() && root->second.BoneIndex >= 0 &&
+		static_cast<std::size_t>(root->second.BoneIndex) < m_BoneMatrix.size()) {
+		RecursiveMatrixMultipy(&root->second, DirectX::XMMatrixIdentity());
+	}
 	copy(m_BoneMatrix.begin(), m_BoneMatrix.end(), m_MappedMatrices + 1);
 }
