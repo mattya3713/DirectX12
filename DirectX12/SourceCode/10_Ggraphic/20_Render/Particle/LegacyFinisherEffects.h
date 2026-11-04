@@ -21,6 +21,27 @@ public:
 	static constexpr std::size_t kMaxQuads = 19230;
 	static constexpr std::size_t kMaxVertices = kMaxQuads * 4;
 
+public:
+	LegacyFinisherEffects() noexcept
+		: m_Beams          {}
+		, m_Rings          {}
+		, m_Finals         {}
+		, m_Sparks         {}
+		, m_Position       {}
+		, m_FinalPosition  {}
+		, m_FinishPosition {}
+		, m_FinalBirth     {}
+		, m_Unit           { 0.0f }
+		, m_Elapsed        { 0.0f }
+		, m_FinishBirth    { 0.0f }
+		, m_Random         { 0x6d2b79f5u }
+		, m_IsStarted      { false }
+		, m_FinalTriggered { false }
+		, m_SecondBorn     { false }
+		, m_FinishTriggered{ false }
+	{
+	}
+
 	/**********************************************************
 	* @brief     : 開始する.
 	* @param[in] : Position       発生位置.
@@ -371,18 +392,22 @@ private:
 		return age >= 0.0 && age <= Life ? static_cast<float>(age) : -1.0f;
 	}
 	std::size_t FinalCount() const noexcept { return m_FinalTriggered ? (m_SecondBorn ? 2u : 1u) : 0u; }
-	std::array<Beam,70> m_Beams{};
-	std::array<Ring,35> m_Rings{};
-	std::array<FinalSamples,2> m_Finals{};
-	std::array<SparkSample,1080> m_Sparks{};
-	DirectX::XMFLOAT3 m_Position{}, m_FinalPosition{};
-	DirectX::XMFLOAT3 m_FinishPosition{};
-	std::array<float,2> m_FinalBirth{};
-	float m_Unit{}, m_Elapsed{};
-	float m_FinishBirth{};
-	std::uint32_t m_Random = 0x6d2b79f5u;
-	bool m_IsStarted = false, m_FinalTriggered = false, m_SecondBorn = false;
-	bool m_FinishTriggered = false;
+	std::array<Beam,70> m_Beams; // 開始時の光線.
+	std::array<Ring,35> m_Rings; // 開始時のリング.
+	std::array<FinalSamples,2> m_Finals; // 最終斬撃のサンプル.
+	std::array<SparkSample,1080> m_Sparks; // 締めの火花.
+	DirectX::XMFLOAT3 m_Position;       // 開始位置.
+	DirectX::XMFLOAT3 m_FinalPosition;  // 最終斬撃の位置.
+	DirectX::XMFLOAT3 m_FinishPosition; // 締めの位置.
+	std::array<float,2> m_FinalBirth; // 最終斬撃の発生時刻.
+	float m_Unit;        // ワールド単位への倍率.
+	float m_Elapsed;     // 開始からの経過時間.
+	float m_FinishBirth; // 締めの発生時刻.
+	std::uint32_t m_Random; // 乱数状態.
+	bool m_IsStarted;       // 開始済み.
+	bool m_FinalTriggered;  // 最終斬撃の開始済み.
+	bool m_SecondBorn;      // 2回目の発生済み.
+	bool m_FinishTriggered; // 締めの開始済み.
 };
 
 static_assert(sizeof(LegacyFinisherEffects) <= 200 * 1024);
