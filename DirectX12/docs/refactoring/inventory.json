@@ -4255,10 +4255,10 @@
         "ResourceCatalog"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "verified",
+      "status": "committed",
       "reviewed_classes": ["ResourceCatalog"],
       "verification": ["Standalone resource path and catalog test passed in Debug and Release runtimes", "Debug/Release x64 ClCompile passed", "Class declaration, key validation and catalog operations reviewed"],
-      "commits": [],
+      "commits": ["450731d8"],
       "exceptions": ["Resource category enum retains existing uint32_t representation and invalid sentinel for compatibility", "Game runtime and performance not measured"]
     },
     {
@@ -4919,10 +4919,10 @@
         "CombatDebugHud"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "verified",
+      "status": "committed",
       "reviewed_classes": ["CombatDebugHud"],
       "verification": ["Debug/Release x64 ClCompile passed", "All 10 player and 14 boss defined states compared against HUD cases"],
-      "commits": [],
+      "commits": ["e9d7e35b"],
       "exceptions": ["HUD display and live combat not verified", "No gameplay or rendering logic changed; state display names completed"]
     },
     {
@@ -5178,10 +5178,10 @@
         "LogEntry"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "verified",
+      "status": "committed",
       "reviewed_classes": ["DebugLog"],
       "verification": ["Debug/Release x64 ClCompile passed", "Standalone test verifies severity output, 500-entry limit and clear in Debug/Release runtimes"],
-      "commits": [],
+      "commits": ["77059322"],
       "exceptions": ["LogEntry remains an aggregate to preserve initialization", "Concurrent logging behavior is not tested"]
     },
     {
