@@ -3678,6 +3678,7 @@
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.h",
       "files": [
+        "DirectX12/Tools/Tests/RunRuntimeFormatWriteTest.ps1",
         "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.h",
         "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.cpp",
         "DirectX12/Tools/Tests/RuntimeFormatWriteTest.cpp"
@@ -3686,7 +3687,7 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Actual RuntimeFormatIO loader accepted all 11 currently present MSTC/MSKN files in standalone Debug and Release builds; game and GPU execution not tested.", "MSKN loader rejects unterminated bone names before conversion to std::string; corrupted-name test and game ClCompile passed in Debug and Release.", "Scanned index ranges in all 11 currently present MSTC/MSKN files under DirectX12; all index values fit their declared vertex counts. This is not a complete loader or GPU test.", "MSTC/MSKN reads and writes reject indices outside the vertex array; standalone Debug/Release tests include corrupted input and invalid write, and game ClCompile passed. GPU execution not tested.", "Debug/Release x64 ClCompile exit 0 without reported warnings; no game link or runtime validation", "Standalone test passed MMAT/MSTC/MSKN/MCLP write/read, empty MSTC/MCLP, legacy MMAT v2, nonempty keyframes, invalid magic, inconsistent payload sizes/counts and invalid output path; actual close failure not simulated"],
+      "verification": ["Added isolated Debug/Release test runner; both configurations compiled, linked and passed.", "Actual RuntimeFormatIO loader accepted all 11 currently present MSTC/MSKN files in standalone Debug and Release builds; game and GPU execution not tested.", "MSKN loader rejects unterminated bone names before conversion to std::string; corrupted-name test and game ClCompile passed in Debug and Release.", "Scanned index ranges in all 11 currently present MSTC/MSKN files under DirectX12; all index values fit their declared vertex counts. This is not a complete loader or GPU test.", "MSTC/MSKN reads and writes reject indices outside the vertex array; standalone Debug/Release tests include corrupted input and invalid write, and game ClCompile passed. GPU execution not tested.", "Debug/Release x64 ClCompile exit 0 without reported warnings; no game link or runtime validation", "Standalone test passed MMAT/MSTC/MSKN/MCLP write/read, empty MSTC/MCLP, legacy MMAT v2, nonempty keyframes, invalid magic, inconsistent payload sizes/counts and invalid output path; actual close failure not simulated"],
       "commits": [],
       "exceptions": ["MCLP keyframe lengths are validated after allocation; very large but plausible valid headers remain unbounded", "Internal helper functions and all formats require further review"]
     },
