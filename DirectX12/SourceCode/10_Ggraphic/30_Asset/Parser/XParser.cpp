@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
+#include <stdexcept>
 #include <unordered_map>
 #include <utility>
 
@@ -38,8 +39,8 @@ namespace {
 
 			if (c == '"')
 			{
-				size_t close = m_Source.find('"', m_Pos + 1);
-				if (close == std::string::npos) { close = m_Source.size() - 1; }
+				const size_t close = m_Source.find('"', m_Pos + 1);
+				if (close == std::string::npos) { throw std::runtime_error("Unterminated string in X file"); }
 				OutToken = m_Source.substr(m_Pos + 1, close - (m_Pos + 1));
 				m_Pos = close + 1;
 				return true;

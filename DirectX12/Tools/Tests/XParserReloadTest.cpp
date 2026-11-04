@@ -46,5 +46,22 @@ int main(int argc, char** argv)
 		if (model.Vertices.size() != 3 || model.Indices.size() != 3 ||
 			skeleton.Bones.size() != 1 || skeleton.SkinSlots.size() != 1 || skeleton.Clips.size() != 1) { return 7; }
 	}
+	const std::string invalid_path{ path + ".invalid" };
+	{
+		std::ofstream file{ invalid_path };
+		if (!file) { return 8; }
+		file << "xof 0303txt 0032\nMesh { 3; 0;0;0;, 1;0;0;, 0;1;0;; 1; 3;0,1,2;; }\n"
+			"Material { 1;1;1;1;; 1; 0;0;0;; 0;0;0;; TextureFilename { \"unterminated";
+		file.close();
+		if (file.fail()) { return 9; }
+	}
+	try {
+		parser.LoadSkeletal(invalid_path, model, skeleton);
+		return 10;
+	}
+	catch (const std::runtime_error&) {
+		if (model.Vertices.size() != 3 || model.Indices.size() != 3 ||
+			skeleton.Bones.size() != 1 || skeleton.SkinSlots.size() != 1 || skeleton.Clips.size() != 1) { return 11; }
+	}
 	return 0;
 }

@@ -3572,12 +3572,12 @@
       "declarations": [
         "XParser"
       ],
-      "discovery": "Reload output accumulation fixed; public API comments and final reviewed; internal parser helpers need review",
+      "discovery": "Reload output accumulation and unterminated strings fixed; public API comments and final reviewed; internal parser helpers need review",
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["XParserReloadTest reproduced repeated-load vertex accumulation before fix; Debug/Release test verifies a skinned triangle, position key, reload and missing-file preservation; project Debug/Release ClCompile passed"],
-      "commits": ["subject: Xモデル再読込時の出力混在を修正", "subject: Xモデル読込の公開宣言を整理", "subject: Xモデル骨格とアニメーションの再読込を検証"],
-      "exceptions": ["Test covers one bone and one position key only; complex animation, later-stage failures, runtime model display and full link not verified"]
+      "commits": ["subject: Xモデル再読込時の出力混在を修正", "subject: Xモデル読込の公開宣言を整理", "subject: Xモデル骨格とアニメーションの再読込を検証", "subject: Xモデルの未終端文字列を拒否"],
+      "exceptions": ["Test covers one bone, one position key, missing file and unterminated quoted string after a valid mesh; other malformed input, complex animation, runtime model display and full link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverter.h",

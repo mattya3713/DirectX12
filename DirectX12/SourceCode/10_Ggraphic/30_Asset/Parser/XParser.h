@@ -17,7 +17,7 @@ public:
 	* @param[in]  : FilePath 読み込むファイル.
 	* @param[out] : OutData  読み込んだモデルデータ.
 	* @return     : 読込に成功した場合はtrue.
-	* @throw      : std::runtime_error 開けない・ヘッダー不正・Meshなしの場合.
+	* @throw      : std::runtime_error 開けない・ヘッダー不正・Meshなし・文字列未終端の場合.
 	**********************************************************/
 	bool Load(const std::string& FilePath, Model::ModelData& OutData) override;
 
@@ -27,7 +27,7 @@ public:
 	* @param[out] : OutData     読み込んだモデルデータ.
 	* @param[out] : OutSkeleton 読み込んだ骨格とアニメーション.
 	* @return     : 読込に成功した場合はtrue.
-	* @throw      : std::runtime_error 開けない・ヘッダー不正・Meshなしの場合.
+	* @throw      : std::runtime_error 開けない・ヘッダー不正・Meshなし・文字列未終端の場合.
 	**********************************************************/
 	bool LoadSkeletal(const std::string& FilePath, Model::ModelData& OutData, XSkeleton::SkeletalData& OutSkeleton);
 };
