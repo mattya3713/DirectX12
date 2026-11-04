@@ -362,31 +362,31 @@ void PMDActor::CreateMaterialData() {
 
 	m_pMaterialBuff->Unmap(0, nullptr);
 
-	// -- 仮実装.
-
+	// 左腕の仮姿勢は、対象ボーンがある場合だけ適用する.
 	m_MappedMatrices[0] = DirectX::XMMatrixRotationY(_angle);
 
-	auto armnode = m_BoneNodeTable["左腕"];
-	auto& armpos = armnode.StartPos;
-	auto armMat =
-		DirectX::XMMatrixTranslation(-armpos.x, -armpos.y, -armpos.x)
-		* DirectX::XMMatrixRotationZ(DirectX::XM_PIDIV2)
-		* DirectX::XMMatrixTranslation(armpos.x, armpos.y, armpos.x);
-
-	auto elbowNode = m_BoneNodeTable["左ひじ"];
-	auto& elbowpos = elbowNode.StartPos;
-	auto elbowMat = DirectX::XMMatrixTranslation(-elbowpos.x, -elbowpos.y, -elbowpos.x)
-		* DirectX::XMMatrixRotationZ(-DirectX::XM_PIDIV2)
-		* DirectX::XMMatrixTranslation(elbowpos.x, elbowpos.y, elbowpos.x);
-
-	m_BoneMatrix[armnode.BoneIndex] = armMat;
-	m_BoneMatrix[elbowNode.BoneIndex] = elbowMat;
-
-	RecursiveMatrixMultipy(&m_BoneNodeTable ["センター"], DirectX::XMMatrixIdentity());
-
-
-	copy(m_BoneMatrix.begin(), m_BoneMatrix.end(), m_MappedMatrices + 1);
-	// -- 仮実装.
+	const auto arm = m_BoneNodeTable.find("左腕");
+	if (arm != m_BoneNodeTable.end() && arm->second.BoneIndex >= 0 &&
+		static_cast<std::size_t>(arm->second.BoneIndex) < m_BoneMatrix.size()) {
+		const auto& pos = arm->second.StartPos;
+		m_BoneMatrix[arm->second.BoneIndex] = DirectX::XMMatrixTranslation(-pos.x, -pos.y, -pos.x)
+			* DirectX::XMMatrixRotationZ(DirectX::XM_PIDIV2)
+			* DirectX::XMMatrixTranslation(pos.x, pos.y, pos.x);
+	}
+	const auto elbow = m_BoneNodeTable.find("左ひじ");
+	if (elbow != m_BoneNodeTable.end() && elbow->second.BoneIndex >= 0 &&
+		static_cast<std::size_t>(elbow->second.BoneIndex) < m_BoneMatrix.size()) {
+		const auto& pos = elbow->second.StartPos;
+		m_BoneMatrix[elbow->second.BoneIndex] = DirectX::XMMatrixTranslation(-pos.x, -pos.y, -pos.x)
+			* DirectX::XMMatrixRotationZ(-DirectX::XM_PIDIV2)
+			* DirectX::XMMatrixTranslation(pos.x, pos.y, pos.x);
+	}
+	const auto root = m_BoneNodeTable.find("センター");
+	if (root != m_BoneNodeTable.end() && root->second.BoneIndex >= 0 &&
+		static_cast<std::size_t>(root->second.BoneIndex) < m_BoneMatrix.size()) {
+		RecursiveMatrixMultipy(&root->second, DirectX::XMMatrixIdentity());
+	}
+	std::copy(m_BoneMatrix.begin(), m_BoneMatrix.end(), m_MappedMatrices + 1);
 }
 
 
