@@ -31,13 +31,14 @@ struct Device {
 };
 struct CommandList {
     UINT64 transform = 0, material = 0;
+    int drawCount = 0;
     void IASetVertexBuffers(int,int,const int*) {} void IASetIndexBuffer(const int*) {}
     void IASetPrimitiveTopology(int) {} void SetDescriptorHeaps(std::size_t,ID3D12DescriptorHeap**) {}
     void SetGraphicsRootConstantBufferView(int,UINT64) {}
     void SetGraphicsRootDescriptorTable(int index,D3D12_GPU_DESCRIPTOR_HANDLE handle) {
         if (index == 1) transform = handle.ptr; else if (index == 2) material = handle.ptr;
     }
-    void DrawIndexedInstanced(UINT,int,int,int,int) {}
+    void DrawIndexedInstanced(UINT,int,int,int,int) { ++drawCount; }
 };
 constexpr int D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST = 4;
 constexpr UINT TransformCBAlignedSize = 256;
@@ -84,6 +85,11 @@ int main() {
     if (reinterpret_cast<MstcTransformConstantBuffer*>(actor.storage)->World.Value != 11 ||
         reinterpret_cast<MstcTransformConstantBuffer*>(actor.storage + 256)->World.Value != 22 ||
         dx.commands.transform != 1064 || dx.commands.material != 1096) return 4;
+    actor.Draw();
+    if (dx.commands.drawCount != 3 ||
+        reinterpret_cast<MstcTransformConstantBuffer*>(actor.storage)->World.Value != 11 ||
+        reinterpret_cast<MstcTransformConstantBuffer*>(actor.storage + 256)->World.Value != 22 ||
+        dx.commands.transform != 1064 || dx.commands.material != 1096) return 6;
     dx.frame = 2;
     try { actor.Draw(); return 5; } catch (const std::runtime_error&) {}
     return 0;

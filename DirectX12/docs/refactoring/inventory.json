@@ -3851,8 +3851,8 @@
       "discovery": "Static mesh actor; callers include MainScene level actors and MstcMesh",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Frame-local transform writes occur in Draw after BeginDraw fence; per-frame CBV and material table offsets tested with stubs in Debug/Release; dependent ClCompile passed", "No derived types found in SourceCode/Tools; header dependencies declared; original member defaults moved into constructor in declaration order", "Previous declaration change passed Debug/Release ClCompile; upload and destruction paths unchanged"],
-      "commits": ["subject: 静的メッシュの変換行列をフレーム別に保持", "subject: 静的メッシュの宣言と初期値を整理"],
+      "verification": ["MainScene sets level actor transforms on load and reuses them in both scene passes; no MstcMesh construction found in SourceCode/Tools", "CPU harness checks two draws using the same frame and world matrix in Debug/Release", "Frame-local transform writes occur in Draw after BeginDraw fence; per-frame CBV and material table offsets tested with stubs in Debug/Release; dependent ClCompile passed", "No derived types found in SourceCode/Tools; header dependencies declared; original member defaults moved into constructor in declaration order", "Previous declaration change passed Debug/Release ClCompile; upload and destruction paths unchanged"],
+      "commits": ["subject: 静的メッシュの複数パスを確認", "subject: 静的メッシュの変換行列をフレーム別に保持", "subject: 静的メッシュの宣言と初期値を整理"],
       "exceptions": ["Frame slot reuse depends on Draw occurring after BeginDraw and frame fence completion; actual GPU execution and multiple different transforms for the same actor within one frame remain unverified", "GPU runtime, resource lifetime and remaining actor implementation not fully verified"]
     },
     {
