@@ -363,6 +363,8 @@ D3D12_GPU_DESCRIPTOR_HANDLE SpriteRenderer::GetTextureHandle(UINT Slot) const no
 void SpriteRenderer::BeginFrame()
 {
 	const UINT frame = m_Dx12.GetFrameIndex();
+	m_Count2D[frame] = 0;
+	m_LastFrame2D = frame;
 	m_Count3D[frame] = 0;
 	m_LastFrame3D = frame;
 }

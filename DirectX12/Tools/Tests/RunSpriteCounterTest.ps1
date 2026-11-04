@@ -4,14 +4,21 @@ $source = [IO.File]::ReadAllText((Join-Path $project 'SourceCode\10_Ggraphic\20_
 $begin = $source.IndexOf('UINT& count = Is3D ? m_Count3D[frame]')
 $end = $source.IndexOf('if (count >=', $begin)
 if ($begin -lt 0 -or $end -le $begin) { throw 'Sprite counter logic not found' }
+$frameBegin = $source.IndexOf('void SpriteRenderer::BeginFrame()')
+$frameEnd = $source.IndexOf('void SpriteRenderer::DrawQuad(', $frameBegin)
+if ($frameBegin -lt 0 -or $frameEnd -le $frameBegin) { throw 'Sprite frame reset not found' }
+$frameMethod = $source.Substring($frameBegin, $frameEnd - $frameBegin).Replace('SpriteRenderer::BeginFrame', 'Counters::BeginFrame')
 $prefix = @'
 #include <climits>
 using UINT = unsigned int;
+struct Device { UINT frame{}; UINT GetFrameIndex() const { return frame; } };
 struct Counters {
+    Device m_Dx12{};
     UINT m_Count2D[2]{};
     UINT m_LastFrame2D{ UINT_MAX };
     UINT m_Count3D[2]{};
     UINT m_LastFrame3D{ UINT_MAX };
+    void BeginFrame();
     UINT Draw(bool Is3D, UINT frame) {
 '@
 $suffix = @'
@@ -24,11 +31,16 @@ int main() {
     if (second.Draw(false, 0) != 0 || first.Draw(false, 0) != 2) return 2;
     if (first.Draw(true, 0) != 0 || first.Draw(false, 1) != 0) return 3;
     if (first.Draw(false, 0) != 0 || second.Draw(false, 0) != 1) return 4;
+    first.m_Dx12.frame = 0;
+    first.BeginFrame();
+    if (first.Draw(false, 0) != 0 || first.Draw(true, 0) != 0) return 5;
+    if (second.Draw(false, 0) != 2) return 6;
     return 0;
 }
 '@
 $temp = Join-Path $env:TEMP ('senzan-sprite-counter-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp | Out-Null
+$suffix = $suffix.Replace('int main() {', ($frameMethod + "`r`nint main() {"))
 [IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $suffix), [Text.UTF8Encoding]::new($true))
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vcvars = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC\Auxiliary\Build\vcvars64.bat' | Select-Object -First 1

@@ -148,6 +148,7 @@ public:
 		const float sprite_scale_y = static_cast<float>(p_dx12->GetBackBufferHeight()) / canvas_height;
 		const float fit = (std::min)(canvas_width / 1280.0f, canvas_height / 720.0f);
 		if (!std::isfinite(fit) || fit <= 0.0f) { return; }
+		m_upSpriteRenderer->BeginFrame();
 		const float origin_x = (canvas_width - 1280.0f * fit) * 0.5f;
 		const float origin_y = (canvas_height - 720.0f * fit) * 0.5f;
 		// 戦闘開始に合わせて背景の暗さを戻す.
