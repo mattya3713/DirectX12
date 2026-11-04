@@ -56,15 +56,15 @@ private:
 	* @param[in] : Height 高さ(ピクセル).
 	* @return    : 作成したテクスチャ.
 	**********************************************************/
-	ID3D12Resource* CreateDefaultTexture(size_t Width, size_t Height);
+	MyComPtr<ID3D12Resource> CreateDefaultTexture(size_t Width, size_t Height);
 	// 透明テクスチャの生成.
-	ID3D12Resource* CreateAlphaTexture();
+	MyComPtr<ID3D12Resource> CreateAlphaTexture();
 	// 白テクスチャの生成.
-	ID3D12Resource* CreateWhiteTexture();
+	MyComPtr<ID3D12Resource> CreateWhiteTexture();
 	// 黒テクスチャの生成.
-	ID3D12Resource* CreateBlackTexture();
+	MyComPtr<ID3D12Resource> CreateBlackTexture();
 	// グレーテクスチャの生成.
-	ID3D12Resource* CreateGrayGradationTexture();
+	MyComPtr<ID3D12Resource> CreateGrayGradationTexture();
 
 	// パイプライン初期化.
 	void CreateGraphicsPipelineForPMX();

@@ -54,10 +54,10 @@ MmdlRenderer::MmdlRenderer(DirectX12& dx12)
 	CreateShadowResources();
 
 	// PMX用汎用テクスチャの生成.
-	m_pAlphaTex = MyComPtr<ID3D12Resource>(CreateAlphaTexture());
-	m_pWhiteTex = MyComPtr<ID3D12Resource>(CreateWhiteTexture());
-	m_pBlackTex = MyComPtr<ID3D12Resource>(CreateBlackTexture());
-	m_pGradTex  = MyComPtr<ID3D12Resource>(CreateGrayGradationTexture());
+	m_pAlphaTex = CreateAlphaTexture();
+	m_pWhiteTex = CreateWhiteTexture();
+	m_pBlackTex = CreateBlackTexture();
+	m_pGradTex  = CreateGrayGradationTexture();
 }
 
 
@@ -191,7 +191,7 @@ void MmdlRenderer::EndShadowPass()
 }
 
 // テクスチャの汎用素材を作成.
-ID3D12Resource* MmdlRenderer::CreateDefaultTexture(size_t Width, size_t Height) {
+MyComPtr<ID3D12Resource> MmdlRenderer::CreateDefaultTexture(size_t Width, size_t Height) {
 
 	// リソースの設定.
 	auto ResourceDesc = 
@@ -206,7 +206,7 @@ ID3D12Resource* MmdlRenderer::CreateDefaultTexture(size_t Width, size_t Height) 
 		D3D12_CPU_PAGE_PROPERTY_WRITE_BACK, // CPUから読み書き可能なメモリ領域に配置.
 			D3D12_MEMORY_POOL_L0);          // パフォーマンス優先のメモリプール.
 
-	ID3D12Resource* Buffer= nullptr;
+	MyComPtr<ID3D12Resource> Buffer{};
 
 	MyAssert::IsFailed(
 		_T("基本テクスチャの作成"),
@@ -216,16 +216,16 @@ ID3D12Resource* MmdlRenderer::CreateDefaultTexture(size_t Width, size_t Height) 
 		&ResourceDesc,
 		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
 		nullptr,
-		IID_PPV_ARGS(&Buffer)
+		IID_PPV_ARGS(Buffer.ReleaseAndGetAddressOf())
 	);
 
 	return Buffer;
 }
 
-ID3D12Resource* MmdlRenderer::CreateAlphaTexture()
+MyComPtr<ID3D12Resource> MmdlRenderer::CreateAlphaTexture()
 {
 	// テクスチャリソースの作成.
-	ID3D12Resource* TransparentBuff = CreateDefaultTexture(PMDTexWide, PMDTexWide);
+	MyComPtr<ID3D12Resource> TransparentBuff = CreateDefaultTexture(PMDTexWide, PMDTexWide);
 
 	// RGBA (R,G,B,A) = (255, 255, 255, 0) → 白だけど透明
 	std::vector<unsigned char> data(PMDTexWide * PMDTexWide * 4);
@@ -239,7 +239,7 @@ ID3D12Resource* MmdlRenderer::CreateAlphaTexture()
 
 	MyAssert::IsFailed(
 		_T("テクスチャリソースを透明白で塗りつぶし"),
-		&ID3D12Resource::WriteToSubresource, TransparentBuff,
+		&ID3D12Resource::WriteToSubresource, TransparentBuff.Get(),
 		0, nullptr,
 		static_cast<void*>(data.data()),
 		static_cast<UINT>(PMDTexWide) * 4,
@@ -249,18 +249,18 @@ ID3D12Resource* MmdlRenderer::CreateAlphaTexture()
 }
 
 // 白テクスチャ作成.
-ID3D12Resource* MmdlRenderer::CreateWhiteTexture()
+MyComPtr<ID3D12Resource> MmdlRenderer::CreateWhiteTexture()
 {
 	// テクスチャリソースの作成.
-	ID3D12Resource* WhiteBuff = CreateDefaultTexture(PMDTexWide, PMDTexWide);
+	MyComPtr<ID3D12Resource> WhiteBuff = CreateDefaultTexture(PMDTexWide, PMDTexWide);
 	
 	// テクスチャの範囲の白データ作成.
 	std::vector<unsigned char> data(PMDTexWide * PMDTexWide * 4);
-	std::fill(data.begin(), data.end(), 0xff);
+	std::fill(data.begin(), data.end(), static_cast<unsigned char>(0xff));
 
 	MyAssert::IsFailed(
 		_T("テクスチャリソースを白で塗りつぶし"),
-		&ID3D12Resource::WriteToSubresource, WhiteBuff,
+		&ID3D12Resource::WriteToSubresource, WhiteBuff.Get(),
 		0, nullptr,
 		static_cast<void*>(data.data()),
 		4 * 4,
@@ -269,18 +269,18 @@ ID3D12Resource* MmdlRenderer::CreateWhiteTexture()
 	return WhiteBuff;
 }
 
-ID3D12Resource* MmdlRenderer::CreateBlackTexture()
+MyComPtr<ID3D12Resource> MmdlRenderer::CreateBlackTexture()
 {
 	// テクスチャリソースの作成.
-	ID3D12Resource* BlackBuff = CreateDefaultTexture(PMDTexWide, PMDTexWide);
+	MyComPtr<ID3D12Resource> BlackBuff = CreateDefaultTexture(PMDTexWide, PMDTexWide);
 
 	// テクスチャの範囲の黒データを作成.
 	std::vector<unsigned char> data(PMDTexWide * PMDTexWide * 4);
-	std::fill(data.begin(), data.end(), 0x00);
+	std::fill(data.begin(), data.end(), static_cast<unsigned char>(0x00));
 
 	MyAssert::IsFailed(
 		_T("テクスチャリソースを黒で塗りつぶし"),
-		&ID3D12Resource::WriteToSubresource, BlackBuff,
+		&ID3D12Resource::WriteToSubresource, BlackBuff.Get(),
 		0, nullptr,
 		static_cast<void*>(data.data()), 
 		4 * 4, 
@@ -289,9 +289,9 @@ ID3D12Resource* MmdlRenderer::CreateBlackTexture()
 	return BlackBuff;
 }
 
-ID3D12Resource* MmdlRenderer::CreateGrayGradationTexture()
+MyComPtr<ID3D12Resource> MmdlRenderer::CreateGrayGradationTexture()
 {
-	ID3D12Resource* GradBuff = CreateDefaultTexture(4, 256);
+	MyComPtr<ID3D12Resource> GradBuff = CreateDefaultTexture(4, 256);
 
 	// テクスチャの範囲の白<->黒グラデーションデータの作成.
 	std::vector<unsigned int> data(4 * 256);
@@ -305,7 +305,7 @@ ID3D12Resource* MmdlRenderer::CreateGrayGradationTexture()
 
 	MyAssert::IsFailed(
 		_T("テクスチャリソースに白<->黒グラデーションを書き込む"),
-		&ID3D12Resource::WriteToSubresource, GradBuff,
+		&ID3D12Resource::WriteToSubresource, GradBuff.Get(),
 		0, nullptr,
 		static_cast<void*>(data.data()),
 		4 * 4,

@@ -3794,6 +3794,7 @@
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.h",
       "files": [
+        "DirectX12/Tools/Tests/RunMmdlDefaultTexturesTest.ps1",
         "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.h",
         "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.cpp"
       ],
@@ -3803,8 +3804,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Multi-argument API comments aligned with implementation, including shader load throwing on failure; comment-only code comparison and BOM passed.", "Renderer initialization, final and copy prohibition: Debug/Release ClCompile and BOM passed; no subclasses found."],
-      "commits": ["subject: モデル描画器の関数コメントを整理", "subject: モデル描画器の初期化を整理"],
+      "verification": ["Default textures use owning COM pointers throughout construction: fake-device tests check all pixel data, reference counts and failed write cleanup in Debug/Release; Debug/Release ClCompile passed. GPU runtime unverified.", "Multi-argument API comments aligned with implementation, including shader load throwing on failure; comment-only code comparison and BOM passed.", "Renderer initialization, final and copy prohibition: Debug/Release ClCompile and BOM passed; no subclasses found."],
+      "commits": ["subject: モデル共通テクスチャの所有権を修正", "subject: モデル描画器の関数コメントを整理", "subject: モデル描画器の初期化を整理"],
       "exceptions": ["Class date inferred from earliest available file history; original author comment replaced per user instruction. Remaining GPU lifetime, friend usage and methods require review; full link and runtime unverified."]
     },
     {
