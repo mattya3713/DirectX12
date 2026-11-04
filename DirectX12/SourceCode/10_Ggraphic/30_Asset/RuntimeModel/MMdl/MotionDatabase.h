@@ -5,6 +5,7 @@
 #include <limits>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 class MotionDatabase final
@@ -14,34 +15,9 @@ public:
 	struct Clip { std::string Name; float End = 0; bool Idle = false; };
 	void Load(const std::filesystem::path& Path)
 	{
-		const auto data = FileManager::JsonLoad(Path);
-		if (data.at("version").get<int>() != 1 || data.at("dimensions").get<int>() != 32) { throw std::runtime_error("Unsupported motion database"); }
-		m_Scale = data.at("scale").get<std::array<float, 32>>();
-		m_Weights = data.at("weights").get<std::array<float, 32>>();
-		m_Horizons = data.at("horizons").get<std::array<float, 3>>();
-		m_PlayerScale = data.at("player_scale").get<float>();
-		for (size_t i = 0; i < 32; ++i) {
-			if (!std::isfinite(m_Scale[i]) || m_Scale[i] <= 0 || !std::isfinite(m_Weights[i]) || m_Weights[i] <= 0) { throw std::runtime_error("Invalid motion normalization"); }
-		}
-		for (float h : m_Horizons) { if (!std::isfinite(h) || h <= 0) { throw std::runtime_error("Invalid motion horizon"); } }
-		if (!std::isfinite(m_PlayerScale) || m_PlayerScale <= 0) { throw std::runtime_error("Invalid motion scale"); }
-		for (const auto& entry : data.at("clips")) {
-			Clip clip{entry.at("clip").get<std::string>(), entry.at("valid_end").get<float>(), entry.at("kind").get<std::string>() == "idle"};
-			if (!std::isfinite(clip.End) || clip.End <= 0) { throw std::runtime_error("Invalid motion range"); }
-			for (const Clip& old : m_Clips) { if (old.Name == clip.Name) { throw std::runtime_error("Duplicate motion clip"); } }
-			float previous = -1;
-			for (const auto& row : entry.at("samples")) {
-				Sample sample{static_cast<int>(m_Clips.size()), row.at("time").get<float>(), row.at("values").get<std::array<float, 32>>()};
-				if (!std::isfinite(sample.Time) || sample.Time <= previous || sample.Time > clip.End + 1e-5f) { throw std::runtime_error("Invalid motion time"); }
-				for (float v : sample.Values) { if (!std::isfinite(v)) { throw std::runtime_error("Invalid motion feature"); } }
-				previous = sample.Time; m_Samples.push_back(sample);
-			}
-			if (previous < 0) { throw std::runtime_error("Empty motion clip"); }
-			m_Clips.push_back(std::move(clip));
-		}
-		if (m_Samples.empty() || m_Samples.size() != data.at("sample_count").get<size_t>()) { throw std::runtime_error("Incomplete motion database"); }
-		m_Forward = data.at("clips").at(0).at("canonical_forward_xz").get<std::array<float, 2>>();
-		if (!std::isfinite(m_Forward[0]) || !std::isfinite(m_Forward[1]) || std::hypot(m_Forward[0], m_Forward[1]) < 1e-5f) { throw std::runtime_error("Invalid motion forward"); }
+		MotionDatabase pending{};
+		pending.LoadData(Path);
+		*this = std::move(pending);
 	}
 	void SetTrajectory(std::array<float, 32>& Query, float X, float Z) const noexcept
 	{
@@ -83,6 +59,37 @@ public:
 	const std::vector<Sample>& GetSamples() const noexcept { return m_Samples; }
 	float GetPlayerScale() const noexcept { return m_PlayerScale; }
 private:
+	void LoadData(const std::filesystem::path& Path)
+	{
+		const auto data = FileManager::JsonLoad(Path);
+		if (data.at("version").get<int>() != 1 || data.at("dimensions").get<int>() != 32) { throw std::runtime_error("Unsupported motion database"); }
+		m_Scale = data.at("scale").get<std::array<float, 32>>();
+		m_Weights = data.at("weights").get<std::array<float, 32>>();
+		m_Horizons = data.at("horizons").get<std::array<float, 3>>();
+		m_PlayerScale = data.at("player_scale").get<float>();
+		for (size_t i = 0; i < 32; ++i) {
+			if (!std::isfinite(m_Scale[i]) || m_Scale[i] <= 0 || !std::isfinite(m_Weights[i]) || m_Weights[i] <= 0) { throw std::runtime_error("Invalid motion normalization"); }
+		}
+		for (float h : m_Horizons) { if (!std::isfinite(h) || h <= 0) { throw std::runtime_error("Invalid motion horizon"); } }
+		if (!std::isfinite(m_PlayerScale) || m_PlayerScale <= 0) { throw std::runtime_error("Invalid motion scale"); }
+		for (const auto& entry : data.at("clips")) {
+			Clip clip{entry.at("clip").get<std::string>(), entry.at("valid_end").get<float>(), entry.at("kind").get<std::string>() == "idle"};
+			if (!std::isfinite(clip.End) || clip.End <= 0) { throw std::runtime_error("Invalid motion range"); }
+			for (const Clip& old : m_Clips) { if (old.Name == clip.Name) { throw std::runtime_error("Duplicate motion clip"); } }
+			float previous = -1;
+			for (const auto& row : entry.at("samples")) {
+				Sample sample{static_cast<int>(m_Clips.size()), row.at("time").get<float>(), row.at("values").get<std::array<float, 32>>()};
+				if (!std::isfinite(sample.Time) || sample.Time <= previous || sample.Time > clip.End + 1e-5f) { throw std::runtime_error("Invalid motion time"); }
+				for (float v : sample.Values) { if (!std::isfinite(v)) { throw std::runtime_error("Invalid motion feature"); } }
+				previous = sample.Time; m_Samples.push_back(sample);
+			}
+			if (previous < 0) { throw std::runtime_error("Empty motion clip"); }
+			m_Clips.push_back(std::move(clip));
+		}
+		if (m_Samples.empty() || m_Samples.size() != data.at("sample_count").get<size_t>()) { throw std::runtime_error("Incomplete motion database"); }
+		m_Forward = data.at("clips").at(0).at("canonical_forward_xz").get<std::array<float, 2>>();
+		if (!std::isfinite(m_Forward[0]) || !std::isfinite(m_Forward[1]) || std::hypot(m_Forward[0], m_Forward[1]) < 1e-5f) { throw std::runtime_error("Invalid motion forward"); }
+	}
 	std::vector<Clip> m_Clips;
 	std::vector<Sample> m_Samples;
 	std::array<float, 32> m_Scale{}, m_Weights{};

@@ -3763,19 +3763,20 @@
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MotionDatabase.h",
       "files": [
-        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MotionDatabase.h"
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MotionDatabase.h",
+        "DirectX12/Tools/Tests/MotionDatabaseReloadTest.cpp"
       ],
       "declarations": [
         "Clip",
         "MotionDatabase",
         "Sample"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Reload lifecycle reviewed; formatting and full search behavior remain to review",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Before fix, second load fails because samples accumulate; Debug/Release standalone tests with stub JsonLoad verify replacement and preservation after invalid data; project Debug/Release ClCompile passed"],
+      "commits": ["subject: モーションデータの再読込を安全化"],
+      "exceptions": ["Test uses stub JsonLoad; actual file reader integration, game runtime, and full link unverified", "Successful reload invalidates pointers to old samples, as expected for replacement"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/StopSoleSelection.h",
