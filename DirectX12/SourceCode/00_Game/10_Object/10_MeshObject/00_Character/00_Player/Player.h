@@ -32,7 +32,11 @@ class Player final : public Character
 
 public:
 	Player();
-	~Player() override; // defaultから変更(パリィ判定コライダーの登録解除が必要なため).
+	~Player() override;
+	Player(const Player&) = delete;
+	Player& operator=(const Player&) = delete;
+	Player(Player&&) = delete;
+	Player& operator=(Player&&) = delete;
 
 	// 毎フレーム更新(現在ステートのUpdate/LateUpdateを順に呼ぶ).
 	void Update() override;
