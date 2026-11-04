@@ -2899,6 +2899,7 @@
         "XInput"
       ],
       "verification": [
+        "Disabled controller object copying and clarified vibration API/value parameters; Debug/Release ClCompile and stick mock tests passed. Physical vibration untested.",
         "Poll controller before deriving stick direction; extracted Update/IsStickInput test covers same-frame transitions and disconnect in Debug/Release; game ClCompile passed.",
         "Unclassified stick direction now clears previous state; old behavior reproduced with -0.5 input after Right, and Debug/Release extracted-code tests and game ClCompile passed. No in-game direct caller found; physical controller untested.",
         "Reviewed button conversion and VirtualPad default sentinel; None and Max now return no input without indexing outside table; bounds test and Debug/Release ClCompile passed",

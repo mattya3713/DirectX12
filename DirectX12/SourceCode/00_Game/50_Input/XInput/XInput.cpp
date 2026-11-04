@@ -43,10 +43,6 @@ XInput::XInput(DWORD PadId)
 {
 }
 
-XInput::~XInput()
-{
-}
-
 bool XInput::Update()
 {
 	m_PastState = m_State;
@@ -386,7 +382,7 @@ const bool XInput::IsConnect() const noexcept
 	return m_IsConnect;
 }
 
-const bool XInput::SetVibration(const WORD& LeftMotorSpd, const WORD& RightMotorSpd)
+bool XInput::SetVibration(WORD LeftMotorSpd, WORD RightMotorSpd)
 {
 	m_Vibration.wLeftMotorSpeed  = std::clamp(LeftMotorSpd, VIBRATION_MIN, VIBRATION_MAX);
 	m_Vibration.wRightMotorSpeed = std::clamp(RightMotorSpd, VIBRATION_MIN, VIBRATION_MAX);

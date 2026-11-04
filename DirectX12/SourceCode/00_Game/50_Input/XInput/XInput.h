@@ -52,7 +52,9 @@ public:
 
 public:
 	explicit XInput(DWORD PadId);
-	~XInput();
+	~XInput() = default;
+	XInput(const XInput&) = delete;
+	XInput& operator=(const XInput&) = delete;
 
 	bool Update();
 	void EndProc();
@@ -124,8 +126,13 @@ public: // Getter、Setter.
 	// 接続状態を取得.
 	const bool IsConnect() const noexcept;
 
-	// 振動を設定.
-	const bool SetVibration(const WORD& LeftMotorSpd, const WORD& RightMotorSpd);
+	/**********************************************************
+	* @brief     : コントローラーの振動を設定する.
+	* @param[in] : LeftMotorSpd  左モーターの強さ.
+	* @param[in] : RightMotorSpd 右モーターの強さ.
+	* @return    : bool          設定に成功したか.
+	**********************************************************/
+	bool SetVibration(WORD LeftMotorSpd, WORD RightMotorSpd);
 
 private:
 	// 入力状態の更新.
