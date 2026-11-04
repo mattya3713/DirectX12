@@ -28,6 +28,17 @@ namespace {
 		return Value <= static_cast<std::size_t>(std::numeric_limits<std::uint32_t>::max());
 	}
 
+	// 頂点番号が範囲内か確認する.
+	template <typename T>
+	bool AreIndicesValid(const std::vector<T>& Indices, std::size_t VertexCount)
+	{
+		for (const T index : Indices)
+		{
+			if (static_cast<std::size_t>(index) >= VertexCount) { return false; }
+		}
+		return true;
+	}
+
 	// 2つの値の加算結果がuint64_tの範囲内か確認する.
 	bool CanAdd(std::uint64_t Left, std::uint64_t Right, std::uint64_t& OutValue)
 	{
@@ -269,6 +280,8 @@ bool RuntimeFormatIO::ReadMmat(const std::filesystem::path& FilePath, RuntimeFor
 // MSTC形式で静的メッシュを書き出す.
 bool RuntimeFormatIO::WriteMstc(const std::filesystem::path& FilePath, const RuntimeFormat::MstcData& Data)
 {
+	if (!AreIndicesValid(Data.Indices, Data.Vertices.size())) { return false; }
+
 	// 頂点数と各可変長データがファイル形式の範囲内か確認する.
 	if (Data.Vertices.size() > MaximumVertexCount || !CanRepresentAsUint32(Data.Indices.size()))
 	{
@@ -336,6 +349,7 @@ bool RuntimeFormatIO::ReadMstc(const std::filesystem::path& FilePath, RuntimeFor
 	{
 		return false;
 	}
+	if (!AreIndicesValid(data.Indices, data.Vertices.size())) { return false; }
 	if (header.MaterialPathLength != 0) {
 		data.MaterialPath.assign(payload.data() + offset, header.MaterialPathLength);
 	}
@@ -346,6 +360,8 @@ bool RuntimeFormatIO::ReadMstc(const std::filesystem::path& FilePath, RuntimeFor
 // MSKN形式でスキニングメッシュを書き出す.
 bool RuntimeFormatIO::WriteMskn(const std::filesystem::path& FilePath, const RuntimeFormat::MsknData& Data)
 {
+	if (!AreIndicesValid(Data.Indices, Data.Vertices.size())) { return false; }
+
 	if (!CanRepresentAsUint32(Data.Vertices.size()) ||
 		!CanRepresentAsUint32(Data.Indices.size()) ||
 		!CanRepresentAsUint32(Data.Bones.size()) ||
@@ -459,6 +475,7 @@ bool RuntimeFormatIO::ReadMskn(const std::filesystem::path& FilePath, RuntimeFor
 	{
 		return false;
 	}
+	if (!AreIndicesValid(data.Indices, data.Vertices.size())) { return false; }
 	std::uint64_t submesh_index_count = 0;
 	for (const RuntimeFormat::SkinSubmesh& submesh : data.Submeshes)
 	{

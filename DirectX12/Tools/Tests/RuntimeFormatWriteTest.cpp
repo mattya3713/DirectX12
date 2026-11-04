@@ -101,5 +101,35 @@ int main()
 		RuntimeFormatIO::ReadMstc("mesh.mstc", read_mesh) ||
 		RuntimeFormatIO::ReadMskn("skin.mskn", read_skin) ||
 		RuntimeFormatIO::ReadMclp("clip.mclp", read_clip)) { return 16; }
+	// 頂点数以上のインデックスを読み書きで拒否する.
+	RuntimeFormat::MstcData invalid_mesh = mesh;
+	invalid_mesh.Indices[0] = static_cast<std::uint16_t>(mesh.Vertices.size());
+	if (RuntimeFormatIO::WriteMstc("invalid.mstc", invalid_mesh)) { return 17; }
+	RuntimeFormat::MsknData indexed_skin{};
+	indexed_skin.Vertices.resize(1);
+	indexed_skin.Indices = { 0 };
+	indexed_skin.Submeshes.resize(1);
+	indexed_skin.Submeshes[0].IndexCount = 1;
+	RuntimeFormat::MsknData invalid_skin = indexed_skin;
+	invalid_skin.Indices[0] = 1;
+	if (RuntimeFormatIO::WriteMskn("invalid.mskn", invalid_skin)) { return 18; }
+	if (!RuntimeFormatIO::WriteMstc("bounds.mstc", mesh) ||
+		!RuntimeFormatIO::WriteMskn("bounds.mskn", indexed_skin)) { return 19; }
+	{
+		std::fstream file{ "bounds.mstc", std::ios::binary | std::ios::in | std::ios::out };
+		const std::uint16_t index = static_cast<std::uint16_t>(mesh.Vertices.size());
+		file.seekp(sizeof(RuntimeFormat::MstcHeader) + mesh.Vertices.size() * sizeof(RuntimeFormat::StaticVertex));
+		file.write(reinterpret_cast<const char*>(&index), sizeof(index));
+		if (!file) { return 20; }
+	}
+	{
+		std::fstream file{ "bounds.mskn", std::ios::binary | std::ios::in | std::ios::out };
+		const std::uint32_t index = 1;
+		file.seekp(sizeof(RuntimeFormat::MsknHeader) + indexed_skin.Vertices.size() * sizeof(RuntimeFormat::SkinVertex));
+		file.write(reinterpret_cast<const char*>(&index), sizeof(index));
+		if (!file) { return 21; }
+	}
+	if (RuntimeFormatIO::ReadMstc("bounds.mstc", read_mesh) ||
+		RuntimeFormatIO::ReadMskn("bounds.mskn", read_skin)) { return 22; }
 	return 0;
 }

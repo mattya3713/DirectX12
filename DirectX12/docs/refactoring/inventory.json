@@ -3686,7 +3686,7 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Debug/Release x64 ClCompile exit 0 without reported warnings; no game link or runtime validation", "Standalone test passed MMAT/MSTC/MSKN/MCLP write/read, empty MSTC/MCLP, legacy MMAT v2, nonempty keyframes, invalid magic, inconsistent payload sizes/counts and invalid output path; actual close failure not simulated"],
+      "verification": ["MSTC/MSKN reads and writes reject indices outside the vertex array; standalone Debug/Release tests include corrupted input and invalid write, and game ClCompile passed. GPU execution not tested.", "Debug/Release x64 ClCompile exit 0 without reported warnings; no game link or runtime validation", "Standalone test passed MMAT/MSTC/MSKN/MCLP write/read, empty MSTC/MCLP, legacy MMAT v2, nonempty keyframes, invalid magic, inconsistent payload sizes/counts and invalid output path; actual close failure not simulated"],
       "commits": [],
       "exceptions": ["MCLP keyframe lengths are validated after allocation; very large but plausible valid headers remain unbounded", "Internal helper functions and all formats require further review"]
     },
