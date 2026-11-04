@@ -4108,8 +4108,8 @@
       ],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
-      "reviewed_classes": ["PMX::Header", "PMX::TransformConstantBuffer"],
-      "verification": ["PMX header constructor initialized in declaration order with existing values; standalone header /W4 /WX compile and runtime zero-initialization check passed; 17-byte file field offsets confirmed on MSVC x64. Debug/Release ClCompile passed.", "Compared transform buffer fields with PMX shader b1; aggregate, 80-byte size and offsets 0/64/68 verified via standalone MSVC x64 compile. Comments only; GPU runtime untested."],
+      "reviewed_classes": ["PMX::Header", "PMX::TransformConstantBuffer", "PMX::Morph", "PMX::Morph::PositionMorph", "PMX::Morph::UVMorph", "PMX::Morph::BoneMorph", "PMX::Morph::MaterialMorph", "PMX::Morph::GroupMorph", "PMX::Morph::FlipMorph", "PMX::Morph::ImpulseMorph"],
+      "verification": ["PMX header constructor initialized in declaration order with existing values; standalone header /W4 /WX compile and runtime zero-initialization check passed; 17-byte file field offsets confirmed on MSVC x64. Debug/Release ClCompile passed.", "Compared transform buffer fields with PMX shader b1; aggregate, 80-byte size and offsets 0/64/68 verified via standalone MSVC x64 compile. Comments only; GPU runtime untested.", "Reviewed morph declarations and search found no source callsites; documented related aggregates without changing fields or initialization; code token, BOM and Debug/Release ClCompile passed."],
       "commits": [],
       "exceptions": ["Parser reads 17 bytes directly into Header; field order and layout retained. Other PMX structures remain to review; actual PMX load and GPU rendering untested."]
     },
