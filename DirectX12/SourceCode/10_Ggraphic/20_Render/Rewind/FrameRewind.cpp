@@ -32,6 +32,7 @@ FrameRewind::FrameRewind(DirectX12& Dx12)
 {
 }
 
+// 巻き戻し用リソースの作成.
 void FrameRewind::Create()
 {
 	m_Ring.resize(REWIND_FRAME_COUNT);
@@ -87,6 +88,7 @@ void FrameRewind::Create()
 	RefreshBackBufferSRVs();
 }
 
+// 保存用テクスチャの作成.
 void FrameRewind::CreateRingTexture(UINT Index)
 {
 	D3D12_HEAP_PROPERTIES default_heap = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_DEFAULT);
@@ -102,6 +104,7 @@ void FrameRewind::CreateRingTexture(UINT Index)
 		IID_PPV_ARGS(m_Ring[Index].ReleaseAndGetAddressOf()));
 }
 
+// 描画パイプラインの作成.
 void FrameRewind::CreatePipeline()
 {
 	CD3DX12_DESCRIPTOR_RANGE srv_range = {};
@@ -172,6 +175,7 @@ void FrameRewind::CreatePipeline()
 		&pipe_desc, IID_PPV_ARGS(m_pPipelineState.ReleaseAndGetAddressOf()));
 }
 
+// バックバッファのSRVを更新.
 void FrameRewind::RefreshBackBufferSRVs()
 {
 	if (!m_pSrvHeap.Get()) { return; }
@@ -193,6 +197,7 @@ void FrameRewind::RefreshBackBufferSRVs()
 	}
 }
 
+// 現在の画面を保存.
 void FrameRewind::Capture()
 {
 	// 逆再生中は保存しない(再生中のフレームが履歴に混入するのを防ぐ).
@@ -256,6 +261,7 @@ void FrameRewind::Capture()
 	m_ValidCount = (m_ValidCount < REWIND_FRAME_COUNT) ? (m_ValidCount + 1) : REWIND_FRAME_COUNT;
 }
 
+// 巻き戻しを開始.
 bool FrameRewind::StartPlayback()
 {
 	if (m_ValidCount == 0 || !m_pPipelineState.Get()) { return false; }
@@ -268,6 +274,7 @@ bool FrameRewind::StartPlayback()
 	return true;
 }
 
+// 保存した画面を逆再生.
 void FrameRewind::DrawPlaybackFrame()
 {
 	if (!IsActive() || !m_pPipelineState.Get()) { return; }

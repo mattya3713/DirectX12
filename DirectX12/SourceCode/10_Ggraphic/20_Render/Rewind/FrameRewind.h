@@ -60,8 +60,9 @@ private:
 		Playing  // 逆再生中.
 	};
 
-	void CreatePipeline();
+	// 指定したリング位置のテクスチャを作る.
 	void CreateRingTexture(UINT Index);
+	void CreatePipeline();
 
 private:
 	DirectX12& m_Dx12;
@@ -75,7 +76,7 @@ private:
 	std::vector<MyComPtr<ID3D12Resource>>	m_Ring;				// リングバッファ(縮小コピー先テクスチャ配列).
 	MyComPtr<ID3D12DescriptorHeap>			m_pRtvHeap;			// リング用RTVヒープ(REWIND_FRAME_COUNT個).
 	MyComPtr<ID3D12DescriptorHeap>			m_pSrvHeap;			// SRVヒープ(先頭2個=バックバッファ, 続くN個=リング).
-	UINT	m_SrvDescriptorSize;
+	UINT	m_SrvDescriptorSize; // SRVの記述子サイズ.
 	MyComPtr<ID3D12PipelineState>			m_pPipelineState;
 	MyComPtr<ID3D12RootSignature>			m_pRootSignature;
 
@@ -83,7 +84,7 @@ private:
 	UINT	m_ValidCount;	// 実際に保存済みの枚数(起動直後は未充足).
 	UINT	m_PlayIndex;	// 逆再生中の再生位置(リングインデックス).
 	UINT	m_FramesShown;	// 再生で消費した保存フレーム数.
-	RewindState m_State;
+	RewindState m_State; // 保存・再生状態.
 	bool	m_Finished; // 最古フレームまで再生し終えたか.
-	bool m_IsCaptureEnabled;
+	bool m_IsCaptureEnabled; // 保存の有効状態.
 };

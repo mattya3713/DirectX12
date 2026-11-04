@@ -3434,9 +3434,9 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Constructor initialization and class comment updated; Debug/Release ClCompile passed; BOM checked."],
-      "commits": ["subject: 巻き戻しの初期化を整理"],
-      "exceptions": ["GPU lifetime and rendering path need full review; no runtime or full link verification."]
+      "verification": ["Reviewed capture barriers and refresh call sites; method order/comments aligned, Debug/Release ClCompile passed.", "Constructor initialization and class comment updated; Debug/Release ClCompile passed; BOM checked."],
+      "commits": ["subject: 巻き戻し処理の宣言とコメントを整理", "subject: 巻き戻しの初期化を整理"],
+      "exceptions": ["RefreshBackBufferSRVs skips descriptor increment when a backbuffer is null; investigate reachable states and potential slot mismatch.", "GPU lifetime and rendering path need full review; no runtime or full link verification."]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Sprite/SpriteRenderer.h",
