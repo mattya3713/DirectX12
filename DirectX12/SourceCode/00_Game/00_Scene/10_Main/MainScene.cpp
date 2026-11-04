@@ -1821,6 +1821,12 @@ void MainScene::LateUpdate()
 
 void MainScene::LoadLevelFromJson(const std::filesystem::path& Path)
 {
+	// 前フレームの静的メッシュをGPUが使い終わってから破棄する.
+	if (!m_LevelActors.empty()) {
+		DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+		if (!p_dx12) { return; }
+		p_dx12->WaitForGPU();
+	}
 	m_LevelActors.clear();
 	m_LevelPath.clear();
 	if (CollisionDetector* p_detector = ServiceLocator::Get<CollisionDetector>()) {

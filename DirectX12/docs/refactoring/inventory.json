@@ -199,18 +199,19 @@
       "id": "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.h",
       "files": [
         "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.h",
-        "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.cpp"
+        "DirectX12/SourceCode/00_Game/00_Scene/10_Main/MainScene.cpp",
+        "DirectX12/Tools/Tests/RunLevelReloadLifetimeTest.ps1"
       ],
       "declarations": [
         "LevelPrimitiveInstance",
         "MainScene"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "MainScene review started with GPU lifetime during editor level reload",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Level editor callbacks run in scene update before drawing; reload waits for GPU before clearing old static actors", "Extracted reload prefix tested with stubs in Debug/Release for empty, live-device and missing-device cases; dependent ClCompile passed"],
+      "commits": ["subject: レベル再読込時のGPU使用完了を待機"],
+      "exceptions": ["Full MainScene review is not complete", "Actual GPU/editor reload and graphics-device failure handling remain unverified"]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/AnimationTuning/AnimationTuningScene.h",
