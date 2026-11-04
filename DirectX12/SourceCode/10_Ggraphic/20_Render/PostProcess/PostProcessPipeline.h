@@ -29,9 +29,6 @@ public:
 	// ルートシグネチャ・PSO・既定テクスチャを作成する(Main::Createから1度呼ぶ).
 	bool Create(DirectX12& Dx12);
 
-	// シーン描画完了後に呼ぶ. Bloomを適用してバックバッファへ出力する.
-	void Apply();
-
 	void StartJustDodgeCircle() noexcept;
 	void StartParryCircle() noexcept;
 	void ClearJustDodgeCircle() noexcept;
@@ -39,7 +36,14 @@ public:
 	// 描画回数で演出時間が変わらないよう、更新側から進める.
 	void Update(float DeltaTime) noexcept;
 
+	// シーン描画完了後に呼ぶ. Bloomを適用してバックバッファへ出力する.
+	void Apply();
+
+
 private:
+	// 未使用SRV用の白テクスチャを作成する.
+	MyComPtr<ID3D12Resource> CreateWhiteTexture();
+
 	// ルートシグネチャとPSO群を作成する.
 	void CreateRootSignatureAndPso();
 
@@ -49,9 +53,6 @@ private:
 	* @param[in] : Height 画像の高さ(ピクセル).
 	**********************************************************/
 	void CreateIntermediateTargets(UINT Width, UINT Height);
-
-	// 未使用SRV用の白テクスチャを作成する.
-	MyComPtr<ID3D12Resource> CreateWhiteTexture();
 
 	/**********************************************************
 	* @brief     : シェーダーをコンパイルする.
