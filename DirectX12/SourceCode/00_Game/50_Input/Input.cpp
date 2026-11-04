@@ -34,13 +34,15 @@ void Input::Update()
 	// コントローラーの更新.
 	{
 		Profiler::TraceScope scope(Profiler::eTraceStage::InputControllers);
-		ServiceLocator::Get<Input>()->UpdateForAllController();
+		Input* p_instance = ServiceLocator::Get<Input>();
+		if (p_instance) { p_instance->UpdateForAllController(); }
 	}
 }
 
 void Input::SethWnd(HWND hWnd)
 {
-	ServiceLocator::Get<Input>()->m_hWnd = hWnd;
+	Input* p_instance = ServiceLocator::Get<Input>();
+	if (p_instance) { p_instance->m_hWnd = hWnd; }
 	Mouse::SethWnd(hWnd);
 }
 

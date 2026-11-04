@@ -8,6 +8,8 @@ Profiler::TraceScope::~TraceScope() noexcept = default;
 int main()
 {
     ServiceLocator::Provide<Input>(nullptr);
+    Input::Update();
+    Input::SethWnd(nullptr);
     if (Input::GetController(-1) || Input::GetController(4) || Input::GetController(0)) { return 1; }
     const auto check_empty = [](int id) {
         using S = XInput::StickState;
