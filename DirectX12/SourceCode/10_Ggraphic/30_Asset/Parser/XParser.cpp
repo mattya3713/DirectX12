@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cctype>
+#include <cmath>
 #include <cstdlib>
 #include <fstream>
 #include <limits>
@@ -67,8 +68,13 @@ namespace {
 		float NextFloat()
 		{
 			std::string token{};
-			Next(token);
-			return std::strtof(token.c_str(), nullptr);
+			if (!Next(token)) { throw std::runtime_error("Invalid float in X file"); }
+			char* p_end{};
+			const float value = std::strtof(token.c_str(), &p_end);
+			if (p_end == token.c_str() || *p_end != '\0' || !std::isfinite(value)) {
+				throw std::runtime_error("Invalid float in X file");
+			}
+			return value;
 		}
 
 		uint32_t NextUInt()

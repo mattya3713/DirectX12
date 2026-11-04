@@ -3576,7 +3576,7 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["XParserReloadTest reproduced repeated-load vertex accumulation before fix; Debug/Release test verifies a skinned triangle, position key, reload and missing-file preservation; project Debug/Release ClCompile passed"],
-      "commits": ["subject: Xモデル再読込時の出力混在を修正", "subject: Xモデル読込の公開宣言を整理", "subject: Xモデル骨格とアニメーションの再読込を検証", "subject: Xモデルの未終端文字列を拒否", "subject: Xモデルの不正な整数を拒否"],
+      "commits": ["subject: Xモデル再読込時の出力混在を修正", "subject: Xモデル読込の公開宣言を整理", "subject: Xモデル骨格とアニメーションの再読込を検証", "subject: Xモデルの未終端文字列を拒否", "subject: Xモデルの不正な整数を拒否", "subject: Xモデルの不正な小数を拒否"],
       "exceptions": ["Test covers one bone, one position key, missing file and unterminated quoted string after a valid mesh; other malformed input, complex animation, runtime model display and full link not verified"]
     },
     {
@@ -3587,8 +3587,8 @@
       "status": "in_progress",
       "reviewed_classes": ["Tokenizer"],
       "verification": ["XParserReloadTest passed Debug/Release, including quoted string failure; project Debug/Release ClCompile passed"],
-      "commits": ["subject: Xモデル字句解析の初期化を整理", "subject: Xモデルの不正な整数を拒否"],
-      "exceptions": ["Malformed unsigned integers are rejected and tested; floating-point values and block termination still require review; runtime model display and full link not verified"]
+      "commits": ["subject: Xモデル字句解析の初期化を整理", "subject: Xモデルの不正な整数を拒否", "subject: Xモデルの不正な小数を拒否"],
+      "exceptions": ["Malformed unsigned integers and non-finite or partially parsed floats are rejected and tested; block termination still requires review; runtime model display and full link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverter.h",

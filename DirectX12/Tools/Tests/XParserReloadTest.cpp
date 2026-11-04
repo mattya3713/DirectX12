@@ -94,5 +94,22 @@ int main(int argc, char** argv)
 			if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 19; }
 		}
 	}
+	for (const char* coordinate : { "0invalid", "nan", "inf" }) {
+		{
+			std::ofstream file{ invalid_path };
+			if (!file) { return 20; }
+			file << "xof 0303txt 0032\nMesh { 3; " << coordinate
+				<< ";0;0;, 1;0;0;, 0;1;0;; 1; 3;0,1,2;; }\n";
+			file.close();
+			if (file.fail()) { return 21; }
+		}
+		try {
+			parser.LoadSkeletal(invalid_path, model, skeleton);
+			return 22;
+		}
+		catch (const std::runtime_error&) {
+			if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 23; }
+		}
+	}
 	return 0;
 }
