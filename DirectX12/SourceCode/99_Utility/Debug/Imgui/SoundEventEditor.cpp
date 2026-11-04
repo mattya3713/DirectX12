@@ -2,6 +2,7 @@
 #include "SoundEventEditor.h"
 
 #include <filesystem>
+#include <utility>
 
 #include "ImGuiManager.h"
 #include "99_Utility/Debug/Log/DebugLog.h"
@@ -48,6 +49,16 @@ namespace {
 
 }
 
+// 初期化.
+SoundEventEditor::SoundEventEditor()
+	: m_Events     {}
+	, m_Selected   { -1 }
+	, m_PresetName { "sound_events" }
+	, m_LastPlayed {}
+	, m_bOpen      { false }
+{
+}
+
 // Combat等からイベント名指定で再生する(Cooldown判定込み. 未定義なら何もしない).
 void SoundEventEditor::PlayCombatEvent(const char* Name)
 {
@@ -92,7 +103,7 @@ void SoundEventEditor::Draw()
 		m_Selected = static_cast<int>(m_Events.size()) - 1;
 	}
 	ImGui::SameLine();
-	if (m_Selected >= 0 && ImGui::Button(IMGUI_JP("イベント削除"))) {
+	if (m_Selected >= 0 && static_cast<std::size_t>(m_Selected) < m_Events.size() && ImGui::Button(IMGUI_JP("イベント削除"))) {
 		m_Events.erase(m_Events.begin() + m_Selected);
 		m_Selected = -1;
 	}
@@ -113,8 +124,8 @@ void SoundEventEditor::Draw()
 		if (ImGui::InputText(IMGUI_JP("音声ファイル(拡張子無し)"), file_buffer, sizeof(file_buffer))) { event.FileName = file_buffer; }
 
 		ImGui::SliderFloat(IMGUI_JP("音量"), &event.Volume, 0.0f, 1.0f, "%.2f");
-		ImGui::SliderFloat(IMGUI_JP("ピッチ(保存のみ)"), &event.Pitch, 0.5f, 2.0f, "%.2f");
-		ImGui::InputInt(IMGUI_JP("同時再生数上限(保存のみ)"), &event.MaxVoices);
+		ImGui::SliderFloat(IMGUI_JP("ピッチ(戦闘再生)"), &event.Pitch, 0.5f, 2.0f, "%.2f");
+		ImGui::InputInt(IMGUI_JP("同時再生数上限(戦闘再生)"), &event.MaxVoices);
 		ImGui::DragFloat(IMGUI_JP("クールダウン(秒)"), &event.Cooldown, 0.01f, 0.0f, 10.0f, "%.2f");
 		ImGui::Checkbox(IMGUI_JP("ループ"), &event.IsLoop);
 
@@ -226,10 +237,17 @@ bool SoundEventEditor::LoadPresets(const std::string& Name)
 	const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ kJsonDir } / (Name + ".json"));
 	if (data.is_null() || !data.contains("Events") || !data["Events"].is_array()) { return false; }
 
-	m_Events.clear();
-	for (const nlohmann::json& event_json : data["Events"]) {
-		m_Events.push_back(EventFromJson(event_json));
+	std::vector<SoundEventData> events{};
+	try {
+		for (const nlohmann::json& event_json : data["Events"]) {
+			events.push_back(EventFromJson(event_json));
+		}
 	}
+	catch (const nlohmann::json::exception&) {
+		return false;
+	}
+	m_Events = std::move(events);
+	m_Selected = -1;
 	m_PresetName = Name;
 
 	return true;

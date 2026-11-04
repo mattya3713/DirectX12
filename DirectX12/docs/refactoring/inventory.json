@@ -5031,11 +5031,11 @@
         "SoundEventEditor"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["SoundEventEditor", "SoundEventData"],
+      "verification": ["Isolated actual preset parsing/load code: loading an empty preset clears stale selection; invalid event type preserves prior data; game UI and audio not verified"],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["SoundEventData retains aggregate member initializers to preserve aggregate behavior", "Preset loading does not clear cooldown history; review intended behavior", "Save and load failure feedback and null event-name handling require review", "Function order and remaining comment style require follow-up"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/UILayoutEditor.h",
