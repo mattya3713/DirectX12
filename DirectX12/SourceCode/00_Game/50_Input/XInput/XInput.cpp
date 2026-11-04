@@ -217,53 +217,25 @@ const DirectX::XMFLOAT2 XInput::GetRStickDirection() const noexcept
 	return { NormalizeStickAxis(raw_thumb.x), NormalizeStickAxis(raw_thumb.y) };
 }
 
+// 左スティックの入力値を取得.
 const DirectX::XMFLOAT2 XInput::GetLThumb() const noexcept
 {
 	return DirectX::XMFLOAT2(GetLThumbX(), GetLThumbY());
 }
 
+// 左スティックのX入力を取得.
 const float XInput::GetLThumbX() const noexcept
 {
 	return static_cast<float>(m_State.Gamepad.sThumbLX);
 }
 
+// 左スティックのY入力を取得.
 const float XInput::GetLThumbY() const noexcept
 {
 	return static_cast<float>(m_State.Gamepad.sThumbLY);
 }
 
-const DirectX::XMFLOAT2 XInput::GetRThumb_Clamp() const noexcept
-{
-	return ClampThumb(m_State.Gamepad.sThumbRX, m_State.Gamepad.sThumbRY);
-}
-
-// X軸のクランプ値.
-const float XInput::GetRThumbX_Clamp() const noexcept
-{
-	return GetRThumb_Clamp().x;
-}
-
-// Y軸のクランプ値.
-const float XInput::GetRThumbY_Clamp() const noexcept
-{
-	return GetRThumb_Clamp().y;
-}
-
-const DirectX::XMFLOAT2 XInput::GetRThumb() const noexcept
-{
-	return DirectX::XMFLOAT2(GetRThumbX(), GetRThumbY());
-}
-
-const float XInput::GetRThumbX() const noexcept
-{
-	return static_cast<float>(m_State.Gamepad.sThumbRX);
-}
-
-const float XInput::GetRThumbY() const noexcept
-{
-	return static_cast<float>(m_State.Gamepad.sThumbRY);
-}
-
+// 左スティックの入力値を正規化.
 const DirectX::XMFLOAT2 XInput::GetLThumb_Clamp() const noexcept
 {
 	return ClampThumb(m_State.Gamepad.sThumbLX, m_State.Gamepad.sThumbLY);
@@ -279,6 +251,42 @@ const float XInput::GetLThumbX_Clamp() const noexcept
 const float XInput::GetLThumbY_Clamp() const noexcept
 {
 	return GetLThumb_Clamp().y;
+}
+
+// 右スティックの入力値を取得.
+const DirectX::XMFLOAT2 XInput::GetRThumb() const noexcept
+{
+	return DirectX::XMFLOAT2(GetRThumbX(), GetRThumbY());
+}
+
+// 右スティックのX入力を取得.
+const float XInput::GetRThumbX() const noexcept
+{
+	return static_cast<float>(m_State.Gamepad.sThumbRX);
+}
+
+// 右スティックのY入力を取得.
+const float XInput::GetRThumbY() const noexcept
+{
+	return static_cast<float>(m_State.Gamepad.sThumbRY);
+}
+
+// 右スティックの入力値を正規化.
+const DirectX::XMFLOAT2 XInput::GetRThumb_Clamp() const noexcept
+{
+	return ClampThumb(m_State.Gamepad.sThumbRX, m_State.Gamepad.sThumbRY);
+}
+
+// X軸のクランプ値.
+const float XInput::GetRThumbX_Clamp() const noexcept
+{
+	return GetRThumb_Clamp().x;
+}
+
+// Y軸のクランプ値.
+const float XInput::GetRThumbY_Clamp() const noexcept
+{
+	return GetRThumb_Clamp().y;
 }
 
 const DWORD XInput::GetPadID() const noexcept

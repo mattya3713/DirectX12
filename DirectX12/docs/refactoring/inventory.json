@@ -2901,6 +2901,7 @@
         "XInput"
       ],
       "verification": [
+        "Reordered thumb getters to match declarations; 12 function bodies unchanged and axis, clamp and direction tests passed in Debug/Release.",
         "Documented two-argument direction checks and actual squared-magnitude dead-zone comparison; comment-only comparison and BOM passed.",
         "Shared left/right per-axis dead-zone calculation; all 65,536 raw values compared with prior formula in Debug/Release, clamp and direction tests also passed, as did game ClCompile.",
         "Shared duplicate left/right radial dead-zone calculation; zero, axis, intermediate and diagonal extracted-code tests and Debug/Release game ClCompile passed. Physical input untested.",
