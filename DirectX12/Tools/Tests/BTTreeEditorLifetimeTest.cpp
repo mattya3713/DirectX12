@@ -79,5 +79,20 @@ int main()
 	if (malformed.DeleteSubtree("loop")) { return 12; }
 	if (!malformed.DuplicateSubtree("loop").empty()) { return 13; }
 	if (malformed.ToJson() != missing_before) { return 14; }
+	BTTreeModel full{};
+	full.RootId = full.AddNode("Decorator", "root");
+	const std::string full_child = full.AddNode("Action", "child");
+	if (!full.Attach(full.RootId, full_child)) { return 15; }
+	const auto full_before = full.ToJson();
+	if (!full.DuplicateSubtree(full_child).empty() || full.ToJson() != full_before) { return 16; }
+
+	BTTreeModel alias{};
+	alias.RootId = alias.AddNode("Selector", "root");
+	const std::string alias_child = alias.AddNode("Action", "child");
+	if (!alias.Attach(alias.RootId, alias_child)) { return 17; }
+	alias.Nodes.shrink_to_fit();
+	const std::string copy_id = alias.DuplicateSubtree(alias.Nodes[1].Id);
+	if (copy_id.empty() || !alias.Find(copy_id) || alias.FindParentId(copy_id) != alias.RootId) { return 18; }
+	if (!alias.IsConnected()) { return 19; }
 	return 0;
 }

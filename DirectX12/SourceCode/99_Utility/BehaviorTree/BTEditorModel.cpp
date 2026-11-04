@@ -194,11 +194,19 @@ bool BTTreeModel::DeleteSubtree(const std::string& Id)
 // 部分木の複製.
 std::string BTTreeModel::DuplicateSubtree(const std::string& Id)
 {
-	BTNodeDesc* p_source = Find(Id);
+	const std::string source_root_id{ Id };
+	BTNodeDesc* p_source = Find(source_root_id);
 	if (!p_source) { return ""; }
 
 	std::vector<std::string> subtree;
-	if (!CollectSubtreeIds(*this, Id, subtree)) { return ""; }
+	if (!CollectSubtreeIds(*this, source_root_id, subtree)) { return ""; }
+
+	// 親へ接続できない場合は複製しない.
+	const std::string parent_id = FindParentId(source_root_id);
+	if (!parent_id.empty()) {
+		const BTNodeDesc* p_parent = Find(parent_id);
+		if (!p_parent || static_cast<int>(p_parent->Children.size()) >= BTMaxChildren(p_parent->Type)) { return ""; }
+	}
 
 	// 複製元→新IDの対応を作ってから全ノード複製(子参照も張り替える).
 	std::map<std::string, std::string> id_map;
@@ -221,8 +229,7 @@ std::string BTTreeModel::DuplicateSubtree(const std::string& Id)
 	}
 
 	// 複製した根を元の根と同じ場所へ接続する.
-	const std::string new_root_id = id_map[Id];
-	const std::string parent_id = FindParentId(Id);
+	const std::string new_root_id = id_map[source_root_id];
 	if (!parent_id.empty())
 	{
 		Attach(parent_id, new_root_id);
