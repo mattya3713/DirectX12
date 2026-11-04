@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 #include <string>
+#include <utility>
 
 #include "ImGuiManager.h"
 #include "99_Utility/BehaviorTree/ActionNode.h"
@@ -34,6 +35,22 @@ namespace {
 		const BTTreeModel   m_NewModel;
 		const char* const   m_Label;
 	};
+
+	/**********************************************************
+	* @brief      : JSONから編集データを読み込む.
+	* @param[in]  : Data     読み込むJSON.
+	* @param[out] : OutModel 読み込んだデータ.
+	* @return     : bool     読み込めた場合はtrue.
+	**********************************************************/
+	bool TryReadModel(const nlohmann::json& Data, BTTreeModel& OutModel)
+	{
+		if (!Data.is_object()) { return false; }
+		BTTreeModel loaded{};
+		try { loaded.FromJson(Data); }
+		catch (const nlohmann::json::exception&) { return false; }
+		OutModel = std::move(loaded);
+		return true;
+	}
 
 	// 子追加UI用の種別一覧.
 	constexpr const char* kNodeTypes[] = { "Selector", "Sequence", "Decorator", "Action" };
@@ -235,8 +252,12 @@ void BTTreeEditor::Draw()
 		const nlohmann::json data = FileManager::JsonLoad(m_FilePath);
 		if (!data.empty())
 		{
-			Mutate("JSON読込", [&data](BTTreeModel& model) { model.FromJson(data); });
-			m_SaveStatus = std::string(IMGUI_JP("読み込みました: ")) + m_FilePath;
+			BTTreeModel loaded{};
+			if (TryReadModel(data, loaded)) {
+				Mutate("JSON読込", [&loaded](BTTreeModel& model) { model = std::move(loaded); });
+				m_SaveStatus = std::string(IMGUI_JP("読み込みました: ")) + m_FilePath;
+			}
+			else { m_SaveStatus = IMGUI_JP("データの形式が不正です"); }
 		}
 		else
 		{
