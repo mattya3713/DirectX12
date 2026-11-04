@@ -1867,6 +1867,7 @@
         "Character"
       ],
       "verification": [
+        "Documented sword sampling and segment setup parameters and return values; comment-only comparison and BOM verified.",
         "Reformatted multi-argument health, sword trace and body-mask documentation to requested Doxygen style; code tokens and BOM checked.","Character constructor rolls back all collider registrations if any registration throws. Extracted registration test covers failure at each of four registrations, existing unrelated collider, normal path and absent detector in Debug/Release; game ClCompile passed. Full construction/gameplay not run.",
         "Reviewed collider registration, hit history, damage and body push paths; moved profile and trace defaults to constructor preserving values",
         "Debug/Release x64 ClCompile succeeded without reported warnings; constructor retains existing values; no runtime or full link",
