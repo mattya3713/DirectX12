@@ -142,6 +142,7 @@
     <ClInclude Include="SourceCode\99_Utility\Math\Random\Random.h" />
     <ClInclude Include="SourceCode\99_Utility\Transform\Transform.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\PMX\VMD\VMDLoader.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\PMX\VMD\VMDFrameSampler.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\PMX\VMD\VMDStructHeader.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\X\XActor.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\X\XMesh.h" />

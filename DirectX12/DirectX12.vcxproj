@@ -207,6 +207,7 @@ exit /b %errorlevel%</Command>
     <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\PMX\PMXRenderer.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\PMX\PMXStructHeader.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\PMX\VMD\VMDLoader.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\PMX\VMD\VMDFrameSampler.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\PMX\VMD\VMDStructHeader.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\90_Legacy\X\XActor.h">
       <ExcludedFromBuild>true</ExcludedFromBuild>

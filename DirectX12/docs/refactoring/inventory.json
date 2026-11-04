@@ -3952,12 +3952,12 @@
         "PMXActor",
         "RuntimeBone"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "VMD frame interval selection used integer-truncated time, causing held or extrapolated poses; changed to use fractional time. Remaining actor requires review",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["VMDFrameSamplerTest checks empty, single-key, boundary and fractional frame intervals in Debug/Release; project Debug/Release ClCompile passed"],
+      "commits": ["subject: VMD再生のフレーム間補間を修正"],
+      "exceptions": ["Runtime animation and visual smoothness not tested; remaining actor logic, full link and GPU behavior require review"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXMesh.h",
@@ -4017,6 +4017,17 @@
       "verification": [],
       "commits": [],
       "exceptions": []
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/VMD/VMDFrameSampler.h",
+      "files": ["DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/VMD/VMDFrameSampler.h"],
+      "declarations": ["VMD::FindFrameInterval"],
+      "discovery": "Frame interval search uses fractional playback time and returns no value for empty tracks",
+      "status": "committed",
+      "reviewed_classes": [],
+      "verification": ["VMDFrameSamplerTest checks empty, single-key, boundary and fractional frame intervals in Debug/Release; project Debug/Release ClCompile passed"],
+      "commits": ["subject: VMD再生のフレーム間補間を修正"],
+      "exceptions": ["Assumes frames are sorted; legacy actor sorts them before sampling. Runtime animation and visual smoothness not tested"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/VMD/VMDLoader.h",

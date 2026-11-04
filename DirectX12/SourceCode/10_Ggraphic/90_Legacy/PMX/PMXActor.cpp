@@ -1,6 +1,7 @@
 ﻿#include "PMXActor.h"
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.h"
 #include "VMD/VMDLoader.h"
+#include "VMD/VMDFrameSampler.h"
 #include "10_Device/DirectX/DirectX12.h"
 #include "30_Asset/Parser/PMXParser.h"
 #include "..\\..\\..\\Data\\Library\\DirectXTex\\Common\\d3dx12.h"
@@ -350,33 +351,11 @@ void PMXActor::UpdateAnimation()
 			// VMDボーン名からキーフレームリストを取得
 			const std::vector<VMD::BoneFrame>& keyFrames = m_MotionData.BoneKeyFrames.at(pmxBoneName);
 
-			// キーフレームがない場合はスキップ (通常はありえないが念のため)
-			if (keyFrames.empty()) continue;
-
-			// 現在のフレーム番号
-			uint32_t currentFrameNo = static_cast<uint32_t>(m_CurrentAnimationTime);
-
-			// 直前と直後のキーフレームを検索
-			auto itNext = std::lower_bound(keyFrames.begin(), keyFrames.end(), currentFrameNo,
-				[](const VMD::BoneFrame& frame, uint32_t val) { return frame.FrameNo < val; });
-
-			VMD::BoneFrame currentFrame = {};
-			VMD::BoneFrame nextFrame = {};
-
-			if (itNext == keyFrames.end()) {
-				// 現在のフレームが最後のキーフレーム以降の場合
-				currentFrame = keyFrames.back();
-				nextFrame = keyFrames.back(); // 最後のフレームで固定
-			}
-			else if (itNext == keyFrames.begin()) {
-				// 現在のフレームが最初のキーフレーム以前の場合 (通常は0フレームが最初のキーフレーム)
-				currentFrame = keyFrames.front();
-				nextFrame = keyFrames.front(); // 最初のフレームで固定
-			}
-			else {
-				nextFrame = *itNext;
-				currentFrame = *(--itNext); // 直前のキーフレーム
-			}
+			// 再生時刻を挟むキーを探す.
+			const auto interval = VMD::FindFrameInterval(keyFrames, m_CurrentAnimationTime);
+			if (!interval) { continue; }
+			const VMD::BoneFrame& currentFrame = keyFrames[interval->first];
+			const VMD::BoneFrame& nextFrame = keyFrames[interval->second];
 
 			// 補間係数の計算 (tは0.0～1.0)
 			float t = 0.0f;
