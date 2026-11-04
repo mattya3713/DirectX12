@@ -13,24 +13,24 @@ class KeyInput final
 {
 public:
 	KeyInput();
-	~KeyInput();
+	~KeyInput() = default;
 
 	// 更新.
 	static void Update();
 
 	// 押下しているか. 範囲外のキーはfalse.
-	static bool IsKeyPress(const int& Key);
+	static bool IsKeyPress(int Key);
 	static bool IsKeyPress(const std::vector<int>& KeyList);
 
 	// 押下した瞬間. 一覧では末尾が押された瞬間を判定.
-	static bool IsKeyDown(const int& Key);
+	static bool IsKeyDown(int Key);
 	static bool IsKeyDown(const std::vector<int>& KeyList);
 
 	// 離した瞬間.
-	static bool IsKeyUp(const int& Key);
+	static bool IsKeyUp(int Key);
 
 	// 押下し続けているか.
-	static bool IsKeyRepeat(const int& Key);
+	static bool IsKeyRepeat(int Key);
 	static bool IsKeyRepeat(const std::vector<int>& KeyList);
 
 private:

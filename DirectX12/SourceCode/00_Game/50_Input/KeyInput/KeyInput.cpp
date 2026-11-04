@@ -8,11 +8,6 @@ KeyInput::KeyInput()
 {
 }
 
-// 終了.
-KeyInput::~KeyInput()
-{
-}
-
 // 入力状態を更新.
 void KeyInput::Update()
 {
@@ -27,7 +22,7 @@ void KeyInput::Update()
 }
 
 // キー状態を判定.
-bool KeyInput::IsKeyPress(const int& Key)
+bool KeyInput::IsKeyPress(int Key)
 {
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
@@ -53,7 +48,7 @@ bool KeyInput::IsKeyPress(const std::vector<int>& KeyList)
 }
 
 // キー状態を判定.
-bool KeyInput::IsKeyDown(const int& Key)
+bool KeyInput::IsKeyDown(int Key)
 {
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
@@ -83,7 +78,7 @@ bool KeyInput::IsKeyDown(const std::vector<int>& KeyList)
 }
 
 // キー状態を判定.
-bool KeyInput::IsKeyUp(const int& Key)
+bool KeyInput::IsKeyUp(int Key)
 {
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
@@ -99,7 +94,7 @@ bool KeyInput::IsKeyUp(const int& Key)
 }
 
 // キー状態を判定.
-bool KeyInput::IsKeyRepeat(const int& Key)
+bool KeyInput::IsKeyRepeat(int Key)
 {
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
