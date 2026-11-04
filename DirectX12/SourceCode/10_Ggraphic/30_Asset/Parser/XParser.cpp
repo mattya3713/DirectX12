@@ -469,7 +469,10 @@ namespace {
 		std::string token;
 		while (Tok.Next(token))
 		{
-			if (token == "}") { break; }
+			if (token == "}") {
+				OutAnimations.push_back(std::move(raw));
+				return;
+			}
 
 			if (token == "{")
 			{
@@ -498,7 +501,7 @@ namespace {
 			SkipChildBlock(Tok);
 		}
 
-		OutAnimations.push_back(std::move(raw));
+		throw std::runtime_error("Unterminated animation in X file");
 	}
 
 	void ParseAnimationSet(Tokenizer& Tok, const std::string& Name, std::vector<RawAnimationClip>& OutClips)
@@ -509,7 +512,10 @@ namespace {
 		std::string token;
 		while (Tok.Next(token))
 		{
-			if (token == "}") { break; }
+			if (token == "}") {
+				OutClips.push_back(std::move(clip));
+				return;
+			}
 
 			if (token == "Animation")
 			{
@@ -527,7 +533,7 @@ namespace {
 			SkipChildBlock(Tok);
 		}
 
-		OutClips.push_back(std::move(clip));
+		throw std::runtime_error("Unterminated animation set in X file");
 	}
 
 	// ボーン名の参照は走査後に解決する.

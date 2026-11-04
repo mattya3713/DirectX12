@@ -141,5 +141,22 @@ int main(int argc, char** argv)
 	catch (const std::runtime_error&) {
 		if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 31; }
 	}
+	for (const char* animation : { "AnimationSet motion {", "AnimationSet motion { Animation { { root }" }) {
+		{
+			std::ofstream file{ invalid_path };
+			if (!file) { return 32; }
+			file << "xof 0303txt 0032\nMesh { 3; 0;0;0;, 1;0;0;, 0;1;0;; 1; 3;0,1,2;; }\n"
+				<< animation;
+			file.close();
+			if (file.fail()) { return 33; }
+		}
+		try {
+			parser.LoadSkeletal(invalid_path, model, skeleton);
+			return 34;
+		}
+		catch (const std::runtime_error&) {
+			if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 35; }
+		}
+	}
 	return 0;
 }
