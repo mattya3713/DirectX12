@@ -18,11 +18,11 @@ class Character;
 **********************************************************************************/
 struct CombatHitEvent final
 {
-	/**
-	 * @brief ヒット情報を初期化する.
-	 * @param pVictim : 被弾キャラクター.
-	 * @param Point   : ワールド座標の接触位置.
-	 */
+	/**********************************************************
+	* @brief     : ヒット情報を初期化.
+	* @param[in] : pVictim 被弾キャラクター(非所有).
+	* @param[in] : Point   接触位置(ワールド座標).
+	**********************************************************/
 	CombatHitEvent(Character* pVictim = nullptr, DirectX::XMFLOAT3 Point = {}) noexcept
 		: Victim       { pVictim }
 		, ContactPoint { Point }

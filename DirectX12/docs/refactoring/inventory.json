@@ -6564,17 +6564,19 @@
         "CombatHitEvent"
       ],
       "discovery": "Combat event separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "CombatHitEvent"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; publishers and subscribers rebuilt",
         "Default and two-argument event construction preserve victim pointer and world contact position",
+        "Reviewed hit publication and synchronous EventBus delivery; constructor Doxygen aligned, code tokens unchanged; Debug/Release ClCompile passed.",
         "BOM and diff check passed; combat runtime not verified"
       ],
       "commits": [
-        "0421484"
+        "0421484",
+        "subject: ヒット通知の引数コメントを整理"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked default and two-argument forms remain supported",
