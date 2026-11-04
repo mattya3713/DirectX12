@@ -3764,11 +3764,11 @@
         "MmdlResource"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Moved existing initial values to constructor in declaration order; Debug/Release ClCompile and BOM passed."],
+      "commits": ["subject: 共有モデル資源の初期化を整理"],
+      "exceptions": ["Remaining interface, synchronization and GPU resource lifetime review pending; full link and runtime unverified."]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlSkeletonData.h",

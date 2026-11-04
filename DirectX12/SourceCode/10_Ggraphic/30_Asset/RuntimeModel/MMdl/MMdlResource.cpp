@@ -16,8 +16,30 @@
 #include <type_traits>
 #include <DirectXMath.h>
 
+// 初期化.
 MmdlResource::MmdlResource(const std::filesystem::path& FilePath)
-	: m_FilePath { FilePath }
+	: m_FilePath                  { FilePath }
+	, m_ModelData                 {}
+	, m_Skeleton                  {}
+	, m_LocalHeight               { 0.0f }
+	, m_SkinSubmeshRoles          {}
+	, m_FrontCompositeOpacity     { 1.0f }
+	, m_FrontCompositeMaxDistance { 0.0f }
+	, m_pVertexBuffer             {}
+	, m_pIndexBuffer              {}
+	, m_pMaterialBuffer           {}
+	, m_pBaseTextureResources     {}
+	, m_pToonTextureResources     {}
+	, m_pSphereTextureResources   {}
+	, m_PreparedTextures          {}
+	, m_spMotionDatabase          {}
+	, m_MotionDatabaseError       {}
+	, m_StopSoleVertices          {}
+	, m_StopSoleAnkle             { -1, -1 }
+	, m_StopSoleToe               { -1, -1 }
+	, m_StopSoleValid             { false }
+	, m_IsCpuReady                { false }
+	, m_CpuMutex                  {}
 {
 }
 

@@ -71,10 +71,10 @@ private:
 	std::filesystem::path m_FilePath;					// 同一モデルを識別する入力パス.
 	Model::ModelData m_ModelData;						// 頂点・インデックス・マテリアルの共有CPUデータ.
 	XSkeleton::SkeletalData m_Skeleton;					// ボーン階層とクリップの共有CPUデータ.
-	float m_LocalHeight = 0.0f;							// モデルの共有基準高さ.
+	float m_LocalHeight;							// モデルの共有基準高さ.
 	std::vector<RuntimeFormat::SkinSubmeshRole> m_SkinSubmeshRoles; // サブメッシュの共有描画役割.
-	float m_FrontCompositeOpacity = 1.0f;				// 前景合成の共有不透明度.
-	float m_FrontCompositeMaxDistance = 0.0f;			// 前景合成の共有距離.
+	float m_FrontCompositeOpacity;				// 前景合成の共有不透明度.
+	float m_FrontCompositeMaxDistance;			// 前景合成の共有距離.
 	MyComPtr<ID3D12Resource> m_pVertexBuffer;			// 全インスタンスが参照する頂点バッファ.
 	MyComPtr<ID3D12Resource> m_pIndexBuffer;			// 全インスタンスが参照するインデックスバッファ.
 	MyComPtr<ID3D12Resource> m_pMaterialBuffer;			// 全インスタンスが参照するマテリアル定数バッファ.
@@ -85,10 +85,10 @@ private:
 	std::shared_ptr<const MotionDatabase> m_spMotionDatabase; // CPUロード時に準備したモーションDB(任意).
 	std::string m_MotionDatabaseError; // DB準備失敗時の理由(空なら非対象か未試行).
 	std::vector<int> m_StopSoleVertices[2]; // CPU公開前に確定させた靴底補正用の頂点.
-	int m_StopSoleAnkle[2]{ -1, -1 }; // 選んだときの足首ボーン.
-	int m_StopSoleToe[2]{ -1, -1 }; // 選んだときのつま先ボーン.
-	bool m_StopSoleValid = false; // 公開済みの頂点が使えるならtrue.
-	std::atomic<bool> m_IsCpuReady{ false }; // 公開済みならtrue(最後にreleaseで立てる).
+	int m_StopSoleAnkle[2]; // 選んだときの足首ボーン.
+	int m_StopSoleToe[2]; // 選んだときのつま先ボーン.
+	bool m_StopSoleValid; // 公開済みの頂点が使えるならtrue.
+	std::atomic<bool> m_IsCpuReady; // 公開済みならtrue(最後にreleaseで立てる).
 	std::mutex m_CpuMutex; // CPU公開の書き込み直列化用.
 
 	void LoadCpuDataFromFiles(); // 一時側でパースだけ行う(公開側では呼ばない).
