@@ -4242,7 +4242,7 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": ["FontRegistry", "FontRegistry::Entry"],
-      "verification": ["Debug/Release x64 ClCompile passed after declaration and comment refactor", "No font loading or game runtime test"],
+      "verification": ["Debug/Release x64 ClCompile passed after declaration and comment refactor", "Reviewed entry storage, duplicate registration and resolution; documented entry fields and reference invalidation. Code tokens unchanged.", "No font loading or game runtime test"],
       "commits": [],
       "exceptions": ["Entry aggregate defaults retained for compatibility", "Font install/loading runtime behavior not verified"]
     },

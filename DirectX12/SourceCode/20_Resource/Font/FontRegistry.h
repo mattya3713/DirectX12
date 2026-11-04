@@ -22,12 +22,12 @@ public:
 	**********************************************************************************/
 	struct Entry
 	{
-		std::string Id;
-		std::string File;
-		std::wstring Family;
-		int         PixelHeight = 32;
-		int         LoaderFontId = -1; // FontLoaderが返したID(-1=未解決).
-		bool        Fallback     = false; // 解決時にファイルが無い、または読み込みに失敗.
+		std::string  Id;     // フォントID.
+		std::string  File;   // フォントファイルのパス.
+		std::wstring Family; // フォント名.
+		int  PixelHeight  = 32;    // 文字の高さ(ピクセル).
+		int  LoaderFontId = -1;    // FontLoaderが返したID(-1=未解決).
+		bool Fallback     = false; // 解決時にファイルが無い、または読み込みに失敗.
 	};
 
 public:
@@ -50,6 +50,7 @@ public:
 	// 成功した解決結果をキャッシュする. 未登録や読み込み失敗は-1.
 	static int Resolve(const std::string& Id);
 
+	// 登録一覧の参照. 登録・消去後は要素への参照を使わない.
 	static const std::vector<Entry>& Entries();
 
 	// 登録だけを消す. FontLoaderのキャッシュは残る.
