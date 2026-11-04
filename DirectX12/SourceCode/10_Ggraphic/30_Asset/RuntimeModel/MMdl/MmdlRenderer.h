@@ -8,18 +8,20 @@ class DirectX12;
 class PMXActor;
 class MmdlActor;
 
-/**************************************************
-*	PMX用描画パイプラインクラス.
-*	担当：淵脇 未来
-**/
-
-class MmdlRenderer
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2024/11/07.
+* @brief     : モデル描画用パイプラインと共通テクスチャ.
+**********************************************************************************/
+class MmdlRenderer final
 {
 	friend PMXActor; // Legacy PMXActorが既存のRenderer内部DirectX12を利用するため.
 	friend MmdlActor;
 public:
-	MmdlRenderer(DirectX12& dx12);
+	explicit MmdlRenderer(DirectX12& dx12);
 	~MmdlRenderer();
+	MmdlRenderer(const MmdlRenderer&) = delete;
+	MmdlRenderer& operator=(const MmdlRenderer&) = delete;
 	void BeforDraw();
 
 	// PMD用のパイプラインステートを取得.
@@ -102,8 +104,8 @@ private:
 	MyComPtr<ID3D12Resource>		m_pShadowMap;						// 光源視点深度バッファ(D32_FLOAT).
 	MyComPtr<ID3D12DescriptorHeap>	m_pShadowDSVHeap;					// シャドウマップ用DSVヒープ(1ディスクリプタ).
 	MyComPtr<ID3D12PipelineState>	m_pShadowPipelineState;				// 深度専用パイプライン(VS_Shadow+PS無し).
-	bool							m_ShadowMapInShaderResourceState = false; // シャドウマップの現在リソース状態(DEPTH_WRITE=false).
-	bool m_IsShadowPass = false;
+	bool							m_ShadowMapInShaderResourceState; // シャドウマップの現在リソース状態(DEPTH_WRITE=false).
+	bool m_IsShadowPass;
 
 	//PMX用共通テクスチャ.
 	MyComPtr<ID3D12Resource>		m_pAlphaTex;			// 透明のテクスチャ.

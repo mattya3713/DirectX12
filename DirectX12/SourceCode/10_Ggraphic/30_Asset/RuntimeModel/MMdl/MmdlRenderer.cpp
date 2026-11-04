@@ -33,8 +33,21 @@ namespace {
 	};
 }
 
+// 初期化.
 MmdlRenderer::MmdlRenderer(DirectX12& dx12)
-	: m_pDx12	(dx12)
+	: m_pDx12                        ( dx12 )
+	, m_pPipelineState               {}
+	, m_pTransparentPipelineState    {}
+	, m_pRootSignature               {}
+	, m_pShadowMap                   {}
+	, m_pShadowDSVHeap               {}
+	, m_pShadowPipelineState         {}
+	, m_ShadowMapInShaderResourceState { false }
+	, m_IsShadowPass                 { false }
+	, m_pAlphaTex                    {}
+	, m_pWhiteTex                    {}
+	, m_pBlackTex                    {}
+	, m_pGradTex                     {}
 {
 	CreateRootSignature();
 	CreateGraphicsPipelineForPMX();

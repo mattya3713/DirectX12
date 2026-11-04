@@ -3801,11 +3801,11 @@
         "MmdlRenderer"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Renderer initialization, final and copy prohibition: Debug/Release ClCompile and BOM passed; no subclasses found."],
+      "commits": ["subject: モデル描画器の初期化を整理"],
+      "exceptions": ["Class date inferred from earliest available file history; original author comment replaced per user instruction. Remaining GPU lifetime, friend usage and methods require review; full link and runtime unverified."]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MotionDatabase.h",
