@@ -93,6 +93,13 @@ namespace {
 			return static_cast<uint32_t>(value);
 		}
 
+		// ブロックの閉じ括弧を読む.
+		void ExpectClosing()
+		{
+			std::string token{};
+			if (!Next(token) || token != "}") { throw std::runtime_error("Missing closing brace in X file"); }
+		}
+
 		// 直前に読み取った"{"に対応する"}"まで、中身を無視して読み飛ばす.
 		void SkipBlock()
 		{
@@ -248,8 +255,7 @@ namespace {
 			OutMesh.FaceNormals[i] = ParseFaceIndices(Tok);
 		}
 
-		std::string token;
-		Tok.Next(token); // "}"(MeshNormalsの. このブロックに子オブジェクトは無い想定).
+		Tok.ExpectClosing();
 	}
 
 	void ParseMeshTextureCoords(Tokenizer& Tok, RawMesh& OutMesh)
@@ -262,8 +268,7 @@ namespace {
 			OutMesh.UVs[i].y = Tok.NextFloat();
 		}
 
-		std::string token;
-		Tok.Next(token); // "}".
+		Tok.ExpectClosing();
 	}
 
 	Model::Material ParseMaterial(Tokenizer& Tok, const std::string& ModelDirPath)
@@ -303,8 +308,7 @@ namespace {
 				MyFilePath::ReplaceSlashWithBackslash(&tex_path);
 				material.Textures.BaseTexture = tex_path;
 
-				std::string closing;
-				Tok.Next(closing); // "}"(TextureFilenameの).
+				Tok.ExpectClosing();
 			}
 			else
 			{
@@ -350,8 +354,7 @@ namespace {
 				// "{ materialName }" — トップレベルで定義済みの名前付きMaterialへの参照.
 				std::string name;
 				Tok.Next(name);
-				std::string closing;
-				Tok.Next(closing); // "}".
+				Tok.ExpectClosing();
 
 				auto it = NamedMaterials.find(name);
 				OutMesh.Materials.push_back(it != NamedMaterials.end() ? it->second : Model::Material{});
@@ -378,8 +381,7 @@ namespace {
 
 		block.OffsetMatrix = ParseMatrix16(Tok);
 
-		std::string closing;
-		Tok.Next(closing); // "}".
+		Tok.ExpectClosing();
 
 		OutMesh.SkinWeightBlocks.push_back(std::move(block));
 	}
@@ -458,8 +460,7 @@ namespace {
 			}
 		}
 
-		std::string closing;
-		Tok.Next(closing); // "}".
+		Tok.ExpectClosing();
 	}
 
 	void ParseAnimation(Tokenizer& Tok, std::vector<RawBoneAnimation>& OutAnimations)
@@ -479,8 +480,7 @@ namespace {
 				// "{ FrameName }" — このAnimationが対象とするボーン名.
 				std::string name;
 				Tok.Next(name);
-				std::string closing;
-				Tok.Next(closing);
+				Tok.ExpectClosing();
 				raw.BoneName = name;
 				continue;
 			}
@@ -601,8 +601,7 @@ namespace {
 				const DirectX::XMFLOAT4X4 loaded_matrix = ParseMatrix16(Tok);
 				local_transform = DirectX::XMLoadFloat4x4(&loaded_matrix);
 
-				std::string closing;
-				Tok.Next(closing); // "}".
+				Tok.ExpectClosing();
 			}
 			else if (block_name == "Material")
 			{
@@ -618,8 +617,7 @@ namespace {
 			else if (block_name == "AnimTicksPerSecond")
 			{
 				Ctx.TicksPerSecond = Tok.NextUInt();
-				std::string closing;
-				Tok.Next(closing); // "}".
+				Tok.ExpectClosing();
 			}
 			else
 			{

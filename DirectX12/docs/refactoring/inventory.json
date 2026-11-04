@@ -3576,8 +3576,8 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["XParserReloadTest reproduced repeated-load vertex accumulation before fix; Debug/Release test verifies a skinned triangle, position key, reload and missing-file preservation; project Debug/Release ClCompile passed"],
-      "commits": ["subject: Xモデル再読込時の出力混在を修正", "subject: Xモデル読込の公開宣言を整理", "subject: Xモデル骨格とアニメーションの再読込を検証", "subject: Xモデルの未終端文字列を拒否", "subject: Xモデルの不正な整数を拒否", "subject: Xモデルの不正な小数を拒否", "subject: Xモデルの未終端ブロックを拒否", "subject: Xモデルの未終端メッシュを拒否", "subject: Xアニメーションの未終端を拒否"],
-      "exceptions": ["Test covers one bone, one position key and several malformed inputs, including unterminated animation and animation set; other malformed input, complex animation, runtime model display and full link not verified"]
+      "commits": ["subject: Xモデル再読込時の出力混在を修正", "subject: Xモデル読込の公開宣言を整理", "subject: Xモデル骨格とアニメーションの再読込を検証", "subject: Xモデルの未終端文字列を拒否", "subject: Xモデルの不正な整数を拒否", "subject: Xモデルの不正な小数を拒否", "subject: Xモデルの未終端ブロックを拒否", "subject: Xモデルの未終端メッシュを拒否", "subject: Xアニメーションの未終端を拒否", "subject: Xモデルの固定形式の閉じ括弧を検証"],
+      "exceptions": ["Debug/Release test covers one bone, one position key and several malformed inputs, including wrong MeshNormals closing; project Cube.x also loaded with Debug standalone test. Other malformed input, complex animation, runtime model display and full link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/XParser.cpp#Tokenizer",
@@ -3587,7 +3587,7 @@
       "status": "in_progress",
       "reviewed_classes": ["Tokenizer"],
       "verification": ["XParserReloadTest passed Debug/Release, including quoted string failure; project Debug/Release ClCompile passed"],
-      "commits": ["subject: Xモデル字句解析の初期化を整理", "subject: Xモデルの不正な整数を拒否", "subject: Xモデルの不正な小数を拒否", "subject: Xモデルの未終端ブロックを拒否", "subject: Xモデルの未終端メッシュを拒否", "subject: Xアニメーションの未終端を拒否"],
+      "commits": ["subject: Xモデル字句解析の初期化を整理", "subject: Xモデルの不正な整数を拒否", "subject: Xモデルの不正な小数を拒否", "subject: Xモデルの未終端ブロックを拒否", "subject: Xモデルの未終端メッシュを拒否", "subject: Xアニメーションの未終端を拒否", "subject: Xモデルの固定形式の閉じ括弧を検証"],
       "exceptions": ["Malformed unsigned integers and floats, unterminated skipped blocks and unterminated meshes are rejected and tested; termination of other recognized blocks still requires review; runtime model display and full link not verified"]
     },
     {
