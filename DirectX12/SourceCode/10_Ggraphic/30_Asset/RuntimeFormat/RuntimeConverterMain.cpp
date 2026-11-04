@@ -219,12 +219,12 @@ namespace {
 		const std::filesystem::path mstc_directory = mmdl_directory / "mstc";
 		const std::filesystem::path mmat_directory = mmdl_directory / "mmat";
 		std::error_code error;
-		std::filesystem::create_directories(mskin_directory, error);
-		std::filesystem::create_directories(mstc_directory, error);
-		std::filesystem::create_directories(mmat_directory, error);
-		if (error)
+		for (const auto& directory : { mskin_directory, mstc_directory, mmat_directory })
 		{
-			return PrintFailure("runtime output directories could not be created.");
+			std::filesystem::create_directories(directory, error);
+			if (error) {
+				return PrintFailure("runtime output directories could not be created.");
+			}
 		}
 		if (!RemoveGeneratedClips(mskin_directory) || !RemoveGeneratedClips(mstc_directory))
 		{

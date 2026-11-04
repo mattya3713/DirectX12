@@ -5953,7 +5953,7 @@
       "discovery": "Unpaired implementation; manual class/free-function review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Actual CLI entry linked to stub converter: xstatic success and failure cases passed; temporary directory test passed missing source, empty enumeration and material copy; Debug/Release RuntimeConverter ClCompile exit 0; no real asset conversion or game execution"],
+      "verification": ["Isolated project conversion test confirmed first output-directory creation failure stops before subsequent directory creation", "Actual CLI entry linked to stub converter: xstatic success and failure cases passed; temporary directory test passed missing source, empty enumeration and material copy; Debug/Release RuntimeConverter ClCompile exit 0; no real asset conversion or game execution"],
       "commits": [],
       "exceptions": ["Project-wide conversion deletes existing mclp files before conversion and may overwrite outputs; avoid running on real assets until transactional behavior is reviewed", "Recursive input scanning and output listing error handling require further review", "Successful rename of a generated file was not verified: temporary sandbox returned access denied; failure path preserved the source"]
     },
