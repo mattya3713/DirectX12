@@ -2,12 +2,14 @@
 
 #include <fstream>
 
+#if !defined(MOTION_USE_REAL_FILEMANAGER)
 // 読み込み後の状態を確認するため、テスト用のJSONだけを読む.
 nlohmann::json FileManager::JsonLoad(const std::filesystem::path& path)
 {
 	std::ifstream input{ path };
 	return nlohmann::json::parse(input);
 }
+#endif
 
 int wmain(int argc, wchar_t** argv)
 {
