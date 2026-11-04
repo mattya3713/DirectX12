@@ -6086,11 +6086,11 @@
       ],
       "declarations": [],
       "discovery": "Unpaired implementation; manual class/free-function review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
+      "verification": ["Reviewed harness and client: fixed output paths are removed before execution, shared named pipe is used, and timeout is followed by blocking thread join. No harness run performed."],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Harness can delete existing smoke_out.txt/smoke_done.txt in its working directory and can block after its 15-second timeout. Isolate output and child process lifetime before running; avoid collision with an existing DebugBridge server."]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.h#SwordTraceSupport",
