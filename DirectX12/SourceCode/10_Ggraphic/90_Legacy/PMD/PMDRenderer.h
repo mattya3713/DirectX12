@@ -1,6 +1,8 @@
 ﻿#pragma once
 
+#include<cstddef>
 #include<d3d12.h>
+#include "99_Utility/ComPtr/ComPtr.h"
 #include<vector>
 #include<memory>
 
@@ -25,13 +27,13 @@ public:
 
 private:
 	// テクスチャの汎用素材を作成.
-	ID3D12Resource* CreateDefaultTexture(size_t Width, size_t Height);
+	MyComPtr<ID3D12Resource> CreateDefaultTexture(size_t Width, size_t Height);
 	// 白テクスチャの生成.
-	ID3D12Resource* CreateWhiteTexture();
+	MyComPtr<ID3D12Resource> CreateWhiteTexture();
 	// 黒テクスチャの生成.
-	ID3D12Resource* CreateBlackTexture();
+	MyComPtr<ID3D12Resource> CreateBlackTexture();
 	// グレーテクスチャの生成.
-	ID3D12Resource* CreateGrayGradationTexture();
+	MyComPtr<ID3D12Resource> CreateGrayGradationTexture();
 
 	// パイプライン初期化.
 	void CreateGraphicsPipelineForPMD();

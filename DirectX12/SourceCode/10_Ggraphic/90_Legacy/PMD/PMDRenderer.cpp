@@ -1,5 +1,6 @@
 ﻿#include "PMDRenderer.h"
 #include "..\\..\\..\\Data\\Library\\DirectXTex\\Common\\d3dx12.h"
+#include <array>
 #include <cassert>
 #include <d3dcompiler.h>
 #include "10_Device\\DirectX\\DirectX12.h"
@@ -14,9 +15,9 @@ PMDRenderer::PMDRenderer(DirectX12& dx12):m_pDx12(dx12)
 	CreateGraphicsPipelineForPMD();
 
 	// PMD用汎用テクスチャの生成.
-	m_pWhiteTex = MyComPtr<ID3D12Resource>(CreateWhiteTexture());
-	m_pBlackTex = MyComPtr<ID3D12Resource>(CreateBlackTexture());
-	m_pGradTex  = MyComPtr<ID3D12Resource>(CreateGrayGradationTexture());
+	m_pWhiteTex = CreateWhiteTexture();
+	m_pBlackTex = CreateBlackTexture();
+	m_pGradTex  = CreateGrayGradationTexture();
 }
 
 
@@ -32,94 +33,56 @@ void PMDRenderer::Draw() {
 
 }
 
-// テクスチャの汎用素材を作成.
-ID3D12Resource* PMDRenderer::CreateDefaultTexture(size_t Width, size_t Height) {
-
-	// リソースの設定.
-	auto ResourceDesc = 
-		CD3DX12_RESOURCE_DESC::Tex2D(
-			DXGI_FORMAT_R8G8B8A8_UNORM,		// RGB8bitフォーマット.
-			static_cast<UINT>(Width),		// 幅.
-			static_cast<UINT>(Height));		// 高さ.
-
-	// ヒープの設定.
-	auto TexHeapProp = 
-		CD3DX12_HEAP_PROPERTIES(
-		D3D12_CPU_PAGE_PROPERTY_WRITE_BACK, // CPUから読み書き可能なメモリ領域に配置.
-			D3D12_MEMORY_POOL_L0);          // パフォーマンス優先のメモリプール.
-
-	ID3D12Resource* Buffer= nullptr;
-
-	MyAssert::IsFailed(
-		_T("基本テクスチャの作成"),
-		&ID3D12Device::CreateCommittedResource, m_pDx12.GetDevice(),
-		&TexHeapProp,
-		D3D12_HEAP_FLAG_NONE,//特に指定なし
-		&ResourceDesc,
-		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
-		nullptr,
-		IID_PPV_ARGS(&Buffer)
-	);
-
-	return Buffer;
+// 代替テクスチャ用のリソースを作成する.
+MyComPtr<ID3D12Resource> PMDRenderer::CreateDefaultTexture(size_t Width, size_t Height)
+{
+	const auto desc = CD3DX12_RESOURCE_DESC::Tex2D(
+		DXGI_FORMAT_R8G8B8A8_UNORM, static_cast<UINT>(Width), static_cast<UINT>(Height));
+	const auto heap = CD3DX12_HEAP_PROPERTIES(D3D12_CPU_PAGE_PROPERTY_WRITE_BACK, D3D12_MEMORY_POOL_L0);
+	MyComPtr<ID3D12Resource> texture{};
+	MyAssert::IsFailed(_T("基本テクスチャの作成"), &ID3D12Device::CreateCommittedResource, m_pDx12.GetDevice(),
+		&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, nullptr,
+		IID_PPV_ARGS(texture.ReleaseAndGetAddressOf()));
+	return texture;
 }
 
-// 白テクスチャ作成.
-ID3D12Resource* PMDRenderer::CreateWhiteTexture()
+// 白テクスチャを作成する.
+MyComPtr<ID3D12Resource> PMDRenderer::CreateWhiteTexture()
 {
-	//// テクスチャリソースの作成.
-	//ID3D12Resource* WhiteBuff = CreateDefaultTexture(PMDTexWide, PMDTexWide);
-	//
-	//// テクスチャの範囲の白データ作成.
-	//std::vector<unsigned char> data(PMDTexWide * PMDTexWide * 4);
-	//std::fill(data.begin(), data.end(), 0xff);
-
-	//MyAssert::IsFailed(
-	//	_T("テクスチャリソースを白で塗りつぶし"),
-	//	&ID3D12Resource::WriteToSubresource, *WhiteBuff,
-	//	0, nullptr,
-	//	data.data(), 4 * 4, data.size());
-
-	return nullptr;
+	auto texture = CreateDefaultTexture(PMDTexWide, PMDTexWide);
+	std::array<unsigned char, PMDTexWide * PMDTexWide * 4> data{};
+	data.fill(0xff);
+	MyAssert::IsFailed(_T("白テクスチャの書き込み"), &ID3D12Resource::WriteToSubresource, texture.Get(),
+		0, nullptr, data.data(), static_cast<UINT>(PMDTexWide * 4), static_cast<UINT>(data.size()));
+	return texture;
 }
-ID3D12Resource*	PMDRenderer::CreateBlackTexture() 
+
+// 黒テクスチャを作成する.
+MyComPtr<ID3D12Resource> PMDRenderer::CreateBlackTexture()
 {
-	//// テクスチャリソースの作成.
-	//ID3D12Resource* BlackBuff = CreateDefaultTexture(PMDTexWide, PMDTexWide);
-
-	//// テクスチャの範囲の黒データを作成.
-	//std::vector<unsigned char> data(PMDTexWide * PMDTexWide * 4);
-	//std::fill(data.begin(), data.end(), 0x00);
-
-	//MyAssert::IsFailed(
-	//	_T("テクスチャリソースを黒で塗りつぶし"),
-	//	&ID3D12Resource::WriteToSubresource, BlackBuff,
-	//	0, nullptr,
-	//	data.data(), 4 * 4, data.size());
-
-	return nullptr;
+	auto texture = CreateDefaultTexture(PMDTexWide, PMDTexWide);
+	std::array<unsigned char, PMDTexWide * PMDTexWide * 4> data{};
+	MyAssert::IsFailed(_T("黒テクスチャの書き込み"), &ID3D12Resource::WriteToSubresource, texture.Get(),
+		0, nullptr, data.data(), static_cast<UINT>(PMDTexWide * 4), static_cast<UINT>(data.size()));
+	return texture;
 }
-ID3D12Resource*	PMDRenderer::CreateGrayGradationTexture() 
+
+// 白から黒へ変化するトゥーン用テクスチャを作成する.
+MyComPtr<ID3D12Resource> PMDRenderer::CreateGrayGradationTexture()
 {
-	//ID3D12Resource* GradBuff = CreateDefaultTexture(4, 256);
-
-	//// テクスチャの範囲の白<->黒グラデーションデータの作成.
-	//std::vector<unsigned int> data(4 * 256);
-	//auto it = data.begin();
-	//unsigned int c = 0xff;
-	//for (; it != data.end(); it += 4) {
-	//	auto col = (0xff << 24) | RGB(c, c, c);//RGBAが逆並びしているためRGBマクロと0xff<<24を用いて表す。
-	//	std::fill(it, it + 4, col);
-	//	--c;
-	//}
-
-	//MyAssert::IsFailed(
-	//	_T("テクスチャリソースに白<->黒グラデーションを書き込む"),
-	//	&ID3D12Resource::WriteToSubresource, GradBuff,
-	//	0, nullptr,
-	//	data.data(), 4 * 4, data.size());
-
-	return nullptr;
+	constexpr size_t height = 256;
+	auto texture = CreateDefaultTexture(PMDTexWide, height);
+	std::array<unsigned char, PMDTexWide * height * 4> data{};
+	for (size_t y = 0; y < height; ++y) {
+		for (size_t x = 0; x < PMDTexWide; ++x) {
+			const size_t offset = (y * PMDTexWide + x) * 4;
+			data[offset] = data[offset + 1] = data[offset + 2] = static_cast<unsigned char>(255 - y);
+			data[offset + 3] = 0xff;
+		}
+	}
+	MyAssert::IsFailed(_T("グラデーションテクスチャの書き込み"), &ID3D12Resource::WriteToSubresource, texture.Get(),
+		0, nullptr, data.data(), static_cast<UINT>(PMDTexWide * 4), static_cast<UINT>(data.size()));
+	return texture;
 }
 
 //パイプライン初期化

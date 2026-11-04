@@ -3946,17 +3946,18 @@
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDRenderer.h",
       "files": [
         "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDRenderer.h",
-        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDRenderer.cpp"
+        "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMD/PMDRenderer.cpp",
+        "DirectX12/Tools/Tests/RunPMDDefaultTexturesTest.ps1"
       ],
       "declarations": [
         "PMDRenderer"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Replaced null white/black/toon fallbacks with owned initialized textures; actual methods tested with mocked D3D for pixels, dimensions and failure cleanup in Debug/Release; Debug/Release ClCompile passed"],
+      "commits": ["subject: PMDの代替テクスチャを生成"],
+      "exceptions": ["Actual GPU texture creation, rendering and visual appearance unverified; PMDActor Draw currently returns immediately; remaining renderer code requires review"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/AnimationClipTable.h",

@@ -1,0 +1,89 @@
+﻿$ErrorActionPreference = 'Stop'
+$project = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$source = [IO.File]::ReadAllText((Join-Path $project 'SourceCode\10_Ggraphic\90_Legacy\PMD\PMDRenderer.cpp'), [Text.Encoding]::UTF8)
+$begin = $source.IndexOf('MyComPtr<ID3D12Resource> PMDRenderer::CreateDefaultTexture(')
+$end = $source.IndexOf('//パイプライン初期化', $begin)
+if ($begin -lt 0 -or $end -le $begin) { throw 'Default texture methods not found' }
+$comPtr = (Join-Path $project 'SourceCode\99_Utility\ComPtr\ComPtr.h').Replace('\', '/')
+$prefix = @'
+#include <array>
+#include <vector>
+#include <stdexcept>
+#include <cstddef>
+using UINT = unsigned int;
+using HRESULT = int;
+#define E_POINTER -1
+#define _T(x) x
+#define IID_PPV_ARGS(x) x
+#include "COM_PTR_PATH"
+constexpr int DXGI_FORMAT_R8G8B8A8_UNORM=1, D3D12_CPU_PAGE_PROPERTY_WRITE_BACK=2;
+constexpr int D3D12_MEMORY_POOL_L0=3, D3D12_HEAP_FLAG_NONE=0, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE=4;
+constexpr size_t PMDTexWide = 4;
+struct CD3DX12_RESOURCE_DESC { UINT width, height; static CD3DX12_RESOURCE_DESC Tex2D(int, UINT w, UINT h) { return {w, h}; } };
+struct CD3DX12_HEAP_PROPERTIES { CD3DX12_HEAP_PROPERTIES(int, int) {} };
+int live = 0;
+bool failWrite = false;
+struct ID3D12Resource {
+    int refs = 1; UINT width, height; std::vector<unsigned char> pixels;
+    ID3D12Resource(UINT w, UINT h) : width(w), height(h) { ++live; }
+    void AddRef() { ++refs; }
+    void Release() { if (--refs == 0) { --live; delete this; } }
+    HRESULT WriteToSubresource(int, void*, const void* data, UINT pitch, UINT size) {
+        if (failWrite) return -1;
+        if (pitch != width * 4 || size != pitch * height) return -1;
+        const auto* bytes = static_cast<const unsigned char*>(data); pixels.assign(bytes, bytes + size); return 0;
+    }
+};
+struct ID3D12Device {
+    HRESULT CreateCommittedResource(const CD3DX12_HEAP_PROPERTIES*, int, const CD3DX12_RESOURCE_DESC* desc, int, void*, ID3D12Resource** out) {
+        *out = new ID3D12Resource(desc->width, desc->height); return 0;
+    }
+};
+struct DX { ID3D12Device device; ID3D12Device* GetDevice() { return &device; } };
+struct MyAssert {
+    template<class Method, class Object, class... Args>
+    static void IsFailed(const char*, Method method, Object* object, Args... args) {
+        if ((object->*method)(args...) != 0) throw std::runtime_error("failed");
+    }
+};
+class PMDRenderer { public: DX m_pDx12; MyComPtr<ID3D12Resource> CreateDefaultTexture(size_t,size_t); MyComPtr<ID3D12Resource> CreateWhiteTexture(); MyComPtr<ID3D12Resource> CreateBlackTexture(); MyComPtr<ID3D12Resource> CreateGrayGradationTexture(); };
+'@.Replace('COM_PTR_PATH', $comPtr)
+$test = @'
+int main() {
+    PMDRenderer renderer;
+    {
+        auto white = renderer.CreateWhiteTexture(); auto black = renderer.CreateBlackTexture(); auto gray = renderer.CreateGrayGradationTexture();
+        if (live != 3 || white->refs != 1 || black->refs != 1 || gray->refs != 1) return 1;
+        for (auto byte : white->pixels) if (byte != 255) return 2;
+        for (auto byte : black->pixels) if (byte != 0) return 3;
+        if (gray->width != 4 || gray->height != 256) return 4;
+        for (unsigned int y = 0; y < 256; ++y) for (unsigned int x = 0; x < 4; ++x) {
+            const auto offset = (y * 4 + x) * 4;
+            if (gray->pixels[offset] != 255 - y || gray->pixels[offset + 1] != 255 - y ||
+                gray->pixels[offset + 2] != 255 - y || gray->pixels[offset + 3] != 255) return 5;
+        }
+    }
+    if (live != 0) return 6;
+    failWrite = true;
+    try { auto texture = renderer.CreateWhiteTexture(); return 7; } catch (const std::runtime_error&) {}
+    return live == 0 ? 0 : 8;
+}
+'@
+$temp = Join-Path $env:TEMP ('senzan-pmd-textures-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $temp | Out-Null
+[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+$vcvars = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC\Auxiliary\Build\vcvars64.bat' | Select-Object -First 1
+if (!$vcvars) { throw 'Visual C++ tools not found' }
+foreach ($config in @('Debug', 'Release')) {
+    $flags = if ($config -eq 'Debug') { '/MDd /Od /D_DEBUG' } else { '/MD /O2 /DNDEBUG' }
+    $exe = Join-Path $temp ($config + '.exe')
+    $batch = Join-Path $temp ($config + '.cmd')
+    $command = "@call `"$vcvars`" >nul`r`n@cd /d `"$temp`"`r`n@cl /nologo /utf-8 /std:c++20 /EHsc /W4 $flags /Fe`"$exe`" test.cpp`r`n@exit /b %errorlevel%`r`n"
+    [IO.File]::WriteAllText($batch, $command, [Text.Encoding]::ASCII)
+    & cmd.exe /c $batch
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & $exe
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    Write-Output "$config PMD default textures test passed"
+}
