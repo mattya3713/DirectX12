@@ -6108,6 +6108,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.h#SwordTraceSupport",
       "files": [
+        "DirectX12/Tools/Tests/RunSwordTraceTimesTest.ps1",
         "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.h"
       ],
       "declarations": [
@@ -6119,7 +6120,8 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
-        "Reviewed sampling and callers; documented aggregate fields, sample allocation and interface. Code unchanged; no gameplay runtime verification."
+        "Reviewed sampling and callers; documented aggregate fields, sample allocation and interface. Code unchanged; no gameplay runtime verification.",
+        "Extracted time-sampling test passes Debug/Release for multiple windows, capacity, invalid ordering and no overlap; game collision runtime not tested."
       ],
       "commits": [],
       "exceptions": [
