@@ -539,8 +539,10 @@ namespace FinisherChoreography
 		const double b = DotVec3d(d1, d2);
 
 		double s = 0.0;
-		const double denominator = a * e - b * b;
-		if (denominator > 0.0) { s = Clamp01((b * f - c * e) / denominator); }
+		// ほぼ平行な線分で大きな数同士の差が消えないようにする.
+		const Vec3d cross = CrossVec3d(d1, d2);
+		const double denominator = DotVec3d(cross, cross);
+		if (denominator > 0.0) { s = Clamp01(DotVec3d(CrossVec3d(d2, r), cross) / denominator); }
 
 		double t = (b * s + f) / e;
 		if (t < 0.0) {

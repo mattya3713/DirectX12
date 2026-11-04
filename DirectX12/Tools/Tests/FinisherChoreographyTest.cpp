@@ -23,6 +23,13 @@ int main()
 	if (FinisherChoreography::DistanceSquaredSegmentTriangle(a, b, v0, v1, v2) > 1.0e-10) { return 4; }
 	const DirectX::XMFLOAT3 c{ -1.0f, 0.0f, 4.0f }, d{ 1.0f, 0.0f, 4.0f };
 	if (!(FinisherChoreography::DistanceSquaredSegmentTriangle(c, d, v0, v1, v2) > 0.0)) { return 5; }
+	const FinisherChoreography::Vec3d p1{ 0.0, 0.0, 0.0 }, q1{ 1.0e8, 0.0, 0.0 };
+	const FinisherChoreography::Vec3d p2{ 0.0, 0.025, 0.0 }, q2{ 1.0e8, -0.025, 0.0 };
+	if (FinisherChoreography::DistanceSquaredSegmentSegment(p1, q1, p2, q2) > 1.0e-12) { return 13; }
+	const FinisherChoreography::Vec3d p3{ 1.0e6, 0.025, 0.0 }, q3{ 1.01e8, -0.025, 0.0 };
+	if (FinisherChoreography::DistanceSquaredSegmentSegment(p1, q1, p3, q3) > 1.0e-12) { return 14; }
+	const FinisherChoreography::Vec3d p4{ 0.0, 0.025, 0.0 }, q4{ 1.0e8, 0.025, 0.0 };
+	if (std::fabs(FinisherChoreography::DistanceSquaredSegmentSegment(p1, q1, p4, q4) - 0.000625) > 1.0e-12) { return 15; }
 	std::vector<std::array<DirectX::XMFLOAT3, 3>> triangles{};
 	if (!FinisherChoreography::FitStaticClearance(snapshot, triangles, event)) { return 6; }
 	triangles.push_back({ v0, v1, v2 });

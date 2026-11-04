@@ -1,4 +1,4 @@
-{
+﻿{
   "schema_version": 1,
   "baseline": "6580693",
   "inventory_date": "2026-11-03",
@@ -3140,8 +3140,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Small-radius clearance tolerance no longer exceeds radius squared; actual geometry test reproduces prior overlap miss and checks overlap/tangency in Debug/Release; Debug/Release ClCompile passed", "Reviewed Build and static clearance entry; hoisted segment teleport predicate out of triangle loop; real choreography tested for baseline build, geometry, empty/invalid inputs and teleport in Debug/Release; Debug/Release ClCompile passed"],
-      "commits": ["subject: 必殺演出の小さい判定球を修正", "subject: 必殺演出の軌道判定を整理"],
+      "verification": ["Nearly parallel segment distance: crossing, offset crossing and parallel cases pass in Debug and Release; Debug and Release ClCompile passed. Runtime and visuals not verified.", "Small-radius clearance tolerance no longer exceeds radius squared; actual geometry test reproduces prior overlap miss and checks overlap/tangency in Debug/Release; Debug/Release ClCompile passed", "Reviewed Build and static clearance entry; hoisted segment teleport predicate out of triangle loop; real choreography tested for baseline build, geometry, empty/invalid inputs and teleport in Debug/Release; Debug/Release ClCompile passed"],
+      "commits": ["subject: 必殺演出の線分距離の精度を改善", "subject: 必殺演出の小さい判定球を修正", "subject: 必殺演出の軌道判定を整理"],
       "exceptions": ["Snapshot remains aggregate to preserve initialization; Vec3d and remaining methods need review", "Performance not measured; in-game visuals and obstacle avoidance unverified"]
     },
     {
