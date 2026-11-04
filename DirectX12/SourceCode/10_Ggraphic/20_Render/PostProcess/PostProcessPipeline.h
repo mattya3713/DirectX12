@@ -40,14 +40,31 @@ private:
 	// ルートシグネチャとPSO群を作成する.
 	void CreateRootSignatureAndPso();
 
-	// 中間ターゲット(輝度/ブラー用の半分解像度テクスチャ3枚)を作成する.
+	/**********************************************************
+	* @brief     : 輝度抽出とブラー用の画像を作成する.
+	* @param[in] : Width 画像の幅(ピクセル).
+	* @param[in] : Height 画像の高さ(ピクセル).
+	**********************************************************/
 	void CreateIntermediateTargets(UINT Width, UINT Height);
 
 	// 未使用SRV用の白テクスチャを作成する.
 	MyComPtr<ID3D12Resource> CreateWhiteTexture();
 
-	// シェーダーのコンパイル(Debug: .hlslを実行時コンパイル. Release: .csoを読む).
+	/**********************************************************
+	* @brief     : シェーダーをコンパイルする.
+	* @param[in] : FilePath ソースファイルのパス.
+	* @param[in] : EntryPoint エントリーポイント.
+	* @param[in] : Target シェーダーモデル.
+	* @param[out]: ShaderBlob コンパイル結果.
+	* @return    : HRESULT 成功コード. 失敗時は例外.
+	**********************************************************/
 	HRESULT CompileShaderFromFile(const std::wstring& FilePath, LPCSTR EntryPoint, LPCSTR Target, ID3DBlob** ShaderBlob);
+	/**********************************************************
+	* @brief     : コンパイル済みシェーダーを読み込む.
+	* @param[in] : FilePath ファイルのパス.
+	* @param[out]: ShaderBlob 読み込み結果.
+	* @return    : HRESULT 成功時はS_OK. 失敗時は例外.
+	**********************************************************/
 	HRESULT LoadCompiledShader(const std::wstring& FilePath, ID3DBlob** ShaderBlob);
 
 private:
@@ -72,8 +89,8 @@ private:
 
 	float m_Threshold; // 輝度しきい値(仮値. Playtestで調整).
 	float m_Intensity; // Bloom強度(仮値).
-	float m_CircleExpandDuration;
-	float m_CircleHoldDuration;
-	float m_CircleRestoreDuration;
+	float m_CircleExpandDuration;  // 円の拡大時間(秒).
+	float m_CircleHoldDuration;    // 円の保持時間(秒).
+	float m_CircleRestoreDuration; // 円の復帰時間(秒).
 	float m_JustDodgeCircleElapsed; // 負値は停止中.
 };
