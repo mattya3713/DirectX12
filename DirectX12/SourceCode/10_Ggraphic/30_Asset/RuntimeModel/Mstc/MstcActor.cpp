@@ -171,10 +171,10 @@ void MstcActor::CreateResources()
 		use_normal_map = !material.NormalMapTexturePath.empty();
 	}
 
-	// ===== Transform Constant Buffer (b1. 永続マップで即座に書き換え可能にする) =====
+	// フレームごとに変換行列の書き込み先を分ける.
 	{
 		const auto heap_prop = upload_heap_prop;
-		const auto desc = CD3DX12_RESOURCE_DESC::Buffer(TransformCBAlignedSize);
+		const auto desc = CD3DX12_RESOURCE_DESC::Buffer(TransformCBAlignedSize * DirectX12::FrameBufferCount);
 
 		MyAssert::IsFailed(_T("MstcActor: Transform Constant Bufferの作成"),
 			&ID3D12Device::CreateCommittedResource, p_device,
@@ -185,7 +185,11 @@ void MstcActor::CreateResources()
 			&ID3D12Resource::Map, m_pTransformConstantBuffer.Get(),
 			0, nullptr, reinterpret_cast<void**>(&m_pMappedTransformCB));
 
-		m_pMappedTransformCB->World = DirectX::XMMatrixIdentity();
+		for (UINT frame = 0; frame < DirectX12::FrameBufferCount; ++frame) {
+			auto* p_slot = reinterpret_cast<MstcTransformConstantBuffer*>(
+				reinterpret_cast<std::uint8_t*>(m_pMappedTransformCB) + frame * TransformCBAlignedSize);
+			p_slot->World = m_WorldMatrix;
+		}
 	}
 
 	// ===== Material Constant Buffer (b2) =====
@@ -212,10 +216,10 @@ void MstcActor::CreateResources()
 		m_MaterialCBVDesc.SizeInBytes    = MaterialCBAlignedSize;
 	}
 
-	// ===== CBV/SRV/UAVディスクリプタヒープ(b0/b1/b2/t0/t1の5個) =====
+	// フレーム別の変換行列とマテリアル・テクスチャを登録する.
 	{
 		D3D12_DESCRIPTOR_HEAP_DESC heap_desc = {};
-		heap_desc.NumDescriptors = 5;
+		heap_desc.NumDescriptors = 4 + DirectX12::FrameBufferCount;
 		heap_desc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
 		heap_desc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 		heap_desc.NodeMask       = 0;
@@ -237,12 +241,14 @@ void MstcActor::CreateResources()
 		}
 		current_cpu_handle.Offset(m_CbvSrvUavDescriptorSize);
 
-		// --- b1(Transform CBV) ---
+		// b1はフレームごとに異なる領域を参照する.
 		D3D12_CONSTANT_BUFFER_VIEW_DESC transform_cbv_desc = {};
-		transform_cbv_desc.BufferLocation = m_pTransformConstantBuffer->GetGPUVirtualAddress();
-		transform_cbv_desc.SizeInBytes    = TransformCBAlignedSize;
-		p_device->CreateConstantBufferView(&transform_cbv_desc, current_cpu_handle);
-		current_cpu_handle.Offset(m_CbvSrvUavDescriptorSize);
+		transform_cbv_desc.SizeInBytes = TransformCBAlignedSize;
+		for (UINT frame = 0; frame < DirectX12::FrameBufferCount; ++frame) {
+			transform_cbv_desc.BufferLocation = m_pTransformConstantBuffer->GetGPUVirtualAddress() + frame * TransformCBAlignedSize;
+			p_device->CreateConstantBufferView(&transform_cbv_desc, current_cpu_handle);
+			current_cpu_handle.Offset(m_CbvSrvUavDescriptorSize);
+		}
 
 		// --- b2(Material CBV) ---
 		p_device->CreateConstantBufferView(&m_MaterialCBVDesc, current_cpu_handle);
@@ -300,12 +306,19 @@ void MstcActor::Draw()
 	if (!p_scene_cb) { throw std::runtime_error("MstcActor: Scene constant buffer is unavailable at draw."); }
 	command_list->SetGraphicsRootConstantBufferView(0, p_scene_cb->GetGPUVirtualAddress()); // b0(Scene).
 
+	const UINT frame = m_Dx12.GetFrameIndex();
+	if (frame >= DirectX12::FrameBufferCount) { throw std::runtime_error("MstcActor: invalid frame index."); }
+	// BeginDrawでこのフレームのGPU完了を待った後に書き込む.
+	auto* p_slot = reinterpret_cast<MstcTransformConstantBuffer*>(
+		reinterpret_cast<std::uint8_t*>(m_pMappedTransformCB) + frame * TransformCBAlignedSize);
+	p_slot->World = m_WorldMatrix;
+
 	D3D12_GPU_DESCRIPTOR_HANDLE transform_handle = heap_start;
-	transform_handle.ptr += m_CbvSrvUavDescriptorSize;
+	transform_handle.ptr += static_cast<UINT64>(1 + frame) * m_CbvSrvUavDescriptorSize;
 	command_list->SetGraphicsRootDescriptorTable(1, transform_handle); // b1(Transform).
 
-	D3D12_GPU_DESCRIPTOR_HANDLE material_handle = transform_handle;
-	material_handle.ptr += m_CbvSrvUavDescriptorSize;
+	D3D12_GPU_DESCRIPTOR_HANDLE material_handle = heap_start;
+	material_handle.ptr += static_cast<UINT64>(1 + DirectX12::FrameBufferCount) * m_CbvSrvUavDescriptorSize;
 	command_list->SetGraphicsRootDescriptorTable(2, material_handle); // b2+t0/t1(Material).
 
 	command_list->DrawIndexedInstanced(m_IndexCount, 1, 0, 0, 0);

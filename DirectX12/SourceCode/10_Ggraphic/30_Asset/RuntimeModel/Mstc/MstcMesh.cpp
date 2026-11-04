@@ -17,7 +17,7 @@ MstcMesh::~MstcMesh() = default;
 // 更新.
 void MstcMesh::Update()
 {
-	// ワールド行列は設定時に反映する.
+	// ワールド行列は描画時に反映する.
 }
 
 // 描画.

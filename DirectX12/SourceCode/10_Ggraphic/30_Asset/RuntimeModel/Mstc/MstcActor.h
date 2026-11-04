@@ -48,11 +48,10 @@ public:
 
 	void Draw();
 
-	// ワールド行列を設定する(Transformの反映用. 即GPUから参照される).
+	// ワールド行列の設定.
 	void SetWorldMatrix(const DirectX::XMMATRIX& World) noexcept
 	{
 		m_WorldMatrix = World;
-		if (m_pMappedTransformCB) { m_pMappedTransformCB->World = World; }
 	}
 
 	void AppendWorldTriangles(std::vector<std::array<DirectX::XMFLOAT3, 3>>& Out) const;
@@ -76,7 +75,7 @@ private:
 	D3D12_INDEX_BUFFER_VIEW  m_IndexBufferView;
 
 	MyComPtr<ID3D12Resource>      m_pTransformConstantBuffer;
-	MstcTransformConstantBuffer*  m_pMappedTransformCB; // 永続マップ(SetWorldMatrixから即座に書き込まれる).
+	MstcTransformConstantBuffer*  m_pMappedTransformCB; // フレーム別バッファのマップ先(非所有).
 	MyComPtr<ID3D12Resource>      m_pMaterialConstantBuffer;
 	D3D12_CONSTANT_BUFFER_VIEW_DESC m_MaterialCBVDesc;
 

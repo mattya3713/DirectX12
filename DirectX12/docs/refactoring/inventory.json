@@ -3841,7 +3841,8 @@
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcActor.h",
       "files": [
         "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcActor.h",
-        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcActor.cpp"
+        "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcActor.cpp",
+        "DirectX12/Tools/Tests/RunMstcFrameConstantsTest.ps1"
       ],
       "declarations": [
         "MstcActor",
@@ -3850,9 +3851,9 @@
       "discovery": "Static mesh actor; callers include MainScene level actors and MstcMesh",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["No derived types found in SourceCode/Tools; header dependencies declared; original member defaults moved into constructor in declaration order", "Debug/Release dependent ClCompile passed; upload, mapped buffer writes and resource lifetime unchanged"],
-      "commits": ["subject: 静的メッシュの宣言と初期値を整理"],
-      "exceptions": ["MstcMesh can update a single persistently mapped transform buffer each frame while previous GPU work may read it; effect and frame synchronization need investigation", "GPU runtime, resource lifetime and remaining actor implementation not fully verified"]
+      "verification": ["Frame-local transform writes occur in Draw after BeginDraw fence; per-frame CBV and material table offsets tested with stubs in Debug/Release; dependent ClCompile passed", "No derived types found in SourceCode/Tools; header dependencies declared; original member defaults moved into constructor in declaration order", "Previous declaration change passed Debug/Release ClCompile; upload and destruction paths unchanged"],
+      "commits": ["subject: 静的メッシュの変換行列をフレーム別に保持", "subject: 静的メッシュの宣言と初期値を整理"],
+      "exceptions": ["Frame slot reuse depends on Draw occurring after BeginDraw and frame fence completion; actual GPU execution and multiple different transforms for the same actor within one frame remain unverified", "GPU runtime, resource lifetime and remaining actor implementation not fully verified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcMesh.h",
@@ -3872,7 +3873,7 @@
         "Reviewed forwarding, unsupported animation operations and renderer reference lifetime; direct includes and lifetime documented; GPU destruction and runtime rendering unverified",
         "Debug and Release x64 ClCompile succeeded without reported warnings; BOM and diff checked; no link or runtime test"
       ],
-      "commits": [],
+      "commits": ["subject: 静的メッシュの変換行列をフレーム別に保持"],
       "exceptions": [
         "GPU resource destruction requires completion of outstanding draws; call-site lifetime and runtime rendering not fully verified"
       ]
