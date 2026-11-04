@@ -183,6 +183,11 @@ public:
 	}
 
 private:
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 衝撃を構成するスプライトの設定.
+	**********************************************************************************/
 	struct Sprite
 	{
 		double Birth = 0.0;        // 発生時刻(120fps基準).
@@ -195,6 +200,8 @@ private:
 	};
 	static constexpr double END_SECONDS = 95.02 / 120.0;
 	static constexpr double RADIANS_PER_DEGREE = 3.14159265358979323846 / 180.0;
+
+	// 位置の各成分が有限か確認する.
 	static bool Finite(const DirectX::XMFLOAT3& Value) noexcept
 	{
 		return std::isfinite(Value.x) && std::isfinite(Value.y) && std::isfinite(Value.z);
@@ -222,6 +229,7 @@ private:
 		}
 		return true;
 	}
+	// 乱数の状態を更新し、次の値を返す.
 	static std::uint32_t NextRandom(std::uint32_t& State) noexcept
 	{
 		State ^= State << 13;
@@ -288,6 +296,7 @@ private:
 	{
 		return static_cast<float>(static_cast<double>(Start) + (static_cast<double>(End) - Start) * T);
 	}
+	// ベクトルを正規化する.
 	static bool Normalize(std::array<double, 3>& Value) noexcept
 	{
 		const double length = std::sqrt(Value[0] * Value[0] + Value[1] * Value[1] + Value[2] * Value[2]);
