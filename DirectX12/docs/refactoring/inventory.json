@@ -4085,12 +4085,12 @@
         "SkinSlot",
         "TimedKey"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Data roles, aggregate initialization and bone lookup reviewed; further style review required",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Non-comment code identical; standalone Debug header compile and missing bone lookup passed; project Debug/Release ClCompile does not compile these excluded legacy files"],
+      "commits": ["subject: Xモデル骨格データの説明を整理"],
+      "exceptions": ["Aggregate initializers retained; excluded XActor and XMesh callers not compiled; model rendering and link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/20_Resource/Font/FontLoader.h",
