@@ -1,18 +1,27 @@
 ﻿#pragma once
 
+#include<cstdint>
 #include<d3d12.h>
+#include<map>
+#include<unordered_map>
 #include<DirectXMath.h>
 #include<vector>
 #include<string>
+#include "99_Utility/ComPtr/ComPtr.h"
 #include"30_Asset/Parser/ModelData.h"		// フォーマットを問わないモデルデータ.
 
 // 前方宣言.
 class DirectX12;
 class PMDRenderer;
 
-class PMDActor
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/04.
+* @brief     : PMDモデルとモーションを管理する.
+**********************************************************************************/
+class PMDActor final
 {
-	friend PMDRenderer;
+	friend class PMDRenderer;
 private:
 
 	struct Transform {
@@ -103,7 +112,6 @@ private:
 	*******************************************/
 	void RecursiveMatrixMultipy(BoneNode* node, const DirectX::XMMATRIX& mat);
 
-	float _angle;//テスト用Y軸回転
 
 	float GetYFromXOnBezier(
 		float x,
@@ -112,8 +120,15 @@ private:
 
 
 public:
-	PMDActor(const char* filepath,PMDRenderer& renderer);
+	/**********************************************************
+	* @brief     : PMDモデルを読み込む.
+	* @param[in] : filepath PMDファイルのパス.
+	* @param[in] : renderer 描画用レンダラー.
+	**********************************************************/
+	PMDActor(const char* filepath, PMDRenderer& renderer);
 	~PMDActor();
+	PMDActor(const PMDActor&) = delete;
+	PMDActor& operator=(const PMDActor&) = delete;
 	///クローンは頂点およびマテリアルは共通のバッファを見るようにする
 	PMDActor* Clone();
 	void Update();
@@ -125,14 +140,15 @@ public:
 	// アニメーションの更新.
 	void MotionUpdate();
 
-	/*******************************************
-	* @brief	VMDのロード.
-	* @param	ファイルパス.
-	* @param	ムービー名.
-	*******************************************/
+	/**********************************************************
+	* @brief     : VMDモーションを読み込む.
+	* @param[in] : FilePath VMDファイルのパス.
+	* @param[in] : Name     モーション名(現在は未使用).
+	**********************************************************/
 	void LoadVMDFile(const char* FilePath, const char* Name);
 
 private:
+	float _angle; // テスト用Y軸回転.
 	PMDRenderer& m_pRenderer;
 	DirectX12& m_pDx12;
 
