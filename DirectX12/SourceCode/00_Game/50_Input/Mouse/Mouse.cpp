@@ -1,6 +1,7 @@
 ﻿#include "Mouse.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
+// 初期化.
 Mouse::Mouse()
 	: m_hWnd				{}
 	, m_NowMousePoint       {}
@@ -15,6 +16,7 @@ Mouse::Mouse()
 {
 }
 
+// マウス状態を更新.
 void Mouse::Update()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
@@ -135,11 +137,13 @@ bool Mouse::IsCursorInRegion(const DirectX::XMFLOAT2& Position, const DirectX::X
 		p_instance->m_NowClientMousePoint.y >= Position.y && p_instance->m_NowClientMousePoint.y <= Position.y + Size.y;
 }
 
+// 対象ウィンドウを設定.
 void Mouse::SethWnd(HWND hWnd)
 {
 	if (Mouse* p_instance = ServiceLocator::Get<Mouse>()) { p_instance->m_hWnd = hWnd; }
 }
 
+// 現在のスクリーン座標を取得.
 DirectX::XMFLOAT2 Mouse::GetCursorPosition()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
@@ -150,6 +154,7 @@ DirectX::XMFLOAT2 Mouse::GetCursorPosition()
 	return DirectX::XMFLOAT2(x, y);
 }
 
+// 現在のクライアント座標を取得.
 DirectX::XMFLOAT2 Mouse::GetClientCursorPosition()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
@@ -160,6 +165,7 @@ DirectX::XMFLOAT2 Mouse::GetClientCursorPosition()
 	return DirectX::XMFLOAT2(x, y);
 }
 
+// 前回のスクリーン座標を取得.
 DirectX::XMFLOAT2 Mouse::GetPastCursorPosition()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
@@ -170,6 +176,7 @@ DirectX::XMFLOAT2 Mouse::GetPastCursorPosition()
 	return DirectX::XMFLOAT2(x, y);
 }
 
+// 前回のクライアント座標を取得.
 DirectX::XMFLOAT2 Mouse::GetPastClientCursorPosition()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
@@ -180,6 +187,7 @@ DirectX::XMFLOAT2 Mouse::GetPastClientCursorPosition()
 	return DirectX::XMFLOAT2(x, y);
 }
 
+// カーソルの移動量を取得.
 DirectX::XMFLOAT2 Mouse::GetClientCursorDelta()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
@@ -190,39 +198,46 @@ DirectX::XMFLOAT2 Mouse::GetClientCursorDelta()
 	return DirectX::XMFLOAT2(x, y);
 }
 
+// ホイールの操作方向を取得.
 int Mouse::GetWheelDirection()
 {
 	const Mouse* p_instance = ServiceLocator::Get<Mouse>();
 	return p_instance ? p_instance->m_WheelDirection : 0;
 }
 
+// ホイールの操作方向を設定.
 void Mouse::SetWheelDirection(int Direction)
 {
 	if (Mouse* p_instance = ServiceLocator::Get<Mouse>()) { p_instance->m_WheelDirection = Direction; }
 }
 
+// カーソルを中央に固定するか取得.
 bool Mouse::IsCenterMouseCursor()
 {
 	const Mouse* p_instance = ServiceLocator::Get<Mouse>();
 	return p_instance ? p_instance->m_IsCenterMouseCursor : false;
 }
 
+// カーソルの中央固定を設定.
 void Mouse::SetCenterMouseCursor(bool IsCenter)
 {
 	if (Mouse* p_instance = ServiceLocator::Get<Mouse>()) { p_instance->m_IsCenterMouseCursor = IsCenter; }
 }
 
+// マウスの掴み状態を取得.
 bool Mouse::IsMouseGrab()
 {
 	const Mouse* p_instance = ServiceLocator::Get<Mouse>();
 	return p_instance ? p_instance->m_IsGrab : false;
 }
 
+// マウスの掴み状態を設定.
 void Mouse::SetMouseGrab(bool IsGrab)
 {
 	if (Mouse* p_instance = ServiceLocator::Get<Mouse>()) { p_instance->m_IsGrab = IsGrab; }
 }
 
+// カーソルの表示を設定.
 void Mouse::SetShowCursor(bool IsShowCursor)
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
