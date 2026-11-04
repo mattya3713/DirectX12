@@ -425,6 +425,7 @@ namespace {
 			else if (token == "SkinWeights")        { ParseSkinWeights(Tok, OutMesh); }
 			else                                    { Tok.SkipBlock(); } // XSkinMeshHeader/MeshVertexColors等、興味の無いブロック.
 		}
+		throw std::runtime_error("Unterminated mesh in X file");
 	}
 
 	void ParseAnimationKey(Tokenizer& Tok, XSkeleton::BoneAnimation& OutAnim)

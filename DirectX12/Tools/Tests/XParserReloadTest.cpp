@@ -127,5 +127,19 @@ int main(int argc, char** argv)
 	catch (const std::runtime_error&) {
 		if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 27; }
 	}
+	{
+		std::ofstream file{ invalid_path };
+		if (!file) { return 28; }
+		file << "xof 0303txt 0032\nMesh { 3; 0;0;0;, 1;0;0;, 0;1;0;; 1; 3;0,1,2;;";
+		file.close();
+		if (file.fail()) { return 29; }
+	}
+	try {
+		parser.LoadSkeletal(invalid_path, model, skeleton);
+		return 30;
+	}
+	catch (const std::runtime_error&) {
+		if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 31; }
+	}
 	return 0;
 }
