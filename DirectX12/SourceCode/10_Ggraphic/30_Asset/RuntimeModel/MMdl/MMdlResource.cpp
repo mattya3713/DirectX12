@@ -106,7 +106,7 @@ void MmdlResource::StoreGpuResources(MyComPtr<ID3D12Resource> VertexBuffer, MyCo
 	m_pBaseTextureResources = std::move(BaseTextureResources);
 	m_pToonTextureResources = std::move(ToonTextureResources);
 	m_pSphereTextureResources = std::move(SphereTextureResources);
-	// 初回転送が完了したのでCPU画像は解放する.
+	// 先読み画像は使い終えたので解放する.
 	m_PreparedTextures.clear();
 }
 
