@@ -12,11 +12,7 @@
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026-08-23.
-* @brief     : Behavior Treeをコード変更なしで編集・保存するImGuiツール.
-*            : ノード配置(Selector/Sequence/Decorator/Action)・接続・削除・複製・
-*            : Undo/Redo(共通EditorCommandStack)・JSON保存/読込を持つ。
-*            : 実行はBuildRuntime()でランタイムツリー(unique_ptr)を生成して行い、
-*            : DEBUGビルドでは直近に実行されたActionノード名を表示する.
+* @brief     : Behavior Treeの編集と保存を行う.
 **********************************************************************************/
 
 class BTTreeEditor final
@@ -28,6 +24,11 @@ public:
 public:
 	BTTreeEditor();
 	~BTTreeEditor() = default;
+
+	BTTreeEditor(const BTTreeEditor&) = delete;
+	BTTreeEditor& operator=(const BTTreeEditor&) = delete;
+	BTTreeEditor(BTTreeEditor&&) = delete;
+	BTTreeEditor& operator=(BTTreeEditor&&) = delete;
 
 	// 毎フレーム呼ぶ. ツリー編集・保存/読込を行う.
 	void Draw();

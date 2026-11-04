@@ -4817,8 +4817,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": ["BTTreeEditor"],
-      "verification": ["Debug/Release x64 ClCompile passed after selection pointer refresh"],
-      "commits": [],
+      "verification": ["BTModelCommand stores editor pointer; explicit copy/move deletion checked with type traits, Debug/Release ClCompile passed", "Debug/Release x64 ClCompile passed after selection pointer refresh"],
+      "commits": ["subject: BT編集履歴の所有関係を明確化"],
       "exceptions": ["Potential stale node pointer after snapshot command execution addressed; GUI edit/undo runtime path not reproduced or tested", "Debug runtime holds a copied action and shared display state; extracted production construction methods passed editor/registry lifetime test in Debug and Release. Cyclic branch guard tested with a self-cycle, a valid sibling and a repeated node in Debug/Release. Full GUI integration and allocation-failure tests remain pending; remaining model review pending"]
     },
     {
