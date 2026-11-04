@@ -105,7 +105,9 @@ void Mouse::WrapCursorInScreen()
 		new_cursor_pos_y = 0;
 	}
 
-	SetCursorPos(new_cursor_pos_x, new_cursor_pos_y);
+	if (new_cursor_pos_x != p_instance->m_NowMousePoint.x || new_cursor_pos_y != p_instance->m_NowMousePoint.y) {
+		SetCursorPos(new_cursor_pos_x, new_cursor_pos_y);
+	}
 }
 
 // マウスカーソルがウィンドウ内にあるか判定.

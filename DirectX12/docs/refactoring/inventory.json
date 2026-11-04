@@ -2829,6 +2829,7 @@
         "Mouse"
       ],
       "verification": [
+        "Cursor wrap skips SetCursorPos when position is unchanged; extracted-code mock covers interior and corner wrap, Debug/Release test and ClCompile passed. Physical cursor untested.",
         "Simplified client-window bounds comparison; extracted method tests left/top inclusion and right/bottom exclusion in Debug/Release; game ClCompile passed.",
         "Mouse copy disabled, scalar setters use values, and region API documented; Debug/Release ClCompile and no-service/registered-state tests passed.",
         "Coordinate acquisition/conversion failures preserve positions and clear delta; extracted-update mock tests and game ClCompile passed in Debug/Release. Physical mouse behavior untested.",
