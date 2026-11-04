@@ -4309,8 +4309,8 @@
       "declarations": [
         "BTDemoEnemy"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "discovery": "Standalone demo behavior tree AI reviewed; production combat behavior is separate",
+      "status": "committed",
       "reviewed_classes": [
         "BTDemoEnemy",
         "BTDemoEnemy::ePhase"
@@ -4327,6 +4327,7 @@
         "Debug/Release CPU probes rechecked chase, loss, attack window and project ClCompile", "UTF-8 BOM and git diff --check passed; CPU executables link successfully, full game link/runtime not verified"
       ],
       "commits": [
+        "subject: BTデモ敵AIの確認結果を記録",
         "fbf7981", "subject: デモ敵AIの初期化と関数説明を整理"
       ],
       "exceptions": [
