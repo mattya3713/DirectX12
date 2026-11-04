@@ -49,15 +49,15 @@ public: // Getter、Setter.
 	static DirectX::XMFLOAT2 GetClientCursorDelta();
 
 	// マウスホイールの操作方向を取得・設定.
-	static int& GetWheelDirection();
+	static int GetWheelDirection();
 	static void SetWheelDirection(const int& Direction);
 
 	// カーソルをウィンドウの中心に固定するか判定・設定.
-	static bool& IsCenterMouseCursor();
+	static bool IsCenterMouseCursor();
 	static void SetCenterMouseCursor(const bool& IsCenter);
 
 	// マウスの掴み状態を判定・設定.
-	static bool& IsMouseGrab();
+	static bool IsMouseGrab();
 	static void SetMouseGrab(const bool& IsGrab);
 
 	// カーソルの表示を設定.

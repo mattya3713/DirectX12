@@ -148,12 +148,13 @@ bool Mouse::IsCursorInRegion(const DirectX::XMFLOAT2& Position, const DirectX::X
 
 void Mouse::SethWnd(HWND hWnd)
 {
-	ServiceLocator::Get<Mouse>()->m_hWnd = hWnd;
+	if (Mouse* p_instance = ServiceLocator::Get<Mouse>()) { p_instance->m_hWnd = hWnd; }
 }
 
 DirectX::XMFLOAT2 Mouse::GetCursorPosition()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	if (!p_instance) { return {}; }
 	float x = static_cast<float>(p_instance->m_NowMousePoint.x);
 	float y = static_cast<float>(p_instance->m_NowMousePoint.y);
 
@@ -163,6 +164,7 @@ DirectX::XMFLOAT2 Mouse::GetCursorPosition()
 DirectX::XMFLOAT2 Mouse::GetClientCursorPosition()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	if (!p_instance) { return {}; }
 	float x = static_cast<float>(p_instance->m_NowClientMousePoint.x);
 	float y = static_cast<float>(p_instance->m_NowClientMousePoint.y);
 
@@ -172,6 +174,7 @@ DirectX::XMFLOAT2 Mouse::GetClientCursorPosition()
 DirectX::XMFLOAT2 Mouse::GetPastCursorPosition()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	if (!p_instance) { return {}; }
 	float x = static_cast<float>(p_instance->m_PastMousePoint.x);
 	float y = static_cast<float>(p_instance->m_PastMousePoint.y);
 
@@ -181,6 +184,7 @@ DirectX::XMFLOAT2 Mouse::GetPastCursorPosition()
 DirectX::XMFLOAT2 Mouse::GetPastClientCursorPosition()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	if (!p_instance) { return {}; }
 	float x = static_cast<float>(p_instance->m_PastClientMousePoint.x);
 	float y = static_cast<float>(p_instance->m_PastClientMousePoint.y);
 
@@ -190,45 +194,50 @@ DirectX::XMFLOAT2 Mouse::GetPastClientCursorPosition()
 DirectX::XMFLOAT2 Mouse::GetClientCursorDelta()
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	if (!p_instance) { return {}; }
 	float x = static_cast<float>(p_instance->m_ClientCursorDelta.x);
 	float y = static_cast<float>(p_instance->m_ClientCursorDelta.y);
 
 	return DirectX::XMFLOAT2(x, y);
 }
 
-int& Mouse::GetWheelDirection()
+int Mouse::GetWheelDirection()
 {
-	return ServiceLocator::Get<Mouse>()->m_WheelDirection;
+	const Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	return p_instance ? p_instance->m_WheelDirection : 0;
 }
 
 void Mouse::SetWheelDirection(const int& Direction)
 {
-	ServiceLocator::Get<Mouse>()->m_WheelDirection = Direction;
+	if (Mouse* p_instance = ServiceLocator::Get<Mouse>()) { p_instance->m_WheelDirection = Direction; }
 }
 
-bool& Mouse::IsCenterMouseCursor()
+bool Mouse::IsCenterMouseCursor()
 {
-	return ServiceLocator::Get<Mouse>()->m_IsCenterMouseCursor;
+	const Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	return p_instance ? p_instance->m_IsCenterMouseCursor : false;
 }
 
 void Mouse::SetCenterMouseCursor(const bool& IsCenter)
 {
-	ServiceLocator::Get<Mouse>()->m_IsCenterMouseCursor = IsCenter;
+	if (Mouse* p_instance = ServiceLocator::Get<Mouse>()) { p_instance->m_IsCenterMouseCursor = IsCenter; }
 }
 
-bool& Mouse::IsMouseGrab()
+bool Mouse::IsMouseGrab()
 {
-	return ServiceLocator::Get<Mouse>()->m_IsGrab;
+	const Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	return p_instance ? p_instance->m_IsGrab : false;
 }
 
 void Mouse::SetMouseGrab(const bool& IsGrab)
 {
-	ServiceLocator::Get<Mouse>()->m_IsGrab = IsGrab;
+	if (Mouse* p_instance = ServiceLocator::Get<Mouse>()) { p_instance->m_IsGrab = IsGrab; }
 }
 
 void Mouse::SetShowCursor(const bool& IsShowCursor)
 {
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	if (!p_instance) { return; }
 
 	if (p_instance->m_IsShowCursor == IsShowCursor) { return; }
 	p_instance->m_IsShowCursor = IsShowCursor;
