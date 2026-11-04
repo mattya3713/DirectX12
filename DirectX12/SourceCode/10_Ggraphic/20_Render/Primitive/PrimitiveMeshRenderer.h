@@ -69,16 +69,18 @@ private:
 	void CreateMesh(ePrimitiveShape Shape, const std::vector<Vertex>& Vertices, const std::vector<std::uint16_t>& Indices,
 		std::vector<DX12BufferUploadRequest>& UploadRequests);
 
-	DirectX12& m_Dx12;
-	MyComPtr<ID3D12RootSignature> m_pRootSignature;
-	MyComPtr<ID3D12PipelineState> m_pPipelineState;
-	std::array<Mesh, 4> m_Meshes;
+	static constexpr UINT kMaxInstances = 256; // 同時描画数の上限.
+
+private:
+	DirectX12& m_Dx12; // 描画デバイス(非所有).
+	MyComPtr<ID3D12RootSignature> m_pRootSignature; // ルートシグネチャ.
+	MyComPtr<ID3D12PipelineState> m_pPipelineState; // 描画パイプライン.
+	std::array<Mesh, 4> m_Meshes;                   // 形状ごとのメッシュ.
 	static_assert(static_cast<std::size_t>(ePrimitiveShape::_MAX) == std::tuple_size_v<decltype(m_Meshes)>);
-	std::vector<Request> m_Pending;
+	std::vector<Request> m_Pending;                 // 描画待ちの形状.
 
 	// GPU実行中の値を上書きしないよう、定数バッファはインスタンスごとに分ける.
-	static constexpr UINT kMaxInstances = 256;
-	MyComPtr<ID3D12Resource> m_pConstantBuffer;
-	std::uint8_t* m_pMappedConstantBuffer;
-	UINT m_ConstantStride; // 1インスタンス分のアラインメント済みバイト数(256の倍数).
+	MyComPtr<ID3D12Resource> m_pConstantBuffer; // 形状ごとの定数バッファ.
+	std::uint8_t* m_pMappedConstantBuffer;      // マップ済みアドレス(非所有).
+	UINT m_ConstantStride;                      // 1インスタンス分のサイズ(256バイト境界).
 };
