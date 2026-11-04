@@ -26,6 +26,8 @@ class MmdlResource final
 {
 public:
 	explicit MmdlResource(const std::filesystem::path& FilePath);
+	MmdlResource(const MmdlResource&) = delete;
+	MmdlResource& operator=(const MmdlResource&) = delete;
 
 	// MSKN/MCLPファイルからCPUデータ(頂点/ボーン/クリップ)を読み込む(非同期ロードのワーカーからも呼ばれる).
 	void LoadFromFiles();
@@ -36,11 +38,17 @@ public:
 	// 未準備なら通常ロードへ戻す.
 	const CpuTextureData* FindPreparedTexture(const std::string& Path) const noexcept;
 
-	MmdlResource(const MmdlResource&) = delete;
-	MmdlResource& operator=(const MmdlResource&) = delete;
-
 	const std::filesystem::path& GetFilePath() const noexcept { return m_FilePath; }
 	bool HasCpuData() const noexcept { return m_IsCpuReady.load(std::memory_order_acquire); }
+	/**********************************************************
+	* @brief     : 読み込み済みのCPUデータを公開する.
+	* @param[in] : ModelData メッシュとマテリアル.
+	* @param[in] : Skeleton ボーンとモーション.
+	* @param[in] : LocalHeight モデルの基準高さ.
+	* @param[in] : SubmeshRoles サブメッシュの描画役割.
+	* @param[in] : FrontCompositeOpacity 前景合成の不透明度.
+	* @param[in] : FrontCompositeMaxDistance 前景合成の距離.
+	**********************************************************/
 	void StoreCpuData(Model::ModelData ModelData, XSkeleton::SkeletalData Skeleton,
 		float LocalHeight, std::vector<RuntimeFormat::SkinSubmeshRole> SubmeshRoles,
 		float FrontCompositeOpacity, float FrontCompositeMaxDistance);
@@ -53,7 +61,13 @@ public:
 	float GetFrontCompositeMaxDistance() const noexcept { return m_FrontCompositeMaxDistance; }
 	const std::shared_ptr<const MotionDatabase>& GetMotionDatabase() const noexcept { return m_spMotionDatabase; }
 	const std::string& GetMotionDatabaseError() const noexcept { return m_MotionDatabaseError; }
-	// CPU公開前に選んだ靴底頂点. 対応しない側や未準備ならnullptr.
+	/**********************************************************
+	* @brief     : 公開済みの靴底頂点を取得する.
+	* @param[in] : Side 左右の番号.
+	* @param[in] : Ankle 足首ボーンの番号.
+	* @param[in] : Toe つま先ボーンの番号.
+	* @return    : 対応しない場合や未準備ならnullptr.
+	**********************************************************/
 	const std::vector<int>* FindPreparedStopSoleVertices(int Side, int Ankle, int Toe) const noexcept;
 
 	const MyComPtr<ID3D12Resource>& GetVertexBuffer() const noexcept { return m_pVertexBuffer; }
@@ -62,10 +76,25 @@ public:
 	const std::vector<MyComPtr<ID3D12Resource>>& GetBaseTextureResources() const noexcept { return m_pBaseTextureResources; }
 	const std::vector<MyComPtr<ID3D12Resource>>& GetToonTextureResources() const noexcept { return m_pToonTextureResources; }
 	const std::vector<MyComPtr<ID3D12Resource>>& GetSphereTextureResources() const noexcept { return m_pSphereTextureResources; }
+	/**********************************************************
+	* @brief     : 共有するGPUリソースを保持する.
+	* @param[in] : VertexBuffer 頂点バッファ.
+	* @param[in] : IndexBuffer インデックスバッファ.
+	* @param[in] : MaterialBuffer マテリアルバッファ.
+	* @param[in] : BaseTextureResources ベーステクスチャ.
+	* @param[in] : ToonTextureResources トゥーンテクスチャ.
+	* @param[in] : SphereTextureResources スフィアテクスチャ.
+	**********************************************************/
 	void StoreGpuResources(MyComPtr<ID3D12Resource> VertexBuffer, MyComPtr<ID3D12Resource> IndexBuffer,
 		MyComPtr<ID3D12Resource> MaterialBuffer, std::vector<MyComPtr<ID3D12Resource>> BaseTextureResources,
 		std::vector<MyComPtr<ID3D12Resource>> ToonTextureResources,
 		std::vector<MyComPtr<ID3D12Resource>> SphereTextureResources);
+
+private:
+	void LoadCpuDataFromFiles(); // 一時側でパースだけ行う(公開側では呼ばない).
+	void PublishCpuData(MmdlResource& Source) noexcept; // 一時側のCPU結果を公開側へ移す.
+	void PrepareMotionDatabase(); // 対応骨格だけJSONを読む(失敗してもモデルは使う).
+	void PrepareStopSoleSelection() noexcept; // 靴底頂点をCPU公開前に選ぶ(比較用).
 
 private:
 	std::filesystem::path m_FilePath;					// 同一モデルを識別する入力パス.
@@ -90,9 +119,4 @@ private:
 	bool m_StopSoleValid; // 公開済みの頂点が使えるならtrue.
 	std::atomic<bool> m_IsCpuReady; // 公開済みならtrue(最後にreleaseで立てる).
 	std::mutex m_CpuMutex; // CPU公開の書き込み直列化用.
-
-	void LoadCpuDataFromFiles(); // 一時側でパースだけ行う(公開側では呼ばない).
-	void PublishCpuData(MmdlResource& Source) noexcept; // 一時側のCPU結果を公開側へ移す.
-	void PrepareMotionDatabase(); // 対応骨格だけJSONを読む(失敗してもモデルは使う).
-	void PrepareStopSoleSelection() noexcept; // 靴底頂点をCPU公開前に選ぶ(比較用).
 };

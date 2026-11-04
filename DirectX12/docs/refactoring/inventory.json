@@ -3766,8 +3766,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Moved existing initial values to constructor in declaration order; Debug/Release ClCompile and BOM passed."],
-      "commits": ["subject: 共有モデル資源の初期化を整理"],
+      "verification": ["Documented multi-argument APIs and moved private declarations above fields; Debug/Release ClCompile passed.", "Moved existing initial values to constructor in declaration order; Debug/Release ClCompile and BOM passed."],
+      "commits": ["subject: 共有モデル資源の宣言を整理", "subject: 共有モデル資源の初期化を整理"],
       "exceptions": ["Remaining interface, synchronization and GPU resource lifetime review pending; full link and runtime unverified."]
     },
     {
