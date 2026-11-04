@@ -210,7 +210,7 @@
       "discovery": "MainScene review started with GPU lifetime during editor level reload",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Level primitive ownership is established before registering its collider; extracted regression covers ownership insertion failure, registration failure, normal, no collider and missing detector. Debug/Release tests and game ClCompile passed; actual editor reload untested.", "Level editor callbacks run in scene update before drawing; reload waits for GPU before clearing old static actors", "Extracted reload prefix tested with stubs in Debug/Release for empty, live-device and missing-device cases; dependent ClCompile passed"],
+      "verification": ["LevelPrimitiveInstance is explicitly noncopyable and nonmovable because its collider refers to its own transform; unique_ptr container usage remains valid. Debug/Release game ClCompile and level registration regression passed; runtime reload untested.", "Level primitive ownership is established before registering its collider; extracted regression covers ownership insertion failure, registration failure, normal, no collider and missing detector. Debug/Release tests and game ClCompile passed; actual editor reload untested.", "Level editor callbacks run in scene update before drawing; reload waits for GPU before clearing old static actors", "Extracted reload prefix tested with stubs in Debug/Release for empty, live-device and missing-device cases; dependent ClCompile passed"],
       "commits": ["subject: レベル再読込時のGPU使用完了を待機"],
       "exceptions": ["Full MainScene review is not complete", "Actual GPU/editor reload and graphics-device failure handling remain unverified"]
     },

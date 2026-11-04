@@ -135,6 +135,11 @@ private:
 		{
 		}
 
+		LevelPrimitiveInstance(const LevelPrimitiveInstance&) = delete;
+		LevelPrimitiveInstance& operator=(const LevelPrimitiveInstance&) = delete;
+		LevelPrimitiveInstance(LevelPrimitiveInstance&&) = delete;
+		LevelPrimitiveInstance& operator=(LevelPrimitiveInstance&&) = delete;
+
 		LevelPrimitiveDesc Desc;    // 図形の設定.
 		Transform ObjTransform;     // 配置姿勢. Colliderが参照する.
 		std::unique_ptr<BoxCollider> Collider; // 当たり判定.
