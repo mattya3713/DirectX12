@@ -27,6 +27,13 @@ namespace {
 	static constexpr float INVERSE_RANGE = 1.0f / (MAX_VALUE - DEADZONE);
 	static constexpr float STICK_THRESHOLD = 0.15f; // スティック入力ありと見なす閾値.
 
+	// 軸ごとにデッドゾーンを差し引く.
+	float NormalizeStickAxis(float Value) noexcept
+	{
+		if (std::abs(Value) <= DEADZONE) { return 0.0f; }
+		return (Value > 0.0f ? Value - DEADZONE : Value + DEADZONE) * INVERSE_RANGE;
+	}
+
 	// 円形デッドゾーンを適用して入力の長さを1以下にする.
 	DirectX::XMFLOAT2 ClampThumb(SHORT X, SHORT Y) noexcept
 	{
@@ -200,74 +207,14 @@ const float XInput::GetPastRightTrigger() const noexcept
 
 const DirectX::XMFLOAT2 XInput::GetLStickDirection() const noexcept
 {
-	DirectX::XMFLOAT2 raw_thumb = GetLThumb();
-	DirectX::XMFLOAT2 result = { 0.0f, 0.0f };
-
-	// X軸の処理.
-	float x = raw_thumb.x;
-	if (std::abs(x) > DEADZONE)
-	{
-		if (x > 0)
-		{
-			// デッドゾーンを差し引き、[0, 32767-DEADZONE]を[0, 1.0]に正規化.
-			result.x = (x - DEADZONE) * INVERSE_RANGE;
-		}
-		else // x < 0.
-		{
-			// マイナス方向のデッドゾーンを考慮し、[-1.0, 0]に正規化.
-			result.x = (x + DEADZONE) * INVERSE_RANGE;
-		}
-	}
-	// Y軸の処理.
-	float y = raw_thumb.y;
-	if (std::abs(y) > DEADZONE)
-	{
-		if (y > 0)
-		{
-			result.y = (y - DEADZONE) * INVERSE_RANGE;
-		}
-		else // y < 0.
-		{
-			result.y = (y + DEADZONE) * INVERSE_RANGE;
-		}
-	}
-
-	return result;
+	const DirectX::XMFLOAT2 raw_thumb = GetLThumb();
+	return { NormalizeStickAxis(raw_thumb.x), NormalizeStickAxis(raw_thumb.y) };
 }
 
 const DirectX::XMFLOAT2 XInput::GetRStickDirection() const noexcept
 {
-	DirectX::XMFLOAT2 raw_thumb = GetRThumb();
-	DirectX::XMFLOAT2 result = { 0.0f, 0.0f };
-
-	// X軸の処理.
-	float x = raw_thumb.x;
-	if (std::abs(x) > DEADZONE)
-	{
-		if (x > 0)
-		{
-			result.x = (x - DEADZONE) * INVERSE_RANGE;
-		}
-		else // x < 0.
-		{
-			result.x = (x + DEADZONE) * INVERSE_RANGE;
-		}
-	}
-	// Y軸の処理.
-	float y = raw_thumb.y;
-	if (std::abs(y) > DEADZONE)
-	{
-		if (y > 0)
-		{
-			result.y = (y - DEADZONE) * INVERSE_RANGE;
-		}
-		else // y < 0.
-		{
-			result.y = (y + DEADZONE) * INVERSE_RANGE;
-		}
-	}
-
-	return result;
+	const DirectX::XMFLOAT2 raw_thumb = GetRThumb();
+	return { NormalizeStickAxis(raw_thumb.x), NormalizeStickAxis(raw_thumb.y) };
 }
 
 const DirectX::XMFLOAT2 XInput::GetLThumb() const noexcept
