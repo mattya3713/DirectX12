@@ -134,6 +134,7 @@ SpriteRenderer::SpriteRenderer(DirectX12& Dx12)
 	m_pIndexBuffer = std::move(p_ib_upload);
 }
 
+// 終了.
 SpriteRenderer::~SpriteRenderer()
 {
 	for (UINT f = 0; f < 2; ++f)
@@ -143,6 +144,7 @@ SpriteRenderer::~SpriteRenderer()
 	}
 }
 
+// 共通リソースの作成.
 void SpriteRenderer::CreateCommonResources()
 {
 	// ルートシグネチャ: t0(テクスチャSRV) + b0(SceneBuffer CBV. 3Dのビルボード展開で使用).
@@ -183,6 +185,7 @@ void SpriteRenderer::CreateCommonResources()
 	m_pSrvHeap = CreateSrvHeap(SCENE_CBV_COUNT + 32);
 }
 
+// SRVヒープの作成.
 MyComPtr<ID3D12DescriptorHeap> SpriteRenderer::CreateSrvHeap(UINT Capacity)
 {
 	MyComPtr<ID3D12DescriptorHeap> heap{};
@@ -215,6 +218,7 @@ MyComPtr<ID3D12DescriptorHeap> SpriteRenderer::CreateSrvHeap(UINT Capacity)
 	return heap;
 }
 
+// SRVヒープの容量を確保.
 void SpriteRenderer::EnsureSrvCapacity(UINT Required)
 {
 	const UINT capacity = m_pSrvHeap->GetDesc().NumDescriptors;
@@ -230,6 +234,7 @@ void SpriteRenderer::EnsureSrvCapacity(UINT Required)
 	m_pSrvHeap = std::move(next_heap);
 }
 
+// 描画パイプラインの作成.
 void SpriteRenderer::CreatePipeline(bool Is3D)
 {
 	MyComPtr<ID3DBlob> vs_blob(nullptr);
@@ -323,6 +328,7 @@ void SpriteRenderer::CreatePipeline(bool Is3D)
 	}
 }
 
+// テクスチャの事前登録.
 void SpriteRenderer::PrepareTexture(ID3D12Resource* pTexture)
 {
 	if (pTexture) { RegisterTexture(pTexture); }
@@ -341,6 +347,7 @@ D3D12_GPU_DESCRIPTOR_HANDLE SpriteRenderer::RegisterTexture(ID3D12Resource* pTex
 	return GetTextureHandle(slot);
 }
 
+// テクスチャのSRVを作成.
 void SpriteRenderer::WriteTextureSrv(ID3D12DescriptorHeap* pHeap, UINT Slot, ID3D12Resource* pTexture)
 {
 	auto cpu_handle = pHeap->GetCPUDescriptorHandleForHeapStart();
@@ -353,6 +360,7 @@ void SpriteRenderer::WriteTextureSrv(ID3D12DescriptorHeap* pHeap, UINT Slot, ID3
 	m_Dx12.GetDevice()->CreateShaderResourceView(pTexture, &srv_desc, cpu_handle);
 }
 
+// テクスチャのGPUハンドルを取得.
 D3D12_GPU_DESCRIPTOR_HANDLE SpriteRenderer::GetTextureHandle(UINT Slot) const noexcept
 {
 	D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle = m_pSrvHeap->GetGPUDescriptorHandleForHeapStart();
@@ -360,6 +368,7 @@ D3D12_GPU_DESCRIPTOR_HANDLE SpriteRenderer::GetTextureHandle(UINT Slot) const no
 	return gpu_handle;
 }
 
+// 描画数の初期化.
 void SpriteRenderer::BeginFrame()
 {
 	const UINT frame = m_Dx12.GetFrameIndex();
@@ -369,6 +378,7 @@ void SpriteRenderer::BeginFrame()
 	m_LastFrame3D = frame;
 }
 
+// 矩形を描画.
 void SpriteRenderer::DrawQuad(bool Is3D, const void* pVertices, UINT VertexSize, ID3D12Resource* pTexture, bool IsEffect)
 {
 	if (!pTexture || !pVertices) { return; }
@@ -416,6 +426,7 @@ void SpriteRenderer::DrawQuad(bool Is3D, const void* pVertices, UINT VertexSize,
 	++count;
 }
 
+// 画面上に画像を描画.
 void SpriteRenderer::DrawSprite2D(
 	ID3D12Resource* pTexture,
 	float PosX, float PosY, float Width, float Height,
@@ -424,6 +435,7 @@ void SpriteRenderer::DrawSprite2D(
 	DrawSprite2DUV(pTexture, PosX, PosY, Width, Height, 0.0f, 0.0f, 1.0f, 1.0f, Color);
 }
 
+// 回転した画像を描画.
 void SpriteRenderer::DrawSprite2DRotated(
 	ID3D12Resource* pTexture,
 	float CenterX, float CenterY, float Width, float Height, float AngleRadians,
@@ -459,6 +471,7 @@ void SpriteRenderer::DrawSprite2DRotated(
 	DrawQuad(false, verts, sizeof(Sprite2DVertex), pTexture);
 }
 
+// 画像の範囲を指定して描画.
 void SpriteRenderer::DrawSprite2DUV(
 	ID3D12Resource* pTexture,
 	float PosX, float PosY, float Width, float Height,
@@ -487,6 +500,7 @@ void SpriteRenderer::DrawSprite2DUV(
 	DrawQuad(false, verts, sizeof(Sprite2DVertex), pTexture);
 }
 
+// ビルボードを描画.
 void SpriteRenderer::DrawSprite3D(
 	ID3D12Resource* pTexture,
 	const DirectX::XMFLOAT3& Center, float Width, float Height,
@@ -515,6 +529,7 @@ void SpriteRenderer::DrawSprite3D(
 	DrawQuad(true, verts, sizeof(Sprite3DVertex), pTexture);
 }
 
+// エフェクトの矩形を描画.
 void SpriteRenderer::DrawEffectQuad(ID3D12Resource* pTexture, const DirectX::XMFLOAT3 (&Corners)[4],
 	const DirectX::XMFLOAT4& Color)
 {
@@ -535,6 +550,7 @@ void SpriteRenderer::DrawEffectQuad(ID3D12Resource* pTexture, const DirectX::XMF
 	DrawQuad(true, verts, sizeof(Sprite3DVertex), pTexture, true);
 }
 
+// エフェクトの矩形をまとめて描画.
 bool SpriteRenderer::DrawEffectQuads(ID3D12Resource* pTexture,
 	std::span<const DirectX::XMFLOAT3> Positions,
 	std::span<const DirectX::XMFLOAT2> Uvs,
