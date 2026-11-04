@@ -11,12 +11,27 @@
 
 namespace {
 
-	// 編集前後のモデルスナップショットを記録するコマンド(モデルは小さいので全状態複製).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : UIレイアウトの編集履歴を保持する.
+	* @pattern   : Command.
+	**********************************************************************************/
 	class UIModelCommand final : public IEditorCommand
 	{
 	public:
+		/**********************************************************
+		* @brief     : 編集前後の状態を保持する.
+		* @param[in] : pOwner   編集対象.
+		* @param[in] : OldModel 編集前の状態.
+		* @param[in] : NewModel 編集後の状態.
+		* @param[in] : pLabel   静的な操作名.
+		**********************************************************/
 		UIModelCommand(UILayoutEditor* pOwner, UILayoutModel OldModel, UILayoutModel NewModel, const char* pLabel)
-			: m_pOwner(pOwner), m_OldModel(std::move(OldModel)), m_NewModel(std::move(NewModel)), m_Label(pLabel)
+			: m_pOwner   { pOwner }
+			, m_OldModel { std::move(OldModel) }
+			, m_NewModel { std::move(NewModel) }
+			, m_Label    { pLabel }
 		{
 		}
 
@@ -25,10 +40,10 @@ namespace {
 		const char* GetLabel() const override { return m_Label; }
 
 	private:
-		UILayoutEditor* const m_pOwner;
-		const UILayoutModel   m_OldModel;
-		const UILayoutModel   m_NewModel;
-		const char* const     m_Label;
+		UILayoutEditor* const m_pOwner;   // 編集対象.
+		const UILayoutModel   m_OldModel; // 編集前の状態.
+		const UILayoutModel   m_NewModel; // 編集後の状態.
+		const char* const     m_Label;    // 操作名(静的文字列).
 	};
 
 	// プレビュー用の解像度プリセット(幅, 高さ).
