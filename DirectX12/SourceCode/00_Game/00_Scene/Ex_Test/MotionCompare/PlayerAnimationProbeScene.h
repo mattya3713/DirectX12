@@ -2022,7 +2022,7 @@ private:
 		return m_ComboProbe == eComboProbe::PriorityIdleDodge || m_ComboProbe == eComboProbe::PriorityIdleParry ||
 			m_ComboProbe == eComboProbe::PriorityRunDodge || m_ComboProbe == eComboProbe::PriorityRunParry;
 	}
-	// 60Hz比較はchainの速度1/1.6に限る.
+	// chainの速度1/1.6を判定する.
 	bool IsChainSpeedProbe() const noexcept
 	{
 		return m_ComboProbe == eComboProbe::Chain && (m_ComboSpeed == 1.0f || m_ComboSpeed == 1.6f);
@@ -2030,8 +2030,7 @@ private:
 	// 接触比較はchainの速度1/1.6、固定30Hzのhit/hitstop/controlに限る.
 	bool IsComboContactProbe() const noexcept
 	{
-		return m_ComboProbe == eComboProbe::Chain && (m_ComboSpeed == 1.0f || m_ComboSpeed == 1.6f) &&
-			m_ProbeHz == 30u && m_RushSpeed == 0.0f &&
+		return IsChainSpeedProbe() && m_ProbeHz == 30u && m_RushSpeed == 0.0f &&
 			(m_RushContact == eRushContact::Hit || m_RushContact == eRushContact::HitStop ||
 				m_RushContact == eRushContact::Control);
 	}
