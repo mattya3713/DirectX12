@@ -39,17 +39,17 @@ public:
 	// DEBUGビルドでは実行中のAction名がGetLastActiveAction()で取得できるよう接続される.
 	std::unique_ptr<RootNode> BuildRuntime(const ActionRegistry& Actions);
 
+	// 編集データを差し替える.
+	void ApplyModel(const BTTreeModel& Model);
+
 #if _DEBUG
-	// デバッグ表示用: 直近にTickされたActionノード名(実体がDEBUGビルド限定のためgetterもガードを揃える).
+	// 直近に実行されたAction名の取得.
 	const std::string& GetLastActiveAction() const noexcept { return *m_spLastActiveAction; }
 #endif
 
-	// 編集データを一括差し替える(Undo/Redoコマンドから履歴復元に使う).
-	void ApplyModel(const BTTreeModel& Model);
-
 private:
 	/**********************************************************
-	* @brief     : ツリー階層を再帰描画する.
+	* @brief        : ツリー階層を再帰描画する.
 	* @param[in]    : Id    ノードID.
 	* @param[in]    : Depth 階層の深さ.
 	* @param[in,out]: Path  描画中の経路.
@@ -71,8 +71,8 @@ private:
 
 	BTTreeModel        m_Model;         // 編集中のツリーモデル(JSON可逆).
 	EditorCommandStack m_Commands;      // Undo/Redo履歴(共通Editorフレームワーク).
-	std::string        m_SelectedId;    // 選択中ノードID(空=なし).
-	std::string        m_SaveStatus;    // 保存/読込の結果表示.
+	std::string        m_SelectedId;     // 選択中ノードID(空=なし).
+	std::string        m_SaveStatus;     // 保存/読込の結果表示.
 	std::string        m_FilePath;      // 保存先.
 	int                m_NewNodeType;   // 子追加用の種別選択.
 #if _DEBUG

@@ -17,10 +17,22 @@
 
 namespace {
 
-	// 編集前後のモデルスナップショットを記録するコマンド(モデルは小さいので全状態複製).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : Behavior Tree編集の取り消しと再実行.
+	* @pattern   : Command.
+	**********************************************************************************/
 	class BTModelCommand final : public IEditorCommand
 	{
 	public:
+		/**********************************************************
+		* @brief     : 編集履歴を初期化する.
+		* @param[in] : pOwner   編集対象.
+		* @param[in] : OldModel 編集前のモデル.
+		* @param[in] : NewModel 編集後のモデル.
+		* @param[in] : pLabel   履歴より長く保持される操作名.
+		**********************************************************/
 		BTModelCommand(BTTreeEditor* pOwner, BTTreeModel OldModel, BTTreeModel NewModel, const char* pLabel)
 			: m_pOwner(pOwner), m_OldModel(std::move(OldModel)), m_NewModel(std::move(NewModel)), m_Label(pLabel)
 		{
