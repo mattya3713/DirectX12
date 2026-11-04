@@ -4114,12 +4114,12 @@
       "declarations": [
         "XMesh"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "XMesh adapts XActor to IMesh; excluded from all project builds",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Project configuration and current IMesh/XActor declarations inspected; no build or runtime verification"],
+      "commits": ["subject: 旧X形式メッシュの確認状況を記録"],
+      "exceptions": ["Includes refer to paths predating the directory reorganization; XActor also has stale dependencies", "GetLocalHeight is debug-only here but IMesh requires it in all configurations; Release re-enablement needs coordinated XActor changes"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/X/XSkeletonData.h",
