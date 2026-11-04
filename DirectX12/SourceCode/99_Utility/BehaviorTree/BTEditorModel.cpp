@@ -133,10 +133,11 @@ bool BTTreeModel::Attach(const std::string& ParentId, const std::string& ChildId
 	const int max_children = BTMaxChildren(p_parent->Type);
 	if (static_cast<int>(p_parent->Children.size()) >= max_children) { return false; }
 
-	// 既に別の親に繋がっている場合は一旦外す.
-	Detach(ChildId);
+	// 子リストへの参照が渡された場合に備えてIDを保持する.
+	const std::string child_id{ ChildId };
+	Detach(child_id);
 
-	p_parent->Children.push_back(ChildId);
+	p_parent->Children.push_back(child_id);
 	return true;
 }
 

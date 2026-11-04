@@ -94,5 +94,14 @@ int main()
 	const std::string copy_id = alias.DuplicateSubtree(alias.Nodes[1].Id);
 	if (copy_id.empty() || !alias.Find(copy_id) || alias.FindParentId(copy_id) != alias.RootId) { return 18; }
 	if (!alias.IsConnected()) { return 19; }
+	BTTreeModel reparent{};
+	const std::string source = reparent.AddNode("Selector", "source");
+	const std::string destination = reparent.AddNode("Selector", "destination");
+	const std::string first = reparent.AddNode("Action", "first");
+	const std::string second = reparent.AddNode("Action", "second");
+	if (!reparent.Attach(source, first) || !reparent.Attach(source, second)) { return 20; }
+	if (!reparent.Attach(destination, reparent.Find(source)->Children[0])) { return 21; }
+	if (reparent.Find(source)->Children != std::vector<std::string>{ second } ||
+		reparent.Find(destination)->Children != std::vector<std::string>{ first }) { return 22; }
 	return 0;
 }

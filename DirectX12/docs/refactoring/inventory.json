@@ -4352,6 +4352,7 @@
         "BTTreeModel"
       ],
       "verification": [
+        "Attach child-list alias reproduced wrong reparent before fix; regression passes Debug/Release; Debug ClCompile passed",
         "Full parent duplication leaves model unchanged; duplicated node ID alias remains valid across vector reallocation; lifetime tests pass Debug/Release; Debug ClCompile passed",
         "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; editor and model rebuilt",
         "CPU checks passed for node creation, attachment, cycle rejection, duplication, JSON round trip, deletion and detachment; cyclic and missing-child subtree rejection and unchanged data tested in Debug/Release",
@@ -4359,6 +4360,7 @@
         "UTF-8 BOM and git diff --check verified; full game link/runtime not verified"
       ],
       "commits": [
+        "subject: BT接続時の子ID参照を保持",
         "subject: BT部分木の複製失敗とID参照を安全に扱う",
         "bcfd65c"
       ],
