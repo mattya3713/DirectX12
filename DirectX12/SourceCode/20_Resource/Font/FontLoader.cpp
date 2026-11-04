@@ -80,6 +80,9 @@ int FontLoader::LoadFont(const std::wstring& FontName, int PixelHeight)
 // 既定フォントのIDを返す.
 int FontLoader::GetDefaultFont()
 {
+	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+	if (!p_dx12 || !p_dx12->GetDevice()) { return -1; }
+
 	static int default_id = LoadFont(L"Meiryo", 32);
 	return default_id;
 }
