@@ -287,7 +287,7 @@ const DirectX::XMFLOAT2 XInput::GetRThumb_Clamp() const noexcept
 	if (magnitude > DEADZONE)
 	{
 		// 正規化の実行.
-		float normalized_magnitude = (magnitude - DEADZONE) / (THUMB_MAX - DEADZONE);
+		float normalized_magnitude = std::min(1.0f, (magnitude - DEADZONE) / (THUMB_MAX - DEADZONE));
 
 		// ベクトルを正規化し、正規化された長さを掛ける.
 		DirectX::XMVECTOR v_normalized_dir = DirectX::XMVector2Normalize(v_input);
@@ -345,7 +345,7 @@ const DirectX::XMFLOAT2 XInput::GetLThumb_Clamp() const noexcept
 	if (magnitude > DEADZONE)
 	{
 		// 正規化の実行.
-		float normalized_magnitude = (magnitude - DEADZONE) / (THUMB_MAX - DEADZONE);
+		float normalized_magnitude = std::min(1.0f, (magnitude - DEADZONE) / (THUMB_MAX - DEADZONE));
 
 		// ベクトルを正規化し、正規化された長さを掛ける.
 		DirectX::XMVECTOR v_normalized_dir = DirectX::XMVector2Normalize(v_input);
