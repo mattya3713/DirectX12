@@ -133,7 +133,7 @@ const FontLoader::Glyph* FontLoader::GetGlyph(int FontId, wchar_t Char)
 		}
 	}
 
-	// 空白類はグリフを持たない(送り幅だけ進めて見えない仮グリフを返す).
+	// フォントのグリフ情報を取得する.
 	HDC dc = CreateCompatibleDC(nullptr);
 	if (!dc) { return nullptr; }
 
