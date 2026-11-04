@@ -3492,16 +3492,17 @@
       "declarations": [
         "IModelParser"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "discovery": "Abstract parser interface reviewed against PMD, PMX and X implementations; Doxygen format aligned",
+      "status": "committed",
       "reviewed_classes": [
         "IModelParser"
       ],
       "verification": [
-        "Reviewed PMD/PMX/X parser implementations and call signatures; interface and behavior unchanged; comments and include spacing only, diff and BOM checked; no new compilation or runtime test"
+        "Reviewed PMD/PMX/X parser implementations and call signatures; interface and behavior unchanged; Debug/Release ClCompile, comment-only diff and BOM checked"
       ],
       "commits": [
-        "subject: docs: モデル読み込み口の引数を明記"
+        "subject: docs: モデル読み込み口の引数を明記",
+        "subject: モデル読込インターフェースのコメントを整理"
       ],
       "exceptions": [
         "ModelData include retained because existing parser headers and consumers may depend on the transitive definition; safe forward declaration requires coordinated consumer review"
@@ -3561,7 +3562,7 @@
       "reviewed_classes": [],
       "verification": ["Debug/Release PMXParserHeaderTest verifies UV counts 4 and 5, truncated headers, all six index-width fields, vertex index bounds, cumulative material ranges, parent range/self-reference/cycles and SDEF state after successful and failed loads; Debug standalone Cube.pmx load and project Debug/Release ClCompile passed"],
       "commits": ["subject: PMX追加UVの範囲を検証", "subject: PMX本文の読込不足を検出", "subject: PMX読込前に残量を検証", "subject: PMXインデックス幅を検証", "subject: PMX読込失敗時の状態を保持", "subject: PMXの範囲外頂点参照を拒否", "subject: PMX材質の描画範囲を検証", "subject: PMX読込クラスの宣言を整理", "subject: PMX親ボーンの範囲を検証", "subject: PMXボーン階層の循環を検出"],
-      "exceptions": ["Counts use conservative minimum file-size checks before allocation; file-fitting large counts are not capped. Model-info skip bounds are checked. Sphere texture index is read but unused and sphere-mode handling needs investigation. Complex assets, GPU rendering and full link remain unverified"]
+      "exceptions": ["Counts use conservative minimum file-size checks before allocation; file-fitting large counts are not capped. Model-info skip bounds are checked. Sphere texture index is read but unused, UseSphereMap is set for mode 0, and the legacy PMX pixel shader samples sphere texture without checking the flag; visual behavior and supported modes need investigation. Complex assets, GPU rendering and full link remain unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/Parser/XParser.h",
