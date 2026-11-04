@@ -4384,11 +4384,12 @@
         "CompositeNodeBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "CompositeNodeBase"
       ],
       "verification": [
+        "Child creation and evaluation Doxygen aligned; comment-stripped code unchanged",
         "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; BTTreeEditor and BTDemoEnemy consumers rebuilt",
         "All 5 existing method bodies identical after parameter/local/container renames; field order retained, ActiveIndex=0 and empty children initialized explicitly",
         "Debug/Release old/current CPU comparisons each match 18 rows: sequence/selector resume, completion/failure restart, child ownership/destruction and stable returned reference",
@@ -4399,6 +4400,7 @@
         "UTF-8 BOM and git diff --check passed; game link/runtime not verified"
       ],
       "commits": [
+        "subject: BT複合ノードの関数コメントを整える",
         "18007fb"
       ],
       "exceptions": [
