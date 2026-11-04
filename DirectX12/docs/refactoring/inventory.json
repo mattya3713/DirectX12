@@ -6798,6 +6798,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h#ePrimitiveShape",
       "files": [
+        "DirectX12/Tools/Tests/LevelDataFileTest.cpp",
         "DirectX12/SourceCode/00_Game/00_Scene/Level/LevelData.h"
       ],
       "declarations": [
@@ -6807,6 +6808,7 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
+        "All four shape names and enum ordinals round-trip through JSON in standalone Debug/Release tests.",
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
         "Primitive JSON sphere parse and serialization fixture passed",
         "Existing shape ordinals 0-3 and int representation retained; BOM and diff check passed"

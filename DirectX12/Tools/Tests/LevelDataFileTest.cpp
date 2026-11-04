@@ -1,5 +1,7 @@
 ﻿#include "00_Game/00_Scene/Level/LevelData.h"
 
+#include <array>
+
 int main(int argc, char** argv)
 {
 	if (argc != 2) { return 1; }
@@ -26,5 +28,14 @@ int main(int argc, char** argv)
 	}
 	const LevelDesc invalid_loaded = LevelData::LoadFromFile(file);
 	if (!invalid_loaded.Objects.empty() || invalid_loaded.PlayerSpawn.HasValue) { return 7; }
+	// 図形の種類をJSONで往復する.
+	const std::array<const char*, 4> shape_names{ "Box", "Plane", "Sphere", "Cylinder" };
+	for (std::size_t i = 0; i < shape_names.size(); ++i) {
+		const nlohmann::json input = { { "Primitives", {{{ "Shape", shape_names[i] }}} } };
+		const LevelDesc shape_level = LevelData::Parse(input);
+		if (shape_level.Primitives.size() != 1 || static_cast<int>(shape_level.Primitives[0].Shape) != static_cast<int>(i)) { return 8; }
+		const auto serialized = LevelData::Serialize(shape_level);
+		if (serialized["Primitives"][0]["Shape"] != shape_names[i]) { return 9; }
+	}
 	return 0;
 }
