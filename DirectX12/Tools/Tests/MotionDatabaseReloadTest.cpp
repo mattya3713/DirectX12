@@ -38,6 +38,15 @@ int wmain(int argc, wchar_t** argv)
 	try { database.Load(path); } catch (const std::exception&) { return 5; }
 	if (database.GetClips().size() != 1 || database.GetClips()[0].Name != "second" ||
 		database.GetSamples().size() != 1 || database.GetSamples()[0].Clip != 0) { return 5; }
+	std::array<float, 32> query{};
+	database.SetTrajectory(query, 2.0f, 3.0f);
+	if (query[18] != 2.0f || query[19] != 3.0f || std::fabs(query[20] - 0.2f) > 0.0001f ||
+		std::fabs(query[21] - 0.3f) > 0.0001f || query[22] != 0.0f || query[23] != 1.0f) { return 8; }
+	const auto* sample{ database.Search(query, true) };
+	if (!sample || database.Cost(*sample, {}) != 0.0f || database.Cost(*sample, query) <= 0.0f ||
+		database.Search(query, false) || database.Nearest(0, 0.5f) != sample || database.Nearest(1, 0.0f)) { return 9; }
+	query[0] = std::numeric_limits<float>::quiet_NaN();
+	if (database.Search(query, true)) { return 10; }
 	data["sample_count"] = 2;
 	{
 		std::ofstream file{ path };

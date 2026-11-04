@@ -59,42 +59,78 @@ public:
 		pending.LoadData(Path);
 		*this = std::move(pending);
 	}
+	/**********************************************************
+	* @brief         : 検索条件に移動速度と予測軌道を設定する.
+	* @param[in,out] : Query 検索する特徴量.
+	* @param[in]     : X     モデル座標でのX速度.
+	* @param[in]     : Z     モデル座標でのZ速度.
+	**********************************************************/
 	void SetTrajectory(std::array<float, 32>& Query, float X, float Z) const noexcept
 	{
-		Query[18] = X; Query[19] = Z;
-		for (size_t i = 0; i < 3; ++i) {
-			Query[20 + i * 4] = X * m_Horizons[i]; Query[21 + i * 4] = Z * m_Horizons[i];
-			Query[22 + i * 4] = m_Forward[0]; Query[23 + i * 4] = m_Forward[1];
+		Query[18] = X;
+		Query[19] = Z;
+		for (size_t i{ 0 }; i < 3; ++i) {
+			Query[20 + i * 4] = X * m_Horizons[i];
+			Query[21 + i * 4] = Z * m_Horizons[i];
+			Query[22 + i * 4] = m_Forward[0];
+			Query[23 + i * 4] = m_Forward[1];
 		}
 	}
+
+	/**********************************************************
+	* @brief     : 検索条件とサンプルの差を計算する.
+	* @param[in] : Row   比較するサンプル.
+	* @param[in] : Query 検索する特徴量.
+	* @return    : 正規化した差の重み付き二乗和.
+	**********************************************************/
 	float Cost(const Sample& Row, const std::array<float, 32>& Query) const noexcept
 	{
-		float cost = 0;
-		for (size_t i = 0; i < 32; ++i) { const float d = (Row.Values[i] - Query[i]) / m_Scale[i]; cost += m_Weights[i] * d * d; }
+		float cost{ 0.0f };
+		for (size_t i{ 0 }; i < 32; ++i) {
+			const float difference{ (Row.Values[i] - Query[i]) / m_Scale[i] };
+			cost += m_Weights[i] * difference * difference;
+		}
 		return cost;
 	}
+
+	/**********************************************************
+	* @brief     : 特徴量が最も近いサンプルを探す.
+	* @param[in] : Query 検索する特徴量.
+	* @param[in] : Idle  待機モーションを探す場合はtrue.
+	* @return    : 該当サンプル. 見つからない場合はnullptr.
+	**********************************************************/
 	const Sample* Search(const std::array<float, 32>& Query, bool Idle) const noexcept
 	{
-		for (float v : Query) { if (!std::isfinite(v)) { return nullptr; } }
-		const Sample* p_best = nullptr; float best = std::numeric_limits<float>::max();
+		for (float value : Query) { if (!std::isfinite(value)) { return nullptr; } }
+		const Sample* p_best{ nullptr };
+		float best{ std::numeric_limits<float>::max() };
 		for (const Sample& row : m_Samples) {
 			if (m_Clips[row.Clip].Idle != Idle) { continue; }
 			// 再生直後に検索範囲の終端へ達する候補は避ける.
 			if (!Idle && row.Time + 0.15f > m_Clips[row.Clip].End) { continue; }
-			const float cost = Cost(row, Query);
+			const float cost{ Cost(row, Query) };
 			if (cost < best) { best = cost; p_best = &row; }
 		}
 		return p_best;
 	}
+
+	/**********************************************************
+	* @brief     : クリップ内で指定時刻に最も近いサンプルを探す.
+	* @param[in] : ClipIndex クリップ番号.
+	* @param[in] : Time      時刻(秒).
+	* @return    : 該当サンプル. 見つからない場合はnullptr.
+	**********************************************************/
 	const Sample* Nearest(int ClipIndex, float Time) const noexcept
 	{
-		const Sample* p_best = nullptr; float distance = std::numeric_limits<float>::max();
+		const Sample* p_best{ nullptr };
+		float distance{ std::numeric_limits<float>::max() };
 		for (const Sample& row : m_Samples) {
-			const float next = std::fabs(row.Time - Time);
+			const float next{ std::fabs(row.Time - Time) };
 			if (row.Clip == ClipIndex && next < distance) { p_best = &row; distance = next; }
 		}
 		return p_best;
 	}
+
 	const std::vector<Clip>& GetClips() const noexcept { return m_Clips; }
 	const std::vector<Sample>& GetSamples() const noexcept { return m_Samples; }
 	float GetPlayerScale() const noexcept { return m_PlayerScale; }
