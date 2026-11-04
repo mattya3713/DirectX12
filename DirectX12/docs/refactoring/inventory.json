@@ -441,11 +441,11 @@
         "Player"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
+      "verification": ["Reviewed Player header entry points and aligned paired movement, run-speed and debug getter/setter comments; header code unchanged and BOM verified."],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["Player implementation, collider lifetime, state transitions, remaining header conventions and gameplay behavior remain to be reviewed."]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h",

@@ -56,7 +56,7 @@ public:
 	bool TryGetAfterimageDebugSample(size_t Slot, unsigned int& Serial, DirectX::XMFLOAT3& Position,
 		float& Alpha, std::uint64_t& CpuPoseHash, std::uint64_t& UploadPoseHash) const noexcept;
 
-	// モデル正面のYawオフセット(度)を取得・設定する(デバッグパネルからの調整用).
+	// モデル正面のYawオフセットの設定(度).
 	float GetModelFrontOffsetDeg() const noexcept { return m_ModelFrontOffsetDeg; }
 	void  SetModelFrontOffsetDeg(float OffsetDeg) noexcept { m_ModelFrontOffsetDeg = OffsetDeg; }
 	void SetFootIKDebugEnabled(bool Enabled) noexcept { m_FootIKDebugEnabled = Enabled; }
@@ -68,27 +68,27 @@ public:
 
 public: // Getter・Setter.
 
-	// 現フレームの移動ベクトル(ワールド空間、Y成分は常に0).
+	// 移動ベクトルの設定(ワールド空間、Y成分は常に0).
 	const DirectX::XMFLOAT3& GetMoveVec() const noexcept { return m_MoveVec; }
 	void SetMoveVec(const DirectX::XMFLOAT3& MoveVec, PlayerAccess::MovementKey) noexcept { m_MoveVec = MoveVec; }
 
 	// ノックバック初速の取得(OnDamaged()が設定する. KnockBack StateがEnter時に受け取る).
 	const DirectX::XMFLOAT3& GetKnockBackVelocity() const noexcept { return m_KnockBackVelocity; }
 
-	// 走り移動速度(単位/秒)の取得・設定(有限の非負値だけ受理).
+	// 走り移動速度の設定(単位/秒、有限の非負値のみ).
 	float GetRunMoveSpeed() const noexcept { return m_RunMoveSpeed; }
 	void SetRunMoveSpeed(float Speed) noexcept { if (std::isfinite(Speed) && Speed >= 0.0f) { m_RunMoveSpeed = Speed; } }
 
 #if _DEBUG
-	// 走りアニメの自動連動の取得・設定(既定true. falseで手動倍率を使う).
+	// 走りアニメ速度の自動連動の設定(falseで手動倍率を使う).
 	bool IsRunAutoAnimSpeed() const noexcept { return m_IsRunAutoAnimSpeed; }
 	void SetRunAutoAnimSpeed(bool Enabled) noexcept { m_IsRunAutoAnimSpeed = Enabled; }
 
-	// 走りアニメの手動倍率の取得・設定(正の有限値だけ受理).
+	// 走りアニメの手動倍率の設定(正の有限値のみ).
 	float GetRunManualAnimSpeed() const noexcept { return m_RunManualAnimSpeed; }
 	void SetRunManualAnimSpeed(float Speed) noexcept { if (std::isfinite(Speed) && Speed > 0.0f) { m_RunManualAnimSpeed = Speed; } }
 
-	// Runが最後に適用した再生倍率の取得(表示用).
+	// 走りアニメの適用倍率の設定(デバッグ表示用).
 	float GetDebugRunAnimSpeed() const noexcept { return m_DebugRunAnimSpeed; }
 	void SetDebugRunAnimSpeed(float Speed) noexcept { m_DebugRunAnimSpeed = Speed; }
 	const PlayerState::Combat* GetDebugCombatState() const noexcept;
