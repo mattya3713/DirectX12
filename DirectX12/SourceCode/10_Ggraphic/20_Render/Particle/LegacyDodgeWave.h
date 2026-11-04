@@ -8,6 +8,11 @@
 #include <cstddef>
 #include <limits>
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/02.
+* @brief     : 回避時の波形エフェクトを生成する.
+**********************************************************************************/
 class LegacyDodgeWave final
 {
 public:
@@ -16,6 +21,23 @@ public:
 	static constexpr std::size_t kMaxQuads = kParents * 3 * kSectors * 2;
 	static constexpr std::size_t kMaxVertices = kMaxQuads * 4;
 
+	LegacyDodgeWave() noexcept
+		: m_Start    {}
+		, m_Target   {}
+		, m_Scale    { 0.0f }
+		, m_Yaw      { 0.0f }
+		, m_Elapsed  { 0.0 }
+		, m_IsActive { false }
+	{
+	}
+
+	/**********************************************************
+	* @brief     : 回避波形の生成を開始する.
+	* @param[in] : StartPosition 開始位置.
+	* @param[in] : Target        移動先.
+	* @param[in] : EffectScale   エフェクトの大きさ.
+	* @return    : 開始できた場合はtrue.
+	**********************************************************/
 	bool Start(const DirectX::XMFLOAT3& StartPosition, const DirectX::XMFLOAT3& Target, float EffectScale) noexcept
 	{
 		Clear();
@@ -43,6 +65,7 @@ public:
 		return true;
 	}
 
+	// 経過時間を進める.
 	void Update(float DeltaTime) noexcept
 	{
 		if (!m_IsActive || !std::isfinite(DeltaTime) || DeltaTime <= 0.0f)
@@ -64,6 +87,7 @@ public:
 
 	bool IsActive() const noexcept { return m_IsActive; }
 
+	// 描画する四角形の数を取得する.
 	std::size_t CountQuads() const noexcept
 	{
 		if (!m_IsActive)
@@ -78,6 +102,13 @@ public:
 		return count;
 	}
 
+	/**********************************************************
+	* @brief      : 描画用の頂点を書き出す.
+	* @param[out] : Positions 頂点位置の出力先.
+	* @param[out] : Uvs       UVの出力先.
+	* @param[out] : Colors    色の出力先.
+	* @return     : 書き出した頂点数.
+	**********************************************************/
 	std::size_t WriteQuads(std::span<DirectX::XMFLOAT3> Positions,
 		std::span<DirectX::XMFLOAT2> Uvs, std::span<DirectX::XMFLOAT4> Colors) const noexcept
 	{
@@ -85,14 +116,14 @@ public:
 		if (required == 0 || Positions.size() < required || Uvs.size() < required || Colors.size() < required)
 			return 0;
 		const DirectX::XMMATRIX yaw = DirectX::XMMatrixRotationY(m_Yaw);
-		DirectX::XMFLOAT3 offset;
+		DirectX::XMFLOAT3 offset{};
 		DirectX::XMStoreFloat3(&offset, DirectX::XMVector3TransformNormal(
 			DirectX::XMVectorSet(0.0f, 0.0f, -1.2f, 0.0f), yaw));
 		const std::array<DirectX::XMFLOAT3, 3> rotations{
 			DirectX::XMFLOAT3{ 90.0f, 0.0f, 0.0f },
 			DirectX::XMFLOAT3{ 31.0f, -86.6f, -77.6f },
 			DirectX::XMFLOAT3{ 31.0f, 86.6f, 81.5f } };
-		std::array<DirectX::XMMATRIX, 3> matrices;
+		std::array<DirectX::XMMATRIX, 3> matrices{};
 		for (std::size_t i = 0; i < rotations.size(); ++i) {
 			const auto& rotation = rotations[i];
 			matrices[i] = DirectX::XMMatrixMultiply(
@@ -129,7 +160,7 @@ public:
 							const std::size_t radial = band + (corner >= 2 ? 1 : 0);
 							const std::size_t edge = sector + ((corner == 1 || corner == 2) ? 1 : 0);
 							const double u = static_cast<double>(edge) / static_cast<double>(kSectors);
-							DirectX::XMFLOAT3 local;
+							DirectX::XMFLOAT3 local{};
 							DirectX::XMStoreFloat3(&local, DirectX::XMVector3TransformNormal(
 								DirectX::XMVectorSet(static_cast<float>(cosines[edge] * radii[radial]),
 									static_cast<float>(sines[edge] * radii[radial]), 0.0f, 0.0f), matrix));
@@ -149,6 +180,12 @@ public:
 		return written;
 	}
 
+	/**********************************************************
+	* @brief      : 波形の位置と残り時間を取得する.
+	* @param[out] : Center    現在位置.
+	* @param[out] : Remaining 残り時間(秒).
+	* @return     : 取得できた場合はtrue.
+	**********************************************************/
 	bool TryGetMotionSample(DirectX::XMFLOAT3& Center, float& Remaining) const noexcept
 	{
 		if (!m_IsActive || m_Elapsed >= 1.0)
@@ -178,10 +215,10 @@ private:
 			static_cast<double>(m_Start.y) + (static_cast<double>(m_Target.y) - m_Start.y) * t,
 			static_cast<double>(m_Start.z) + (static_cast<double>(m_Target.z) - m_Start.z) * t };
 	}
-	DirectX::XMFLOAT3 m_Start{};
-	DirectX::XMFLOAT3 m_Target{};
-	float m_Scale = 0.0f;
-	float m_Yaw = 0.0f;
-	double m_Elapsed = 0.0;
-	bool m_IsActive = false;
+	DirectX::XMFLOAT3 m_Start;    // 開始位置.
+	DirectX::XMFLOAT3 m_Target;   // 移動先.
+	float             m_Scale;    // 波形の大きさ.
+	float             m_Yaw;      // 波形の向き.
+	double            m_Elapsed;  // 経過時間(秒).
+	bool              m_IsActive; // 再生中か.
 };

@@ -3296,12 +3296,12 @@
       "declarations": [
         "LegacyDodgeWave"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "discovery": "Wave initialization, geometry generation and copy usage reviewed",
+      "status": "in_progress",
+      "reviewed_classes": ["LegacyDodgeWave"],
+      "verification": ["LegacyDodgeWaveTest checks inactive, invalid input, copy, output size and expiry; Debug/Release ClCompile"],
+      "commits": ["subject: 回避波形の初期化と説明を整理"],
+      "exceptions": ["Copy preserved for ParticleSystem::StartLegacyDodgeWave; GPU rendering and appearance not verified; private helper documentation remains to review"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/LegacyFinisherEffects.h",
