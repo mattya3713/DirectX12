@@ -538,18 +538,28 @@ namespace {
 
 	// ボーン名の参照は走査後に解決する.
 	// 名前付きMaterialは、参照より前に定義されている必要がある.
+	/**********************************************************
+	* @brief         : Xファイルの階層を読み込む.
+	* @param[in,out] : Tok             読込中の文字列.
+	* @param[in,out] : Ctx             解析したデータ.
+	* @param[in]     : ParentTransform 親の変換行列.
+	* @param[in]     : SelfBoneIndex   現在のボーン番号.
+	* @param[in]     : IsFrame         Frame内の読込か.
+	**********************************************************/
 	void ParseChildren(
 		Tokenizer& Tok,
 		ParseContext& Ctx,
 		const DirectX::XMMATRIX& ParentTransform,
-		int32_t SelfBoneIndex)
+		int32_t SelfBoneIndex,
+		bool IsFrame)
 	{
 		DirectX::XMMATRIX local_transform = DirectX::XMMatrixIdentity();
+		bool closed{ !IsFrame };
 
 		std::string token;
 		while (Tok.Next(token))
 		{
-			if (token == "}") { break; }
+			if (token == "}") { closed = true; break; }
 
 			if (token == "template")
 			{
@@ -593,7 +603,7 @@ namespace {
 					Ctx.Bones.push_back(std::move(bone));
 					child_bone_index = static_cast<int32_t>(Ctx.Bones.size()) - 1;
 				}
-				ParseChildren(Tok, Ctx, DirectX::XMMatrixMultiply(local_transform, ParentTransform), child_bone_index);
+				ParseChildren(Tok, Ctx, DirectX::XMMatrixMultiply(local_transform, ParentTransform), child_bone_index, true);
 			}
 			else if (block_name == "FrameTransformMatrix")
 			{
@@ -624,6 +634,8 @@ namespace {
 				Tok.SkipBlock();
 			}
 		}
+
+		if (!closed) { throw std::runtime_error("Unterminated frame in X file"); }
 
 		// このFrame(=SelfBoneIndex)のFrameTransformMatrixが見つかっていれば、対応するボーンへ反映する
 		// (子要素ループを抜けた後にまとめて反映することで、出現順に関わらず正しく設定される).
@@ -831,7 +843,7 @@ bool XParser::LoadSkeletal(const std::string& FilePath, Model::ModelData& OutDat
 
 	ParseContext ctx;
 	ctx.ModelDirPath = model_dir_path;
-	ParseChildren(tokenizer, ctx, DirectX::XMMatrixIdentity(), -1);
+	ParseChildren(tokenizer, ctx, DirectX::XMMatrixIdentity(), -1, false);
 
 	if (ctx.Meshes.empty())
 	{
