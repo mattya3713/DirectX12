@@ -9,10 +9,11 @@ class DirectX12;
 class PMXActor;
 class XActor;
 
-/**************************************************
-*	PMX用描画パイプラインクラス.
-*	担当：淵脇 未来
-**/
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2025/05/12.
+* @brief     : PMX用の描画パイプラインを管理する.
+**********************************************************************************/
 
 class PMXRenderer
 {
@@ -27,10 +28,10 @@ public:
 
 	void AddActor(std::shared_ptr<PMXActor> pActor);
 
-	// PMD用のパイプラインステートを取得.
+	// PMX用のパイプラインステートを取得.
 	ID3D12PipelineState* GetPipelineState();
 
-	// PMD用のルート署名を取得.
+	// PMX用のルート署名を取得.
 	ID3D12RootSignature* GetRootSignature();
 	
 	// デフォルトの透明テクスチャを取得.
@@ -59,26 +60,26 @@ private:
 	// ルートシグネチャ初期化.
 	void CreateRootSignature();
 
-	/*******************************************
-	* @brief	シェーダーのコンパイル.
-	* @param	ファイルパス.
-	* @param	エントリーポイント.
-	* @param	出力形式.
-	* @param	シェーダーブロブ(巨大バイナリ).
-	*******************************************/
+	/**********************************************************
+	* @brief     : シェーダーをコンパイル.
+	* @param[in] : FilePath   シェーダーファイルのパス.
+	* @param[in] : EntryPoint エントリーポイント.
+	* @param[in] : Target     シェーダーの種類とバージョン.
+	* @param[out]: ShaderBlob コンパイル結果.
+	* @return    : HRESULT    処理結果.
+	**********************************************************/
 	HRESULT CompileShaderFromFile(
 		const std::wstring& FilePath,
 		LPCSTR EntryPoint,
 		LPCSTR Target,
 		ID3DBlob** ShaderBlob);
 
-	/*******************************************
-	* @brief	事前コンパイル済みシェーダー(.cso)の読み込み(Releaseビルド用).
-	*            : ビルド時にfxc.exeで.hlsl→.csoへ変換したものをそのまま読むだけで、
-	*            : 実行時コンパイルもソース同梱も不要にする(配布物にシェーダーコードを含めないため).
-	* @param	ファイルパス(.cso).
-	* @param	シェーダーブロブ(巨大バイナリ).
-	*******************************************/
+	/**********************************************************
+	* @brief     : コンパイル済みシェーダーを読み込む.
+	* @param[in] : FilePath   csoファイルのパス.
+	* @param[out]: ShaderBlob 読み込み結果.
+	* @return    : HRESULT    処理結果.
+	**********************************************************/
 	HRESULT LoadCompiledShader(
 		const std::wstring& FilePath,
 		ID3DBlob** ShaderBlob);

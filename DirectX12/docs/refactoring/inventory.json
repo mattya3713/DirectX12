@@ -4080,11 +4080,11 @@
         "PMXRenderer"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
+      "status": "in_progress",
+      "reviewed_classes": ["PMXRenderer"],
+      "verification": ["Reviewed declarations, initialization and usage; comments aligned without code changes. Header compile /W4 /WX passed with explicit Windows, D3D and ComPtr prerequisites; code token and BOM comparison passed."],
       "commits": [],
-      "exceptions": []
+      "exceptions": ["PMXRenderer.cpp and X actor/mesh are excluded from the project build; real implementation compile, link and GPU rendering unverified.", "AddActor is empty despite Draw iterating m_pActors; no current active callsite found. Behavior retained pending legacy feature review.", "Default textures use raw COM pointers through creation/write paths; exception lifetime and WriteToSubresource resource state require separate GPU-safe review.", "Header depends on transitive Windows, D3D blob, string and ComPtr declarations; standalone check supplied these prerequisites."]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/90_Legacy/PMX/PMXStructHeader.h",
