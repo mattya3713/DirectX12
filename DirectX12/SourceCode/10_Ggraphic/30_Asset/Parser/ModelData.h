@@ -15,28 +15,36 @@
 
 namespace Model {
 
-	// GPUへ転送する頂点データ(全フォーマット共通レイアウト).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/03.
+	* @brief     : GPUへ転送する共通頂点データ.
+	**********************************************************************************/
 	struct Vertex
 	{
-		DirectX::XMFLOAT3 Position {};
-		DirectX::XMFLOAT3 Normal {};
-		DirectX::XMFLOAT2 UV {};
+		DirectX::XMFLOAT3 Position {}; // 頂点位置.
+		DirectX::XMFLOAT3 Normal {};   // 法線.
+		DirectX::XMFLOAT2 UV {};       // テクスチャ座標.
 
-		DirectX::XMFLOAT4 AdditionalUV[4] {};// 追加UV.
+		DirectX::XMFLOAT4 AdditionalUV[4] {}; // 追加UV.
 
 		uint32_t BoneIndices[4] {};			// 影響を受けるボーンのインデックス (最大4).
 		float BoneWeights[4] { 1.0f };		// 各ボーンのウェイト (合計で1.0fになるように正規化).
 
-		DirectX::XMFLOAT3 SDEF_C {};
-		DirectX::XMFLOAT3 SDEF_R0 {};
-		DirectX::XMFLOAT3 SDEF_R1 {};
-		float Edge{};
+		DirectX::XMFLOAT3 SDEF_C {};  // SDEF中心.
+		DirectX::XMFLOAT3 SDEF_R0 {}; // SDEF制御点0.
+		DirectX::XMFLOAT3 SDEF_R1 {}; // SDEF制御点1.
+		float Edge{};                 // 輪郭の倍率.
 	};
 
 	static constexpr size_t GPU_VERTEX_SIZE = sizeof(Vertex);
 	static constexpr size_t GPU_INDEX_SIZE  = sizeof(uint32_t);
 
-	// マテリアルが参照するテクスチャパス(アプリからの相対パス).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/03.
+* @brief     : マテリアルが参照するアプリ相対のテクスチャパス.
+	**********************************************************************************/
 	struct MaterialTextures
 	{
 		std::filesystem::path BaseTexture{};
@@ -47,7 +55,11 @@ namespace Model {
 		bool UseToonMap = false;
 	};
 
-	// ゲームが描画に使うマテリアルデータ.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/03.
+	* @brief     : 描画用マテリアルデータ.
+	**********************************************************************************/
 	struct Material
 	{
 		std::string        Name{};
@@ -59,7 +71,11 @@ namespace Model {
 		MaterialTextures   Textures{};
 	};
 
-	// GPUの定数バッファへ転送するマテリアルデータ.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/03.
+	* @brief     : GPUの定数バッファへ転送するマテリアルデータ.
+	**********************************************************************************/
 	struct MaterialForHLSL
 	{
 		DirectX::XMFLOAT4 Diffuse{};
@@ -72,7 +88,11 @@ namespace Model {
 
 	static constexpr size_t GPU_MATERIAL_SIZE = (sizeof(MaterialForHLSL) + 255) & ~255;
 
-	// ボーン階層データ(ゲームが実際に使う最小限の情報).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/03.
+	* @brief     : ボーン階層データ.
+	**********************************************************************************/
 	struct Bone
 	{
 		// 「親なし」を表すセンチネル値。PMXの符号ありIndex(-1=指定なし)を符号拡張した値と一致させる.
@@ -83,7 +103,11 @@ namespace Model {
 		uint32_t           ParentBoneIndex{ NoParentIndex };
 	};
 
-	// フォーマットを問わない、ゲームが使うモデルデータ一式.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/03.
+	* @brief     : 描画に使うモデルデータ一式.
+	**********************************************************************************/
 	struct ModelData
 	{
 		std::vector<Vertex>   Vertices;
