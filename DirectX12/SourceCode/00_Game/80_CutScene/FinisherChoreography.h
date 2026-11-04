@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstddef>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "00_Game/80_CutScene/CutSceneData.h"
@@ -760,7 +761,7 @@ namespace FinisherChoreography
 			const CutSceneTrack* candidate_track = find_player_track(candidate);
 			if (!candidate_track || !is_path_clear(*candidate_track)) { continue; }
 
-			InOutEvent = candidate;
+			InOutEvent = std::move(candidate);
 			return true;
 		}
 		return false;
