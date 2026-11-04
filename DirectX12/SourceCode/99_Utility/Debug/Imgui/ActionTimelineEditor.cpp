@@ -34,14 +34,21 @@ namespace {
 		       A.Windows == B.Windows;
 	}
 
-	// ドラッグ編集1回分を「編集前後のSettingsDataスナップショット」として記録するコマンド.
-	// (ベクタ再配置に強い全状態スナップショット方式. データは数フレーム分程度と小さい).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : タイムライン編集の取り消しと再実行.
+	* @pattern   : Command.
+	**********************************************************************************/
 	class TimelineStateCommand final : public IEditorCommand
 	{
 	public:
 		TimelineStateCommand(ActionTimelineEditor* pOwner, ActionTimelineEditor::SettingsData OldState,
 			ActionTimelineEditor::SettingsData NewState, const char* pLabel)
-			: m_pOwner(pOwner), m_OldState(OldState), m_NewState(NewState), m_Label(pLabel)
+			: m_pOwner  { pOwner }
+			, m_OldState{ std::move(OldState) }
+			, m_NewState{ std::move(NewState) }
+			, m_Label   { pLabel }
 		{
 		}
 
@@ -50,10 +57,10 @@ namespace {
 		const char* GetLabel() const override { return m_Label; }
 
 	private:
-		ActionTimelineEditor* const            m_pOwner;
-		const ActionTimelineEditor::SettingsData m_OldState;
-		const ActionTimelineEditor::SettingsData m_NewState;
-		const char* const                      m_Label;
+		ActionTimelineEditor* const m_pOwner; // 編集対象.
+		const ActionTimelineEditor::SettingsData m_OldState; // 編集前.
+		const ActionTimelineEditor::SettingsData m_NewState; // 編集後.
+		const char* const m_Label; // 操作名.
 	};
 }
 

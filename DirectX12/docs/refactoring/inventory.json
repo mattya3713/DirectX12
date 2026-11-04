@@ -4766,6 +4766,7 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
+        "TimelineStateCommand extracted class test preserves snapshots through execute/undo/redo; Debug ClCompile passed; allocation/performance not measured",
         "Timeline history commands retain owner pointer: editor copy/move explicitly deleted; compile-time ownership assertions and clamp tests pass Debug/optimized, game ClCompile Debug/Release passes",
         "Timeline selection order comment corrected to match existing loop; comments/whitespace comparison shows no code changes",
         "Implementation reordered to match declarations; full constructor and nine method definitions compared unchanged with HEAD; Debug ClCompile passed",
@@ -4774,7 +4775,7 @@
         "Class member defaults moved to constructor in declaration order; aggregate WindowParam/SettingsData defaults retained for brace initialization; Debug/Release ClCompile passed",
         "SaveSelected extracted harness passed Debug/optimized: 28 save cases, missing path and injected write failure preserve settings; actual JsonFileWriter used on success; ImGui not exercised",
         "Extracted actual load function test: valid file loads; wrong field type, malformed JSON and missing file preserve settings, selection and command history; UI selection rollback not exercised","Clamp boundary test reproduced pre-fix overshoot and passed Debug/Release after fix, including 0.1/0.3/3600 endpoints; game ClCompile passed"],
-      "commits": ["subject: タイムライン編集の所有関係を明確化", "subject: タイムライン操作のコメントを実装に合わせる", "subject: タイムライン編集の関数順を整理", "subject: タイムラインの一覧取得失敗を安全に扱う", "subject: タイムライン編集で読込と保存の失敗を表示", "subject: タイムライン編集の初期化と宣言順を整理", "subject: タイムライン保存失敗時に編集内容を保持"],
+      "commits": ["subject: タイムライン編集履歴のデータ受け渡しを整理", "subject: タイムライン編集の所有関係を明確化", "subject: タイムライン操作のコメントを実装に合わせる", "subject: タイムライン編集の関数順を整理", "subject: タイムラインの一覧取得失敗を安全に扱う", "subject: タイムライン編集で読込と保存の失敗を表示", "subject: タイムライン編集の初期化と宣言順を整理", "subject: タイムライン保存失敗時に編集内容を保持"],
       "exceptions": ["Legacy timeline save test requires byte-identical historical header and is stale for this change; save/load and real ImGui interaction need separate verification", "Aggregate data defaults retained for brace initialization; remaining declaration order, mid-iteration filesystem errors and interactive UI error feedback not tested"]
     },
     {
