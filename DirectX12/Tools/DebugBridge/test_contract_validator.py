@@ -31,6 +31,13 @@ class ContractValidatorTest(unittest.TestCase):
                 result = self.run_validator(directory)
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
 
+    def test_error_reports_first_invalid_field_and_reason(self):
+        message = {"protocolVersion": 1, "type": "response", "id": "x", "ok": False, "error": {}}
+        (self.root / "invalid.json").write_text(json.dumps(message), encoding="utf-8")
+        result = self.run_validator(self.root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("field 'error.code' - required when ok=false", result.stdout)
+
     def test_wrong_json_types_fail_without_exception(self):
         cases = [
             [],

@@ -29,8 +29,9 @@ namespace {
 
 	void Fail(ValidationResult& Result, const std::string& Field, const std::string& Message)
 	{
+		if (!Result.Ok) { return; }
 		Result.Ok = false;
-		if (Result.Field.empty()) { Result.Field = Field; }
+		Result.Field = Field;
 		Result.Message = Message;
 	}
 
