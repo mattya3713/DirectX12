@@ -771,6 +771,7 @@ bool XParser::Load(const std::string& FilePath, Model::ModelData& OutData)
 	return LoadSkeletal(FilePath, OutData, skeleton);
 }
 
+// モデルと骨格を読み込む.
 bool XParser::LoadSkeletal(const std::string& FilePath, Model::ModelData& OutData, XSkeleton::SkeletalData& OutSkeleton)
 {
 	std::ifstream file(FilePath, std::ios::binary);

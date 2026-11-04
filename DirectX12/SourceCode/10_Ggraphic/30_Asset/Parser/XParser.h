@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include"IModelParser.h"
-#include"../RuntimeModel/MMdl/MMdlSkeletonData.h"
+#include "IModelParser.h"
+#include "../RuntimeModel/MMdl/MMdlSkeletonData.h"
 
 /**********************************************************************************
 * @author    : mattya3713.
@@ -9,12 +9,25 @@
 * @brief     : テキスト形式の.xから共通メッシュと骨格を読み込む.
 **********************************************************************************/
 
-class XParser : public IModelParser
+class XParser final : public IModelParser
 {
 public:
-	// 骨格を出力しない読込口.
+	/**********************************************************
+	* @brief      : Xファイルからメッシュを読み込む.
+	* @param[in]  : FilePath 読み込むファイル.
+	* @param[out] : OutData  読み込んだモデルデータ.
+	* @return     : 読込に成功した場合はtrue.
+	* @throw      : std::runtime_error 開けない・ヘッダー不正・Meshなしの場合.
+	**********************************************************/
 	bool Load(const std::string& FilePath, Model::ModelData& OutData) override;
 
-	// ボーン階層・アニメーションクリップも合わせて取得する版.
+	/**********************************************************
+	* @brief      : Xファイルからメッシュと骨格を読み込む.
+	* @param[in]  : FilePath    読み込むファイル.
+	* @param[out] : OutData     読み込んだモデルデータ.
+	* @param[out] : OutSkeleton 読み込んだ骨格とアニメーション.
+	* @return     : 読込に成功した場合はtrue.
+	* @throw      : std::runtime_error 開けない・ヘッダー不正・Meshなしの場合.
+	**********************************************************/
 	bool LoadSkeletal(const std::string& FilePath, Model::ModelData& OutData, XSkeleton::SkeletalData& OutSkeleton);
 };
