@@ -14,6 +14,8 @@ class KeyInput final
 public:
 	KeyInput();
 	~KeyInput() = default;
+	KeyInput(const KeyInput&) = delete;
+	KeyInput& operator=(const KeyInput&) = delete;
 
 	// 更新.
 	static void Update();

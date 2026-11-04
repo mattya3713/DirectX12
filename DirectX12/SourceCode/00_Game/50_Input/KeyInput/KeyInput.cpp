@@ -21,7 +21,7 @@ void KeyInput::Update()
 	if (GetKeyboardState(p_instance->m_NowKeyState) == false) { return; }
 }
 
-// キー状態を判定.
+// キーの押下状態を判定.
 bool KeyInput::IsKeyPress(int Key)
 {
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
@@ -30,7 +30,7 @@ bool KeyInput::IsKeyPress(int Key)
 	return (p_instance->m_NowKeyState[Key] & 0x80) != 0;
 }
 
-// キー状態を判定.
+// 全キーの押下状態を判定.
 bool KeyInput::IsKeyPress(const std::vector<int>& KeyList)
 {
 	for (const auto& key : KeyList)
@@ -43,7 +43,7 @@ bool KeyInput::IsKeyPress(const std::vector<int>& KeyList)
 	return true;
 }
 
-// キー状態を判定.
+// キーを押した瞬間を判定.
 bool KeyInput::IsKeyDown(int Key)
 {
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
@@ -55,7 +55,7 @@ bool KeyInput::IsKeyDown(int Key)
 		(p_instance->m_OldKeyState[Key] & 0x80) == 0;
 }
 
-// キー状態を判定.
+// 同時押しの末尾キーを押した瞬間を判定.
 bool KeyInput::IsKeyDown(const std::vector<int>& KeyList)
 {
 	if (KeyList.empty() || IsKeyDown(KeyList.back()) == false) { return false; }
@@ -69,7 +69,7 @@ bool KeyInput::IsKeyDown(const std::vector<int>& KeyList)
 	return true;
 }
 
-// キー状態を判定.
+// キーを離した瞬間を判定.
 bool KeyInput::IsKeyUp(int Key)
 {
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
@@ -81,7 +81,7 @@ bool KeyInput::IsKeyUp(int Key)
 		(p_instance->m_OldKeyState[Key] & 0x80) != 0;
 }
 
-// キー状態を判定.
+// キーを押し続けているか判定.
 bool KeyInput::IsKeyRepeat(int Key)
 {
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
@@ -93,7 +93,7 @@ bool KeyInput::IsKeyRepeat(int Key)
 		(p_instance->m_OldKeyState[Key] & 0x80) != 0;
 }
 
-// キー状態を判定.
+// 全キーを押し続けているか判定.
 bool KeyInput::IsKeyRepeat(const std::vector<int>& KeyList)
 {
 	for (const auto& key : KeyList)
