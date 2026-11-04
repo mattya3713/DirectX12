@@ -601,7 +601,6 @@ void Player::ChangeState(PlayerState::eID Id)
 		m_StateMachine.ChangeState(std::make_shared<PlayerState::KnockBack>(this));
 		break;
 
-	// 【仮実装】必殺技(骨格のみ. 正式実装は別Feature).
 	case PlayerState::eID::SpecialMove:
 		m_StateMachine.ChangeState(std::make_shared<PlayerState::SpecialMove>(this));
 		break;
@@ -610,6 +609,7 @@ void Player::ChangeState(PlayerState::eID Id)
 		return;
 	}
 
+	// Enter後に遷移前後のステートを記録する.
 	m_IsRunAttackFootClearance = (previous == PlayerState::eID::Run && Id == PlayerState::eID::AttackCombo_0);
 	m_IsIdleRunFootClearance = (previous == PlayerState::eID::Idle && Id == PlayerState::eID::Run);
 	m_IsRunIdleFootClearance = (previous == PlayerState::eID::Run && Id == PlayerState::eID::Idle);
