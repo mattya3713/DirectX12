@@ -324,8 +324,6 @@ void MmdlRenderer::CreateGraphicsPipelineForPMX() {
 
 	MyComPtr<ID3DBlob> VSBlob(nullptr);		// 頂点シェーダーのブロブ.
 	MyComPtr<ID3DBlob> PSBlob(nullptr);		// ピクセルシェーダーのブロブ.
-	MyComPtr<ID3DBlob> ErrerBlob(nullptr);	// エラーのブロブ.
-	HRESULT   result = S_OK;
 
 	// シェーダーの読み込み.
 	// Debug: .hlslソースを実行時コンパイル(編集して即実行できるように).
@@ -394,8 +392,6 @@ void MmdlRenderer::CreateGraphicsPipelineForPMX() {
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC transparentPipeline = GraphicPipeLine;
 	transparentPipeline.BlendState.RenderTarget[0] = transparencyBlendDesc;
 	transparentPipeline.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
-	GraphicPipeLine.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
-
 	MyAssert::IsFailed(
 		_T("グラフィックパイプラインの作成"),
 		&ID3D12Device::CreateGraphicsPipelineState, m_pDx12.GetDevice(),
