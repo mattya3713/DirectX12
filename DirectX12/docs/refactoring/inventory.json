@@ -443,7 +443,7 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Reviewed Player header entry points and aligned paired movement, run-speed and debug getter/setter comments; header code unchanged and BOM verified."],
+      "verification": ["Consolidated three clearance environment flag readers; 20 mock length/value combinations matched previous return and warning behavior, Debug/Release game ClCompile passed. Gameplay not run.", "Reviewed Player header entry points and aligned paired movement, run-speed and debug getter/setter comments; header code unchanged and BOM verified."],
       "commits": [],
       "exceptions": ["Player implementation, collider lifetime, state transitions, remaining header conventions and gameplay behavior remain to be reviewed."]
     },
