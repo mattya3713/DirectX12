@@ -32,7 +32,7 @@ namespace VMD {
     struct MotionData
     {
         Header header;
-        std::map<std::string, std::vector<BoneFrame>> BoneKeyFrames;    // ボーン名 -> そのボーンの全キーフレーム.
+        std::map<std::string, std::vector<BoneFrame>> BoneKeyFrames;    // UTF-8ボーン名とキーフレーム.
         std::map<std::string, std::vector<MorphFrame>> MorphKeyFrames;  // モーフ名 -> そのモーフの全キーフレーム.
         // 必要に応じてIK, Camera, Light等のフレームも追加.
     };

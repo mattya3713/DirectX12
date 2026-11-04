@@ -107,8 +107,9 @@ private:
 	* @param[in]  : fp           読込中のファイル.
 	* @param[out] : OutString    読み込んだ文字列.
 	* @param[in]  : EncodingType ファイル内の文字コード.
+	* @param[in]  : BoneName     ボーン名をUTF-8へ変換する場合はtrue.
 	**********************************************************/
-	void ReadString(FILE* fp, std::string& OutString, PMX::TextEncodingType EncodingType);
+	void ReadString(FILE* fp, std::string& OutString, PMX::TextEncodingType EncodingType, bool BoneName = false);
 
 private:
 	bool m_HasUnsupportedSdef; // SDEF頂点を検出したか.

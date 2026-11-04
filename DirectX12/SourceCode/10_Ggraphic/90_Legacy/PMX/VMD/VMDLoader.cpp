@@ -1,7 +1,28 @@
 ﻿#include "stdafx.h"
 #include "VMDLoader.h"
+#include <Windows.h>
 
 namespace {
+    std::string BoneNameToUtf8(const char* name)
+    {
+        const std::string source{ name };
+        if (source.empty()) { return {}; }
+        const int size = static_cast<int>(source.size());
+        const int wide_size = MultiByteToWideChar(932, MB_ERR_INVALID_CHARS, source.data(), size, nullptr, 0);
+        if (wide_size <= 0) { throw std::runtime_error("Invalid VMD bone name"); }
+        std::wstring wide(static_cast<size_t>(wide_size), L'\0');
+        if (MultiByteToWideChar(932, MB_ERR_INVALID_CHARS, source.data(), size, wide.data(), wide_size) != wide_size) {
+            throw std::runtime_error("Cannot decode VMD bone name");
+        }
+        const int bytes = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide.data(), wide_size, nullptr, 0, nullptr, nullptr);
+        if (bytes <= 0) { throw std::runtime_error("Cannot convert VMD bone name"); }
+        std::string utf8(static_cast<size_t>(bytes), '\0');
+        if (WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide.data(), wide_size, utf8.data(), bytes, nullptr, nullptr) != bytes) {
+            throw std::runtime_error("Cannot convert VMD bone name");
+        }
+        return utf8;
+    }
+
     void ReadExact(std::ifstream& ifs, void* buffer, std::streamsize size, const char* error)
     {
         if (!ifs.read(static_cast<char*>(buffer), size)) {
@@ -44,7 +65,7 @@ VMD::MotionData VMDLoader::Load(const std::string& filepath)
             ReadExact(ifs, boneFrame.Interpolation, sizeof(boneFrame.Interpolation), "Failed to read bone interpolation data.");
 
             // ボーン名を使ってマップに格納.
-            motionData.BoneKeyFrames[std::string(boneFrame.BoneName)].push_back(boneFrame);
+            motionData.BoneKeyFrames[BoneNameToUtf8(boneFrame.BoneName)].push_back(boneFrame);
         }
 
         // モーフフレームの数を読み込み.

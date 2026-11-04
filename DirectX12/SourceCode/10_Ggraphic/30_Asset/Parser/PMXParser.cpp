@@ -2,6 +2,7 @@
 #include "99_Utility/String/FilePath/FilePath.h"
 
 #include <iterator>
+#include <limits>
 #include <memory>
 #include <stdexcept>
 #include <utility>
@@ -364,7 +365,7 @@ void PMXParser::ReadBones(FILE* fp, const PMX::Header& Header, Model::ModelData&
 		Model::Bone& bone = OutData.Bones[i];
 
 		std::string english_name;
-		ReadString(fp, bone.Name, Header.Encoding);
+		ReadString(fp, bone.Name, Header.Encoding, true);
 		ReadString(fp, english_name, Header.Encoding);
 
 		ReadExact(&bone.Position, sizeof(DirectX::XMFLOAT3), 1, fp);
@@ -491,7 +492,7 @@ uint32_t PMXParser::ReadAndCastSignedIndices(FILE* fp, uint8_t IndexSize)
 }
 
 // 文字列の読み込み.
-void PMXParser::ReadString(FILE* fp, std::string& OutString, PMX::TextEncodingType EncodingType)
+void PMXParser::ReadString(FILE* fp, std::string& OutString, PMX::TextEncodingType EncodingType, bool BoneName)
 {
 	uint32_t len;
 	ReadExact(&len, sizeof(uint32_t), 1, fp);
@@ -508,8 +509,21 @@ void PMXParser::ReadString(FILE* fp, std::string& OutString, PMX::TextEncodingTy
 
 	// UTF16.
 	if (EncodingType == PMX::TextEncodingType::UTF16) {
+		if (BoneName && (len % sizeof(char16_t) != 0 || len / sizeof(char16_t) > static_cast<size_t>((std::numeric_limits<int>::max)()))) {
+			throw std::runtime_error("Invalid PMX bone name length");
+		}
 		std::u16string utf16_source(reinterpret_cast<const char16_t*>(buffer.data()), len / sizeof(char16_t));
-		OutString = MyString::UTF16ToUTF8(utf16_source);
+		if (BoneName) {
+			const auto* wide = reinterpret_cast<const wchar_t*>(utf16_source.data());
+			const int count = static_cast<int>(utf16_source.size());
+			const int bytes = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide, count, nullptr, 0, nullptr, nullptr);
+			if (bytes <= 0) { throw std::runtime_error("Invalid PMX bone name"); }
+			OutString.resize(static_cast<size_t>(bytes));
+			if (WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide, count, OutString.data(), bytes, nullptr, nullptr) != bytes) {
+				throw std::runtime_error("Cannot convert PMX bone name");
+			}
+		}
+		else { OutString = MyString::UTF16ToUTF8(utf16_source); }
 	}
 	// UTF8.
 	else {
