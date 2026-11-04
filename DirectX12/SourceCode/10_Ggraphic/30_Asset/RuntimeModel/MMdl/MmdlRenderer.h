@@ -20,31 +20,30 @@ public:
 	MmdlRenderer& operator=(const MmdlRenderer&) = delete;
 	void BeforDraw();
 
-	// PMD用のパイプラインステートを取得.
-	ID3D12PipelineState* GetPipelineState() const noexcept;
-	// 半透明マテリアル用のパイプラインステートを取得.
-	ID3D12PipelineState* GetTransparentPipelineState() const noexcept;
-
-	// PMD用のルート署名を取得.
-	ID3D12RootSignature* GetRootSignature() const noexcept;
-
-	// シャドウ深度パスを開始する(光源視点への描画設定+シャドウマップのクリア).
+	// シャドウ深度パスを開始する.
 	void BeginShadowPass();
-	// シャドウ深度パスを終了する(シャドウマップをSRV状態へ遷移しメインパスのレンダーターゲットを復帰させる).
+	// シャドウマップを読み込み用に戻し、描画先を復帰する.
 	void EndShadowPass();
+
 	// 描画デバイスの設定.
 	DirectX12& GetDirectX12() const noexcept { return m_pDx12; }
+	// 描画パイプラインの設定.
+	ID3D12PipelineState* GetPipelineState() const noexcept;
+	// 半透明描画パイプラインの設定.
+	ID3D12PipelineState* GetTransparentPipelineState() const noexcept;
+	// ルート署名の設定.
+	ID3D12RootSignature* GetRootSignature() const noexcept;
+	// シャドウパス状態の設定.
 	bool IsShadowPassActive() const noexcept { return m_IsShadowPass; }
-	// シャドウマップテクスチャの取得(Actorがピクセルシェーダー用SRVを作るのに使う. 未初期化時はnullptr).
+	// シャドウマップの設定.
 	ID3D12Resource* GetShadowMapResource() const noexcept { return m_pShadowMap.Get(); }
-	
-	// デフォルトの透明テクスチャを取得.
+	// 透明テクスチャの設定.
 	const MyComPtr<ID3D12Resource>& GetAlphaTex() const noexcept;
-	// デフォルトの白テクスチャを取得.
+	// 白テクスチャの設定.
 	const MyComPtr<ID3D12Resource>& GetWhiteTex() const noexcept;
-	// デフォルトの黒テクスチャを取得.
+	// 黒テクスチャの設定.
 	const MyComPtr<ID3D12Resource>& GetBlackTex() const noexcept;
-	// デフォルトの白<->黒テクスチャを取得.
+	// グラデーションテクスチャの設定.
 	const MyComPtr<ID3D12Resource>& GetGradTex() const noexcept;
 
 private:
