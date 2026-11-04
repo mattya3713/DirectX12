@@ -23,7 +23,7 @@ bool PostProcessPipeline::Create(DirectX12& Dx12)
 
 	CreateRootSignatureAndPso();
 
-	m_pWhiteTex = MyComPtr<ID3D12Resource>(CreateWhiteTexture());
+	m_pWhiteTex = CreateWhiteTexture();
 	if (!m_pWhiteTex) { return false; }
 
 	return true;
@@ -61,7 +61,7 @@ void PostProcessPipeline::Update(float DeltaTime) noexcept
 	}
 }
 
-ID3D12Resource* PostProcessPipeline::CreateWhiteTexture()
+MyComPtr<ID3D12Resource> PostProcessPipeline::CreateWhiteTexture()
 {
 	constexpr UINT tex_size = 4;
 
@@ -70,18 +70,18 @@ ID3D12Resource* PostProcessPipeline::CreateWhiteTexture()
 	const auto heap_prop = CD3DX12_HEAP_PROPERTIES(
 		D3D12_CPU_PAGE_PROPERTY_WRITE_BACK, D3D12_MEMORY_POOL_L0);
 
-	ID3D12Resource* buffer = nullptr;
+	MyComPtr<ID3D12Resource> buffer{};
 	MyAssert::IsFailed(_T("PostProcess: 白テクスチャの作成"),
 		&ID3D12Device::CreateCommittedResource, m_pDx12->GetDevice().Get(),
 		&heap_prop, D3D12_HEAP_FLAG_NONE, &resource_desc,
 		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, nullptr,
-		IID_PPV_ARGS(&buffer));
+		IID_PPV_ARGS(buffer.ReleaseAndGetAddressOf()));
 
 	std::vector<unsigned char> data(tex_size * tex_size * 4);
-	std::fill(data.begin(), data.end(), 0xff);
+	std::fill(data.begin(), data.end(), static_cast<unsigned char>(0xff));
 
 	MyAssert::IsFailed(_T("PostProcess: テクスチャを白で塗りつぶし"),
-		&ID3D12Resource::WriteToSubresource, buffer,
+		&ID3D12Resource::WriteToSubresource, buffer.Get(),
 		0, nullptr, static_cast<void*>(data.data()),
 		static_cast<UINT>(tex_size) * 4, static_cast<UINT>(data.size()));
 
@@ -507,13 +507,13 @@ void PostProcessPipeline::Apply()
 
 HRESULT PostProcessPipeline::CompileShaderFromFile(const std::wstring& FilePath, LPCSTR EntryPoint, LPCSTR Target, ID3DBlob** ShaderBlob)
 {
-	ID3DBlob* error_blob = nullptr;
+	MyComPtr<ID3DBlob> error_blob{};
 	HRESULT result = D3DCompileFromFile(
 		FilePath.c_str(), nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE,
 		EntryPoint, Target, D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION, 0,
-		ShaderBlob, &error_blob);
+		ShaderBlob, error_blob.ReleaseAndGetAddressOf());
 
-	MyAssert::ErrorBlob(result, error_blob);
+	MyAssert::ErrorBlob(result, FAILED(result) ? error_blob.Detach() : nullptr);
 
 	return result;
 }

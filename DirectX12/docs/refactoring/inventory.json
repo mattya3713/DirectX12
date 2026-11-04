@@ -3388,6 +3388,7 @@
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h",
       "files": [
+        "DirectX12/Tools/Tests/RunPostProcessResourceTest.ps1",
         "DirectX12/SourceCode/10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h",
         "DirectX12/SourceCode/10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.cpp"
       ],
@@ -3395,11 +3396,11 @@
         "PostProcessPipeline"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": ["White texture and shader diagnostics ownership fixed; fake-device tests cover data, reference count and write/compiler failure in Debug/Release; both ClCompile passed. GPU runtime unverified."],
+      "commits": ["subject: ポスト処理の資源所有権を修正"],
+      "exceptions": ["Remaining API, initialization and GPU resource lifetime review pending; real GPU execution unverified."]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Primitive/PrimitiveMeshRenderer.h",

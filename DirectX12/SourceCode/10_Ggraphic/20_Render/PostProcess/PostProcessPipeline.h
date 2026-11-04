@@ -3,7 +3,7 @@
 #include <d3d12.h>
 
 /**********************************************************************************
-* @author    : 朱雀 (Suzaku / 閃斬 Production Loop Coder).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : ポストプロセスパイプライン(Bloom).
 *            : オフスクリーンのシーンカラー(BeginDraw(true)で描画される
@@ -44,7 +44,7 @@ private:
 	void CreateIntermediateTargets(UINT Width, UINT Height);
 
 	// 未使用SRV用の白テクスチャを作成する.
-	ID3D12Resource* CreateWhiteTexture();
+	MyComPtr<ID3D12Resource> CreateWhiteTexture();
 
 	// シェーダーのコンパイル(Debug: .hlslを実行時コンパイル. Release: .csoを読む).
 	HRESULT CompileShaderFromFile(const std::wstring& FilePath, LPCSTR EntryPoint, LPCSTR Target, ID3DBlob** ShaderBlob);
