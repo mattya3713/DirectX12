@@ -61,10 +61,12 @@ MmdlRenderer::MmdlRenderer(DirectX12& dx12)
 }
 
 
+// 終了.
 MmdlRenderer::~MmdlRenderer()
 {
 }
 
+// モデル描画の準備.
 void MmdlRenderer::BeforDraw()
 {
 	auto cmdList = m_pDx12.GetCommandList();
@@ -222,6 +224,7 @@ MyComPtr<ID3D12Resource> MmdlRenderer::CreateDefaultTexture(size_t Width, size_t
 	return Buffer;
 }
 
+// 透明テクスチャの作成.
 MyComPtr<ID3D12Resource> MmdlRenderer::CreateAlphaTexture()
 {
 	// テクスチャリソースの作成.
@@ -269,6 +272,7 @@ MyComPtr<ID3D12Resource> MmdlRenderer::CreateWhiteTexture()
 	return WhiteBuff;
 }
 
+// 黒テクスチャの作成.
 MyComPtr<ID3D12Resource> MmdlRenderer::CreateBlackTexture()
 {
 	// テクスチャリソースの作成.
@@ -289,6 +293,7 @@ MyComPtr<ID3D12Resource> MmdlRenderer::CreateBlackTexture()
 	return BlackBuff;
 }
 
+// グラデーションテクスチャの作成.
 MyComPtr<ID3D12Resource> MmdlRenderer::CreateGrayGradationTexture()
 {
 	MyComPtr<ID3D12Resource> GradBuff = CreateDefaultTexture(4, 256);
@@ -563,38 +568,43 @@ HRESULT MmdlRenderer::LoadCompiledShader(
 	return S_OK;
 }
 
-// PMD用のパイプラインステートを取得.
+// 描画パイプラインの取得.
 ID3D12PipelineState* MmdlRenderer::GetPipelineState() const noexcept
 {
 	return m_pPipelineState.Get();
 }
 
+// 半透明描画パイプラインの取得.
 ID3D12PipelineState* MmdlRenderer::GetTransparentPipelineState() const noexcept
 {
 	return m_pTransparentPipelineState.Get();
 }
 
-// PMD用のルート署名を取得.
+// ルート署名の取得.
 ID3D12RootSignature* MmdlRenderer::GetRootSignature() const noexcept
 {
 	return m_pRootSignature.Get();
 }
 
+// 透明テクスチャの取得.
 const MyComPtr<ID3D12Resource>& MmdlRenderer::GetAlphaTex() const noexcept
 {
 	return m_pAlphaTex;
 }
 
+// 白テクスチャの取得.
 const MyComPtr<ID3D12Resource>& MmdlRenderer::GetWhiteTex() const noexcept
 {
 	return m_pWhiteTex;
 }
 
+// 黒テクスチャの取得.
 const MyComPtr<ID3D12Resource>& MmdlRenderer::GetBlackTex() const noexcept
 {
 	return m_pBlackTex;
 }
 
+// グラデーションテクスチャの取得.
 const MyComPtr<ID3D12Resource>& MmdlRenderer::GetGradTex() const noexcept
 {
 	return m_pGradTex;
