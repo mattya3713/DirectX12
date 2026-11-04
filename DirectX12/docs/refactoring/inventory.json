@@ -6822,13 +6822,15 @@
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
         "CPU lint fixture checked invalid root and result counts",
-        "Validation conditions unchanged; BOM and diff check passed"
+        "LevelLintRobustnessTest reproduces spurious scale warning and string type exception before fixes; missing scale, invalid field types and negative scale pass in Debug/Release; project Debug/Release ClCompile passed",
+        "BOM and diff check passed"
       ],
       "commits": [
-        "4e5eba6"
+        "4e5eba6",
+        "subject: レベル検証の誤警告と型エラーを修正"
       ],
       "exceptions": [
-        "Editor runtime not verified"
+        "Editor runtime and full link not verified; other malformed input and filesystem error cases require review"
       ]
     },
     {

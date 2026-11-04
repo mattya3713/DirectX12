@@ -141,6 +141,7 @@ namespace {
 		float x = 0.0f, y = 0.0f, z = 0.0f;
 
 		for (const char* key : { "Position", "RotationDeg", "Scale" }) {
+			if (!Entry.contains(key)) { continue; }
 			std::string reason{};
 			if (!GetVec3(Entry, key, x, y, z, reason)) {
 				AddIssue(Report, true, BasePath + "." + key, reason);
@@ -180,8 +181,12 @@ inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 					continue;
 				}
 
-				const std::string mstc = entry.value("Mstc", std::string());
-				if (mstc.empty()) {
+				const bool mstc_is_string = !entry.contains("Mstc") || entry["Mstc"].is_string();
+				const std::string mstc = mstc_is_string ? entry.value("Mstc", std::string()) : std::string{};
+				if (!mstc_is_string) {
+					AddIssue(report, true, base + ".Mstc", "文字列である必要があります");
+				}
+				else if (mstc.empty()) {
 					// Parse段階で無視されるため、ここでは確実にデータ不備として通知する.
 					AddIssue(report, true, base + ".Mstc", "必須フィールド Mstc が空です(このエントリは読込時に破棄されます)");
 				}
@@ -213,16 +218,24 @@ inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 					continue;
 				}
 
-				const std::string definition_id = entry.value("DefinitionId", std::string());
-				if (definition_id.empty()) {
+				const bool id_is_string = !entry.contains("DefinitionId") || entry["DefinitionId"].is_string();
+				const std::string definition_id = id_is_string ? entry.value("DefinitionId", std::string()) : std::string{};
+				if (!id_is_string) {
+					AddIssue(report, true, base + ".DefinitionId", "文字列である必要があります");
+				}
+				else if (definition_id.empty()) {
 					AddIssue(report, true, base + ".DefinitionId", "必須フィールド DefinitionId が空です(このエントリは読込時に破棄されます)");
 				}
 				else if (Options_.Catalog != nullptr && !Options_.Catalog->Contains(definition_id)) {
 					AddIssue(report, true, base + ".DefinitionId", "未登録の敵IDです: " + definition_id);
 				}
 
-				const std::string instance_name = entry.value("InstanceName", std::string());
-				if (!instance_name.empty()) {
+				const bool name_is_string = !entry.contains("InstanceName") || entry["InstanceName"].is_string();
+				const std::string instance_name = name_is_string ? entry.value("InstanceName", std::string()) : std::string{};
+				if (!name_is_string) {
+					AddIssue(report, true, base + ".InstanceName", "文字列である必要があります");
+				}
+				else if (!instance_name.empty()) {
 					if (used_names.contains(instance_name)) {
 						AddIssue(report, false, base + ".InstanceName",
 							"InstanceName が重複しています: " + instance_name + "(2体目以降は読込時に除外されます)");
