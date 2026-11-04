@@ -16,7 +16,7 @@
 class GameObject
 {
 public:
-	GameObject();
+	GameObject() noexcept;
 	virtual ~GameObject();
 
 	GameObject(const GameObject&)            = delete;

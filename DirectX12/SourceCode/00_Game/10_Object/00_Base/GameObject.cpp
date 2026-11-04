@@ -5,16 +5,14 @@
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 
 // 初期化.
-GameObject::GameObject()
+GameObject::GameObject() noexcept
 	: m_Transform { }
 	, m_Entity    { }
 {
 }
 
 // 終了.
-GameObject::~GameObject()
-{
-}
+GameObject::~GameObject() = default;
 
 // 更新.
 void GameObject::Update()

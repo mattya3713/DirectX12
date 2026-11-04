@@ -421,6 +421,7 @@
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; derived objects rebuilt",
         "ECS handle initialization remains default invalid, member order and rotation calculation for valid inputs retained",
         "GameObjectRotationTest checks ordinary turning, wraparound and invalid angle/speed/delta in Debug/Release; project Debug/Release ClCompile passed",
+        "Default constructor noexcept and empty virtual destructor defaulted; standalone type traits confirm nothrow member construction and virtual destructor; Debug/Release ClCompile passed.",
         "BOM and diff check passed; runtime not verified"
       ],
       "commits": [
