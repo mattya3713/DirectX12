@@ -43,6 +43,7 @@ MmdlResource::MmdlResource(const std::filesystem::path& FilePath)
 {
 }
 
+// CPUデータの公開.
 void MmdlResource::StoreCpuData(Model::ModelData ModelData, XSkeleton::SkeletalData Skeleton,
 	float LocalHeight, std::vector<RuntimeFormat::SkinSubmeshRole> SubmeshRoles,
 	float FrontCompositeOpacity, float FrontCompositeMaxDistance)
@@ -65,6 +66,7 @@ void MmdlResource::StoreCpuData(Model::ModelData ModelData, XSkeleton::SkeletalD
 	PublishCpuData(pending);
 }
 
+// 準備済みCPUデータの引き渡し.
 void MmdlResource::PublishCpuData(MmdlResource& Source) noexcept
 {
 	static_assert(std::is_nothrow_move_assignable<Model::ModelData>::value, "ModelDataのmoveは失敗しない想定.");
@@ -91,6 +93,7 @@ void MmdlResource::PublishCpuData(MmdlResource& Source) noexcept
 	m_IsCpuReady.store(true, std::memory_order_release);
 }
 
+// GPUリソースの共有.
 void MmdlResource::StoreGpuResources(MyComPtr<ID3D12Resource> VertexBuffer, MyComPtr<ID3D12Resource> IndexBuffer,
 	MyComPtr<ID3D12Resource> MaterialBuffer, std::vector<MyComPtr<ID3D12Resource>> BaseTextureResources,
 	std::vector<MyComPtr<ID3D12Resource>> ToonTextureResources,
@@ -107,6 +110,7 @@ void MmdlResource::StoreGpuResources(MyComPtr<ID3D12Resource> VertexBuffer, MyCo
 	m_PreparedTextures.clear();
 }
 
+// モデルファイルの読み込み.
 void MmdlResource::LoadFromFiles()
 {
 	std::lock_guard<std::mutex> lock{ m_CpuMutex };
@@ -117,6 +121,7 @@ void MmdlResource::LoadFromFiles()
 	PublishCpuData(pending);
 }
 
+// CPUデータの読み込み.
 void MmdlResource::LoadCpuDataFromFiles()
 {
 	RuntimeFormat::MsknData mskn{};
@@ -333,6 +338,7 @@ namespace {
 
 } // namespace
 
+// テクスチャの先読み.
 void MmdlResource::PrepareTextures()
 {
 	ScopedComApartment apartment;
@@ -386,12 +392,14 @@ void MmdlResource::PrepareTextures()
 	}
 }
 
+// 先読みしたテクスチャの検索.
 const CpuTextureData* MmdlResource::FindPreparedTexture(const std::string& Path) const noexcept
 {
 	const auto found = m_PreparedTextures.find(Path);
 	return found != m_PreparedTextures.end() ? found->second.get() : nullptr;
 }
 
+// モーションデータベースの準備.
 void MmdlResource::PrepareMotionDatabase()
 {
 	m_spMotionDatabase.reset();
@@ -411,6 +419,7 @@ void MmdlResource::PrepareMotionDatabase()
 	}
 }
 
+// 準備済みの靴底頂点を検索.
 const std::vector<int>* MmdlResource::FindPreparedStopSoleVertices(int Side, int Ankle, int Toe) const noexcept
 {
 	// 公開前の配列は読まない.
@@ -421,6 +430,7 @@ const std::vector<int>* MmdlResource::FindPreparedStopSoleVertices(int Side, int
 	return &m_StopSoleVertices[Side];
 }
 
+// 靴底頂点の選択.
 void MmdlResource::PrepareStopSoleSelection() noexcept
 {
 	if (!IsStopSoleCpuPrepareEnabled()) { return; }
