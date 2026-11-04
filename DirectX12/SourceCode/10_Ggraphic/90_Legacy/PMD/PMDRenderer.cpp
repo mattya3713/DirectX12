@@ -9,7 +9,14 @@
 
 constexpr size_t PMDTexWide = 4;
 
-PMDRenderer::PMDRenderer(DirectX12& dx12):m_pDx12(dx12)
+// 初期化.
+PMDRenderer::PMDRenderer(DirectX12& dx12)
+	: m_pDx12         { dx12 }
+	, m_pPipelineState {}
+	, m_pRootSignature {}
+	, m_pWhiteTex      {}
+	, m_pBlackTex      {}
+	, m_pGradTex       {}
 {
 	CreateRootSignature();
 	CreateGraphicsPipelineForPMD();
@@ -237,13 +244,13 @@ HRESULT PMDRenderer::CompileShaderFromFile(
 }
 
 // PMD用のパイプラインステートを取得.
-ID3D12PipelineState* PMDRenderer::GetPipelineState()
+ID3D12PipelineState* PMDRenderer::GetPipelineState() const noexcept
 {
 	return m_pPipelineState.Get();
 }
 
 // PMD用のルート署名を取得.
-ID3D12RootSignature* PMDRenderer::GetRootSignature() 
+ID3D12RootSignature* PMDRenderer::GetRootSignature() const noexcept
 {
 	return m_pRootSignature.Get();
 }

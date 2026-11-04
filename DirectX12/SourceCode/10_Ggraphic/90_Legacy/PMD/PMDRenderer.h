@@ -3,30 +3,42 @@
 #include<cstddef>
 #include<d3d12.h>
 #include "99_Utility/ComPtr/ComPtr.h"
-#include<vector>
-#include<memory>
+#include<string>
 
 // 前方宣言.
 class DirectX12;
 class PMDActor;
 
-class PMDRenderer
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2024/11/07.
+* @brief     : PMDモデルの描画リソースを管理する.
+**********************************************************************************/
+class PMDRenderer final
 {
-	friend PMDActor;
+	friend class PMDActor;
 public:
-	PMDRenderer(DirectX12& dx12);
+	// 描画リソースを作成する.
+	explicit PMDRenderer(DirectX12& dx12);
 	~PMDRenderer();
+	PMDRenderer(const PMDRenderer&) = delete;
+	PMDRenderer& operator=(const PMDRenderer&) = delete;
 	void Update();
 	void Draw();
 
 	// PMD用のパイプラインステートを取得.
-	ID3D12PipelineState* GetPipelineState();
+	ID3D12PipelineState* GetPipelineState() const noexcept;
 
 	// PMD用のルート署名を取得.
-	ID3D12RootSignature* GetRootSignature();
+	ID3D12RootSignature* GetRootSignature() const noexcept;
 
 private:
-	// テクスチャの汎用素材を作成.
+	/**********************************************************
+	* @brief     : 代替テクスチャ用リソースを作成する.
+	* @param[in] : Width  幅.
+	* @param[in] : Height 高さ.
+	* @return    : 作成したリソース.
+	**********************************************************/
 	MyComPtr<ID3D12Resource> CreateDefaultTexture(size_t Width, size_t Height);
 	// 白テクスチャの生成.
 	MyComPtr<ID3D12Resource> CreateWhiteTexture();
@@ -40,13 +52,14 @@ private:
 	// ルートシグネチャ初期化.
 	void CreateRootSignature();
 
-	/*******************************************
-	* @brief	シェーダーのコンパイル.
-	* @param	ファイルパス.
-	* @param	エントリーポイント.
-	* @param	出力形式.
-	* @param	シェーダーブロブ(巨大バイナリ).
-	*******************************************/
+	/**********************************************************
+	* @brief      : シェーダーをコンパイルする.
+	* @param[in]  : FilePath   シェーダーファイルのパス.
+	* @param[in]  : EntryPoint エントリーポイント.
+	* @param[in]  : Target     シェーダーモデル.
+	* @param[out] : ShaderBlob コンパイル結果.
+	* @return     : コンパイル結果.
+	**********************************************************/
 	HRESULT CompileShaderFromFile(
 		const std::wstring& FilePath,
 		LPCSTR EntryPoint,

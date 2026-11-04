@@ -3955,8 +3955,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Shader compile diagnostics blob owned on success and transferred to existing failure handler on error; mocked success/failure test and Debug/Release ClCompile passed", "Replaced null white/black/toon fallbacks with owned initialized textures; actual methods tested with mocked D3D for pixels, dimensions and failure cleanup in Debug/Release; Debug/Release ClCompile passed"],
-      "commits": ["subject: PMDシェーダー診断の参照管理を修正", "subject: PMDの代替テクスチャを生成"],
+      "verification": ["Renderer declaration updated for final/noncopyable and explicit initialization; no copy use found; getters const/noexcept; default texture/shader mock tests and Debug/Release ClCompile passed", "Shader compile diagnostics blob owned on success and transferred to existing failure handler on error; mocked success/failure test and Debug/Release ClCompile passed", "Replaced null white/black/toon fallbacks with owned initialized textures; actual methods tested with mocked D3D for pixels, dimensions and failure cleanup in Debug/Release; Debug/Release ClCompile passed"],
+      "commits": ["subject: PMD描画クラスの宣言を整理", "subject: PMDシェーダー診断の参照管理を修正", "subject: PMDの代替テクスチャを生成"],
       "exceptions": ["Actual GPU texture creation, rendering and visual appearance unverified; PMDActor Draw currently returns immediately; remaining renderer code requires review"]
     },
     {
