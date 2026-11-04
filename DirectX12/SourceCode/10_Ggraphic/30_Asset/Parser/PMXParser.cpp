@@ -432,6 +432,24 @@ void PMXParser::ReadBones(FILE* fp, const PMX::Header& Header, Model::ModelData&
 			}
 		}
 	}
+
+	// 親をたどり、ボーン階層の循環を検出する.
+	std::vector<uint8_t> visited(bone_num, 0);
+	for (uint32_t i = 0; i < bone_num; ++i) {
+		uint32_t current{ i };
+		while (current != Model::Bone::NoParentIndex && visited[current] == 0) {
+			visited[current] = 1;
+			current = OutData.Bones[current].ParentBoneIndex;
+		}
+		if (current != Model::Bone::NoParentIndex && visited[current] == 1) {
+			throw std::runtime_error("Cyclic PMX bone hierarchy");
+		}
+		current = i;
+		while (current != Model::Bone::NoParentIndex && visited[current] == 1) {
+			visited[current] = 2;
+			current = OutData.Bones[current].ParentBoneIndex;
+		}
+	}
 }
 
 // PMXバイナリからインデックスを読み込み、uint32_tに変換して返す.
