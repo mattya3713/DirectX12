@@ -1,13 +1,14 @@
 ﻿#pragma once
 
-#include<DirectXMath.h>
-#include<cstdint>
-#include<string>
-#include<vector>
+#include <DirectXMath.h>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace XSkeleton {
 
-	static constexpr int32_t NoParentIndex = -1;
+	static constexpr int32_t NO_PARENT_INDEX = -1;
 
 	/**********************************************************************************
 	* @author    : mattya3713.
@@ -16,8 +17,8 @@ namespace XSkeleton {
 	**********************************************************************************/
 	struct Bone
 	{
-		std::string Name;
-		int32_t ParentIndex = NoParentIndex;
+		std::string Name;                         // ボーン名.
+		int32_t     ParentIndex = NO_PARENT_INDEX; // 親ボーンの番号.
 
 		// 親ボーンからの相対変換(そのFrameのFrameTransformMatrix. バインドポーズ).
 		DirectX::XMFLOAT4X4 LocalBindMatrix { 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 };
@@ -43,8 +44,8 @@ namespace XSkeleton {
 	template<typename T>
 	struct TimedKey
 	{
-		uint32_t Time = 0;
-		T        Value {};
+		uint32_t Time = 0; // キーの時刻.
+		T        Value {}; // キーの値.
 	};
 
 	/**********************************************************************************
@@ -54,7 +55,7 @@ namespace XSkeleton {
 	**********************************************************************************/
 	struct BoneAnimation
 	{
-		int32_t BoneIndex = -1;
+		int32_t BoneIndex = -1; // 対象ボーンの番号.
 		std::vector<TimedKey<DirectX::XMFLOAT4>> RotationKeys; // クォータニオン(x,y,z,w).
 		std::vector<TimedKey<DirectX::XMFLOAT3>> ScaleKeys;
 		std::vector<TimedKey<DirectX::XMFLOAT3>> PositionKeys;
@@ -67,8 +68,8 @@ namespace XSkeleton {
 	**********************************************************************************/
 	struct AnimationClip
 	{
-		std::string Name;
-		std::vector<BoneAnimation> BoneAnimations;
+		std::string Name;                          // アニメーション名.
+		std::vector<BoneAnimation> BoneAnimations; // ボーンごとのキー列.
 		uint32_t MaxTime = 0; // 全キーの中の最大time(クリップの長さの目安. 単位はファイル依存の時間軸).
 	};
 
@@ -79,15 +80,15 @@ namespace XSkeleton {
 	**********************************************************************************/
 	struct SkeletalData
 	{
-		std::vector<Bone> Bones;
+		std::vector<Bone> Bones;         // ボーン階層.
 		std::vector<SkinSlot> SkinSlots; // 頂点のBoneIndicesが参照するスキニング行列.
-		std::vector<AnimationClip> Clips;
+		std::vector<AnimationClip> Clips; // アニメーション一覧.
 		uint32_t TicksPerSecond = 4800; // AnimTicksPerSecond(ファイルに無ければ既定値4800を使う).
 
 		// 名前からボーンの番号を探す.
 		int32_t FindBoneIndex(const std::string& Name) const noexcept
 		{
-			for (size_t i = 0; i < Bones.size(); ++i)
+			for (std::size_t i = 0; i < Bones.size(); ++i)
 			{
 				if (Bones[i].Name == Name) { return static_cast<int32_t>(i); }
 			}

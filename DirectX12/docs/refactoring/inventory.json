@@ -4085,12 +4085,12 @@
         "SkinSlot",
         "TimedKey"
       ],
-      "discovery": "Data roles, aggregate initialization and bone lookup reviewed; further style review required",
+      "discovery": "Data roles, aggregate initialization, bone lookup and parent sentinel reviewed; remaining field comments and legacy callers require review",
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["Non-comment code identical; standalone Debug header compile and missing bone lookup passed; project Debug/Release ClCompile does not compile these excluded legacy files"],
-      "commits": ["subject: Xモデル骨格データの説明を整理"],
-      "exceptions": ["Aggregate initializers retained; excluded XActor and XMesh callers not compiled; model rendering and link not verified"]
+      "commits": ["subject: Xモデル骨格データの説明を整理", "subject: Xモデル骨格の親番号と項目を整理"],
+      "exceptions": ["Aggregate initializers retained; Debug/Release standalone checks verify defaults and bone lookup; excluded XActor and XMesh callers not compiled; model rendering and link not verified"]
     },
     {
       "id": "DirectX12/SourceCode/20_Resource/Font/FontLoader.h",
