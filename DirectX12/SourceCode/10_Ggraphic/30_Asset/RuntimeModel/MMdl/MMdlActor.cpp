@@ -13,6 +13,7 @@
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.h"
 #include "10_Device/DirectX/DirectX12.h"
 #include "10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormatIO.h"
+#include "10_Ggraphic/30_Asset/Parser/MaterialUpload.h"
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "99_Utility/Asset/AssetManager.h"
 #include "99_Utility/Debug/Log/DebugLog.h"
@@ -4235,9 +4236,7 @@ void MmdlActor::CreateResources()
 		gpu_material.UseToonMap    = material.Textures.UseToonMap ? 1.0f : 0.0f;
 		if (p_mapped_material_upload)
 		{
-			// 定数バッファの余白を初期化する.
-			std::memset(p_mapped_material_upload + i * material_buffer_size_aligned, 0, material_buffer_size_aligned);
-			std::memcpy(p_mapped_material_upload + i * material_buffer_size_aligned, &gpu_material, sizeof(gpu_material));
+			Model::WriteMaterialBuffer(p_mapped_material_upload + i * material_buffer_size_aligned, gpu_material);
 		}
 
 		if (!m_pTextureResource[i])

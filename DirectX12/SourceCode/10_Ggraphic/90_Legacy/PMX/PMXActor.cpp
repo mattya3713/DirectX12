@@ -4,6 +4,7 @@
 #include "VMD/VMDFrameSampler.h"
 #include "10_Device/DirectX/DirectX12.h"
 #include "30_Asset/Parser/PMXParser.h"
+#include "10_Ggraphic/30_Asset/Parser/MaterialUpload.h"
 #include "..\\..\\..\\Data\\Library\\DirectXTex\\Common\\d3dx12.h"
 #include <chrono>
 #include <algorithm>
@@ -599,9 +600,7 @@ void PMXActor::CreateResources()
 		gpuMaterial.Ambient = material.Ambient;
 		gpuMaterial.UseSphereMap = material.Textures.UseSphereMap ? 1.f : 0.f; // スフィアマップの使用フラグ
 		gpuMaterial.UseToonMap = material.Textures.UseToonMap ? 1.f : 0.f; // トゥーン計算の使用フラグ
-		// 定数バッファの余白を初期化する.
-		std::memset(pMappedMaterialUpload + i * MaterialBufferSizeAligned, 0, MaterialBufferSizeAligned);
-		std::memcpy(pMappedMaterialUpload + i * MaterialBufferSizeAligned, &gpuMaterial, sizeof(gpuMaterial));
+		Model::WriteMaterialBuffer(pMappedMaterialUpload + i * MaterialBufferSizeAligned, gpuMaterial);
 
 		// テクスチャロード(パス自体はパーサーが解決済み).
 		// トゥーンテクスチャ: パスが無い場合はレンダラーのデフォルト(黒)を使う.

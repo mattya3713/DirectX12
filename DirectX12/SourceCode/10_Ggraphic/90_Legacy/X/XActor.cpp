@@ -7,6 +7,7 @@
 #include "PMX/PMXRenderer.h"
 #include "DirectX/DirectX12.h"
 #include "Model/XParser.h"
+#include "10_Ggraphic/30_Asset/Parser/MaterialUpload.h"
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "..\\..\\..\\Data\\Library\\DirectXTex\\Common\\d3dx12.h"
 
@@ -365,9 +366,7 @@ void XActor::CreateResources()
 		gpu_material.Ambient       = material.Ambient;
 		gpu_material.UseSphereMap  = 0.0f; // .xファイルにスフィアマップの概念は無い.
 		gpu_material.UseToonMap    = 0.0f; // .xファイルにトゥーン規格は無い.
-		// 定数バッファの余白を初期化する.
-		std::memset(p_mapped_material_upload + i * material_buffer_size_aligned, 0, material_buffer_size_aligned);
-		std::memcpy(p_mapped_material_upload + i * material_buffer_size_aligned, &gpu_material, sizeof(gpu_material));
+		Model::WriteMaterialBuffer(p_mapped_material_upload + i * material_buffer_size_aligned, gpu_material);
 
 		m_pTextureResource[i] = LoadTexture(material.Textures.BaseTexture.string());
 

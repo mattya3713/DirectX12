@@ -248,6 +248,7 @@ exit /b %errorlevel%</Command>
     <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\Texture\CpuTextureData.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\RuntimeModel\MMdl\MMdlSkeletonData.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\Parser\ModelData.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\Parser\MaterialUpload.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\Parser\IMesh.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\Parser\IModelParser.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\Parser\PMXParser.h" />
