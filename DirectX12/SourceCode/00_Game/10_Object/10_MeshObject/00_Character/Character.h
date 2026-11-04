@@ -51,7 +51,11 @@ public:
 	// HP関連の情報取得.
 	const HealthSystem& GetHealth() const noexcept { return m_Health; }
 
-	// 最大HPと現在HPを設定する(EnemyFactory等の生成時初期化用).
+	/**********************************************************
+	* @brief     : 最大HPと現在HPを設定.
+	* @param[in] : MaxHP     最大HP.
+	* @param[in] : CurrentHP 現在HP.
+	**********************************************************/
 	void SetHealth(float MaxHP, float CurrentHP) noexcept { m_Health.SetMaxHP(MaxHP); m_Health.SetHP(CurrentHP); }
 
 	// パリィ演出カメラの構図計算用. 実体カプセルを包む球(ワールド座標).
@@ -100,12 +104,12 @@ public: // 攻撃判定の制御(攻撃系Stateから呼ぶ想定).
 	std::uint32_t BeginBossSpinTraceWindow() noexcept;
 	bool QueueBossSpinTrace(std::span<const CapsuleCollider::SegmentSample> Samples) noexcept;
 	bool QueueBossLandingTrace(std::span<const CapsuleCollider::SegmentSample> Samples) noexcept;
-	/**
-	 * @brief : 双剣の判定軌跡を登録.
-	 * @param Right : 右手の軌跡.
-	 * @param Left : 左手の軌跡.
-	 * @return : 両方の軌跡を登録できたらtrue.
-	 */
+	/**********************************************************
+	* @brief     : 双剣の判定軌跡を登録.
+	* @param[in] : Right 右手の軌跡.
+	* @param[in] : Left  左手の軌跡.
+	* @return    : bool  両方の軌跡を登録できたらtrue.
+	**********************************************************/
 	bool QueuePlayerSwordTrace(std::span<const CapsuleCollider::SegmentSample> Right,
 		std::span<const CapsuleCollider::SegmentSample> Left) noexcept;
 	std::uint32_t BeginPlayerSwordTraceWindow() noexcept;
@@ -143,7 +147,11 @@ protected:
 	// HP減算はApplyDamage()側で済むため、ここでは見た目・挙動の反応だけを扱う).
 	virtual void OnDamaged(const HitEvent& Event) {}
 
-	// 実体(Body)コライダーのグループ設定(派生クラスが自分/相手の陣営を指定する).
+	/**********************************************************
+	* @brief     : 実体判定のグループを設定.
+	* @param[in] : MyGroup     自分のグループ.
+	* @param[in] : TargetGroup 衝突対象のグループ.
+	**********************************************************/
 	void SetBodyCollisionMasks(eCollisionGroup MyGroup, eCollisionGroup TargetGroup) noexcept
 	{
 		m_BodyCollider.SetMyMask(MyGroup);
