@@ -12,11 +12,15 @@
 
 namespace RuntimeConverter {
 
-	// 変換結果と継続可能な警告を保持する.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/15.
+	* @brief     : 変換結果と警告.
+	**********************************************************************************/
 	struct ConversionResult {
-		bool Success = false;
-		std::string Error;
-		std::vector<std::string> Warnings;
+		bool Success = false;              // 変換成功.
+		std::string Error;                 // エラー内容.
+		std::vector<std::string> Warnings; // 警告一覧.
 	};
 
 	/**********************************************************
