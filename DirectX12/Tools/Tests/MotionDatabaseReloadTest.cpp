@@ -1,10 +1,15 @@
 ﻿#include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MotionDatabase.h"
 
 #include <fstream>
+#include <type_traits>
 #if defined(_DEBUG)
 #include <crtdbg.h>
 #endif
 
+static_assert(!std::is_copy_constructible_v<MotionDatabase>);
+static_assert(!std::is_copy_assignable_v<MotionDatabase>);
+static_assert(std::is_nothrow_move_constructible_v<MotionDatabase>);
+static_assert(std::is_nothrow_move_assignable_v<MotionDatabase>);
 #if !defined(MOTION_USE_REAL_FILEMANAGER)
 // 読み込み後の状態を確認するため、テスト用のJSONだけを読む.
 nlohmann::json FileManager::JsonLoad(const std::filesystem::path& path)

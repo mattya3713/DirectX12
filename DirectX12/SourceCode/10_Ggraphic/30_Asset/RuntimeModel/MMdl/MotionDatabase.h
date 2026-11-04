@@ -52,6 +52,10 @@ public:
 	{
 	}
 
+	MotionDatabase(const MotionDatabase&) = delete;
+	MotionDatabase& operator=(const MotionDatabase&) = delete;
+	MotionDatabase(MotionDatabase&&) = default;
+	MotionDatabase& operator=(MotionDatabase&&) = default;
 	// ファイルを読み込み、成功時にデータを置き換える.
 	void Load(const std::filesystem::path& Path)
 	{
