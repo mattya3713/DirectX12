@@ -82,9 +82,9 @@ void BTTreeEditor::Mutate(const char* pLabel, const std::function<void(BTTreeMod
 }
 
 // ツリー階層の再帰描画.
-void BTTreeEditor::DrawNodeTree(const std::string& Id, int Depth)
+void BTTreeEditor::DrawNodeTree(const std::string& Id, int Depth, std::vector<std::string_view>& Path)
 {
-	if (static_cast<std::size_t>(Depth) >= m_Model.Nodes.size()) {
+	if (std::find(Path.begin(), Path.end(), Id) != Path.end()) {
 		ImGui::TextUnformatted(IMGUI_JP("循環参照のため表示を中断しました"));
 		return;
 	}
@@ -107,10 +107,12 @@ void BTTreeEditor::DrawNodeTree(const std::string& Id, int Depth)
 
 	if (opened)
 	{
+		Path.push_back(Id);
 		for (const std::string& child : p_node->Children)
 		{
-			DrawNodeTree(child, Depth + 1);
+			DrawNodeTree(child, Depth + 1, Path);
 		}
+		Path.pop_back();
 		ImGui::TreePop();
 	}
 }
@@ -270,7 +272,8 @@ void BTTreeEditor::Draw()
 	}
 	else
 	{
-		DrawNodeTree(m_Model.RootId, 0);
+		std::vector<std::string_view> path{};
+		DrawNodeTree(m_Model.RootId, 0, path);
 	}
 
 	DrawSelectedPanel();

@@ -4,6 +4,8 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <string_view>
+#include <vector>
 
 #include "EditorFramework/EditorCommandStack.h"
 #include "BehaviorTree/BTEditorModel.h"
@@ -48,10 +50,11 @@ public:
 private:
 	/**********************************************************
 	* @brief     : ツリー階層を再帰描画する.
-	* @param[in] : Id    ノードID.
-	* @param[in] : Depth 階層の深さ.
+	* @param[in]    : Id    ノードID.
+	* @param[in]    : Depth 階層の深さ.
+	* @param[in,out]: Path  描画中の経路.
 	**********************************************************/
-	void DrawNodeTree(const std::string& Id, int Depth);
+	void DrawNodeTree(const std::string& Id, int Depth, std::vector<std::string_view>& Path);
 
 	// 選択中ノードに対する操作UI(子追加・削除・複製・プロパティ編集).
 	void DrawSelectedPanel();
