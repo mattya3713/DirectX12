@@ -6,16 +6,12 @@
 
 
 Input::Input()
-	: m_hWnd			{}
-	, m_spControllers	{}
+	: m_spControllers	{}
 {
 	// コントローラーの作成.
 	CreateController();
 }
 
-Input::~Input()
-{
-}
 
 void Input::Update()
 {
@@ -41,8 +37,6 @@ void Input::Update()
 
 void Input::SethWnd(HWND hWnd)
 {
-	Input* p_instance = ServiceLocator::Get<Input>();
-	if (p_instance) { p_instance->m_hWnd = hWnd; }
 	Mouse::SethWnd(hWnd);
 }
 

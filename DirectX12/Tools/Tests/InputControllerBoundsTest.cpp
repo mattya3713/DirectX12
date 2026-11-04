@@ -1,9 +1,13 @@
 ﻿#include "00_Game/50_Input/Input.h"
+#include <type_traits>
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 #include "99_Utility/Profiling/Profiler.h"
 
 Profiler::TraceScope::TraceScope(eTraceStage Stage) noexcept : m_Stage{ Stage } {}
 Profiler::TraceScope::~TraceScope() noexcept = default;
+
+static_assert(!std::is_copy_constructible_v<Input>);
+static_assert(!std::is_copy_assignable_v<Input>);
 
 int main()
 {

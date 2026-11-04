@@ -19,8 +19,13 @@
 class Input final
 {
 public:
+	static constexpr int CONTROLLER_MAX = 4; // コントローラーの最大数.
+
+public:
 	Input();
-	~Input();
+	~Input() = default;
+	Input(const Input&) = delete;
+	Input& operator=(const Input&) = delete;
 
 	static void Update();
 
@@ -109,10 +114,6 @@ private:
 	// コントローラーの作成.
 	void CreateController();
 
-public: // 定数.
-	static constexpr int CONTROLLER_MAX = 4; // コントローラーの最大数.
-
 private:
-	HWND m_hWnd;
-	std::array<std::shared_ptr<XInput>, CONTROLLER_MAX> m_spControllers;
+	std::array<std::shared_ptr<XInput>, CONTROLLER_MAX> m_spControllers; // 各コントローラー.
 };
