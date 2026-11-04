@@ -1197,6 +1197,7 @@
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Trajectory formulas and evaluation order preserved by diff review",
+        "Reviewed trajectory, caller phase transitions and collision sampling; clarified timing, speed and damage units without changing code.",
         "BOM and diff check passed; motion runtime not verified"
       ],
       "commits": [

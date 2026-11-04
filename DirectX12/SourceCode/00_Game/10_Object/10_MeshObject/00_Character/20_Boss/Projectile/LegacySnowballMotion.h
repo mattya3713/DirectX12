@@ -12,18 +12,18 @@
 struct LegacySnowballMotion final
 {
 	static constexpr float Space = 1.36f / 3.0f;
-	static constexpr float FlightSeconds = 1.5f;
-	static constexpr float ReturnSeconds = 1.0f;
-	static constexpr float FadeSeconds = 2.0f;
+	static constexpr float FlightSeconds = 1.5f; // 飛翔時間(秒).
+	static constexpr float ReturnSeconds = 1.0f; // 反射後の帰還時間(秒).
+	static constexpr float FadeSeconds = 2.0f; // 消失までの時間(秒).
 	static constexpr float SpawnHeight = 5.0f * Space;
 	static constexpr float GroundHeight = 1.0f * Space;
-	static constexpr float FallSpeed = 50.0f * Space;
+	static constexpr float FallSpeed = 50.0f * Space; // 落下速度(単位/秒).
 	static constexpr float MeshScale = 0.3f * Space;
 	// nomalの原点は球の底面、モデル半径は25.
 	static constexpr float Radius = 25.0f * MeshScale;
 	static constexpr float Height = 2.0f * Radius;
 	static constexpr float ColliderOffset = Radius;
-	static constexpr float Amount = 2.0f;
+	static constexpr float Amount = 2.0f; // 接触時のダメージ.
 
 	// 座標が有限値か確認する.
 	static bool IsFinite(const DirectX::XMFLOAT3& Value) noexcept
