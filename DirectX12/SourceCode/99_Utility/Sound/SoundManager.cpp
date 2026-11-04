@@ -1,9 +1,11 @@
 ﻿#include "SoundManager.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <system_error>
 
 namespace
 {
@@ -11,7 +13,12 @@ namespace
 	constexpr bool kIsSePlaybackEnabled = false;
 }
 
+// XAudio2とマスターボイスを作る(失敗時は無音で動く).
 SoundManager::SoundManager()
+	: m_cpXAudio2       {}
+	, m_pMasteringVoice {}
+	, m_Clips           {}
+	, m_ActiveVoices    {}
 {
 	if (FAILED(XAudio2Create(m_cpXAudio2.ReleaseAndGetAddressOf(), 0, XAUDIO2_DEFAULT_PROCESSOR)))
 	{
@@ -21,6 +28,7 @@ SoundManager::SoundManager()
 	m_cpXAudio2->CreateMasteringVoice(&m_pMasteringVoice);
 }
 
+// ソースボイスを先に破棄してからマスターボイスを破棄する.
 SoundManager::~SoundManager()
 {
 	StopAll();
@@ -32,32 +40,44 @@ SoundManager::~SoundManager()
 	}
 }
 
+// 指定ディレクトリ以下のWAVを読み込む.
 bool SoundManager::LoadSounds(const std::string& DirectoryPath)
 {
 	namespace fs = std::filesystem;
 
-	if (!m_cpXAudio2 || !fs::exists(DirectoryPath)) { return false; }
+	if (!m_cpXAudio2) { return false; }
 
-	for (const auto& entry : fs::recursive_directory_iterator(DirectoryPath))
+	// 列挙の失敗は例外にせずfalseで返す.
+	std::error_code error;
+	if (!fs::exists(DirectoryPath, error) || error) { return false; }
+
+	fs::recursive_directory_iterator it(DirectoryPath, error);
+	if (error) { return false; }
+
+	for (const fs::recursive_directory_iterator end; it != end; it.increment(error))
 	{
-		if (!entry.is_regular_file()) { continue; }
+		if (error) { return false; }
 
-		std::string extension = entry.path().extension().string();
+		std::error_code file_error;
+		if (!it->is_regular_file(file_error) || file_error) { continue; }
+
+		std::string extension = it->path().extension().string();
 		std::transform(extension.begin(), extension.end(), extension.begin(),
 			[](unsigned char C) { return static_cast<char>(std::tolower(C)); });
 
 		if (extension != ".wav") { continue; }
 
 		SoundClip clip;
-		if (LoadWavFile(entry.path().wstring(), clip))
+		if (LoadWavFile(it->path().wstring(), clip))
 		{
-			m_Clips[entry.path().stem().string()] = std::move(clip);
+			m_Clips[it->path().stem().string()] = std::move(clip);
 		}
 	}
 
-	return true;
+	return !error;
 }
 
+// RIFFヘッダーを確認し、fmt・dataチャンクを読む.
 bool SoundManager::LoadWavFile(const std::wstring& FilePath, SoundClip& OutClip) const
 {
 	std::ifstream file(FilePath, std::ios::binary);
@@ -113,11 +133,13 @@ bool SoundManager::LoadWavFile(const std::wstring& FilePath, SoundClip& OutClip)
 	return has_format && has_data && OutClip.Format.wFormatTag == WAVE_FORMAT_PCM;
 }
 
+// 等倍ピッチで再生する.
 void SoundManager::Play(const std::string& Name, bool IsLoop, float Volume)
 {
 	PlayEx(Name, Volume, 1.0f, IsLoop);
 }
 
+// 再生ごとにソースボイスを作って鳴らす.
 void SoundManager::PlayEx(const std::string& Name, float Volume, float Pitch, bool IsLoop)
 {
 	if (!kIsSePlaybackEnabled) { return; }
@@ -127,6 +149,10 @@ void SoundManager::PlayEx(const std::string& Name, float Volume, float Pitch, bo
 	if (it == m_Clips.end()) { return; }
 
 	const SoundClip& clip = it->second;
+
+	// 再生開始後に登録できないとボイスが残るため、先に枠を確保する.
+	m_ActiveVoices.reserve(m_ActiveVoices.size() + 1);
+	ActiveVoice active_voice{ nullptr, Name, IsLoop };
 
 	IXAudio2SourceVoice* p_voice = nullptr;
 	if (FAILED(m_cpXAudio2->CreateSourceVoice(&p_voice, &clip.Format))) { return; }
@@ -147,9 +173,11 @@ void SoundManager::PlayEx(const std::string& Name, float Volume, float Pitch, bo
 		return;
 	}
 
-	m_ActiveVoices.push_back({ p_voice, Name, IsLoop });
+	active_voice.Voice = p_voice;
+	m_ActiveVoices.push_back(std::move(active_voice));
 }
 
+// 名前が一致するボイスを全て止める.
 void SoundManager::Stop(const std::string& Name)
 {
 	for (auto it = m_ActiveVoices.begin(); it != m_ActiveVoices.end(); )
@@ -167,6 +195,7 @@ void SoundManager::Stop(const std::string& Name)
 	}
 }
 
+// 名前が一致する再生中ボイスを数える.
 int SoundManager::GetActiveVoiceCount(const std::string& Name) const
 {
 	int count = 0;
@@ -177,6 +206,7 @@ int SoundManager::GetActiveVoiceCount(const std::string& Name) const
 	return count;
 }
 
+// 再生中のボイスを全て破棄する.
 void SoundManager::StopAll()
 {
 	for (const ActiveVoice& active_voice : m_ActiveVoices)
@@ -187,6 +217,7 @@ void SoundManager::StopAll()
 	m_ActiveVoices.clear();
 }
 
+// 名前が一致するループ再生だけを止める.
 void SoundManager::StopLooping(const std::string& Name)
 {
 	for (auto it = m_ActiveVoices.begin(); it != m_ActiveVoices.end(); )
@@ -204,6 +235,7 @@ void SoundManager::StopLooping(const std::string& Name)
 	}
 }
 
+// キューが空になったボイスを破棄する.
 void SoundManager::Update()
 {
 	for (auto it = m_ActiveVoices.begin(); it != m_ActiveVoices.end(); )

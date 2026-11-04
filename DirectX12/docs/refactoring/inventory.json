@@ -5882,11 +5882,29 @@
         "SoundManager"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "committed",
+      "reviewed_classes": [
+        "SoundManager: callers Main.cpp, CutScenePlayer.cpp, SoundEventEditor.cpp, GameplayReplayScene.h checked; public API unchanged",
+        "SoundManager: m_pMasteringVoice moved from header initializer to constructor init list in declaration order",
+        "SoundManager: multi-argument functions (Play, PlayEx, LoadWavFile) given framed Doxygen with @return; each .cpp definition has a line comment",
+        "SoundManager: @pattern ServiceLocator removed because the class is only registered in ServiceLocator and does not implement the pattern itself",
+        "SoundManager: LoadSounds uses std::error_code overloads so filesystem errors return false (as the bool contract implies) instead of throwing out of Main initialization; already loaded clips are kept",
+        "SoundManager: PlayEx reserves m_ActiveVoices and copies Name before creating the source voice so bad_alloc cannot leave a started voice untracked",
+        "SoundManager: added <cctype> for std::tolower; fixed comment typo",
+        "SoundClip/ActiveVoice: private aggregates keep default member initializers (aggregate brace init in PlayEx relies on them)"
+      ],
+      "verification": [
+        "BOM and CRLF checked on SoundManager.h/.cpp",
+        "Debug/Release x64 ClCompile (per-file SelectedFiles) of SoundManager.cpp, Main.cpp, CutScenePlayer.cpp, SoundEventEditor.cpp exit 0 without reported warnings or errors",
+        "Link, game runtime and audio playback not verified (SE playback is disabled by kIsSePlaybackEnabled=false)"
+      ],
+      "commits": [
+        "subject: SE再生マネージャーの規約と例外安全を整理"
+      ],
+      "exceptions": [
+        "LoadWavFile still accepts a truncated data chunk (tail zero-filled) as before; tightening it changes which files load, left unchanged pending owner decision",
+        "GameplayReplayScene.h (includes SoundManager.h) is reviewed under its own unit"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/StateMachine/StateBase.h",
