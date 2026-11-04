@@ -108,5 +108,37 @@ int main(int argc, char** argv)
 				model.Materials[0].Textures.BaseTexture.filename().string() != std::string(20, 'T')) { return 22; }
 		}
 	}
+	file = nullptr;
+	if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 24; }
+	const PMD::Vertex vertex{};
+	const uint16_t invalid_index{ 1 };
+	if (fwrite(signature, sizeof(signature), 1, file) != 1 ||
+		fwrite(&header, sizeof(header), 1, file) != 1 ||
+		fwrite(&one, sizeof(one), 1, file) != 1 ||
+		fwrite(&vertex, sizeof(vertex), 1, file) != 1 ||
+		fwrite(&one, sizeof(one), 1, file) != 1 ||
+		fwrite(&invalid_index, sizeof(invalid_index), 1, file) != 1 ||
+		fwrite(&zero, sizeof(zero), 1, file) != 1 ||
+		fwrite(&zero_bones, sizeof(zero_bones), 1, file) != 1 || fclose(file) != 0) { return 25; }
+	try {
+		parser.Load(argv[1], model);
+		return 26;
+	}
+	catch (const std::runtime_error&) {
+		if (model.Materials.size() != 1) { return 27; }
+	}
+	file = nullptr;
+	if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 28; }
+	const uint32_t three{ 3 };
+	const uint16_t valid_indices[3]{};
+	if (fwrite(signature, sizeof(signature), 1, file) != 1 ||
+		fwrite(&header, sizeof(header), 1, file) != 1 ||
+		fwrite(&one, sizeof(one), 1, file) != 1 ||
+		fwrite(&vertex, sizeof(vertex), 1, file) != 1 ||
+		fwrite(&three, sizeof(three), 1, file) != 1 ||
+		fwrite(valid_indices, sizeof(valid_indices), 1, file) != 1 ||
+		fwrite(&zero, sizeof(zero), 1, file) != 1 ||
+		fwrite(&zero_bones, sizeof(zero_bones), 1, file) != 1 || fclose(file) != 0) { return 29; }
+	if (!parser.Load(argv[1], model) || model.Indices.size() != 3 || model.Indices[0] != 0) { return 30; }
 	return 0;
 }

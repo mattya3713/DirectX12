@@ -122,6 +122,7 @@ void PMDParser::ReadFaces(FILE* fp, Model::ModelData& OutData)
 
 	OutData.Indices.resize(indices_num);
 	for (uint32_t i = 0; i < indices_num; ++i) {
+		if (indices[i] >= OutData.Vertices.size()) { throw std::runtime_error("Invalid PMD vertex index"); }
 		OutData.Indices[i] = indices[i];
 	}
 }
