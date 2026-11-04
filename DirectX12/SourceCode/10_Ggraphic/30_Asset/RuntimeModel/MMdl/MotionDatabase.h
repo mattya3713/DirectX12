@@ -8,11 +8,51 @@
 #include <utility>
 #include <vector>
 
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/02.
+* @brief     : モーション選択に使うクリップと特徴量を管理する.
+**********************************************************************************/
 class MotionDatabase final
 {
 public:
-	struct Sample { int Clip = -1; float Time = 0; std::array<float, 32> Values{}; };
-	struct Clip { std::string Name; float End = 0; bool Idle = false; };
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 一時刻のモーション特徴量.
+	**********************************************************************************/
+	struct Sample
+	{
+		int Clip = -1;                  // クリップ番号.
+		float Time = 0;                 // クリップ内の時刻(秒).
+		std::array<float, 32> Values{}; // 特徴量.
+	};
+
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 検索対象のアニメーションクリップ.
+	**********************************************************************************/
+	struct Clip
+	{
+		std::string Name; // クリップ名.
+		float End = 0;    // 検索対象の終端(秒).
+		bool Idle = false; // 待機モーションか.
+	};
+
+public:
+	MotionDatabase() noexcept
+		: m_Clips{}
+		, m_Samples{}
+		, m_Scale{}
+		, m_Weights{}
+		, m_Horizons{}
+		, m_Forward{}
+		, m_PlayerScale{ 1.36f }
+	{
+	}
+
+	// ファイルを読み込み、成功時にデータを置き換える.
 	void Load(const std::filesystem::path& Path)
 	{
 		MotionDatabase pending{};
@@ -90,10 +130,12 @@ private:
 		m_Forward = data.at("clips").at(0).at("canonical_forward_xz").get<std::array<float, 2>>();
 		if (!std::isfinite(m_Forward[0]) || !std::isfinite(m_Forward[1]) || std::hypot(m_Forward[0], m_Forward[1]) < 1e-5f) { throw std::runtime_error("Invalid motion forward"); }
 	}
-	std::vector<Clip> m_Clips;
-	std::vector<Sample> m_Samples;
-	std::array<float, 32> m_Scale{}, m_Weights{};
-	std::array<float, 3> m_Horizons{};
-	std::array<float, 2> m_Forward{};
-	float m_PlayerScale = 1.36f;
+private:
+	std::vector<Clip> m_Clips;     // クリップ一覧.
+	std::vector<Sample> m_Samples; // 特徴量一覧.
+	std::array<float, 32> m_Scale;   // 特徴量の正規化係数.
+	std::array<float, 32> m_Weights; // 特徴量の重み.
+	std::array<float, 3> m_Horizons; // 軌道を予測する時間(秒).
+	std::array<float, 2> m_Forward;  // 基準となる前方向.
+	float m_PlayerScale;             // 特徴量に適用する倍率.
 };

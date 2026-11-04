@@ -3771,12 +3771,12 @@
         "MotionDatabase",
         "Sample"
       ],
-      "discovery": "Reload lifecycle reviewed; formatting and full search behavior remain to review",
+      "discovery": "Reload lifecycle and data initialization reviewed; search behavior and remaining function style require review",
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": ["Before fix, second load fails because samples accumulate; Debug/Release standalone tests with stub JsonLoad verify replacement and preservation after invalid data; project Debug/Release ClCompile passed"],
-      "commits": ["subject: モーションデータの再読込を安全化"],
-      "exceptions": ["Test uses stub JsonLoad; actual file reader integration, game runtime, and full link unverified", "Successful reload invalidates pointers to old samples, as expected for replacement"]
+      "commits": ["subject: モーションデータの再読込を安全化", "subject: モーションデータ構造と初期化を整理"],
+      "exceptions": ["Test uses stub JsonLoad; actual file reader integration, game runtime, and full link unverified", "Sample and Clip keep aggregate defaults; successful reload invalidates pointers to old samples"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/StopSoleSelection.h",
