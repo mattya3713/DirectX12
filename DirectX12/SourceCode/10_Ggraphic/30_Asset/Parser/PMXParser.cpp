@@ -269,6 +269,7 @@ void PMXParser::ReadMaterials(FILE* fp, const PMX::Header& Header, const std::ve
 	ReadExact(&material_num, sizeof(material_num), 1, fp);
 	CheckAvailable(fp, 1, material_num);
 	OutData.Materials.resize(material_num);
+	size_t index_offset{};
 
 	for (uint32_t i = 0; i < material_num; ++i) {
 		Model::Material& material = OutData.Materials[i];
@@ -312,6 +313,10 @@ void PMXParser::ReadMaterials(FILE* fp, const PMX::Header& Header, const std::ve
 		std::string memo;
 		ReadString(fp, memo, Header.Encoding);
 		ReadExact(&material.NumFaceCount, sizeof(uint32_t), 1, fp);
+		if (material.NumFaceCount > OutData.Indices.size() - index_offset) {
+			throw std::runtime_error("PMX material index range out of bounds");
+		}
+		index_offset += material.NumFaceCount;
 
 		// ベーステクスチャ/スフィアテクスチャのパス解決.
 		std::string base_texture_path, sphere_texture_path;

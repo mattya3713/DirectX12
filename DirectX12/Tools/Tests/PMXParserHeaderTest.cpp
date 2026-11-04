@@ -200,5 +200,43 @@ int main(int argc, char** argv)
 			if (index != 1 || model.Indices.size() != 1 || model.Indices[0] != 42) { return 38; }
 		}
 	}
+	for (uint32_t second_count : { uint32_t{ 0 }, uint32_t{ 1 } }) {
+		file = nullptr;
+		if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 39; }
+		const uint8_t vertex_prefix[32]{};
+		const uint8_t byte{};
+		const float edge{};
+		const uint32_t zero{};
+		const uint32_t one{ 1 };
+		const uint32_t two{ 2 };
+		const uint32_t empty_names[2]{};
+		const uint8_t material_properties[65]{};
+		const uint8_t material_textures[5]{};
+		bool ok = fwrite(&header, PMX::HEADER_SIZE, 1, file) == 1 &&
+			fwrite(names, sizeof(names), 1, file) == 1 &&
+			fwrite(&one, sizeof(one), 1, file) == 1 &&
+			fwrite(vertex_prefix, sizeof(vertex_prefix), 1, file) == 1 &&
+			fwrite(&byte, 1, 1, file) == 1 && fwrite(&byte, 1, 1, file) == 1 &&
+			fwrite(&edge, sizeof(edge), 1, file) == 1 &&
+			fwrite(&one, sizeof(one), 1, file) == 1 && fwrite(&byte, 1, 1, file) == 1 &&
+			fwrite(&zero, sizeof(zero), 1, file) == 1 && fwrite(&two, sizeof(two), 1, file) == 1;
+		for (uint32_t count : { one, second_count }) {
+			ok = ok && fwrite(empty_names, sizeof(empty_names), 1, file) == 1 &&
+				fwrite(material_properties, sizeof(material_properties), 1, file) == 1 &&
+				fwrite(material_textures, sizeof(material_textures), 1, file) == 1 &&
+				fwrite(&zero, sizeof(zero), 1, file) == 1 && fwrite(&count, sizeof(count), 1, file) == 1;
+		}
+		ok = ok && fwrite(&zero, sizeof(zero), 1, file) == 1;
+		const int result = fclose(file);
+		if (!ok || result != 0) { return 40; }
+		model.Indices.assign(1, 42);
+		try {
+			if (!parser.Load(argv[1], model)) { return 41; }
+			if (second_count != 0 || model.Materials.size() != 2) { return 42; }
+		}
+		catch (const std::runtime_error&) {
+			if (second_count != 1 || model.Indices.size() != 1 || model.Indices[0] != 42) { return 43; }
+		}
+	}
 	return 0;
 }
