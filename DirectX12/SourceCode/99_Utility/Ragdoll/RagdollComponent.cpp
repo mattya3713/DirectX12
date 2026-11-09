@@ -36,7 +36,7 @@ bool RagdollComponent::Activate(const std::vector<DirectX::XMFLOAT3>& BoneWorldP
 	m_RestLengths.reserve(count);
 	m_Bodies.clear();
 	m_ParentIndices.clear();
-	for (size_t index{ 0 }; index < m_pDefinition->Bones.size(); ++index)
+	for (size_t index{ 0 }; index < count; ++index)
 	{
 		BodyState state{};
 		state.Position = (index < BoneWorldPositions.size())
@@ -67,21 +67,23 @@ bool RagdollComponent::Activate(const std::vector<DirectX::XMFLOAT3>& BoneWorldP
 }
 
 // 非活性化する.
-bool RagdollComponent::Deactivate()
+bool RagdollComponent::Deactivate() noexcept
 {
 	if (m_State != eState::Active) { return false; }
 
 	m_Bodies.clear();
 	m_ParentIndices.clear();
+	m_RestLengths.clear();
 	m_State = eState::Inactive;
 	return true;
 }
 
 // 状態を初期化する(冪等).
-void RagdollComponent::Reset()
+void RagdollComponent::Reset() noexcept
 {
 	m_Bodies.clear();
 	m_ParentIndices.clear();
+	m_RestLengths.clear();
 	m_State = eState::Inactive;
 }
 

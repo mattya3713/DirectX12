@@ -37,10 +37,10 @@ public:
 	bool Activate(const std::vector<DirectX::XMFLOAT3>& BoneWorldPositions);
 
 	// 非活性化して内部状態を破棄する(非Active時はfalse).
-	bool Deactivate();
+	bool Deactivate() noexcept;
 
 	// 状態を初期化する(Deactivateと同義だが冪等).
-	void Reset();
+	void Reset() noexcept;
 
 	bool IsActive() const noexcept { return m_State == eState::Active; }
 
@@ -71,9 +71,9 @@ private:
 	void SolveConstraints();
 
 private:
-	const RagdollDefinition* m_pDefinition; // 定義(非所有).
-	eState                   m_State;       // 活性状態.
-	std::vector<BodyState>   m_Bodies;      // Definition.Bonesと同じ順序.
-	std::vector<float>       m_RestLengths; // 親子間の静止距離(Activate時に記録).
+	const RagdollDefinition* m_pDefinition;   // 定義(非所有).
+	eState                   m_State;         // 活性状態.
+	std::vector<BodyState>   m_Bodies;        // Definition.Bonesと同じ順序.
+	std::vector<float>       m_RestLengths;   // 親子間の静止距離(Activate時に記録).
 	std::vector<int>         m_ParentIndices; // 活性化時の親ボーン番号.
 };
