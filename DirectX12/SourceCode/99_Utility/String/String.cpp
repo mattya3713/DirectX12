@@ -43,10 +43,10 @@ namespace MyString
 	}
 
 	// 文字列をfloatへ変換.
-	float Stof(std::string str)
+	float Stof(const std::string& Str)
 	{
 		try {
-			return std::stof(str);
+			return std::stof(Str);
 		}
 		catch (const std::invalid_argument& e) {
 			std::cerr << "引数無効だぜ: " << e.what() << std::endl;
@@ -58,9 +58,9 @@ namespace MyString
 	}
 
 	// 文字列をboolへ変換.
-	bool Stob(std::string str)
+	bool Stob(const std::string& Str)
 	{
-		return (str == "true" || str == "1");
+		return (Str == "true" || Str == "1");
 	}
 
 	// ワイド文字をマルチバイトに変換.
@@ -85,6 +85,7 @@ namespace MyString
 		return result;
 	}
 
+	// UTF-16からスレッドのANSIコードページへ変換.
 	std::string UTF16ToUTF8(const std::u16string& UTF16)
 	{
 		// 変換後のバッファサイズを取得.
@@ -118,6 +119,7 @@ namespace MyString
 		return UTF8Buf;
 	}
 
+	// スレッドのANSIコードページからUTF-16へ変換.
 	std::u16string UTF8ToUTF16(const std::string& UTF8)
 	{
 
