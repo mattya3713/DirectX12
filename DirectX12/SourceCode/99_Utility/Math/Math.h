@@ -1,7 +1,4 @@
-﻿/****************************
-*	痒い所に手を届かせる系の計算.h.
-*   担当:淵脇 未来
-****/
+﻿// 汎用の数値計算関数群.
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -36,4 +33,4 @@ namespace MyMath {
     void DecreaseToValue(T& Value, T Median, T Amount);
 }
 
-#include "Math.inl" // インライン実装を含むファイルをインクルード.
+#include "Math.inl" // テンプレート関数の実装.
