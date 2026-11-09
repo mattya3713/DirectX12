@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-#include "00_Game/40_Collision/00_Core/CollisionInfo.h"
-
 #include <cstdint>
+
+#include "00_Game/40_Collision/00_Core/CollisionInfo.h"
 
 class BoxCollider;
 class CapsuleCollider;

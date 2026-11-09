@@ -1,9 +1,9 @@
 ﻿#include "CollisionMath.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
-#include <array>
 
 #include "00_Game/40_Collision/00_Box/BoxCollider.h"
 #include "00_Game/40_Collision/00_Capsule/CapsuleCollider.h"
@@ -11,19 +11,22 @@
 #include "99_Utility/Transform/Transform.h"
 
 namespace {
+// トレース線分から一時カプセルと所有Transformへ反映する.
 bool SetTraceSegment(CapsuleCollider& Collider, Transform& Owner,
 	const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, float Radius)
 {
-	const DirectX::XMFLOAT3 delta{End.x-Start.x, End.y-Start.y, End.z-Start.z};
+	const DirectX::XMFLOAT3 delta{End.x - Start.x, End.y - Start.y, End.z - Start.z};
 	const float length = std::sqrt(delta.x*delta.x + delta.y*delta.y + delta.z*delta.z);
 	if (!std::isfinite(length) || !std::isfinite(Radius) || Radius < 0.0f) { return false; }
-	Owner.Position = {(Start.x+End.x)*0.5f, (Start.y+End.y)*0.5f, (Start.z+End.z)*0.5f};
-	if (!Collider.SetLocalAxis(length > 1e-5f ? delta : DirectX::XMFLOAT3{0,1,0})) { return false; }
+	Owner.Position = {(Start.x + End.x)*0.5f, (Start.y + End.y)*0.5f, (Start.z + End.z)*0.5f};
+	// 長さ0の線分は鉛直の1点へ潰す.
+	if (!Collider.SetLocalAxis(length > 1e-5f ? delta : DirectX::XMFLOAT3{0, 1, 0})) { return false; }
 	Collider.SetRadius(Radius);
 	Collider.SetHeight(length + 2.0f*Radius);
 	return true;
 }
 
+// 判定結果のSelf/Otherと法線を反転する.
 CollisionInfo ReverseTraceInfo(const CollisionInfo& Value)
 {
 	CollisionInfo info = Value;
@@ -37,71 +40,100 @@ CollisionInfo ReverseTraceInfo(const CollisionInfo& Value)
 	return info;
 }
 
+// トレース線分とボックスの接触を、線分-箱の最近点対で調べる.
 CollisionInfo TestTraceBox(const CapsuleCollider& Weapon, const BoxCollider& Box)
 {
 	DirectX::XMVECTOR begin{}, end{}, axis_x{}, axis_z{};
-	Weapon.GetSegment(begin,end); Box.GetLocalAxes(axis_x,axis_z);
+	Weapon.GetSegment(begin, end);
+	Box.GetLocalAxes(axis_x, axis_z);
 	const DirectX::XMFLOAT3 center = Box.GetPosition(), size = Box.GetSize();
-	const DirectX::XMVECTOR local_begin = DirectX::XMVectorSubtract(begin,DirectX::XMLoadFloat3(&center));
-	const DirectX::XMVECTOR delta = DirectX::XMVectorSubtract(end,begin);
-	const std::array<float,3> a{DirectX::XMVectorGetX(DirectX::XMVector3Dot(local_begin,axis_x)),DirectX::XMVectorGetY(local_begin),DirectX::XMVectorGetX(DirectX::XMVector3Dot(local_begin,axis_z))};
-	const std::array<float,3> d{DirectX::XMVectorGetX(DirectX::XMVector3Dot(delta,axis_x)),DirectX::XMVectorGetY(delta),DirectX::XMVectorGetX(DirectX::XMVector3Dot(delta,axis_z))};
-	const std::array<float,3> half{size.x*0.5f,size.y*0.5f,size.z*0.5f};
-	std::array<float,8> cuts{0,1};
+	const DirectX::XMVECTOR local_begin = DirectX::XMVectorSubtract(begin, DirectX::XMLoadFloat3(&center));
+	const DirectX::XMVECTOR delta = DirectX::XMVectorSubtract(end, begin);
+	// 線分を箱のローカル座標へ移す.
+	const std::array<float, 3> a{
+		DirectX::XMVectorGetX(DirectX::XMVector3Dot(local_begin, axis_x)),
+		DirectX::XMVectorGetY(local_begin),
+		DirectX::XMVectorGetX(DirectX::XMVector3Dot(local_begin, axis_z))};
+	const std::array<float, 3> d{
+		DirectX::XMVectorGetX(DirectX::XMVector3Dot(delta, axis_x)),
+		DirectX::XMVectorGetY(delta),
+		DirectX::XMVectorGetX(DirectX::XMVector3Dot(delta, axis_z))};
+	const std::array<float, 3> half{size.x*0.5f, size.y*0.5f, size.z*0.5f};
+	// 候補時刻は両端と、各軸の面を跨ぐ時刻.
+	std::array<float, 8> cuts{0, 1};
 	std::size_t count = 2;
-	for (std::size_t axis=0; axis<3; ++axis)
+	for (std::size_t axis = 0; axis < 3; ++axis)
 	{
-		if (!std::isfinite(a[axis]) || !std::isfinite(d[axis]) || !std::isfinite(half[axis]) || half[axis]<0) { return {}; }
+		if (!std::isfinite(a[axis]) || !std::isfinite(d[axis]) || !std::isfinite(half[axis]) || half[axis] < 0) { return {}; }
 		if (d[axis] == 0.0f) { continue; }
-		for (float side : {-half[axis],half[axis]})
+		for (float side : {-half[axis], half[axis]})
 		{
-			const float t = (side-a[axis])/d[axis];
-			if (t>0 && t<1) { cuts[count++]=t; }
+			const float t = (side - a[axis]) / d[axis];
+			if (t > 0 && t < 1) { cuts[count++] = t; }
 		}
 	}
-	std::sort(cuts.begin(),cuts.begin()+count);
-	float best_distance=(std::numeric_limits<float>::max)();
+	std::sort(cuts.begin(), cuts.begin() + count);
+	float best_distance = (std::numeric_limits<float>::max)();
 	DirectX::XMFLOAT3 best_point{}, best_box{};
+	// 時刻Tでの線分と箱の最近点対と、その距離二乗を記録する.
 	auto evaluate = [&](float T) {
-		std::array<float,3> point{}, closest{}; float distance=0;
-		for (std::size_t axis=0; axis<3; ++axis)
+		std::array<float, 3> point{}, closest{};
+		float distance = 0;
+		for (std::size_t axis = 0; axis < 3; ++axis)
 		{
-			point[axis]=a[axis]+d[axis]*T; closest[axis]=std::clamp(point[axis],-half[axis],half[axis]);
-			const float gap=point[axis]-closest[axis]; distance+=gap*gap;
+			point[axis] = a[axis] + d[axis]*T;
+			closest[axis] = std::clamp(point[axis], -half[axis], half[axis]);
+			const float gap = point[axis] - closest[axis];
+			distance += gap*gap;
 		}
-		if (distance<best_distance) { best_distance=distance; best_point={point[0],point[1],point[2]}; best_box={closest[0],closest[1],closest[2]}; }
+		if (distance < best_distance)
+		{
+			best_distance = distance;
+			best_point = {point[0], point[1], point[2]};
+			best_box = {closest[0], closest[1], closest[2]};
+		}
 	};
 	// 面を跨ぐ時刻で分けると、線分と箱の距離二乗は区間ごとの二次式になる.
-	for (std::size_t interval=0; interval+1<count; ++interval)
+	for (std::size_t interval = 0; interval + 1 < count; ++interval)
 	{
-		const float low=cuts[interval], high=cuts[interval+1], middle=(low+high)*0.5f;
-		float slope=0, quadratic=0;
-		for (std::size_t axis=0; axis<3; ++axis)
+		const float low = cuts[interval], high = cuts[interval + 1], middle = (low + high)*0.5f;
+		float slope = 0, quadratic = 0;
+		for (std::size_t axis = 0; axis < 3; ++axis)
 		{
-			const float value=a[axis]+d[axis]*middle;
-			if (value>=-half[axis] && value<=half[axis]) { continue; }
-			const float side=value<-half[axis] ? -half[axis] : half[axis];
-			slope+=d[axis]*(a[axis]-side); quadratic+=d[axis]*d[axis];
+			const float value = a[axis] + d[axis]*middle;
+			if (value >= -half[axis] && value <= half[axis]) { continue; }
+			const float side = value < -half[axis] ? -half[axis] : half[axis];
+			slope += d[axis]*(a[axis] - side);
+			quadratic += d[axis]*d[axis];
 		}
-		evaluate(low); evaluate(high);
-		if (quadratic>0) { evaluate(std::clamp(-slope/quadratic,low,high)); }
+		evaluate(low);
+		evaluate(high);
+		if (quadratic > 0) { evaluate(std::clamp(-slope/quadratic, low, high)); }
 	}
-	const float radius=Weapon.GetRadius();
-	if (best_distance>radius*radius) { return {}; }
-	const float distance=std::sqrt(best_distance);
-	DirectX::XMVECTOR normal=DirectX::XMVectorSubtract(DirectX::XMLoadFloat3(&best_box),DirectX::XMLoadFloat3(&best_point));
-	normal=distance>1e-6f ? DirectX::XMVectorScale(normal,1.0f/distance) : DirectX::XMVectorSet(0,1,0,0);
-	const DirectX::XMVECTOR world_normal=DirectX::XMVectorAdd(DirectX::XMVectorAdd(
-		DirectX::XMVectorScale(axis_x,DirectX::XMVectorGetX(normal)),DirectX::XMVectorSet(0,DirectX::XMVectorGetY(normal),0,0)),DirectX::XMVectorScale(axis_z,DirectX::XMVectorGetZ(normal)));
-	CollisionInfo info{}; info.IsHit=true; info.SelfCollider=&Weapon; info.OtherCollider=&Box; info.PenetrationDepth=radius-distance;
-	DirectX::XMStoreFloat3(&info.Normal,world_normal);
-	DirectX::XMStoreFloat3(&info.ContactPoint,DirectX::XMVectorAdd(DirectX::XMLoadFloat3(&center),DirectX::XMVectorAdd(
-		DirectX::XMVectorAdd(DirectX::XMVectorScale(axis_x,best_box.x),DirectX::XMVectorSet(0,best_box.y,0,0)),DirectX::XMVectorScale(axis_z,best_box.z))));
+	const float radius = Weapon.GetRadius();
+	if (best_distance > radius*radius) { return {}; }
+	const float distance = std::sqrt(best_distance);
+	DirectX::XMVECTOR normal = DirectX::XMVectorSubtract(DirectX::XMLoadFloat3(&best_box), DirectX::XMLoadFloat3(&best_point));
+	// 線分の最近点が箱の内側にあるときは法線を上向きに固定する.
+	normal = distance > 1e-6f ? DirectX::XMVectorScale(normal, 1.0f/distance) : DirectX::XMVectorSet(0, 1, 0, 0);
+	const DirectX::XMVECTOR world_normal = DirectX::XMVectorAdd(DirectX::XMVectorAdd(
+		DirectX::XMVectorScale(axis_x, DirectX::XMVectorGetX(normal)), DirectX::XMVectorSet(0, DirectX::XMVectorGetY(normal), 0, 0)),
+		DirectX::XMVectorScale(axis_z, DirectX::XMVectorGetZ(normal)));
+	CollisionInfo info{};
+	info.IsHit = true;
+	info.SelfCollider = &Weapon;
+	info.OtherCollider = &Box;
+	info.PenetrationDepth = radius - distance;
+	DirectX::XMStoreFloat3(&info.Normal, world_normal);
+	DirectX::XMStoreFloat3(&info.ContactPoint, DirectX::XMVectorAdd(DirectX::XMLoadFloat3(&center), DirectX::XMVectorAdd(
+		DirectX::XMVectorAdd(DirectX::XMVectorScale(axis_x, best_box.x), DirectX::XMVectorSet(0, best_box.y, 0, 0)),
+		DirectX::XMVectorScale(axis_z, best_box.z))));
 	return info;
 }
 
 CollisionInfo TestVerticalSweep(const CapsuleCollider& A, const CapsuleCollider& B);
 
+// 有効化IDで絞って、サンプリングした武器軌道を相手形状へ当てる.
 CollisionInfo TestSampledCapsule(const CapsuleCollider& Weapon, const ColliderBase& Receiver, std::uint32_t ActivationId = 0)
 {
 	if (!Weapon.IsSampledTracePending()) { return {}; }
@@ -124,10 +156,11 @@ CollisionInfo TestSampledCapsule(const CapsuleCollider& Weapon, const ColliderBa
 		CollisionInfo info{};
 		if (sample.SweepSphereFromPrevious && index > 0 && p_receiver && p_receiver->IsVertical() && p_receiver->CanReceiveSweep())
 		{
-			const CapsuleCollider::SegmentSample& previous = samples[index-1];
+			// 前サンプルから今サンプルへの掃引を、鉛直カプセル同士のスイープで判定する.
+			const CapsuleCollider::SegmentSample& previous = samples[index - 1];
 			const CapsuleCollider::Pose receiver_end = p_receiver->GetMotionPose(sample.FrameFraction);
 			receiver_owner.Position = receiver_end.Center;
-			receiver.SetLocalAxis({0,1,0});
+			receiver.SetLocalAxis({0, 1, 0});
 			receiver.SetRadius(receiver_end.Radius);
 			receiver.SetHeight(receiver_end.Height);
 			receiver.SetVerticalSweep(p_receiver->GetMotionPose(previous.FrameFraction));
@@ -135,10 +168,10 @@ CollisionInfo TestSampledCapsule(const CapsuleCollider& Weapon, const ColliderBa
 				sample.FrameFraction >= p_receiver->GetMotionBreakFraction())
 			{
 				receiver.SetMotionBreak(p_receiver->GetBeforeMotionBreak(), p_receiver->GetAfterMotionBreak(),
-					(p_receiver->GetMotionBreakFraction()-previous.FrameFraction)/(sample.FrameFraction-previous.FrameFraction));
+					(p_receiver->GetMotionBreakFraction() - previous.FrameFraction)/(sample.FrameFraction - previous.FrameFraction));
 			}
-			weapon.SetVerticalSweep({previous.Start,previous.Radius,2.0f*previous.Radius});
-			info = TestVerticalSweep(weapon,receiver);
+			weapon.SetVerticalSweep({previous.Start, previous.Radius, 2.0f*previous.Radius});
+			info = TestVerticalSweep(weapon, receiver);
 		}
 		else if (p_receiver)
 		{
@@ -150,27 +183,30 @@ CollisionInfo TestSampledCapsule(const CapsuleCollider& Weapon, const ColliderBa
 				const DirectX::XMFLOAT3 center = pose.Center;
 				radius = pose.Radius;
 				const float height = pose.Height;
-				const float half = (std::max)(0.0f, height*0.5f-radius);
-				start = {center.x, center.y-half, center.z}; end = {center.x, center.y+half, center.z};
+				const float half = (std::max)(0.0f, height*0.5f - radius);
+				start = {center.x, center.y - half, center.z};
+				end = {center.x, center.y + half, center.z};
 			}
 			else
 			{
-				if (sample.SweepSphereFromPrevious && !SetTraceSegment(weapon,weapon_owner,samples[index-1].Start,sample.Start,sample.Radius)) { continue; }
+				// 前サンプルからの球掃引は、武器側を前サンプルまで伸ばした線分で表す.
+				if (sample.SweepSphereFromPrevious && !SetTraceSegment(weapon, weapon_owner, samples[index - 1].Start, sample.Start, sample.Radius)) { continue; }
 				DirectX::XMVECTOR a{}, b{};
-				p_receiver->GetSegment(a,b);
-				DirectX::XMStoreFloat3(&start,a); DirectX::XMStoreFloat3(&end,b);
+				p_receiver->GetSegment(a, b);
+				DirectX::XMStoreFloat3(&start, a);
+				DirectX::XMStoreFloat3(&end, b);
 			}
 			if (!SetTraceSegment(receiver, receiver_owner, start, end, radius)) { continue; }
 			info = CollisionMath::TestCapsuleVsCapsule(weapon, receiver);
 		}
 		else if (Receiver.GetShapeType() == ColliderBase::eShapeType::Sphere)
 		{
-			if (sample.SweepSphereFromPrevious && !SetTraceSegment(weapon,weapon_owner,samples[index-1].Start,sample.Start,sample.Radius)) { continue; }
+			if (sample.SweepSphereFromPrevious && !SetTraceSegment(weapon, weapon_owner, samples[index - 1].Start, sample.Start, sample.Radius)) { continue; }
 			info = CollisionMath::TestCapsuleVsSphere(weapon, static_cast<const SphereCollider&>(Receiver));
 		}
 		else if (Receiver.GetShapeType() == ColliderBase::eShapeType::Box)
 		{
-			if (sample.SweepSphereFromPrevious && !SetTraceSegment(weapon,weapon_owner,samples[index-1].Start,sample.Start,sample.Radius)) { continue; }
+			if (sample.SweepSphereFromPrevious && !SetTraceSegment(weapon, weapon_owner, samples[index - 1].Start, sample.Start, sample.Radius)) { continue; }
 			info = TestTraceBox(weapon, static_cast<const BoxCollider&>(Receiver));
 		}
 		if (!info.IsHit) { continue; }
@@ -183,6 +219,7 @@ CollisionInfo TestSampledCapsule(const CapsuleCollider& Weapon, const ColliderBa
 	return {};
 }
 
+// 2つの鉛直カプセルの線形補間掃引で、最初に接触する時刻を調べる.
 CollisionInfo TestLinearVerticalSweep(const CapsuleCollider& A, const CapsuleCollider& B)
 {
 	const CapsuleCollider::Pose a0 = A.GetMotionStart(), a1 = A.GetPose();
@@ -204,9 +241,10 @@ CollisionInfo TestLinearVerticalSweep(const CapsuleCollider& A, const CapsuleCol
 	const double bh0 = static_cast<double>(b0.Height) * .5 - b0.Radius;
 	const double dah = static_cast<double>(a1.Height) * .5 - a1.Radius - ah0;
 	const double dbh = static_cast<double>(b1.Height) * .5 - b1.Radius - bh0;
+	// 円柱部の高さが0になる時刻で区間を分ける.
 	std::array<double, 4> core_cuts{ 0.0, 1.0 };
 	std::size_t core_count = 2;
-	for (const std::array<double, 2>& half : { std::array<double, 2>{ah0,dah}, {bh0,dbh} })
+	for (const std::array<double, 2>& half : { std::array<double, 2>{ah0, dah}, {bh0, dbh} })
 	{
 		if (half[1] == 0.0) { continue; }
 		const double root = -half[0] / half[1];
@@ -218,6 +256,7 @@ CollisionInfo TestLinearVerticalSweep(const CapsuleCollider& A, const CapsuleCol
 		const double lo = core_cuts[core - 1], hi = core_cuts[core], mid = (lo + hi) * .5;
 		const double h0 = (ah0 + dah * mid > 0.0 ? ah0 : 0.0) + (bh0 + dbh * mid > 0.0 ? bh0 : 0.0);
 		const double dh = (ah0 + dah * mid > 0.0 ? dah : 0.0) + (bh0 + dbh * mid > 0.0 ? dbh : 0.0);
+		// 円柱部の端の高さが入れ替わる時刻で、さらに区間を分ける.
 		std::array<double, 4> cuts{ lo, hi };
 		std::size_t count = 2;
 		for (double sign : {-1.0, 1.0})
@@ -237,7 +276,7 @@ CollisionInfo TestLinearVerticalSweep(const CapsuleCollider& A, const CapsuleCol
 			const double qa = dx * dx + dz * dz + dq * dq - dr * dr;
 			const double qb = 2.0 * (x0 * dx + z0 * dz + q0 * dq - r0 * dr);
 			const double qc = x0 * x0 + z0 * z0 + q0 * q0 - r0 * r0;
-			const auto evaluate = [qa,qb,qc](double T) { return (qa * T + qb) * T + qc; };
+			const auto evaluate = [qa, qb, qc](double T) { return (qa * T + qb) * T + qc; };
 			double contact = evaluate(begin) <= evaluate(end) ? begin : end;
 			if (qa > 0.0)
 			{
@@ -272,8 +311,8 @@ CollisionInfo TestLinearVerticalSweep(const CapsuleCollider& A, const CapsuleCol
 			info.IsHit = true;
 			info.SelfCollider = &A;
 			info.OtherCollider = &B;
-			info.Normal = distance > 0.0 ? DirectX::XMFLOAT3{static_cast<float>(nx/distance),static_cast<float>(ny/distance),static_cast<float>(nz/distance)} : DirectX::XMFLOAT3{1,0,0};
-			info.ContactPoint = {static_cast<float>((ax+bx)*.5),static_cast<float>((py+qy)*.5),static_cast<float>((az+bz)*.5)};
+			info.Normal = distance > 0.0 ? DirectX::XMFLOAT3{static_cast<float>(nx/distance), static_cast<float>(ny/distance), static_cast<float>(nz/distance)} : DirectX::XMFLOAT3{1, 0, 0};
+			info.ContactPoint = {static_cast<float>((ax + bx)*.5), static_cast<float>((py + qy)*.5), static_cast<float>((az + bz)*.5)};
 			info.PenetrationDepth = static_cast<float>((std::max)(0.0, r0 + dr * contact - distance));
 			return info;
 		}
@@ -281,53 +320,62 @@ CollisionInfo TestLinearVerticalSweep(const CapsuleCollider& A, const CapsuleCol
 	return {};
 }
 
+// 鉛直カプセル同士の掃引判定. モーションブレイクの有無で区間を分ける.
 CollisionInfo TestVerticalSweep(const CapsuleCollider& A, const CapsuleCollider& B)
 {
-	if (!A.IsMotionBreakSet() && !B.IsMotionBreakSet()) { return TestLinearVerticalSweep(A,B); }
-	std::array<float,4> cuts{0.0f,1.0f};
+	if (!A.IsMotionBreakSet() && !B.IsMotionBreakSet()) { return TestLinearVerticalSweep(A, B); }
+	std::array<float, 4> cuts{0.0f, 1.0f};
 	std::size_t count = 2;
-	for (const CapsuleCollider* p_collider : {&A,&B})
+	for (const CapsuleCollider* p_collider : {&A, &B})
 	{
 		if (p_collider->IsMotionBreakSet()) { cuts[count++] = p_collider->GetMotionBreakFraction(); }
 	}
-	std::sort(cuts.begin(),cuts.begin()+count);
+	std::sort(cuts.begin(), cuts.begin() + count);
 	Transform a_owner{}, b_owner{};
 	CapsuleCollider a{&a_owner}, b{&b_owner};
 	const auto test_interval = [&](float Begin, float End) {
 		const CapsuleCollider::Pose a_end = A.GetMotionPose(End), b_end = B.GetMotionPose(End);
-		a_owner.Position = a_end.Center; b_owner.Position = b_end.Center;
-		a.SetRadius(a_end.Radius); a.SetHeight(a_end.Height);
-		b.SetRadius(b_end.Radius); b.SetHeight(b_end.Height);
-		a.SetVerticalSweep(A.GetMotionPose(Begin)); b.SetVerticalSweep(B.GetMotionPose(Begin));
-		CollisionInfo info = TestLinearVerticalSweep(a,b);
-		info.SelfCollider = &A; info.OtherCollider = &B;
+		a_owner.Position = a_end.Center;
+		b_owner.Position = b_end.Center;
+		a.SetRadius(a_end.Radius);
+		a.SetHeight(a_end.Height);
+		b.SetRadius(b_end.Radius);
+		b.SetHeight(b_end.Height);
+		a.SetVerticalSweep(A.GetMotionPose(Begin));
+		b.SetVerticalSweep(B.GetMotionPose(Begin));
+		CollisionInfo info = TestLinearVerticalSweep(a, b);
+		info.SelfCollider = &A;
+		info.OtherCollider = &B;
 		return info;
 	};
-	for (std::size_t part=1; part<count; ++part)
+	for (std::size_t part = 1; part < count; ++part)
 	{
-		if (cuts[part] <= cuts[part-1]) { continue; }
+		if (cuts[part] <= cuts[part - 1]) { continue; }
 		const bool ends_at_break = (A.IsMotionBreakSet() && cuts[part] == A.GetMotionBreakFraction()) ||
 			(B.IsMotionBreakSet() && cuts[part] == B.GetMotionBreakFraction());
-		const float end = ends_at_break ? std::nextafter(cuts[part],cuts[part-1]) : cuts[part];
-		const CollisionInfo info = test_interval(cuts[part-1],end);
+		// ブレイク直前までの区間は、終点をブレイク時刻の手前に詰める.
+		const float end = ends_at_break ? std::nextafter(cuts[part], cuts[part - 1]) : cuts[part];
+		const CollisionInfo info = test_interval(cuts[part - 1], end);
 		if (info.IsHit) { return info; }
 	}
 	// 更新終点での再出現も、新しい場所での接触を調べる.
-	return test_interval(1.0f,1.0f);
+	return test_interval(1.0f, 1.0f);
 }
 }
 
 namespace CollisionMath {
 
+// 有効化IDで絞ったサンプリング軌道の判定.
 CollisionInfo TestSampledCapsuleActivation(const CapsuleCollider& Weapon, const ColliderBase& Receiver, std::uint32_t ActivationId)
 {
 	return TestSampledCapsule(Weapon, Receiver, ActivationId);
 }
 
+// カプセル同士の衝突を判定する.
 CollisionInfo TestCapsuleVsCapsule(const CapsuleCollider& A, const CapsuleCollider& B)
 {
-	if (A.IsSampledTraceSet()) { return TestSampledCapsule(A,B); }
-	if (B.IsSampledTraceSet()) { return ReverseTraceInfo(TestSampledCapsule(B,A)); }
+	if (A.IsSampledTraceSet()) { return TestSampledCapsule(A, B); }
+	if (B.IsSampledTraceSet()) { return ReverseTraceInfo(TestSampledCapsule(B, A)); }
 	if ((A.IsVerticalSweepActive() || B.IsVerticalSweepActive()) && A.IsVertical() && B.IsVertical() &&
 		(A.IsVerticalSweepActive() || A.CanReceiveSweep()) && (B.IsVerticalSweepActive() || B.CanReceiveSweep()))
 	{
@@ -396,7 +444,7 @@ CollisionInfo TestCapsuleVsCapsule(const CapsuleCollider& A, const CapsuleCollid
 	{
 		info.IsHit = true;
 
-		const float distance    = std::sqrtf(dist_sq);
+		const float distance    = std::sqrt(dist_sq);
 		const DirectX::XMVECTOR v_normal  = DirectX::XMVector3Normalize(v_shortest);
 		const DirectX::XMVECTOR v_contact = DirectX::XMVectorScale(DirectX::XMVectorAdd(closest_p, closest_q), 0.5f);
 
@@ -411,9 +459,10 @@ CollisionInfo TestCapsuleVsCapsule(const CapsuleCollider& A, const CapsuleCollid
 	return info;
 }
 
+// カプセルと球の衝突を判定する.
 CollisionInfo TestCapsuleVsSphere(const CapsuleCollider& Capsule, const SphereCollider& Sphere)
 {
-	if (Capsule.IsSampledTraceSet()) { return TestSampledCapsule(Capsule,Sphere); }
+	if (Capsule.IsSampledTraceSet()) { return TestSampledCapsule(Capsule, Sphere); }
 	CollisionInfo info{};
 
 	DirectX::XMVECTOR p1, p2;
@@ -444,7 +493,7 @@ CollisionInfo TestCapsuleVsSphere(const CapsuleCollider& Capsule, const SphereCo
 	{
 		info.IsHit = true;
 
-		const float distance   = std::sqrtf(dist_sq);
+		const float distance   = std::sqrt(dist_sq);
 		const DirectX::XMVECTOR v_normal = DirectX::XMVector3Normalize(v_shortest);
 		const DirectX::XMVECTOR v_contact = DirectX::XMVectorAdd(closest_p, DirectX::XMVectorScale(v_normal, Capsule.GetRadius()));
 
@@ -459,6 +508,7 @@ CollisionInfo TestCapsuleVsSphere(const CapsuleCollider& Capsule, const SphereCo
 	return info;
 }
 
+// 球同士の衝突を判定する.
 CollisionInfo TestSphereVsSphere(const SphereCollider& A, const SphereCollider& B)
 {
 	CollisionInfo info{};
@@ -478,7 +528,7 @@ CollisionInfo TestSphereVsSphere(const SphereCollider& A, const SphereCollider& 
 	{
 		info.IsHit = true;
 
-		const float distance    = std::sqrtf(dist_sq);
+		const float distance    = std::sqrt(dist_sq);
 		const DirectX::XMVECTOR v_normal  = DirectX::XMVector3Normalize(v_shortest);
 		const DirectX::XMVECTOR v_contact = DirectX::XMVectorAdd(v_a, DirectX::XMVectorScale(v_normal, A.GetRadius()));
 
@@ -493,6 +543,7 @@ CollisionInfo TestSphereVsSphere(const SphereCollider& A, const SphereCollider& 
 	return info;
 }
 
+// ボックス同士の衝突を判定する.
 CollisionInfo TestBoxVsBox(const BoxCollider& A, const BoxCollider& B)
 {
 	CollisionInfo info{};
@@ -554,6 +605,7 @@ CollisionInfo TestBoxVsBox(const BoxCollider& A, const BoxCollider& B)
 	return info;
 }
 
+// ボックスと球の衝突を判定する.
 CollisionInfo TestBoxVsSphere(const BoxCollider& Box, const SphereCollider& Sphere)
 {
 	CollisionInfo info{};
@@ -587,7 +639,7 @@ CollisionInfo TestBoxVsSphere(const BoxCollider& Box, const SphereCollider& Sphe
 	{
 		info.IsHit = true;
 
-		const float distance = std::sqrtf(dist_sq);
+		const float distance = std::sqrt(dist_sq);
 		// 球の中心がBox内部にある場合(distance≈0)は法線が不定になるため上向きにフォールバック.
 		const DirectX::XMVECTOR v_normal = (dist_sq > 1e-8f) ? DirectX::XMVector3Normalize(v_shortest) : DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
 
@@ -602,9 +654,10 @@ CollisionInfo TestBoxVsSphere(const BoxCollider& Box, const SphereCollider& Sphe
 	return info;
 }
 
+// ボックスとカプセルの衝突を判定する.
 CollisionInfo TestBoxVsCapsule(const BoxCollider& Box, const CapsuleCollider& Capsule)
 {
-	if (Capsule.IsSampledTraceSet()) { return ReverseTraceInfo(TestSampledCapsule(Capsule,Box)); }
+	if (Capsule.IsSampledTraceSet()) { return ReverseTraceInfo(TestSampledCapsule(Capsule, Box)); }
 	CollisionInfo info{};
 
 	// 通常の実体判定は鉛直カプセル. 武器軌道は上の専用経路で扱う.
@@ -646,7 +699,7 @@ CollisionInfo TestBoxVsCapsule(const BoxCollider& Box, const CapsuleCollider& Ca
 	{
 		info.IsHit = true;
 
-		const float distance = std::sqrtf(dist_sq);
+		const float distance = std::sqrt(dist_sq);
 		const DirectX::XMVECTOR v_normal = (dist_sq > 1e-8f) ? DirectX::XMVector3Normalize(v_shortest) : DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
 
 		info.PenetrationDepth = radius - distance;
