@@ -174,6 +174,102 @@ namespace {
 		return std::memcmp(Magic, ExpectedMagic, 4) == 0 && Version == ExpectedVersion;
 	}
 
+	/**********************************************************
+	* @brief     : 固定長名が終端されているか確認する.
+	* @param[in] : p_Name   確認する文字列.
+	* @param[in] : Capacity バッファのサイズ.
+	* @return    : 終端されていればtrue.
+	**********************************************************/
+	bool HasTerminatedName(const char* p_Name, std::size_t Capacity)
+	{
+		return std::memchr(p_Name, '\0', Capacity) != nullptr;
+	}
+
+	/**********************************************************
+	* @brief     : スキンスロットのボーン番号を確認する.
+	* @param[in] : Slots     スキンスロット.
+	* @param[in] : BoneCount ボーン数.
+	* @return    : 全て範囲内ならtrue.
+	**********************************************************/
+	bool AreSkinSlotsValid(const std::vector<RuntimeFormat::SkinSlot>& Slots, std::size_t BoneCount)
+	{
+		for (const RuntimeFormat::SkinSlot& slot : Slots)
+		{
+			if (slot.BoneIndex < 0 || static_cast<std::size_t>(slot.BoneIndex) >= BoneCount)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	// 親ボーン番号が自身より前か、-1か確認する.
+	bool AreBoneParentsValid(const std::vector<RuntimeFormat::SkinBone>& Bones)
+	{
+		for (std::size_t bone_index{ 0 }; bone_index < Bones.size(); ++bone_index)
+		{
+			const std::int32_t parent_index{ Bones[bone_index].ParentIndex };
+			if (parent_index != -1 && (parent_index < 0 || static_cast<std::size_t>(parent_index) >= bone_index))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**********************************************************
+	* @brief     : 有効なボーン重みを持つ頂点のスロットを確認する.
+	* @param[in] : Vertices  頂点配列.
+	* @param[in] : SlotCount スキンスロット数.
+	* @return    : 全て範囲内ならtrue.
+	**********************************************************/
+	bool AreSkinVertexSlotsValid(const std::vector<RuntimeFormat::SkinVertex>& Vertices, std::size_t SlotCount)
+	{
+		constexpr float WeightEpsilon{ 0.00001f };
+		for (const RuntimeFormat::SkinVertex& vertex : Vertices)
+		{
+			for (std::size_t i{ 0 }; i < 4; ++i)
+			{
+				if (vertex.BoneWeights[i] > WeightEpsilon && static_cast<std::size_t>(vertex.BoneIndices[i]) >= SlotCount)
+				{
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/**********************************************************
+	* @brief      : サブメッシュを検証し、役割とインデックスを数える.
+	* @param[in]  : Submeshes       サブメッシュ配列.
+	* @param[out] : OutIndexCount   インデックスの合計.
+	* @param[out] : OutSourceCount  元メッシュの数.
+	* @param[out] : OutRelaxedCount 遮蔽用メッシュの数.
+	* @return     : 検証できればtrue.
+	**********************************************************/
+	bool AreSubmeshesValid(const std::vector<RuntimeFormat::SkinSubmesh>& Submeshes,
+		std::uint64_t& OutIndexCount, std::uint32_t& OutSourceCount, std::uint32_t& OutRelaxedCount)
+	{
+		std::uint64_t index_count{ 0 };
+		std::uint32_t source_count{ 0 };
+		std::uint32_t relaxed_count{ 0 };
+		for (const RuntimeFormat::SkinSubmesh& submesh : Submeshes)
+		{
+			if (!HasTerminatedName(submesh.MaterialPath, sizeof(submesh.MaterialPath)) ||
+				!CanAdd(index_count, submesh.IndexCount, index_count))
+			{
+				return false;
+			}
+			if (submesh.Role == RuntimeFormat::SkinSubmeshRole::Source) { ++source_count; }
+			else if (submesh.Role == RuntimeFormat::SkinSubmeshRole::RelaxedOccluder) { ++relaxed_count; }
+			else if (submesh.Role != RuntimeFormat::SkinSubmeshRole::Normal) { return false; }
+		}
+		OutIndexCount = index_count;
+		OutSourceCount = source_count;
+		OutRelaxedCount = relaxed_count;
+		return true;
+	}
+
 	// 固定長パスへ格納できる文字列か確認する.
 	bool CanStoreMmatPath(const std::string& Path)
 	{
@@ -192,14 +288,10 @@ namespace {
 // MMAT形式でマテリアルを書き出す.
 bool RuntimeFormatIO::WriteMmat(const std::filesystem::path& FilePath, const RuntimeFormat::MmatData& Data)
 {
-	std::uint64_t path_size = 0;
 	if (!CanStoreMmatPath(Data.BaseColorTexturePath) ||
 		!CanStoreMmatPath(Data.NormalMapTexturePath) ||
 		!CanStoreMmatPath(Data.ToonTexturePath) ||
-		!CanStoreMmatPath(Data.SphereTexturePath) ||
-		!CanAdd(Data.BaseColorTexturePath.size(), Data.NormalMapTexturePath.size(), path_size) ||
-		!CanAdd(path_size, Data.ToonTexturePath.size(), path_size) ||
-		!CanAdd(path_size, Data.SphereTexturePath.size(), path_size))
+		!CanStoreMmatPath(Data.SphereTexturePath))
 	{
 		return false;
 	}
@@ -234,16 +326,12 @@ bool RuntimeFormatIO::ReadMmat(const std::filesystem::path& FilePath, RuntimeFor
 	{
 		return false;
 	}
-	std::uint64_t expected = 0;
 	const std::size_t values_size = header.Version == 2 ? sizeof(LegacyMmatValues) : sizeof(RuntimeFormat::MmatValues);
 	if (payload.size() != values_size + sizeof(RuntimeFormat::MmatTexturePaths) ||
 		!IsValidMmatPath(payload.data() + values_size, header.BaseColorTexturePathLength) ||
-		!IsValidMmatPath(payload.data() + values_size + 128, header.NormalMapTexturePathLength) ||
-		!IsValidMmatPath(payload.data() + values_size + 256, header.ToonTexturePathLength) ||
-		!IsValidMmatPath(payload.data() + values_size + 384, header.SphereTexturePathLength) ||
-		!CanAdd(header.BaseColorTexturePathLength, header.NormalMapTexturePathLength, expected) ||
-		!CanAdd(expected, header.ToonTexturePathLength, expected) ||
-		!CanAdd(expected, header.SphereTexturePathLength, expected))
+		!IsValidMmatPath(payload.data() + values_size + MmatTexturePathCapacity, header.NormalMapTexturePathLength) ||
+		!IsValidMmatPath(payload.data() + values_size + MmatTexturePathCapacity * 2, header.ToonTexturePathLength) ||
+		!IsValidMmatPath(payload.data() + values_size + MmatTexturePathCapacity * 3, header.SphereTexturePathLength))
 	{
 		return false;
 	}
@@ -267,11 +355,11 @@ bool RuntimeFormatIO::ReadMmat(const std::filesystem::path& FilePath, RuntimeFor
 	data.SpecularPower = values.SpecularPower;
 	data.Ambient = values.Ambient;
 	data.UseSphereMap = header.Version == 2 ? use_sphere_map != 0 : values.UseSphereMap != 0;
-	data.UseToonMap = header.Version == 2 ? false : values.UseToonMap != 0;
 	data.BaseColorTexturePath.assign(paths.BaseColor, header.BaseColorTexturePathLength);
 	data.NormalMapTexturePath.assign(paths.NormalMap, header.NormalMapTexturePathLength);
 	data.ToonTexturePath.assign(paths.Toon, header.ToonTexturePathLength);
-	if (header.Version == 2) { data.UseToonMap = !data.ToonTexturePath.empty(); }
+	// 旧形式はトゥーンの使用フラグがなく、パスの有無で代用する.
+	data.UseToonMap = header.Version == 2 ? !data.ToonTexturePath.empty() : values.UseToonMap != 0;
 	data.SphereTexturePath.assign(paths.Sphere, header.SphereTexturePathLength);
 	OutData = std::move(data);
 	return true;
@@ -372,55 +460,24 @@ bool RuntimeFormatIO::WriteMskn(const std::filesystem::path& FilePath, const Run
 	}
 	for (const RuntimeFormat::SkinBone& bone : Data.Bones)
 	{
-		if (std::memchr(bone.Name, '\0', sizeof(bone.Name)) == nullptr)
+		if (!HasTerminatedName(bone.Name, sizeof(bone.Name)))
 		{
 			return false;
 		}
 	}
-	for (const RuntimeFormat::SkinSlot& slot : Data.SkinSlots)
+	if (!AreSkinSlotsValid(Data.SkinSlots, Data.Bones.size()) ||
+		!AreBoneParentsValid(Data.Bones) ||
+		!AreSkinVertexSlotsValid(Data.Vertices, Data.SkinSlots.size()))
 	{
-		if (slot.BoneIndex < 0 || static_cast<std::size_t>(slot.BoneIndex) >= Data.Bones.size())
-		{
-			return false;
-		}
-	}
-	for (std::size_t bone_index = 0; bone_index < Data.Bones.size(); ++bone_index)
-	{
-		const std::int32_t parent_index = Data.Bones[bone_index].ParentIndex;
-		if (parent_index != -1 && (parent_index < 0 || static_cast<std::size_t>(parent_index) >= bone_index))
-		{
-			return false;
-		}
-	}
-	for (const RuntimeFormat::SkinVertex& vertex : Data.Vertices)
-	{
-		for (std::size_t i = 0; i < 4; ++i)
-		{
-			if (vertex.BoneWeights[i] > 0.00001f && static_cast<std::size_t>(vertex.BoneIndices[i]) >= Data.SkinSlots.size())
-			{
-				return false;
-			}
-		}
+		return false;
 	}
 	std::uint64_t submesh_index_count = 0;
 	std::uint32_t source_count = 0;
 	std::uint32_t relaxed_count = 0;
-	for (const RuntimeFormat::SkinSubmesh& submesh : Data.Submeshes)
-	{
-		if (std::memchr(submesh.MaterialPath, '\0', sizeof(submesh.MaterialPath)) == nullptr ||
-			(submesh.Role != RuntimeFormat::SkinSubmeshRole::Normal && submesh.Role != RuntimeFormat::SkinSubmeshRole::Source && submesh.Role != RuntimeFormat::SkinSubmeshRole::RelaxedOccluder) ||
-			!CanAdd(submesh_index_count, submesh.IndexCount, submesh_index_count))
-		{
-			return false;
-		}
-		if (submesh.Role == RuntimeFormat::SkinSubmeshRole::Source) { ++source_count; }
-		if (submesh.Role == RuntimeFormat::SkinSubmeshRole::RelaxedOccluder) { ++relaxed_count; }
-	}
-	if ((source_count == 0) != (relaxed_count == 0) || Data.FrontCompositeOpacity < 0.0f || Data.FrontCompositeOpacity > 1.0f || Data.FrontCompositeMaxDistance < 0.0f)
-	{
-		return false;
-	}
-	if (submesh_index_count != Data.Indices.size())
+	if (!AreSubmeshesValid(Data.Submeshes, submesh_index_count, source_count, relaxed_count) ||
+		submesh_index_count != Data.Indices.size() ||
+		(source_count == 0) != (relaxed_count == 0) ||
+		Data.FrontCompositeOpacity < 0.0f || Data.FrontCompositeOpacity > 1.0f || Data.FrontCompositeMaxDistance < 0.0f)
 	{
 		return false;
 	}
@@ -476,59 +533,24 @@ bool RuntimeFormatIO::ReadMskn(const std::filesystem::path& FilePath, RuntimeFor
 		return false;
 	}
 	if (!AreIndicesValid(data.Indices, data.Vertices.size())) { return false; }
-	std::uint64_t submesh_index_count = 0;
-	for (const RuntimeFormat::SkinSubmesh& submesh : data.Submeshes)
+	if (!AreSkinSlotsValid(data.SkinSlots, data.Bones.size()) ||
+		!AreBoneParentsValid(data.Bones) ||
+		!AreSkinVertexSlotsValid(data.Vertices, data.SkinSlots.size()))
 	{
-		if (std::memchr(submesh.MaterialPath, '\0', sizeof(submesh.MaterialPath)) == nullptr ||
-			!CanAdd(submesh_index_count, submesh.IndexCount, submesh_index_count))
-		{
-			return false;
-		}
-	}
-	for (const RuntimeFormat::SkinSlot& slot : data.SkinSlots)
-	{
-		if (slot.BoneIndex < 0 || static_cast<std::size_t>(slot.BoneIndex) >= data.Bones.size())
-		{
-			return false;
-		}
+		return false;
 	}
 	for (std::size_t bone_index = 0; bone_index < data.Bones.size(); ++bone_index)
 	{
-		if (std::memchr(data.Bones[bone_index].Name, '\0', sizeof(data.Bones[bone_index].Name)) == nullptr) { return false; }
-		const std::int32_t parent_index = data.Bones[bone_index].ParentIndex;
-		if (parent_index != -1 && (parent_index < 0 || static_cast<std::size_t>(parent_index) >= bone_index))
-		{
-			return false;
-		}
+		if (!HasTerminatedName(data.Bones[bone_index].Name, sizeof(data.Bones[bone_index].Name))) { return false; }
 	}
-	for (const RuntimeFormat::SkinVertex& vertex : data.Vertices)
-	{
-		for (std::size_t i = 0; i < 4; ++i)
-		{
-			if (vertex.BoneWeights[i] > 0.00001f && static_cast<std::size_t>(vertex.BoneIndices[i]) >= data.SkinSlots.size())
-			{
-				return false;
-			}
-		}
-	}
-	if (submesh_index_count != data.Indices.size())
-	{
-		return false;
-	}
-	if ((header.SourceSubmeshCount == 0) != (header.RelaxedOccluderCount == 0) ||
-		header.FrontCompositeOpacity < 0.0f || header.FrontCompositeOpacity > 1.0f || header.FrontCompositeMaxDistance < 0.0f)
-	{
-		return false;
-	}
+	std::uint64_t submesh_index_count = 0;
 	std::uint32_t source_count = 0;
 	std::uint32_t relaxed_count = 0;
-	for (const RuntimeFormat::SkinSubmesh& submesh : data.Submeshes)
-	{
-		if (submesh.Role == RuntimeFormat::SkinSubmeshRole::Source) { ++source_count; }
-		else if (submesh.Role == RuntimeFormat::SkinSubmeshRole::RelaxedOccluder) { ++relaxed_count; }
-		else if (submesh.Role != RuntimeFormat::SkinSubmeshRole::Normal) { return false; }
-	}
-	if (source_count != header.SourceSubmeshCount || relaxed_count != header.RelaxedOccluderCount)
+	if (!AreSubmeshesValid(data.Submeshes, submesh_index_count, source_count, relaxed_count) ||
+		submesh_index_count != data.Indices.size() ||
+		source_count != header.SourceSubmeshCount || relaxed_count != header.RelaxedOccluderCount ||
+		(header.SourceSubmeshCount == 0) != (header.RelaxedOccluderCount == 0) ||
+		header.FrontCompositeOpacity < 0.0f || header.FrontCompositeOpacity > 1.0f || header.FrontCompositeMaxDistance < 0.0f)
 	{
 		return false;
 	}
@@ -575,10 +597,6 @@ bool RuntimeFormatIO::ReadMclp(const std::filesystem::path& FilePath, RuntimeFor
 			Header.ClipNameLength <= PayloadSize &&
 			Header.BoneTrackCount <= (PayloadSize - Header.ClipNameLength) / sizeof(RuntimeFormat::BoneTrackHeader);
 	}))
-	{
-		return false;
-	}
-	if (header.BoneTrackCount > payload.size() / sizeof(RuntimeFormat::BoneTrackHeader))
 	{
 		return false;
 	}
