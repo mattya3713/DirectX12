@@ -13,6 +13,7 @@
 | `RuntimeFormatIO` | モデル形式の入出力で重複する検証を共通化。形式は維持。 | 既存の形式入出力テストをDebug／Releaseで実行。 | `bedb3543`。全体リンク・ゲーム実機未確認。 |
 | `RagdollComponent` | 非活性化と初期化時の内部配列を揃え、例外契約を明示。 | 物理状態・再有効化・確保失敗時の既存テストをDebug／Release相当で実行。 | `6632f6e6`。ゲーム実機未確認。 |
 | `FinisherChoreography` | 未使用の内部関数2つを削除。演出計算は維持。 | 既存の必殺技演出テストをDebug／Releaseで実行。 | `f08b5a7c`。全体リンク・実機の演出確認は未実施。 |
+| `CollisionMath` | トレース処理の書式とコメントを整理。`sqrtf`は`float`版の`sqrt`に統一。 | コメント・空白・include順と`sqrtf`以外のコードが同じことを比較。箱とカプセルの接触テストをDebug／Release相当で実行。 | `28845817`。トレースの実機・見た目、全体リンクは未確認。 |
 | `DirectX12.h/.cpp` | 初期化とコメントを整理中。 | 対象cppはDebug／Releaseともコンパイルに進んだ。全体ビルドは別の未コミット`StateBase.h:13`構文エラーで停止。 | 未コミット。初期化・GPU資源の寿命、リンク、実機確認が残る。 |
 
 過去に存在した`CaptureCadencePolicy.h`とテストの未追跡差分は、Vibeの誤編集後、実行記録の編集前内容から復元した。これらと`inventory.json`を含む既存WIPは別作業として保護する。
