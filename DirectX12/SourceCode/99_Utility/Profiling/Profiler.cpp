@@ -380,7 +380,7 @@ void Profiler::BeginFrame()
 	}
 	m_PreviousFrameTime = now;
 	m_IsFrameTimeStarted = true;
-	m_PreviousCpuMilliseconds = m_CpuMilliseconds;
+	m_PreviousCpuMilliseconds.swap(m_CpuMilliseconds);
 	m_CpuMilliseconds.clear();
 }
 
