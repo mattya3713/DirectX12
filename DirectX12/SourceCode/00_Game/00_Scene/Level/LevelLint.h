@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <cmath>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <set>
