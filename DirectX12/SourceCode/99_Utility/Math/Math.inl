@@ -28,19 +28,48 @@ namespace MyMath {
     template<typename T>
     inline void DecreaseToValue(T& Value, T Median, T Amount)
     {
-        if (std::abs(Value - Median) <= Amount) 
+        if constexpr (std::is_integral_v<T> && std::is_signed_v<T>)
         {
-            Value = Median;
-            return;
+            using UnsignedT = std::make_unsigned_t<T>;
+            // 符号付きの極端な差でもオーバーフローしないよう、符号なしに変換してから減算する.
+            // 小さい型は整数昇格で減算がintに変わるため、結果もUnsignedTへ明示変換して比較する.
+            // 負の変化量は目標から離す旧挙動のまま扱う.
+            const bool bCanSnap = Amount >= static_cast<T>(0);
+            if (Value >= Median)
+            {
+                if (bCanSnap && static_cast<UnsignedT>(static_cast<UnsignedT>(Value) - static_cast<UnsignedT>(Median)) <= static_cast<UnsignedT>(Amount))
+                {
+                    Value = Median;
+                    return;
+                }
+                Value -= Amount;
+            }
+            else
+            {
+                if (bCanSnap && static_cast<UnsignedT>(static_cast<UnsignedT>(Median) - static_cast<UnsignedT>(Value)) <= static_cast<UnsignedT>(Amount))
+                {
+                    Value = Median;
+                    return;
+                }
+                Value += Amount;
+            }
         }
+        else
+        {
+            if (std::abs(Value - Median) <= Amount)
+            {
+                Value = Median;
+                return;
+            }
 
-        if (Value >= Median) 
-        {
-            Value -= Amount;
-        }
-        else 
-        {
-            Value += Amount;
+            if (Value >= Median)
+            {
+                Value -= Amount;
+            }
+            else
+            {
+                Value += Amount;
+            }
         }
     }
 }
