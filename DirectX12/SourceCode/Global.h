@@ -1,11 +1,11 @@
 ﻿#pragma once
 
-//警告についてのｺｰﾄﾞ分析を無効にする.4005:再定義.
+// 警告4005(再定義)を無効にする.
 #pragma warning(disable:4005)
 
 
-// MEMO : Windowライブラリに入っていmin,maxが邪魔なので無効にする.
-//		: Windows.hより先に定義するすることが推奨されているためこの位置.
+// MEMO : Windowsライブラリのmin,maxマクロが邪魔なので無効にする.
+//		: Windows.hより先に定義することが推奨されているためこの位置.
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -48,7 +48,7 @@
 #pragma comment( lib, "dsound.lib" )
 
 // ライブラリを設定しなくてはならない.
-// $(DXTEX_DIR)\Bin\Desktop_2022_Win10\x64\Debugをリンカー>全般>追加のライブラリディテクトリに追加.
+// $(DXTEX_DIR)\Bin\Desktop_2022_Win10\x64\Debugをリンカー>全般>追加のライブラリディレクトリに追加.
 #pragma comment( lib,"DirectXTex.lib" )
 
 
