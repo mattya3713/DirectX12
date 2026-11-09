@@ -6094,12 +6094,17 @@
         "DirectX12/SourceCode/stdafx.cpp"
       ],
       "declarations": [],
-      "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
+      "discovery": "Precompiled header entry point and its matching translation unit; contains no runtime algorithm",
+      "status": "in_progress",
       "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "verification": [
+        "Active pragma and include directives unchanged; UTF-8 BOM and diff checked",
+        "Standalone stdafx.cpp compilation succeeded in Debug and Release with Unicode and warnings treated as errors"
+      ],
+      "commits": ["subject: プリコンパイル済みヘッダーのコメントを整理"],
+      "exceptions": [
+        "Full project build is blocked by existing uncommitted StateBase.h syntax errors; linking and runtime not checked"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_GameLoop/WinMain.cpp",
