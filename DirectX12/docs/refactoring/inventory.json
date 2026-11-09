@@ -177,7 +177,7 @@
         "MotionTrack",
         "TitleScene"
       ],
-      "discovery": "Candidate declarations; manual completeness review required",
+      "discovery": "TitleScene reviewed; nested MotionKey and MotionTrack tracked separately",
       "status": "in_progress",
       "reviewed_classes": [
         "TitleScene"
@@ -6564,7 +6564,7 @@
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked usage default constructs the key",
-        "TitleScene and MotionTrack remain pending"
+        "MotionTrack and TitleScene have separate review records; title runtime remains unverified"
       ]
     },
     {
@@ -6590,7 +6590,7 @@
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked usage default constructs the track",
-        "TitleScene remains pending"
+        "TitleScene has a separate review record; title runtime remains unverified"
       ]
     },
     {
