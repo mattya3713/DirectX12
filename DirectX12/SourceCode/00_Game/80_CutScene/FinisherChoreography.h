@@ -62,11 +62,6 @@ namespace FinisherChoreography
 		return kBurstCount;
 	}
 
-	inline bool IsFinite(float Value) noexcept
-	{
-		return std::isfinite(Value);
-	}
-
 	inline bool IsFinite(const DirectX::XMFLOAT3& Value) noexcept
 	{
 		return std::isfinite(Value.x) && std::isfinite(Value.y) && std::isfinite(Value.z);
@@ -97,14 +92,6 @@ namespace FinisherChoreography
 	inline float LengthXZ(const DirectX::XMFLOAT3& Value) noexcept
 	{
 		return std::sqrt(Value.x * Value.x + Value.z * Value.z);
-	}
-
-	inline float Length3(const DirectX::XMFLOAT3& A, const DirectX::XMFLOAT3& B) noexcept
-	{
-		const float dx = B.x - A.x;
-		const float dy = B.y - A.y;
-		const float dz = B.z - A.z;
-		return std::sqrt(dx * dx + dy * dy + dz * dz);
 	}
 
 	inline DirectX::XMFLOAT3 DirectionFromYaw(float YawRadians) noexcept
