@@ -2,6 +2,7 @@
 
 #include <cstring>
 #include <filesystem>
+#include <string_view>
 
 #include "00_Game/60_Combat/CombatTuning.h"
 #include "99_Utility/Debug/Imgui/ImGuiManager.h"
@@ -32,11 +33,11 @@ namespace {
 	{
 		if (Name == nullptr || Name[0] == '\0') { return false; }
 
-		const std::string name{ Name };
-		if (name.find("..") != std::string::npos) { return false; }
-		if (name.find('/') != std::string::npos) { return false; }
-		if (name.find('\\') != std::string::npos) { return false; }
-		if (name.find(':') != std::string::npos) { return false; }
+		const std::string_view name{ Name };
+		if (name.find("..") != std::string_view::npos) { return false; }
+		if (name.find('/') != std::string_view::npos) { return false; }
+		if (name.find('\\') != std::string_view::npos) { return false; }
+		if (name.find(':') != std::string_view::npos) { return false; }
 
 		return true;
 	}
