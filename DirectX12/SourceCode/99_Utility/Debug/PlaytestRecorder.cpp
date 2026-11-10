@@ -173,8 +173,8 @@ void PlaytestRecorder::Tick()
 	}
 
 	// 状態遷移とHP変化を記録する.
-	const std::string player_state_name = p_player ? ToString(player_state) : "-";
-	const std::string boss_state_name   = p_boss ? ToString(boss_state) : "-";
+	const char* const player_state_name = p_player ? ToString(player_state) : "-";
+	const char* const boss_state_name   = p_boss ? ToString(boss_state) : "-";
 
 	if (m_PrevPlayerState != "?" && m_PrevPlayerState != player_state_name)
 	{
