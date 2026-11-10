@@ -21,7 +21,7 @@ thread_local float GameTime::s_DeltaScale = 1.0f;
 
 // スコープ内の時間倍率を適用.
 GameTime::ScopedDeltaScale::ScopedDeltaScale(float Scale) noexcept
-	: m_PreviousScale					{ GameTime::s_DeltaScale }
+	: m_PreviousScale { GameTime::s_DeltaScale }
 {
 	const float combined_scale = m_PreviousScale * Scale;
 	if (std::isfinite(Scale) && Scale > 0.0f && std::isfinite(combined_scale) && combined_scale > 0.0f) {
@@ -37,18 +37,18 @@ GameTime::ScopedDeltaScale::~ScopedDeltaScale() noexcept
 
 // 初期化.
 GameTime::GameTime() noexcept
-	: m_PreviousTime					{}
-	, m_NextFrameTime					{}
-	, m_TargetFrameTime					{ 0.0f }
-	, m_DeltaTime						{ 0.0f }
-	, m_IsPaused						{ false }
-	, m_TimeScale						{ 1.0f }
-	, m_TimeScaleRemaining				{ 0.0f }
+	: m_PreviousTime       {}
+	, m_NextFrameTime      {}
+	, m_TargetFrameTime    { 0.0f }
+	, m_DeltaTime          { 0.0f }
+	, m_IsPaused           { false }
+	, m_TimeScale          { 1.0f }
+	, m_TimeScaleRemaining { 0.0f }
 #if _DEBUG
-	, m_DebugFixedDeltaTime				{ 0.0f }
-	, m_IsDebugFixedTimeScaleDuration	{ false }
+	, m_DebugFixedDeltaTime           { 0.0f }
+	, m_IsDebugFixedTimeScaleDuration { false }
 #endif
-	, m_upFrameWaitTimer				{ ::CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_MODIFY_STATE | SYNCHRONIZE), &CloseFrameWaitTimer }
+	, m_upFrameWaitTimer   { ::CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_MODIFY_STATE | SYNCHRONIZE), &CloseFrameWaitTimer }
 {
 	// 初回の待機予定を実時刻から設定.
 	m_TargetFrameTime   = 1.0f / TARGET_FPS;
