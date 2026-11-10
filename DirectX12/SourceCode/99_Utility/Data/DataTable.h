@@ -111,7 +111,7 @@ public:
 		m_Entries.erase(Key);
 	}
 
-	// データ数の設定.
+	// データ数の取得.
 	size_t GetSize() const noexcept { return m_Entries.size(); }
 	void Clear() noexcept { m_Entries.clear(); }
 
