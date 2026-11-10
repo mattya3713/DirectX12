@@ -5334,9 +5334,9 @@
         "HashedString"
       ],
       "discovery": "HashedString and hash specialization reviewed",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": ["HashedString"],
-      "verification": ["Debug/Release standalone tests check constexpr FNV values, equality and unordered_map lookup", "Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "verification": ["Debug/Release standalone tests check constexpr FNV values, equality and unordered_map lookup", "Debug/Release x64 ClCompile; game link and runtime not verified", "2026-11-10: standalone Debug and optimized Release tests rerun successfully; no source call sites found"],
       "commits": ["subject: HashedStringの依存と参照寿命を明確化"],
       "exceptions": ["Debug string remains a non-owning string_view; caller must keep source alive", "Hash collisions are compared by hash as before"]
     },
