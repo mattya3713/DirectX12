@@ -23,16 +23,16 @@ namespace {
 
 // 初期化.
 CutScenePlayer::CutScenePlayer()
-	: m_Tracks{}
-	, m_TrackStarted{}
-	, m_EventName{}
-	, m_TotalDuration{ 0.0f }
-	, m_ElapsedTime{ 0.0f }
-	, m_CameraFovDegrees{ 35.0f }
-	, m_IsPlaying{ false }
-	, m_OnFinished{}
-	, m_ActiveLoopSoundNames{}
-	, m_TargetResolveWarned{ false }
+	: m_Tracks                {}
+	, m_TrackStarted          {}
+	, m_EventName             {}
+	, m_TotalDuration         { 0.0f }
+	, m_ElapsedTime           { 0.0f }
+	, m_CameraFovDegrees      { 35.0f }
+	, m_IsPlaying             { false }
+	, m_OnFinished            {}
+	, m_ActiveLoopSoundNames  {}
+	, m_TargetResolveWarned   { false }
 {
 }
 
