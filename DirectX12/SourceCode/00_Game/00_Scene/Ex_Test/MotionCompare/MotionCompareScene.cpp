@@ -690,14 +690,15 @@ void MotionCompareScene::DrawSequenceControls()
 // カメラを移動量と角度に合わせる.
 void MotionCompareScene::UpdateCamera()
 {
-	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
-		if (CameraBase* p_camera = p_camera_manager->GetActive()) {
-			const float angle = DirectX::XMConvertToRadians(m_ViewYawDegrees);
-			p_camera->SetPosition({ 5.0f * std::sin(angle), 2.0f, -m_Travel - 5.0f * std::cos(angle) });
-			p_camera->SetLook({ 0.0f, 1.0f, -m_Travel });
-			p_camera->UpdateViewProjection();
-		}
-	}
+	CameraManager* p_camera_manager{ ServiceLocator::Get<CameraManager>() };
+	if (!p_camera_manager) { return; }
+	CameraBase* p_camera{ p_camera_manager->GetActive() };
+	if (!p_camera) { return; }
+
+	const float angle{ DirectX::XMConvertToRadians(m_ViewYawDegrees) };
+	p_camera->SetPosition({ 5.0f * std::sin(angle), 2.0f, -m_Travel - 5.0f * std::cos(angle) });
+	p_camera->SetLook({ 0.0f, 1.0f, -m_Travel });
+	p_camera->UpdateViewProjection();
 }
 
 // 更新.
