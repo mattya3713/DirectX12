@@ -2,8 +2,11 @@
 #include <vector>
 #include <memory>
 #include <limits>
+#include <type_traits>
 #include "00_Game/30_Camera/50_Keyframe/KeyframeCamera.h"
 #include "00_Game/00_GameLoop/Time/GameTime.h"
+
+static_assert(std::is_aggregate_v<CameraKeyframe>);
 
 static float g_DeltaTime{ 0.25f };
 float GameTime::GetDeltaTime() noexcept { return g_DeltaTime; }
@@ -16,6 +19,7 @@ int main()
 		{ { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, 1.0f, -0.5f },
 		{ { 10.0f, 0.0f, 0.0f }, { 10.0f, 0.0f, 1.0f }, 1.0f, 1.0f }
 	};
+	if (frames[0].Easing != MyEasing::Type::Liner) { return 10; }
 	int finished{};
 	KeyframeCamera camera{ frames, false, [&finished] { ++finished; } };
 	camera.Update();

@@ -7,14 +7,19 @@
 #include "00_Game/30_Camera/00_Base/CameraBase.h"
 #include "99_Utility/Math/Easing/Easing.h"
 
-// キーフレーム1つ分. Durationは直前キーフレームからの遷移時間(秒)で、先頭要素では未使用.
-struct CameraKeyframe
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/13.
+* @brief     : カメラのキーフレーム1つ分のデータ.
+*            : Durationは直前キーフレームからの遷移時間(秒)で、先頭要素では未使用.
+**********************************************************************************/
+struct CameraKeyframe final
 {
-	DirectX::XMFLOAT3 Position;
-	DirectX::XMFLOAT3 Look;
-	float             FovY;
-	float             Duration;
-	MyEasing::Type    Easing = MyEasing::Type::Liner;
+	DirectX::XMFLOAT3 Position; // カメラ位置.
+	DirectX::XMFLOAT3 Look;     // 注視点.
+	float             FovY;     // 垂直視野角(ラジアン).
+	float             Duration; // 直前からの遷移時間(秒).
+	MyEasing::Type    Easing = MyEasing::Type::Liner; // 補間の種類.
 };
 
 /**********************************************************************************
