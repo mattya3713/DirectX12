@@ -144,15 +144,17 @@ void Character::SetAttackProfile(AttackProfile Profile) noexcept
 	}
 }
 
+// ボスの剣の軌跡を判定へ設定する.
 bool Character::QueueBossSwordTrace(std::span<const CapsuleCollider::SegmentSample> Samples) noexcept
 {
 	SetAttackProfile(AttackProfile::BossSword);
 	SetAttackColliderActive(true);
 	if (!m_AttackCollider.SetSampledTrace(Samples)) { SetAttackColliderActive(false); return false; }
-	m_AttackTraceEndPosition=GetPosition();
+	m_AttackTraceEndPosition = GetPosition();
 	return true;
 }
 
+// 回転攻撃の判定区間を開始する.
 std::uint32_t Character::BeginBossSpinTraceWindow() noexcept
 {
 	SetAttackProfile(AttackProfile::BossSpin);
@@ -161,6 +163,7 @@ std::uint32_t Character::BeginBossSpinTraceWindow() noexcept
 	return m_AttackCollider.GetActivationId();
 }
 
+// 回転攻撃の判定区間と軌跡を照合する.
 bool Character::QueueBossSpinTrace(std::span<const CapsuleCollider::SegmentSample> Samples) noexcept
 {
 	SetAttackProfile(AttackProfile::BossSpin);
