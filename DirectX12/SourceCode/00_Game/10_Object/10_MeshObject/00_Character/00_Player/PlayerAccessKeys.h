@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 // 前方宣言(鍵を持てる具体クラス).
+class Player;
 class MainScene;
 namespace PlayerState {
 	class Idle;
@@ -58,7 +59,7 @@ namespace PlayerAccess {
 		friend class PlayerState::AttackCombo_2;
 		friend class PlayerState::Parry;
 		friend class PlayerState::DodgeExecute;
-		friend class Player; // 攻撃ヒット時の加算・被弾時のリセットを行うため.
+		friend class ::Player; // 攻撃ヒット時の加算・被弾時のリセットを行うため.
 		ComboEconomyKey() {}
 	};
 
