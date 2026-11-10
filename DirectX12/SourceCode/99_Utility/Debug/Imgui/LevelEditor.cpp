@@ -171,8 +171,6 @@ LevelEditor::LevelEditor()
 	, m_IsSaveFailed      { false }
 	, m_bOpen             { false }
 {
-	m_Catalog.Load(kEnemyDefinitionJson); // 失敗しても空カタログとして動作する.
-
 	ScanFiles();
 	ScanMstcFiles();
 	ScanEnemyDefinitions();

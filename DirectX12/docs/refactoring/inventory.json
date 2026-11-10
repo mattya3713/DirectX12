@@ -5819,7 +5819,8 @@
         "Member defaults moved to constructor in declaration order; Debug/Release x64 ClCompile passed; interactive editor not tested",
         "Callback self-removal failure reproduced with extracted implementation; removal, replacement and state persistence probes pass Debug/Release. Isolated Debug/Release ClCompile passed. Real GUI and editor self-destruction remain unverified; callback registration now allocates.",
         "プリミティブの衝突設定とMainSceneのコライダー登録を照合し、対象外とする古いクラスコメントを修正。コメント以外とBOMを確認。",
-        "LoadSelectedの一時配列をmoveし保存前警告を訂正。分離環境Debug/Release ClCompile成功。既存LevelDataFileTestバイナリ両構成成功、LevelEditor自身のGUI操作は未検証。性能未計測。"
+        "LoadSelectedの一時配列をmoveし保存前警告を訂正。分離環境Debug/Release ClCompile成功。既存LevelDataFileTestバイナリ両構成成功、LevelEditor自身のGUI操作は未検証。性能未計測。",
+        "初期化時の敵定義二重読込を削除。ScanEnemyDefinitionsが読込と一覧更新を維持することをコードで確認し、分離環境Debug/Release ClCompile成功。実GUIと性能は未確認。"
       ],
       "commits": [
         "9069feb7"
