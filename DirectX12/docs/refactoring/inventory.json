@@ -3104,10 +3104,45 @@
       ],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
-      "reviewed_classes": ["DirectX12::AdditionalMaterial"],
-      "verification": ["AdditionalMaterial only: defaults and member offsets matched old/new Debug/Release; dependent x64 ClCompile passed both. GPU runtime and full link unverified."],
-      "commits": ["b3cc847b"],
-      "exceptions": ["All other DirectX12 types and GPU lifetime paths remain unreviewed."]
+      "reviewed_classes": [
+        "DirectX12::AdditionalMaterial",
+        "DirectX12::MaterialForHlsl"
+      ],
+      "verification": [
+        "AdditionalMaterial only: defaults and member offsets matched old/new Debug/Release; dependent x64 ClCompile passed both. GPU runtime and full link unverified.",
+        "MaterialForHlsl: old/new size, offsets and defaults match in Debug/Release; dependent x64 ClCompile passed both. HLSL compatibility and GPU runtime not verified."
+      ],
+      "commits": [
+        "b3cc847b",
+        "500c664b"
+      ],
+      "exceptions": [
+        "Other DirectX12 types and GPU lifetime paths remain unreviewed."
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.h#MaterialForHlsl",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.h"
+      ],
+      "declarations": [
+        "DirectX12::MaterialForHlsl"
+      ],
+      "discovery": "Nested shader material data separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "DirectX12::MaterialForHlsl"
+      ],
+      "verification": [
+        "Vibe Code proposed declaration cleanup; Codex removed unverified HLSL-layout claim, verified old/new size, offsets and defaults Debug/Release and compiled dependents both."
+      ],
+      "commits": [
+        "500c664b"
+      ],
+      "exceptions": [
+        "final prevents subclassing; no in-repository derived type found",
+        "HLSL compatibility, GPU runtime and full game link not tested"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.h#AdditionalMaterial",
