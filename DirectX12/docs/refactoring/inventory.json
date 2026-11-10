@@ -2310,6 +2310,7 @@
         "BoxCollider"
       ],
       "verification": [
+        "2026-11-10: documented non-null owner lifetime; real collision test covers rotated axes, rotated box/capsule contact and offset bounds in Debug/Release. Runtime visuals untested.",
         "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; collision and gameplay reference units rebuilt",
         "All 8 method bodies match after output parameter rename and explicit vector local initialization; method definition order matches header",
         "Original size {1,1,1} moved to constructor; member order/type unchanged",
@@ -2319,6 +2320,7 @@
         "UTF-8 BOM on both sources and diff --check passed; full link/runtime not verified"
       ],
       "commits": [
+        "53169ccf",
         "770d361"
       ],
       "exceptions": [
