@@ -208,11 +208,15 @@ namespace {
 		XSkeleton::BoneAnimation Anim;     // ボーンのアニメーション.
 	};
 
-	// 1つのAnimationSetブロック.
-	struct RawAnimationClip
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/11.
+	* @brief     : ボーン名を解決する前のAnimationSetデータ.
+	**********************************************************************************/
+	struct RawAnimationClip final
 	{
-		std::string Name;
-		std::vector<RawBoneAnimation> BoneAnimations;
+		std::string                   Name;           // アニメーションセット名.
+		std::vector<RawBoneAnimation> BoneAnimations; // ボーンごとのアニメーション.
 	};
 
 	// 解析全体を通して蓄積していく状態.
