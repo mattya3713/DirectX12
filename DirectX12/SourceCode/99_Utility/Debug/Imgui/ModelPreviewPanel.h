@@ -31,8 +31,8 @@ private:
 	// 1モデルぶんの情報(ドロップダウン表示・切り替え用).
 	struct ModelEntry
 	{
-		std::string DisplayName;       // ドロップダウンに表示する名前.
-		std::string FilePath;          // ロード時に使うMSKNのパス.
+		std::string DisplayName; // ドロップダウンに表示する名前.
+		std::string FilePath;    // ロード時に使うMSKNのパス.
 	};
 
 	// ランタイムモデルを探す.
@@ -44,12 +44,12 @@ private:
 private:
 	MmdlRenderer& m_Renderer; // モデル描画.
 
-	std::unique_ptr<MmdlActor>          m_upActor; // ランタイムモデル選択中のみ有効.
+	std::unique_ptr<MmdlActor> m_upActor; // ランタイムモデル選択中のみ有効.
 	std::unique_ptr<AnimationEditor> m_upAnimationEditor; // アニメーション編集.
 	std::unique_ptr<ActionTimelineEditor> m_upActionTimelineEditor; // 攻撃アクションJSONのタイムライン編集.
 
-	std::vector<ModelEntry>  m_ModelList;         // 検出したモデル.
+	std::vector<ModelEntry> m_ModelList; // 検出したモデル.
 	std::vector<std::string> m_ModelDisplayNames; // m_ModelListと対応するDisplayNameの一覧(Combo用).
-	std::string              m_SelectedDisplayName; // 選択中のモデル名.
-	float                    m_ActionFrame;         // 外部駆動確認用のフレーム.
+	std::string m_SelectedDisplayName; // 選択中のモデル名.
+	float       m_ActionFrame;         // 外部駆動確認用のフレーム.
 };
