@@ -102,8 +102,8 @@ private:
 	void DrawInspectorPanel();
 
 private:
-	static constexpr const char* kJsonDir  = "Data\\Json\\Level";
-	static constexpr const char* kMstcDir  = "Data\\Model\\mmdl\\mstc";
+	static constexpr const char* JSON_DIR  = "Data\\Json\\Level";
+	static constexpr const char* MSTC_DIR  = "Data\\Model\\mmdl\\mstc";
 
 	std::vector<std::string>    m_FileNames;         // 選択肢(レベルJSONファイル名).
 	std::string                 m_SelectedFile;      // 現在選択中のレベルJSONファイル名.

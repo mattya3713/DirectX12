@@ -18,7 +18,7 @@
 
 namespace {
 
-	constexpr const char* kEnemyDefinitionJson = "Data\\Json\\Enemy\\Definitions.json";
+	constexpr const char* ENEMY_DEFINITION_JSON = "Data\\Json\\Enemy\\Definitions.json";
 
 	const char* PrimitiveShapeName(ePrimitiveShape Shape)
 	{
@@ -42,12 +42,12 @@ namespace {
 		return unknown;
 	}
 
-	constexpr float kGizmoLength = 2.5f; // 軸の長さ(ワールド単位. カメラ距離補正はしない).
-	constexpr float kGizmoHoverThresholdPx = 10.0f; // ホバー判定の許容距離.
-	constexpr float kGizmoArrowLength = 0.3f; // 矢印先端の戻し長さ.
-	constexpr float kGizmoArrowWidth = 0.18f; // 矢印先端の開き幅.
+	constexpr float GIZMO_LENGTH = 2.5f; // 軸の長さ(ワールド単位. カメラ距離補正はしない).
+	constexpr float GIZMO_HOVER_THRESHOLD_PX = 10.0f; // ホバー判定の許容距離.
+	constexpr float GIZMO_ARROW_LENGTH = 0.3f; // 矢印先端の戻し長さ.
+	constexpr float GIZMO_ARROW_WIDTH = 0.18f; // 矢印先端の開き幅.
 
-	constexpr LevelEditor::eGizmoAxis kGizmoAxes[] = {
+	constexpr LevelEditor::eGizmoAxis GIZMO_AXES[] = {
 		LevelEditor::eGizmoAxis::X, LevelEditor::eGizmoAxis::Y, LevelEditor::eGizmoAxis::Z,
 	};
 
@@ -317,10 +317,10 @@ void LevelEditor::UpdateGizmo()
 	if (m_DragAxis == eGizmoAxis::None) {
 		m_HoverAxis = eGizmoAxis::None;
 		if (!ImGui::GetIO().WantCaptureMouse && Input::IsCursorInWindow()) {
-			float best_distance = kGizmoHoverThresholdPx;
-			for (eGizmoAxis axis : kGizmoAxes) {
+			float best_distance = GIZMO_HOVER_THRESHOLD_PX;
+			for (eGizmoAxis axis : GIZMO_AXES) {
 				const DirectX::XMFLOAT3 dir = GizmoAxisDir(axis);
-				const DirectX::XMFLOAT3 tip{ origin.x + dir.x * kGizmoLength, origin.y + dir.y * kGizmoLength, origin.z + dir.z * kGizmoLength };
+				const DirectX::XMFLOAT3 tip{ origin.x + dir.x * GIZMO_LENGTH, origin.y + dir.y * GIZMO_LENGTH, origin.z + dir.z * GIZMO_LENGTH };
 				DirectX::XMFLOAT2 tip_screen{};
 				if (!ProjectToScreen(tip, view_proj, viewport, tip_screen)) { continue; }
 				const float distance = PointSegmentDistance(mouse, origin_screen, tip_screen);
@@ -385,14 +385,14 @@ void LevelEditor::UpdateGizmo()
 			to_camera = DirectX::XMVector3Normalize(to_camera);
 		}
 
-		for (eGizmoAxis axis : kGizmoAxes) {
+		for (eGizmoAxis axis : GIZMO_AXES) {
 			const DirectX::XMFLOAT3 dir = GizmoAxisDir(axis);
 			const bool highlight = (axis == m_HoverAxis) || (axis == m_DragAxis);
 			const DirectX::XMFLOAT3 color = GizmoAxisColor(axis, highlight);
 			const DirectX::XMFLOAT3 tip{
-				draw_origin.x + dir.x * kGizmoLength,
-				draw_origin.y + dir.y * kGizmoLength,
-				draw_origin.z + dir.z * kGizmoLength };
+				draw_origin.x + dir.x * GIZMO_LENGTH,
+				draw_origin.y + dir.y * GIZMO_LENGTH,
+				draw_origin.z + dir.z * GIZMO_LENGTH };
 			p_renderer->RegisterLine(draw_origin, tip, color);
 
 			// 矢印先端はカメラ向きの横ベクトルで開く(真横からの軸は上向きへ倒す).
@@ -407,17 +407,17 @@ void LevelEditor::UpdateGizmo()
 			DirectX::XMFLOAT3 side_f{};
 			DirectX::XMStoreFloat3(&side_f, side);
 			const DirectX::XMFLOAT3 base{
-				tip.x - dir.x * kGizmoArrowLength,
-				tip.y - dir.y * kGizmoArrowLength,
-				tip.z - dir.z * kGizmoArrowLength };
+				tip.x - dir.x * GIZMO_ARROW_LENGTH,
+				tip.y - dir.y * GIZMO_ARROW_LENGTH,
+				tip.z - dir.z * GIZMO_ARROW_LENGTH };
 			const DirectX::XMFLOAT3 wing_a{
-				base.x + side_f.x * kGizmoArrowWidth,
-				base.y + side_f.y * kGizmoArrowWidth,
-				base.z + side_f.z * kGizmoArrowWidth };
+				base.x + side_f.x * GIZMO_ARROW_WIDTH,
+				base.y + side_f.y * GIZMO_ARROW_WIDTH,
+				base.z + side_f.z * GIZMO_ARROW_WIDTH };
 			const DirectX::XMFLOAT3 wing_b{
-				base.x - side_f.x * kGizmoArrowWidth,
-				base.y - side_f.y * kGizmoArrowWidth,
-				base.z - side_f.z * kGizmoArrowWidth };
+				base.x - side_f.x * GIZMO_ARROW_WIDTH,
+				base.y - side_f.y * GIZMO_ARROW_WIDTH,
+				base.z - side_f.z * GIZMO_ARROW_WIDTH };
 			p_renderer->RegisterLine(tip, wing_a, color);
 			p_renderer->RegisterLine(tip, wing_b, color);
 		}
@@ -716,7 +716,7 @@ void LevelEditor::ScanFiles()
 
 	m_FileNames.clear();
 
-	const fs::path directory = kJsonDir;
+	const fs::path directory = JSON_DIR;
 
 	std::error_code error;
 	fs::create_directories(directory, error); // 無ければ作る(保存先の確保).
@@ -749,7 +749,7 @@ void LevelEditor::ScanMstcFiles()
 	m_MstcFileNames.clear();
 
 	std::error_code error;
-	const fs::path directory = kMstcDir;
+	const fs::path directory = MSTC_DIR;
 	if (!fs::is_directory(directory, error)) { return; }
 
 	for (const fs::directory_entry& entry : fs::directory_iterator(directory, error)) {
@@ -765,7 +765,7 @@ void LevelEditor::ScanMstcFiles()
 void LevelEditor::ScanEnemyDefinitions()
 {
 	// カタログをJSONから再読込し、コンボ候補のID一覧を更新する.
-	m_Catalog.Load(kEnemyDefinitionJson);
+	m_Catalog.Load(ENEMY_DEFINITION_JSON);
 	m_CatalogIds = m_Catalog.GetIds();
 	std::sort(m_CatalogIds.begin(), m_CatalogIds.end());
 }
@@ -775,7 +775,7 @@ void LevelEditor::LoadSelected()
 {
 	if (m_SelectedFile.empty()) { return; }
 
-	m_SelectedPath = std::filesystem::path(kJsonDir) / m_SelectedFile;
+	m_SelectedPath = std::filesystem::path(JSON_DIR) / m_SelectedFile;
 
 	LevelDesc desc = LoadLevelJson(m_SelectedPath);
 
@@ -800,7 +800,7 @@ bool LevelEditor::SaveSelected()
 {
 	if (m_SelectedFile.empty()) { return false; }
 
-	m_SelectedPath = std::filesystem::path(kJsonDir) / m_SelectedFile;
+	m_SelectedPath = std::filesystem::path(JSON_DIR) / m_SelectedFile;
 
 	// 未知の敵IDは警告の上そのまま保存する(Editor単体では判定を潰さないため.
 	// 読込側はカタログと照合して安全に扱う).
