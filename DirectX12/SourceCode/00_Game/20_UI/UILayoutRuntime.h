@@ -143,13 +143,18 @@ public:
 	void Draw(SpriteRenderer& Renderer, float EntranceProgress = 1.0f);
 
 private:
-	struct HealthTrail
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : HP減少時の残量表示を管理する.
+	**********************************************************************************/
+	struct HealthTrail final
 	{
-		bool Initialized = false;
-		float Target = 1.0f;
-		float Start = 1.0f;
-		float Ratio = 1.0f;
-		float Elapsed = 0.0f;
+		bool  Initialized = false; // 初期値を設定済みか.
+		float Target      = 1.0f;  // 更新先のHP割合.
+		float Start       = 1.0f;  // 減少表示の開始割合.
+		float Ratio       = 1.0f;  // 現在の表示割合.
+		float Elapsed     = 0.0f;  // 減少開始からの経過時間(秒).
 	};
 
 	static void UpdateHealthTrail(HealthTrail& Trail, float Ratio, float DeltaTime) noexcept
