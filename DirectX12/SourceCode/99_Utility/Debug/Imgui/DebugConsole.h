@@ -10,6 +10,7 @@
 **********************************************************************************/
 
 #include <functional>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -46,7 +47,8 @@ private:
 	void Execute(const std::string& Line);
 
 private:
-	std::unordered_map<std::string, CommandHandler> m_Commands;      // 登録済みコマンド(キー=小文字名).
+	// 実行中のハンドラが同名再登録で破棄されないようshared_ptrで保持する.
+	std::unordered_map<std::string, std::shared_ptr<CommandHandler>> m_Commands; // 登録済みコマンド(キー=小文字名).
 	std::string                                     m_InputBuffer;   // 入力中の文字列.
 	bool                                            m_IsVisible;          // 入力欄の表示状態.
 	bool                                            m_IsBuiltinsRegistered; // ビルトイン登録済み.

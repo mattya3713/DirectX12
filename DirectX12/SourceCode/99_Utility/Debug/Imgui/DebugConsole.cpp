@@ -157,7 +157,8 @@ void DebugConsole::Draw()
 void DebugConsole::RegisterCommand(const std::string& Name, CommandHandler Handler)
 {
 	const std::string key{ NormalizeCommandName(Name) };
-	m_Commands[key] = std::move(Handler);
+	// 実行中の旧ハンドラを破棄しないよう、マップはshared_ptrで持ち替える.
+	m_Commands[key] = std::make_shared<CommandHandler>(std::move(Handler));
 }
 
 // 標準コマンドを登録.
@@ -226,7 +227,9 @@ void DebugConsole::Execute(const std::string& Line)
 	const auto it = m_Commands.find(key);
 	if (it != m_Commands.end())
 	{
-		it->second(args);
+		// 同名再登録でマップの値が差し替わっても、実行中の関数オブジェクトを保持し続ける.
+		const std::shared_ptr<CommandHandler> handler = it->second;
+		(*handler)(args);
 	}
 	else
 	{

@@ -25,6 +25,7 @@ program = r'''
 #include <algorithm>
 #include <cctype>
 #include <functional>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -32,8 +33,8 @@ class DebugConsole {
 public:
  using CommandArgs = std::vector<std::string>;
  using CommandHandler = std::function<void(const CommandArgs&)>;
- std::unordered_map<std::string, CommandHandler> m_Commands;
- void RegisterCommand(const std::string& n, CommandHandler f) { m_Commands[n] = f; }
+ std::unordered_map<std::string, std::shared_ptr<CommandHandler>> m_Commands;
+ void RegisterCommand(const std::string& n, CommandHandler f) { m_Commands[n] = std::make_shared<CommandHandler>(f); }
  void Execute(const std::string& Line);
 };
 void LogToConsole(const std::string&) {}
