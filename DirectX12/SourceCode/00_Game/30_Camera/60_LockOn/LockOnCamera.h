@@ -22,11 +22,11 @@ public:
 	void SetPlayerPosition(const DirectX::XMFLOAT3& Position) noexcept;
 	// 注視対象(Boss)の座標を設定(毎フレーム呼び出す想定).
 	void SetBossPosition(const DirectX::XMFLOAT3& Position) noexcept;
-	/**
-	 * @brief : 被写体の高さを設定.
-	 * @param PlayerHeight : Playerの高さ.
-	 * @param BossHeight : Bossの高さ.
-	 */
+	/**********************************************************
+	* @brief     : 被写体の高さを設定.
+	* @param[in] : PlayerHeight Playerの高さ.
+	* @param[in] : BossHeight   Bossの高さ.
+	**********************************************************/
 	void SetSubjectHeights(float PlayerHeight, float BossHeight) noexcept;
 	// Boss注視点の高さオフセットの設定.
 	void SetLookOffset(const DirectX::XMFLOAT3& Offset) noexcept;
@@ -45,14 +45,14 @@ private:
 	DirectX::XMFLOAT3 m_BossPosition;	// 注視対象(Boss)の座標.
 	DirectX::XMFLOAT3 m_LookOffset;		// Boss注視点オフセット.
 	DirectX::XMFLOAT2 m_LastDirection;	// 直前フレームの水平方向(方向確定不能時の維持用).
-	float             m_Distance;		// Player後方への距離.
-	float             m_Height;			// Playerからの高さオフセット.
-	float             m_FollowSpeed;	// 位置補間速度(1/秒).
-	float             m_LookLerp;        // 注視点の補間率.
-	float             m_PlayerHeight;    // Playerの高さ.
-	float             m_BossHeight;      // Bossの高さ.
-	bool              m_IsInitialized;	// 初回Update直後のスナップ用.
-	bool              m_IsFramingCompareEnabled;	// 画面間隔の比較用周回が有効か.
-	float             m_CompareAngle;			// 現在の周回角(ラジアン).
-	float             m_CompareTargetAngle;		// 目標の周回角(ラジアン).
+	float             m_Distance;     // Player後方への距離.
+	float             m_Height;       // Playerからの高さオフセット.
+	float             m_FollowSpeed;  // 位置補間速度(1/秒).
+	float             m_LookLerp;     // 注視点の補間率.
+	float             m_PlayerHeight; // Playerの高さ.
+	float             m_BossHeight;   // Bossの高さ.
+	bool              m_IsInitialized;           // 初回Update直後のスナップ用.
+	bool              m_IsFramingCompareEnabled; // 画面間隔の比較用周回が有効か.
+	float             m_CompareAngle;       // 現在の周回角(ラジアン).
+	float             m_CompareTargetAngle; // 目標の周回角(ラジアン).
 };

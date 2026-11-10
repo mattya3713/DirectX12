@@ -191,21 +191,21 @@ namespace {
 
 // 初期化.
 LockOnCamera::LockOnCamera()
-	: CameraBase{}
-	, m_PlayerPosition{ 0.0f, 0.0f, 0.0f }
-	, m_BossPosition  { 0.0f, 0.0f, 1.0f }
-	, m_LookOffset    { 0.0f, 8.1f * LEGACY_SPACE_SCALE, 0.0f }
-	, m_LastDirection { 0.0f, 1.0f }
-	, m_Distance      { DEFAULT_DISTANCE }
-	, m_Height        { DEFAULT_HEIGHT }
-	, m_FollowSpeed   { DEFAULT_FOLLOW_SPEED }
-	, m_LookLerp      { 0.83f }
-	, m_PlayerHeight  { 0.0f }
-	, m_BossHeight    { 0.0f }
-	, m_IsInitialized { false }
-	, m_IsFramingCompareEnabled { false }
-	, m_CompareAngle          { 0.0f }
-	, m_CompareTargetAngle    { 0.0f }
+	: CameraBase					{ }
+	, m_PlayerPosition				{ 0.0f, 0.0f, 0.0f }
+	, m_BossPosition				{ 0.0f, 0.0f, 1.0f }
+	, m_LookOffset					{ 0.0f, 8.1f * LEGACY_SPACE_SCALE, 0.0f }
+	, m_LastDirection				{ 0.0f, 1.0f }
+	, m_Distance					{ DEFAULT_DISTANCE }
+	, m_Height						{ DEFAULT_HEIGHT }
+	, m_FollowSpeed					{ DEFAULT_FOLLOW_SPEED }
+	, m_LookLerp					{ 0.83f }
+	, m_PlayerHeight				{ 0.0f }
+	, m_BossHeight					{ 0.0f }
+	, m_IsInitialized				{ false }
+	, m_IsFramingCompareEnabled		{ false }
+	, m_CompareAngle				{ 0.0f }
+	, m_CompareTargetAngle			{ 0.0f }
 {
 	SetFovY(DirectX::XMConvertToRadians(50.0f));
 #if defined(_DEBUG)
@@ -231,37 +231,44 @@ void LockOnCamera::OnActivated()
 	m_IsInitialized      = false;
 }
 
+// 追従対象(Player)の座標を設定.
 void LockOnCamera::SetPlayerPosition(const DirectX::XMFLOAT3& Position) noexcept
 {
 	m_PlayerPosition = Position;
 }
 
+// 注視対象(Boss)の座標を設定.
 void LockOnCamera::SetBossPosition(const DirectX::XMFLOAT3& Position) noexcept
 {
 	m_BossPosition = Position;
 }
 
+// 被写体の高さを設定.
 void LockOnCamera::SetSubjectHeights(float PlayerHeight, float BossHeight) noexcept
 {
 	m_PlayerHeight = std::isfinite(PlayerHeight) && PlayerHeight > 0.0f ? PlayerHeight : 0.0f;
 	m_BossHeight = std::isfinite(BossHeight) && BossHeight > 0.0f ? BossHeight : 0.0f;
 }
 
+// Boss注視点の高さオフセットを設定.
 void LockOnCamera::SetLookOffset(const DirectX::XMFLOAT3& Offset) noexcept
 {
 	m_LookOffset = Offset;
 }
 
+// Playerからの追従距離を設定.
 void LockOnCamera::SetDistance(float Distance) noexcept
 {
 	m_Distance = Distance;
 }
 
+// カメラの高さオフセットを設定.
 void LockOnCamera::SetHeight(float Height) noexcept
 {
 	m_Height = Height;
 }
 
+// 追従補間速度を設定.
 void LockOnCamera::SetFollowSpeed(float Speed) noexcept
 {
 	m_FollowSpeed = Speed;
