@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <utility>
 
 #include "99_Utility/HealthSystem/IHealthSystem.h"
@@ -54,6 +55,7 @@ private:
 	float m_MaxHP;	// 最大HP.
 	float m_MinHP;	// ダメージ下限(この値未満には下がらない. 撃破シーケンス用).
 	float m_HP;		// 現在HP.
+	std::uint64_t m_DeathNotifications; // 死亡通知の回数.
 
 	DamageCallback	m_OnDamage;	// ダメージを受けた時に呼ばれる.
 	DeathCallback	m_OnDeath;	// 死亡した瞬間に呼ばれる.

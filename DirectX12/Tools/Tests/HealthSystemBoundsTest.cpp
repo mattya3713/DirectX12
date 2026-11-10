@@ -60,4 +60,39 @@ int main()
 	assert(finite.GetMaxHP() == 100.0f && finite.GetHP() == 100.0f && notifications == 0);
 	finite.ApplyDamage(10.0f);
 	assert(finite.GetHP() == 90.0f && notifications == 1);
+
+	HealthSystem reentrant{ 100.0f };
+	int reentrant_deaths{};
+	int reentrant_damage{};
+	reentrant.SetOnDeath([&]() { ++reentrant_deaths; });
+	reentrant.SetOnDamage([&](float) {
+		if (++reentrant_damage == 1) { reentrant.ApplyDamage(100.0f); }
+	});
+	reentrant.ApplyDamage(1.0f);
+	assert(reentrant.GetHP() == 0.0f && reentrant_damage == 2 && reentrant_deaths == 1);
+	reentrant.SetOnDamage({});
+	reentrant.SetHP(100.0f);
+	reentrant.ApplyDamage(100.0f);
+	assert(reentrant_deaths == 2);
+
+	HealthSystem callback_kill{ 100.0f };
+	int callback_deaths{};
+	callback_kill.SetOnDeath([&]() { ++callback_deaths; });
+	callback_kill.SetOnDamage([&](float) { callback_kill.SetHP(0.0f); });
+	callback_kill.ApplyDamage(1.0f);
+	assert(callback_deaths == 1);
+
+	HealthSystem callback_heal{ 100.0f };
+	int healed_deaths{};
+	callback_heal.SetOnDeath([&]() { ++healed_deaths; });
+	callback_heal.SetOnDamage([&](float) { callback_heal.SetHP(100.0f); });
+	callback_heal.ApplyDamage(100.0f);
+	assert(callback_heal.GetHP() == 100.0f && healed_deaths == 0);
+
+	HealthSystem revival{ 100.0f };
+	int revival_deaths{};
+	revival.SetOnDeath([&]() { ++revival_deaths; revival.SetHP(100.0f); });
+	revival.ApplyDamage(100.0f);
+	revival.ApplyDamage(100.0f);
+	assert(revival_deaths == 2 && revival.GetHP() == 100.0f);
 }
