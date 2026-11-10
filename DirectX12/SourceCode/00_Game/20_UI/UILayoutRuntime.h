@@ -10,8 +10,12 @@
 
 class SpriteRenderer;
 
-// HUD反映用のゲーム値スナップショット(単体テスト可能な純データ).
-struct UIHudSnapshot
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : HUDに反映するHPの割合.
+**********************************************************************************/
+struct UIHudSnapshot final
 {
 	float PlayerHpRatio = 1.0f; // 0〜1.
 	float BossHpRatio   = 1.0f; // 0〜1.
