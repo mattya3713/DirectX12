@@ -55,23 +55,34 @@ void PooledState::Update() {
     owner->active_during_callback = owner->pool->GetActiveCount() == 1;
 }
 int main() {
+    // 各コールバックの遷移中は元のステートが生存する.
     for (int mode{}; mode != 3; ++mode) {
-        Owner owner{}; StateMachine<Owner> machine{ &owner }; owner.machine = &machine;
+        Owner owner{};
+        StateMachine<Owner> machine{ &owner };
+        owner.machine = &machine;
         machine.ChangeState(std::make_shared<TransitionState>(&owner, mode));
         if (mode == 0) machine.Update();
         else if (mode == 1) machine.LateUpdate();
         else machine.Draw();
         if (!owner.alive_after_transition || !owner.destroyed || owner.exits != 1 || !machine) return mode + 1;
     }
-    Owner owner{}; StateMachine<Owner> machine{ &owner }; owner.machine = &machine;
+    // 遷移できないステートが処理を継続する.
+    Owner owner{};
+    StateMachine<Owner> machine{ &owner };
+    owner.machine = &machine;
     int calls{};
     machine.ChangeState(std::make_shared<PassiveState>(&owner, calls));
     machine.ChangeState(std::make_shared<NextState>(&owner));
-    machine.Update(); machine.LateUpdate(); machine.Draw();
+    machine.Update();
+    machine.LateUpdate();
+    machine.Draw();
     if (calls != 3) return 4;
-    ObjectPool<PooledState> pool{}; PoolOwner pool_owner{};
+    // プールのステートはコールバックの終了後に解放される.
+    ObjectPool<PooledState> pool{};
+    PoolOwner pool_owner{};
     StateMachine<PoolOwner> pooled_machine{ &pool_owner };
-    pool_owner.machine = &pooled_machine; pool_owner.pool = &pool;
+    pool_owner.machine = &pooled_machine;
+    pool_owner.pool = &pool;
     pooled_machine.ChangeState(pool.AcquireShared(&pool_owner));
     pooled_machine.Update();
     if (!pool_owner.active_during_callback || pool.GetActiveCount() != 0 || pool.GetFreeCount() != 1) return 5;
