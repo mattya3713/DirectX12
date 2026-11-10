@@ -706,8 +706,12 @@ namespace {
 		}
 	}
 
-	// RawClipsのボーン名を解決し、XSkeleton::AnimationClipへ変換する.
-	void ResolveAnimationClips(ParseContext& Ctx, std::vector<XSkeleton::AnimationClip>& OutClips)
+	/**********************************************************
+	* @brief     : ボーン名を解決してアニメーションを変換する.
+	* @param[in] : Ctx      解析したボーンとアニメーション.
+	* @param[out]: OutClips 変換したアニメーションの追加先.
+	**********************************************************/
+	void ResolveAnimationClips(const ParseContext& Ctx, std::vector<XSkeleton::AnimationClip>& OutClips)
 	{
 		for (const RawAnimationClip& raw_clip : Ctx.RawClips)
 		{
