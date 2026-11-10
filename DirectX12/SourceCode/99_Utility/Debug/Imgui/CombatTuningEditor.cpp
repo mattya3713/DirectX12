@@ -45,7 +45,7 @@ namespace {
 // 初期化.
 CombatTuningEditor::CombatTuningEditor()
 	: m_PresetName               { "tuning" }
-	, m_WasLoadedFromMissingFile { false }
+	, m_WasLoadFailed            { false }
 	, m_HasFeelBaseline          { false }
 	, m_FeelBaseAttackSpeed      { 1.0f }
 	, m_FeelBaseRushRatio        { 1.0f }
@@ -92,7 +92,7 @@ void CombatTuningEditor::Draw()
 	// 通常のリセットは比較の退避を捨てる(古い基準を戻さない).
 	if (ImGui::Button(IMGUI_JP("既定値へリセット"))) {
 		CombatTuning::ResetToDefaults();
-		m_WasLoadedFromMissingFile = false;
+		m_WasLoadFailed = false;
 		m_InvalidInputLog.clear();
 		m_WasSaveBlocked = false;
 		m_WasSaveFailed = false;
@@ -124,8 +124,8 @@ void CombatTuningEditor::Draw()
 	if (ImGui::Button(IMGUI_JP("読込")) && m_PresetName[0] != '\0' && IsPresetNameValid(m_PresetName)) {
 		std::string name = m_PresetName;
 		if (name.find(".json") == std::string::npos) { name += ".json"; }
-		m_WasLoadedFromMissingFile = !CombatTuning::Load(std::filesystem::path(kPresetDir) / name);
-		if (!m_WasLoadedFromMissingFile) {
+		m_WasLoadFailed = !CombatTuning::Load(std::filesystem::path(kPresetDir) / name);
+		if (!m_WasLoadFailed) {
 			// 読み込んだ値の検査は次フレームの先頭で行われる.
 			m_InvalidInputLog.clear();
 			m_WasSaveBlocked = false;
@@ -135,8 +135,8 @@ void CombatTuningEditor::Draw()
 			m_FeelTrialName.clear();
 		}
 	}
-	if (m_WasLoadedFromMissingFile) {
-		ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.2f, 1.0f), IMGUI_JP("プリセットが見つかりません"));
+	if (m_WasLoadFailed) {
+		ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.2f, 1.0f), IMGUI_JP("プリセットの読み込みに失敗しました"));
 	}
 	if (m_WasSaveBlocked) {
 		ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.3f, 1.0f), IMGUI_JP("値が不正なため保存を中止しました"));

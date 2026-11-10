@@ -268,7 +268,7 @@ public:
 
 private:
 	char m_PresetName[128]; // プリセット保存名(Data\Json\Combat配下).
-	bool m_WasLoadedFromMissingFile; // 初回読込でファイルが無かった場合の表示用.
+	bool m_WasLoadFailed; // 読込失敗時の表示用.
 
 	// 比較trial前の4項目の退避(他調整へ触れない用).
 	bool m_HasFeelBaseline;             // 比較前の値があるか.
