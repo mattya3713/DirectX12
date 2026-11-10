@@ -82,6 +82,8 @@
 
 | `EnemyDefinitionCatalog` | `GetIds`でテーブルの件数分を先に確保。元の表の走査順と値は変更せず、呼び出し側のエディターは取得後に並べ替えることを確認。 | 差分とBOMを確認し、隔離先でリンク時デバッグ情報とPostBuildEventを無効にしたDebug／Releaseビルドが成功。 | `c7c73a5d`。実際の一覧表示・ゲーム実機・通常設定のリンクは未確認。性能は未計測。 |
 
+| `PooledEnemyFactory::Return` | `ReusableSlotPool::Return`がnull・使用中でないポインタを拒否するため、重複していた`Owns`走査を削除。返却成功後のコライダー無効化とポインタ初期化の順序は維持。 | プールの既存の再利用・二重返却・確保失敗テストをDebug／最適化ありで実行。隔離先でリンク時デバッグ情報とPostBuildEventを無効にしたDebug／Releaseビルドが成功。 | `66f803d9`。テストはプール単体であり、敵実体を使った返却・ゲーム実機・通常設定のリンクは未確認。性能は未計測。 |
+
 `ErrorBlob`の成功時に非nullのBlobを解放しない挙動は、モックを使った未追跡の`Tools/Tests/ErrorBlobLifetimeTest.cpp`で再現した。共通処理の変更依頼は、借用参照の可能性を理由とする自動承認審査に拒否されている。ソースの検索では大部分が`Detach`、PMX側は`D3DCompileFromFile`の生出力を渡していることを確認したが、所有契約の全体確認と承認回答を待つ。このテストは修正前に失敗するため、現時点ではコミットしない。
 
 過去に存在した`CaptureCadencePolicy.h`とテストの未追跡差分は、Vibeの誤編集後、実行記録の編集前内容から復元した。これらと`inventory.json`を含む既存WIPは別作業として保護する。
