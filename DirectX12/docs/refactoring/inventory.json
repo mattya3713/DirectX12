@@ -5347,8 +5347,8 @@
       "discovery": "World; class structure, stale insertion and deferred destruction reviewed",
       "status": "in_progress",
       "reviewed_classes": ["World"],
-      "verification": ["Debug/Release tests cover entity insertion, allocation failure before deferred destruction and retry", "Debug/Release x64 ClCompile; game link and runtime not verified"],
-      "commits": ["subject: Worldで破棄済みEntityへの追加を拒否", "subject: ECS遅延破棄の確保失敗を保護", "subject: ECS Worldの初期化とコメントを整理"],
+      "verification": ["Debug/Release tests cover entity insertion, allocation failure before deferred destruction and retry", "Debug/Release x64 ClCompile; game link and runtime not verified", "ForEach mutation risks documented; standalone probe confirms removing the current component skips a moved entry. Current production caller only updates Transform. Runtime unverified; mutation behavior retained."],
+      "commits": ["subject: Worldで破棄済みEntityへの追加を拒否", "subject: ECS遅延破棄の確保失敗を保護", "subject: ECS Worldの初期化とコメントを整理", "b22e59b3"],
       "exceptions": ["Direct ComponentStorage access cannot validate Entity liveness without a World", "Exceptions from component removal itself can still interrupt a multi-component flush", "Additional interface and remaining method review pending"]
     },
     {
