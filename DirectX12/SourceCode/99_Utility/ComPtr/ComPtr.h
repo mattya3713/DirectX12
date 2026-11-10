@@ -141,7 +141,7 @@ public:
         return &m_ptr;
     }
 
-    // 現在のポインタを解放し、内部ポインタを nullptr に設定する(所有権を放棄).
+    // Releaseせずに内部ポインタを空にし、参照の所有権を呼び出し側へ渡す.
     T* Detach() noexcept
     {
         T* ptr = m_ptr;
