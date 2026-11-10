@@ -6,11 +6,14 @@
 #include <functional>
 #include <string>
 #include <utility>
+#include <type_traits>
 
 #include "ImGuiManager.h"
 #include "99_Utility/FileManager/FileManager.h"
 
 namespace {
+
+	static_assert(std::is_nothrow_move_assignable_v<UILayoutModel>);
 
 	/**********************************************************************************
 	* @author    : mattya3713.
@@ -107,8 +110,10 @@ void UILayoutEditor::Mutate(const char* pLabel, const std::function<void(UILayou
 // ドラッグ開始時のスナップショットを記録する.
 void UILayoutEditor::BeginDrag()
 {
+	// ドラッグ前の状態を記録する.
+	UILayoutModel snapshot{ m_Model };
+	m_DragOldModel = std::move(snapshot);
 	m_IsDragging = true;
-	m_DragOldModel = m_Model;
 }
 
 // ドラッグ終了時に変化があれば履歴へ積む.
@@ -116,12 +121,31 @@ void UILayoutEditor::EndDrag(const char* pLabel)
 {
 	if (!m_IsDragging) { return; }
 
+	// 変化がなければ履歴に積まず終了する.
+	if (UILayoutModel::Equal(m_DragOldModel, m_Model))
+	{
+		m_IsDragging = false;
+		return;
+	}
+
+	try
+	{
+		auto p_command = std::make_unique<UIModelCommand>(this, m_DragOldModel, m_Model, pLabel);
+		m_Commands.Execute(std::move(p_command));
+	}
+	catch (...)
+	{
+		// 履歴への積み上げに失敗したらドラッグ前の状態へ戻す.
+		m_Model = std::move(m_DragOldModel);
+		if (!m_SelectedId.empty() && !m_Model.Find(m_SelectedId))
+		{
+			m_SelectedId.clear();
+		}
+		m_IsDragging = false;
+		throw;
+	}
+
 	m_IsDragging = false;
-
-	if (UILayoutModel::Equal(m_DragOldModel, m_Model)) { return; }
-
-	auto p_command = std::make_unique<UIModelCommand>(this, m_DragOldModel, m_Model, pLabel);
-	m_Commands.Execute(std::move(p_command));
 }
 
 // 選択解像度を取得する.
