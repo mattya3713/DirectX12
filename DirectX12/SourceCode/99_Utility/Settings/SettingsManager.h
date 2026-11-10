@@ -82,12 +82,12 @@ public:
 	}
 
 	// 設定値の設定.
-	/**
-	 * @brief 設定値を取得する.
-	 * @param Key          : 設定キー.
-	 * @param DefaultValue : 未設定・型不一致時の既定値.
-	 * @return 設定値または既定値.
-	 */
+	/**********************************************************
+	* @brief     : 設定値を取得する.
+	* @param[in] : Key          設定キー.
+	* @param[in] : DefaultValue 未設定・型不一致時の既定値.
+	* @return    : 設定値または既定値.
+	**********************************************************/
 	template<typename T>
 	T Get(const std::string& Key, const T& DefaultValue) const
 	{
@@ -101,11 +101,11 @@ public:
 		}
 	}
 
-	/**
-	 * @brief 値を設定する.
-	 * @param Key   : 設定キー.
-	 * @param Value : 設定する値.
-	 */
+	/**********************************************************
+	* @brief     : 値を設定する.
+	* @param[in] : Key   設定キー.
+	* @param[in] : Value 設定する値.
+	**********************************************************/
 	template<typename T>
 	void Set(const std::string& Key, const T& Value)
 	{
