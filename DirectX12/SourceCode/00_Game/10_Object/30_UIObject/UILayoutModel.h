@@ -57,7 +57,7 @@ struct UIElementDesc final
 * @brief     : UI要素の配置と保存データを管理する.
 **********************************************************************************/
 
-class UILayoutModel
+class UILayoutModel final
 {
 public:
 	std::vector<UIElementDesc> Elements;
