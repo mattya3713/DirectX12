@@ -18,6 +18,9 @@ public:
 	explicit HealthSystem(float MaxHP = 100.0f) noexcept;
 	~HealthSystem() override = default;
 
+	HealthSystem(const HealthSystem&)            = delete;
+	HealthSystem& operator=(const HealthSystem&) = delete;
+
 	// HPを更新してダメージ・死亡を通知する(非有限値は無視).
 	void ApplyDamage(float DamageAmount) override;
 

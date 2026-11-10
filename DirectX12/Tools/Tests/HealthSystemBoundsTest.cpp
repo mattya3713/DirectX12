@@ -1,8 +1,12 @@
 ﻿#include <cassert>
 
 #include <limits>
+#include <type_traits>
 
 #include "99_Utility/HealthSystem/HealthSystem.h"
+
+static_assert(!std::is_copy_constructible_v<HealthSystem>);
+static_assert(!std::is_copy_assignable_v<HealthSystem>);
 
 int main()
 {
