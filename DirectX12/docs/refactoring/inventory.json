@@ -1985,7 +1985,8 @@
         "MainScene async attachment and MMdlMesh playback setters inspected; no-clip settings scenario remains unverified",
         "029d0ef9: eight function documentation blocks use project format; code-only comparison unchanged; dependent Debug/Release ClCompile passed. Existing AttachMesh question remains open.",
         "Separated protected and private member sections and explicitly included utility for std::move; isolated Debug/Release ClCompile succeeded. Existing AttachMesh behavior retained; runtime unverified.",
-        "メッシュ接続時の予約クリップ・速度・ループ、ボーン座標変換と取得失敗時の扱いを再確認。bool関数のDoxygen戻り型を補記し、コード変更なしを差分確認。今回テスト未実施、実ゲームのアニメーションは未確認。"
+        "メッシュ接続時の予約クリップ・速度・ループ、ボーン座標変換と取得失敗時の扱いを再確認。bool関数のDoxygen戻り型を補記し、コード変更なしを差分確認。今回テスト未実施、実ゲームのアニメーションは未確認。",
+        "Reviewed pending clip, speed, looping and current-frame dispatch in AttachMesh and PlayNamedClip; retained no-clip behavior pending intended semantics. Checked IMesh exception specifications and actual MMdl forwarding; no behavior changed."
       ],
       "commits": [
         "154e35a",
@@ -1999,7 +2000,8 @@
       ],
       "exceptions": [
         "AttachMesh applies saved playback speed and looping only with a nonempty clip; changing this could affect a preconfigured mesh, so behavior remains unchanged pending targeted test",
-        "Collision and animation runtime not verified"
+        "Collision and animation runtime not verified",
+        "MeshObject declares noexcept on several wrappers (SetCurrentFrame, GetCurrentAnimationSeconds, SetAnimPlaybackSpeed, SetAnimationLooping, GetLocalHeight) while corresponding IMesh virtual methods lack noexcept. A throwing implementation would terminate; concrete throwing path and any noexcept caller chain are not yet verified."
       ]
     },
     {
