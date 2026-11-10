@@ -52,7 +52,7 @@ struct Transform final
     {
     }
 
-    // 拡大・回転・移動の順で行列を合成する.
+    // 行ベクトルに対し拡大・回転(Pitch/Yaw/Roll)・移動の順で行列を合成する.
     [[nodiscard]] DirectX::XMMATRIX GetMatrix() const noexcept
     {
         const DirectX::XMVECTOR position{ DirectX::XMLoadFloat3(&Position) };
@@ -84,7 +84,7 @@ struct Transform final
         };
     }
 
-    // 成分ごとに乗算する.
+    // 位置・回転・拡大率を成分ごとに乗算する(行列合成ではない).
     [[nodiscard]] constexpr Transform operator*(const Transform& Other) const noexcept
     {
         return Transform{
