@@ -417,14 +417,15 @@ void BTTreeEditor::DrawSelectedPanel()
 // 編集操作を履歴に記録する.
 void BTTreeEditor::Mutate(const char* pLabel, const std::function<void(BTTreeModel&)>& Operation)
 {
-	BTTreeModel before = m_Model;
-	Operation(m_Model);
+	// 操作はコピーに適用し、履歴を確保してから本体へ反映する.
+	BTTreeModel next{ m_Model };
+	Operation(next);
 
 	// 変化がなければ履歴に積まない.
-	const bool changed = !(before.Nodes == m_Model.Nodes && before.RootId == m_Model.RootId);
+	const bool changed = !(next.Nodes == m_Model.Nodes && next.RootId == m_Model.RootId);
 	if (changed)
 	{
-		auto p_command = std::make_unique<BTModelCommand>(this, std::move(before), m_Model, pLabel);
+		auto p_command = std::make_unique<BTModelCommand>(this, m_Model, std::move(next), pLabel);
 		m_Commands.Execute(std::move(p_command));
 	}
 }
