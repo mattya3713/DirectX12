@@ -2085,6 +2085,7 @@
         "CameraBase"
       ],
       "verification": [
+        "2026-11-10: position and look setters marked noexcept after checking XMFLOAT3 copy assignment; camera registration test passes and isolated Debug/Release ClCompile passed. Full link and gameplay untested.",
         "Debug/Release x64 ClCompile exit 0 including camera subclasses and consumers",
         "Shake defaults preserved and DirectX qualification reviewed; no gameplay runtime test",
         "Full game link not performed",
@@ -2094,6 +2095,7 @@
         "Header access ordering and movement basis zero-output behavior reviewed; Debug and Release x64 ClCompile exit 0, no warnings in minimal output; full link/runtime not tested"
       ],
       "commits": [
+        "b6c42eee",
         "subject: refactor: カメラの揺れ初期化を整理",
         "subject: docs: カメラ方向と揺れの引数を明記",
         "subject: docs: カメラ基底の実装コメントを整理",
