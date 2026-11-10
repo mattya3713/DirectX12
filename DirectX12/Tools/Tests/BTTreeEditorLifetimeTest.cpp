@@ -2,6 +2,7 @@
 
 int main()
 {
+	// 登録元やエディタの破棄後もアクションを実行できる.
 	int calls{ 0 };
 	std::unique_ptr<RootNode> root{};
 	{
@@ -25,6 +26,7 @@ int main()
 #endif
 	}
 	if (root->Tick() != NodeStatus::Success || calls != 2) { return 3; }
+	// 循環や重複があるツリーを実行する.
 	BTTreeEditor editor{};
 	BTTreeModel cyclic{};
 	BTNodeDesc selector{};
@@ -55,6 +57,7 @@ int main()
 	root = editor.BuildRuntime(registry);
 	if (!root || root->Tick() != NodeStatus::Success || calls != 5) { return 6; }
 
+	// 不正なツリーへの編集は元のデータを保持する.
 	BTTreeModel malformed{};
 	BTNodeDesc parent{};
 	parent.Id = "root";
@@ -81,31 +84,34 @@ int main()
 	if (malformed.ToJson() != missing_before) { return 14; }
 	BTTreeModel full{};
 	full.RootId = full.AddNode("Decorator", "root");
-	const std::string full_child = full.AddNode("Action", "child");
+	const std::string full_child{ full.AddNode("Action", "child") };
 	if (!full.Attach(full.RootId, full_child)) { return 15; }
-	const auto full_before = full.ToJson();
+	const auto full_before{ full.ToJson() };
 	if (!full.DuplicateSubtree(full_child).empty() || full.ToJson() != full_before) { return 16; }
 
+	// ノードIDが元のツリー内にある場合も安全に複製する.
 	BTTreeModel alias{};
 	alias.RootId = alias.AddNode("Selector", "root");
-	const std::string alias_child = alias.AddNode("Action", "child");
+	const std::string alias_child{ alias.AddNode("Action", "child") };
 	if (!alias.Attach(alias.RootId, alias_child)) { return 17; }
 	alias.Nodes.shrink_to_fit();
-	const std::string copy_id = alias.DuplicateSubtree(alias.Nodes[1].Id);
+	const std::string copy_id{ alias.DuplicateSubtree(alias.Nodes[1].Id) };
 	if (copy_id.empty() || !alias.Find(copy_id) || alias.FindParentId(copy_id) != alias.RootId) { return 18; }
 	if (!alias.IsConnected()) { return 19; }
+	// 子を別の親へ移す.
 	BTTreeModel reparent{};
-	const std::string source = reparent.AddNode("Selector", "source");
-	const std::string destination = reparent.AddNode("Selector", "destination");
-	const std::string first = reparent.AddNode("Action", "first");
-	const std::string second = reparent.AddNode("Action", "second");
+	const std::string source{ reparent.AddNode("Selector", "source") };
+	const std::string destination{ reparent.AddNode("Selector", "destination") };
+	const std::string first{ reparent.AddNode("Action", "first") };
+	const std::string second{ reparent.AddNode("Action", "second") };
 	if (!reparent.Attach(source, first) || !reparent.Attach(source, second)) { return 20; }
 	if (!reparent.Attach(destination, reparent.Find(source)->Children[0])) { return 21; }
 	if (reparent.Find(source)->Children != std::vector<std::string>{ second } ||
 		reparent.Find(destination)->Children != std::vector<std::string>{ first }) { return 22; }
+	// 読み込み失敗時は元のツリーを保持する.
 	BTTreeModel parsing{};
 	parsing.RootId = parsing.AddNode("Action", "keep");
-	const auto parsing_before = parsing.ToJson();
+	const auto parsing_before{ parsing.ToJson() };
 	try {
 		parsing.FromJson({ { "root", "new" }, { "nodes", {{{ "id", "new" }, { "type", 42 }}} } });
 		return 23;
@@ -116,9 +122,9 @@ int main()
 	if (parsing.RootId != "empty" || !parsing.Nodes.empty()) { return 25; }
 	BTTreeModel repeated{};
 	repeated.RootId = repeated.AddNode("Sequence", "root");
-	const std::string repeat_child = repeated.AddNode("Action", "child");
+	const std::string repeat_child{ repeated.AddNode("Action", "child") };
 	repeated.Find(repeated.RootId)->Children = { repeat_child, repeat_child };
-	const std::string repeat_error = BTValidateModel(repeated);
+	const std::string repeat_error{ BTValidateModel(repeated) };
 	if (repeat_error.find("重複または循環") == std::string::npos) { return 26; }
 	return 0;
 }
