@@ -26,6 +26,7 @@ namespace {
 	constexpr const char* kKeyScale       = "Scale";
 	constexpr const char* kKeyEasing      = "Easing";
 
+	// 保存された値からトラックの種類を取得.
 	eCutSceneTrackType TrackTypeFromInt(int Value) noexcept
 	{
 		if (Value == static_cast<int>(eCutSceneTrackType::SkinMesh)) { return eCutSceneTrackType::SkinMesh; }
@@ -33,12 +34,19 @@ namespace {
 		return eCutSceneTrackType::Camera;
 	}
 
+	// 保存された値から操作対象の種類を取得.
 	eCutSceneTargetMode TargetModeFromInt(int Value) noexcept
 	{
 		if (Value == static_cast<int>(eCutSceneTargetMode::ExistingInstance)) { return eCutSceneTargetMode::ExistingInstance; }
 		return eCutSceneTargetMode::SpawnedInstance;
 	}
 
+	/**********************************************************
+	* @brief     : JSONの配列から座標を取得.
+	* @param[in] : JsonData 読み取り元.
+	* @param[in] : Key      座標のキー.
+	* @return    : DirectX::XMFLOAT3 座標. 配列がなければ原点.
+	**********************************************************/
 	DirectX::XMFLOAT3 Vec3FromJson(const nlohmann::json& JsonData, const char* Key)
 	{
 		DirectX::XMFLOAT3 result{ 0.0f, 0.0f, 0.0f };
@@ -51,6 +59,7 @@ namespace {
 		return result;
 	}
 
+	// 座標をJSONの配列へ変換.
 	nlohmann::json Vec3ToJson(const DirectX::XMFLOAT3& Value)
 	{
 		return nlohmann::json::array({ Value.x, Value.y, Value.z });
