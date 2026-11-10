@@ -11,7 +11,7 @@
 * @brief     : 敵種別ごとの定義データ.
 **********************************************************************************/
 
-struct EnemyDefinition
+struct EnemyDefinition final
 {
 	static constexpr float DEFAULT_MAX_HP     = 100.0f; // 最大HPの既定値.
 	static constexpr float DEFAULT_MOVE_SPEED = 3.0f;   // 移動速度の既定値.
