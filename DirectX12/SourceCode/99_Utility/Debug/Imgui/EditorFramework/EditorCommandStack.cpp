@@ -1,12 +1,28 @@
 ﻿#include "EditorCommandStack.h"
 
 #include "../ImGuiManager.h" // imgui.hはImGuiManager.h経由でincludeされる(サブディレクトリのため相対パス).
+#include <stdexcept>
+
+namespace
+{
+	// 操作前に履歴の追加先を確保する.
+	void EnsureCapacity(std::vector<std::unique_ptr<IEditorCommand>>& Stack)
+	{
+		if (Stack.size() < Stack.capacity()) { return; }
+		const std::size_t capacity{ Stack.capacity() };
+		const std::size_t maximum{ Stack.max_size() };
+		if (capacity == maximum) { throw std::length_error("editor command history is full"); }
+		const std::size_t next{ capacity == 0 ? 1 : (capacity > maximum / 2 ? maximum : capacity * 2) };
+		Stack.reserve(next);
+	}
+}
 
 // コマンドをExecuteしてUndoスタックへ積む.
 void EditorCommandStack::Execute(std::unique_ptr<IEditorCommand> Command)
 {
 	if (!Command) { return; }
 
+	EnsureCapacity(m_UndoStack);
 	Command->Execute();
 	m_RedoStack.clear();
 	m_UndoStack.push_back(std::move(Command));
@@ -17,6 +33,7 @@ bool EditorCommandStack::Undo()
 {
 	if (m_UndoStack.empty()) { return false; }
 
+	EnsureCapacity(m_RedoStack);
 	IEditorCommand& command = *m_UndoStack.back();
 	command.Undo();
 	m_RedoStack.push_back(std::move(m_UndoStack.back()));
@@ -29,6 +46,7 @@ bool EditorCommandStack::Redo()
 {
 	if (m_RedoStack.empty()) { return false; }
 
+	EnsureCapacity(m_UndoStack);
 	IEditorCommand& command = *m_RedoStack.back();
 	command.Execute();
 	m_UndoStack.push_back(std::move(m_RedoStack.back()));
