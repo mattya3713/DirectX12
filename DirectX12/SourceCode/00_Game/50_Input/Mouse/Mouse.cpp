@@ -32,7 +32,7 @@ void Mouse::Update()
 	// 座標の取得・変換に失敗したフレームは移動量を出さない.
 	POINT screen_point{};
 	if (!GetCursorPos(&screen_point)) { p_instance->m_ClientCursorDelta = {}; return; }
-	POINT client_point = screen_point;
+	POINT client_point{ screen_point };
 	if (!ScreenToClient(p_instance->m_hWnd, &client_point)) { p_instance->m_ClientCursorDelta = {}; return; }
 
 	p_instance->m_PastMousePoint       = p_instance->m_NowMousePoint;
@@ -51,10 +51,7 @@ void Mouse::CenterMouseCursor()
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
 	if (!p_instance || !p_instance->m_hWnd || !p_instance->m_IsCenterMouseCursor) { return; }
 
-	// このウィンドウが実際にフォアグラウンド(フォーカス中)でなければ何もしない.
-	// (これが無いと、ウィンドウがバックグラウンドにあってもThirdPersonCamera等が
-	// アクティブな限り毎フレーム実際のマウスカーソルを強制的に奪い続けてしまい、
-	// 他の作業中に操作不能になる).
+	// 他の作業を妨げないよう、フォーカス中だけカーソルを固定する.
 	if (GetForegroundWindow() != p_instance->m_hWnd) { return; }
 
 	// クライアント領域の位置とサイズを取得.
@@ -62,11 +59,11 @@ void Mouse::CenterMouseCursor()
 	if (!GetClientRect(p_instance->m_hWnd, &rect)) { return; }
 
 	// ウィンドウの中心を計算.
-	int center_x = (rect.right - rect.left) / 2;
-	int center_y = (rect.bottom - rect.top) / 2;
+	const int center_x{ (rect.right - rect.left) / 2 };
+	const int center_y{ (rect.bottom - rect.top) / 2 };
 
 	// クライアント座標をスクリーン座標に変換.
-	POINT center_point = { center_x, center_y };
+	POINT center_point{ center_x, center_y };
 	if (!ClientToScreen(p_instance->m_hWnd, &center_point)) { return; }
 
 	// マウス座標をウィンドウの中心に固定.
@@ -84,11 +81,11 @@ void Mouse::WrapCursorInScreen()
 	if (!p_instance) { return; }
 
 	// 画面の解像度を取得.
-	int screen_width = GetSystemMetrics(SM_CXSCREEN);
-	int screen_height = GetSystemMetrics(SM_CYSCREEN);
+	const int screen_width{ GetSystemMetrics(SM_CXSCREEN) };
+	const int screen_height{ GetSystemMetrics(SM_CYSCREEN) };
 
-	int new_cursor_pos_x = p_instance->m_NowMousePoint.x;
-	int new_cursor_pos_y = p_instance->m_NowMousePoint.y;
+	int new_cursor_pos_x{ p_instance->m_NowMousePoint.x };
+	int new_cursor_pos_y{ p_instance->m_NowMousePoint.y };
 
 	if (new_cursor_pos_x <= 0) {
 		new_cursor_pos_x = screen_width - 1;

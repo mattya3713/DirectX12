@@ -3126,7 +3126,8 @@
         "IsCursorInWindow mixed screen and client coordinates; hidden window test failed against baseline and passed after correction; Debug/Release x64 ClCompile passed",
         "CenterMouseCursor now checks service, window and Windows API results; hidden window and absent window/service test passed without moving cursor; Debug/Release ClCompile passed",
         "28fca5d8: direct XMFLOAT2 delta return; Debug no-service test passed and isolated project ClCompile passed Debug/Release. Physical cursor behavior unverified.",
-        "Simplified four coordinate getters while preserving conversions and missing-service defaults; existing MouseNoServiceTest Debug and isolated Debug ClCompile passed. Physical input unverified."
+        "Simplified four coordinate getters while preserving conversions and missing-service defaults; existing MouseNoServiceTest Debug and isolated Debug ClCompile passed. Physical input unverified.",
+        "Mouseの座標更新・中央固定・画面端移動と呼出元を確認し、初期化とフォーカス条件の説明を整理。MouseNoServiceTest合格、隔離Debug ClCompile合格。実マウス操作・フォーカスの実機確認は未実施。"
       ],
       "commits": [
         "dd49ffd0",
