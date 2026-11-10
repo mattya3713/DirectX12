@@ -92,14 +92,18 @@ public:
 		{}
 	};
 
-	// まとめたもの.
-	struct Material {
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2024/10/20.
+	* @brief     : MaterialForHlslとAdditionalMaterialをまとめたマテリアルデータ.
+	**********************************************************************************/
+	struct Material final {
 		unsigned int IndicesNum;		// インデックス数.
 		MaterialForHlsl Materialhlsl;	// シェーダ側に投げられるマテリアルデータ.
 		AdditionalMaterial Additional;	// それ以外のマテリアルデータ.
 		
 		Material()
-			: IndicesNum	(0)
+			: IndicesNum	{ 0 }
 			, Materialhlsl	{}
 			, Additional	{}
 		{}
