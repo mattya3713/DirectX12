@@ -1796,7 +1796,7 @@
         "Window"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossSpin",
         "LegacyBossSpin::Window",
@@ -1806,7 +1806,8 @@
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossSpinTest passed MSVC /Od and /O2 with /W4 /WX; both windows, gap, invalid input and insufficient capacity covered",
         "BOM and diff check passed; actual collision and rendering not verified",
-        "0095b235: test conditions and setup calls execute under NDEBUG; Debug/Release passed and injected false condition failed in both."
+        "0095b235: test conditions and setup calls execute under NDEBUG; Debug/Release passed and injected false condition failed in both.",
+        "2026-11-10: existing spin window and sample test passed Debug and Release; SpinAttack trace consumer reviewed. Actual combat visuals and collision remain unverified."
       ],
       "commits": [
         "c8b09db",
@@ -7807,14 +7808,15 @@
         "LegacyBossSpin::Window"
       ],
       "discovery": "Spin attack window separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossSpin::Window"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Field values and aggregate initialization retained",
-        "BOM and diff check passed; collision runtime and linking not verified"
+        "BOM and diff check passed; collision runtime and linking not verified",
+        "2026-11-10: existing spin window and sample test passed Debug and Release; SpinAttack trace consumer reviewed. Actual combat visuals and collision remain unverified."
       ],
       "commits": [
         "c8b09db"
@@ -7832,14 +7834,15 @@
         "LegacyBossSpin::TimeSample"
       ],
       "discovery": "Spin attack sample separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossSpin::TimeSample"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Field values and aggregate initialization retained",
-        "BOM and diff check passed; collision runtime and linking not verified"
+        "BOM and diff check passed; collision runtime and linking not verified",
+        "2026-11-10: existing spin window and sample test passed Debug and Release; SpinAttack trace consumer reviewed. Actual combat visuals and collision remain unverified."
       ],
       "commits": [
         "edf59ae"
