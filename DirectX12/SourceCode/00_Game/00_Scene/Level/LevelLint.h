@@ -33,9 +33,9 @@ struct LevelLintIssue final
 {
 	/**********************************************************
 	* @brief     : 指摘を初期化する.
-	* @param[in] : Error    エラーならtrue、警告ならfalse.
-	* @param[in] : Location 発生位置.
-	* @param[in] : Text     指摘内容.
+	* @param[in] : Error        エラーならtrue、警告ならfalse.
+	* @param[in] : Location  発生位置.
+	* @param[in] : Text          指摘内容.
 	**********************************************************/
 	LevelLintIssue(bool Error = false, std::string Location = {}, std::string Text = {})
 		: IsError { Error }
@@ -99,13 +99,28 @@ namespace LevelLint {
 
 namespace {
 
-	// 検証結果に指摘を追加.
+	/**********************************************************
+	* @brief     : 検証結果に指摘を追加.
+	* @param[out]: Report    検証結果.
+	* @param[in] : IsError   エラーかどうか.
+	* @param[in] : Path      発生位置.
+	* @param[in] : Message   指摘内容.
+	**********************************************************/
 	inline void AddIssue(LevelLintReport& Report, bool IsError, std::string Path, std::string Message)
 	{
 		Report.Issues.push_back({ IsError, std::move(Path), std::move(Message) });
 	}
 
-	// 数値配列3要素として成立しているか(成立しない場合は理由付きでfalse).
+	/**********************************************************
+	* @brief     : 3要素の数値配列を取得.
+	* @param[in] : Entry     検証対象のJSON.
+	* @param[in] : Key       配列のキー.
+	* @param[out]: OutX      X成分.
+	* @param[out]: OutY      Y成分.
+	* @param[out]: OutZ      Z成分.
+	* @param[out]: OutReason 不正な場合の理由.
+	* @return    : 欠損または有効な配列ならtrue.
+	**********************************************************/
 	inline bool GetVec3(const nlohmann::json& Entry, const char* Key,
 		float& OutX, float& OutY, float& OutZ, std::string& OutReason)
 	{
@@ -136,7 +151,12 @@ namespace {
 		return true;
 	}
 
-	// Position/RotationDeg/Scale共通のTransform検証.
+	/**********************************************************
+	* @brief     : 位置・回転・スケールを検証.
+	* @param[in] : Entry     検証対象のJSON.
+	* @param[in] : BasePath  指摘の発生位置.
+	* @param[out]: Report    検証結果.
+	**********************************************************/
 	inline void CheckTransform(const nlohmann::json& Entry, const std::string& BasePath, LevelLintReport& Report)
 	{
 		float x = 0.0f, y = 0.0f, z = 0.0f;
@@ -157,6 +177,12 @@ namespace {
 
 } // namespace
 
+/**********************************************************
+* @brief     : レベルデータを検証.
+* @param[in] : Root      レベルデータのJSON.
+* @param[in] : Options_  検証条件.
+* @return    : 検証結果.
+**********************************************************/
 inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 {
 	LevelLintReport report{};
@@ -288,7 +314,12 @@ inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 	return report;
 }
 
-// ファイルに対して検証する(構文エラー・読込失敗はError1件として報告).
+/**********************************************************
+* @brief     : レベルファイルを検証し、読込失敗や構文エラーを報告.
+* @param[in] : Path      ファイルのパス.
+* @param[in] : Options_  検証条件.
+* @return    : 検証結果.
+**********************************************************/
 inline LevelLintReport RunFile(const std::filesystem::path& Path, const Options& Options_ = {})
 {
 	LevelLintReport report{};
