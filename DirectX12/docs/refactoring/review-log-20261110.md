@@ -87,3 +87,5 @@
 `ErrorBlob`の成功時に非nullのBlobを解放しない挙動は、モックを使った未追跡の`Tools/Tests/ErrorBlobLifetimeTest.cpp`で再現した。共通処理の変更依頼は、借用参照の可能性を理由とする自動承認審査に拒否されている。ソースの検索では大部分が`Detach`、PMX側は`D3DCompileFromFile`の生出力を渡していることを確認したが、所有契約の全体確認と承認回答を待つ。このテストは修正前に失敗するため、現時点ではコミットしない。
 
 過去に存在した`CaptureCadencePolicy.h`とテストの未追跡差分は、Vibeの誤編集後、実行記録の編集前内容から復元した。これらと`inventory.json`を含む既存WIPは別作業として保護する。
+
+| `EnemySpawnPlanner` | 敵定義の存在確認と取得を1回の`Find`へまとめた。`DataTable`の`Contains`と`Find`が同じキー検索に基づくことを確認し、除外条件・重複名の扱い・生成順を維持。 | 差分とBOMを確認。隔離先でリンク時デバッグ情報とPostBuildEventを無効にしたDebug／Releaseビルドが成功。 | `5fca0c7f`。配置データを使った実行・ゲーム実機と通常設定のリンクは未確認。性能は未計測。 |
