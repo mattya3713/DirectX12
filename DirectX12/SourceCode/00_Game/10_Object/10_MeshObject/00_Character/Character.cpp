@@ -56,15 +56,15 @@ namespace
 
 // 初期化.
 Character::Character()
-	: m_Health         { 100.0f }
-	, m_DamageCollider { &GetTransform() }
-	, m_AttackCollider { &GetTransform() }
+	: m_Health                  { 100.0f }
+	, m_DamageCollider          { &GetTransform() }
+	, m_AttackCollider          { &GetTransform() }
 	, m_SecondaryAttackCollider { &GetTransform() }
-	, m_BodyCollider   { &GetTransform() }
-	, m_ProcessedAttackIds {}
-	, m_AttackProfile { AttackProfile::Default }
-	, m_AttackTraceEndPosition {}
-	, m_AcceptedAttacks {}
+	, m_BodyCollider            { &GetTransform() }
+	, m_ProcessedAttackIds      { }
+	, m_AttackProfile           { AttackProfile::Default }
+	, m_AttackTraceEndPosition  { }
+	, m_AcceptedAttacks         { }
 {
 	m_DamageCollider.SetRadius(0.5f);
 	m_DamageCollider.SetHeight(2.0f);
@@ -128,6 +128,7 @@ void Character::Update()
 	UpdateWeaponColliders();
 }
 
+// 攻撃判定の形状を切り替える.
 void Character::SetAttackProfile(AttackProfile Profile) noexcept
 {
 	if (m_AttackProfile == Profile) { return; }
@@ -406,6 +407,7 @@ void Character::DrawColliderDebug(const CapsuleCollider& Collider, const DirectX
 }
 #endif
 
+// 相手の現在の攻撃を受けたか確認する.
 bool Character::HasAcceptedHitFromCurrentAttack(const Character& Attacker) const noexcept
 {
 	if (!Attacker.m_AttackCollider.IsActive()) { return false; }
@@ -418,6 +420,7 @@ bool Character::HasAcceptedHitFromCurrentAttack(const Character& Attacker) const
 	return false;
 }
 
+// 衝突イベントから被弾を処理する.
 void Character::ProcessHits()
 {
 	m_AcceptedAttacks.clear();
@@ -487,6 +490,7 @@ void Character::ProcessHits()
 	}
 }
 
+// 実体判定の押し出しを処理する.
 void Character::ProcessBodyCollisions()
 {
 	if (!m_BodyCollider.IsActive()) { return; }
