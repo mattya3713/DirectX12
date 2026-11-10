@@ -1161,7 +1161,7 @@
         "LegacySnowball"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacySnowball"
       ],
@@ -1170,7 +1170,8 @@
         "Initial values and collider lifetime/order reviewed; logic preserved",
         "BOM and diff check passed; runtime, rendering and linking not verified",
         "Flight collision trace formatting clarified without changing tokens or sample order; BOM and isolated Debug ClCompile passed. Collision runtime and performance not verified.",
-        "Reviewed launch, flight, contact priority and visual lifecycle; reuse the same collision-event reference across the two priority-ordered passes and explicitly include array. Isolated Debug ClCompile passed; no contact or gameplay runtime test performed."
+        "Reviewed launch, flight, contact priority and visual lifecycle; reuse the same collision-event reference across the two priority-ordered passes and explicitly include array. Isolated Debug ClCompile passed; no contact or gameplay runtime test performed.",
+        "Reviewed launch, reflection, landing, sampled flight trace, break/fade and collider registration lifetime against current source and Boss callers. Existing LegacySnowballMotionTest passed Debug and Release (trajectory and opacity only); contact priority, rendering and gameplay runtime remain untested."
       ],
       "commits": [
         "7a38566",
@@ -1178,7 +1179,8 @@
       ],
       "exceptions": [
         "Phase enum representation and names retained for existing callers",
-        "Flight trace and contact handling deliberately retained because collision timing depends on update order"
+        "Flight trace and contact handling deliberately retained because collision timing depends on update order",
+        "Motion test covers helper formulas, not LegacySnowball contact handling or gameplay execution."
       ]
     },
     {
