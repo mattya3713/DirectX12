@@ -1706,7 +1706,7 @@
         "LegacyBossRootMotion"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossRootMotion"
       ],
@@ -1714,11 +1714,13 @@
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossRootMotionTest passed MSVC /Od and /O2 with /W4 /WX; full interval, invalid inputs and segmented movement covered",
         "BOM and diff check passed; game runtime and linking not verified",
-        "d1309519: existing test expressions preserved and evaluated with NDEBUG; Debug/Release passed and intentionally false condition failed in both."
+        "d1309519: existing test expressions preserved and evaluated with NDEBUG; Debug/Release passed and intentionally false condition failed in both.",
+        "Function documentation aligned; existing CPU test and dependent Debug/Release ClCompile passed. Arithmetic retained."
       ],
       "commits": [
         "62fefa0",
-        "d1309519"
+        "d1309519",
+        "4b271477"
       ],
       "exceptions": [
         "Existing InOutBack normalization and arithmetic order retained to preserve movement",
@@ -2708,7 +2710,7 @@
         "EnemyDefinition"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "EnemyDefinition"
       ],
@@ -2717,11 +2719,13 @@
         "Debug/Release x64 ClCompile exit 0",
         "Full game link and runtime not verified",
         "EnemyDefinitionTest /MDd /W4 /WX passed after comment-only changes; diff inspected",
-        "Existing JSON optional-field overwrite test reproduced stale values; clearing old keys passed while preserving unrelated fields; Debug/Release ClCompile passed"
+        "Existing JSON optional-field overwrite test reproduced stale values; clearing old keys passed while preserving unrelated fields; Debug/Release ClCompile passed",
+        "No project subclass found; aggregate initialization retained; existing Debug test and dependent Debug/Release ClCompile passed."
       ],
       "commits": [
         "79ca50f",
-        "subject: docs: 敵定義の項目とJSON変換を整理"
+        "subject: docs: 敵定義の項目とJSON変換を整理",
+        "2aa127db"
       ],
       "exceptions": [
         "Default member initializers retained for aggregate initialization used in catalog",
@@ -3019,14 +3023,15 @@
         "BossCombatView"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "BossCombatView"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; BossCombatView, CombatCoordinator, MainScene and Parry rebuilt",
         "Only comments and function definition/declaration order changed; Boss pointer remains non-owning",
-        "BOM and diff check passed; full link/runtime not verified"
+        "BOM and diff check passed; full link/runtime not verified",
+        "Implementation and non-owning Boss access rechecked; no further change needed. Existing Debug/Release ClCompile evidence retained; runtime unverified."
       ],
       "commits": [
         "f4de6f0"
