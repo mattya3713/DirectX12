@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -61,6 +62,11 @@ public:
 		bool was_clamped = false;
 
 		const auto clamp_check = [&was_clamped](float Value, float Min, float Max) {
+			// NaNは範囲を比較できないため、下限へ置換する.
+			if (std::isnan(Value)) {
+				was_clamped = true;
+				return Min;
+			}
 			const float clamped = std::clamp(Value, Min, Max);
 			if (clamped != Value) { was_clamped = true; }
 			return clamped;
