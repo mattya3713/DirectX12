@@ -70,29 +70,29 @@ private:
 	MyComPtr<ID3D12Resource> LoadTexture(const std::string& Path);
 
 private:
-	DirectX12&   m_Dx12;
-	MstcRenderer& m_Renderer;
+	DirectX12&    m_Dx12;     // 描画基盤(非所有).
+	MstcRenderer& m_Renderer; // 静的メッシュ用レンダラー(非所有).
 
-	std::filesystem::path m_FilePath;
+	std::filesystem::path m_FilePath; // 読み込むMSTCのパス.
 
-	MyComPtr<ID3D12Resource> m_pVertexBuffer;
-	D3D12_VERTEX_BUFFER_VIEW m_VertexBufferView;
-	MyComPtr<ID3D12Resource> m_pIndexBuffer;
-	D3D12_INDEX_BUFFER_VIEW  m_IndexBufferView;
+	MyComPtr<ID3D12Resource> m_pVertexBuffer;    // 頂点バッファ.
+	D3D12_VERTEX_BUFFER_VIEW m_VertexBufferView; // 頂点バッファのビュー.
+	MyComPtr<ID3D12Resource> m_pIndexBuffer;     // インデックスバッファ.
+	D3D12_INDEX_BUFFER_VIEW  m_IndexBufferView;  // インデックスバッファのビュー.
 
-	MyComPtr<ID3D12Resource>      m_pTransformConstantBuffer;
+	MyComPtr<ID3D12Resource>      m_pTransformConstantBuffer; // フレーム別の変換定数バッファ.
 	MstcTransformConstantBuffer*  m_pMappedTransformCB; // フレーム別バッファのマップ先(非所有).
-	MyComPtr<ID3D12Resource>      m_pMaterialConstantBuffer;
-	D3D12_CONSTANT_BUFFER_VIEW_DESC m_MaterialCBVDesc;
+	MyComPtr<ID3D12Resource>      m_pMaterialConstantBuffer; // マテリアル定数バッファ.
+	D3D12_CONSTANT_BUFFER_VIEW_DESC m_MaterialCBVDesc; // マテリアル定数のビュー設定.
 
-	MyComPtr<ID3D12DescriptorHeap> m_pCbvSrvUavHeap;
-	UINT                           m_CbvSrvUavDescriptorSize;
+	MyComPtr<ID3D12DescriptorHeap> m_pCbvSrvUavHeap; // 定数・テクスチャのディスクリプタ.
+	UINT m_CbvSrvUavDescriptorSize; // ディスクリプタ1つのサイズ.
 
 	MyComPtr<ID3D12Resource> m_pBaseTexture;       // ベースカラー.
 	MyComPtr<ID3D12Resource> m_pNormalMapTexture;  // オブジェクト空間法線マップ(無ければ白).
 
 	std::uint32_t m_IndexCount; // 描画インデックス数.
 
-	std::vector<std::array<DirectX::XMFLOAT3, 3>> m_LocalTriangles;
-	DirectX::XMMATRIX m_WorldMatrix;
+	std::vector<std::array<DirectX::XMFLOAT3, 3>> m_LocalTriangles; // ローカル座標の三角形.
+	DirectX::XMMATRIX m_WorldMatrix; // 描画と三角形変換に使うワールド行列.
 };
