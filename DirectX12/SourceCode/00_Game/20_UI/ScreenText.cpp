@@ -14,17 +14,17 @@ namespace {
 
 // 表示データの初期化.
 ScreenText::Entry::Entry()
-	: Text				{}
-	, PosX				{ 0.0f }
-	, PosY				{ 0.0f }
-	, Scale				{ 1.0f }
-	, BaseColor		{ 1.0f, 1.0f, 1.0f, 1.0f }
-	, Duration		{ 1.0f }
-	, Remaining		{ 1.0f }
-	, WorldPosition		{}
-	, IsWorldPosition	{ false }
-	, StackWorld		{ false }
-	, WorldSlot		{ 0 }
+	: Text            {}
+	, PosX            { 0.0f }
+	, PosY            { 0.0f }
+	, Scale           { 1.0f }
+	, BaseColor       { 1.0f, 1.0f, 1.0f, 1.0f }
+	, Duration        { 1.0f }
+	, Remaining       { 1.0f }
+	, WorldPosition   {}
+	, IsWorldPosition { false }
+	, StackWorld      { false }
+	, WorldSlot       { 0 }
 {
 }
 

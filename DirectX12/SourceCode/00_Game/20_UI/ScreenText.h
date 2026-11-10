@@ -82,21 +82,26 @@ public:
 		float& OutX, float& OutY) noexcept;
 
 private:
-	struct Entry
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/27.
+	* @brief     : 表示中のテキスト情報.
+	**********************************************************************************/
+	struct Entry final
 	{
 		Entry();
 
-		std::string       Text;            // 表示文字列.
-		float             PosX;            // 画面X座標.
-		float             PosY;            // 画面Y座標.
-		float             Scale;           // 表示倍率.
+		std::string Text; // 表示文字列.
+		float PosX;       // 画面X座標.
+		float PosY;       // 画面Y座標.
+		float Scale;      // 表示倍率.
 		DirectX::XMFLOAT4 BaseColor;       // 表示色.
-		float             Duration;        // 表示時間(秒).
-		float             Remaining;       // 残り時間(秒).
+		float Duration;  // 表示時間(秒).
+		float Remaining; // 残り時間(秒).
 		DirectX::XMFLOAT3 WorldPosition;   // ワールド座標.
-		bool              IsWorldPosition; // ワールド座標を使うか.
-		bool              StackWorld;      // 表示位置を重ねずに並べるか.
-		std::size_t       WorldSlot;       // 表示位置の番号.
+		bool IsWorldPosition; // ワールド座標を使うか.
+		bool StackWorld;      // 表示位置を重ねずに並べるか.
+		std::size_t WorldSlot; // 表示位置の番号.
 	};
 	// 残り時間からフェード込みのアルファを求める.
 	static float CalculateAlpha(const Entry& Item) noexcept;
