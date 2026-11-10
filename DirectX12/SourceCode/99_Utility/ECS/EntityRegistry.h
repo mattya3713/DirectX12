@@ -63,11 +63,12 @@ namespace ECS {
 			return true;
 		}
 
-		// Entityが生存しているか(Generation不一致は無効扱い).
+		// Entityが生存しているか(破棄済みの偶数世代は無効).
 		bool IsAlive(const Entity& Entity) const noexcept
 		{
 			return Entity.IsValid()
 				&& Entity.Index < m_Generations.size()
+				&& (Entity.Generation & 1u) != 0u
 				&& m_Generations[Entity.Index] == Entity.Generation;
 		}
 

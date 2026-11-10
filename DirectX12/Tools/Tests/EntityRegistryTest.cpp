@@ -26,6 +26,8 @@ int main()
 	g_FailAllocation = false;
 	if (!registry.IsAlive(first) || registry.AliveCount() != 1) { return 3; }
 	if (!registry.Destroy(first) || registry.Destroy(first) || registry.IsAlive(first)) { return 4; }
+	const ECS::Entity destroyed_generation{ first.Index, first.Generation + 1u };
+	if (registry.IsAlive(destroyed_generation) || registry.Destroy(destroyed_generation) || registry.AliveCount() != 0) { return 7; }
 	const ECS::Entity reused{ registry.Create() };
 	if (reused.Index != first.Index || reused.Generation == first.Generation) { return 5; }
 	if (!registry.IsAlive(reused) || registry.IsAlive(first) || registry.AliveCount() != 1) { return 6; }
