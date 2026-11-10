@@ -1,6 +1,7 @@
 ﻿#include "Main.h"
 #include <crtdbg.h>
 #include <filesystem>
+#include <vector>
 #include "99_Utility/Diagnostics/CrashDumpHandler.h"
 
 
@@ -18,10 +19,21 @@ INT WINAPI WinMain(
 	_In_ PSTR lpCmdLine,
 	_In_ INT nCmdShow)
 {
-	wchar_t executable_path[MAX_PATH]{};
-	if (GetModuleFileNameW(nullptr, executable_path, MAX_PATH) != 0)
+	// 実行ファイルの配置場所へカレントディレクトリを移す.
+	// 切詰め時はバッファ長が戻るため、バッファを拡張して再試行する.
+	std::vector<wchar_t> executable_path(MAX_PATH);
+	DWORD path_capacity = MAX_PATH;
+	DWORD path_length = GetModuleFileNameW(nullptr, executable_path.data(), path_capacity);
+	while ((path_length == path_capacity) && (path_capacity < MAXDWORD))
 	{
-		std::filesystem::current_path(std::filesystem::path(executable_path).parent_path());
+		// DWORDの容量上限を超えない範囲で拡張する.
+		path_capacity = ((MAXDWORD - path_capacity) < path_capacity) ? MAXDWORD : (path_capacity * 2);
+		executable_path.resize(path_capacity);
+		path_length = GetModuleFileNameW(nullptr, executable_path.data(), path_capacity);
+	}
+	if ((path_length != 0) && (path_length < path_capacity))
+	{
+		std::filesystem::current_path(std::filesystem::path(executable_path.data()).parent_path());
 	}
 
 	// 未処理例外時にDumps\へクラッシュダンプを書き出すようにする.
