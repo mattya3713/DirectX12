@@ -6,7 +6,8 @@
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : インスタンスの所有と二重返却を検出する. スレッド非対応.
+* @brief     : 登録済みインスタンスと二重返却を検出する. 所有権は持たない.
+*            : スレッド非対応.
 **********************************************************************************/
 
 template<typename T>
@@ -18,20 +19,20 @@ public:
 	OwnershipTracker(const OwnershipTracker&)            = delete;
 	OwnershipTracker& operator=(const OwnershipTracker&) = delete;
 
-	// 所有を登録する(false=既に登録済み=二重登録).
+	// ポインタを登録する(nullptrまたは登録済みならfalse).
 	bool Track(T* pInstance)
 	{
 		if (!pInstance) { return false; }
 		return m_Active.insert(pInstance).second;
 	}
 
-	// 所有を解除する(false=所有していない=他プール由来または二重解除).
+	// 登録を解除する(未登録ならfalse).
 	bool Untrack(T* pInstance)
 	{
 		return m_Active.erase(pInstance) > 0;
 	}
 
-	// 所有しているか(所有権外ポインタの検出用).
+	// 登録済みか確認する.
 	bool IsTracked(const T* pInstance) const noexcept
 	{
 		return m_Active.contains(pInstance);
@@ -40,5 +41,5 @@ public:
 	std::size_t ActiveCount() const noexcept { return m_Active.size(); }
 
 private:
-	std::unordered_set<const T*> m_Active; // 所有中のインスタンス.
+	std::unordered_set<const T*> m_Active; // 登録中のインスタンス(非所有).
 };
