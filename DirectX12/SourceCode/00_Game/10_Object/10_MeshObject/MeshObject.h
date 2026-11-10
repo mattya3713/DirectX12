@@ -37,11 +37,11 @@ public:
 	// 接地推定付き停止ブレンドのopt-in(未接続でも保存しAttachMeshで引き継ぐ).
 	void SetFootMatchedStopEnabled(bool Enabled);
 
-	/**
-	 * @brief 足先クリアランス補正を設定する.
-	 * @param Enabled : 補正を有効にするか.
-	 * @param GroundY : 床の高さ.
-	 */
+	/**********************************************************
+	* @brief     : 足先クリアランス補正を設定する.
+	* @param[in] : Enabled   補正を有効にするか.
+	* @param[in] : GroundY   床の高さ.
+	**********************************************************/
 	void SetBlendFootClearance(bool Enabled, float GroundY);
 
 	// 遷移先の移動tickと再生時計を合わせる.
@@ -62,58 +62,58 @@ public:
 
 	// アニメーションのループ設定.
 	void SetAnimationLooping(bool Loop) noexcept { m_AnimationLooping = Loop; if (m_spMesh) { m_spMesh->SetAnimationLooping(Loop); } }
-	/**
-	 * @brief ２つのアニメーションの合成を設定する.
-	 * @param First  : １つ目のクリップ名.
-	 * @param Second : ２つ目のクリップ名.
-	 * @param Weight : ２つ目のクリップの重み.
-	 * @return 設定できた場合はtrue.
-	 */
+	/**********************************************************
+	* @brief     : ２つのアニメーションの合成を設定する.
+	* @param[in] : First    １つ目のクリップ名.
+	* @param[in] : Second   ２つ目のクリップ名.
+	* @param[in] : Weight   ２つ目のクリップの重み.
+	* @return    : 設定できた場合はtrue.
+	**********************************************************/
 	bool SetAnimationBlend(const std::string& First, const std::string& Second, float Weight) { return m_spMesh && m_spMesh->SetAnimationBlend(First, Second, Weight); }
 
-	/**
-	 * @brief ボーンのワールド位置を取得する.
-	 * @param BoneName : ボーン名.
-	 * @param Out      : 取得した位置.
-	 * @return 取得できた場合はtrue.
-	 */
+	/**********************************************************
+	* @brief     : ボーンのワールド位置を取得する.
+	* @param[in] : BoneName   ボーン名.
+	* @param[out]: Out       取得した位置.
+	* @return    : 取得できた場合はtrue.
+	**********************************************************/
 	bool TryGetBoneWorldPosition(const std::string& BoneName, DirectX::XMFLOAT3& Out) const;
-	/**
-	 * @brief ボーン上の点をワールド座標へ変換する.
-	 * @param BoneName   : ボーン名.
-	 * @param LocalPoint : ボーン上の点.
-	 * @param Out        : 変換した位置.
-	 * @return 取得できた場合はtrue.
-	 */
+	/**********************************************************
+	* @brief     : ボーン上の点をワールド座標へ変換する.
+	* @param[in] : BoneName     ボーン名.
+	* @param[in] : LocalPoint   ボーン上の点.
+	* @param[out]: Out          変換した位置.
+	* @return    : 取得できた場合はtrue.
+	**********************************************************/
 	bool TryGetBoneWorldPoint(const std::string& BoneName, const DirectX::XMFLOAT3& LocalPoint, DirectX::XMFLOAT3& Out) const;
-	/**
-	 * @brief 指定クリップのボーン上の線分を取得する.
-	 * @param ClipName  : クリップ名.
-	 * @param BoneName  : ボーン名.
-	 * @param Seconds   : クリップ内の時刻(秒).
-	 * @param OwnerPose : オブジェクトの姿勢.
-	 * @param Start     : ボーン上の線分の始点.
-	 * @param End       : ボーン上の線分の終点.
-	 * @param OutStart  : ワールド座標での始点.
-	 * @param OutEnd    : ワールド座標での終点.
-	 * @return 取得できた場合はtrue.
-	 */
+	/**********************************************************
+	* @brief     : 指定クリップのボーン上の線分を取得する.
+	* @param[in] : ClipName    クリップ名.
+	* @param[in] : BoneName    ボーン名.
+	* @param[in] : Seconds     クリップ内の時刻(秒).
+	* @param[in] : OwnerPose   オブジェクトの姿勢.
+	* @param[in] : Start       ボーン上の線分の始点.
+	* @param[in] : End         ボーン上の線分の終点.
+	* @param[out]: OutStart    ワールド座標での始点.
+	* @param[out]: OutEnd      ワールド座標での終点.
+	* @return    : 取得できた場合はtrue.
+	**********************************************************/
 	bool TrySampleUnblendedBoneWorldSegment(const std::string& ClipName, const std::string& BoneName, float Seconds,
 		const Transform& OwnerPose, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
 		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
-	/**
-	 * @brief クロスフェード中のボーン上の線分を取得する.
-	 * @param ClipName           : 再生中のクリップ名.
-	 * @param BoneName           : ボーン名.
-	 * @param Seconds            : クリップ内の時刻(秒).
-	 * @param BlendOffsetSeconds : クロスフェードの経過時間(秒).
-	 * @param OwnerPose          : オブジェクトの姿勢.
-	 * @param Start              : ボーン上の線分の始点.
-	 * @param End                : ボーン上の線分の終点.
-	 * @param OutStart           : ワールド座標での始点.
-	 * @param OutEnd             : ワールド座標での終点.
-	 * @return 取得できた場合はtrue.
-	 */
+	/**********************************************************
+	* @brief     : クロスフェード中のボーン上の線分を取得する.
+	* @param[in] : ClipName             再生中のクリップ名.
+	* @param[in] : BoneName             ボーン名.
+	* @param[in] : Seconds              クリップ内の時刻(秒).
+	* @param[in] : BlendOffsetSeconds   クロスフェードの経過時間(秒).
+	* @param[in] : OwnerPose            オブジェクトの姿勢.
+	* @param[in] : Start                ボーン上の線分の始点.
+	* @param[in] : End                  ボーン上の線分の終点.
+	* @param[out]: OutStart             ワールド座標での始点.
+	* @param[out]: OutEnd               ワールド座標での終点.
+	* @return    : 取得できた場合はtrue.
+	**********************************************************/
 	bool TrySampleCrossFadedBoneWorldSegment(const std::string& ClipName, const std::string& BoneName,
 		float Seconds, float BlendOffsetSeconds, const Transform& OwnerPose,
 		const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
@@ -122,12 +122,12 @@ public:
 	// モデルの高さの設定.
 	float GetLocalHeight() const noexcept { return m_spMesh ? m_spMesh->GetLocalHeight() : 0.0f; }
 #if _DEBUG
-	/**
-	 * @brief ボーンのワールド位置を取得する.
-	 * @param BoneName : ボーン名.
-	 * @param Out      : 取得した位置.
-	 * @return 取得できた場合はtrue.
-	 */
+	/**********************************************************
+	* @brief     : ボーンのワールド位置を取得する.
+	* @param[in] : BoneName   ボーン名.
+	* @param[out]: Out       取得した位置.
+	* @return    : 取得できた場合はtrue.
+	**********************************************************/
 	bool TryGetDebugBoneWorldPosition(const std::string& BoneName, DirectX::XMFLOAT3& Out) const { return TryGetBoneWorldPosition(BoneName, Out); }
 	// 停止時の支持足の設定(計測用).
 	int GetDebugStopSupportMask() const noexcept;
@@ -144,15 +144,15 @@ protected:
 	std::shared_ptr<IMesh> m_spMesh; // アタッチ中のメッシュ.
 
 private:
-	/**
-	 * @brief ボーン上の線分を指定した姿勢のワールド座標へ変換する.
-	 * @param OwnerPose : 変換先のオブジェクトの姿勢.
-	 * @param Start     : 線分の始点.
-	 * @param End       : 線分の終点.
-	 * @param OutStart  : 変換後の始点.
-	 * @param OutEnd    : 変換後の終点.
-	 * @return 変換できた場合はtrue.
-	 */
+	/**********************************************************
+	* @brief     : ボーン上の線分を指定した姿勢のワールド座標へ変換する.
+	* @param[in] : OwnerPose   変換先のオブジェクトの姿勢.
+	* @param[in] : Start       線分の始点.
+	* @param[in] : End         線分の終点.
+	* @param[out]: OutStart    変換後の始点.
+	* @param[out]: OutEnd      変換後の終点.
+	* @return    : 変換できた場合はtrue.
+	**********************************************************/
 	bool TryTransformBoneSegment(const Transform& OwnerPose, const DirectX::XMFLOAT3& Start,
 		const DirectX::XMFLOAT3& End, DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
 
