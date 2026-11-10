@@ -5,6 +5,7 @@
 int main()
 {
 	ECS::World world{};
+	if (!world.GetSystemName(0).empty()) { return 11; }
 	const ECS::Entity first{ world.CreateEntity() };
 	world.AddComponent<int>(first, 10);
 	if (!world.DestroyEntity(first)) { return 1; }
@@ -24,6 +25,7 @@ int main()
 	world.AddSystem("second", [&order](ECS::World&, float) { order = order * 10 + 2; });
 	world.RunSystems(0.25f);
 	if (order != 12 || world.GetSystemCount() != 2 || world.GetSystemName(1) != "second") { return 6; }
+	if (!world.GetSystemName(world.GetSystemCount()).empty()) { return 12; }
 	if (world.GetSystemExecutionSeconds(0) < 0.0f) { return 7; }
 	ECS::World guarded{};
 	int rejected{ 0 };
@@ -40,6 +42,7 @@ int main()
 	guarded.AddSystem("after", {});
 	guarded.Shutdown();
 	if (guarded.GetSystemCount() != 0) { return 9; }
+	if (!guarded.GetSystemName(0).empty()) { return 13; }
 	ECS::World throws{};
 	throws.AddSystem("throw", [](ECS::World&, float) { throw std::runtime_error("test"); });
 	try { throws.RunSystems(0.0f); return 10; }

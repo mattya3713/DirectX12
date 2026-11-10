@@ -82,7 +82,12 @@ namespace ECS {
 			return (Index < m_Systems.size()) ? m_Systems[Index].LastExecutionSeconds.count() : -1.0f;
 		}
 
-		const std::string& GetSystemName(std::size_t Index) const noexcept { return m_Systems[Index].Name; }
+		// System名の設定. 範囲外なら空文字列を返す.
+		const std::string& GetSystemName(std::size_t Index) const noexcept
+		{
+			static const std::string empty{};
+			return Index < m_Systems.size() ? m_Systems[Index].Name : empty;
+		}
 
 	private:
 		struct Entry
