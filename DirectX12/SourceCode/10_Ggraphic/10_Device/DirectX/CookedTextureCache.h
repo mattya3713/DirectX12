@@ -111,7 +111,6 @@ private:
 	**********************************************************************************/
 	struct AlgCloser final
 	{
-		BCRYPT_ALG_HANDLE h;
 		explicit AlgCloser(BCRYPT_ALG_HANDLE v) noexcept : h{ v } {}
 		~AlgCloser() noexcept
 		{
@@ -123,6 +122,8 @@ private:
 		AlgCloser& operator=(const AlgCloser&) = delete;
 		AlgCloser(AlgCloser&&) = delete;
 		AlgCloser& operator=(AlgCloser&&) = delete;
+
+		BCRYPT_ALG_HANDLE h; // 閉じるアルゴリズムハンドル.
 	};
 
 	/**********************************************************************************
