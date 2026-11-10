@@ -116,7 +116,10 @@ namespace MyAssert {
             ErrStr = L"ファイルが見当たりません";
         }
         else if (ErrorMsg) {
-            ErrStr.assign(static_cast<const wchar_t*>(ErrorMsg->GetBufferPointer()), ErrorMsg->GetBufferSize() / sizeof(wchar_t));
+            // シェーダー診断はバイト文字列として返される.
+            std::string message(static_cast<const char*>(ErrorMsg->GetBufferPointer()), ErrorMsg->GetBufferSize());
+            if (!message.empty() && message.back() == '\0') { message.pop_back(); }
+            throw std::runtime_error(message + " に失敗,\n 原因 : " + std::string(HResultToJapanese(Result)));
         }
         else {
             ErrStr = L"ErrorMsg is null";
