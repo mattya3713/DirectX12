@@ -51,7 +51,7 @@ namespace {
 		}
 
 		if (!Message.contains("type") || !Message["type"].is_string()) { Fail(result, "type", "must be string"); return result; }
-		const std::string type = Message.value("type", "");
+		const std::string type{ Message.value("type", "") };
 		if (type != "request" && type != "response" && type != "event") {
 			Fail(result, "type", "must be request/response/event, got: " + type);
 			return result;
@@ -69,7 +69,7 @@ namespace {
 		if (type == "request")
 		{
 			if (!Message.contains("command") || !Message["command"].is_string()) { Fail(result, "command", "request requires string command"); return result; }
-			const std::string command = Message["command"].get<std::string>();
+			const std::string command{ Message["command"].get<std::string>() };
 			if (command.find('.') == std::string::npos && command != "ping" && command != "handshake") {
 				Fail(result, "command", "expected '<domain>.<action>' or reserved name: " + command);
 			}
@@ -77,7 +77,7 @@ namespace {
 		else if (type == "response")
 		{
 			if (!Message.contains("ok") || !Message["ok"].is_boolean()) { Fail(result, "ok", "response requires boolean ok"); return result; }
-			const bool ok = Message["ok"].get<bool>();
+			const bool ok{ Message["ok"].get<bool>() };
 			if (!ok) {
 				if (!Message.contains("error") || !Message["error"].is_object()) { Fail(result, "error", "object required when ok=false"); return result; }
 				if (!Message["error"].contains("code") || !Message["error"]["code"].is_string() || Message["error"]["code"].get<std::string>().empty()) {
@@ -100,10 +100,11 @@ namespace {
 
 int main(int ArgumentCount, char** p_Arguments)
 {
-	std::string samples_dir = "tools/DebugBridge/samples";
+	std::string samples_dir{ "tools/DebugBridge/samples" };
 	if (ArgumentCount > 1) { samples_dir = p_Arguments[1]; }
 
-	int failures = 0, passed = 0;
+	int failures{ 0 };
+	int passed{ 0 };
 	std::error_code error{};
 	std::filesystem::directory_iterator entries(samples_dir, error);
 	if (error) {
@@ -115,7 +116,7 @@ int main(int ArgumentCount, char** p_Arguments)
 	{
 		if (entry.path().extension() != ".json") { continue; }
 
-		std::ifstream file(entry.path());
+		std::ifstream file{ entry.path() };
 		if (!file.is_open()) {
 			std::cout << "[FAIL] " << entry.path().filename().string() << ": cannot open file" << std::endl;
 			++failures;
@@ -131,7 +132,7 @@ int main(int ArgumentCount, char** p_Arguments)
 			continue;
 		}
 
-		const ValidationResult result = ValidateEnvelope(message);
+		const ValidationResult result{ ValidateEnvelope(message) };
 		if (result.Ok)
 		{
 			++passed;
