@@ -3095,20 +3095,69 @@
         "Comment-only change checked against source; no new build or runtime input test",
         "CPU replay test passed press/down/up, two simultaneous actions, swapped action slots and move axis; test uses real VirtualPad and input classes without OS input",
         "Axis clamping avoids Windows min/max macro collision; standalone replay test passed without NOMINMAX; Debug/Release x64 ClCompile passed",
-        "bdbf3e47/4e64ae9b: parameter documentation and input-check lambda cleanup; existing replay test passed Debug with NOMINMAX, isolated Debug/Release ClCompile passed. Physical input and normal button callback paths not exercised by replay test."
+        "bdbf3e47/4e64ae9b: parameter documentation and input-check lambda cleanup; existing replay test passed Debug with NOMINMAX, isolated Debug/Release ClCompile passed. Physical input and normal button callback paths not exercised by replay test.",
+        "0b61aa78/52c5b829: input-source and action-binding aggregates reviewed separately; aggregate defaults retained; isolated Debug/Release ClCompile passed."
       ],
       "commits": [
         "6044cd21",
         "subject: refactor: 仮想パッドの初期化を明示",
         "subject: docs: 仮想パッドの入力判定を明記",
         "bdbf3e47",
-        "4e64ae9b"
+        "4e64ae9b",
+        "0b61aa78",
+        "52c5b829"
       ],
       "exceptions": [
         "Binding map remains public for existing API compatibility; no direct external access found in repository. Changing access could preclude future rebinding.",
         "ControllerStickDir is configured for directional actions but omitted by CheckActionState; XInput Up lacks a direction argument and Repeat excludes first press, so safe Held/Down/Up handling requires input-layer design and tests",
         "InputSource and ActionBinding aggregate initializers retained for existing bindings",
         "InputBufferTime currently unused; no gameplay behavior changed"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Input/VirtualPad.h#InputSource",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Input/VirtualPad.h"
+      ],
+      "declarations": [
+        "VirtualPad::InputSource"
+      ],
+      "discovery": "Input binding aggregate reviewed separately",
+      "status": "committed",
+      "reviewed_classes": [
+        "VirtualPad::InputSource"
+      ],
+      "verification": [
+        "2026-11-10: existing aggregate initialization and input bindings retained; isolated Debug/Release ClCompile passed, physical input unverified."
+      ],
+      "commits": [
+        "0b61aa78"
+      ],
+      "exceptions": [
+        "In-class defaults retained for existing aggregate initialization."
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/50_Input/VirtualPad.h#ActionBinding",
+      "files": [
+        "DirectX12/SourceCode/00_Game/50_Input/VirtualPad.h"
+      ],
+      "declarations": [
+        "VirtualPad::ActionBinding"
+      ],
+      "discovery": "Input binding aggregate reviewed separately",
+      "status": "committed",
+      "reviewed_classes": [
+        "VirtualPad::ActionBinding"
+      ],
+      "verification": [
+        "2026-11-10: existing aggregate initialization and input bindings retained; isolated Debug/Release ClCompile passed, physical input unverified."
+      ],
+      "commits": [
+        "52c5b829"
+      ],
+      "exceptions": [
+        "In-class defaults retained for existing aggregate initialization."
       ]
     },
     {
