@@ -13,6 +13,9 @@ class DirectionLight final
 public:
 	DirectionLight() noexcept;
 
+	DirectionLight(const DirectionLight&) = delete;
+	DirectionLight& operator=(const DirectionLight&) = delete;
+
 	// 光の方向の設定.
 	const DirectX::XMFLOAT3& GetDirection() const noexcept { return m_Direction; }
 	void SetDirection(const DirectX::XMFLOAT3& Direction) noexcept;

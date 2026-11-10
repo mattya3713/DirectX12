@@ -15,9 +15,9 @@ namespace {
 
 // 初期化.
 DirectionLight::DirectionLight() noexcept
-	: m_Direction { 0.57735f, -0.57735f, 0.57735f } // 旧Pixel.hlslのfloat3(1,-1,1)を正規化したもの.
-	, m_Color     { 1.0f, 1.0f, 1.0f }
-	, m_ShadowBias{ 0.003f }
+	: m_Direction  { 0.57735f, -0.57735f, 0.57735f } // 旧Pixel.hlslのfloat3(1,-1,1)を正規化したもの.
+	, m_Color      { 1.0f, 1.0f, 1.0f }
+	, m_ShadowBias { 0.003f }
 {
 }
 
