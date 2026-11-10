@@ -88,7 +88,8 @@ float CapsuleCollider::DistanceToSweepXZSq(const DirectX::XMFLOAT3& Position) co
 	const float dx = end.x - begin.x, dz = end.z - begin.z;
 	const float length_sq = dx * dx + dz * dz;
 	const float t = length_sq > 0.0f ? std::clamp(((Position.x - begin.x) * dx + (Position.z - begin.z) * dz) / length_sq, 0.0f, 1.0f) : 0.0f;
-	const float rx = Position.x - begin.x - t * dx, rz = Position.z - begin.z - t * dz;
+	const float rx{ Position.x - begin.x - t * dx };
+	const float rz{ Position.z - begin.z - t * dz };
 	return rx * rx + rz * rz;
 }
 
@@ -117,7 +118,9 @@ bool CapsuleCollider::SetSampledTrace(std::span<const SegmentSample> Samples) no
 	const SegmentSample* cp_previous = nullptr;
 	for (const SegmentSample& sample : Samples)
 	{
-		const float dx = sample.End.x - sample.Start.x, dy = sample.End.y - sample.Start.y, dz = sample.End.z - sample.Start.z;
+		const float dx{ sample.End.x - sample.Start.x };
+		const float dy{ sample.End.y - sample.Start.y };
+		const float dz{ sample.End.z - sample.Start.z };
 		const float length_sq = dx * dx + dy * dy + dz * dz;
 		if (!std::isfinite(sample.Start.x) || !std::isfinite(sample.Start.y) || !std::isfinite(sample.Start.z) ||
 			!std::isfinite(sample.End.x) || !std::isfinite(sample.End.y) || !std::isfinite(sample.End.z) ||
