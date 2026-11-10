@@ -83,10 +83,10 @@ public:
     T* operator->() const { return m_ptr; }
 
 	// ポインタの比較演算子.
-    bool operator!() const { return m_ptr == nullptr; }
+    bool operator!() const noexcept { return m_ptr == nullptr; }
 
     // nullptr でなければ true を返す.
-    operator bool() const { return m_ptr != nullptr; }
+    operator bool() const noexcept { return m_ptr != nullptr; }
 
     // 等価比較.
     bool operator==(const MyComPtr& Other) const noexcept { return m_ptr == Other.m_ptr; }
