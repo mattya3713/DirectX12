@@ -5533,10 +5533,22 @@
       ],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
-      "reviewed_classes": ["DebugConsole"],
-      "verification": ["Debug/Release x64 ClCompile passed after input buffer ordering fix and constructor cleanup", "Same-name handler re-registration and lifetime tested Debug/optimized; copy/move disabled; isolated Debug/Release ClCompile passed. UI unverified."],
-      "commits": ["5b470393", "3890b4d1"],
-      "exceptions": ["Latest ImGui input is now copied before command execution; GUI reproduction and Enter/Run tests not performed", "Same-name re-registration lifetime tested; actual GUI behavior and other command registration paths remain unverified"]
+      "reviewed_classes": [
+        "DebugConsole"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile passed after input buffer ordering fix and constructor cleanup",
+        "Same-name handler re-registration and lifetime tested Debug/optimized; copy/move disabled; isolated Debug/Release ClCompile passed. UI unverified.",
+        "入力欄の表示・実行とハンドラ保持を確認。状態表示の重複を整理し初期化・メンバ間隔を調整。隔離Debug/Release ClCompile合格、実ImGui表示は未確認。"
+      ],
+      "commits": [
+        "5b470393",
+        "3890b4d1"
+      ],
+      "exceptions": [
+        "Latest ImGui input is now copied before command execution; GUI reproduction and Enter/Run tests not performed",
+        "Same-name re-registration lifetime tested; actual GUI behavior and other command registration paths remain unverified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/DebugDockSpace.h",

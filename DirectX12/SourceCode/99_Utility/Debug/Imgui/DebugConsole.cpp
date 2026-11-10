@@ -97,23 +97,15 @@ void DebugConsole::Draw()
 		p_debug_log->Clear();
 	}
 
-	if (console.m_IsVisible)
-	{
-		ImGui::SameLine();
-		ImGui::Text(IMGUI_JP("[F4] 入力欄: 表示中"));
-	}
-	else
-	{
-		ImGui::SameLine();
-		ImGui::Text(IMGUI_JP("[F4] 入力欄: 非表示"));
-	}
+	ImGui::SameLine();
+	ImGui::Text("%s", console.m_IsVisible ? IMGUI_JP("[F4] 入力欄: 表示中") : IMGUI_JP("[F4] 入力欄: 非表示"));
 
 	ImGui::Separator();
 
 	if (console.m_IsVisible)
 	{
 		// コマンド入力欄(Enterで実行).
-		char input_buffer[256] = {};
+		char input_buffer[256]{};
 		console.m_InputBuffer.copy(input_buffer, sizeof(input_buffer) - 1);
 		ImGui::SetNextItemWidth(-60.0f);
 		const bool is_submitted = ImGui::InputText("##CmdInput", input_buffer, sizeof(input_buffer), ImGuiInputTextFlags_EnterReturnsTrue);
@@ -133,7 +125,7 @@ void DebugConsole::Draw()
 	ImGui::BeginChild("ConsoleScroll", ImVec2(0.0f, 0.0f), true);
 	for (const LogEntry& entry : p_debug_log->GetEntries())
 	{
-		ImVec4 color;
+		ImVec4 color{};
 		switch (entry.Level)
 		{
 			case LogLevel::Warning: color = ImVec4(1.0f, 0.85f, 0.2f, 1.0f); break;
@@ -205,8 +197,8 @@ void DebugConsole::Execute(const std::string& Line)
 	LogToConsole("> " + Line);
 
 	// 空白区切りでトークン化.
-	CommandArgs args;
-	std::string token;
+	CommandArgs args{};
+	std::string token{};
 	for (const char c : Line)
 	{
 		if (c == ' ' || c == '\t')

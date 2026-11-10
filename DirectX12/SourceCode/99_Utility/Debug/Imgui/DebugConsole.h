@@ -55,9 +55,9 @@ private:
 private:
 	// 実行中のハンドラが同名再登録で破棄されないようshared_ptrで保持する.
 	std::unordered_map<std::string, std::shared_ptr<CommandHandler>> m_Commands; // 登録済みコマンド(キー=小文字名).
-	std::string                                     m_InputBuffer;   // 入力中の文字列.
-	bool                                            m_IsVisible;          // 入力欄の表示状態.
-	bool                                            m_IsBuiltinsRegistered; // ビルトイン登録済み.
+	std::string m_InputBuffer;        // 入力中の文字列.
+	bool        m_IsVisible;          // 入力欄の表示状態.
+	bool        m_IsBuiltinsRegistered; // ビルトイン登録済み.
 
 	static bool ms_bWindowOpen; // ウィンドウ自体が表示中か(既定は非表示. Windowメニューから切り替える).
 };
