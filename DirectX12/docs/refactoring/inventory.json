@@ -1991,7 +1991,7 @@
         "UILayoutModel"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "UIElementDesc",
         "UILayoutModel"
@@ -2006,7 +2006,8 @@
         "After malformed JSON handling fix: standalone layout test passed with /W4 /WX; Debug and Release x64 ClCompile passed",
         "Runtime load test linked real FileManager and verified valid file, malformed field rejection and default layout; MSVC /FI Windows.h required for existing String.cpp dependency",
         "Runtime load test passed without forced Windows.h after String.cpp dependency fix",
-        "Corrected misplaced RemoveElement and DuplicateElement declaration comments against implementation; comment-only change"
+        "Corrected misplaced RemoveElement and DuplicateElement declaration comments against implementation; comment-only change",
+        "28d19f8e/eede57cd: no in-repository subclasses found; UIElementDesc aggregate and defaults retained; existing layout test passed Debug and dependent ClCompile passed Debug/Release. Interactive UI unverified."
       ],
       "commits": [
         "b28e685",
@@ -2014,12 +2015,60 @@
         "4bf36ca",
         "56fa758",
         "b958cfc",
-        "subject: test: UI配置のファイル読込と代替表示を確認"
+        "subject: test: UI配置のファイル読込と代替表示を確認",
+        "28d19f8e",
+        "eede57cd"
       ],
       "exceptions": [
         "UIElementDesc default member initializers retained to preserve aggregate initialization",
         "UILayoutModel public Elements retained for editor and runtime compatibility",
         "Editor status and game rendering not verified interactively"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.h#UIElementDesc",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.h"
+      ],
+      "declarations": [
+        "UIElementDesc"
+      ],
+      "discovery": "UI layout class reviewed separately",
+      "status": "committed",
+      "reviewed_classes": [
+        "UIElementDesc"
+      ],
+      "verification": [
+        "No project subclass; existing layout Debug test and dependent Debug/Release ClCompile passed."
+      ],
+      "commits": [
+        "28d19f8e"
+      ],
+      "exceptions": [
+        "Interactive UI unverified."
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.h#UILayoutModel",
+      "files": [
+        "DirectX12/SourceCode/00_Game/10_Object/30_UIObject/UILayoutModel.h"
+      ],
+      "declarations": [
+        "UILayoutModel"
+      ],
+      "discovery": "UI layout class reviewed separately",
+      "status": "committed",
+      "reviewed_classes": [
+        "UILayoutModel"
+      ],
+      "verification": [
+        "No project subclass; existing layout Debug test and dependent Debug/Release ClCompile passed."
+      ],
+      "commits": [
+        "eede57cd"
+      ],
+      "exceptions": [
+        "Interactive UI unverified."
       ]
     },
     {
