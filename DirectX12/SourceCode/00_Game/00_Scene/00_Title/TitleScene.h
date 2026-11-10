@@ -212,7 +212,7 @@ private:
 	**********************************************************************************/
 	struct MotionTrack final
 	{
-		MotionTrack()
+		MotionTrack() noexcept
 			: pValue  { nullptr }
 			, Elapsed { 0.0f }
 			, Keys    { }
@@ -225,10 +225,10 @@ private:
 	};
 
 	/**********************************************************
-	* @brief     : 演出対象の値を取得する.
+	* @brief        : 演出対象の値を取得する.
 	* @param[in,out]: Element  対象のUI要素.
-	* @param[in] : Property プロパティ名.
-	* @return    : float*   対象の値、未対応ならnullptr.
+	* @param[in]    : Property プロパティ名.
+	* @return       : float*   対象の値、未対応ならnullptr.
 	**********************************************************/
 	static float* FindProperty(UIElementDesc& Element, const std::string& Property)
 	{
@@ -250,16 +250,16 @@ private:
 	* @param[in] : Progress 補間の進行度.
 	* @return    : float    補間後の進行度.
 	**********************************************************/
-	static float Ease(const std::array<float, 4>& Curve, float Progress)
+	static float Ease(const std::array<float, 4>& Curve, float Progress) noexcept
 	{
 		float lo{ 0.0f };
 		float hi{ 1.0f };
-		for (int index = 0; index < 24; ++index) {
-			const float t = (lo + hi) * 0.5f;
+		for (int index{ 0 }; index < 24; ++index) {
+			const float t{ (lo + hi) * 0.5f };
 			const float x = 3.0f * (1.0f - t) * (1.0f - t) * t * Curve[0] + 3.0f * (1.0f - t) * t * t * Curve[2] + t * t * t;
 			if (x < Progress) { lo = t; } else { hi = t; }
 		}
-		const float t = (lo + hi) * 0.5f;
+		const float t{ (lo + hi) * 0.5f };
 		return 3.0f * (1.0f - t) * (1.0f - t) * t * Curve[1] + 3.0f * (1.0f - t) * t * t * Curve[3] + t * t * t;
 	}
 
