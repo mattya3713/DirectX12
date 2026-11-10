@@ -149,7 +149,12 @@ public: // Getter、Setter.
 private:
 	// 入力状態の更新.
 	bool UpdateStatus();
-	// 入力判定.
+	/**********************************************************
+	* @brief     : 指定ボタンが入力されているか判定.
+	* @param[in] : GamePad 判定するボタンのビット.
+	* @param[in] : State   判定する入力状態.
+	* @return    : bool    入力されていればtrue.
+	**********************************************************/
 	bool IsKeyCore(WORD GamePad, const XINPUT_STATE& State);
 	// ボタン入力をWORD型に変換.
 	WORD GenerateGamePadValue(const Key TargetKey);

@@ -343,13 +343,9 @@ WORD XInput::GenerateGamePadValue(const Key TargetKey)
 
 bool XInput::IsOutsideDeadZone(const float& DeadZone, const DirectX::XMFLOAT2& StickSlope)
 {
-	DirectX::XMVECTOR v_direction = DirectX::XMLoadFloat2(&StickSlope);
-	DirectX::XMVECTOR v_length_sq = DirectX::XMVector2LengthSq(v_direction);
-
-	float length_sq = 0.0f;
-	DirectX::XMStoreFloat(&length_sq, v_length_sq);
-
-	return length_sq > DeadZone;
+	const DirectX::XMVECTOR v_direction = DirectX::XMLoadFloat2(&StickSlope);
+	const DirectX::XMVECTOR v_length_sq = DirectX::XMVector2LengthSq(v_direction);
+	return DirectX::XMVectorGetX(v_length_sq) > DeadZone;
 }
 
 bool XInput::IsStickInput(const DirectX::XMFLOAT2& UseStickDir, StickState& OutState)
