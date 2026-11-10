@@ -32,7 +32,7 @@ namespace RuntimeFormatIO {
 	* @brief     : MSTC形式で静的メッシュを書き出す.
 	* @param[in] : FilePath ファイルのパス.
 	* @param[in] : Data     書き出すメッシュ.
-	* @return    : パスを開けない場合やサイズが表現範囲を超える場合はfalse.
+	* @return    : 書き出しに成功した場合はtrue.
 	**********************************************************/
 	bool WriteMstc(const std::filesystem::path& FilePath, const RuntimeFormat::MstcData& Data);
 
@@ -40,7 +40,7 @@ namespace RuntimeFormatIO {
 	* @brief     : MSTC形式の静的メッシュを読み込む.
 	* @param[in] : FilePath ファイルのパス.
 	* @param[out]: OutData  読み込んだメッシュ.
-	* @return    : マジック・バージョン・データ長が不正な場合はfalse.
+	* @return    : 読み込みに成功した場合はtrue.
 	**********************************************************/
 	bool ReadMstc(const std::filesystem::path& FilePath, RuntimeFormat::MstcData& OutData);
 
@@ -48,7 +48,7 @@ namespace RuntimeFormatIO {
 	* @brief     : MSKN形式でスキニングメッシュを書き出す.
 	* @param[in] : FilePath ファイルのパス.
 	* @param[in] : Data     書き出すメッシュ.
-	* @return    : 固定長ボーン名が終端されない場合はfalse.
+	* @return    : 書き出しに成功した場合はtrue.
 	**********************************************************/
 	bool WriteMskn(const std::filesystem::path& FilePath, const RuntimeFormat::MsknData& Data);
 
@@ -56,7 +56,7 @@ namespace RuntimeFormatIO {
 	* @brief     : MSKN形式のスキニングメッシュを読み込む.
 	* @param[in] : FilePath ファイルのパス.
 	* @param[out]: OutData  読み込んだメッシュ.
-	* @return    : 要素数から算出した長さと実データが一致しない場合はfalse.
+	* @return    : 読み込みに成功した場合はtrue.
 	**********************************************************/
 	bool ReadMskn(const std::filesystem::path& FilePath, RuntimeFormat::MsknData& OutData);
 
@@ -64,7 +64,7 @@ namespace RuntimeFormatIO {
 	* @brief     : MCLP形式でアニメーションを書き出す.
 	* @param[in] : FilePath ファイルのパス.
 	* @param[in] : Data     書き出すアニメーション.
-	* @return    : 要素数がuint32_tで表せない場合はfalse.
+	* @return    : 書き出しに成功した場合はtrue.
 	**********************************************************/
 	bool WriteMclp(const std::filesystem::path& FilePath, const RuntimeFormat::MclpData& Data);
 
@@ -72,7 +72,7 @@ namespace RuntimeFormatIO {
 	* @brief     : MCLP形式のアニメーションを読み込む.
 	* @param[in] : FilePath ファイルのパス.
 	* @param[out]: OutData  読み込んだアニメーション.
-	* @return    : トラックまたはクリップ名の範囲が不正な場合はfalse.
+	* @return    : 読み込みに成功した場合はtrue.
 	**********************************************************/
 	bool ReadMclp(const std::filesystem::path& FilePath, RuntimeFormat::MclpData& OutData);
 
