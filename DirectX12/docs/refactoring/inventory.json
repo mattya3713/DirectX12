@@ -6450,14 +6450,15 @@
         "ReusableSlotPool"
       ],
       "discovery": "Pool allocation failure and PooledEnemyFactory caller reviewed",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "ReusableSlotPool"
       ],
       "verification": [
         "Standalone allocation-failure test passed return rollback, acquisition failure, normal reuse and capacity limit",
         "Debug/Release x64 ClCompile passed; full game link and runtime not tested",
-        "012ff276: reentrant creation rechecks maximum and reserve; nested success, capacity rejection, callback throw, post-callback allocation failure and existing pool tests passed Debug/Release. Dependent ClCompile passed both."
+        "012ff276: reentrant creation rechecks maximum and reserve; nested success, capacity rejection, callback throw, post-callback allocation failure and existing pool tests passed Debug/Release. Dependent ClCompile passed both.",
+        "所有・取得・返却・再入時の容量と利用先を確認し初期化とメンバコメントを整理。既存Reuse/ Reentryテストと隔離ClCompileはDebug/Release合格。実ゲームでの敵生成は未確認。"
       ],
       "commits": [
         "subject: 再利用プールの確保失敗時に状態を保つ",

@@ -53,7 +53,7 @@ public:
 		}
 		else
 		{
-			std::unique_ptr<T> owned = CreateNew();
+			std::unique_ptr<T> owned{ CreateNew() };
 			if (!owned) { return nullptr; }
 
 			// 生成中の再帰取得を反映して、空きと登録先を再確認する.
@@ -80,7 +80,7 @@ public:
 	{
 		if (!pInstance) { return false; }
 
-		const auto it = std::find(m_Active.begin(), m_Active.end(), pInstance);
+		const auto it{ std::find(m_Active.begin(), m_Active.end(), pInstance) };
 		if (it == m_Active.end()) { return false; }
 
 		// 確保に失敗した場合は使用中のまま残す.
@@ -124,12 +124,12 @@ private:
 	}
 
 private:
-	std::vector<std::unique_ptr<T>> m_Owned;  // 全インスタンスの所有(破棄はここで一括).
-	std::vector<T*>                 m_Active; // 使用中.
-	std::vector<T*>                 m_Free;   // 再利用待ち.
+	std::vector<std::unique_ptr<T>> m_Owned; // 全インスタンスの所有(破棄はここで一括).
+	std::vector<T*> m_Active; // 使用中.
+	std::vector<T*> m_Free;   // 再利用待ち.
 
-	size_t m_MaxActive;
-	size_t m_CreatedCount;
-	size_t m_ReusedCount;
-	size_t m_ReturnedCount;
+	size_t m_MaxActive;     // 同時使用数の上限.
+	size_t m_CreatedCount;  // 累積生成数.
+	size_t m_ReusedCount;   // 累積再利用数.
+	size_t m_ReturnedCount; // 累積返却数.
 };
