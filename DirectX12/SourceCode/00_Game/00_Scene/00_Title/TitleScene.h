@@ -78,10 +78,12 @@ public:
 		if (m_IsBattleStarted) { if (m_upMainScene) { m_upMainScene->Update(); } return; }
 		if (m_IsTransitionPending) { return; }
 		const float delta = GameTime::GetUnscaledDeltaTime();
-		if (std::isfinite(delta) && delta > 0.0f) { UpdateMotions(delta * 1000.0f); }
+		const bool has_delta = std::isfinite(delta) && delta > 0.0f;
+		const float delta_ms = has_delta ? delta * 1000.0f : 0.0f;
+		if (has_delta) { UpdateMotions(delta_ms); }
 		// 決定演出の終了後に選択先へ移る.
 		if (m_IsConfirming) {
-			if (std::isfinite(delta) && delta > 0.0f) { m_ConfirmMs += delta * 1000.0f; }
+			if (has_delta) { m_ConfirmMs += delta_ms; }
 			if (m_upMainScene) { m_upMainScene->UpdateTitlePresentation(m_ConfirmMs, m_Selected == 0, m_ConfirmMs < 80.0f); }
 			if (m_Selected == 0 && m_ConfirmMs >= 1220.0f && m_upMainScene) {
 				m_upMainScene->EndTitlePresentation();
