@@ -2231,19 +2231,21 @@
         "DebugCamera"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "DebugCamera"
       ],
       "verification": [
         "Focus and cursor release paths reviewed; basis outputs initialized and functions reordered without intentional input changes; Debug x64 ClCompile exit 0; full link and runtime not tested",
         "CPU direction test with stubbed input: prior code returned failure after yaw change; corrected code passes yaw and focus preservation checks; Debug x64 ClCompile exit 0",
-        "CPU direction regression test passed positive and negative pitch and direction after focusing; input is stubbed and real mouse interaction remains untested"
+        "CPU direction regression test passed positive and negative pitch and direction after focusing; input is stubbed and real mouse interaction remains untested",
+        "253f4736: current input/focus handling reviewed; comment-only diff, Debug/Release ClCompile passed. Runtime remains unverified."
       ],
       "commits": [
         "subject: refactor: デバッグカメラの初期化と定義順を整理",
         "subject: fix: デバッグカメラの回転方向を反映",
-        "subject: test: デバッグカメラの上下回転を検証"
+        "subject: test: デバッグカメラの上下回転を検証",
+        "253f4736"
       ],
       "exceptions": [
         "Mouse, keyboard, cursor focus and visual behavior not tested at runtime; game link not tested"
@@ -2265,7 +2267,8 @@
       ],
       "verification": [
         "Reviewed target following, cursor handling and MainScene callers; retained settings restore behavior and moved mouse speed default to constructor",
-        "Debug/Release x64 ClCompile succeeded without reported warnings; no full link, runtime or cursor input test"
+        "Debug/Release x64 ClCompile succeeded without reported warnings; no full link, runtime or cursor input test",
+        "2026-11-10: cursor focus and follow-target implementation reviewed; behavior kept unchanged. Declaration/definition ordering remains for review."
       ],
       "commits": [],
       "exceptions": [
