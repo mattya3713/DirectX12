@@ -2337,7 +2337,8 @@
         "Camera direction and shake documentation compared against implementations; comment-only changes; runtime and full link not tested",
         "Camera basis callers and implementation reviewed; definition comments revised without changing executable code; runtime and performance not measured",
         "Reordered definitions to match header; Debug x64 ClCompile exit 0 with no warnings in minimal output; full link and runtime not tested",
-        "Header access ordering and movement basis zero-output behavior reviewed; Debug and Release x64 ClCompile exit 0, no warnings in minimal output; full link/runtime not tested"
+        "Header access ordering and movement basis zero-output behavior reviewed; Debug and Release x64 ClCompile exit 0, no warnings in minimal output; full link/runtime not tested",
+        "Defaulted empty destructor and aligned output parameter comments; camera registration test passed and isolated Debug/Release ClCompile passed. Gameplay visuals unverified."
       ],
       "commits": [
         "b6c42eee",
@@ -2345,7 +2346,8 @@
         "subject: docs: カメラ方向と揺れの引数を明記",
         "subject: docs: カメラ基底の実装コメントを整理",
         "subject: refactor: カメラ基底の関数定義順を整理",
-        "subject: refactor: カメラ基底の宣言を整理"
+        "subject: refactor: カメラ基底の宣言を整理",
+        "99e030d8"
       ],
       "exceptions": [
         "Movement basis calculation retained to avoid changing player input behavior; performance not measured",
@@ -2574,13 +2576,15 @@
         "Debug/Release x64 ClCompile exit 0; full link and runtime not tested",
         "CPU investigation reproduced same-name one-shot restart returning to itself instead of the original camera; CombatCoordinator avoids this for ParryReaction by checking the active name",
         "CPU test reproduced repeated same-name one-shot failing to restore original camera; fixed by retaining prior return target. Tests passed same-name, no-return, nested different names; Debug/Release x64 ClCompile passed",
-        "Nested first -> second -> first one-shot return cycle fixed; CPU regression test and Debug/Release x64 ClCompile passed; full link and game visuals not tested"
+        "Nested first -> second -> first one-shot return cycle fixed; CPU regression test and Debug/Release x64 ClCompile passed; full link and game visuals not tested",
+        "Defaulted empty destructor and documented missing-name lookup; camera registration test passed and isolated Debug/Release ClCompile passed. Gameplay visuals unverified."
       ],
       "commits": [
         "dfc5726c",
         "subject: docs: カメラ管理の操作を明記",
         "subject: fix: 空のカメラ登録で既存状態を壊さない",
-        "subject: fix: 戻り先がない演出カメラの終了を扱う"
+        "subject: fix: 戻り先がない演出カメラの終了を扱う",
+        "fc1f2196"
       ],
       "exceptions": [
         "Game link and visual runtime not tested",
