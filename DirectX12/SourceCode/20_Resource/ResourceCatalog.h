@@ -73,9 +73,9 @@ public:
 		if (normalized.is_absolute() || normalized.has_root_name()) { return false; } // 絶対パスとドライブ指定を拒否.
 
 		// カテゴリのルート外へ出るパスを拒否する.
+		const std::string current{ normalized.generic_string() };
 		{
 			constexpr const char* PARENT{ ".." };
-			const std::string current{ normalized.generic_string() };
 			size_t start{ 0 };
 			while (start <= current.size())
 			{
@@ -87,7 +87,7 @@ public:
 			}
 		}
 
-		OutKey = std::string(cp_root) + "/" + normalized.generic_string();
+		OutKey = std::string(cp_root) + "/" + current;
 		return true;
 	}
 
