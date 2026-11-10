@@ -479,7 +479,8 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h",
       "files": [
-        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h"
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h",
+        "DirectX12/Tools/Tests/PlayerAccessKeysTest.cpp"
       ],
       "declarations": [
         "ComboEconomyKey",
@@ -495,12 +496,14 @@
       ],
       "verification": [
         "All passkey classes reviewed; friend restrictions and private constructors preserved",
-        "Header shares related access keys to keep existing include dependencies"
+        "Header shares related access keys to keep existing include dependencies",
+        "79cd7d68: header-first test reproduced wrong friend lookup; fixed global Player reference; both include orders and access restrictions checked, Debug/Release dependent ClCompile passed; runtime unverified."
       ],
       "commits": [
         "4b8b0b5",
         "26348a4",
-        "subject: refactor: FinisherKeyを整理"
+        "subject: refactor: FinisherKeyを整理",
+        "79cd7d68"
       ],
       "exceptions": [
         "Related passkey classes intentionally share this header"
@@ -7250,7 +7253,8 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h#ComboEconomyKey",
       "files": [
-        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h"
+        "DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/00_Player/PlayerAccessKeys.h",
+        "DirectX12/Tools/Tests/PlayerAccessKeysTest.cpp"
       ],
       "declarations": [
         "PlayerAccess::ComboEconomyKey"
@@ -7263,10 +7267,12 @@
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Friend list and constructor access preserved",
-        "BOM and diff check passed; runtime and linking not verified"
+        "BOM and diff check passed; runtime and linking not verified",
+        "79cd7d68: header-first test reproduced wrong friend lookup; fixed global Player reference; both include orders and access restrictions checked, Debug/Release dependent ClCompile passed; runtime unverified."
       ],
       "commits": [
-        "26348a4"
+        "26348a4",
+        "79cd7d68"
       ],
       "exceptions": [
         "Friends are required for the passkey access restriction"
