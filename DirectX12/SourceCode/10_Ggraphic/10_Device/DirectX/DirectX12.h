@@ -71,16 +71,20 @@ public:
 		{}
 	};
 
-	// それ以外のマテリアルデータ.
-	struct AdditionalMaterial {
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2024/10/20.
+	* @brief     : テクスチャ、トゥーン番号、輪郭線の設定.
+	**********************************************************************************/
+	struct AdditionalMaterial final {
 		std::string TexPath;	// テクスチャファイルパス.
 		int			ToonIdx;	// トゥーン番号.
 		bool		EdgeFlg;	// マテリアル毎の輪郭線フラグ.
 
 		AdditionalMaterial()
-			: TexPath		{}
-			, ToonIdx		(0)
-			, EdgeFlg		(false)
+			: TexPath	{}
+			, ToonIdx	{ 0 }
+			, EdgeFlg	{ false }
 		{}
 	};
 
