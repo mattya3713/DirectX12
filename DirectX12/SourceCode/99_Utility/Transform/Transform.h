@@ -11,7 +11,7 @@
 * @date      : 2026/08/04.
 * @brief     : 位置・回転・大きさをまとめる.
 **********************************************************************************/
-struct Transform
+struct Transform final
 {
     DirectX::XMFLOAT3 Position; // 位置.
     DirectX::XMFLOAT3 Rotation; // オイラー角 (Pitch, Yaw, Roll、ラジアン).
@@ -59,13 +59,13 @@ struct Transform
     // 拡大・回転・移動の順で行列を合成する.
     [[nodiscard]] DirectX::XMMATRIX GetMatrix() const noexcept
     {
-        const DirectX::XMVECTOR p = DirectX::XMLoadFloat3(&Position);
-        const DirectX::XMVECTOR r = DirectX::XMLoadFloat3(&Rotation);
-        const DirectX::XMVECTOR s = DirectX::XMLoadFloat3(&Scale);
+        const DirectX::XMVECTOR position{ DirectX::XMLoadFloat3(&Position) };
+        const DirectX::XMVECTOR rotation{ DirectX::XMLoadFloat3(&Rotation) };
+        const DirectX::XMVECTOR scale{ DirectX::XMLoadFloat3(&Scale) };
 
-        return DirectX::XMMatrixScalingFromVector(s) *
-            DirectX::XMMatrixRotationRollPitchYawFromVector(r) *
-            DirectX::XMMatrixTranslationFromVector(p);
+        return DirectX::XMMatrixScalingFromVector(scale) *
+            DirectX::XMMatrixRotationRollPitchYawFromVector(rotation) *
+            DirectX::XMMatrixTranslationFromVector(position);
     }
 
     [[nodiscard]] constexpr Transform operator+(const Transform& Other) const noexcept
