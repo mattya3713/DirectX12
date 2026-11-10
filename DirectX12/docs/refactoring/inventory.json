@@ -2681,7 +2681,8 @@
         "SIMD ref outputs and computed pose values retained; no references to temporary values introduced",
         "UTF-8 BOM on all 14 touched C++ files and diff --check passed; full game link/runtime not verified",
         "b00d4cad/cc54f663/d66b9013: comment alignment and final on two trace aggregates; isolated box-capsule test passed Debug and dependent ClCompile passed Debug/Release. Gameplay collision unverified.",
-        "GetBoundRadius reuses the current center and offset length; isolated Debug ClCompile and existing box-capsule contact test passed. The test does not specifically cover all bounding-radius paths; gameplay and performance unverified."
+        "GetBoundRadius reuses the current center and offset length; isolated Debug ClCompile and existing box-capsule contact test passed. The test does not specifically cover all bounding-radius paths; gameplay and performance unverified.",
+        "Additional temporary actual-class Debug probe passed GetBoundRadius for normal pose, vertical sweep, motion break and sampled trace with nonzero offset; game runtime and performance remain unverified."
       ],
       "commits": [
         "5194a27f",
