@@ -157,7 +157,9 @@ void PlaytestRecorder::Tick()
 	const float boss_hp   = p_boss ? p_boss->GetHealth().GetHP() : -1.0f;
 
 	DirectX::XMFLOAT2 move{ 0.0f, 0.0f };
-	bool attack = false, dodge = false, parry = false;
+	bool attack{ false };
+	bool dodge{ false };
+	bool parry{ false };
 	if (p_pad)
 	{
 		move    = p_pad->GetAxisInput(VirtualPad::eGameAxisAction::Move);
@@ -198,7 +200,7 @@ void PlaytestRecorder::Tick()
 	m_PrevBossHp      = boss_hp;
 
 	// 1フレーム分のCSV行を作る.
-	std::ostringstream row;
+	std::ostringstream row{};
 	row << m_Frame << ','
 		<< std::fixed << std::setprecision(3) << m_ElapsedTime << ','
 		<< player_state_name << ',' << boss_state_name << ','
