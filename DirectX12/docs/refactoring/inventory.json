@@ -3568,7 +3568,8 @@
         "PlayEvent prepares flags and name before state replacement; extracted method tests three allocation failure points and success in Debug/Release, baseline failure reproduced; isolated Debug/Release ClCompile passed. Real playback and GPU unverified.",
         "Renamed skin-track time parameter to match absolute timeline semantics and documented StopLooping name-wide behavior; explicitly included filesystem/utility. Preparation tests and isolated ClCompile passed Debug/Release; loop sound ownership and runtime remain unverified.",
         "BeginTrackのカメラ用キー作成で同一の視野角変換をループ前へ移動し、区間時間の初期化を整理。準備処理テストはDebug/Release合格（変更したカメラ変換は未通過）、隔離Debug ClCompile合格。実画面と性能は未確認。",
-        "Reviewed skin-track key selection and absolute timeline handling, and aligned its Doxygen tags with the requested form. Comment-only diff inspected; isolated Debug/Release ClCompile passed. Actual animation interpolation and audio ownership remain unverified."
+        "Reviewed skin-track key selection and absolute timeline handling, and aligned its Doxygen tags with the requested form. Comment-only diff inspected; isolated Debug/Release ClCompile passed. Actual animation interpolation and audio ownership remain unverified.",
+        "PlayEventの再開始、ループ音記録、Stopの名前単位停止をコードで確認し、再開始時の扱いを公開コメントに記載。コメント以外とBOMを照合。実音声は未確認。"
       ],
       "commits": [
         "5ab3a86",

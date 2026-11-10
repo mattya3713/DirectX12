@@ -31,6 +31,7 @@ public:
 
 	/**********************************************************
 	* @brief     : カットシーンデータを直接再生する.
+	*            : 再生中のループSEはStopまで引き継ぐ.
 	* @param[in] : Event            再生するデータ. 再生時間は有限値.
 	* @param[in] : OnFinished       再生完了時の処理.
 	* @param[in] : CameraFovDegrees カメラの視野角(度).
@@ -38,7 +39,7 @@ public:
 	**********************************************************/
 	bool PlayEvent(const CutSceneEvent& Event, std::function<void()> OnFinished = nullptr, float CameraFovDegrees = 35.0f);
 
-	// 再生を中断する.
+	// 再生を中断し、記録した名前のループSEを停止する.
 	void Stop();
 
 	// 毎フレーム呼ぶ(再生中のみ処理. 一時停止中は呼び元で制御すること).
