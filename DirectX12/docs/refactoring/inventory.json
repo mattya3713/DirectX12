@@ -2001,7 +2001,8 @@
         "029d0ef9: eight function documentation blocks use project format; code-only comparison unchanged; dependent Debug/Release ClCompile passed. Existing AttachMesh question remains open.",
         "Separated protected and private member sections and explicitly included utility for std::move; isolated Debug/Release ClCompile succeeded. Existing AttachMesh behavior retained; runtime unverified.",
         "メッシュ接続時の予約クリップ・速度・ループ、ボーン座標変換と取得失敗時の扱いを再確認。bool関数のDoxygen戻り型を補記し、コード変更なしを差分確認。今回テスト未実施、実ゲームのアニメーションは未確認。",
-        "Reviewed pending clip, speed, looping and current-frame dispatch in AttachMesh and PlayNamedClip; retained no-clip behavior pending intended semantics. Checked IMesh exception specifications and actual MMdl forwarding; no behavior changed."
+        "Reviewed pending clip, speed, looping and current-frame dispatch in AttachMesh and PlayNamedClip; retained no-clip behavior pending intended semantics. Checked IMesh exception specifications and actual MMdl forwarding; no behavior changed.",
+        "IMeshの例外仕様とMMdlMeshの委譲を再確認。noexcept変更は呼び出し側の調査が残るため保留し、引数・戻り値コメント位置を整理。コード部分とBOMを照合。"
       ],
       "commits": [
         "154e35a",
