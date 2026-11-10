@@ -217,8 +217,7 @@ void Combat::ProcessColliderWindows()
 				window.IsEnd = true;
 			}
 		}
-		else if ((m_AnimationClip.empty() || !std::isfinite(m_AnimationSpeed) || m_AnimationSpeed <= 0.0f)
-			&& m_CurrentTime >= window.Start + window.Duration)
+		else if (m_CurrentTime >= window.Start + window.Duration)
 		{
 			window.IsEnd = true;
 		}
@@ -226,7 +225,6 @@ void Combat::ProcessColliderWindows()
 		{
 			GetPlayer()->SetAttackColliderActive(true);
 			window.IsAct = true;
-			m_IsColliderWindowJustStarted = is_configured_attack;
 		}
 	}
 }
