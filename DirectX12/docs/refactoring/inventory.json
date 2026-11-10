@@ -2823,10 +2823,12 @@
         "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; consumers rebuilt",
         "CPU fixture passed valid/invalid filtering, unknown-ID fallback and retention when file is absent",
         "Existing Id key and fallback values preserved; Size renamed GetSize after checking tracked callers",
-        "UTF-8 BOM and diff check passed; full game link/runtime not verified"
+        "UTF-8 BOM and diff check passed; full game link/runtime not verified",
+        "a0278d1a: direct filesystem include and const-pointer naming; existing planner test passed Debug and dependent Debug/Release ClCompile passed. Runtime unverified."
       ],
       "commits": [
-        "aa451d1"
+        "aa451d1",
+        "a0278d1a"
       ],
       "exceptions": [
         "Fallback creates strings and may allocate; removed noexcept from Fallback and GetOrFallback so allocation errors can propagate",
@@ -2843,12 +2845,22 @@
         "EnemyFactory"
       ],
       "discovery": "Factory class; request data tracked separately",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "EnemyFactory"
       ],
-      "verification": ["Debug/Release x64 ClCompile exit 0; no compiled product translation unit directly includes this header", "Standalone x64 header compile succeeded with project Unicode settings; CPU fixture linked without unused DirectXTex dependency and verified valid/unknown request resolution", "Create body and construction/tuning/transform order preserved; noexcept removed because make_unique may throw", "UTF-8 BOM and diff check passed; full game link/runtime and actual Enemy construction not verified", "Temporary catalogs rejected by compile-time test in Debug/Release; runtime creation and game link unverified."],
-      "commits": ["bd3f6c5", "8ccf4bb7"],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0; no compiled product translation unit directly includes this header",
+        "Standalone x64 header compile succeeded with project Unicode settings; CPU fixture linked without unused DirectXTex dependency and verified valid/unknown request resolution",
+        "Create body and construction/tuning/transform order preserved; noexcept removed because make_unique may throw",
+        "UTF-8 BOM and diff check passed; full game link/runtime and actual Enemy construction not verified",
+        "Temporary catalogs rejected by compile-time test in Debug/Release; runtime creation and game link unverified.",
+        "Current factory construction and non-owning catalog lifetime reviewed; no further change needed. Actual enemy construction remains unverified."
+      ],
+      "commits": [
+        "bd3f6c5",
+        "8ccf4bb7"
+      ],
       "exceptions": [
         "Create now propagates allocation/construction exceptions rather than terminating; no allocation failure injection performed"
       ]
