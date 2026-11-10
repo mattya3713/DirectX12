@@ -25,5 +25,10 @@ int main(int argc, char** argv)
     { std::ofstream output{ file }; output << "{\"value\":42}"; }
     const auto data{ FileManager::JsonLoad(file) };
     if (!data.is_object() || data.at("value") != 42) { return 6; }
+#if !defined(_DEBUG)
+    // 構文エラーは空のJSONとして扱う.
+    { std::ofstream output{ file }; output << "{"; }
+    if (!FileManager::JsonLoad(file).is_null()) { return 9; }
+#endif
     return 0;
 }

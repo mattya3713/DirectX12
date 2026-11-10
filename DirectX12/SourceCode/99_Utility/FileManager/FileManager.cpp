@@ -38,6 +38,8 @@ nlohmann::json FileManager::JsonLoad(const std::filesystem::path& FilePath)
 		return nlohmann::json{};
 	}
 
+	// パースに失敗した破棄状態も空として扱う.
+	if (out.is_discarded()) { return nlohmann::json{}; }
 	return out;
 }
 
