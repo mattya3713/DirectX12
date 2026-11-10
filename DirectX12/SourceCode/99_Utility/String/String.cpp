@@ -93,26 +93,26 @@ namespace MyString
 	std::string UTF16ToUTF8(const std::u16string& UTF16)
 	{
 		if (UTF16.empty()) { return {}; }
-		int size = WideCharToMultiByte(CP_THREAD_ACP, 0, reinterpret_cast<const wchar_t*>(UTF16.data()),
-			static_cast<int>(UTF16.size()), nullptr, 0, nullptr, nullptr);
+		const int size{ WideCharToMultiByte(CP_THREAD_ACP, 0, reinterpret_cast<const wchar_t*>(UTF16.data()),
+			static_cast<int>(UTF16.size()), nullptr, 0, nullptr, nullptr) };
 
 		// 変換失敗時は空文字列を返す.
 		if (size == 0) {
-			DWORD error = GetLastError();
+			const DWORD error{ GetLastError() };
 			std::cerr << "WideCharToMultiByte failed with error: " << error << std::endl;
 
-			return std::string();
+			return {};
 		}
 
-		std::string encoded(size, 0);
+		std::string encoded(static_cast<std::size_t>(size), '\0');
 
 		if (WideCharToMultiByte(CP_THREAD_ACP, 0, reinterpret_cast<const wchar_t*>(UTF16.data()),
-			static_cast<int>(UTF16.size()), &encoded[0], size, nullptr, nullptr) == 0) {
+			static_cast<int>(UTF16.size()), encoded.data(), size, nullptr, nullptr) == 0) {
 
-			DWORD error = GetLastError();
+			const DWORD error{ GetLastError() };
 			std::cerr << "WideCharToMultiByte failed with error: " << error << std::endl;
 
-			return std::string();
+			return {};
 		}
 
 		return encoded;
@@ -123,26 +123,26 @@ namespace MyString
 	{
 		if (Encoded.empty()) { return {}; }
 
-		int size = MultiByteToWideChar(CP_THREAD_ACP, 0, Encoded.c_str(), static_cast<int>(Encoded.size()), nullptr, 0);
+		const int size{ MultiByteToWideChar(CP_THREAD_ACP, 0, Encoded.c_str(), static_cast<int>(Encoded.size()), nullptr, 0) };
 
 		// 変換失敗時は空文字列を返す.
 		if (size == 0) {
-			DWORD error = GetLastError();
+			const DWORD error{ GetLastError() };
 			std::cerr << "MultiByteToWideChar failed with error: " << error << std::endl;
 
-			return std::u16string();
+			return {};
 		}
 
-		std::u16string utf16_buf(size, 0);
+		std::u16string utf16_buf(static_cast<std::size_t>(size), u'\0');
 
-		int result = MultiByteToWideChar(CP_THREAD_ACP, 0, Encoded.c_str(), static_cast<int>(Encoded.size()),
-			reinterpret_cast<wchar_t*>(&utf16_buf[0]), size);
+		const int result{ MultiByteToWideChar(CP_THREAD_ACP, 0, Encoded.c_str(), static_cast<int>(Encoded.size()),
+			reinterpret_cast<wchar_t*>(utf16_buf.data()), size) };
 
 		if (result == 0) {
-			DWORD error = GetLastError();
+			const DWORD error{ GetLastError() };
 			std::cerr << "MultiByteToWideChar failed with error: " << error << std::endl;
 
-			return std::u16string();
+			return {};
 		}
 
 		return utf16_buf;
