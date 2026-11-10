@@ -245,14 +245,14 @@ bool Character::TrySampleBossSwordTraceSegment(const std::string& ClipName, floa
 	float FrameFraction, CapsuleCollider::SegmentSample& Out) const
 {
 	if (!std::isfinite(FrameFraction) ||
-		FrameFraction<0.0f || FrameFraction>1.0f) { return false; }
+		FrameFraction < 0.0f || FrameFraction > 1.0f) { return false; }
 	CapsuleCollider::SegmentSample sample{};
-	if (!TrySampleUnblendedBoneWorldSegment(ClipName,"boss_Hand_R",Seconds,OwnerPose,
-		BOSS_SWORD_START,BOSS_SWORD_END,sample.Start,sample.End)) { return false; }
-	sample.Radius=BOSS_SWORD_RADIUS*(std::max)({std::fabs(OwnerPose.Scale.x),std::fabs(OwnerPose.Scale.y),std::fabs(OwnerPose.Scale.z)});
-	if (!std::isfinite(sample.Radius) || sample.Radius<=0.0f) { return false; }
-	sample.FrameFraction=FrameFraction;
-	Out=sample;
+	if (!TrySampleUnblendedBoneWorldSegment(ClipName, "boss_Hand_R", Seconds, OwnerPose,
+		BOSS_SWORD_START, BOSS_SWORD_END, sample.Start, sample.End)) { return false; }
+	sample.Radius = BOSS_SWORD_RADIUS * (std::max)({ std::fabs(OwnerPose.Scale.x), std::fabs(OwnerPose.Scale.y), std::fabs(OwnerPose.Scale.z) });
+	if (!std::isfinite(sample.Radius) || sample.Radius <= 0.0f) { return false; }
+	sample.FrameFraction = FrameFraction;
+	Out = sample;
 	return true;
 }
 
