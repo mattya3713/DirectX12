@@ -20,12 +20,12 @@ struct LegacyBossShout final
 		float CenterHeight = 0.0f; // 判定中心の高さ.
 		bool Active = false;       // 判定の有効状態.
 	};
-	/**
-	 * @brief 指定時刻の攻撃判定を求める.
-	 * @param Elapsed  : 咆哮開始からの経過時間(秒).
-	 * @param Duration : 咆哮の継続時間(秒).
-	 * @return 判定の形状と有効状態.
-	 */
+	/**********************************************************
+	* @brief     : 指定時刻の攻撃判定を求める.
+	* @param[in] : Elapsed  咆哮開始からの経過時間(秒).
+	* @param[in] : Duration 咆哮の継続時間(秒).
+	* @return    : 判定の形状と有効状態.
+	**********************************************************/
 	static Shape Sample(float Elapsed, float Duration) noexcept
 	{
 		if (!std::isfinite(Elapsed) || !std::isfinite(Duration) || Duration <= 0.0f || Elapsed < 0.0f || Elapsed >= Duration) { return {}; }
