@@ -5892,7 +5892,8 @@
         "Extracted real play/stop entry points with stubs: null, unknown and valid names handled; actual audio not tested",
         "Isolated actual preset parsing/load code: loading an empty preset clears stale selection; invalid event type preserves prior data; game UI and audio not verified",
         "Save/load failure feedback added; isolated Debug/Release ClCompile passed. UI and audio unverified.",
-        "クラスコメントをinclude後に移し、イベント定義とResetの説明を追加。集成体の初期値・コード部分とBOMを照合。再生・UIは未検証。"
+        "クラスコメントをinclude後に移し、イベント定義とResetの説明を追加。集成体の初期値・コード部分とBOMを照合。再生・UIは未検証。",
+        "PlayEventがイベント設定を変更しないことを確認しconst参照へ変更。分離環境Debug/Release ClCompile成功。クールダウンや再生条件は不変、実音声未検証。"
       ],
       "commits": [
         "3760919b"

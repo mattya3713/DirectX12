@@ -59,7 +59,7 @@ public:
 
 private:
 	// 試聴/Combatからの再生(Cooldown判定込み).
-	void PlayEvent(SoundEventData& Event);
+	void PlayEvent(const SoundEventData& Event);
 
 	// プリセット保存/読込(Data/Json/SoundEvent/<名前>.json).
 	bool SavePresets() const;

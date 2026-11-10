@@ -195,7 +195,7 @@ void SoundEventEditor::StopCombatEvent(const char* Name)
 }
 
 // 試聴/Combatからの再生(Cooldown・同時再生数上限判定込み).
-void SoundEventEditor::PlayEvent(SoundEventData& Event)
+void SoundEventEditor::PlayEvent(const SoundEventData& Event)
 {
 	const auto now = std::chrono::steady_clock::now();
 	const std::string cooldown_key = "cooldown_" + Event.Name;
