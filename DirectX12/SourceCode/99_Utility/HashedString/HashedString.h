@@ -29,6 +29,7 @@ public:
 	// ハッシュ値の取得.
 	constexpr HashID GetHash() const noexcept { return m_Hash; }
 
+	// ハッシュ値のみを比較し、衝突した別の文字列も等しいとみなす.
 	constexpr bool operator==(const HashedString& Other) const noexcept { return m_Hash == Other.m_Hash; }
 	constexpr bool operator!=(const HashedString& Other) const noexcept { return !(*this == Other); }
 
