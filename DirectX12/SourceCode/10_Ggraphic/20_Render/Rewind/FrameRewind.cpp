@@ -180,7 +180,7 @@ void FrameRewind::RefreshBackBufferSRVs()
 {
 	if (!m_pSrvHeap.Get()) { return; }
 
-	auto srv_cpu = m_pSrvHeap->GetCPUDescriptorHandleForHeapStart();
+	const auto srv_base = m_pSrvHeap->GetCPUDescriptorHandleForHeapStart();
 
 	D3D12_SHADER_RESOURCE_VIEW_DESC srv_desc = {};
 	srv_desc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
@@ -192,8 +192,10 @@ void FrameRewind::RefreshBackBufferSRVs()
 		if (!p_backbuffer) { continue; }
 		srv_desc.Format              = p_backbuffer->GetDesc().Format;
 		srv_desc.Texture2D.MipLevels = p_backbuffer->GetDesc().MipLevels;
+		// バッファが欠けても番号に対応する位置へ登録する.
+		auto srv_cpu = srv_base;
+		srv_cpu.ptr += static_cast<SIZE_T>(i) * m_SrvDescriptorSize;
 		m_Dx12.GetDevice()->CreateShaderResourceView(p_backbuffer, &srv_desc, srv_cpu);
-		srv_cpu.ptr += m_SrvDescriptorSize;
 	}
 }
 
