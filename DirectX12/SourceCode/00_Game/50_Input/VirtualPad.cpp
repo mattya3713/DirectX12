@@ -80,6 +80,7 @@ bool VirtualPad::CheckActionState(eGameAction Action, eButtonQuery Query, KeyChe
 				break;
 			}
 
+			// スティック方向のボタン判定は未対応. 移動軸は別経路で取得する.
 			default:
 				break;
 		}
