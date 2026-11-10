@@ -26,10 +26,10 @@
 #include <fstream>		// ファイル入出力.	
 #include <chrono>		// 時間計測.	
 
-#include "99_Utility/Assert/Assert.inl"	// HRESULTのtrycatchをする.
-#include "99_Utility/Math/Math.h"			// 算数系.	
+#include "99_Utility/Assert/Assert.inl"	// HRESULTなどの失敗を例外で通知する.
+#include "99_Utility/Math/Math.h"			// 数学ユーティリティ.
 
-#include "99_Utility/ComPtr/ComPtr.h"		// Microsoft::WRL::ComPtrのようなもの.	
+#include "99_Utility/ComPtr/ComPtr.h"		// COMオブジェクトを管理する.
 
 // DirectX12.
 #include <D3D12.h>
