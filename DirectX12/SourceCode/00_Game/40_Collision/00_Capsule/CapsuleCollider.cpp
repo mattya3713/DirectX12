@@ -237,22 +237,22 @@ void CapsuleCollider::GetSegment(DirectX::XMVECTOR& OutStart, DirectX::XMVECTOR&
 // 半球と移動軌跡を含む外接球半径を算出.
 float CapsuleCollider::GetBoundRadius() const noexcept
 {
-	float bound = (std::max)(m_Height * 0.5f, m_Radius) + GetOffsetLength();
+	const float offset_length = GetOffsetLength();
+	float bound = (std::max)(m_Height * 0.5f, m_Radius) + offset_length;
+	const DirectX::XMFLOAT3 center = GetPosition();
 	// 狭域判定が補間する受け手の移動も、陣営によらず含める.
 	if (IsVerticalSweepActive() || (IsVertical() && m_IsPreviousPoseValid && CanReceiveSweep()))
 	{
 		const Pose begin = GetMotionStart();
-		const DirectX::XMFLOAT3 end = GetPosition();
-		const float dx = end.x - begin.Center.x, dy = end.y - begin.Center.y, dz = end.z - begin.Center.z;
-		bound = (std::max)({ m_Height * 0.5f, m_Radius, begin.Height * 0.5f, begin.Radius }) + GetOffsetLength() + std::sqrt(dx * dx + dy * dy + dz * dz);
+		const float dx = center.x - begin.Center.x, dy = center.y - begin.Center.y, dz = center.z - begin.Center.z;
+		bound = (std::max)({ m_Height * 0.5f, m_Radius, begin.Height * 0.5f, begin.Radius }) + offset_length + std::sqrt(dx * dx + dy * dy + dz * dz);
 	}
-	const DirectX::XMFLOAT3 center = GetPosition();
 	if (IsMotionBreakSet())
 	{
 		for (const Pose& pose : {m_BeforeMotionBreak, m_AfterMotionBreak})
 		{
 			const float dx = pose.Center.x-center.x, dy = pose.Center.y-center.y, dz = pose.Center.z-center.z;
-			bound = (std::max)(bound, std::sqrt(dx*dx+dy*dy+dz*dz) + (std::max)(pose.Radius,pose.Height*0.5f) + GetOffsetLength());
+			bound = (std::max)(bound, std::sqrt(dx*dx+dy*dy+dz*dz) + (std::max)(pose.Radius,pose.Height*0.5f) + offset_length);
 		}
 	}
 	for (const SegmentSample& sample : GetSampledTrace())
