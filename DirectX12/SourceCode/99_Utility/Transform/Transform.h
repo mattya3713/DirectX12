@@ -14,7 +14,7 @@
 struct Transform
 {
     DirectX::XMFLOAT3 Position; // 位置.
-    DirectX::XMFLOAT3 Rotation; // オイラー角 (Pitch, Yaw, Roll).
+    DirectX::XMFLOAT3 Rotation; // オイラー角 (Pitch, Yaw, Roll、ラジアン).
     DirectX::XMFLOAT3 Scale;    // 大きさ.
 
     constexpr Transform() noexcept
@@ -96,7 +96,7 @@ struct Transform
         };
     }
 
-    // 定数を乗算する.
+    // 位置・回転・拡大率に定数を乗算する.
     [[nodiscard]] constexpr Transform operator*(const float Scalar) const noexcept
     {
         return Transform{
@@ -106,7 +106,7 @@ struct Transform
         };
     }
 
-    // 定数で除算する.
+    // 位置・回転・拡大率を定数で除算する.
     [[nodiscard]] constexpr Transform operator/(const float Scalar) const noexcept
     {
         return Transform{
