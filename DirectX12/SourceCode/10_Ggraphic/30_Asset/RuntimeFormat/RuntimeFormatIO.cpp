@@ -7,12 +7,12 @@
 
 namespace {
 
-	constexpr std::uint32_t RuntimeFormatVersion = 1;
-	constexpr std::uint32_t MmatFormatVersion = 3;
-	constexpr std::uint32_t MsknFormatVersion = 4;
-	constexpr std::uint32_t MclpFormatVersion = 2;
-	constexpr std::size_t MaximumVertexCount = 65536;
-	constexpr std::size_t MmatTexturePathCapacity = 128;
+	constexpr std::uint32_t RUNTIME_FORMAT_VERSION = 1;
+	constexpr std::uint32_t MMAT_FORMAT_VERSION = 3;
+	constexpr std::uint32_t MSKN_FORMAT_VERSION = 4;
+	constexpr std::uint32_t MCLP_FORMAT_VERSION = 2;
+	constexpr std::size_t MAXIMUM_VERTEX_COUNT = 65536;
+	constexpr std::size_t MMAT_TEXTURE_PATH_CAPACITY = 128;
 
 	struct LegacyMmatValues {
 		DirectX::XMFLOAT4 Diffuse;
@@ -169,7 +169,7 @@ namespace {
 	}
 
 	// ファイルのマジックとバージョンが対応する形式か確認する.
-	bool HasMagicAndVersion(const char* Magic, const char* ExpectedMagic, std::uint32_t Version, std::uint32_t ExpectedVersion = RuntimeFormatVersion)
+	bool HasMagicAndVersion(const char* Magic, const char* ExpectedMagic, std::uint32_t Version, std::uint32_t ExpectedVersion = RUNTIME_FORMAT_VERSION)
 	{
 		return std::memcmp(Magic, ExpectedMagic, 4) == 0 && Version == ExpectedVersion;
 	}
@@ -273,14 +273,14 @@ namespace {
 	// 固定長パスへ格納できる文字列か確認する.
 	bool CanStoreMmatPath(const std::string& Path)
 	{
-		return Path.size() < MmatTexturePathCapacity && Path.find('\0') == std::string::npos;
+		return Path.size() < MMAT_TEXTURE_PATH_CAPACITY && Path.find('\0') == std::string::npos;
 	}
 
 	// 固定長パスの終端と格納上限を検証する.
 	bool IsValidMmatPath(const char* p_Path, std::uint32_t Length)
 	{
-		return Length < MmatTexturePathCapacity && p_Path[Length] == '\0' &&
-			std::memchr(p_Path, '\0', MmatTexturePathCapacity) == p_Path + Length;
+		return Length < MMAT_TEXTURE_PATH_CAPACITY && p_Path[Length] == '\0' &&
+			std::memchr(p_Path, '\0', MMAT_TEXTURE_PATH_CAPACITY) == p_Path + Length;
 	}
 
 }
@@ -295,7 +295,7 @@ bool RuntimeFormatIO::WriteMmat(const std::filesystem::path& FilePath, const Run
 	{
 		return false;
 	}
-	RuntimeFormat::MmatHeader header{{'M', 'M', 'A', 'T'}, MmatFormatVersion,
+	RuntimeFormat::MmatHeader header{{'M', 'M', 'A', 'T'}, MMAT_FORMAT_VERSION,
 		static_cast<std::uint32_t>(Data.BaseColorTexturePath.size()), static_cast<std::uint32_t>(Data.NormalMapTexturePath.size()),
 		static_cast<std::uint32_t>(Data.ToonTexturePath.size()), static_cast<std::uint32_t>(Data.SphereTexturePath.size())};
 	RuntimeFormat::MmatValues values{Data.Diffuse, Data.Specular, Data.SpecularPower, Data.Ambient,
@@ -320,7 +320,7 @@ bool RuntimeFormatIO::ReadMmat(const std::filesystem::path& FilePath, RuntimeFor
 	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MmatHeader& Header, std::uint64_t PayloadSize) {
 		const std::size_t values_size = Header.Version == 2 ? sizeof(LegacyMmatValues) : sizeof(RuntimeFormat::MmatValues);
 		return std::memcmp(Header.Magic, "MMAT", sizeof(Header.Magic)) == 0 &&
-			(Header.Version == MmatFormatVersion || Header.Version == 2) &&
+			(Header.Version == MMAT_FORMAT_VERSION || Header.Version == 2) &&
 			PayloadSize == values_size + sizeof(RuntimeFormat::MmatTexturePaths);
 	}))
 	{
@@ -329,9 +329,9 @@ bool RuntimeFormatIO::ReadMmat(const std::filesystem::path& FilePath, RuntimeFor
 	const std::size_t values_size = header.Version == 2 ? sizeof(LegacyMmatValues) : sizeof(RuntimeFormat::MmatValues);
 	if (payload.size() != values_size + sizeof(RuntimeFormat::MmatTexturePaths) ||
 		!IsValidMmatPath(payload.data() + values_size, header.BaseColorTexturePathLength) ||
-		!IsValidMmatPath(payload.data() + values_size + MmatTexturePathCapacity, header.NormalMapTexturePathLength) ||
-		!IsValidMmatPath(payload.data() + values_size + MmatTexturePathCapacity * 2, header.ToonTexturePathLength) ||
-		!IsValidMmatPath(payload.data() + values_size + MmatTexturePathCapacity * 3, header.SphereTexturePathLength))
+		!IsValidMmatPath(payload.data() + values_size + MMAT_TEXTURE_PATH_CAPACITY, header.NormalMapTexturePathLength) ||
+		!IsValidMmatPath(payload.data() + values_size + MMAT_TEXTURE_PATH_CAPACITY * 2, header.ToonTexturePathLength) ||
+		!IsValidMmatPath(payload.data() + values_size + MMAT_TEXTURE_PATH_CAPACITY * 3, header.SphereTexturePathLength))
 	{
 		return false;
 	}
@@ -371,7 +371,7 @@ bool RuntimeFormatIO::WriteMstc(const std::filesystem::path& FilePath, const Run
 	if (!AreIndicesValid(Data.Indices, Data.Vertices.size())) { return false; }
 
 	// 頂点数と各可変長データがファイル形式の範囲内か確認する.
-	if (Data.Vertices.size() > MaximumVertexCount || !CanRepresentAsUint32(Data.Indices.size()))
+	if (Data.Vertices.size() > MAXIMUM_VERTEX_COUNT || !CanRepresentAsUint32(Data.Indices.size()))
 	{
 		return false;
 	}
@@ -380,7 +380,7 @@ bool RuntimeFormatIO::WriteMstc(const std::filesystem::path& FilePath, const Run
 		return false;
 	}
 
-	RuntimeFormat::MstcHeader header{{'M', 'S', 'T', 'C'}, RuntimeFormatVersion,
+	RuntimeFormat::MstcHeader header{{'M', 'S', 'T', 'C'}, RUNTIME_FORMAT_VERSION,
 		static_cast<std::uint32_t>(Data.Vertices.size()), static_cast<std::uint32_t>(Data.Indices.size()),
 		static_cast<std::uint32_t>(Data.MaterialPath.size())};
 	std::vector<char> payload;
@@ -420,7 +420,7 @@ bool RuntimeFormatIO::ReadMstc(const std::filesystem::path& FilePath, RuntimeFor
 	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MstcHeader& Header, std::uint64_t PayloadSize) {
 		std::uint64_t expected = 0;
 		std::uint64_t bytes = 0;
-		return HasMagicAndVersion(Header.Magic, "MSTC", Header.Version) && Header.VertexCount <= MaximumVertexCount &&
+		return HasMagicAndVersion(Header.Magic, "MSTC", Header.Version) && Header.VertexCount <= MAXIMUM_VERTEX_COUNT &&
 			CanMultiply(Header.VertexCount, sizeof(RuntimeFormat::StaticVertex), bytes) && CanAdd(expected, bytes, expected) &&
 			CanMultiply(Header.IndexCount, sizeof(std::uint16_t), bytes) && CanAdd(expected, bytes, expected) &&
 			CanAdd(expected, Header.MaterialPathLength, expected) && expected == PayloadSize;
@@ -481,7 +481,7 @@ bool RuntimeFormatIO::WriteMskn(const std::filesystem::path& FilePath, const Run
 	{
 		return false;
 	}
-	RuntimeFormat::MsknHeader header{{'M', 'S', 'K', 'N'}, MsknFormatVersion,
+	RuntimeFormat::MsknHeader header{{'M', 'S', 'K', 'N'}, MSKN_FORMAT_VERSION,
 		static_cast<std::uint32_t>(Data.Vertices.size()), static_cast<std::uint32_t>(Data.Indices.size()),
 		static_cast<std::uint32_t>(Data.Bones.size()), static_cast<std::uint32_t>(Data.Submeshes.size()),
 		static_cast<std::uint32_t>(Data.SkinSlots.size()), source_count, relaxed_count,
@@ -506,7 +506,7 @@ bool RuntimeFormatIO::ReadMskn(const std::filesystem::path& FilePath, RuntimeFor
 	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MsknHeader& Header, std::uint64_t PayloadSize) {
 		std::uint64_t expected = 0;
 		std::uint64_t bytes = 0;
-		return HasMagicAndVersion(Header.Magic, "MSKN", Header.Version, MsknFormatVersion) &&
+		return HasMagicAndVersion(Header.Magic, "MSKN", Header.Version, MSKN_FORMAT_VERSION) &&
 			CanMultiply(Header.VertexCount, sizeof(RuntimeFormat::SkinVertex), bytes) && CanAdd(expected, bytes, expected) &&
 			CanMultiply(Header.IndexCount, sizeof(std::uint32_t), bytes) && CanAdd(expected, bytes, expected) &&
 			CanMultiply(Header.BoneCount, sizeof(RuntimeFormat::SkinBone), bytes) && CanAdd(expected, bytes, expected) &&
@@ -567,7 +567,7 @@ bool RuntimeFormatIO::WriteMclp(const std::filesystem::path& FilePath, const Run
 	{
 		return false;
 	}
-	RuntimeFormat::MclpHeader header{{'M', 'C', 'L', 'P'}, MclpFormatVersion,
+	RuntimeFormat::MclpHeader header{{'M', 'C', 'L', 'P'}, MCLP_FORMAT_VERSION,
 		static_cast<std::uint32_t>(Data.Tracks.size()), static_cast<std::uint32_t>(Data.ClipName.size()), Data.Duration};
 	std::vector<char> payload;
 	for (const RuntimeFormat::MclpBoneTrack& track : Data.Tracks)
@@ -593,7 +593,7 @@ bool RuntimeFormatIO::ReadMclp(const std::filesystem::path& FilePath, RuntimeFor
 	RuntimeFormat::MclpHeader header{};
 	std::vector<char> payload;
 	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MclpHeader& Header, std::uint64_t PayloadSize) {
-		return HasMagicAndVersion(Header.Magic, "MCLP", Header.Version, MclpFormatVersion) &&
+		return HasMagicAndVersion(Header.Magic, "MCLP", Header.Version, MCLP_FORMAT_VERSION) &&
 			Header.ClipNameLength <= PayloadSize &&
 			Header.BoneTrackCount <= (PayloadSize - Header.ClipNameLength) / sizeof(RuntimeFormat::BoneTrackHeader);
 	}))
