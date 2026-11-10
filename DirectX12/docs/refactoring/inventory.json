@@ -7327,14 +7327,15 @@
         "TitleScene::MotionTrack"
       ],
       "discovery": "Nested title animation track separated from scene review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "TitleScene::MotionTrack"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
         "Default values and non-owning pointer retained; tracked usage default constructs then moves track",
-        "BOM and diff check passed; title animation runtime not verified"
+        "BOM and diff check passed; title animation runtime not verified",
+        "MotionTrackの生成・非所有の更新先・補間・終了後削除を確認。構造体の括弧位置のみ整理し、コード差分なし。今回テスト未実施、タイトル実行未確認。"
       ],
       "commits": [
         "d8ac9d4"

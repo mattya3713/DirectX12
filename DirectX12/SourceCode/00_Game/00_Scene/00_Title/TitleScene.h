@@ -210,7 +210,8 @@ private:
 	* @date      : 2026/11/02.
 	* @brief     : タイトル演出の再生状態.
 	**********************************************************************************/
-	struct MotionTrack final {
+	struct MotionTrack final
+	{
 		MotionTrack()
 			: pValue  { nullptr }
 			, Elapsed { 0.0f }
