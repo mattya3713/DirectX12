@@ -188,7 +188,8 @@ private:
 	* @date      : 2026/11/02.
 	* @brief     : タイトル演出のキーフレーム.
 	**********************************************************************************/
-	struct MotionKey final {
+	struct MotionKey final
+	{
 		MotionKey() noexcept
 			: Time    { 0.0f }
 			, Value   { 0.0f }
@@ -197,10 +198,10 @@ private:
 		{
 		}
 
-		float Time;                // 再生時刻(ミリ秒).
-		float Value;               // キーの値.
-		std::array<float, 4> Ease; // 補間曲線.
-		bool HasEase;              // 補間曲線の指定があるか.
+		float Time;    // 再生時刻(ミリ秒).
+		float Value;   // キーの値.
+		std::array<float, 4> Ease; // 補間曲線の制御点(x1, y1, x2, y2).
+		bool HasEase;  // 補間曲線の指定があるか.
 	};
 	/**********************************************************************************
 	* @author    : mattya3713.
