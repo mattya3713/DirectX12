@@ -20,7 +20,20 @@ namespace ECS {
 		bool IsValid() const noexcept { return Index != kInvalidIndex && Generation != 0; }
 	};
 
+	/**********************************************************
+	* @brief     : 2つのEntityが同一かを判定する.
+	* @param[in] : A 比較するEntity.
+	* @param[in] : B 比較するEntity.
+	* @return    : bool IndexとGenerationの両方が一致する場合にtrue.
+	**********************************************************/
 	inline bool operator==(const Entity& A, const Entity& B) noexcept { return A.Index == B.Index && A.Generation == B.Generation; }
+
+	/**********************************************************
+	* @brief     : 2つのEntityが同一でないかを判定する.
+	* @param[in] : A 比較するEntity.
+	* @param[in] : B 比較するEntity.
+	* @return    : bool IndexとGenerationのいずれかが異なる場合にtrue.
+	**********************************************************/
 	inline bool operator!=(const Entity& A, const Entity& B) noexcept { return !(A == B); }
 
 } // namespace ECS
