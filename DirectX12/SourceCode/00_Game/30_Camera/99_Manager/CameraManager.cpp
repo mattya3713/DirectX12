@@ -14,9 +14,7 @@ CameraManager::CameraManager()
 }
 
 // 終了.
-CameraManager::~CameraManager()
-{
-}
+CameraManager::~CameraManager() = default;
 
 // カメラの登録.
 void CameraManager::Register(std::string_view Name, std::unique_ptr<CameraBase> upCamera)

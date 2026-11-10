@@ -37,6 +37,7 @@ public:
 
 	// アクティブカメラを取得(未設定ならnullptr).
 	CameraBase* GetActive() const noexcept;
+	// 登録名からカメラを取得(未登録ならnullptr).
 	CameraBase* Find(std::string_view Name) const;
 
 	// アクティブカメラの登録名を取得(デバッグ表示用).
