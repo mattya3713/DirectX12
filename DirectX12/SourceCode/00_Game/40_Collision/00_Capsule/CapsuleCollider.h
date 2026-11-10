@@ -22,7 +22,7 @@ public:
 	* @date      : 2026/11/02.
 	* @brief     : カプセルの位置と形状.
 	**********************************************************************************/
-	struct Pose
+	struct Pose final
 	{
 		DirectX::XMFLOAT3 Center {}; // 中心位置.
 		float Radius = 0.0f;         // 半径.
