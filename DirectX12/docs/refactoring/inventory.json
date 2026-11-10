@@ -7853,7 +7853,8 @@
         "CPU lint fixture checked invalid root and result counts",
         "LevelLintRobustnessTest reproduces spurious scale warning and string type exception before fixes; missing scale, invalid field types and negative scale pass in Debug/Release; project Debug/Release ClCompile passed",
         "BOM and diff check passed",
-        "Constructed lint issue directly in result vector; existing LevelLintRobustnessTest passed Debug, isolated Debug/Release ClCompile passed. Editor runtime and performance unverified."
+        "Constructed lint issue directly in result vector; existing LevelLintRobustnessTest passed Debug, isolated Debug/Release ClCompile passed. Editor runtime and performance unverified.",
+        "Spawn-position JSON is looked up once while preserving validation order; LevelLintRobustnessTest passed Debug/Release including absent, malformed and far positions, isolated Debug/Release ClCompile passed. Editor runtime and performance not tested."
       ],
       "commits": [
         "84814380",

@@ -270,11 +270,12 @@ inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 				CheckTransform(entry, base, report);
 
 				// スポーン座標の異常値(極端に遠い)はWarning扱い.
-				if (entry.contains("Position") && entry["Position"].is_array() && entry["Position"].size() >= 3
-					&& entry["Position"][0].is_number() && entry["Position"][1].is_number() && entry["Position"][2].is_number()) {
-					const float x = entry["Position"][0].get<float>();
-					const float y = entry["Position"][1].get<float>();
-					const float z = entry["Position"][2].get<float>();
+				const auto position{ entry.find("Position") };
+				if (position != entry.end() && position->is_array() && position->size() >= 3
+					&& (*position)[0].is_number() && (*position)[1].is_number() && (*position)[2].is_number()) {
+					const float x = (*position)[0].get<float>();
+					const float y = (*position)[1].get<float>();
+					const float z = (*position)[2].get<float>();
 					if (std::isfinite(x) && std::isfinite(y) && std::isfinite(z)
 						&& (x * x + y * y + z * z) > Options_.FarPositionSq) {
 						AddIssue(report, false, base + ".Position", "スポーン座標が原点から大きく離れています(到達不能な配置の可能性)");
