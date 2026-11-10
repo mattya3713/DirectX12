@@ -2070,15 +2070,60 @@
         "ScreenText"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
-        "ScreenText"
+        "ScreenText",
+        "Entry"
       ],
-      "verification": ["Constructor initializes vector empty as before; only caller MainScene uses make_unique; Debug and Release x64 ClCompile exit 0 with no warnings in minimal output; full link and runtime not tested", "Public argument and projection return documentation checked against implementation; only comments and whitespace changed; no new build or runtime test", "Entry is private and only default constructed in Show/ShowWorld; constructor values compared with prior field initializers; Debug/Release x64 ClCompile exit 0, no warnings in minimal output; runtime not tested", "Definition ordering, internal constant names and explicit utility include reviewed; Debug/Release x64 ClCompile exit 0, no warnings in minimal output; full link and runtime not tested", "ScreenTextDurationTest: NaN, infinities and zero are rejected; finite duration expires across updates; MSVC x64 debug runtime with rendering stubs passed", "Debug x64 ClCompile exit 0 after fix; no full link or runtime visual test", "scripts/test-screen-text-duration.ps1 builds the CPU test in a separate temporary directory with rendering stubs and passed (exit 0)", "Reviewed ownership, update, projection, fade and stacking; value-copy semantics retained because entries own their data; CPU duration test and Debug x64 ClCompile passed after final naming/format change; visual/runtime and performance not measured", "Non-finite update regression tested Debug/optimized; isolated Debug/Release ClCompile passed. Actual UI unverified."],
-      "commits": ["subject: refactor: 画面テキストの初期化を明示", "subject: docs: 画面テキストの引数を明記", "subject: refactor: 画面テキスト表示情報の初期化を整理", "subject: refactor: 画面テキストの定数と定義順を整理", "subject: fix: 画面テキストの無効な表示時間を拒否", "subject: test: 画面テキストの回帰テストを実行可能にする", "subject: refactor: 画面テキストの定数と初期化を揃える", "5410958d"],
+      "verification": [
+        "Constructor initializes vector empty as before; only caller MainScene uses make_unique; Debug and Release x64 ClCompile exit 0 with no warnings in minimal output; full link and runtime not tested",
+        "Public argument and projection return documentation checked against implementation; only comments and whitespace changed; no new build or runtime test",
+        "Entry is private and only default constructed in Show/ShowWorld; constructor values compared with prior field initializers; Debug/Release x64 ClCompile exit 0, no warnings in minimal output; runtime not tested",
+        "Definition ordering, internal constant names and explicit utility include reviewed; Debug/Release x64 ClCompile exit 0, no warnings in minimal output; full link and runtime not tested",
+        "ScreenTextDurationTest: NaN, infinities and zero are rejected; finite duration expires across updates; MSVC x64 debug runtime with rendering stubs passed",
+        "Debug x64 ClCompile exit 0 after fix; no full link or runtime visual test",
+        "scripts/test-screen-text-duration.ps1 builds the CPU test in a separate temporary directory with rendering stubs and passed (exit 0)",
+        "Reviewed ownership, update, projection, fade and stacking; value-copy semantics retained because entries own their data; CPU duration test and Debug x64 ClCompile passed after final naming/format change; visual/runtime and performance not measured",
+        "Non-finite update regression tested Debug/optimized; isolated Debug/Release ClCompile passed. Actual UI unverified.",
+        "9d77f04e: Entry documentation and initialization alignment reviewed; duration CPU test and Debug/Release ClCompile passed; UI runtime unverified."
+      ],
+      "commits": [
+        "subject: refactor: 画面テキストの初期化を明示",
+        "subject: docs: 画面テキストの引数を明記",
+        "subject: refactor: 画面テキスト表示情報の初期化を整理",
+        "subject: refactor: 画面テキストの定数と定義順を整理",
+        "subject: fix: 画面テキストの無効な表示時間を拒否",
+        "subject: test: 画面テキストの回帰テストを実行可能にする",
+        "subject: refactor: 画面テキストの定数と初期化を揃える",
+        "5410958d",
+        "9d77f04e"
+      ],
       "exceptions": [
-        "ShowWorld stack slot selection uses nested searches; no performance measurement and no current SourceCode callers found",
-        "Update expects a finite elapsed time; nonfinite input may prevent expiration. Current caller uses GameTime::GetDeltaTime; invalid-input behavior not tested"
+        "ShowWorld stack slot selection uses nested searches; no performance measurement and no current SourceCode callers found"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/20_UI/ScreenText.h#Entry",
+      "files": [
+        "DirectX12/SourceCode/00_Game/20_UI/ScreenText.h",
+        "DirectX12/SourceCode/00_Game/20_UI/ScreenText.cpp"
+      ],
+      "declarations": [
+        "ScreenText::Entry"
+      ],
+      "discovery": "Private text entry reviewed separately",
+      "status": "committed",
+      "reviewed_classes": [
+        "ScreenText::Entry"
+      ],
+      "verification": [
+        "Constructor values retained; duration CPU test and Debug/Release ClCompile passed."
+      ],
+      "commits": [
+        "9d77f04e"
+      ],
+      "exceptions": [
+        "Visual runtime not verified."
       ]
     },
     {
