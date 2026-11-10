@@ -2475,6 +2475,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/40_Collision/10_Sphere/SphereCollider.h",
       "files": [
+        "DirectX12/Tools/Tests/SphereColliderTest.cpp",
         "DirectX12/SourceCode/00_Game/40_Collision/10_Sphere/SphereCollider.h",
         "DirectX12/SourceCode/00_Game/40_Collision/10_Sphere/SphereCollider.cpp"
       ],
@@ -2487,6 +2488,7 @@
         "SphereCollider"
       ],
       "verification": [
+        "2026-11-10: documented non-null owner lifetime; sphere overlap, tangent, separation, normal and offset bounds tested in Debug/Release. Actual game runtime unverified.",
         "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; CollisionMath consumer rebuilt",
         "All 5 method bodies unchanged after comments/whitespace removal; box/capsule argument order retained",
         "Original radius 0.5 moved to constructor; field order/type unchanged",
@@ -2496,6 +2498,7 @@
         "UTF-8 BOM on both sources and diff --check passed; full link/runtime not verified"
       ],
       "commits": [
+        "4dd283b3",
         "21d0c27"
       ],
       "exceptions": [
