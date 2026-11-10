@@ -1154,7 +1154,8 @@
         "Debug joint drawing uses activation snapshot and bounds checks; Debug/Release ClCompile passed",
         "Bossのメンバ初期値を宣言順のコンストラクタへ移動。コライダー登録テストと分離環境Debug/Release ClCompile成功。実戦闘・リンク未確認。",
         "通常・瞬間移動時の腰基準位置を共通化。値・計算順は維持し、分離環境Debug/Release ClCompile成功。実戦闘とリンク未確認。",
-        "攻撃判定・瞬間移動・パリィの複数引数を呼出元と照合して説明追加。コメント以外のコードとBOMを比較確認。"
+        "攻撃判定・瞬間移動・パリィの複数引数を呼出元と照合して説明追加。コメント以外のコードとBOMを比較確認。",
+        "メンバの役割と吹き飛び要求が上書きされる実装を照合しコメントを修正。private区分追加以外のコードは不変、BOM確認。"
       ],
       "commits": [
         "subject: ボスのラグドール初期化を修正",

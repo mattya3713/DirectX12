@@ -19,11 +19,7 @@ struct BossDefeatedEvent
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/13.
-* @brief     : ボスキャラクラス. Enemyの索敵AI用フィールド(TargetPos/AggroRange等)は
-*            : そのまま使うが、ステート自体はBoss専用のStateMachine<Boss>で動かす
-*            : (将来Boss専用の攻撃パターンを増やしていくため、EnemyStateとは別の
-*            : BossState/BossStateIDを持つ. Enemy側のStateMachine<Enemy>は
-*            : 未使用のまま残る(ChangeState(EnemyState::eID)はBossからは隠蔽される)).
+* @brief     : ボスの戦闘と専用ステートを管理する.
 **********************************************************************************/
 
 class Boss final : public Enemy
@@ -115,7 +111,7 @@ public:
 	// 必殺撃破成立用: HP下限を無視してHPを0へ直接設定する(撃破シーケンス基盤から呼ぶ).
 	void ForceKill();
 
-	// 硬直中のヒットで積まれた吹き飛び要求を取り出して消す(BossState::ParryReactionが消費する).
+	// 硬直中のヒットによる吹き飛び要求を取り出して消す(BossState::ParryReactionが消費する).
 	DirectX::XMFLOAT3 ConsumePendingStaggerKnockBack() noexcept
 	{
 		const DirectX::XMFLOAT3 velocity = m_PendingStaggerKnockBack;
@@ -132,7 +128,7 @@ protected:
 		return transform;
 	}
 
-	// 被弾リアクション: 硬直中に攻撃を命中させられた分の吹き飛びを積み、専用SEを鳴らす.
+	// 被弾リアクション: 硬直中の被弾で吹き飛びを設定し、専用SEを鳴らす.
 	// (硬直外の通常被弾は既定どおりノーリアクション. 吹き飛び自体はParryReactionステートが消費して動く).
 	void OnDamaged(const HitEvent& Event) override;
 
@@ -147,20 +143,21 @@ private:
 	void EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration, bool IsProjectile = false);
 	void UpdateDamageColliderPose();
 
-	RagdollComponent m_Ragdoll; // 死亡時ラグドール.
-	StateMachine<Boss> m_StateMachine;                        // 現在ステートの保持・更新.
-	CapsuleCollider m_LaserCollider;
-	CapsuleCollider m_ShoutCollider;
-	Transform m_JumpOnlyTransform;
-	CapsuleCollider m_JumpOnlyCollider;
-	std::array<std::unique_ptr<LegacySnowball>, SnowballCapacity> m_Snowballs;
-	bool m_IsJumpOnlyVisible;
-	DirectX::XMFLOAT4 m_JumpOnlyWarning;
-	BossState::eID m_CurrentStateID;
-	float m_JustDodgeSlowRemaining;
-	bool m_IsJustDodgeAttackCancelled;
-	BossState::eID m_JustDodgeCancelledState;
+private:
+	RagdollComponent   m_Ragdoll;      // 死亡時の物理姿勢.
+	StateMachine<Boss> m_StateMachine; // ボス専用のステート.
 
-	// 硬直中ヒットの吹き飛び要求(OnDamagedが設定し、BossState::ParryReactionが消費する. 水平成分のみ使用).
-	DirectX::XMFLOAT3 m_PendingStaggerKnockBack;
+	CapsuleCollider m_LaserCollider;     // レーザーの攻撃判定.
+	CapsuleCollider m_ShoutCollider;     // 咆哮の押し出し判定.
+	Transform       m_JumpOnlyTransform; // 着地攻撃の判定位置.
+	CapsuleCollider m_JumpOnlyCollider;  // 着地攻撃の判定.
+	std::array<std::unique_ptr<LegacySnowball>, SnowballCapacity> m_Snowballs; // 飛び道具.
+
+	bool              m_IsJumpOnlyVisible; // 跳躍中の本体表示.
+	DirectX::XMFLOAT4 m_JumpOnlyWarning;   // 着地予告の位置と半径.
+	BossState::eID    m_CurrentStateID;     // 現在のステート.
+	float             m_JustDodgeSlowRemaining; // ジャスト回避のスロー残り時間(秒).
+	bool              m_IsJustDodgeAttackCancelled; // 攻撃を中断したか.
+	BossState::eID    m_JustDodgeCancelledState;   // 中断した攻撃のステート.
+	DirectX::XMFLOAT3 m_PendingStaggerKnockBack;   // 硬直中の被弾による水平吹き飛びの要求.
 };
