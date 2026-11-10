@@ -3094,12 +3094,15 @@
         "TitleScene also reads analog axis directly for navigation; its behavior cannot be inferred solely from missing button dispatch. InputBufferTime is unused and documentation corrected",
         "Comment-only change checked against source; no new build or runtime input test",
         "CPU replay test passed press/down/up, two simultaneous actions, swapped action slots and move axis; test uses real VirtualPad and input classes without OS input",
-        "Axis clamping avoids Windows min/max macro collision; standalone replay test passed without NOMINMAX; Debug/Release x64 ClCompile passed"
+        "Axis clamping avoids Windows min/max macro collision; standalone replay test passed without NOMINMAX; Debug/Release x64 ClCompile passed",
+        "bdbf3e47/4e64ae9b: parameter documentation and input-check lambda cleanup; existing replay test passed Debug with NOMINMAX, isolated Debug/Release ClCompile passed. Physical input and normal button callback paths not exercised by replay test."
       ],
       "commits": [
         "6044cd21",
         "subject: refactor: 仮想パッドの初期化を明示",
-        "subject: docs: 仮想パッドの入力判定を明記"
+        "subject: docs: 仮想パッドの入力判定を明記",
+        "bdbf3e47",
+        "4e64ae9b"
       ],
       "exceptions": [
         "Binding map remains public for existing API compatibility; no direct external access found in repository. Changing access could preclude future rebinding.",
