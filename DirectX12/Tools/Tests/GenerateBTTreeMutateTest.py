@@ -29,10 +29,12 @@ prefix = r'''#include <functional>
 #include <string_view>
 #include <vector>
 #include <stdexcept>
+#include <type_traits>
 #include <cstdlib>
 #include <new>
 #include "99_Utility/Debug/Imgui/EditorFramework/EditorCommandStack.h"
 #include "BehaviorTree/BTEditorModel.h"
+static_assert(std::is_nothrow_move_assignable_v<BTTreeModel>);
 #include "BehaviorTree/RootNode.h"
 #define private public
 #include "99_Utility/Debug/Imgui/BTTreeEditor.h"
@@ -64,6 +66,22 @@ int main() {
  if (e.m_Commands.GetUndoDepth() != 1) return 6;
  if (!e.m_Commands.Undo() || !e.m_Model.RootId.empty()) return 7;
  if (!e.m_Commands.Redo() || e.m_Model.RootId != "x") return 8;
+ BTTreeEditor e2{};
+ BTNodeDesc first{}; first.Id = "a"; first.Name = "before";
+ BTNodeDesc second{}; second.Id = "b";
+ e2.m_Model.Nodes = { first, second }; e2.m_Model.RootId = "a"; e2.m_SelectedId = "a";
+ BTTreeModel replacement{ e2.m_Model };
+ replacement.Nodes[0].Name = "after";
+ replacement.Nodes[1].Name = std::string(200, 'x');
+ try { fail_allocation = true; e2.ApplyModel(replacement); fail_allocation = false; return 9; }
+ catch (const std::bad_alloc&) { fail_allocation = false; }
+ if (e2.m_Model.Nodes[0].Name != "before" || !e2.m_Model.Nodes[1].Name.empty() || e2.m_SelectedId != "a") return 10;
+ e2.ApplyModel(replacement);
+ if (e2.m_Model.Nodes[0].Name != "after" || e2.m_Model.Nodes[1].Name.size() != 200 || e2.m_SelectedId != "a") return 11;
+ fail_allocation = true;
+ e2.ApplyModel(e2.m_Model);
+ fail_allocation = false;
+ if (e2.m_Model.Nodes[0].Name != "after" || e2.m_SelectedId != "a") return 12;
  return 0;
 }
 '''

@@ -274,7 +274,12 @@ std::unique_ptr<RootNode> BTTreeEditor::BuildRuntime(const ActionRegistry& Actio
 // 編集データを一括差し替える.
 void BTTreeEditor::ApplyModel(const BTTreeModel& Model)
 {
-	m_Model = Model;
+	// 反映前にコピーを用意する.
+	if (&Model != &m_Model)
+	{
+		BTTreeModel candidate{ Model };
+		m_Model = std::move(candidate);
+	}
 
 	// 選択中ノードが消えていたら選択解除.
 	if (!m_SelectedId.empty() && !m_Model.Find(m_SelectedId))
