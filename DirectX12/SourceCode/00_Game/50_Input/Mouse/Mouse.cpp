@@ -22,10 +22,7 @@ void Mouse::Update()
 	Mouse* p_instance = ServiceLocator::Get<Mouse>();
 	if (!p_instance) { return; }
 
-	// フォーカスを失っている間はカーソル非表示(ShowCursor()はウィンドウ単位ではなく
-	// システム全体のカウンタを操作するAPIのため、ここで強制解除しないとウィンドウが
-	// バックグラウンドへ回った瞬間にユーザーの実カーソルがデスクトップ全体で消えたまま
-	// 戻らなくなる. カメラ側の各Update()はフォーカス復帰後に自然に再度隠す).
+	// フォーカスを失ったらカーソルを表示に戻す. 復帰後はカメラ側で再び隠す.
 	if (p_instance->m_IsShowCursor == false && GetForegroundWindow() != p_instance->m_hWnd)
 	{
 		ShowCursor(TRUE);
