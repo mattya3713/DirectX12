@@ -666,7 +666,7 @@ namespace {
 				Ctx.SkinSlots.push_back(slot);
 				const int32_t slot_index = static_cast<int32_t>(Ctx.SkinSlots.size()) - 1;
 
-				const size_t count = std::min(block.VertexIndices.size(), block.Weights.size());
+				const size_t count = (std::min)(block.VertexIndices.size(), block.Weights.size());
 				for (size_t i = 0; i < count; ++i)
 				{
 					const uint32_t vertex_index = block.VertexIndices[i];
@@ -697,9 +697,9 @@ namespace {
 				XSkeleton::BoneAnimation anim = raw_anim.Anim;
 				anim.BoneIndex = bone_index;
 
-				for (const auto& key : anim.RotationKeys) { clip.MaxTime = std::max(clip.MaxTime, key.Time); }
-				for (const auto& key : anim.ScaleKeys)    { clip.MaxTime = std::max(clip.MaxTime, key.Time); }
-				for (const auto& key : anim.PositionKeys) { clip.MaxTime = std::max(clip.MaxTime, key.Time); }
+				for (const auto& key : anim.RotationKeys) { clip.MaxTime = (std::max)(clip.MaxTime, key.Time); }
+				for (const auto& key : anim.ScaleKeys)    { clip.MaxTime = (std::max)(clip.MaxTime, key.Time); }
+				for (const auto& key : anim.PositionKeys) { clip.MaxTime = (std::max)(clip.MaxTime, key.Time); }
 
 				clip.BoneAnimations.push_back(std::move(anim));
 			}
