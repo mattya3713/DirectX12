@@ -4,8 +4,9 @@
 #include <new>
 #include <stdexcept>
 
-int g_AllocationsBeforeFailure{ -1 };
+int g_AllocationsBeforeFailure{ -1 }; // 確保を失敗させるまでの回数(-1は無効).
 
+// 指定した回数の後に確保失敗を再現する.
 void* operator new(std::size_t Size)
 {
 	if (g_AllocationsBeforeFailure == 0) { throw std::bad_alloc{}; }
@@ -22,6 +23,7 @@ int main()
 	ECS::ComponentStorage<int> storage{};
 	const ECS::Entity first{ 0, 1 };
 	const ECS::Entity second{ 1, 1 };
+	// 追加途中で確保が失敗しても要素を残さない.
 	g_AllocationsBeforeFailure = 2;
 	try { storage.Add(first, 7); return 1; }
 	catch (const std::bad_alloc&) {}
@@ -32,6 +34,7 @@ int main()
 	if (storage.Size() != 2 || !storage.TryGet(first) || *storage.TryGet(first) != 7) { return 3; }
 	storage.Add(first, 8);
 	if (storage.Size() != 2 || *storage.TryGet(first) != 8 || storage.Has(ECS::Entity{ 0, 2 })) { return 7; }
+	// 別世代と無効なEntityの追加を拒否する.
 	try { storage.Add(ECS::Entity{ 0, 2 }, 99); return 8; }
 	catch (const std::logic_error&) {}
 	try { storage.Add(ECS::Entity{}, 99); return 9; }
@@ -41,6 +44,7 @@ int main()
 	if (!const_storage.TryGet(second) || *const_storage.TryGet(second) != 9) { return 6; }
 	if (!storage.Remove(first) || !storage.TryGet(second) || *storage.TryGet(second) != 9) { return 4; }
 	if (storage.Size() != 1 || storage.Has(first)) { return 5; }
+	// 削除済みIndexを新しい世代で再利用する.
 	const ECS::Entity reused{ 0, 2 };
 	storage.Add(reused, 12);
 	if (!storage.TryGet(reused) || *storage.TryGet(reused) != 12 || storage.Has(first)) { return 11; }
