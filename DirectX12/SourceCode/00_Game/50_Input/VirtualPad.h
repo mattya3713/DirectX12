@@ -149,6 +149,12 @@ public:
 #if _DEBUG
 	// AI/自動テスト用の移動軸上書き(実キーボード入力を無視してこの値を返す. nulloptで解除).
 	void SetDebugMoveOverride(std::optional<DirectX::XMFLOAT2> Value) noexcept { m_DebugMoveOverride = Value; }
+	/**********************************************************
+	* @brief     : デバッグ用の入力を再生.
+	* @param[in] : Held      押下中のアクション.
+	* @param[in] : Move      移動軸.
+	* @param[in] : ExtraHeld 追加で押下中のアクション.
+	**********************************************************/
 	void SetDebugProbeInput(eGameAction Held, DirectX::XMFLOAT2 Move, eGameAction ExtraHeld = eGameAction::None) noexcept
 	{
 		SetReplayInput(Held, Move, ExtraHeld);
@@ -168,7 +174,14 @@ private:
 		Up
 	};
 
-	// アクションの状態をチェックする汎用ヘルパー.
+	/**********************************************************
+	* @brief     : 割り当てられた入力からアクションの状態を判定.
+	* @param[in] : Action      判定するアクション.
+	* @param[in] : Query       押下状態の種類.
+	* @param[in] : KeyCheck    キー入力の判定関数.
+	* @param[in] : ButtonCheck コントローラ入力の判定関数.
+	* @return    : 条件を満たす入力があればtrue.
+	**********************************************************/
 	template <typename KeyCheckFunc, typename ButtonCheckFunc>
 	bool CheckActionState(eGameAction Action, eButtonQuery Query, KeyCheckFunc&& KeyCheck, ButtonCheckFunc&& ButtonCheck) const;
 
