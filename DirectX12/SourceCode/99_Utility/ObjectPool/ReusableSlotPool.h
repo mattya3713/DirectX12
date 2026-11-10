@@ -42,13 +42,7 @@ public:
 		if (!HasFreeCapacity()) { return nullptr; }
 
 		// 後の登録で失敗しても、再利用待ちの要素を失わない.
-		if (m_Active.size() == m_Active.capacity()) {
-			const size_t capacity{ m_Active.capacity() };
-			const size_t next{ capacity == 0 ? 1 :
-				(capacity <= m_Active.max_size() / 2 ? capacity * 2 : m_Active.max_size()) };
-			if (next <= capacity) { throw std::length_error("ReusableSlotPool: active capacity exceeded."); }
-			m_Active.reserve(next);
-		}
+		ReserveActiveCapacity();
 		T* p_instance{ nullptr };
 
 		if (!m_Free.empty())
@@ -61,6 +55,12 @@ public:
 		{
 			std::unique_ptr<T> owned = CreateNew();
 			if (!owned) { return nullptr; }
+
+			// 生成中の再帰取得を反映して、空きと登録先を再確認する.
+			if (!HasFreeCapacity()) { return nullptr; }
+
+			ReserveActiveCapacity();
+
 			p_instance = owned.get();
 			m_Owned.push_back(std::move(owned));
 			++m_CreatedCount;
@@ -109,6 +109,19 @@ public:
 	size_t CreatedCount() const noexcept { return m_CreatedCount; }  // 累積新規生成数.
 	size_t ReusedCount() const noexcept { return m_ReusedCount; }    // 累積再利用数.
 	size_t ReturnedCount() const noexcept { return m_ReturnedCount; } // 累積返却数.
+
+private:
+	// 使用中の登録先を事前に確保する.
+	void ReserveActiveCapacity()
+	{
+		if (m_Active.size() == m_Active.capacity()) {
+			const size_t capacity{ m_Active.capacity() };
+			const size_t next{ capacity == 0 ? 1 :
+				(capacity <= m_Active.max_size() / 2 ? capacity * 2 : m_Active.max_size()) };
+			if (next <= capacity) { throw std::length_error("ReusableSlotPool: active capacity exceeded."); }
+			m_Active.reserve(next);
+		}
+	}
 
 private:
 	std::vector<std::unique_ptr<T>> m_Owned;  // 全インスタンスの所有(破棄はここで一括).
