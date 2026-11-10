@@ -4946,8 +4946,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Save failure reporting wired; Debug/Release x64 ClCompile passed; interactive UI and full link not tested", "Member defaults moved to constructor in declaration order; Debug/Release x64 ClCompile passed; interactive editor not tested"],
-      "commits": [],
+      "verification": ["Save failure reporting wired; Debug/Release x64 ClCompile passed; interactive UI and full link not tested", "Member defaults moved to constructor in declaration order; Debug/Release x64 ClCompile passed; interactive editor not tested", "Callback self-removal failure reproduced with extracted implementation; removal, replacement and state persistence probes pass Debug/Release. Isolated Debug/Release ClCompile passed. Real GUI and editor self-destruction remain unverified; callback registration now allocates."],
+      "commits": ["9069feb7"],
       "exceptions": []
     },
     {
