@@ -119,18 +119,18 @@ public:
 
 private:
 	/**********************************************************
-	* @brief         : 再利用する敵を初期状態に戻す.
-	* @param[in,out] : Target         再利用する敵.
-	* @param[in]     : Definition     適用する敵の定義.
-	* @param[in]     : SpawnTransform 出現位置と姿勢.
+	* @brief     : 再利用する敵を初期状態に戻す.
+	* @param[in,out]: Target         再利用する敵.
+	* @param[in] : Definition     適用する敵の定義.
+	* @param[in] : SpawnTransform 出現位置と姿勢.
 	**********************************************************/
 	void Reinitialize(Enemy& Target, const EnemyDefinition& Definition, const Transform& SpawnTransform)
 	{
 		// 定義適用(移動速度・最大HP+現在HPリセット).
 		Target.ApplyTuning(Definition.MoveSpeed, Definition.MaxHP);
 
-		// Collider状態を構築直後へ戻す(攻撃無効・被弾有効・実体有効.
-		// 返却時に全無効化されるため、再利用時にここで復帰させる).
+		// Collider状態を構築直後へ戻す(攻撃無効・被弾有効・実体有効).
+		// 返却時に全無効化されるため、再利用時にここで復帰させる.
 		Target.SetAttackColliderActive(false);
 		Target.SetDamageColliderActive(true);
 		Target.SetBodyColliderActive(true);
