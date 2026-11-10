@@ -4991,17 +4991,13 @@
         "IEditorCommand"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "IEditorCommand"
       ],
-      "verification": [
-        "Reviewed UI, timeline and behavior tree command implementations; preserve pure virtual interface and redo snapshot contract; comments updated without code changes"
-      ],
-      "commits": [],
-      "exceptions": [
-        "Label pointer ownership remains with implementation; command and owner lifetime rely on editor lifecycle; no interactive verification"
-      ]
+      "verification": ["Reviewed UI, timeline and behavior tree command implementations; preserve pure virtual interface and redo snapshot contract; comments updated without code changes", "Reviewed all three production implementations, label call sites and ownership; contract comments updated. Dependent Debug/Release ClCompile passed; interactive UI unverified."],
+      "commits": ["9fd9c0ee"],
+      "exceptions": ["Label pointer ownership remains with implementation; command and owner lifetime rely on editor lifecycle; no interactive verification", "Copy and move availability retained for derived-class compatibility; no interface-level noexcept added because implementations can throw."]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/EditorSceneView.h",
