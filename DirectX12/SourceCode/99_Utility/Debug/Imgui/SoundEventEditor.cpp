@@ -83,10 +83,10 @@ void SoundEventEditor::Draw()
 
 	if (ImGui::Button(IMGUI_JP("イベント追加"))) {
 		SoundEventData event{};
-		char buffer[32];
+		char buffer[32]{};
 		std::snprintf(buffer, sizeof(buffer), "event_%zu", m_Events.size());
 		event.Name = buffer;
-		m_Events.push_back(event);
+		m_Events.push_back(std::move(event));
 		m_Selected = static_cast<int>(m_Events.size()) - 1;
 	}
 	ImGui::SameLine();

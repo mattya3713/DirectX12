@@ -45,6 +45,9 @@ public:
 	SoundEventEditor();
 	~SoundEventEditor() = default;
 
+	SoundEventEditor(const SoundEventEditor&) = delete;
+	SoundEventEditor& operator=(const SoundEventEditor&) = delete;
+
 	// 毎フレーム呼ぶ(DebugビルドのMainSceneから). m_bOpenがfalseの間は即returnする.
 	void Draw();
 
