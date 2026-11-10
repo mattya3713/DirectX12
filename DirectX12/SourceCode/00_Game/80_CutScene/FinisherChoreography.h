@@ -79,11 +79,23 @@ namespace FinisherChoreography
 		return std::fabs(Scale.y - Scale.x) <= tolerance && std::fabs(Scale.z - Scale.x) <= tolerance;
 	}
 
+	/**********************************************************
+	* @brief     : 座標を加算する.
+	* @param[in] : A 加算する座標.
+	* @param[in] : B 加算する座標.
+	* @return    : 加算した座標.
+	**********************************************************/
 	inline DirectX::XMFLOAT3 Add(const DirectX::XMFLOAT3& A, const DirectX::XMFLOAT3& B) noexcept
 	{
 		return { A.x + B.x, A.y + B.y, A.z + B.z };
 	}
 
+	/**********************************************************
+	* @brief     : 座標を定数倍する.
+	* @param[in] : Value 定数倍する座標.
+	* @param[in] : Scale 倍率.
+	* @return    : 定数倍した座標.
+	**********************************************************/
 	inline DirectX::XMFLOAT3 Multiply(const DirectX::XMFLOAT3& Value, float Scale) noexcept
 	{
 		return { Value.x * Scale, Value.y * Scale, Value.z * Scale };
@@ -104,7 +116,12 @@ namespace FinisherChoreography
 		return std::atan2(Direction.x, Direction.z);
 	}
 
-	// 直前のキーから見て最短の回転量になるようYawを連続値へ直す.
+	/**********************************************************
+	* @brief     : Yawを最短の回転量になる連続値に直す.
+	* @param[in] : Reference 直前のYaw(ラジアン).
+	* @param[in] : Yaw       変換するYaw(ラジアン).
+	* @return    : 直前から連続したYaw(ラジアン).
+	**********************************************************/
 	inline float UnwrapYaw(float Reference, float Yaw) noexcept
 	{
 		float delta = std::fmod(Yaw - Reference, kTwoPi);
@@ -125,6 +142,12 @@ namespace FinisherChoreography
 		return result;
 	}
 
+	/**********************************************************
+	* @brief     : 注視点を向くカメラの回転を求める.
+	* @param[in] : Position カメラ位置.
+	* @param[in] : LookAt   注視点.
+	* @return    : カメラの回転(度).
+	**********************************************************/
 	inline DirectX::XMFLOAT3 CameraRotationDegrees(const DirectX::XMFLOAT3& Position, const DirectX::XMFLOAT3& LookAt) noexcept
 	{
 		const float dx = LookAt.x - Position.x;
