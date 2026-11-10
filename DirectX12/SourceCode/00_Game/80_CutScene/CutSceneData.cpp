@@ -83,7 +83,8 @@ void CutSceneEvent::RecalculateDuration() noexcept
 {
 	TotalDuration = 0.0f;
 	for (const CutSceneTrack& track : Tracks) {
-		TotalDuration = (track.EndTime() > TotalDuration) ? track.EndTime() : TotalDuration;
+		const float end_time{ track.EndTime() };
+		if (end_time > TotalDuration) { TotalDuration = end_time; }
 	}
 }
 

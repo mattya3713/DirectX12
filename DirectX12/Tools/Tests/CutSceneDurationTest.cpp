@@ -26,6 +26,17 @@ int main()
 	event.RecalculateDuration();
 	if (event.TotalDuration != 5.0f) { return 4; }
 
+	// 複数トラックのうち、最も遅い終了時刻を採用する.
+	CutSceneTrack later{};
+	CutSceneKeyframe later_frame{};
+	later_frame.Time = 7.0f;
+	later.Keyframes.push_back(later_frame);
+	event.Tracks.push_back(later);
+	event.Tracks.emplace_back();
+	event.RecalculateDuration();
+	if (event.TotalDuration != 7.0f) { return 16; }
+	event.Tracks.resize(1);
+
 	CutSceneKeyframe same{};
 	same.Time = 2.0f;
 	same.Scale = 2.0f;
