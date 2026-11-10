@@ -2,6 +2,10 @@
 #include <algorithm>
 #include <cmath>
 
+namespace {
+	constexpr float TRIGGER_BUTTON_THRESHOLD = 0.4f; // トリガーをボタン入力とみなす閾値.
+}
+
 // 初期化.
 VirtualPad::VirtualPad()
 	: m_KeyMap             {}
@@ -63,15 +67,15 @@ bool VirtualPad::CheckActionState(eGameAction Action, eButtonQuery Query, KeyChe
 					past_trigger_value = Input::GetPastRTrigger();
 				}
 
-				// トリガーが閾値(0.4f)以上であれば押されていると判定.
+				// 現在と前回の値から押下・押下開始・解除を判定.
 				if (Query == eButtonQuery::Held) {
-					if (trigger_value >= 0.4f) return true;
+					if (trigger_value >= TRIGGER_BUTTON_THRESHOLD) return true;
 				}
 				else if (Query == eButtonQuery::Down) {
-					if (trigger_value >= 0.4f && past_trigger_value < 0.4f) return true;
+					if (trigger_value >= TRIGGER_BUTTON_THRESHOLD && past_trigger_value < TRIGGER_BUTTON_THRESHOLD) return true;
 				}
 				else {
-					if (trigger_value < 0.4f && past_trigger_value >= 0.4f) return true;
+					if (trigger_value < TRIGGER_BUTTON_THRESHOLD && past_trigger_value >= TRIGGER_BUTTON_THRESHOLD) return true;
 				}
 				break;
 			}
