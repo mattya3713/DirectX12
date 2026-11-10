@@ -19,8 +19,12 @@ class MmdlActor;
 class ActionTimelineEditor final
 {
 public:
-	// ColliderWindowの編集用データ(Combat::ColliderWindowから実行時フラグを除いたもの).
-	struct WindowParam
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : 攻撃判定区間の編集用データ.
+	**********************************************************************************/
+	struct WindowParam final
 	{
 		float Start    = 0.0f;
 		float Duration = 0.1f;
@@ -28,8 +32,12 @@ public:
 		bool operator==(const WindowParam& Other) const noexcept { return Start == Other.Start && Duration == Other.Duration; }
 	};
 
-	// 攻撃アクションJSON1件分の編集用データ.
-	struct SettingsData
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : 攻撃アクション1件分の編集用データ.
+	**********************************************************************************/
+	struct SettingsData final
 	{
 		float ComboStartTime    = 0.0f;
 		float MinComboTransTime = 0.0f;
