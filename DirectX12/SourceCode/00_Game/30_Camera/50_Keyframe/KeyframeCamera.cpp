@@ -35,9 +35,7 @@ KeyframeCamera::KeyframeCamera(std::vector<CameraKeyframe> Keyframes, bool IsRel
 }
 
 // 終了.
-KeyframeCamera::~KeyframeCamera()
-{
-}
+KeyframeCamera::~KeyframeCamera() = default;
 
 // キーフレームの再生.
 void KeyframeCamera::Update()
