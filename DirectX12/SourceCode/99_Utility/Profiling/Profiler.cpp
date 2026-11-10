@@ -245,17 +245,26 @@ namespace {
 		}
 	};
 
-	// 完了時刻は次BeginFrameまで保留する(起動直後と終了時の未消費分は行にならない).
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : フレーム末尾の計測結果を次のBeginFrameまで保持する.
+	* @pattern   : RAII.
+	**********************************************************************************/
+	// 起動直後と終了時の未消費分は行にならない.
 	class EndFrameTailGuard final
 	{
 	public:
 		EndFrameTailGuard(PerfTrace& Trace, const std::chrono::steady_clock::time_point& Entry, unsigned int Frame,
 			float LoopSpanMs, const std::chrono::steady_clock::time_point& PreviousBegin) noexcept
-			: m_Trace{ Trace }
-			, m_Entry{ Entry }
-			, m_PreviousBegin{ PreviousBegin }
-			, m_Frame{ Frame }
-			, m_LoopSpanMs{ static_cast<double>(LoopSpanMs) }
+			: m_Trace         { Trace }
+			, m_Entry         { Entry }
+			, m_PreviousBegin { PreviousBegin }
+			, m_Frame         { Frame }
+			, m_LoopSpanMs    { static_cast<double>(LoopSpanMs) }
+			, m_MemoryMs      { 0.0 }
+			, m_WriteMs       { 0.0 }
+			, m_WroteRow      { false }
 		{
 		}
 
@@ -282,14 +291,14 @@ namespace {
 		void SetRowWriteMilliseconds(double Milliseconds) noexcept { m_WriteMs = Milliseconds; m_WroteRow = true; }
 
 	private:
-		PerfTrace& m_Trace;
-		std::chrono::steady_clock::time_point m_Entry {};
-		std::chrono::steady_clock::time_point m_PreviousBegin {};
-		unsigned int m_Frame = 0;
-		double m_LoopSpanMs = -1.0;
-		double m_MemoryMs = 0.0;
-		double m_WriteMs = 0.0;
-		bool m_WroteRow = false;
+		PerfTrace& m_Trace; // 計測結果の保存先(非所有).
+		std::chrono::steady_clock::time_point m_Entry;         // フレーム末尾処理の開始時刻.
+		std::chrono::steady_clock::time_point m_PreviousBegin; // 前フレームの開始時刻.
+		unsigned int m_Frame;       // 記録するフレーム番号.
+		double m_LoopSpanMs;        // ゲームループの所要時間(ms).
+		double m_MemoryMs;          // メモリ情報の取得時間(ms).
+		double m_WriteMs;           // トレースの書き込み時間(ms).
+		bool m_WroteRow;            // 今回行を書き込んだか.
 	};
 
 	PerfTrace& GetPerfTrace()
