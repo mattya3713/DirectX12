@@ -24,6 +24,16 @@ namespace {
 		default: return "?";
 		}
 	}
+
+	// エディターで追加するキーフレームの初期値を作る.
+	CutSceneKeyframe MakeEditorKeyframe(float Time)
+	{
+		CutSceneKeyframe frame{};
+		frame.Time     = Time;
+		frame.Scale    = 1.0f;
+		frame.Position = { 0.0f, 1.0f, 0.0f };
+		return frame;
+	}
 }
 
 // 初期化.
@@ -77,11 +87,7 @@ void CutSceneEditor::Draw()
 		CutSceneTrack track{};
 		track.Type = static_cast<eCutSceneTrackType>(new_track_type);
 		track.Name = TrackTypeName(track.Type);
-		CutSceneKeyframe first{};
-		first.Time     = 0.0f;
-		first.Scale    = 1.0f;
-		first.Position = { 0.0f, 1.0f, 0.0f };
-		track.Keyframes.push_back(first);
+		track.Keyframes.push_back(MakeEditorKeyframe(0.0f));
 
 		m_Event.Tracks.push_back(std::move(track));
 		m_SelectedTrack = static_cast<int>(m_Event.Tracks.size()) - 1;
@@ -182,11 +188,7 @@ void CutSceneEditor::DrawKeyframeList()
 
 	ImGui::Separator();
 	if (ImGui::Button(IMGUI_JP("キーフレーム追加"))) {
-		CutSceneKeyframe frame{};
-		frame.Time     = track.EndTime() + 1.0f;
-		frame.Scale    = 1.0f;
-		frame.Position = { 0.0f, 1.0f, 0.0f };
-		track.Keyframes.push_back(frame);
+		track.Keyframes.push_back(MakeEditorKeyframe(track.EndTime() + 1.0f));
 		m_SelectedFrame = static_cast<int>(track.Keyframes.size()) - 1;
 	}
 	ImGui::SameLine();
