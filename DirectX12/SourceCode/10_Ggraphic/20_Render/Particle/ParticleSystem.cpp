@@ -6,6 +6,7 @@
 #include <cmath>
 #include <span>
 #include <stdexcept>
+#include <utility>
 #include <d3dcompiler.h>
 
 #include <d3d12.h>
@@ -81,6 +82,12 @@ bool ParticleSystem::Initialize(ID3D12Device* pDevice)
 
 	if (GetRootSignature()) { return true; } // 既に構築済み(2度目以降は何もしない).
 
+	// 完成するまで共有状態を更新しない.
+	MyComPtr<ID3D12RootSignature> root_signature{};
+	MyComPtr<ID3D12PipelineState> pipeline_state{};
+	MyComPtr<ID3D12Resource> vertex_buffers[2]{};
+	ParticleVertex* mapped_vertices[2]{};
+
 	// ルートシグネチャ: SceneBuffer(b0)のルートCBVのみ(DirectX12が毎フレーム更新する共有バッファを指す).
 	CD3DX12_ROOT_PARAMETER root_param{};
 	root_param.InitAsConstantBufferView(0);
@@ -96,7 +103,7 @@ bool ParticleSystem::Initialize(ID3D12Device* pDevice)
 	{
 		return false;
 	}
-	if (FAILED(pDevice->CreateRootSignature(0, sig_blob->GetBufferPointer(), sig_blob->GetBufferSize(), IID_PPV_ARGS(GetRootSignature().GetAddressOf()))))
+	if (FAILED(pDevice->CreateRootSignature(0, sig_blob->GetBufferPointer(), sig_blob->GetBufferSize(), IID_PPV_ARGS(root_signature.GetAddressOf()))))
 	{
 		return false;
 	}
@@ -132,7 +139,7 @@ bool ParticleSystem::Initialize(ID3D12Device* pDevice)
 
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC pso_desc{};
 	pso_desc.InputLayout           = { input_layout, _countof(input_layout) };
-	pso_desc.pRootSignature        = GetRootSignature().Get();
+	pso_desc.pRootSignature        = root_signature.Get();
 	pso_desc.VS                    = CD3DX12_SHADER_BYTECODE(vs_blob.Get());
 	pso_desc.PS                    = CD3DX12_SHADER_BYTECODE(ps_blob.Get());
 	pso_desc.BlendState            = blend;
@@ -146,7 +153,7 @@ bool ParticleSystem::Initialize(ID3D12Device* pDevice)
 	pso_desc.DSVFormat             = DXGI_FORMAT_D32_FLOAT;
 	pso_desc.SampleDesc.Count      = 1;
 
-	if (FAILED(pDevice->CreateGraphicsPipelineState(&pso_desc, IID_PPV_ARGS(GetPipelineState().GetAddressOf()))))
+	if (FAILED(pDevice->CreateGraphicsPipelineState(&pso_desc, IID_PPV_ARGS(pipeline_state.GetAddressOf()))))
 	{
 		return false;
 	}
@@ -159,17 +166,25 @@ bool ParticleSystem::Initialize(ID3D12Device* pDevice)
 
 		if (FAILED(pDevice->CreateCommittedResource(&heap_props, D3D12_HEAP_FLAG_NONE,
 			&res_desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-			IID_PPV_ARGS(GetDynamicVertexBuffer(i).GetAddressOf()))))
+			IID_PPV_ARGS(vertex_buffers[i].GetAddressOf()))))
 		{
 			return false;
 		}
 
-		if (FAILED(GetDynamicVertexBuffer(i)->Map(0, nullptr, reinterpret_cast<void**>(GetMappedVertices(i)))))
+		if (FAILED(vertex_buffers[i]->Map(0, nullptr, reinterpret_cast<void**>(&mapped_vertices[i]))))
 		{
 			return false;
 		}
 	}
 
+	// 描画側へは全スロットを揃えてから公開する.
+	for (UINT i = 0; i < 2; ++i)
+	{
+		GetDynamicVertexBuffer(i) = std::move(vertex_buffers[i]);
+		*GetMappedVertices(i) = mapped_vertices[i];
+	}
+	GetPipelineState() = std::move(pipeline_state);
+	GetRootSignature() = std::move(root_signature);
 	return true;
 }
 
