@@ -233,17 +233,15 @@ void Player::ClearJustDodgeCounterEffect() noexcept
 void Player::UpdateJustDodgeCounterEffect()
 {
 	if (!m_IsJustDodgeCounterPending) { return; }
-	Boss* p_target = m_pJustDodgeCounterTarget;
-	if (!p_target || p_target != ServiceLocator::Get<Boss>() || !m_Health.IsAlive()) {
-		ClearJustDodgeCounterEffect();
-		return;
-	}
-	if (!p_target->GetHealth().IsAlive()) {
+	Boss* p_target{ m_pJustDodgeCounterTarget };
+	// 対象が無効か、どちらかが死亡したら反撃演出を取り消す.
+	if (!p_target || p_target != ServiceLocator::Get<Boss>() || !m_Health.IsAlive() ||
+		!p_target->GetHealth().IsAlive()) {
 		ClearJustDodgeCounterEffect();
 		return;
 	}
 
-	const float dt = GameTime::GetDeltaTime();
+	const float dt{ GameTime::GetDeltaTime() };
 	if (!std::isfinite(dt) || dt <= 0.0f) { return; }
 	m_JustDodgeCounterElapsed += dt;
 	if (m_JustDodgeCounterElapsed < 1.0f) { return; }
@@ -380,7 +378,7 @@ void Player::UpdateDamageColliderPose()
 // 回避時の表示角度を更新.
 void Player::UpdateDodgeYawCompare()
 {
-	const float dt = GameTime::GetDeltaTime();
+	const float dt{ GameTime::GetDeltaTime() };
 	if (dt <= 0.0f || !std::isfinite(dt)) { return; }
 
 	// 遷移先でも減衰を続け、解除時の向きの跳びを避ける.
