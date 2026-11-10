@@ -26,11 +26,11 @@ public:
 	CombatCoordinator(const CombatCoordinator&)            = delete;
 	CombatCoordinator& operator=(const CombatCoordinator&) = delete;
 
-	/**
-	 * @brief 戦闘演出の対象を設定する.
-	 * @param PlayerView : Playerへの非所有View.
-	 * @param BossView   : Bossへの非所有View.
-	 */
+	/**********************************************************
+	* @brief     : 戦闘演出の対象を設定する.
+	* @param[in] : PlayerView Playerへの非所有View.
+	* @param[in] : BossView   Bossへの非所有View.
+	**********************************************************/
 	void Initialize(const PlayerCombatView& PlayerView, const BossCombatView& BossView) noexcept;
 
 	// シーン終了時に参照を手放す(寿命の切れたポインタを持ち続けないため).
