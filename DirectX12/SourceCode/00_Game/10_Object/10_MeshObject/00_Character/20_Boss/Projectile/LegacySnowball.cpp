@@ -11,19 +11,19 @@
 
 // 初期化.
 LegacySnowball::LegacySnowball(MmdlRenderer& Renderer)
-	: m_upNormal{std::make_unique<MmdlActor>("Data/Model/mmdl/mskin/snowball_nomal.mskn", Renderer)}
-	, m_upBroken{std::make_unique<MmdlActor>("Data/Model/mmdl/mskin/snowball.mskn", Renderer)}
-	, m_AttackCollider{&GetTransform()}
-	, m_Phase{ Phase::Inactive }
-	, m_Spawn{}
-	, m_Target{}
-	, m_ReturnFrom{}
-	, m_Elapsed{ 0.0f }
-	, m_VisualElapsed{ 0.0f }
-	, m_BreakDuration{ 0.0f }
-	, m_Opacity{ 0.0f }
-	, m_IsBroken{ false }
-	, m_LandingReached{ false }
+	: m_upNormal		{ std::make_unique<MmdlActor>("Data/Model/mmdl/mskin/snowball_nomal.mskn", Renderer) }
+	, m_upBroken		{ std::make_unique<MmdlActor>("Data/Model/mmdl/mskin/snowball.mskn", Renderer) }
+	, m_AttackCollider	{ &GetTransform() }
+	, m_Phase			{ Phase::Inactive }
+	, m_Spawn			{ }
+	, m_Target			{ }
+	, m_ReturnFrom		{ }
+	, m_Elapsed			{ 0.0f }
+	, m_VisualElapsed	{ 0.0f }
+	, m_BreakDuration	{ 0.0f }
+	, m_Opacity			{ 0.0f }
+	, m_IsBroken		{ false }
+	, m_LandingReached	{ false }
 {
 	m_upNormal->PlayAnimation("nomal");
 	m_upBroken->PlayAnimation("crash");
