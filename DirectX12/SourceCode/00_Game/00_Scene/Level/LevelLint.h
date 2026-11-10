@@ -33,9 +33,9 @@ struct LevelLintIssue final
 {
 	/**********************************************************
 	* @brief     : 指摘を初期化する.
-	* @param[in] : Error        エラーならtrue、警告ならfalse.
+	* @param[in] : Error     エラーならtrue、警告ならfalse.
 	* @param[in] : Location  発生位置.
-	* @param[in] : Text          指摘内容.
+	* @param[in] : Text      指摘内容.
 	**********************************************************/
 	LevelLintIssue(bool Error = false, std::string Location = {}, std::string Text = {})
 		: IsError { Error }
@@ -63,14 +63,14 @@ struct LevelLintReport final
 
 	// 指摘がないか.
 	bool IsClean() const noexcept { return Issues.empty(); }
-	// エラー件数の設定.
+	// エラー件数を取得.
 	size_t ErrorCount() const noexcept
 	{
 		size_t count = 0;
 		for (const LevelLintIssue& issue : Issues) { if (issue.IsError) { ++count; } }
 		return count;
 	}
-	// 警告件数の設定.
+	// 警告件数を取得.
 	size_t WarningCount() const noexcept { return Issues.size() - ErrorCount(); }
 
 	std::vector<LevelLintIssue> Issues; // 発生順の指摘一覧.
