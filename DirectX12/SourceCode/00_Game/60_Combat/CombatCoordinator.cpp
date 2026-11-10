@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include <vector>
 #include <windows.h>
 
@@ -34,7 +35,13 @@ namespace {
 			&& std::isfinite(Sphere.w) && Sphere.w > 0.0f;
 	}
 
-	// 2つの球を含む球を求める.
+	/**********************************************************
+	* @brief     : 2つの球を含む球を求める.
+	* @param[in] : A      1つ目の球.
+	* @param[in] : B      2つ目の球.
+	* @param[out]: Result 2つの球を含む球.
+	* @return    : bool   球を求められたらtrue.
+	**********************************************************/
 	bool MergeFramingSpheres(const DirectX::XMFLOAT4& A, const DirectX::XMFLOAT4& B, DirectX::XMFLOAT4& Result) noexcept
 	{
 		if (!IsValidFramingSphere(A) || !IsValidFramingSphere(B)) { return false; }
@@ -64,7 +71,15 @@ namespace {
 		return IsValidFramingSphere(Result);
 	}
 
-	// 移動前後のPlayerとBossを含む範囲を求める.
+	/**********************************************************
+	* @brief     : 移動前後のPlayerとBossを含む球を求める.
+	* @param[in] : BossSphere           Bossの実体球.
+	* @param[in] : PlayerSphere         Playerの実体球.
+	* @param[in] : PlayerPosition       Playerの現在位置.
+	* @param[in] : PlayerTargetPosition Playerの移動先.
+	* @param[out]: Result               両者を含む球.
+	* @return    : bool                 球を求められたらtrue.
+	**********************************************************/
 	bool BuildParryFramingBounds(const DirectX::XMFLOAT4& BossSphere, const DirectX::XMFLOAT4& PlayerSphere,
 		const DirectX::XMFLOAT3& PlayerPosition, const DirectX::XMFLOAT3& PlayerTargetPosition, DirectX::XMFLOAT4& Result) noexcept
 	{
@@ -92,7 +107,15 @@ namespace {
 		return (std::isfinite(aspect) && aspect > 0.0f) ? aspect : 0.0f;
 	}
 
-	// 球全体が画角に収まる視点-注視点距離(縦横の狭い方の半角で合わせる).
+	/**********************************************************
+	* @brief     : 球全体が画角に収まる視点と注視点の距離を求める.
+	* @param[in] : Bounds      構図に収める球.
+	* @param[in] : Aspect      画面の縦横比.
+	* @param[out]: OutDistance 視点と注視点の距離.
+	* @param[in] : FovY        縦方向の画角(ラジアン).
+	* @return    : bool        距離を求められたらtrue.
+	**********************************************************/
+	// 縦横の狭い方の半角で合わせる.
 	bool ComputeParryFitDistance(const DirectX::XMFLOAT4& Bounds, float Aspect, float& OutDistance,
 		float FovY = PARRY_CAMERA_FOV_RAD) noexcept
 	{

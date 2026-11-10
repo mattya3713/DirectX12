@@ -3326,7 +3326,8 @@
         "Removed noexcept from parry entry and helper because event handlers and boss state allocation can throw; compile-time public contract checked; Debug/Release ClCompile passed. Exception recovery and gameplay runtime not tested.",
         "BOM and diff check passed; parry runtime not verified",
         "Production parry framing calculations tested Debug/optimized including aliased inputs. Camera appearance and runtime unverified.",
-        "c2caae13: remaining old function comments converted to project format; code unchanged and dependent Debug/Release ClCompile passed; runtime unverified."
+        "c2caae13: remaining old function comments converted to project format; code unchanged and dependent Debug/Release ClCompile passed; runtime unverified.",
+        "Reviewed parry framing and documented helper inputs/outputs; explicitly included utility for std::move. Isolated Debug ClCompile passed; runtime visual framing unverified."
       ],
       "commits": [
         "b9aed36",
