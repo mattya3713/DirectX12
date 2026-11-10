@@ -11,7 +11,7 @@
 * @brief     : UI要素の配置と表示内容.
 **********************************************************************************/
 
-struct UIElementDesc
+struct UIElementDesc final
 {
 	std::string Id;                    // 一意ID("ui1"等. エディタが採番).
 	std::string Type;                  // "Sprite" / "Text".
