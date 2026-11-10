@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <utility>
 
 #include "00_Game/00_Scene/Level/LevelLint.h"
 #include "00_Game/30_Camera/00_Base/CameraBase.h"
@@ -764,11 +765,11 @@ void LevelEditor::LoadSelected()
 
 	m_SelectedPath = std::filesystem::path(kJsonDir) / m_SelectedFile;
 
-	const LevelDesc desc = LoadLevelJson(m_SelectedPath);
+	LevelDesc desc = LoadLevelJson(m_SelectedPath);
 
-	m_Objects     = desc.Objects;
-	m_EnemySpawns = desc.EnemySpawns;
-	m_Primitives  = desc.Primitives;
+	m_Objects     = std::move(desc.Objects);
+	m_EnemySpawns = std::move(desc.EnemySpawns);
+	m_Primitives  = std::move(desc.Primitives);
 	m_PlayerSpawn = desc.PlayerSpawn;
 	m_BossSpawn   = desc.BossSpawn;
 	m_SelectedType = eSelectedType::None;
@@ -793,7 +794,7 @@ bool LevelEditor::SaveSelected()
 	if (const int unknown = CountUnknownEnemyIds(m_EnemySpawns, m_Catalog); unknown > 0)
 	{
 		if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
-			p_debug_log->LogWarning("LevelEditor: " + std::to_string(unknown) + "個の未登録敵IDを含んだまま保存しました");
+			p_debug_log->LogWarning("LevelEditor: " + std::to_string(unknown) + "個の未登録敵IDが含まれています");
 		}
 	}
 
