@@ -5765,16 +5765,18 @@
       "verification": [
         "Standalone Debug/Release tests cover reset exceptions and recovery for new and reused objects",
         "Debug/Release x64 ClCompile; game link and runtime not verified",
-        "742640a6: return capacity reserved when new objects are acquired; forced allocation failure during return, constructor reentry and reservation failure tested alongside state lifetime in Debug/Release; dependent ClCompile passed both."
+        "742640a6: return capacity reserved when new objects are acquired; forced allocation failure during return, constructor reentry and reservation failure tested alongside state lifetime in Debug/Release; dependent ClCompile passed both.",
+        "aac98f67: failed new-object Reset after nested Acquire preserves nested active or free object; reproduced before fix, new and existing exception/allocation tests and dependent ClCompile passed Debug/Release."
       ],
       "commits": [
         "subject: ObjectPoolの取得失敗時の状態を保護",
         "subject: ObjectPoolの初期化とコメントを整理",
-        "742640a6"
+        "742640a6",
+        "aac98f67"
       ],
       "exceptions": [
         "Runtime and performance not measured",
-        "Acquisition may now fail earlier while reserving return storage; storage overhead unmeasured. Pool corruption, Reset reentrancy, runtime and GPU are not covered."
+        "Acquisition may now fail earlier while reserving return storage; storage overhead unmeasured. Other forms of Reset/destructor reentrancy, runtime and GPU are not covered."
       ]
     },
     {
