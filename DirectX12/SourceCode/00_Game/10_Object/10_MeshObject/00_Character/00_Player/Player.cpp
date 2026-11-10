@@ -477,6 +477,7 @@ void Player::ProcessAttackHits()
 			const auto it = m_ProcessedHitAttackIds.find(info.OtherCollider);
 			if (it != m_ProcessedHitAttackIds.end() && it->second >= info.SelfActivationId) { continue; }
 			bool duplicate = false;
+			// 現在の命中より前だけを調べ、先に処理した剣を優先する.
 			for (const CapsuleCollider* p_earlier : {&m_AttackCollider, &m_SecondaryAttackCollider})
 			{
 				const auto& previous = p_earlier->GetCollisionEvents();
