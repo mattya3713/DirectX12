@@ -1832,7 +1832,7 @@
         "Window"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossStomp",
         "LegacyBossStomp::Window",
@@ -1844,7 +1844,8 @@
         "BOM and diff check passed; actual collision and rendering not verified",
         "Follow-up changes only add function documentation; code unchanged by diff review",
         "Follow-up initialization changes passed Debug/Release x64 ClCompile and LegacyBossStompTest /Od and /O2",
-        "c5e8abae: test conditions and setup calls execute under NDEBUG; Debug/Release passed and injected false condition failed in both."
+        "c5e8abae: test conditions and setup calls execute under NDEBUG; Debug/Release passed and injected false condition failed in both.",
+        "2026-11-10: landing sample test passed Debug and Release; JumpAttack trace consumer reviewed. Actual collision and animation alignment unverified."
       ],
       "commits": [
         "a14799b",
@@ -1852,7 +1853,8 @@
         "f8fdae4",
         "68358b7",
         "35c9b0d",
-        "c5e8abae"
+        "c5e8abae",
+        "3739ac75"
       ],
       "exceptions": [
         "Before and After are currently validated but do not change single-impact timing; retained for existing API compatibility",
@@ -7860,14 +7862,15 @@
         "LegacyBossStomp::Window"
       ],
       "discovery": "Stomp attack window separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossStomp::Window"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Field values and aggregate initialization retained",
-        "BOM and diff check passed; collision runtime and linking not verified"
+        "BOM and diff check passed; collision runtime and linking not verified",
+        "2026-11-10: landing sample test passed Debug and Release; JumpAttack trace consumer reviewed. Actual collision and animation alignment unverified."
       ],
       "commits": [
         "a14799b"
@@ -7885,14 +7888,15 @@
         "LegacyBossStomp::TimeSample"
       ],
       "discovery": "Stomp sample separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossStomp::TimeSample"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Field values and aggregate initialization retained",
-        "BOM and diff check passed; collision runtime and linking not verified"
+        "BOM and diff check passed; collision runtime and linking not verified",
+        "2026-11-10: landing sample test passed Debug and Release; JumpAttack trace consumer reviewed. Actual collision and animation alignment unverified."
       ],
       "commits": [
         "66d1b6c"
