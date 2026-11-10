@@ -110,7 +110,8 @@ public:
 			};
 
 			// 未知ID(カタログ未登録)は生成不能のため除外.
-			if (!m_Catalog.Contains(spawn.DefinitionId))
+			const EnemyDefinition* definition = m_Catalog.Find(spawn.DefinitionId);
+			if (definition == nullptr)
 			{
 				add_issue("unknown_definition");
 				continue;
@@ -135,7 +136,7 @@ public:
 			}
 
 			EnemySpawnPlanEntry entry{};
-			entry.Definition   = m_Catalog.Find(spawn.DefinitionId);
+			entry.Definition   = definition;
 			entry.Transform    = MakeTransform(spawn.Position, spawn.RotationDeg, spawn.Scale);
 			entry.InstanceName = spawn.InstanceName;
 			entry.SourceIndex  = i;
