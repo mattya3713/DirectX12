@@ -2272,6 +2272,7 @@
         "CameraManager"
       ],
       "verification": [
+        "2026-11-10: allocation failure during SetActive reproduced inconsistent pointer/name before fix; state-preservation and camera sequence tests pass Debug/Release, isolated Debug ClCompile passed. Callback exceptions and actual visuals untested.",
         "Register, activation and one-shot callback paths reviewed; only comments changed; source diff and BOM checked; no build or runtime test",
         "CPU test reproduced null replacement before fix; invalid registration now throws before changing active state and normal registration/switch passed",
         "Debug/Release x64 ClCompile exit 0 after change; no full link or runtime test",
@@ -2282,6 +2283,7 @@
         "Nested first -> second -> first one-shot return cycle fixed; CPU regression test and Debug/Release x64 ClCompile passed; full link and game visuals not tested"
       ],
       "commits": [
+        "dfc5726c",
         "subject: docs: カメラ管理の操作を明記",
         "subject: fix: 空のカメラ登録で既存状態を壊さない",
         "subject: fix: 戻り先がない演出カメラの終了を扱う"
