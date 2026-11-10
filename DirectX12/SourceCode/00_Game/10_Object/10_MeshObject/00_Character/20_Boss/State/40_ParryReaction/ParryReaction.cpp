@@ -12,7 +12,7 @@
 namespace {
 	constexpr float PARRY_REACTION_ROTATE_SPEED = 720.0f; // 度/秒.
 
-	// 硬直中ヒットの吹き飛び残速の減衰率(1/秒. 初速10なら合計約1.2単位押し出される).
+	// 硬直中ヒットの吹き飛び残速の減衰率(1/秒).
 	constexpr float STAGGER_KNOCK_BACK_DAMPING = 8.0f;
 }
 
