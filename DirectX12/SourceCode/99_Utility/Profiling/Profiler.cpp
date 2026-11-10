@@ -360,6 +360,7 @@ Profiler::Profiler()
 	}
 }
 
+// フレームの計測を開始.
 void Profiler::BeginFrame()
 {
 	m_HasTraceGpuSample = false;
@@ -384,6 +385,7 @@ void Profiler::BeginFrame()
 	m_CpuMilliseconds.clear();
 }
 
+// フレームの計測結果を記録.
 void Profiler::EndFrame(float ResourceWaitMs, float FramePacingMs)
 {
 	const auto now = std::chrono::steady_clock::now();
@@ -526,17 +528,20 @@ void Profiler::EndFrame(float ResourceWaitMs, float FramePacingMs)
 	if (trace.Samples >= kTraceMaxRows) { trace.Close(); }
 }
 
+// CPU計測結果を記録.
 void Profiler::RecordCpuMilliseconds(const char* pLabel, float Milliseconds)
 {
 	if (!pLabel) { return; }
 	m_CpuMilliseconds[pLabel] = Milliseconds;
 }
 
+// トレースの有効状態を取得.
 bool Profiler::IsTraceEnabled() const noexcept
 {
 	return GetPerfTrace().Enabled;
 }
 
+// 区間の計測結果を加算.
 void Profiler::RecordTraceStage(eTraceStage Stage, float Milliseconds) noexcept
 {
 	const int index = static_cast<int>(Stage);
@@ -547,6 +552,7 @@ void Profiler::RecordTraceStage(eTraceStage Stage, float Milliseconds) noexcept
 	if (std::isfinite(accumulated)) { slot = accumulated; }
 }
 
+// GPU区間の開始時刻を記録.
 void Profiler::GpuBegin(const char* pLabel)
 {
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
@@ -577,6 +583,7 @@ void Profiler::GpuBegin(const char* pLabel)
 	p_dx12->WriteGpuTimestamp(start_index);
 }
 
+// GPU区間の終了時刻を記録.
 void Profiler::GpuEnd(const char* pLabel)
 {
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
@@ -589,6 +596,7 @@ void Profiler::GpuEnd(const char* pLabel)
 	p_dx12->WriteGpuTimestamp(it->second * 2u + 1u);
 }
 
+// 計測結果を表示.
 void Profiler::DrawImGui()
 {
 	if (!m_bOpen) { return; }
