@@ -1224,7 +1224,7 @@
         "Move"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "BossState::Move"
       ],
@@ -1234,14 +1234,17 @@
         "MSVC x64 static_assert probe: sizeof and alignof match legacy phase-enum/member layout",
         "IsClipFinished noexcept confirmed from nonthrowing animation getters; phase values remain 0 through 3 with _MAX=4",
         "No phase serialization or raw external access found in current usage; class constructed as shared_ptr by Boss",
-        "Full link and runtime not verified"
+        "Full link and runtime not verified",
+        "2026-11-10: reviewed movement phases, clip transitions and decision call; LegacyBossDecisionTest passed Debug/Release. The test does not run Move state or gameplay."
       ],
       "commits": [
-        "1594b15"
+        "1594b15",
+        "b45ec82d"
       ],
       "exceptions": [
         "Private phase enum retained to model the existing state progression without exposing it as public API",
-        "Layout probe is a local ignored verification artifact: .ai-project/technical/refactor_move_layout_20261103.cpp"
+        "Layout probe is a local ignored verification artifact: .ai-project/technical/refactor_move_layout_20261103.cpp",
+        "Move state, animation and distance in actual gameplay remain unverified."
       ]
     },
     {
