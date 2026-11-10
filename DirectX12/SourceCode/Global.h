@@ -19,7 +19,7 @@
 #include <array>        // 定数長配列.
 #include <algorithm>    // アルゴリズム.
 #include <map>          // マップ.
-#include <unordered_map>// マップ.
+#include <unordered_map> // ハッシュマップ.
 #include <cmath>        // 数学関数.
 #include <memory>       // メモリ管理.
 #include <string>       // 文字列.
@@ -40,11 +40,11 @@
 #include <dsound.h>
 
 
-//ライブラリ読み込み.
+// ライブラリ読み込み.
 #pragma comment(lib, "winmm.lib")
 #pragma comment(lib, "d3d12.lib")
 #pragma comment(lib, "dxgi.lib")
-//DirectSound.
+// DirectSound.
 #pragma comment( lib, "dsound.lib" )
 
 // ライブラリを設定しなくてはならない.
