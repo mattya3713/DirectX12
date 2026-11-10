@@ -6128,7 +6128,7 @@
         "World"
       ],
       "discovery": "World; class structure, stale insertion and deferred destruction reviewed",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "World"
       ],
@@ -6138,7 +6138,8 @@
         "Debug/Release x64 ClCompile; game link and runtime not verified",
         "ForEach mutation risks documented; standalone probe confirms removing the current component skips a moved entry. Current production caller only updates Transform. Runtime unverified; mutation behavior retained.",
         "942e2710: nothrow copy is used when move assignment may throw; World survivor and noexcept move paths tested alongside existing ECS tests in Debug/Release, dependent ClCompile passed.",
-        "遅延破棄と1種・2種のComponent反復を確認し、局所変数の初期化を整理。WorldEntityLifetimeTestと隔離ClCompileはDebug/Release合格。反復中の対象型変更の既存挙動は維持、ゲーム実行は未確認。"
+        "遅延破棄と1種・2種のComponent反復を確認し、局所変数の初期化を整理。WorldEntityLifetimeTestと隔離ClCompileはDebug/Release合格。反復中の対象型変更の既存挙動は維持、ゲーム実行は未確認。",
+        "生成、破棄予約、Componentへの操作、反復、System登録・実行、Shutdownを確認。破棄予約判定の不要な型別名を除き説明を整理。WorldEntityLifetimeTestと隔離ClCompileはDebug/Release合格。"
       ],
       "commits": [
         "c3bcf9fc",
@@ -6151,8 +6152,8 @@
       "exceptions": [
         "Direct ComponentStorage access cannot validate Entity liveness without a World",
         "Exceptions from component removal itself can still interrupt a multi-component flush",
-        "Additional interface and remaining method review pending",
-        "If both move and copy assignment can throw, component removal can still partially alter values; this change does not provide general rollback."
+        "If both move and copy assignment can throw, component removal can still partially alter values; this change does not provide general rollback.",
+        "ShutdownはSystem・Component・破棄待ちを消去するがEntityRegistry自体はリセットしない。既存挙動を維持、ゲーム実行未検証。"
       ]
     },
     {

@@ -80,7 +80,7 @@ namespace ECS {
 		*            : 破棄予約中は実際の破棄まで追加できる.
 		* @param[in] : Entity 追加先のEntity.
 		* @param[in] : Args_  コンポーネントの初期化引数.
-		* @return    : 追加したコンポーネントへの参照.
+		* @return    : T&     追加したコンポーネントへの参照.
 		**********************************************************/
 		template<typename T, typename... Args>
 		T& AddComponent(const Entity& Entity, Args&&... Args_)
@@ -164,10 +164,10 @@ namespace ECS {
 		const std::string& GetSystemName(size_t Index) const noexcept { return m_Scheduler.GetSystemName(Index); }
 
 	private:
+		// Entityが破棄待ちか判定.
 		bool IsMarkedForDestruction(const Entity& TargetEntity) const noexcept
 		{
-			using QueuedEntity = ECS::Entity;
-			for (const QueuedEntity& queued : m_DestroyQueue)
+			for (const Entity& queued : m_DestroyQueue)
 			{
 				if (queued == TargetEntity) { return true; }
 			}
