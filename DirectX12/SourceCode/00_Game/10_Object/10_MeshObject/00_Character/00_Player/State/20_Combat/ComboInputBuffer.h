@@ -24,7 +24,7 @@ public:
 	**********************************************************/
 	void Update(float DeltaTime, bool IsPressed) noexcept
 	{
-		if (!std::isfinite(DeltaTime) || DeltaTime < 0.0f || DeltaTime > 0.25f)
+		if (!std::isfinite(DeltaTime) || DeltaTime < 0.0f || DeltaTime > MAX_FRAME_DELTA)
 		{
 			m_RemainingTime = 0.0f;
 			return;
@@ -37,7 +37,7 @@ public:
 			if (m_RemainingTime <= 0.0f) { m_RemainingTime = 0.0f; }
 		}
 
-		if (IsPressed) { m_RemainingTime = 0.12f; }
+		if (IsPressed) { m_RemainingTime = INPUT_BUFFER_SECONDS; }
 	}
 
 	// 保留があれば1度だけtrueを返して破棄する.
@@ -51,5 +51,8 @@ public:
 	void Clear() noexcept { m_RemainingTime = 0.0f; }
 
 private:
+	static constexpr float MAX_FRAME_DELTA      = 0.25f; // 受付可能な1フレームの最大時間(秒).
+	static constexpr float INPUT_BUFFER_SECONDS = 0.12f; // 先行入力を保持する時間(秒).
+
 	float m_RemainingTime; // 保留の残り時間(秒).
 };
