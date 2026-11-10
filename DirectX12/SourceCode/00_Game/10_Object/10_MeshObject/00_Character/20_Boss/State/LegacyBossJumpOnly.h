@@ -42,10 +42,16 @@ struct LegacyBossJumpOnly final
 	{
 		if (!std::isfinite(Elapsed) || Elapsed < 0.0f) { return {}; }
 		if (Elapsed < Windup) { return {Phase::Windup, Elapsed}; }
-		if (Elapsed < RiseEnd) { return {Phase::Rise, Elapsed-Windup, (Elapsed-Windup)*120.0f*Space}; }
-		if (Elapsed < FallStart) { return {Phase::Hidden, Elapsed-RiseEnd, 6.0f*Space, false, Elapsed >= FallStart-0.5f}; }
-		if (Elapsed < FallEnd) { return {Phase::Fall, Elapsed-FallStart, std::max(0.0f, (12.0f-(Elapsed-FallStart)*80.0f)*Space), true, true}; }
-		return {Phase::Recovery, Elapsed-FallEnd};
+		if (Elapsed < RiseEnd) {
+			return { Phase::Rise, Elapsed - Windup, (Elapsed - Windup) * 120.0f * Space };
+		}
+		if (Elapsed < FallStart) {
+			return { Phase::Hidden, Elapsed - RiseEnd, 6.0f * Space, false, Elapsed >= FallStart - 0.5f };
+		}
+		if (Elapsed < FallEnd) {
+			return { Phase::Fall, Elapsed - FallStart, std::max(0.0f, (12.0f - (Elapsed - FallStart) * 80.0f) * Space), true, true };
+		}
+		return { Phase::Recovery, Elapsed - FallEnd };
 	}
 	/**********************************************************
 	* @brief     : 更新区間が着地時刻をまたぐか確認する.
