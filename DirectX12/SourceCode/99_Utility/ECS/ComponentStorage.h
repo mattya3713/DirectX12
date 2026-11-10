@@ -94,6 +94,7 @@ namespace ECS {
 		}
 
 		// Componentを削除する(存在しなければfalse). 削除はswap-and-pop(O(1)).
+		// 移動代入が例外を出す型では、移動元と移動先の値が変化したままになり得る.
 		bool Remove(const Entity& Entity)
 		{
 			const std::int32_t dense_index{ DenseIndexOf(Entity) };
