@@ -12,6 +12,7 @@
 namespace {
 	constexpr float PARRY_REACTION_ROTATE_SPEED = 720.0f; // 度/秒.
 	constexpr float ANIMATION_FRAMES_PER_SECOND = 30.0f; // アニメーションのフレームレート.
+	constexpr float PARRY_FREEZE_SECONDS = 0.3f; // 接触姿勢を止める実時間(秒).
 
 	// 硬直中ヒットの吹き飛び残速の減衰率(1/秒).
 	constexpr float STAGGER_KNOCK_BACK_DAMPING = 8.0f;
@@ -118,7 +119,7 @@ void ParryReaction::UpdateAnimation(float Delta)
 	// 旧Boss個別時計の.03秒(.1倍)は、実時間では.3秒の静止.
 	for (unsigned int transition = 0; transition < 4 && m_Phase != Phase::Finished; ++transition)
 	{
-		const float duration = m_Phase == Phase::Freeze ? 0.3f : m_AnimationDuration / m_AnimationSpeed;
+		const float duration = m_Phase == Phase::Freeze ? PARRY_FREEZE_SECONDS : m_AnimationDuration / m_AnimationSpeed;
 		const float step = (std::min)(remaining, (std::max)(0.0f, duration - m_PhaseElapsed));
 		m_PhaseElapsed += step;
 		remaining -= step;

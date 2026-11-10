@@ -1584,7 +1584,8 @@
         "Added constructor parameter documentation; code tokens and BOM verified. Reaction flow reviewed without behavioral changes.",
         "Full link and runtime not verified",
         "02881d89: removed unsupported displacement estimate from comment; source review confirms position is reconstructed from easing each update before adding current velocity * delta. No runtime test or behavior change.",
-        "Named existing 30 fps conversion and corrected Exit comment: substituted constant matches original code; isolated Debug ClCompile passed. Runtime parry/knockback unverified."
+        "Named existing 30 fps conversion and corrected Exit comment: substituted constant matches original code; isolated Debug ClCompile passed. Runtime parry/knockback unverified.",
+        "Named the existing 0.3 second freeze constant; inspected Boss::EnterParryReaction clip selection and knockback consumption. Isolated Debug ClCompile passed; freeze timing and knockback not tested in game."
       ],
       "commits": [
         "5ae6272",
