@@ -7892,14 +7892,15 @@
         "LevelLintIssue"
       ],
       "discovery": "Level lint issue separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LevelLintIssue"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; editor and scene rebuilt",
         "CPU fixture checked default issue and invalid root error path and message",
-        "BOM and diff check passed; editor runtime not verified"
+        "BOM and diff check passed; editor runtime not verified",
+        "宣言・呼び出し元・既存の個別コミットと検証記録を再確認。検証関数は別項目で追跡。"
       ],
       "commits": [
         "4832bfd"
@@ -7918,14 +7919,15 @@
         "LevelLintReport"
       ],
       "discovery": "Level lint report separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LevelLintReport"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
         "CPU fixture checked empty, error and warning counts and invalid root",
-        "BOM and diff check passed; editor runtime not verified"
+        "BOM and diff check passed; editor runtime not verified",
+        "宣言・呼び出し元・既存の個別コミットと検証記録を再確認。検証関数は別項目で追跡。"
       ],
       "commits": [
         "bc33524"
@@ -7944,14 +7946,15 @@
         "LevelLint::Options"
       ],
       "discovery": "Level lint options separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LevelLint::Options"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
         "CPU lint fixture passed invalid root and report counts",
-        "Catalog pointer, path and distance threshold defaults retained; BOM and diff check passed"
+        "Catalog pointer, path and distance threshold defaults retained; BOM and diff check passed",
+        "宣言・呼び出し元・既存の個別コミットと検証記録を再確認。検証関数は別項目で追跡。"
       ],
       "commits": [
         "850bb75"
