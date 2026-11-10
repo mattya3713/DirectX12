@@ -31,6 +31,8 @@ struct EnemySpawnRequest final
 * @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : 敵定義からEnemyを生成する.
+*            : 生成元カタログを非所有参照する.
+*            : カタログの破棄・再読込で生成要求の定義参照は無効になり得る.
 * @pattern   : Factory.
 **********************************************************************************/
 class EnemyFactory final
@@ -40,6 +42,10 @@ public:
 		: m_Catalog{ Catalog }
 	{
 	}
+
+	// カタログを非所有参照するため、一時オブジェクトからは構築しない.
+	explicit EnemyFactory(const EnemyDefinitionCatalog&&) noexcept = delete;
+	explicit EnemyFactory(EnemyDefinitionCatalog&&) noexcept       = delete;
 
 	EnemyFactory(const EnemyFactory&)            = delete;
 	EnemyFactory& operator=(const EnemyFactory&) = delete;
