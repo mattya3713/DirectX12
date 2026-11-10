@@ -131,14 +131,10 @@ public:
 			}
 
 			// 重複InstanceName(空は除外対象外)は2体目以降を除外.
-			if (!spawn.InstanceName.empty())
+			if (!spawn.InstanceName.empty() && !used_names.insert(spawn.InstanceName).second)
 			{
-				if (used_names.contains(spawn.InstanceName))
-				{
-					add_issue("duplicate_instance_name");
-					continue;
-				}
-				used_names.insert(spawn.InstanceName);
+				add_issue("duplicate_instance_name");
+				continue;
 			}
 
 			EnemySpawnPlanEntry entry{};
