@@ -218,10 +218,10 @@ bool MeshObject::TryTransformBoneSegment(const Transform& OwnerPose, const Direc
 	if (!std::isfinite(det) || std::fabs(det) < 1e-8f) { return false; }
 	// モデル固有の正面補正は描画と同じものを使う.
 	const DirectX::XMMATRIX world{ GetMeshWorldTransform().GetMatrix() * inverse_owner * OwnerPose.GetMatrix() };
-	DirectX::XMFLOAT3 start{ Start };
-	DirectX::XMFLOAT3 end{ End };
-	DirectX::XMStoreFloat3(&start, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&start), world));
-	DirectX::XMStoreFloat3(&end, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&end), world));
+	DirectX::XMFLOAT3 start{};
+	DirectX::XMFLOAT3 end{};
+	DirectX::XMStoreFloat3(&start, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&Start), world));
+	DirectX::XMStoreFloat3(&end, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&End), world));
 	if (!std::isfinite(start.x) || !std::isfinite(start.y) || !std::isfinite(start.z) ||
 		!std::isfinite(end.x) || !std::isfinite(end.y) || !std::isfinite(end.z)) { return false; }
 	OutStart = start; OutEnd = end;
