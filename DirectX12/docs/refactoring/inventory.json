@@ -4213,7 +4213,8 @@
         "Unused RuntimeFormat dependency removed; main game and converter Debug/Release ClCompile passed",
         "API parameter documentation checked against conversion implementation; comment-stripped header unchanged",
         "Reproduced 64-byte PMX bone name silently becoming empty in real helper, then propagated WriteFixedString failure to the existing conversion error. RuntimeConverterPmxBoneNameTest passes Debug/Release for 63 and 64 bytes including multibyte input; isolated converter Debug ClCompile passes. Full PMX conversion not executed.",
-        "779308e8: synthetic one-vertex PMX passed through actual parser and ConvertPmx in optimized standalone executable: 63-byte name converted and read back unchanged from MSKN, 64-byte name returned the expected error. This is not coverage of real-world models or gameplay."
+        "779308e8: synthetic one-vertex PMX passed through actual parser and ConvertPmx in optimized standalone executable: 63-byte name converted and read back unchanged from MSKN, 64-byte name returned the expected error. This is not coverage of real-world models or gameplay.",
+        "Extended RuntimeConverterPmxBoneNameTest to generate synthetic PMX inputs and exercise ConvertPmx plus MSKN readback. Test runner passed Debug/Release; real assets and game playback remain untested."
       ],
       "commits": [
         "subject: モデル変換ツールのビルド確認を記録",
