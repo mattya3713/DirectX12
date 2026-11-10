@@ -49,9 +49,17 @@ int main()
 	if (guarded.GetSystemCount() != 0) { return 9; }
 	if (!guarded.GetSystemName(0).empty()) { return 13; }
 	ECS::World throws{};
-	throws.AddSystem("throw", [](ECS::World&, float) { throw std::runtime_error("test"); });
+	int throw_count{ 0 };
+	int after_throws{ 0 };
+	throws.AddSystem("throw", [&throw_count](ECS::World&, float) { if (throw_count++ == 0) { throw std::runtime_error("test"); } });
+	throws.AddSystem("after", [&after_throws](ECS::World&, float) { ++after_throws; });
 	try { throws.RunSystems(0.0f); return 10; }
 	catch (const std::runtime_error&) {}
+	// 例外で中断した実行では、以降のSystemは実行されない.
+	if (throw_count != 1 || after_throws != 0) { return 17; }
+	// 1度目だけ例外を送出し、2度目は両Systemが実行される.
+	throws.RunSystems(0.0f);
+	if (throw_count != 2 || after_throws != 1) { return 18; }
 	throws.Shutdown();
 	return 0;
 }
