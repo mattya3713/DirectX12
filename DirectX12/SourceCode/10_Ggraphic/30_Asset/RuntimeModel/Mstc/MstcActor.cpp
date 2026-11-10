@@ -14,8 +14,13 @@
 
 namespace {
 
-	// マテリアル定数(b2. HLSL側のMaterialとレイアウトを合わせる).
-	struct MstcMaterialConstantBuffer
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : 静的メッシュのマテリアル定数バッファ(b2).
+	**********************************************************************************/
+	// HLSL側のMaterialとレイアウトを合わせる.
+	struct MstcMaterialConstantBuffer final
 	{
 		DirectX::XMFLOAT4 Diffuse;             // rgb=拡散色, a=アルファ.
 		DirectX::XMFLOAT4 SpecularAmount;      // rgb=鏡面反射色, a=鏡面反射強度.
