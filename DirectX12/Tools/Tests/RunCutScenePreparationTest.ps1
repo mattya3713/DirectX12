@@ -10,6 +10,7 @@ $prefix = @'
 #include <string>
 #include <functional>
 #include <cmath>
+#include <limits>
 #include <cstdlib>
 #include <new>
 #include <utility>
@@ -28,7 +29,13 @@ int main(){
  static_assert(std::is_nothrow_move_assignable_v<std::vector<CutSceneTrack>> && std::is_nothrow_move_assignable_v<std::vector<bool>> && std::is_nothrow_move_assignable_v<std::string> && std::is_nothrow_move_assignable_v<std::function<void()>>);
  CutSceneEvent event{}; event.Tracks.resize(128,{2});event.Name=std::string(300,'n');event.TotalDuration=8;
  int failures=0; for(int step=0;step<3;++step){CutScenePlayer p{};p.m_Tracks.push_back({1});p.m_TrackStarted.push_back(true);p.m_EventName="old";p.m_TotalDuration=3;p.m_IsPlaying=true; bool caught=false;fail_after=step;try{p.PlayEvent(event,{},35);}catch(const std::bad_alloc&){caught=true;}fail_after=-1;if(!caught)continue;++failures;if(p.m_Tracks.size()!=1||p.m_Tracks[0].marker!=1||p.m_TrackStarted.size()!=1||!p.m_TrackStarted[0]||p.m_EventName!="old"||p.m_TotalDuration!=3||!p.m_IsPlaying)return 10+step; }
- if(failures!=3)return 19; CutScenePlayer p{}; if(!p.PlayEvent(event,{},35)||p.m_Tracks.size()!=128||p.m_EventName!=event.Name||p.m_TotalDuration!=8||!p.m_IsPlaying)return 20;return 0;}
+ if(failures!=3)return 19; CutScenePlayer p{}; if(!p.PlayEvent(event,{},35)||p.m_Tracks.size()!=128||p.m_EventName!=event.Name||p.m_TotalDuration!=8||!p.m_IsPlaying)return 20;
+ for(float invalid : {std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()}) {
+  event.TotalDuration=invalid;event.Name="invalid";
+  if(p.PlayEvent(event,{},35))return 21;
+  if(p.m_TotalDuration!=8||p.m_EventName=="invalid"||!p.m_IsPlaying)return 22;
+ }
+ return 0;}
 
 '@
 $temp = Join-Path $env:TEMP ('senzan-cutscene-prepare-' + [guid]::NewGuid().ToString('N'))

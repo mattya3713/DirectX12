@@ -31,7 +31,7 @@ public:
 
 	/**********************************************************
 	* @brief     : カットシーンデータを直接再生する.
-	* @param[in] : Event            再生するデータ.
+	* @param[in] : Event            再生するデータ. 再生時間は有限値.
 	* @param[in] : OnFinished       再生完了時の処理.
 	* @param[in] : CameraFovDegrees カメラの視野角(度).
 	* @return    : bool             再生を開始できた場合はtrue.

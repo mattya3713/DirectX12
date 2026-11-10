@@ -49,7 +49,8 @@ bool CutScenePlayer::Play(const std::string& CutSceneName, std::function<void()>
 // カットシーンデータを直接再生.
 bool CutScenePlayer::PlayEvent(const CutSceneEvent& Event, std::function<void()> OnFinished, float CameraFovDegrees)
 {
-	if (Event.Tracks.empty() || !std::isfinite(CameraFovDegrees) || CameraFovDegrees <= 0.0f || CameraFovDegrees >= 180.0f) { return false; }
+	if (Event.Tracks.empty() || !std::isfinite(Event.TotalDuration) ||
+		!std::isfinite(CameraFovDegrees) || CameraFovDegrees <= 0.0f || CameraFovDegrees >= 180.0f) { return false; }
 
 	// 再生用のコピーを時刻順にする.
 	std::vector<CutSceneTrack> tracks{ Event.Tracks };
