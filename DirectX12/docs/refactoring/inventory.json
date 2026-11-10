@@ -2787,6 +2787,7 @@
         "XInput"
       ],
       "verification": [
+        "2026-11-10: Windows min macro collision fixed without changing clamp calculation; VirtualPad replay passes without NOMINMAX in Debug and optimized builds; extracted clamp test passes Debug/Release. Hardware not tested.",
         "Corrected misleading release and stick normalization comments and documented private two-argument functions; declarations unchanged.",
         "Reordered thumb getters to match declarations; 12 function bodies unchanged and axis, clamp and direction tests passed in Debug/Release.",
         "Documented two-argument direction checks and actual squared-magnitude dead-zone comparison; comment-only comparison and BOM passed.",
@@ -2799,7 +2800,7 @@
         "Reviewed button conversion and VirtualPad default sentinel; None and Max now return no input without indexing outside table; bounds test and Debug/Release ClCompile passed",
         "Added required Windows include and explicit constructor; controller bounds test passed without forced include, Debug/Release ClCompile passed"
       ],
-      "commits": [],
+      "commits": ["1b584174"],
       "exceptions": [
         "Vibration timer does not restart on repeated requests or clear immediately on explicit stop; intended timing unclear. No production SetVibration caller found; physical vibration untested.",
         "IsLStickActive/IsRStickActive compare squared magnitude directly with DeadZone; retained current behavior pending intended threshold semantics; no production caller found.",
