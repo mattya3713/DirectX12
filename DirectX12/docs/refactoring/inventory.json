@@ -723,18 +723,8 @@
       "reviewed_classes": [
         "PlayerState::DodgeExecute"
       ],
-      "verification": [
-        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player reference rebuilt",
-        "All 8 method bodies unchanged after comment/whitespace removal; helpers reordered to header order",
-        "2 explicit header defaults and 3 implicit buffer defaults preserved in constructor; member order unchanged",
-        "Corrected misleading capsule-center and distance-based completion comments against actual XZ test/time exit code",
-        "Existing author/date preserved, State pattern and literal GetStateID noexcept verified",
-        "Inherited copy prohibition, final/explicit and virtual destruction already correct",
-        "UTF-8 BOM on both files and git diff --check passed; full link/runtime not verified"
-      ],
-      "commits": [
-        "10561f7"
-      ],
+      "verification": ["Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player reference rebuilt", "All 8 method bodies unchanged after comment/whitespace removal; helpers reordered to header order", "2 explicit header defaults and 3 implicit buffer defaults preserved in constructor; member order unchanged", "Corrected misleading capsule-center and distance-based completion comments against actual XZ test/time exit code", "Existing author/date preserved, State pattern and literal GetStateID noexcept verified", "Inherited copy prohibition, final/explicit and virtual destruction already correct", "UTF-8 BOM on both files and git diff --check passed; full link/runtime not verified", "Four identical input-buffer clearing sequences consolidated; helper expansion matches previous implementation, buffer Debug test and isolated Debug/Release ClCompile passed. Runtime and link unverified."],
+      "commits": ["10561f7", "9d1b174f"],
       "exceptions": [
         "m_TraveledDistance remains write-only record; retained to avoid unrelated layout/behavior changes",
         "Double-precision movement threshold 1e-4 retained; substituting float INPUT_EPSILON_SQ would change boundary",
