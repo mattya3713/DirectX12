@@ -58,6 +58,10 @@ public:
 	{
 	}
 
+	// カタログを非所有参照するため、一時オブジェクトからは構築しない.
+	PooledEnemyFactory(const EnemyDefinitionCatalog&&, size_t MaxActive = 32) = delete;
+	PooledEnemyFactory(EnemyDefinitionCatalog&&, size_t MaxActive = 32)       = delete;
+
 	PooledEnemyFactory(const PooledEnemyFactory&)            = delete;
 	PooledEnemyFactory& operator=(const PooledEnemyFactory&) = delete;
 
