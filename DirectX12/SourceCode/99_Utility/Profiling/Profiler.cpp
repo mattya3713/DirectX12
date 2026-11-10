@@ -16,13 +16,16 @@
 #include <psapi.h>
 
 namespace {
-	// GPUスコープの割当(ラベル→タイムスタンプ開始インデックス).
-	// インデックスは開始/終了の2つ組で割り当てる(0-1, 2-3, ...).
-	struct GpuScope
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : GPU計測ラベルに対応する開始・終了クエリ.
+	**********************************************************************************/
+	struct GpuScope final
 	{
-		std::string Label;
-		UINT        StartIndex = 0;
-		UINT        EndIndex   = 0;
+		std::string Label;          // 計測区間名.
+		UINT        StartIndex = 0; // 開始タイムスタンプのインデックス.
+		UINT        EndIndex   = 0; // 終了タイムスタンプのインデックス.
 	};
 
 	std::map<std::string, UINT>& GpuSlotTable()
@@ -614,6 +617,7 @@ void Profiler::GpuBegin(const char* pLabel)
 	{
 		auto& scopes = GpuScopes();
 		if (scopes.size() >= kMaxGpuPairs) { return; } // スロット使い切り.
+		// 開始・終了の2つを1組として割り当てる.
 		start_index = static_cast<UINT>(scopes.size()) * 2u;
 		table.emplace(pLabel, static_cast<UINT>(scopes.size()));
 		scopes.push_back({ pLabel, start_index, start_index + 1 });
