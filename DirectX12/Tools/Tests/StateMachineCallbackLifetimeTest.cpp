@@ -12,15 +12,29 @@ class NextState final : public StateBase<Owner> {
 public:
     explicit NextState(Owner* pOwner) : StateBase{pOwner} {}
 };
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/10.
+* @brief     : 遷移不可の状態で各コールバックを数えるテスト用ステート.
+* @pattern   : State.
+**********************************************************************************/
 class PassiveState final : public StateBase<Owner> {
 public:
-    PassiveState(Owner* pOwner, int& Calls) : StateBase{pOwner}, calls_{Calls} {}
+    /**********************************************************
+    * @brief     : 初期化.
+    * @param[in] : pOwner 所有者.
+    * @param[in] : Calls  コールバックの呼び出し回数.
+    **********************************************************/
+    PassiveState(Owner* pOwner, int& Calls)
+        : StateBase{ pOwner }
+        , m_Calls{ Calls }
+    {}
     bool CanChangeState() const override { return false; }
-    void Update() override { ++calls_; }
-    void LateUpdate() override { ++calls_; }
-    void Draw() override { ++calls_; }
+    void Update() override { ++m_Calls; }
+    void LateUpdate() override { ++m_Calls; }
+    void Draw() override { ++m_Calls; }
 private:
-    int& calls_;
+    int& m_Calls; // 呼び出し回数への参照.
 };
 class TransitionState final : public StateBase<Owner> {
 public:
