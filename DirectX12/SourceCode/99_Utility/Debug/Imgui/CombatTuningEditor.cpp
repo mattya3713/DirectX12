@@ -44,31 +44,31 @@ namespace {
 
 // 初期化.
 CombatTuningEditor::CombatTuningEditor()
-	: m_PresetName                 { "tuning" }
-	, m_WasLoadedFromMissingFile   { false }
-	, m_HasFeelBaseline            { false }
-	, m_FeelBaseAttackSpeed        { 1.0f }
-	, m_FeelBaseRushRatio          { 1.0f }
-	, m_FeelBaseHitStopScale       { 0.05f }
-	, m_FeelBaseHitStopDuration    { 0.08f }
-	, m_FeelTrialName              {}
-	, m_InvalidInputLog            {}
-	, m_WasSaveBlocked             { false }
-	, m_WasSaveFailed              { false }
-	, m_bOpen                      { false }
+	: m_PresetName               { "tuning" }
+	, m_WasLoadedFromMissingFile { false }
+	, m_HasFeelBaseline          { false }
+	, m_FeelBaseAttackSpeed      { 1.0f }
+	, m_FeelBaseRushRatio        { 1.0f }
+	, m_FeelBaseHitStopScale     { 0.05f }
+	, m_FeelBaseHitStopDuration  { 0.08f }
+	, m_FeelTrialName            {}
+	, m_InvalidInputLog          {}
+	, m_WasSaveBlocked           { false }
+	, m_WasSaveFailed            { false }
+	, m_bOpen                    { false }
 {
 }
 
+// 毎フレームの調整UI描画.
 void CombatTuningEditor::Draw()
 {
 	if (!m_bOpen) { return; }
 	ImGui::SetNextWindowPos(ImVec2(520.0f, 20.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(420.0f, 640.0f), ImGuiCond_FirstUseEver);
-	// ウィンドウタイトルはローカライゼーション経由(lang ja/enで切替デモ).
+	// ウィンドウタイトルはローカライゼーション経由.
 	if (!ImGui::Begin(LocalizationTable::Instance().GetText("combat_tuning.title").c_str(), &m_bOpen)) { ImGui::End(); return; }
 
-	// スライダーの直接入力(Ctrl+クリック等)で混入した負値/NaN/範囲外の値を毎フレーム検査する.
-	// 弾いた項目は表示に残しつつ実値はその場で丸めるため、ゲーム参照中・保存先とも不正値は載らない.
+	// 直接入力の不正値を毎フレーム検査し、指摘を残して実値を丸める.
 	const CombatTuningValidationReport input_check = CombatTuningRules::Validate(CombatTuning::Get());
 	if (!input_check.IsClean())
 	{
@@ -89,7 +89,6 @@ void CombatTuningEditor::Draw()
 		ImGuiManager::Text(m_InvalidInputLog.c_str());
 	}
 
-	// ----- プリセット操作 -----
 	// 通常のリセットは比較の退避を捨てる(古い基準を戻さない).
 	if (ImGui::Button(IMGUI_JP("既定値へリセット"))) {
 		CombatTuning::ResetToDefaults();
@@ -219,25 +218,21 @@ void CombatTuningEditor::Draw()
 
 	ImGui::Separator();
 
-	// ----- Player攻撃(コンボ) -----
 	if (ImGui::CollapsingHeader(IMGUI_JP("Player: コンボ"), ImGuiTreeNodeFlags_DefaultOpen))
 	{
 		DrawFieldGroup(CombatTuningRules::PlayerCombo());
 	}
 
-	// ----- Player防御 -----
 	if (ImGui::CollapsingHeader(IMGUI_JP("Player: パリィ/回避")))
 	{
 		DrawFieldGroup(CombatTuningRules::ParryDodge());
 	}
 
-	// ----- 演出 -----
 	if (ImGui::CollapsingHeader(IMGUI_JP("ヒットストップ/スロー")))
 	{
 		DrawFieldGroup(CombatTuningRules::HitStopSlow());
 	}
 
-	// ----- Boss攻撃 -----
 	DrawBossAttack(IMGUI_JP("Boss: 攻撃1(boss_attack1)"), CombatTuningRules::BossAttack1());
 
 	DrawBossAttack(IMGUI_JP("Boss: 攻撃2(boss_attack2)"), CombatTuningRules::BossAttack2());

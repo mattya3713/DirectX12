@@ -18,7 +18,11 @@ struct CombatTuningIssue
 	std::string Message;
 };
 
-// 検証レポート(問題0件ならIsClean()).
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 検証結果のまとめ.
+**********************************************************************************/
 struct CombatTuningValidationReport
 {
 	std::vector<CombatTuningIssue> Issues;
@@ -33,7 +37,11 @@ struct CombatTuningValidationReport
 	size_t WarningCount() const noexcept { return Issues.size() - ErrorCount(); }
 };
 
-// 項目1つ分の範囲定義. スライダー表示と検証/補正の両方から参照する単一の情報源.
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 項目1つ分の範囲定義. スライダー表示と検証/補正の単一の情報源.
+**********************************************************************************/
 struct CombatTuningFieldRule
 {
 	const char*               Label; // スライダー表示名(ImGuiManager経由でUTF-8へ変換される).
@@ -42,7 +50,7 @@ struct CombatTuningFieldRule
 	float                     Max;
 };
 
-// 検証・補正ロジック. UIに依存しないヘッダオンリー実装(スタンドアロンテストからも叩ける).
+// 検証・補正ロジック(UIに依存しない).
 namespace CombatTuningRules {
 
 	// セクション別の項目テーブル(UIの描画順=テーブル順). 範囲は従来のスライダー値と同一.
