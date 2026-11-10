@@ -33,6 +33,9 @@ namespace ECS {
 
 			if (m_FreeIndices.empty())
 			{
+				// 無効なIndexに達したら生成を中断する.
+				if (m_Generations.size() >= kInvalidIndex) { throw std::length_error("Too many entities"); }
+
 				index = static_cast<std::uint32_t>(m_Generations.size());
 				m_Generations.push_back(generation);
 			}
