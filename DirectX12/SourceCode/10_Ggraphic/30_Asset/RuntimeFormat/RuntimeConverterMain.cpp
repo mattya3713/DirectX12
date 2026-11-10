@@ -73,15 +73,15 @@ namespace {
 		{
 			return files;
 		}
+		std::string expected_extension{ Extension };
+		std::transform(expected_extension.begin(), expected_extension.end(), expected_extension.begin(), [](unsigned char Character) {
+			return static_cast<char>(std::tolower(Character));
+		});
 		for (const std::filesystem::directory_entry& entry : std::filesystem::recursive_directory_iterator(
 			Directory, std::filesystem::directory_options::skip_permission_denied, error))
 		{
 			std::string actual_extension = entry.path().extension().string();
-			std::string expected_extension = Extension;
 			std::transform(actual_extension.begin(), actual_extension.end(), actual_extension.begin(), [](unsigned char Character) {
-				return static_cast<char>(std::tolower(Character));
-			});
-			std::transform(expected_extension.begin(), expected_extension.end(), expected_extension.begin(), [](unsigned char Character) {
 				return static_cast<char>(std::tolower(Character));
 			});
 			if (entry.is_regular_file(error) && actual_extension == expected_extension)
