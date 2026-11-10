@@ -92,11 +92,16 @@ namespace ECS {
 		}
 
 	private:
-		struct Entry
+		/**********************************************************************************
+		* @author    : mattya3713.
+		* @date      : 2026/08/23.
+		* @brief     : 登録されたSystemの実行情報.
+		**********************************************************************************/
+		struct Entry final
 		{
-			std::string                     Name;
-			SystemFn                        System;
-			std::chrono::duration<float>    LastExecutionSeconds{};
+			std::string Name;   // System名.
+			SystemFn    System; // 登録された実行処理.
+			std::chrono::duration<float> LastExecutionSeconds{}; // 最終実行時間(秒).
 		};
 
 		std::vector<Entry> m_Systems;
