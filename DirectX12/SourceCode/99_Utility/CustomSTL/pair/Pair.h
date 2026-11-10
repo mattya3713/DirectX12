@@ -4,6 +4,7 @@
 #include <cassert>
 #include <tuple>
 #include <cstddef> // nullptr_t.
+#include <type_traits>
 
 namespace MyPair {
 
@@ -19,7 +20,7 @@ namespace MyPair {
 
     public:
         constexpr pair() = default;
-        constexpr pair(T1 a, T2 b) : m_pr(a, b) {}
+        constexpr pair(T1 a, T2 b) : m_pr(ForwardValue<T1>(a), ForwardValue<T2>(b)) {}
         constexpr explicit pair(std::pair<T1, T2> pr_) : m_pr(std::move(pr_)) {}
 
         // [0] を意味する特殊型.
@@ -73,6 +74,13 @@ namespace MyPair {
             static_assert(I < 2, "Index out of bounds for pair");
             if constexpr (I == 0) { return (m_pr.first); }
             else { return (m_pr.second); }
+        }
+    private:
+        // コピーできない値はムーブし、参照と従来のコピー可能な値はそのまま渡す.
+        template<typename T>
+        static constexpr decltype(auto) ForwardValue(T& Value) noexcept {
+            if constexpr (std::is_reference_v<T> || std::is_copy_constructible_v<T>) { return (Value); }
+            else { return std::move(Value); }
         }
     };
 
