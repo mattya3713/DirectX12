@@ -1,4 +1,4 @@
-﻿#include <cassert>
+﻿#include <cstdio>
 #include <cmath>
 #include <cstdlib>
 #if defined(_DEBUG)
@@ -14,6 +14,13 @@
 
 namespace
 {
+	#define TEST_CHECK(condition) \
+		do { \
+			if (!(condition)) { \
+				std::fprintf(stderr, "EnemySpawnPlannerTest: check failed at line %d: %s\n", __LINE__, #condition); \
+				return 1; \
+			} \
+		} while (false)
 
 	// 配置1件分の入力を簡潔に組むための補助.
 	LevelEnemySpawnDesc MakeSpawn(const std::string& DefinitionId, const std::string& InstanceName,
@@ -56,13 +63,13 @@ int main(int argc, char** argv)
 {"Id":"broken","DisplayName":"Broken","MaxHP":0.0}
 ])";
 	}
-	assert(std::filesystem::exists(file));
+	TEST_CHECK(std::filesystem::exists(file));
 
 	EnemyDefinitionCatalog catalog{};
-	assert(catalog.Load(file));
-	assert(catalog.GetSize() == 2); // 不正定義はLoad時に除外される.
-	assert(catalog.Find("goblin") != nullptr && catalog.Find("brute") != nullptr);
-	assert(catalog.Find("broken") == nullptr);
+	TEST_CHECK(catalog.Load(file));
+	TEST_CHECK(catalog.GetSize() == 2); // 不正定義はLoad時に除外される.
+	TEST_CHECK(catalog.Find("goblin") != nullptr && catalog.Find("brute") != nullptr);
+	TEST_CHECK(catalog.Find("broken") == nullptr);
 
 	const EnemyDefinition* goblin = catalog.Find("goblin");
 	const EnemyDefinition* brute  = catalog.Find("brute");
@@ -84,56 +91,56 @@ int main(int argc, char** argv)
 	const EnemySpawnPlan plan = planner.Plan(spawns);
 
 	// 正常系はLevel順序を保ち、除外系はIssuesへ理由付きで残る.
-	assert(plan.Count() == 4);
-	assert(!plan.Empty());
-	assert(plan.Issues.size() == 4);
+	TEST_CHECK(plan.Count() == 4);
+	TEST_CHECK(!plan.Empty());
+	TEST_CHECK(plan.Issues.size() == 4);
 
 	// 生成順序と参照先.
-	assert(plan.Entries[0].SourceIndex == 0 && plan.Entries[0].Definition == goblin);
-	assert(plan.Entries[1].SourceIndex == 4 && plan.Entries[1].Definition == brute);
-	assert(plan.Entries[2].SourceIndex == 5 && plan.Entries[2].Definition == brute);
-	assert(plan.Entries[3].SourceIndex == 7 && plan.Entries[3].Definition == goblin);
+	TEST_CHECK(plan.Entries[0].SourceIndex == 0 && plan.Entries[0].Definition == goblin);
+	TEST_CHECK(plan.Entries[1].SourceIndex == 4 && plan.Entries[1].Definition == brute);
+	TEST_CHECK(plan.Entries[2].SourceIndex == 5 && plan.Entries[2].Definition == brute);
+	TEST_CHECK(plan.Entries[3].SourceIndex == 7 && plan.Entries[3].Definition == goblin);
 
 	// 除外理由と元の配置番号.
-	assert(plan.Issues[0].SourceIndex == 1 && plan.Issues[0].DefinitionId == "unknown" &&
+	TEST_CHECK(plan.Issues[0].SourceIndex == 1 && plan.Issues[0].DefinitionId == "unknown" &&
 		plan.Issues[0].Reason == "unknown_definition");
-	assert(plan.Issues[1].SourceIndex == 2 && plan.Issues[1].DefinitionId == "goblin" &&
+	TEST_CHECK(plan.Issues[1].SourceIndex == 2 && plan.Issues[1].DefinitionId == "goblin" &&
 		plan.Issues[1].Reason == "invalid_transform");
-	assert(plan.Issues[2].SourceIndex == 3 && plan.Issues[2].DefinitionId == "goblin" &&
+	TEST_CHECK(plan.Issues[2].SourceIndex == 3 && plan.Issues[2].DefinitionId == "goblin" &&
 		plan.Issues[2].Reason == "duplicate_instance_name");
-	assert(plan.Issues[3].SourceIndex == 6 && plan.Issues[3].DefinitionId == "unknown" &&
+	TEST_CHECK(plan.Issues[3].SourceIndex == 6 && plan.Issues[3].DefinitionId == "unknown" &&
 		plan.Issues[3].Reason == "unknown_definition");
 
 	// 同名2件目は除外、空名は重複扱いせず2件とも採用.
-	assert(plan.Entries[0].InstanceName == "alpha");
-	assert(plan.Entries[1].InstanceName.empty() && plan.Entries[2].InstanceName.empty());
+	TEST_CHECK(plan.Entries[0].InstanceName == "alpha");
+	TEST_CHECK(plan.Entries[1].InstanceName.empty() && plan.Entries[2].InstanceName.empty());
 	// 最初に無効(未知ID)だった名前は消費されず、後から使える.
-	assert(plan.Entries[3].InstanceName == "beta");
+	TEST_CHECK(plan.Entries[3].InstanceName == "beta");
 
 	// 位置・角度(度→ラジアン)・拡大率の変換.
 	constexpr float DEG_TO_RAD = 3.14159265358979f / 180.0f;
 	const EnemySpawnPlanEntry& first = plan.Entries[0];
-	assert(NearlyEqual(first.Transform.Position.x, 1.0f) &&
+	TEST_CHECK(NearlyEqual(first.Transform.Position.x, 1.0f) &&
 		NearlyEqual(first.Transform.Position.y, 2.0f) &&
 		NearlyEqual(first.Transform.Position.z, 3.0f));
-	assert(NearlyEqual(first.Transform.Rotation.x, 90.0f * DEG_TO_RAD) &&
+	TEST_CHECK(NearlyEqual(first.Transform.Rotation.x, 90.0f * DEG_TO_RAD) &&
 		NearlyEqual(first.Transform.Rotation.y, 180.0f * DEG_TO_RAD) &&
 		NearlyEqual(first.Transform.Rotation.z, 270.0f * DEG_TO_RAD));
-	assert(NearlyEqual(first.Transform.Scale.x, 2.0f) &&
+	TEST_CHECK(NearlyEqual(first.Transform.Scale.x, 2.0f) &&
 		NearlyEqual(first.Transform.Scale.y, 2.0f) &&
 		NearlyEqual(first.Transform.Scale.z, 2.0f));
 
 	const EnemySpawnPlanEntry& last = plan.Entries[3];
-	assert(NearlyEqual(last.Transform.Position.x, 13.0f) &&
+	TEST_CHECK(NearlyEqual(last.Transform.Position.x, 13.0f) &&
 		NearlyEqual(last.Transform.Position.y, 14.0f) &&
 		NearlyEqual(last.Transform.Position.z, 15.0f));
-	assert(NearlyEqual(last.Transform.Rotation.y, 90.0f * DEG_TO_RAD) &&
+	TEST_CHECK(NearlyEqual(last.Transform.Rotation.y, 90.0f * DEG_TO_RAD) &&
 		NearlyEqual(last.Transform.Rotation.x, 0.0f) &&
 		NearlyEqual(last.Transform.Rotation.z, 0.0f));
 
 	// 空の入力では生成予定も除外情報も空.
 	const EnemySpawnPlan empty_plan = planner.Plan({});
-	assert(empty_plan.Empty() && empty_plan.Issues.empty());
+	TEST_CHECK(empty_plan.Empty() && empty_plan.Issues.empty());
 
 	std::filesystem::remove(file);
 	return 0;
