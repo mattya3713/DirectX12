@@ -166,6 +166,10 @@ private:
 			m_Entries.clear(); // 変換失敗時は部分構築の状態を残さない.
 			return false;
 		}
+		catch (...) {
+			m_Entries.clear(); // 他の例外でも部分構築の状態を残さない.
+			throw;
+		}
 
 		return false;
 	}
