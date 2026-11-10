@@ -179,6 +179,9 @@ namespace PlayerState {
 		// 入力受付と攻撃終了に応じて遷移.
 		void UpdateComboTransition(PlayerState::eID NextState);
 
+		// 防御入力を確認してから遷移を更新.
+		void UpdateComboWithDefense(PlayerState::eID NextState);
+
 		// 回避・パリィへ切り替えたらtrueを返す.
 		bool TryCancelToDefense();
 

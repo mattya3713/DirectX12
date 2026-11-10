@@ -28,12 +28,7 @@ void AttackCombo_1::Enter()
 // 防御入力と次段への遷移を更新.
 void AttackCombo_1::Update()
 {
-	// 防御へ抜けた後は旧攻撃の判定/コンボを走らせない.
-	if (TryCancelToDefense()) { return; }
-
-	Combat::Update();
-
-	UpdateComboTransition(PlayerState::eID::AttackCombo_2);
+	UpdateComboWithDefense(PlayerState::eID::AttackCombo_2);
 }
 
 } // namespace PlayerState
