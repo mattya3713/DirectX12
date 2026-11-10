@@ -5411,8 +5411,8 @@
       "discovery": "MyEasing declarations and dependent Easing.inl; boss movement, camera and cutscene callers identified",
       "status": "in_progress",
       "reviewed_classes": ["MyEasing declarations"],
-      "verification": ["Header comments compared with prior code; local initializer normalization compared with prior implementation", "Condensed 31 descriptions and documented definitions; comments stripped from both files match previous code and BOM checked.", "Debug/Release x64 ClCompile and standalone continuity test for 31 easing types passed; boss root motion regression passed; game link and runtime not verified"],
-      "commits": ["subject: イージング関数の宣言コメントを整理", "subject: イージングの境界と連続性を修正", "subject: イージングの初期化と説明を整理"],
+      "verification": ["Header comments compared with prior code; local initializer normalization compared with prior implementation", "Condensed 31 descriptions and documented definitions; comments stripped from both files match previous code and BOM checked.", "Debug/Release x64 ClCompile and standalone continuity test for 31 easing types passed; boss root motion regression passed; game link and runtime not verified", "Switch formatting preserves all non-whitespace bytes; existing continuity, scaling and reversal tests passed Debug/Release and isolated dependent ClCompile passed. Invalid zero duration and runtime remain unverified."],
+      "commits": ["subject: イージング関数の宣言コメントを整理", "subject: イージングの境界と連続性を修正", "subject: イージングの初期化と説明を整理", "de34fb88"],
       "exceptions": ["Remaining implementation formatting and detailed numerical review still in progress", "Boss attack uses a separate corrected InOutBack path; checked Data JSON has no literal Easing values 12, 21, 24, 27, 28 or 30, but runtime-selected or user-authored cutscenes may change", "Zero duration is divided by zero in the formulas; keyframe camera skips nonpositive durations, cutscene playback substitutes 1, and normal parry uses 0.35 seconds plus nonnegative clamped tuning; direct invalid calls remain unguarded", "Enum values are used by saved cutscene data and editor; underlying type and ordering retained"]
     },
     {
