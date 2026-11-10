@@ -12,16 +12,16 @@
 **********************************************************************************/
 struct LegacyBossRootMotion final
 {
-	/**
-	 * @brief 更新区間中の移動量を求める.
-	 * @param PreviousElapsed : 更新前の経過時間(秒).
-	 * @param Elapsed         : 更新後の経過時間(秒).
-	 * @param Start           : 移動開始時刻(秒).
-	 * @param Duration        : 移動にかかる時間(秒).
-	 * @param Distance        : 移動距離.
-	 * @param Easing          : 移動の補間方法.
-	 * @return 更新区間中の移動量. 入力が無効な場合は0.
-	 */
+	/**********************************************************
+	* @brief     : 更新区間中の移動量を求める.
+	* @param[in] : PreviousElapsed 更新前の経過時間(秒).
+	* @param[in] : Elapsed         更新後の経過時間(秒).
+	* @param[in] : Start           移動開始時刻(秒).
+	* @param[in] : Duration        移動にかかる時間(秒).
+	* @param[in] : Distance        移動距離.
+	* @param[in] : Easing          移動の補間方法.
+	* @return    : 更新区間中の移動量. 入力が無効な場合は0.
+	**********************************************************/
 	static float Delta(float PreviousElapsed, float Elapsed, float Start, float Duration,
 		float Distance, MyEasing::Type Easing) noexcept
 	{
