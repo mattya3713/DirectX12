@@ -6528,9 +6528,23 @@
       "discovery": "Clamp and DecreaseToValue templates; implementation in Math.inl",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Signed integer clamp supports valid nonnegative bounds; Debug/Release signed boundary and float tests and dependent ClCompile passed", "Standalone include and two-translation-unit float tests passed Debug/Release; dependent Debug/Release ClCompile passed before signed clamp change", "Math.h comments updated without changing declarations; standalone MathClampTest compiled and passed in Debug and Release with warnings treated as errors", "Existing signed DecreaseToValue boundary fix and normal cases passed standalone MSVC Debug/Release on 2026-11-10; negative Amount overflow and game runtime not verified."],
-      "commits": ["subject: 符号付き整数の絶対値クランプを修正", "subject: 共通数値関数の依存と宣言を整理", "subject: 数値関数のヘッダーコメントを整理", "9045515e"],
-      "exceptions": ["Unsigned absolute clamp remains unsupported; game runtime not verified", "Negative Amount may overflow near signed limits; previous positive Amount distance overflow fixed in 9045515e. Game runtime unverified."]
+      "verification": [
+        "Signed integer clamp supports valid nonnegative bounds; Debug/Release signed boundary and float tests and dependent ClCompile passed",
+        "Standalone include and two-translation-unit float tests passed Debug/Release; dependent Debug/Release ClCompile passed before signed clamp change",
+        "Math.h comments updated without changing declarations; standalone MathClampTest compiled and passed in Debug and Release with warnings treated as errors",
+        "Existing signed DecreaseToValue boundary fix and normal cases passed standalone MSVC Debug/Release on 2026-11-10; negative Amount overflow and game runtime not verified.",
+        "現行MathDecreaseToValueTestをDebug/Releaseで再ビルド・実行成功。正の変化量の距離計算は9045515eで修正済み。"
+      ],
+      "commits": [
+        "subject: 符号付き整数の絶対値クランプを修正",
+        "subject: 共通数値関数の依存と宣言を整理",
+        "subject: 数値関数のヘッダーコメントを整理",
+        "9045515e"
+      ],
+      "exceptions": [
+        "Unsigned absolute clamp remains unsupported; game runtime not verified",
+        "Negative Amount may overflow near signed limits; previous positive Amount distance overflow fixed in 9045515e. Game runtime unverified."
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Math/Random/Random.h",
