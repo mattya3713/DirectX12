@@ -106,7 +106,7 @@ namespace {
 		return std::sqrtf(dx * dx + dy * dy);
 	}
 
-	// マウス位置を通るワールドレイの近端・遠端を求める(不正なビューポート・行列ならfalse).
+	// マウス位置を通るワールドレイの近端・遠端を求める.
 	bool BuildMouseRayEnds(const DirectX::XMFLOAT2& Mouse, const DirectX::XMMATRIX& ViewProj, const D3D12_VIEWPORT& Viewport, DirectX::XMFLOAT3& RayNear, DirectX::XMFLOAT3& RayFar) noexcept
 	{
 		if (Viewport.Width <= 0.0f || Viewport.Height <= 0.0f) { return false; }
@@ -186,6 +186,7 @@ LevelEditor::LevelEditor()
 	LoadSelected(); // 既存JSONがあればその内容で上書きする.
 }
 
+// レベル確定時の通知先を設定する.
 void LevelEditor::SetOnLevelChanged(std::function<void(const std::filesystem::path&)> Callback)
 {
 	if (Callback)
@@ -199,6 +200,7 @@ void LevelEditor::SetOnLevelChanged(std::function<void(const std::filesystem::pa
 	}
 }
 
+// カメラフォーカスの通知先を設定する.
 void LevelEditor::SetOnFocusRequested(std::function<void(const DirectX::XMFLOAT3&)> Callback)
 {
 	if (Callback)
@@ -212,6 +214,7 @@ void LevelEditor::SetOnFocusRequested(std::function<void(const DirectX::XMFLOAT3
 	}
 }
 
+// 選択中の位置を取得する.
 DirectX::XMFLOAT3* LevelEditor::GetSelectedPosition()
 {
 	switch (m_SelectedType)
@@ -231,6 +234,7 @@ DirectX::XMFLOAT3* LevelEditor::GetSelectedPosition()
 	}
 }
 
+// 選択中の項目を削除する.
 void LevelEditor::DeleteSelected()
 {
 	switch (m_SelectedType)
@@ -255,6 +259,7 @@ void LevelEditor::DeleteSelected()
 	}
 }
 
+// 選択中の項目を複製する.
 void LevelEditor::DuplicateSelected()
 {
 	switch (m_SelectedType)
@@ -276,6 +281,7 @@ void LevelEditor::DuplicateSelected()
 	}
 }
 
+// 移動ギズモを操作・描画する.
 void LevelEditor::UpdateGizmo()
 {
 	DirectX::XMFLOAT3* p_position = GetSelectedPosition();
@@ -418,6 +424,7 @@ void LevelEditor::UpdateGizmo()
 	}
 }
 
+// エディターを表示する.
 void LevelEditor::Draw()
 {
 	if (!m_bOpen) { return; }
@@ -438,6 +445,7 @@ void LevelEditor::Draw()
 	DrawInspectorPanel();
 }
 
+// 配置一覧と保存操作を表示する.
 void LevelEditor::DrawHierarchyPanel()
 {
 	if (!m_bOpen) { return; }
@@ -593,6 +601,7 @@ void LevelEditor::DrawHierarchyPanel()
 	ImGui::End();
 }
 
+// 選択中の項目を編集する.
 void LevelEditor::DrawInspectorPanel()
 {
 	if (!m_bOpen) { return; }
@@ -683,6 +692,7 @@ void LevelEditor::DrawInspectorPanel()
 	ImGui::End();
 }
 
+// 選択中のレベルを検証する.
 void LevelEditor::RunLint()
 {
 	LevelLint::Options options{};
@@ -699,6 +709,7 @@ void LevelEditor::RunLint()
 	}
 }
 
+// レベルファイルの一覧を更新する.
 void LevelEditor::ScanFiles()
 {
 	namespace fs = std::filesystem;
@@ -730,6 +741,7 @@ void LevelEditor::ScanFiles()
 	m_SelectedPath = directory / m_SelectedFile;
 }
 
+// 配置可能なモデルの一覧を更新する.
 void LevelEditor::ScanMstcFiles()
 {
 	namespace fs = std::filesystem;
@@ -749,6 +761,7 @@ void LevelEditor::ScanMstcFiles()
 	std::sort(m_MstcFileNames.begin(), m_MstcFileNames.end());
 }
 
+// 敵定義の一覧を更新する.
 void LevelEditor::ScanEnemyDefinitions()
 {
 	// カタログをJSONから再読込し、コンボ候補のID一覧を更新する.
@@ -757,6 +770,7 @@ void LevelEditor::ScanEnemyDefinitions()
 	std::sort(m_CatalogIds.begin(), m_CatalogIds.end());
 }
 
+// 選択中のレベルを読み込む.
 void LevelEditor::LoadSelected()
 {
 	if (m_SelectedFile.empty()) { return; }
@@ -781,6 +795,7 @@ void LevelEditor::LoadSelected()
 	RunLint();
 }
 
+// 編集中のレベルを保存する.
 bool LevelEditor::SaveSelected()
 {
 	if (m_SelectedFile.empty()) { return false; }
@@ -809,6 +824,7 @@ bool LevelEditor::SaveSelected()
 	return saved;
 }
 
+// レベルJSONを読み込む.
 LevelDesc LevelEditor::LoadLevelJson(const std::filesystem::path& Path)
 {
 	return LevelData::LoadFromFile(Path);
