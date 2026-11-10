@@ -6254,7 +6254,7 @@
         "HealthSystem"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "HealthSystem"
       ],
@@ -6266,7 +6266,8 @@
         "HealthSystemBoundsTest /MDd /W4 /WX passed for NaN and infinity, finite damage and callbacks; Debug/Release x64 ClCompile passed",
         "Optimized /O2 /W4 /WX HealthSystemBoundsTest passed including positive/negative infinity, NaN, and constructor behavior",
         "Callback self-removal lifetime test reproduced old failure and passed after change; replacement, mutable state, reentrancy and existing bounds tests passed Debug/optimized; isolated Debug/Release ClCompile passed.",
-        "902fb3bb: bounds/reentrancy test no longer compiles out under NDEBUG. Debug/Release bounds and callback tests passed; intentionally incorrect expectation returned nonzero in both."
+        "902fb3bb: bounds/reentrancy test no longer compiles out under NDEBUG. Debug/Release bounds and callback tests passed; intentionally incorrect expectation returned nonzero in both.",
+        "HP更新、上限・下限、再入時のダメージ・死亡通知と所有関係を確認し、初期化表記を整理。BoundsTestとCallbackLifetimeTestがDebug/Release合格、隔離Debug ClCompile合格。ゲーム内戦闘は未確認。"
       ],
       "commits": [
         "da9f3a6",
