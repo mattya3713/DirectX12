@@ -4821,11 +4821,25 @@
         "FontRegistry"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
-      "reviewed_classes": ["FontRegistry", "FontRegistry::Entry"],
-      "verification": ["Debug/Release x64 ClCompile passed after declaration and comment refactor", "Reviewed entry storage, duplicate registration and resolution; documented entry fields and reference invalidation. Code tokens unchanged.", "No font loading or game runtime test"],
-      "commits": [],
-      "exceptions": ["Entry aggregate defaults retained for compatibility", "Font install/loading runtime behavior not verified"]
+      "status": "committed",
+      "reviewed_classes": [
+        "FontRegistry",
+        "FontRegistry::Entry"
+      ],
+      "verification": [
+        "Debug/Release x64 ClCompile passed after declaration and comment refactor",
+        "Reviewed entry storage, duplicate registration and resolution; documented entry fields and reference invalidation. Code tokens unchanged.",
+        "No font loading or game runtime test",
+        "Reviewed registration, resolution, reference lifetime and TextRenderer callers. Historical FontRegistryTest from db4938f9 ran against current source in Debug with stub loader: duplicate ID, fallback flag, cached IDs and missing ID pass. JSON loading and real font installation/rendering were not tested."
+      ],
+      "commits": [
+        "e95eda3c",
+        "9b56f606"
+      ],
+      "exceptions": [
+        "Entry aggregate defaults retained for compatibility",
+        "Font install/loading runtime behavior not verified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/20_Resource/ResourceCatalog.h",
