@@ -441,7 +441,15 @@ void ActionTimelineEditor::DrawTimeline(MmdlActor& Actor)
 		// 編集を伴うドラッグなら開始時の状態を記録しておく(確定時にUndoコマンドへ積む).
 		if (m_DragMode != DragMode::Scrub && m_DragMode != DragMode::None)
 		{
-			m_DragStartSnapshot = m_Data;
+			try
+			{
+				m_DragStartSnapshot = m_Data;
+			}
+			catch (...)
+			{
+				m_DragMode = DragMode::None;
+				throw;
+			}
 		}
 	}
 
@@ -483,26 +491,46 @@ void ActionTimelineEditor::DrawTimeline(MmdlActor& Actor)
 	}
 	else
 	{
-		// ドラッグ確定: 開始時と値が変わっていればUndo履歴へ積む(スクラブは履歴対象外).
-		if (m_DragMode != DragMode::None && m_DragMode != DragMode::Scrub &&
-		    !SettingsEquals(m_DragStartSnapshot, m_Data))
-		{
-			const char* p_label = "edit";
-			switch (m_DragMode)
-			{
-			case DragMode::MoveWindow:    p_label = "区間移動"; break;
-			case DragMode::ResizeWindow:  p_label = "区間長変更"; break;
-			case DragMode::MoveComboStart: p_label = "コンボ受付開始移動"; break;
-			case DragMode::MoveMinTrans:   p_label = "最低遷移時刻移動"; break;
-			default: break;
-			}
-
-			auto p_command = std::make_unique<TimelineStateCommand>(this, m_DragStartSnapshot, m_Data, p_label);
-			m_Commands.Execute(std::move(p_command));
-		}
-
-		m_DragMode = DragMode::None;
+		// ドラッグ確定(ドラッグ中でなければ即座に抜ける).
+		CommitDrag();
 	}
+}
+
+// ドラッグ確定: 開始時と値が変わっていればUndo履歴へ積む(スクラブは履歴対象外).
+void ActionTimelineEditor::CommitDrag()
+{
+	// 変更なし・スクラブ・ドラッグ中でなければ履歴に積まずに終える.
+	if (m_DragMode == DragMode::None || m_DragMode == DragMode::Scrub ||
+	    SettingsEquals(m_DragStartSnapshot, m_Data))
+	{
+		m_DragMode = DragMode::None;
+		return;
+	}
+
+	const char* p_label = "edit";
+	switch (m_DragMode)
+	{
+	case DragMode::MoveWindow:    p_label = "区間移動"; break;
+	case DragMode::ResizeWindow:  p_label = "区間長変更"; break;
+	case DragMode::MoveComboStart: p_label = "コンボ受付開始移動"; break;
+	case DragMode::MoveMinTrans:   p_label = "最低遷移時刻移動"; break;
+	default: break;
+	}
+
+	try
+	{
+		auto p_command = std::make_unique<TimelineStateCommand>(this, m_DragStartSnapshot, m_Data, p_label);
+		m_Commands.Execute(std::move(p_command));
+	}
+	catch (...)
+	{
+		// 履歴へ積めなければ編集前の状態へ戻す(SettingsDataのムーブ代入はnothrow保証あり).
+		m_Data = std::move(m_DragStartSnapshot);
+		m_DragMode = DragMode::None;
+		throw;
+	}
+
+	m_DragMode = DragMode::None;
 }
 
 // 表示範囲を取得する.

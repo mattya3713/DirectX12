@@ -121,6 +121,9 @@ private:
 	// タイムラインバーの描画とドラッグ編集・スクラブ.
 	void DrawTimeline(MmdlActor& Actor);
 
+	// ドラッグ確定: 値が変わっていればUndo履歴へ積む(スクラブは履歴対象外).
+	void CommitDrag();
+
 	// タイムライン全体の表示範囲(秒. 最長区間末尾に余白を足した値).
 	float TimeMax() const;
 

@@ -1,0 +1,81 @@
+from pathlib import Path
+import sys
+
+source = Path(sys.argv[1]).read_text(encoding='utf-8-sig')
+def part(start, end):
+    i = source.index(start)
+    return source[i:source.index(end, i)]
+
+equals = part('bool SettingsEquals(', '\n\t/**********************************************************************************')
+command = part('class TimelineStateCommand final', '\n\t};') + '\n};\n'
+ctor = part('ActionTimelineEditor::ActionTimelineEditor()', '// 編集画面を描画する.')
+apply = part('void ActionTimelineEditor::ApplySettings(', '// アクションのファイル一覧を更新する.')
+start = source.index('void ActionTimelineEditor::CommitDrag(')
+body = source.index('{', start)
+depth = 0
+for i in range(body, len(source)):
+    if source[i] == '{': depth += 1
+    elif source[i] == '}':
+        depth -= 1
+        if depth == 0:
+            commit = source[start:i + 1]
+            break
+else:
+    raise ValueError('CommitDrag body not closed')
+prefix = r'''#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <functional>
+#include <memory>
+#include <string>
+#include <type_traits>
+#include <utility>
+#include <vector>
+#include <cstdlib>
+#include <new>
+#include "99_Utility/Debug/Imgui/EditorFramework/EditorCommandStack.h"
+#define private public
+#include "99_Utility/Debug/Imgui/ActionTimelineEditor.h"
+#undef private
+#include "ImGui/imgui.h"
+static_assert(std::is_nothrow_move_assignable_v<ActionTimelineEditor::SettingsData>);
+bool fail_allocation{};
+void* operator new(std::size_t n) { if (fail_allocation) throw std::bad_alloc{}; if (auto p = std::malloc(n)) return p; throw std::bad_alloc{}; }
+void operator delete(void* p) noexcept { std::free(p); }
+void operator delete(void* p, std::size_t) noexcept { std::free(p); }
+namespace ImGui {
+ImGuiIO& GetIO() { std::abort(); }
+bool IsKeyPressed(ImGuiKey, bool) { std::abort(); }
+ImGuiKey GetKeyIndex(ImGuiKey) { std::abort(); }
+}
+bool ActionTimelineEditor::ScanFiles() { return true; }
+bool ActionTimelineEditor::LoadSelected(MmdlActor*) { return false; }
+namespace {
+'''
+test = r'''
+int main() {
+ ActionTimelineEditor e{};
+ e.m_DragStartSnapshot = e.m_Data;
+ e.m_DragMode = ActionTimelineEditor::DragMode::MoveComboStart;
+ e.m_Data.ComboStartTime = 0.5f;
+ try { fail_allocation = true; e.CommitDrag(); fail_allocation = false; return 1; }
+ catch (const std::bad_alloc&) { fail_allocation = false; }
+ if (e.m_Data.ComboStartTime != 0.0f || e.m_DragMode != ActionTimelineEditor::DragMode::None || e.m_Commands.CanUndo()) return 2;
+ e.m_DragStartSnapshot = e.m_Data;
+ e.m_DragMode = ActionTimelineEditor::DragMode::MoveComboStart;
+ e.m_Data.ComboStartTime = 0.5f;
+ e.CommitDrag();
+ if (e.m_Data.ComboStartTime != 0.5f || e.m_DragMode != ActionTimelineEditor::DragMode::None || e.m_Commands.GetUndoDepth() != 1) return 3;
+ if (!e.m_Commands.Undo() || e.m_Data.ComboStartTime != 0.0f) return 4;
+ if (!e.m_Commands.Redo() || e.m_Data.ComboStartTime != 0.5f) return 5;
+ e.m_DragStartSnapshot = e.m_Data;
+ e.m_DragMode = ActionTimelineEditor::DragMode::MoveComboStart;
+ e.CommitDrag();
+ if (e.m_Commands.GetUndoDepth() != 1 || e.m_DragMode != ActionTimelineEditor::DragMode::None) return 6;
+ e.m_DragMode = ActionTimelineEditor::DragMode::Scrub;
+ e.CommitDrag();
+ if (e.m_Commands.GetUndoDepth() != 1 || e.m_DragMode != ActionTimelineEditor::DragMode::None) return 7;
+ return 0;
+}
+'''
+Path(sys.argv[2]).write_text(prefix + equals + command + '\n}\n' + ctor + apply + commit + test, encoding='utf-8-sig')
