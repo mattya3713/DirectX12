@@ -35,9 +35,7 @@ DodgeExecute::DodgeExecute(Player* pOwner) noexcept
 void DodgeExecute::Enter()
 {
 	DodgeBase::Enter();
-	m_AttackInputBuffer.Clear();
-	m_ParryInputBuffer.Clear();
-	m_DodgeInputBuffer.Clear();
+	ClearInputBuffers();
 
 	m_Distance         = CombatTuning::Get().DodgeDistance;
 	m_MaxTime          = CombatTuning::Get().DodgeDuration;
@@ -54,9 +52,7 @@ void DodgeExecute::Enter()
 // 先行入力と無敵を解除.
 void DodgeExecute::Exit()
 {
-	m_AttackInputBuffer.Clear();
-	m_ParryInputBuffer.Clear();
-	m_DodgeInputBuffer.Clear();
+	ClearInputBuffers();
 	DodgeBase::Exit();
 }
 
@@ -67,9 +63,7 @@ void DodgeExecute::Update()
 	VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>();
 	if (!p_pad)
 	{
-		m_AttackInputBuffer.Clear();
-		m_ParryInputBuffer.Clear();
-		m_DodgeInputBuffer.Clear();
+		ClearInputBuffers();
 		return;
 	}
 	const float delta_time = GameTime::GetDeltaTime();
@@ -192,9 +186,7 @@ void DodgeExecute::EnterJustDodge()
 {
 	m_CurrentTime = 0.0f;
 	m_MaxTime = 2.5f / 2.0f;
-	m_AttackInputBuffer.Clear();
-	m_ParryInputBuffer.Clear();
-	m_DodgeInputBuffer.Clear();
+	ClearInputBuffers();
 	GetPlayer()->SetMoveVec({}, PlayerAccess::MovementKey{});
 	ApplyNamedClip("player_perfect_dodge");
 	if (!std::isfinite(GetPlayer()->GetCurrentAnimationDurationSeconds()) ||
@@ -258,6 +250,14 @@ void DodgeExecute::AimJustDodgeAtBoss()
 			p_player->SetTransform(transform);
 		}
 	}
+}
+
+// 三種の先行入力バッファを消去.
+void DodgeExecute::ClearInputBuffers() noexcept
+{
+	m_AttackInputBuffer.Clear();
+	m_ParryInputBuffer.Clear();
+	m_DodgeInputBuffer.Clear();
 }
 
 } // namespace PlayerState

@@ -39,6 +39,9 @@ namespace PlayerState {
 		// ジャスト回避中にボスへ正対.
 		void AimJustDodgeAtBoss();
 
+		// 三種の先行入力バッファを消去.
+		void ClearInputBuffers() noexcept;
+
 	private:
 		float m_TraveledDistance;   // 通常回避の移動済み距離(記録のみ).
 		bool  m_IsJustDodgeJudged;  // この回避でジャスト回避が成立済みか.
