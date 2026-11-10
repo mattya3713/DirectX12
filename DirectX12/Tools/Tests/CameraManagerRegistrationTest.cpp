@@ -1,10 +1,22 @@
 ﻿#include <memory>
 #include <stdexcept>
+#include <cstdlib>
+#include <new>
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 
 float GameTime::GetDeltaTime() noexcept { return 1.0f / 60.0f; }
 bool GameTime::IsPaused() noexcept { return false; }
+
+static int g_FailAllocationAfter = -1;
+void* operator new(std::size_t Size)
+{
+	if (g_FailAllocationAfter >= 0 && g_FailAllocationAfter-- == 0) { throw std::bad_alloc{}; }
+	if (void* p_memory = std::malloc(Size ? Size : 1)) { return p_memory; }
+	throw std::bad_alloc{};
+}
+void operator delete(void* pMemory) noexcept { std::free(pMemory); }
+void operator delete(void* pMemory, std::size_t) noexcept { std::free(pMemory); }
 
 class TestCamera final : public CameraBase
 {
@@ -19,6 +31,26 @@ int main()
 	CameraBase* original = camera.get();
 	manager.Register("main", std::move(camera));
 	manager.SetActive("main");
+	const std::string long_name(200, 'x');
+	int allocation_failures{};
+	for (int i = 0; i < 5; ++i) {
+		CameraManager probe{};
+		auto before = std::make_unique<TestCamera>();
+		CameraBase* before_ptr = before.get();
+		probe.Register("main", std::move(before));
+		probe.Register(long_name, std::make_unique<TestCamera>());
+		probe.SetActive("main");
+		bool allocation_failed{};
+		g_FailAllocationAfter = i;
+		try { probe.SetActive(long_name); }
+		catch (const std::bad_alloc&) { allocation_failed = true; }
+		g_FailAllocationAfter = -1;
+		if (allocation_failed) {
+			++allocation_failures;
+			if (probe.GetActive() != before_ptr || probe.GetActiveName() != "main") { return 10; }
+		}
+	}
+	if (allocation_failures == 0) { return 11; }
 	bool rejected{};
 	try { manager.Register("main", nullptr); }
 	catch (const std::invalid_argument&) { rejected = true; }

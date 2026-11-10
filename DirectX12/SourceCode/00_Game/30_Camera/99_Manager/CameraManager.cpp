@@ -2,6 +2,7 @@
 #include "CameraManager.h"
 
 #include <stdexcept>
+#include <utility>
 
 // 初期化.
 CameraManager::CameraManager()
@@ -40,15 +41,16 @@ void CameraManager::Register(std::string_view Name, std::unique_ptr<CameraBase> 
 // 使用するカメラの切り替え.
 void CameraManager::SetActive(std::string_view Name)
 {
-	auto it = m_Cameras.find(std::string(Name));
+	std::string name{ Name };
+	auto it = m_Cameras.find(name);
 	if (it == m_Cameras.end()) {
-		throw std::runtime_error(std::string(Name) + "という名前のカメラは登録されていません。");
+		throw std::runtime_error(name + "という名前のカメラは登録されていません。");
 	}
 	if (m_pActiveCamera && m_pActiveCamera != it->second.get()) {
 		m_pActiveCamera->OnDeactivated();
 	}
 	m_pActiveCamera = it->second.get();
-	m_ActiveName = Name;
+	m_ActiveName = std::move(name);
 	m_pActiveCamera->OnActivated();
 }
 
