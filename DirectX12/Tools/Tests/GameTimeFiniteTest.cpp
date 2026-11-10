@@ -9,8 +9,10 @@ int main()
 	ServiceLocator::Provide(&time);
 	GameTime::SetTimeScale(0.5f, 1.0f);
 	if (GameTime::GetTimeScale() != 0.5f) { return 1; }
+	// 無効な倍率では現在の倍率を維持する.
 	GameTime::SetTimeScale((std::numeric_limits<float>::infinity)(), 1.0f);
 	if (GameTime::GetTimeScale() != 0.5f) { return 2; }
+	// 無効な有効時間なら通常速度へ戻す.
 	GameTime::SetTimeScale(0.25f, (std::numeric_limits<float>::infinity)());
 	if (GameTime::GetTimeScale() != 1.0f) { return 3; }
 	GameTime::SetTimeScale(0.5f, 1.0f);
