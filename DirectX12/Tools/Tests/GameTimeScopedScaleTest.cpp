@@ -68,15 +68,15 @@ int main()
 			if (CurrentScale() != 2.0f) { return 7; }
 		}
 		{
-			GameTime::ScopedDeltaScale nanScope(nan);
+			GameTime::ScopedDeltaScale nan_scope(nan);
 			if (CurrentScale() != 2.0f) { return 8; }
 		}
 		{
-			GameTime::ScopedDeltaScale posInf(inf);
+			GameTime::ScopedDeltaScale positive_infinity(inf);
 			if (CurrentScale() != 2.0f) { return 9; }
 		}
 		{
-			GameTime::ScopedDeltaScale negInf(-inf);
+			GameTime::ScopedDeltaScale negative_infinity(-inf);
 			if (CurrentScale() != 2.0f) { return 10; }
 		}
 		// 無効値の破棄後も適用前の倍率へ戻る.
@@ -86,7 +86,7 @@ int main()
 
 	// 乗算オーバーフローは無視される.
 	{
-		GameTime::ScopedDeltaScale maxScope((std::numeric_limits<float>::max)());
+		GameTime::ScopedDeltaScale max_scope((std::numeric_limits<float>::max)());
 		if (CurrentScale() != (std::numeric_limits<float>::max)()) { return 13; }
 		{
 			GameTime::ScopedDeltaScale overflow(2.0f);
@@ -99,7 +99,7 @@ int main()
 
 	// 乗算アンダーフローも無視される.
 	{
-		GameTime::ScopedDeltaScale trueMinScope((std::numeric_limits<float>::denorm_min)());
+		GameTime::ScopedDeltaScale minimum_scope((std::numeric_limits<float>::denorm_min)());
 		if (CurrentScale() != (std::numeric_limits<float>::denorm_min)()) { return 18; }
 		{
 			GameTime::ScopedDeltaScale underflow(0.5f);
@@ -128,12 +128,12 @@ int main()
 		GameTime::ScopedDeltaScale scope8x(8.0f);
 		if (CurrentScale() != 8.0f) { return 26; }
 
-		float other_thread_scale = 0.0f;
+		float other_thread_scale{ 0.0f };
 		std::thread other([&other_thread_scale]()
 			{
 				other_thread_scale = GameTime::GetDeltaTime();
 				if (other_thread_scale != 1.0f) { other_thread_scale = -2.0f; return; }
-				GameTime::ScopedDeltaScale otherScope(0.25f);
+				GameTime::ScopedDeltaScale other_scope(0.25f);
 				if (GameTime::GetDeltaTime() != 0.25f) { other_thread_scale = -1.0f; return; }
 				other_thread_scale = GameTime::GetDeltaTime();
 			});
