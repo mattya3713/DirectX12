@@ -76,9 +76,7 @@ Main::Main()
 }
 
 // 終了.
-Main::~Main()
-{
-}
+Main::~Main() = default;
 
 // 構築処理.
 HRESULT Main::Create()
