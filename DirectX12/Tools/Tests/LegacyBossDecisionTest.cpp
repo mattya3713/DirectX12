@@ -1,5 +1,4 @@
 ﻿#include <array>
-#include <cassert>
 #include <cmath>
 #include <limits>
 
@@ -8,14 +7,14 @@
 int main()
 {
 	const float invalid{ std::numeric_limits<float>::quiet_NaN() };
-	assert(LegacyBossDecision::Select(-1.0f, 0.5f) == BossState::eID::None);
-	assert(LegacyBossDecision::Select(invalid, 0.5f) == BossState::eID::None);
-	assert(LegacyBossDecision::Select(0.0f, invalid) == BossState::eID::None);
-	assert(LegacyBossDecision::Select(0.0f, -0.01f) == BossState::eID::None);
-	assert(LegacyBossDecision::Select(0.0f, 1.01f) == BossState::eID::None);
-	assert(LegacyBossDecision::Select(0.0f, 0.0f) == BossState::eID::JumpOnly);
-	assert(LegacyBossDecision::Select(0.0f, 1.0f) == BossState::eID::MoveContinue);
-	assert(LegacyBossDecision::Select(LegacyBossDecision::NearRange, 1.0f) == BossState::eID::BeamAttack);
+	if (!(LegacyBossDecision::Select(-1.0f, 0.5f) == BossState::eID::None)) { return 1; }
+	if (!(LegacyBossDecision::Select(invalid, 0.5f) == BossState::eID::None)) { return 2; }
+	if (!(LegacyBossDecision::Select(0.0f, invalid) == BossState::eID::None)) { return 3; }
+	if (!(LegacyBossDecision::Select(0.0f, -0.01f) == BossState::eID::None)) { return 4; }
+	if (!(LegacyBossDecision::Select(0.0f, 1.01f) == BossState::eID::None)) { return 5; }
+	if (!(LegacyBossDecision::Select(0.0f, 0.0f) == BossState::eID::JumpOnly)) { return 6; }
+	if (!(LegacyBossDecision::Select(0.0f, 1.0f) == BossState::eID::MoveContinue)) { return 7; }
+	if (!(LegacyBossDecision::Select(LegacyBossDecision::NearRange, 1.0f) == BossState::eID::BeamAttack)) { return 8; }
 
 	for (const float distance : { 0.0f, LegacyBossDecision::NearRange }) {
 		std::array<int, LegacyBossDecision::Choices.size()> counts{};
@@ -30,7 +29,7 @@ int main()
 					break;
 				}
 			}
-			assert(found);
+			if (!found) { return 9; }
 		}
 		double total{};
 		for (const auto& choice : LegacyBossDecision::Choices) {
@@ -40,7 +39,8 @@ int main()
 			const auto& entry{ LegacyBossDecision::Choices[choice] };
 			const float weight{ distance < LegacyBossDecision::NearRange ? entry.NearWeight : entry.MidWeight };
 			const double expected{ 10000.0 * weight / total };
-			assert(std::fabs(counts[choice] - expected) < 2.0);
+			if (!(std::fabs(counts[choice] - expected) < 2.0)) { return 10; }
 		}
 	}
+	return 0;
 }
