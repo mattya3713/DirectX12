@@ -14,8 +14,13 @@
 class DirectX12;
 class MstcRenderer;
 
-// Transform定数バッファ(b1. HLSL側のTransformとレイアウトを合わせる).
-struct MstcTransformConstantBuffer
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/08/23.
+* @brief     : 静的メッシュのTransform定数バッファ(b1).
+**********************************************************************************/
+// HLSL側のTransformとレイアウトを合わせる.
+struct MstcTransformConstantBuffer final
 {
 	DirectX::XMMATRIX World; // ワールド変換行列.
 };
