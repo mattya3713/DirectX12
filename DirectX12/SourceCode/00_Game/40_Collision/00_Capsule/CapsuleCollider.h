@@ -34,7 +34,7 @@ public:
 	* @date      : 2026/11/02.
 	* @brief     : フレーム内の判定軌跡の一地点.
 	**********************************************************************************/
-	struct SegmentSample
+	struct SegmentSample final
 	{
 		DirectX::XMFLOAT3 Start {};               // 線分の始点.
 		DirectX::XMFLOAT3 End {};                 // 線分の終点.
