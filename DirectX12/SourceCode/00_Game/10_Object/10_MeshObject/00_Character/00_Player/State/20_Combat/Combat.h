@@ -221,6 +221,13 @@ namespace PlayerState {
 		float m_RushTotalDistance;   // 今回の突進距離.
 		float m_RushAppliedDistance; // 適用済みの累積移動量.
 		float m_RushPhaseRatio;      // 攻撃時間に対する踏み込み区間の割合.
+
+	private:
+		// 設定された攻撃クリップと再生速度が有効か.
+		bool HasConfiguredAttack() const noexcept
+		{
+			return !m_AnimationClip.empty() && std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f;
+		}
 	};
 
 } // namespace PlayerState

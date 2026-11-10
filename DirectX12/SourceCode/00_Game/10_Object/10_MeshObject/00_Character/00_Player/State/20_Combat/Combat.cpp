@@ -94,7 +94,7 @@ void Combat::Update()
 	m_TraceFrameDelta = GameTime::GetDeltaTime();
 	m_TraceFrameStart = GetPlayer()->GetTransform();
 	GetPlayer()->ClearAttackTrace();
-	if (!m_AnimationClip.empty() && std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f)
+	if (HasConfiguredAttack())
 	{
 		const float playback_speed = GetPlayer()->GetAnimPlaybackSpeed();
 		if (std::isfinite(playback_speed) && playback_speed > 0.0f)
@@ -140,7 +140,7 @@ void Combat::ApplyNamedAttackClip(const char* ClipName) const
 	float duration = -1.0f;
 	if (IsUpperBodyBlendEnabled()) {
 		const float speed = GetPlayer()->GetAnimPlaybackSpeed();
-		const bool has_legacy_timing = !m_AnimationClip.empty() && std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f;
+		const bool has_legacy_timing = HasConfiguredAttack();
 		float first = INFINITY;
 		bool valid = !m_ColliderWindows.empty() && std::isfinite(speed) && speed > 0.0f;
 		for (const ColliderWindow& window : m_ColliderWindows) {
@@ -150,7 +150,7 @@ void Combat::ApplyNamedAttackClip(const char* ClipName) const
 		if (valid) { duration = std::min(0.2f, first / (has_legacy_timing ? speed / m_AnimationSpeed : speed)); }
 	}
 	GetPlayer()->SetNextUpperBodyBlendDuration(duration);
-	ApplyNamedClip(!m_AnimationClip.empty() && std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f ? m_AnimationClip.c_str() : ClipName);
+	ApplyNamedClip(HasConfiguredAttack() ? m_AnimationClip.c_str() : ClipName);
 	// 攻撃時計が0のため、姿勢も先に進めない.
 	GetPlayer()->SkipNextAnimationAdvance();
 }
@@ -189,8 +189,7 @@ void Combat::AddColliderWindow(float Start, float Duration)
 void Combat::ProcessColliderWindows()
 {
 	m_IsColliderWindowJustStarted = false;
-	const bool is_configured_attack = !m_AnimationClip.empty()
-		&& std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f;
+	const bool is_configured_attack = HasConfiguredAttack();
 	if (is_configured_attack)
 	{
 		std::array<SwordTraceTimeSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> times{};
@@ -339,7 +338,7 @@ void Combat::ApplyComboSpeedToAnimation()
 	if (!std::isfinite(base) || base < 0.5f || base > 2.5f) { base = 1.0f; }
 	const float bonus = std::min(GetPlayer()->GetCombo() * CombatTuning::Get().ComboSpeedPerCombo, CombatTuning::Get().ComboSpeedMaxBonus);
 	float speed = base * (1.0f + bonus);
-	if (!m_AnimationClip.empty() && std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f)
+	if (HasConfiguredAttack())
 	{
 		speed *= m_AnimationSpeed / CombatTuningData{}.AttackBaseSpeed;
 	}
@@ -352,8 +351,7 @@ void Combat::DecideRushDirection(bool AllowInputRedirect)
 {
 	m_IsRushEnabled = false;
 	m_IsTargetRush = false;
-	const bool is_configured_rush = !m_AnimationClip.empty()
-		&& std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f;
+	const bool is_configured_rush = HasConfiguredAttack();
 
 	DirectX::XMVECTOR v_dir = DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f);
 	bool is_decided = false;
@@ -463,7 +461,7 @@ void Combat::ProcessRushMovement()
 		if (!std::isfinite(m_RushTotalDistance) || m_RushTotalDistance <= 0.0f) { return; }
 		if (!std::isfinite(m_RushAppliedDistance) || m_RushAppliedDistance < 0.0f || m_RushAppliedDistance > m_RushTotalDistance) { return; }
 
-		const float time_scale = (!m_AnimationClip.empty() && std::isfinite(m_AnimationSpeed) && m_AnimationSpeed > 0.0f)
+		const float time_scale = (HasConfiguredAttack())
 			? playback_speed / m_AnimationSpeed
 			: playback_speed;
 		const float next_time = m_CurrentTime + delta_time * time_scale;
