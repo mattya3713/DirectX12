@@ -2094,25 +2094,8 @@
       "reviewed_classes": [
         "ScreenText"
       ],
-      "verification": [
-        "Constructor initializes vector empty as before; only caller MainScene uses make_unique; Debug and Release x64 ClCompile exit 0 with no warnings in minimal output; full link and runtime not tested",
-        "Public argument and projection return documentation checked against implementation; only comments and whitespace changed; no new build or runtime test",
-        "Entry is private and only default constructed in Show/ShowWorld; constructor values compared with prior field initializers; Debug/Release x64 ClCompile exit 0, no warnings in minimal output; runtime not tested",
-        "Definition ordering, internal constant names and explicit utility include reviewed; Debug/Release x64 ClCompile exit 0, no warnings in minimal output; full link and runtime not tested",
-        "ScreenTextDurationTest: NaN, infinities and zero are rejected; finite duration expires across updates; MSVC x64 debug runtime with rendering stubs passed",
-        "Debug x64 ClCompile exit 0 after fix; no full link or runtime visual test",
-        "scripts/test-screen-text-duration.ps1 builds the CPU test in a separate temporary directory with rendering stubs and passed (exit 0)",
-        "Reviewed ownership, update, projection, fade and stacking; value-copy semantics retained because entries own their data; CPU duration test and Debug x64 ClCompile passed after final naming/format change; visual/runtime and performance not measured"
-      ],
-      "commits": [
-        "subject: refactor: 画面テキストの初期化を明示",
-        "subject: docs: 画面テキストの引数を明記",
-        "subject: refactor: 画面テキスト表示情報の初期化を整理",
-        "subject: refactor: 画面テキストの定数と定義順を整理",
-        "subject: fix: 画面テキストの無効な表示時間を拒否",
-        "subject: test: 画面テキストの回帰テストを実行可能にする",
-        "subject: refactor: 画面テキストの定数と初期化を揃える"
-      ],
+      "verification": ["Constructor initializes vector empty as before; only caller MainScene uses make_unique; Debug and Release x64 ClCompile exit 0 with no warnings in minimal output; full link and runtime not tested", "Public argument and projection return documentation checked against implementation; only comments and whitespace changed; no new build or runtime test", "Entry is private and only default constructed in Show/ShowWorld; constructor values compared with prior field initializers; Debug/Release x64 ClCompile exit 0, no warnings in minimal output; runtime not tested", "Definition ordering, internal constant names and explicit utility include reviewed; Debug/Release x64 ClCompile exit 0, no warnings in minimal output; full link and runtime not tested", "ScreenTextDurationTest: NaN, infinities and zero are rejected; finite duration expires across updates; MSVC x64 debug runtime with rendering stubs passed", "Debug x64 ClCompile exit 0 after fix; no full link or runtime visual test", "scripts/test-screen-text-duration.ps1 builds the CPU test in a separate temporary directory with rendering stubs and passed (exit 0)", "Reviewed ownership, update, projection, fade and stacking; value-copy semantics retained because entries own their data; CPU duration test and Debug x64 ClCompile passed after final naming/format change; visual/runtime and performance not measured", "Non-finite update regression tested Debug/optimized; isolated Debug/Release ClCompile passed. Actual UI unverified."],
+      "commits": ["subject: refactor: 画面テキストの初期化を明示", "subject: docs: 画面テキストの引数を明記", "subject: refactor: 画面テキスト表示情報の初期化を整理", "subject: refactor: 画面テキストの定数と定義順を整理", "subject: fix: 画面テキストの無効な表示時間を拒否", "subject: test: 画面テキストの回帰テストを実行可能にする", "subject: refactor: 画面テキストの定数と初期化を揃える", "5410958d"],
       "exceptions": [
         "ShowWorld stack slot selection uses nested searches; no performance measurement and no current SourceCode callers found",
         "Update expects a finite elapsed time; nonfinite input may prevent expiration. Current caller uses GameTime::GetDeltaTime; invalid-input behavior not tested"
@@ -2164,11 +2147,8 @@
         "UIHudSnapshot",
         "HealthTrail"
       ],
-      "verification": [
-        "Reviewed loading, game value binding, health trails and drawing; explicit initialization and class comments updated; runtime rendering and GPU lifetime not verified",
-        "Debug and Release x64 ClCompile completed without reported warnings; UILayoutRuntimeLoadTest passed with UILayoutModel, FileManager and String linked; no game launch or full link"
-      ],
-      "commits": [],
+      "verification": ["Reviewed loading, game value binding, health trails and drawing; explicit initialization and class comments updated; runtime rendering and GPU lifetime not verified", "Debug and Release x64 ClCompile completed without reported warnings; UILayoutRuntimeLoadTest passed with UILayoutModel, FileManager and String linked; no game launch or full link", "Function comments aligned with conventions; isolated Debug/Release ClCompile passed. Runtime HUD unverified."],
+      "commits": ["6925928b"],
       "exceptions": [
         "UIHudSnapshot and HealthTrail retain member defaults to preserve aggregate initialization and reset behavior; drawing allocates temporary map each frame, performance unmeasured"
       ]
@@ -2814,14 +2794,8 @@
       "reviewed_classes": [
         "KeyInput"
       ],
-      "verification": [
-        "KeyInput copy disabled and state-query comments clarified; Debug/Release ClCompile and state tests passed.",
-        "Simplified single-key state returns; extracted key transition tests and game ClCompile passed in Debug/Release.",
-        "Extracted implementation test covers press, repeat, release, ordered chords, read failure and absent service with fake keyboard in Debug/Release; physical input not tested.","Single integer key arguments passed by value and empty destructor defaulted; Debug/Release ClCompile and KeyInputBoundsTest passed. Physical input untested.",
-        "Reviewed key state transitions and Input/VirtualPad callers; invalid key indexes, empty key-down list and unregistered service return false; standalone bounds test and Debug/Release x64 ClCompile passed",
-        "Update now safely ignores absent service; bounds test covers it; Debug/Release x64 ClCompile succeeded without warnings"
-      ],
-      "commits": [],
+      "verification": ["KeyInput copy disabled and state-query comments clarified; Debug/Release ClCompile and state tests passed.", "Simplified single-key state returns; extracted key transition tests and game ClCompile passed in Debug/Release.", "Extracted implementation test covers press, repeat, release, ordered chords, read failure and absent service with fake keyboard in Debug/Release; physical input not tested.", "Single integer key arguments passed by value and empty destructor defaulted; Debug/Release ClCompile and KeyInputBoundsTest passed. Physical input untested.", "Reviewed key state transitions and Input/VirtualPad callers; invalid key indexes, empty key-down list and unregistered service return false; standalone bounds test and Debug/Release x64 ClCompile passed", "Update now safely ignores absent service; bounds test covers it; Debug/Release x64 ClCompile succeeded without warnings", "Keyboard failure preserves prior state; boundary and noexcept tests passed Debug/Release; isolated dependent ClCompile passed. Physical input unverified."],
+      "commits": ["c3aac9a8", "e5853107"],
       "exceptions": [
         "Windows keyboard state, focus behavior and physical input not tested; empty press/repeat lists retain prior semantics"
       ]
@@ -3005,15 +2979,8 @@
       "reviewed_classes": [
         "CombatCoordinator"
       ],
-      "verification": [
-        "Debug/Release x64 ClCompile exit 0 without warnings or errors; coordinator and consumers rebuilt",
-        "Non-owning optional views remain empty at construction; parry and camera conditions retained",
-        "Removed noexcept from parry entry and helper because event handlers and boss state allocation can throw; compile-time public contract checked; Debug/Release ClCompile passed. Exception recovery and gameplay runtime not tested.",
-        "BOM and diff check passed; parry runtime not verified"
-      ],
-      "commits": [
-        "b9aed36"
-      ],
+      "verification": ["Debug/Release x64 ClCompile exit 0 without warnings or errors; coordinator and consumers rebuilt", "Non-owning optional views remain empty at construction; parry and camera conditions retained", "Removed noexcept from parry entry and helper because event handlers and boss state allocation can throw; compile-time public contract checked; Debug/Release ClCompile passed. Exception recovery and gameplay runtime not tested.", "BOM and diff check passed; parry runtime not verified", "Production parry framing calculations tested Debug/optimized including aliased inputs. Camera appearance and runtime unverified."],
+      "commits": ["b9aed36", "3e6f25be"],
       "exceptions": [
         "Camera fitting helper free functions tracked separately",
         "Parry and camera runtime not verified; no exception-injection or recovery test performed"
@@ -3521,8 +3488,8 @@
       "discovery": "TextRenderer draws glyphs using SpriteRenderer; ScreenText and MainScene callers",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Deleted copying of the sprite-bound renderer and placed font accessors after drawing methods; call sites use owned instance or references and Debug/Release ClCompile passed.", "Removed unused D3D12/math includes and redundant debug comment; Debug/Release ClCompile passed. Glyph advance derives from GDI gmCellIncX; zero-advance semantics remain unresolved.", "Windows GDI with Meiryo 32px returned U+200D width 6, height 33, advance 0 and a nonempty bitmap; atlas placement and rendered result unverified", "Duplicate includes removed and reference initialization retained; Debug/Release dependent ClCompile passed"],
-      "commits": ["subject: 文字送り幅の調査結果を記録", "subject: 文字描画の依存と説明を整理"],
+      "verification": ["Deleted copying of the sprite-bound renderer and placed font accessors after drawing methods; call sites use owned instance or references and Debug/Release ClCompile passed.", "Removed unused D3D12/math includes and redundant debug comment; Debug/Release ClCompile passed. Glyph advance derives from GDI gmCellIncX; zero-advance semantics remain unresolved.", "Windows GDI with Meiryo 32px returned U+200D width 6, height 33, advance 0 and a nonempty bitmap; atlas placement and rendered result unverified", "Duplicate includes removed and reference initialization retained; Debug/Release dependent ClCompile passed", "Font command argument regression tested Debug/optimized; isolated Debug/Release ClCompile passed. Actual UI unverified."],
+      "commits": ["subject: 文字送り幅の調査結果を記録", "subject: 文字描画の依存と説明を整理", "6ce6e78a"],
       "exceptions": ["Drawable glyph with AdvanceX <= 0 uses Scale squared, unlike missing/blank glyph paths; zero-advance characters may need distinct treatment, so intended behavior remains unresolved", "Graphics and runtime output not tested"]
     },
     {
@@ -4972,9 +4939,9 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": ["DebugConsole"],
-      "verification": ["Debug/Release x64 ClCompile passed after input buffer ordering fix and constructor cleanup"],
-      "commits": [],
-      "exceptions": ["Latest ImGui input is now copied before command execution; GUI reproduction and Enter/Run tests not performed", "MainScene and TextRenderer custom commands inspected; GUI behavior and remaining command registration lifetime review pending"]
+      "verification": ["Debug/Release x64 ClCompile passed after input buffer ordering fix and constructor cleanup", "Same-name handler re-registration and lifetime tested Debug/optimized; copy/move disabled; isolated Debug/Release ClCompile passed. UI unverified."],
+      "commits": ["5b470393", "3890b4d1"],
+      "exceptions": ["Latest ImGui input is now copied before command execution; GUI reproduction and Enter/Run tests not performed", "Same-name re-registration lifetime tested; actual GUI behavior and other command registration paths remain unverified"]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/DebugDockSpace.h",
@@ -5217,8 +5184,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": ["PlaytestRecorder"],
-      "verification": ["Debug and Release x64 ClCompile exit 0 with no reported warnings; initial values preserved; no link or runtime verification", "CSV helper test passed for exact output, read-only write failure and consecutive exclusive saves; directory and close failures not simulated", "Isolated test compiled actual recorder constructor, Toggle and SaveToCsv bodies; failed saves preserve recording until retry succeeds; full game UI not tested"],
-      "commits": [],
+      "verification": ["Debug and Release x64 ClCompile exit 0 with no reported warnings; initial values preserved; no link or runtime verification", "CSV helper test passed for exact output, read-only write failure and consecutive exclusive saves; directory and close failures not simulated", "Isolated test compiled actual recorder constructor, Toggle and SaveToCsv bodies; failed saves preserve recording until retry succeeds; full game UI not tested", "State names checked against enums; existing CSV tests passed Debug/optimized. Partial failed CSV and runtime remain unverified."],
+      "commits": ["2f5e7f90", "3fffd8c9"],
       "exceptions": ["CSV recording allocates each frame; performance not measured", "Event history is unbounded despite old 100-entry comment; display performance unmeasured", "Pending unsaved recording remains in memory only and is lost if the process exits"]
     },
     {
@@ -5494,8 +5461,8 @@
       "discovery": "Shared JSON temporary-file writer extracted from SaveLoadManager",
       "status": "committed",
       "reviewed_classes": ["JsonFileWriter::TemporaryFile", "JsonFileWriter::Write"],
-      "verification": ["Writer body compared with prior SaveLoadManager source; Debug/Release FileManager and SaveLoadManager tests passed; Debug/Release x64 ClCompile passed"],
-      "commits": ["subject: JSON保存時の既存データを保護"],
+      "verification": ["Writer body compared with prior SaveLoadManager source; Debug/Release FileManager and SaveLoadManager tests passed; Debug/Release x64 ClCompile passed", "Existing file save tests passed Debug/optimized including invalid UTF-8, locked destination and large payload. Power loss and disk exhaustion unverified."],
+      "commits": ["subject: JSON保存時の既存データを保護", "c2fe94c1"],
       "exceptions": ["FileManager and SaveLoadManager changes committed together because both depend on the extracted writer", "File replacement may alter metadata, permissions and symbolic link behavior; disk-full and power-loss cases not injected"]
     },
     {
@@ -5639,9 +5606,9 @@
       "discovery": "MyRand functions; boss and replay consumers reviewed",
       "status": "committed",
       "reviewed_classes": ["MyRand functions"],
-      "verification": ["Debug/Release deterministic test compares 100 selections and engine state against original distribution; empty input returns 0", "Debug/Release x64 ClCompile, BOM and diff checked; game link and runtime not verified"],
-      "commits": ["subject: 乱数配列の不要なコピーを削除"],
-      "exceptions": ["GetRandomValue now accepts const reference; tracked callers do not take its function address", "Shared engine synchronization and very large vectors outside int range remain existing limitations", "Copy removal performance not measured"]
+      "verification": ["Debug/Release deterministic test compares 100 selections and engine state against original distribution; empty input returns 0", "Debug/Release x64 ClCompile, BOM and diff checked; game link and runtime not verified", "Existing seeded behavior and large-count index selection tested Debug/optimized; isolated Debug/Release ClCompile passed. Huge vector not allocated."],
+      "commits": ["subject: 乱数配列の不要なコピーを削除", "c34c5ccf"],
+      "exceptions": ["GetRandomValue now accepts const reference; tracked callers do not take its function address", "Shared engine synchronization remains unchanged; huge counts tested without allocating a huge vector", "Copy removal performance not measured"]
     },
     {
       "id": "DirectX12/Tools/Tests/RandomValueTest.cpp",
@@ -6042,8 +6009,8 @@
       "discovery": "Transform constructors, SRT order and arithmetic reviewed; remaining style and consumers require review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Debug/Release standalone tests cover default values, span construction, SRT with rotation, arithmetic; Debug/Release x64 ClCompile passed", "After parameter and comment cleanup, standalone tests and Debug/Release x64 ClCompile passed", "Position constructor made explicit; conversion type assertion and project Debug/Release ClCompile passed", "Tools source search found two direct Transform users; standalone Debug BoxCapsuleContactTest passed alongside TransformTest"],
-      "commits": ["subject: Transformの初期化を整理", "subject: Transformの引数名と説明を整理", "subject: Transformの暗黙変換を防止", "subject: Transform参照テストの検証結果を記録"],
+      "verification": ["Debug/Release standalone tests cover default values, span construction, SRT with rotation, arithmetic; Debug/Release x64 ClCompile passed", "After parameter and comment cleanup, standalone tests and Debug/Release x64 ClCompile passed", "Position constructor made explicit; conversion type assertion and project Debug/Release ClCompile passed", "Tools source search found two direct Transform users; standalone Debug BoxCapsuleContactTest passed alongside TransformTest", "Radians and all-component scalar-operation comments checked; existing transform and approximate equality tests passed. Game runtime unverified."],
+      "commits": ["subject: Transformの初期化を整理", "subject: Transformの引数名と説明を整理", "subject: Transformの暗黙変換を防止", "subject: Transform参照テストの検証結果を記録", "ce908774"],
       "exceptions": ["Original file has no creation date; earliest history is 2026/08/04", "Project sources and directly referencing tools compile with explicit constructor; external consumers remain unverified", "Remaining declaration style and consumers require review; game runtime and link not verified"]
     },
     {
@@ -6101,9 +6068,9 @@
       "discovery": "Unpaired implementation; manual class/free-function review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Removed impossible make_unique null branch and clarified startup flow; extracted WinMain tested for window/create failure and loop return with cleanup in Debug/Release; Debug/Release ClCompile passed"],
-      "commits": ["subject: ゲーム起動と終了の流れを整理"],
-      "exceptions": ["Working-directory selection, allocation failure and actual window/game launch not verified", "Filesystem exceptions and truncated executable path handling unchanged"]
+      "verification": ["Removed impossible make_unique null branch and clarified startup flow; extracted WinMain tested for window/create failure and loop return with cleanup in Debug/Release; Debug/Release ClCompile passed", "Long executable path retry verified using simulated API in Debug and optimized tests; isolated Debug/Release ClCompile passed. Actual game launch unverified."],
+      "commits": ["subject: ゲーム起動と終了の流れを整理", "0b9eb026"],
+      "exceptions": ["Working-directory selection, allocation failure and actual window/game launch not verified", "Long executable paths retry with a larger buffer; actual OS launch and filesystem exceptions unverified"]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverterMain.cpp",
@@ -6237,16 +6204,8 @@
       "reviewed_classes": [
         "GameTime::ScopedDeltaScale"
       ],
-      "verification": [
-        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; time and Boss consumers rebuilt",
-        "Both full files have identical non-comment code after whitespace normalization",
-        "Existing final/explicit/noexcept, deleted copy/move, saved scale initialization and destructor restore verified",
-        "Missing class creation date established from introduction commit 2370ed4 (2026-11-02); Scope Guard behavior verified at Boss.cpp use",
-        "UTF-8 BOM on both sources and diff --check passed; full game link/runtime not verified"
-      ],
-      "commits": [
-        "a53a9e1"
-      ],
+      "verification": ["Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; time and Boss consumers rebuilt", "Both full files have identical non-comment code after whitespace normalization", "Existing final/explicit/noexcept, deleted copy/move, saved scale initialization and destructor restore verified", "Missing class creation date established from introduction commit 2370ed4 (2026-11-02); Scope Guard behavior verified at Boss.cpp use", "UTF-8 BOM on both sources and diff --check passed; full game link/runtime not verified", "Nested scope, invalid factors, unwind and thread isolation tested Debug/optimized. Actual frame timing unverified."],
+      "commits": ["a53a9e1", "5a43bb67"],
       "exceptions": [
         "Nested class retained with GameTime to encapsulate private thread_local scale"
       ]
