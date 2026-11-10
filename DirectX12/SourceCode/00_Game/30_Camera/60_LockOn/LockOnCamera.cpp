@@ -216,11 +216,6 @@ LockOnCamera::LockOnCamera()
 #endif
 }
 
-// 終了.
-LockOnCamera::~LockOnCamera()
-{
-}
-
 // 有効化.
 void LockOnCamera::OnActivated()
 {

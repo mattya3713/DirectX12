@@ -13,7 +13,7 @@ class LockOnCamera final
 {
 public:
 	LockOnCamera();
-	virtual ~LockOnCamera() override;
+	~LockOnCamera() override = default;
 
 	virtual void Update() override;
 	virtual void OnActivated() override;
@@ -41,6 +41,7 @@ private:
 	// 環境変数で明示有効時だけ使う比較用の周回更新.
 	void UpdateFramingCompare();
 
+private:
 	DirectX::XMFLOAT3 m_PlayerPosition;	// 追従対象(Player)の座標.
 	DirectX::XMFLOAT3 m_BossPosition;	// 注視対象(Boss)の座標.
 	DirectX::XMFLOAT3 m_LookOffset;		// Boss注視点オフセット.
