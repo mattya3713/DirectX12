@@ -135,11 +135,12 @@ void CutScenePlayer::BeginTrack(const CutSceneTrack& Track)
 		// (ParryReaction演出カメラと同じ仕組み. 再生後に自動で元カメラへ戻る).
 		std::vector<CameraKeyframe> frames{};
 		frames.reserve(Track.Keyframes.size());
+		const float fov_radians{ DirectX::XMConvertToRadians(m_CameraFovDegrees) };
 		float previous_time{ 0.0f };
 		for (const CutSceneKeyframe& frame : Track.Keyframes) {
 			// CameraKeyframeのDurationは区間ごとの遷移時間. 先頭は未使用なので0を入れる.
-			const float duration = (frames.empty()) ? 0.0f : (frame.Time - previous_time);
-			frames.push_back({ frame.Position, frame.LookAt, DirectX::XMConvertToRadians(m_CameraFovDegrees), duration, frame.Easing });
+			const float duration{ frames.empty() ? 0.0f : frame.Time - previous_time };
+			frames.push_back({ frame.Position, frame.LookAt, fov_radians, duration, frame.Easing });
 			previous_time = frame.Time;
 		}
 
