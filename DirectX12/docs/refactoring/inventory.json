@@ -3114,7 +3114,7 @@
         "Mouse"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "Mouse"
       ],
@@ -3131,14 +3131,15 @@
         "CenterMouseCursor now checks service, window and Windows API results; hidden window and absent window/service test passed without moving cursor; Debug/Release ClCompile passed",
         "28fca5d8: direct XMFLOAT2 delta return; Debug no-service test passed and isolated project ClCompile passed Debug/Release. Physical cursor behavior unverified.",
         "Simplified four coordinate getters while preserving conversions and missing-service defaults; existing MouseNoServiceTest Debug and isolated Debug ClCompile passed. Physical input unverified.",
-        "Mouseの座標更新・中央固定・画面端移動と呼出元を確認し、初期化とフォーカス条件の説明を整理。MouseNoServiceTest合格、隔離Debug ClCompile合格。実マウス操作・フォーカスの実機確認は未実施。"
+        "Mouseの座標更新・中央固定・画面端移動と呼出元を確認し、初期化とフォーカス条件の説明を整理。MouseNoServiceTest合格、隔離Debug ClCompile合格。実マウス操作・フォーカスの実機確認は未実施。",
+        "座標更新・中央固定・画面端移動、入力領域判定、表示とGetter/Setterを確認。コンストラクタの初期化位置を整形し、実装を抽出したMouseUpdateTestはDebug/Release合格。"
       ],
       "commits": [
         "dd49ffd0",
         "28fca5d8"
       ],
       "exceptions": [
-        "Actual game focus and cursor locking behavior not tested; other mouse functions and lifetime need further review"
+        "実機マウスのフォーカス・カーソル固定・ゲーム操作は未確認。"
       ]
     },
     {

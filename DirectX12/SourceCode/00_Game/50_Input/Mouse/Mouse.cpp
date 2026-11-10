@@ -3,16 +3,16 @@
 
 // 初期化.
 Mouse::Mouse()
-	: m_hWnd				{}
-	, m_NowMousePoint       {}
-	, m_PastMousePoint      {}
-	, m_NowClientMousePoint	{}
-	, m_PastClientMousePoint{}
-	, m_ClientCursorDelta	{}
-	, m_WheelDirection		{ 0 }
-	, m_IsGrab              { false }
-	, m_IsCenterMouseCursor { false }
-	, m_IsShowCursor		{ true }
+	: m_hWnd                 {}
+	, m_NowMousePoint        {}
+	, m_PastMousePoint       {}
+	, m_NowClientMousePoint  {}
+	, m_PastClientMousePoint {}
+	, m_ClientCursorDelta    {}
+	, m_WheelDirection       { 0 }
+	, m_IsGrab               { false }
+	, m_IsCenterMouseCursor  { false }
+	, m_IsShowCursor         { true }
 {
 }
 
