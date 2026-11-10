@@ -2242,11 +2242,23 @@
       "reviewed_classes": [
         "KeyframeCamera"
       ],
-      "verification": ["Initial segment, elapsed time and completion state preserved in constructor; CameraKeyframe aggregate retained for existing call sites", "Debug/Release x64 ClCompile exit 0, no warnings in minimal output; full link and runtime not tested", "CPU test reproduced incorrect elapsed time for negative duration before fix; after fix negative and zero durations skip without adding time, interpolation and one-shot completion passed", "Debug x64 ClCompile exit 0 after fix; full link and visual runtime not tested", "Completion callback now survives camera destruction during its own invocation; lifetime test fails before and passes after in Debug/Release, isolated Debug ClCompile passes. Real camera behavior unverified."],
-      "commits": ["subject: refactor: キーフレームカメラの初期化を整理", "subject: fix: カメラの負の遷移時間を瞬間切替で扱う", "03204fd2"],
+      "verification": [
+        "Initial segment, elapsed time and completion state preserved in constructor; CameraKeyframe aggregate retained for existing call sites",
+        "Debug/Release x64 ClCompile exit 0, no warnings in minimal output; full link and runtime not tested",
+        "CPU test reproduced incorrect elapsed time for negative duration before fix; after fix negative and zero durations skip without adding time, interpolation and one-shot completion passed",
+        "Debug x64 ClCompile exit 0 after fix; full link and visual runtime not tested",
+        "Completion callback now survives camera destruction during its own invocation; lifetime test fails before and passes after in Debug/Release, isolated Debug ClCompile passes. Real camera behavior unverified.",
+        "0c17a3df: NaN/infinite segment durations skip, negative/nonfinite delta ignored for multi-keyframe playback; zero delta and previous duration/callback tests pass Debug/Release; Debug ClCompile passed."
+      ],
+      "commits": [
+        "subject: refactor: キーフレームカメラの初期化を整理",
+        "subject: fix: カメラの負の遷移時間を瞬間切替で扱う",
+        "03204fd2",
+        "0c17a3df"
+      ],
       "exceptions": [
-        "Non-finite durations and invalid time source behavior require separate review",
-        "Cutscene camera effects not tested visually"
+        "Cutscene camera effects not tested visually",
+        "Nonfinite coordinates/FOV and overflow from extremely large finite elapsed values are not covered; no visual runtime test."
       ]
     },
     {
