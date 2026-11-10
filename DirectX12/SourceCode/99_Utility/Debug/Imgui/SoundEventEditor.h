@@ -19,7 +19,7 @@ public:
 	* @date      : 2026/08/23.
 	* @brief     : サウンドイベント1件の設定.
 	**********************************************************************************/
-	struct SoundEventData
+	struct SoundEventData final
 	{
 		std::string Name;              // イベント名(例: attack_hit).
 		std::string FileName;          // 音声ファイル名(拡張子無し. SoundManagerのキー).
