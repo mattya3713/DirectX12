@@ -4412,12 +4412,17 @@
       ],
       "discovery": "Selection and both callers reviewed",
       "status": "in_progress",
-      "reviewed_classes": ["StopSoleSelection"],
+      "reviewed_classes": [
+        "StopSoleSelection"
+      ],
       "verification": [
         "Comment-only source change reviewed; standalone test passed left/right selection, duplicate vertices and invalid inputs",
-        "Debug/Release x64 ClCompile passed; game link and visual runtime not tested"
+        "Debug/Release x64 ClCompile passed; game link and visual runtime not tested",
+        "足裏頂点選択のボーン参照を整理。既存単体テストはDebug/Release合格、隔離環境のClCompileもDebug/Release合格。ゲーム上の見た目は未確認。"
       ],
-      "commits": ["subject: 停止時の足裏頂点選択を整理"],
+      "commits": [
+        "subject: 停止時の足裏頂点選択を整理"
+      ],
       "exceptions": []
     },
     {

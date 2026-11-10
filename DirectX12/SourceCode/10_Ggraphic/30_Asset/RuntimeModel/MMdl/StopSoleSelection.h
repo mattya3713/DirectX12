@@ -25,15 +25,15 @@ public:
 	StopSoleSelection() = delete;
 
 	/**********************************************************
-	* @brief      : 左右の足に影響される頂点を選ぶ.
-	* @param[in]  : Model       選択対象の頂点とインデックス.
-	* @param[in]  : Skeleton    ボーンとスキンスロット.
-	* @param[in]  : LeftAnkle   左足首のボーン番号.
-	* @param[in]  : LeftToe     左つま先のボーン番号.
-	* @param[in]  : RightAnkle  右足首のボーン番号.
-	* @param[in]  : RightToe    右つま先のボーン番号.
-	* @param[out] : OutVertices 左右それぞれの頂点番号.
-	* @return     : bool        両足の頂点を選択できた場合はtrue.
+	* @brief     : 左右の足に影響される頂点を選ぶ.
+	* @param[in] : Model       選択対象の頂点とインデックス.
+	* @param[in] : Skeleton    ボーンとスキンスロット.
+	* @param[in] : LeftAnkle   左足首のボーン番号.
+	* @param[in] : LeftToe     左つま先のボーン番号.
+	* @param[in] : RightAnkle  右足首のボーン番号.
+	* @param[in] : RightToe    右つま先のボーン番号.
+	* @param[out]: OutVertices 左右それぞれの頂点番号.
+	* @return    : bool        両足の頂点を選択できた場合はtrue.
 	**********************************************************/
 	static bool Build(const Model::ModelData& Model, const XSkeleton::SkeletalData& Skeleton,
 		int LeftAnkle, int LeftToe, int RightAnkle, int RightToe, std::vector<int>(&OutVertices)[2])
@@ -68,6 +68,7 @@ public:
 			if (!std::isfinite(vertex.Position.x) || !std::isfinite(vertex.Position.y) || !std::isfinite(vertex.Position.z)) { return false; }
 			float weight[4]{};
 			uint32_t slot[4]{};
+			int bone_indices[4]{};
 			float positive_sum = 0.0f;
 			for (int k = 0; k < 4; ++k)
 			{
@@ -81,6 +82,7 @@ public:
 				if (bone < 0 || static_cast<size_t>(bone) >= bone_count) { return false; }
 				weight[k] = influence;
 				slot[k] = skin_slot;
+				bone_indices[k] = bone;
 				positive_sum += influence;
 			}
 			if (!std::isfinite(positive_sum) || positive_sum <= 0.0001f) { return false; }
@@ -90,7 +92,7 @@ public:
 				for (int k = 0; k < 4; ++k)
 				{
 					if (weight[k] <= 0.0f) { continue; }
-					const int bone = Skeleton.SkinSlots[slot[k]].BoneIndex;
+					const int bone = bone_indices[k];
 					if (bone == toe[side] || bone == ankle[side]) { side_weight += weight[k]; }
 				}
 				if (side_weight / positive_sum >= 0.5f)
