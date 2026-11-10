@@ -197,11 +197,15 @@ namespace {
 		std::vector<std::vector<std::pair<int32_t, float>>> ResolvedInfluences;
 	};
 
-	// 1つのAnimationブロック(対象ボーン名はまだ未解決).
-	struct RawBoneAnimation
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/11.
+	* @brief     : ボーン名を解決する前のAnimationデータ.
+	**********************************************************************************/
+	struct RawBoneAnimation final
 	{
-		std::string BoneName;
-		XSkeleton::BoneAnimation Anim;
+		std::string              BoneName; // アニメーション対象のボーン名.
+		XSkeleton::BoneAnimation Anim;     // ボーンのアニメーション.
 	};
 
 	// 1つのAnimationSetブロック.
