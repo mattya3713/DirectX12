@@ -1,4 +1,6 @@
 ﻿#pragma once
+#include <cstddef>
+#include <limits>
 #include <random>
 #include <vector>
 
@@ -11,6 +13,21 @@ namespace MyRand
         {
             static std::mt19937 engine{ std::random_device{}() };
             return engine;
+        }
+
+        // 空でない配列のインデックスを選ぶ.
+        inline std::size_t RandomIndex(std::size_t Count)
+        {
+            // 前提: Count > 0. 空配列の判定は呼び出し側で行う.
+            if (Count <= static_cast<std::size_t>((std::numeric_limits<int>::max)()))
+            {
+                // distributionは呼び出しごとに構築し直す(staticにすると初回の範囲で固定されるため).
+                std::uniform_int_distribution<int> distrib{ 0, static_cast<int>(Count) - 1 };
+                return static_cast<std::size_t>(distrib(detail::Engine()));
+            }
+
+            std::uniform_int_distribution<std::size_t> distrib{ 0, Count - 1 };
+            return distrib(detail::Engine());
         }
     }
 
@@ -46,8 +63,6 @@ namespace MyRand
         if (Values.empty()) { return 0; }
 
         // ランダムなインデックスを作成(エンジンは共有. 毎回random_deviceを叩かない).
-        std::uniform_int_distribution<> distrib{ 0, static_cast<int>(Values.size()) - 1 };
-
-        return Values[distrib(detail::Engine())];
+        return Values[detail::RandomIndex(Values.size())];
     }
 }
