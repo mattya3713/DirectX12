@@ -52,6 +52,7 @@ public:
 	}
 
 	// 現在言語の文字列を取得する(未登録キーはキーそのものを返す).
+	// 翻訳済み文字列の参照は、次の言語切替が成功するまで有効.
 	const std::string& GetText(const std::string& Key) const
 	{
 		const auto it = m_Strings.find(Key);
@@ -62,12 +63,12 @@ public:
 	}
 
 private:
-	/**
-	 * @brief 言語ファイルを読み込む.
-	 * @param Language : 言語名.
-	 * @param Out      : 読み込んだ文字列の格納先.
-	 * @return 読み込みに成功したらtrue.
-	 */
+	/**********************************************************
+	* @brief     : 言語ファイルを読み込む.
+	* @param[in] : Language 言語名.
+	* @param[out]: Out      読み込んだ文字列の格納先.
+	* @return    : 読み込みに成功したらtrue.
+	**********************************************************/
 	bool ReadLanguageFile(const std::string& Language, std::unordered_map<std::string, std::string>& Out) const
 	{
 		const std::filesystem::path path =
