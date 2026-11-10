@@ -417,17 +417,8 @@
       "reviewed_classes": [
         "GameObject"
       ],
-      "verification": [
-        "Debug/Release x64 ClCompile exit 0 without warnings or errors; derived objects rebuilt",
-        "ECS handle initialization remains default invalid, member order and rotation calculation for valid inputs retained",
-        "GameObjectRotationTest checks ordinary turning, wraparound and invalid angle/speed/delta in Debug/Release; project Debug/Release ClCompile passed",
-        "Default constructor noexcept and empty virtual destructor defaulted; standalone type traits confirm nothrow member construction and virtual destructor; Debug/Release ClCompile passed.",
-        "BOM and diff check passed; runtime not verified"
-      ],
-      "commits": [
-        "65acdac",
-        "subject: ゲームオブジェクトの回転異常値を防ぐ"
-      ],
+      "verification": ["Debug/Release x64 ClCompile exit 0 without warnings or errors; derived objects rebuilt", "ECS handle initialization remains default invalid, member order and rotation calculation for valid inputs retained", "GameObjectRotationTest checks ordinary turning, wraparound and invalid angle/speed/delta in Debug/Release; project Debug/Release ClCompile passed", "Default constructor noexcept and empty virtual destructor defaulted; standalone type traits confirm nothrow member construction and virtual destructor; Debug/Release ClCompile passed.", "BOM and diff check passed; runtime not verified", "Shortest rotation in both directions, target arrival, negative delta and NaN current yaw tested Debug/optimized; runtime not verified."],
+      "commits": ["65acdac", "subject: ゲームオブジェクトの回転異常値を防ぐ", "8079d3c4"],
       "exceptions": [
         "Entity and Transform remain complete types because they are stored by value",
         "Derived virtual interfaces and copy prohibition preserved"
@@ -2690,15 +2681,8 @@
       "reviewed_classes": [
         "EnemyFactory"
       ],
-      "verification": [
-        "Debug/Release x64 ClCompile exit 0; no compiled product translation unit directly includes this header",
-        "Standalone x64 header compile succeeded with project Unicode settings; CPU fixture linked without unused DirectXTex dependency and verified valid/unknown request resolution",
-        "Create body and construction/tuning/transform order preserved; noexcept removed because make_unique may throw",
-        "UTF-8 BOM and diff check passed; full game link/runtime and actual Enemy construction not verified"
-      ],
-      "commits": [
-        "bd3f6c5"
-      ],
+      "verification": ["Debug/Release x64 ClCompile exit 0; no compiled product translation unit directly includes this header", "Standalone x64 header compile succeeded with project Unicode settings; CPU fixture linked without unused DirectXTex dependency and verified valid/unknown request resolution", "Create body and construction/tuning/transform order preserved; noexcept removed because make_unique may throw", "UTF-8 BOM and diff check passed; full game link/runtime and actual Enemy construction not verified", "Temporary catalogs rejected by compile-time test in Debug/Release; runtime creation and game link unverified."],
+      "commits": ["bd3f6c5", "8ccf4bb7"],
       "exceptions": [
         "Create now propagates allocation/construction exceptions rather than terminating; no allocation failure injection performed"
       ]
@@ -2717,14 +2701,8 @@
       "reviewed_classes": [
         "PooledEnemyFactory"
       ],
-      "verification": [
-        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
-        "Spawn, return and collider reset order preserved by inspection",
-        "BOM and diff check passed; runtime and linking not verified"
-      ],
-      "commits": [
-        "01d2cc0"
-      ],
+      "verification": ["Debug/Release x64 ClCompile exit 0 without reported warnings or errors", "Spawn, return and collider reset order preserved by inspection", "BOM and diff check passed; runtime and linking not verified", "Temporary catalogs rejected with and without capacity argument; compile-time test and dependent ClCompile passed Debug/Release. Actual pooling runtime unverified."],
+      "commits": ["01d2cc0", "5018d1ba"],
       "exceptions": [
         "Allocation failure during enemy reinitialization is handled by deactivating colliders and returning the enemy; actual Enemy exception path not runtime tested",
         "Nested Stats reviewed separately in 4be1d07",
@@ -2744,8 +2722,8 @@
       "reviewed_classes": [
         "EnemySpawnPlanner"
       ],
-      "verification": ["Debug/Release x64 ClCompile exit 0; MainScene consumer rebuilt", "Plan, IsFinite and MakeTransform code identical after local initialization and constant identifier normalization; no geometry or ordering changes", "UTF-8 BOM and diff check passed; full game link/runtime not verified", "Shared lookup and input/ordering tests passed Debug/optimized; isolated Debug/Release build passed. Runtime unverified."],
-      "commits": ["2a3e7fb", "5fca0c7f", "14da3f69"],
+      "verification": ["Debug/Release x64 ClCompile exit 0; MainScene consumer rebuilt", "Plan, IsFinite and MakeTransform code identical after local initialization and constant identifier normalization; no geometry or ordering changes", "UTF-8 BOM and diff check passed; full game link/runtime not verified", "Shared lookup and input/ordering tests passed Debug/optimized; isolated Debug/Release build passed. Runtime unverified.", "Temporary catalogs rejected at compile time; existing spawn test runs with NDEBUG. Debug/Release tests and dependent ClCompile passed; runtime unverified."],
+      "commits": ["2a3e7fb", "5fca0c7f", "14da3f69", "00397942", "82db399b"],
       "exceptions": [
         "Plan allocates and keeps its potentially throwing contract; shared catalog remains non-owning",
         "Three aggregate data structures in same file are separately pending review"
@@ -4777,15 +4755,8 @@
       "reviewed_classes": [
         "DataTable"
       ],
-      "verification": [
-        "Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; enemy catalog consumers rebuilt",
-        "Old/current CPU outputs match for malformed JSON, array, object and invalid key type",
-        "Constructor initializes key and empty map in original order; Size renamed GetSize with tracked consumer updated",
-        "Debug/Release JSON array load/save/reload probes and project ClCompile passed", "Debug/Release save tests cover successful roundtrip and unopenable destination; post-open write failure not injected", "UTF-8 BOM and git diff --check passed; full game link/runtime not verified"
-      ],
-      "commits": [
-        "39fc057", "subject: データテーブルの初期化と関数説明を整理", "subject: データテーブル保存の失敗を検出"
-      ],
+      "verification": ["Debug/Release x64 ClCompile exit 0 with no compiler warnings or errors; enemy catalog consumers rebuilt", "Old/current CPU outputs match for malformed JSON, array, object and invalid key type", "Constructor initializes key and empty map in original order; Size renamed GetSize with tracked consumer updated", "Debug/Release JSON array load/save/reload probes and project ClCompile passed", "Debug/Release save tests cover successful roundtrip and unopenable destination; post-open write failure not injected", "UTF-8 BOM and git diff --check passed; full game link/runtime not verified", "Serialization failure preserves existing file before opening; failed new-key assignment removes its entry. Debug/Release regression tests and dependent ClCompile passed; write failure can still truncate output."],
+      "commits": ["39fc057", "subject: データテーブルの初期化と関数説明を整理", "subject: データテーブル保存の失敗を検出", "8c8fba47", "ef67da15"],
       "exceptions": [
         "Original comment said all JSON syntax errors preserve the table; malformed { cleared it in both observed versions. Comment narrowed, behavior unchanged",
         "Constructor noexcept removed because the map default constructor can throw; allocation failure now propagates",
@@ -4833,8 +4804,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Repeatable save test passes Debug/optimized: missing target, injected failure, success and preservation of unedited fields; GUI and actual disk-full not exercised", "Class description and multi-argument comments aligned to requested format; comment-stripped comparison shows no code changes", "TimelineStateCommand extracted class test preserves snapshots through execute/undo/redo; Debug ClCompile passed; allocation/performance not measured", "Timeline history commands retain owner pointer: editor copy/move explicitly deleted; compile-time ownership assertions and clamp tests pass Debug/optimized, game ClCompile Debug/Release passes", "Timeline selection order comment corrected to match existing loop; comments/whitespace comparison shows no code changes", "Implementation reordered to match declarations; full constructor and nine method definitions compared unchanged with HEAD; Debug ClCompile passed", "ScanFiles extracted test: missing folder preserves previous list; successful scan filters and sorts; Debug/Release ClCompile passed. Mid-iteration filesystem error and UI interaction not exercised", "Load/save failure flags reset after successful retry or selection; Debug/Release ClCompile passed; ImGui rendering and clicks not exercised", "Class member defaults moved to constructor in declaration order; aggregate WindowParam/SettingsData defaults retained for brace initialization; Debug/Release ClCompile passed", "SaveSelected extracted harness passed Debug/optimized: 28 save cases, missing path and injected write failure preserve settings; actual JsonFileWriter used on success; ImGui not exercised", "Extracted actual load function test: valid file loads; wrong field type, malformed JSON and missing file preserve settings, selection and command history; UI selection rollback not exercised", "Clamp boundary test reproduced pre-fix overshoot and passed Debug/Release after fix, including 0.1/0.3/3600 endpoints; game ClCompile passed", "NaN fields corrected to lower bounds; regression and save tests passed Debug/optimized; isolated Debug/Release ClCompile passed. UI unverified."],
-      "commits": ["subject: タイムライン保存の再実行可能なテストを追加", "subject: タイムライン編集のコメントを整理", "subject: タイムライン編集履歴のデータ受け渡しを整理", "subject: タイムライン編集の所有関係を明確化", "subject: タイムライン操作のコメントを実装に合わせる", "subject: タイムライン編集の関数順を整理", "subject: タイムラインの一覧取得失敗を安全に扱う", "subject: タイムライン編集で読込と保存の失敗を表示", "subject: タイムライン編集の初期化と宣言順を整理", "subject: タイムライン保存失敗時に編集内容を保持", "58208c24"],
+      "verification": ["Repeatable save test passes Debug/optimized: missing target, injected failure, success and preservation of unedited fields; GUI and actual disk-full not exercised", "Class description and multi-argument comments aligned to requested format; comment-stripped comparison shows no code changes", "TimelineStateCommand extracted class test preserves snapshots through execute/undo/redo; Debug ClCompile passed; allocation/performance not measured", "Timeline history commands retain owner pointer: editor copy/move explicitly deleted; compile-time ownership assertions and clamp tests pass Debug/optimized, game ClCompile Debug/Release passes", "Timeline selection order comment corrected to match existing loop; comments/whitespace comparison shows no code changes", "Implementation reordered to match declarations; full constructor and nine method definitions compared unchanged with HEAD; Debug ClCompile passed", "ScanFiles extracted test: missing folder preserves previous list; successful scan filters and sorts; Debug/Release ClCompile passed. Mid-iteration filesystem error and UI interaction not exercised", "Load/save failure flags reset after successful retry or selection; Debug/Release ClCompile passed; ImGui rendering and clicks not exercised", "Class member defaults moved to constructor in declaration order; aggregate WindowParam/SettingsData defaults retained for brace initialization; Debug/Release ClCompile passed", "SaveSelected extracted harness passed Debug/optimized: 28 save cases, missing path and injected write failure preserve settings; actual JsonFileWriter used on success; ImGui not exercised", "Extracted actual load function test: valid file loads; wrong field type, malformed JSON and missing file preserve settings, selection and command history; UI selection rollback not exercised", "Clamp boundary test reproduced pre-fix overshoot and passed Debug/Release after fix, including 0.1/0.3/3600 endpoints; game ClCompile passed", "NaN fields corrected to lower bounds; regression and save tests passed Debug/optimized; isolated Debug/Release ClCompile passed. UI unverified.", "ApplySettings preserves previous values on copy failure; drag commit rolls back on failure. Extracted tests and dependent ClCompile passed Debug/Release. Start-drag failure and interactive UI unverified."],
+      "commits": ["subject: タイムライン保存の再実行可能なテストを追加", "subject: タイムライン編集のコメントを整理", "subject: タイムライン編集履歴のデータ受け渡しを整理", "subject: タイムライン編集の所有関係を明確化", "subject: タイムライン操作のコメントを実装に合わせる", "subject: タイムライン編集の関数順を整理", "subject: タイムラインの一覧取得失敗を安全に扱う", "subject: タイムライン編集で読込と保存の失敗を表示", "subject: タイムライン編集の初期化と宣言順を整理", "subject: タイムライン保存失敗時に編集内容を保持", "58208c24", "66231906", "3be84e50"],
       "exceptions": ["Historical timeline save test is stale; the new repeatable save test covers missing targets, injected failure and normal saves. Real ImGui interaction remains unverified", "Aggregate data defaults retained for brace initialization; remaining declaration order, mid-iteration filesystem errors and interactive UI error feedback not tested"]
     },
     {
@@ -4871,8 +4842,8 @@
       "discovery": "Reviewed editor ownership, file loading, editing, drawing and runtime tree construction; model tracked separately",
       "status": "committed",
       "reviewed_classes": ["BTTreeEditor"],
-      "verification": ["Repeatable test_bt_editor_draw.py passes Debug/optimized: cycle, sibling/shared branches and stack balance using stub ImGui; real GUI/deep trees untested", "Command class documentation and getter order aligned; code compared unchanged except declaration order; Debug/Release ClCompile passed", "Six method bodies and constructor compared unchanged after declaration-order rearrangement; existing BTTreeEditor lifetime test passed Debug/Release and game Debug ClCompile passed", "Repeatable test_bt_editor_load.py passes Debug/optimized for missing, malformed, empty, wrong-type and valid data; GUI and command history not exercised", "Editor-local JSON reader extracted test: missing, malformed, empty and valid files checked with Debug/optimized; Debug ClCompile passed", "TryReadModel extracted helper and real BTTreeModel test: wrong JSON types retain old model, valid data loads; Debug/optimized tests and game Debug ClCompile passed", "Path-based cycle test on extracted DrawNodeTree: self-cycle stops immediately; sibling and repeated node in another branch render; UI stacks balanced, Debug/Release ClCompile passed; GUI not tested", "DrawNodeTree extracted implementation with stub UI: self-cycle terminates, valid tree and TreePop remain correct in debug/optimized; Debug ClCompile passed; real GUI not exercised", "BTModelCommand stores editor pointer; explicit copy/move deletion checked with type traits, Debug/Release ClCompile passed", "Debug/Release x64 ClCompile passed after selection pointer refresh"],
-      "commits": ["subject: BT編集の循環描画テストを追加", "subject: BT編集の宣言と履歴コメントを整理", "subject: BT編集の関数定義順を整理", "subject: BT編集の読込失敗を再検証できるようにする", "subject: BT編集画面で不正なJSONを安全に扱う", "subject: BT編集データの読込失敗時に状態を保持", "subject: BT編集画面で循環箇所を早期検出", "subject: BT編集画面の循環ツリー描画を制限", "subject: BT編集履歴の所有関係を明確化"],
+      "verification": ["Repeatable test_bt_editor_draw.py passes Debug/optimized: cycle, sibling/shared branches and stack balance using stub ImGui; real GUI/deep trees untested", "Command class documentation and getter order aligned; code compared unchanged except declaration order; Debug/Release ClCompile passed", "Six method bodies and constructor compared unchanged after declaration-order rearrangement; existing BTTreeEditor lifetime test passed Debug/Release and game Debug ClCompile passed", "Repeatable test_bt_editor_load.py passes Debug/optimized for missing, malformed, empty, wrong-type and valid data; GUI and command history not exercised", "Editor-local JSON reader extracted test: missing, malformed, empty and valid files checked with Debug/optimized; Debug ClCompile passed", "TryReadModel extracted helper and real BTTreeModel test: wrong JSON types retain old model, valid data loads; Debug/optimized tests and game Debug ClCompile passed", "Path-based cycle test on extracted DrawNodeTree: self-cycle stops immediately; sibling and repeated node in another branch render; UI stacks balanced, Debug/Release ClCompile passed; GUI not tested", "DrawNodeTree extracted implementation with stub UI: self-cycle terminates, valid tree and TreePop remain correct in debug/optimized; Debug ClCompile passed; real GUI not exercised", "BTModelCommand stores editor pointer; explicit copy/move deletion checked with type traits, Debug/Release ClCompile passed", "Debug/Release x64 ClCompile passed after selection pointer refresh", "Model command initialization aligned; mutation and model assignment failures tested with rollback and Undo/Redo in Debug/Release. Interactive editor and full link unverified."],
+      "commits": ["subject: BT編集の循環描画テストを追加", "subject: BT編集の宣言と履歴コメントを整理", "subject: BT編集の関数定義順を整理", "subject: BT編集の読込失敗を再検証できるようにする", "subject: BT編集画面で不正なJSONを安全に扱う", "subject: BT編集データの読込失敗時に状態を保持", "subject: BT編集画面で循環箇所を早期検出", "subject: BT編集画面の循環ツリー描画を制限", "subject: BT編集履歴の所有関係を明確化", "13ab3c74", "f3e69631", "be23ecd7"],
       "exceptions": ["Existing kDefaultFile/kNodeTypes naming differs from uppercase constants in coding-rules.md; retained surrounding convention", "Recursive rendering and runtime construction retained; unusually deep trees and performance not measured", "Editor now avoids FileManager::JsonLoad assertions, while other callers remain unchanged; GUI and command-history integration not tested", "Potential stale node pointer after snapshot command execution addressed; GUI edit/undo runtime path not reproduced or tested", "Debug runtime holds a copied action and shared display state; extracted production construction methods passed editor/registry lifetime test in Debug and Release. Cyclic branch guard tested with a self-cycle, a valid sibling and a repeated node in Debug/Release. Full GUI integration and allocation-failure tests remain pending; BTTreeModel review is tracked separately"]
     },
     {
@@ -5145,8 +5116,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": ["UILayoutEditor", "UIModelCommand"],
-      "verification": ["Actual selected-panel function with mocked ImGui and model replacement preserved its local snapshot; Debug/Release x64 ClCompile passed; real UI and undo/redo not tested", "Reviewed command labels: current call sites use static literals; command stores a non-owning pointer"],
-      "commits": [],
+      "verification": ["Actual selected-panel function with mocked ImGui and model replacement preserved its local snapshot; Debug/Release x64 ClCompile passed; real UI and undo/redo not tested", "Reviewed command labels: current call sites use static literals; command stores a non-owning pointer", "Model mutation, application and drag rollback tested with allocation failure and Undo/Redo in Debug/Release; selected element copied before drawing. Interactive editor unverified."],
+      "commits": ["954bc663", "79ad77d5", "157f0349"],
       "exceptions": ["Selected element snapshot copies strings per frame while editor is open; performance unmeasured", "Real ImGui interactions and undo/redo remain unverified"]
     },
     {
