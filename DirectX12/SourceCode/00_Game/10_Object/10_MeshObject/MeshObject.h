@@ -32,7 +32,7 @@ public:
 	bool SetMotionMatchingVelocity(const DirectX::XMFLOAT3& WorldVelocity);
 
 	// アタッチ中のメッシュへActionFrameを直接指定する.
-	void SetCurrentFrame(float ActionFrame) noexcept;
+	void SetCurrentFrame(float ActionFrame);
 
 	// 接地推定付き停止ブレンドのopt-in(未接続でも保存しAttachMeshで引き継ぐ).
 	void SetFootMatchedStopEnabled(bool Enabled);
@@ -51,17 +51,17 @@ public:
 	void ClearAnimationCrossFade() noexcept;
 
 	// アニメーション再生位置の設定.
-	float GetCurrentAnimationSeconds() const noexcept { return m_spMesh ? m_spMesh->GetCurrentAnimationSeconds() : 0.0f; }
+	float GetCurrentAnimationSeconds() const { return m_spMesh ? m_spMesh->GetCurrentAnimationSeconds() : 0.0f; }
 
 	// アニメーション再生時間の設定(未対応・未再生は0).
 	float GetCurrentAnimationDurationSeconds() const noexcept;
 
 	// アニメーション再生速度の設定.
 	float GetAnimPlaybackSpeed() const noexcept { return m_AnimationSpeed; }
-	void SetAnimPlaybackSpeed(float Speed) noexcept { m_AnimationSpeed = Speed; if (m_spMesh) { m_spMesh->SetPlaybackSpeed(Speed); } }
+	void SetAnimPlaybackSpeed(float Speed) { m_AnimationSpeed = Speed; if (m_spMesh) { m_spMesh->SetPlaybackSpeed(Speed); } }
 
 	// アニメーションのループ設定.
-	void SetAnimationLooping(bool Loop) noexcept { m_AnimationLooping = Loop; if (m_spMesh) { m_spMesh->SetAnimationLooping(Loop); } }
+	void SetAnimationLooping(bool Loop) { m_AnimationLooping = Loop; if (m_spMesh) { m_spMesh->SetAnimationLooping(Loop); } }
 	/**********************************************************
 	* @brief     : ２つのアニメーションの合成を設定する.
 	* @param[in] : First    １つ目のクリップ名.
@@ -120,7 +120,7 @@ public:
 		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
 
 	// モデルの高さの設定.
-	float GetLocalHeight() const noexcept { return m_spMesh ? m_spMesh->GetLocalHeight() : 0.0f; }
+	float GetLocalHeight() const { return m_spMesh ? m_spMesh->GetLocalHeight() : 0.0f; }
 #if _DEBUG
 	/**********************************************************
 	* @brief     : ボーンのワールド位置を取得する.

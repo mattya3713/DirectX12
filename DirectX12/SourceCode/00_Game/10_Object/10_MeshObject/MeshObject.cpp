@@ -67,7 +67,7 @@ bool MeshObject::SetMotionMatchingVelocity(const DirectX::XMFLOAT3& WorldVelocit
 }
 
 // 再生フレームの設定.
-void MeshObject::SetCurrentFrame(float ActionFrame) noexcept
+void MeshObject::SetCurrentFrame(float ActionFrame)
 {
 	if (m_spMesh) { m_spMesh->SetCurrentFrame(ActionFrame); }
 }
