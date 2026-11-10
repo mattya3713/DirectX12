@@ -1153,7 +1153,8 @@
         "Static review showed no SetDefinition caller and model-space bone positions mixed with world-space fallback; Boss now supplies definition and calls MeshObject world-space conversion; Debug/Release ClCompile and RagdollComponent tests passed",
         "Debug joint drawing uses activation snapshot and bounds checks; Debug/Release ClCompile passed",
         "Bossのメンバ初期値を宣言順のコンストラクタへ移動。コライダー登録テストと分離環境Debug/Release ClCompile成功。実戦闘・リンク未確認。",
-        "通常・瞬間移動時の腰基準位置を共通化。値・計算順は維持し、分離環境Debug/Release ClCompile成功。実戦闘とリンク未確認。"
+        "通常・瞬間移動時の腰基準位置を共通化。値・計算順は維持し、分離環境Debug/Release ClCompile成功。実戦闘とリンク未確認。",
+        "攻撃判定・瞬間移動・パリィの複数引数を呼出元と照合して説明追加。コメント以外のコードとBOMを比較確認。"
       ],
       "commits": [
         "subject: ボスのラグドール初期化を修正",

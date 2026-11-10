@@ -46,15 +46,47 @@ public:
 
 	// 成立したジャスト回避を受け、現在の攻撃を止めて局所スローを開始する.
 	bool TryBeginJustDodge(const ColliderBase* pSourceAttack) noexcept;
+	/**********************************************************
+	* @brief     : レーザー判定を経過時間から設定する.
+	* @param[in] : Elapsed  発射中の経過時間(秒).
+	* @param[in] : Duration 発射時間(秒).
+	**********************************************************/
 	void SetLaserAttackElapsed(float Elapsed, float Duration) noexcept;
+	/**********************************************************
+	* @brief     : レーザー判定の移動範囲を設定する.
+	* @param[in] : Begin    区間の開始時間(秒).
+	* @param[in] : End      区間の終了時間(秒).
+	* @param[in] : Duration 発射時間(秒).
+	**********************************************************/
 	void SetLaserAttackInterval(float Begin, float End, float Duration) noexcept;
 	const CapsuleCollider& GetLaserAttackCollider() const noexcept { return m_LaserCollider; }
+	/**********************************************************
+	* @brief     : 咆哮の押し出し判定を設定する.
+	* @param[in] : Elapsed  咆哮の経過時間(秒).
+	* @param[in] : Duration 咆哮時間(秒).
+	**********************************************************/
 	void SetShoutElapsed(float Elapsed, float Duration) noexcept;
 	const CapsuleCollider& GetShoutCollider() const noexcept { return m_ShoutCollider; }
+	/**********************************************************
+	* @brief     : 着地攻撃の判定を設定する.
+	* @param[in] : Active        判定の有効状態.
+	* @param[in] : FrameFraction フレーム内の着地時点(0〜1).
+	**********************************************************/
 	void SetJumpOnlyColliderActive(bool Active, float FrameFraction = 1.0f) noexcept;
+	/**********************************************************
+	* @brief     : 瞬間移動の前後で衝突判定を分ける.
+	* @param[in] : Before        移動前の姿勢.
+	* @param[in] : After         移動後の姿勢.
+	* @param[in] : FrameFraction フレーム内の移動時点(0〜1).
+	**********************************************************/
 	void SetJumpOnlyMotionBreak(const Transform& Before, const Transform& After, float FrameFraction) noexcept;
 	void ClearAnimationCrossFade() noexcept;
 	const CapsuleCollider& GetJumpOnlyCollider() const noexcept { return m_JumpOnlyCollider; }
+	/**********************************************************
+	* @brief     : 跳躍中の表示と予告位置を設定する.
+	* @param[in] : Visible 本体を表示するか.
+	* @param[in] : Warning 予告位置(xyz)と半径(w).
+	**********************************************************/
 	void SetJumpOnlyPresentation(bool Visible, DirectX::XMFLOAT4 Warning) noexcept { m_IsJumpOnlyVisible = Visible; m_JumpOnlyWarning = Warning; }
 	bool IsJumpOnlyVisible() const noexcept { return m_IsJumpOnlyVisible; }
 	const DirectX::XMFLOAT4& GetJumpOnlyWarning() const noexcept { return m_JumpOnlyWarning; }
@@ -105,6 +137,13 @@ protected:
 	void OnDamaged(const HitEvent& Event) override;
 
 private:
+	/**********************************************************
+	* @brief     : パリィ後の硬直に移行する.
+	* @param[in] : TargetPosition 移動先.
+	* @param[in] : TargetYawDeg   移動後の向き(度).
+	* @param[in] : Duration       硬直時間(秒).
+	* @param[in] : IsProjectile   飛び道具によるパリィか.
+	**********************************************************/
 	void EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration, bool IsProjectile = false);
 	void UpdateDamageColliderPose();
 
