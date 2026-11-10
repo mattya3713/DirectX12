@@ -23,6 +23,12 @@ public:
 
 	DebugConsole();
 
+	// helpがthisをキャプチャし実インスタンスは固定位置で使うためコピー・ムーブを禁止する.
+	DebugConsole(const DebugConsole&)            = delete;
+	DebugConsole& operator=(const DebugConsole&) = delete;
+	DebugConsole(DebugConsole&&)                 = delete;
+	DebugConsole& operator=(DebugConsole&&)      = delete;
+
 	// 保持中のログ+コマンド入力欄を毎フレーム表示する(F4でトグル. 入力実行は_DEBUG限定).
 	static void Draw();
 

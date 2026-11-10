@@ -25,10 +25,15 @@ program = r'''
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <type_traits>
 #include <vector>
 #define private public
 #include "99_Utility/Debug/Imgui/DebugConsole.h"
 #undef private
+static_assert(!std::is_copy_constructible_v<DebugConsole>);
+static_assert(!std::is_copy_assignable_v<DebugConsole>);
+static_assert(!std::is_move_constructible_v<DebugConsole>);
+static_assert(!std::is_move_assignable_v<DebugConsole>);
 void LogToConsole(const std::string&) {}
 NORMALIZE
 DebugConsole::DebugConsole() : m_Commands{}, m_InputBuffer{}, m_IsVisible{false}, m_IsBuiltinsRegistered{false} {}
