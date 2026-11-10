@@ -316,7 +316,7 @@
         "LevelSpawnDesc"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LevelObjectDesc",
         "LevelPrimitiveDesc",
@@ -328,7 +328,8 @@
         "Reviewed JSON parse/load exception behavior; corrected comments that claimed malformed values never throw. Comment-only comparison passed.",
         "Individual classes, JSON functions and shape enum tracked separately",
         "Serialization failure now preserves an existing level file before opening; before/after regression and isolated Debug/Release ClCompile passed. Open failure with invalid content now throws before returning false; post-open write failure remains unprotected.",
-        "6e0bfa73: JSON array ownership transfer; round-trip test and dependent ClCompile passed Debug/Release; performance and runtime not measured."
+        "6e0bfa73: JSON array ownership transfer; round-trip test and dependent ClCompile passed Debug/Release; performance and runtime not measured.",
+        "2026-11-11: existing LevelDataFileTest passed Debug/Release for save/load, shape names, spawn defaults and invalid JSON. Editor/game runtime unverified."
       ],
       "commits": [
         "2b0d529",
@@ -339,7 +340,8 @@
         "185f323",
         "subject: refactor: レベル図形の列挙値を明示",
         "0ca38633",
-        "6e0bfa73"
+        "6e0bfa73",
+        "63271246"
       ],
       "exceptions": [
         "Game runtime and full link not verified"
@@ -7301,21 +7303,21 @@
         "LevelSpawnDesc"
       ],
       "discovery": "Level spawn data separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LevelSpawnDesc"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors after preserving editor three-value initialization",
         "CPU fixture checked default construction, three-value assignment, and JSON BossSpawn defaults",
-        "BOM and diff check passed; game runtime not verified"
+        "BOM and diff check passed; game runtime not verified",
+        "2026-11-11: existing LevelDataFileTest passed Debug/Release for save/load, shape names, spawn defaults and invalid JSON. Editor/game runtime unverified."
       ],
       "commits": [
         "2b0d529"
       ],
       "exceptions": [
-        "Explicit constructor removes aggregate status; tracked three-value assignment remains supported",
-        "Other level data types and functions remain pending"
+        "Explicit constructor removes aggregate status; tracked three-value assignment remains supported"
       ]
     },
     {
@@ -7327,21 +7329,21 @@
         "LevelObjectDesc"
       ],
       "discovery": "Level object data separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LevelObjectDesc"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; editor and scene rebuilt",
         "CPU fixture checked default, four-argument construction and JSON object defaults",
-        "BOM and diff check passed; game runtime not verified"
+        "BOM and diff check passed; game runtime not verified",
+        "2026-11-11: existing LevelDataFileTest passed Debug/Release for save/load, shape names, spawn defaults and invalid JSON. Editor/game runtime unverified."
       ],
       "commits": [
         "90c0ba2"
       ],
       "exceptions": [
-        "Explicit constructors remove aggregate status; tracked editor four-argument construction remains supported",
-        "Other level data types and functions remain pending"
+        "Explicit constructors remove aggregate status; tracked editor four-argument construction remains supported"
       ]
     },
     {
@@ -7353,21 +7355,21 @@
         "LevelEnemySpawnDesc"
       ],
       "discovery": "Enemy spawn data separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LevelEnemySpawnDesc"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; editor and scene rebuilt",
         "Existing enemy planner CPU fixture passed spawn, exclusion, position and scale checks",
-        "BOM and diff check passed; game runtime not verified"
+        "BOM and diff check passed; game runtime not verified",
+        "2026-11-11: existing LevelDataFileTest passed Debug/Release for save/load, shape names, spawn defaults and invalid JSON. Editor/game runtime unverified."
       ],
       "commits": [
         "ec8cbc4"
       ],
       "exceptions": [
-        "Explicit constructor removes aggregate status; tracked callers default construct",
-        "Other level data types and functions remain pending"
+        "Explicit constructor removes aggregate status; tracked callers default construct"
       ]
     },
     {
@@ -7379,21 +7381,21 @@
         "LevelPrimitiveDesc"
       ],
       "discovery": "Level primitive data separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LevelPrimitiveDesc"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; editor and scene rebuilt",
         "CPU fixture checked defaults and JSON sphere/collision parse and serialization",
-        "BOM and diff check passed; game runtime not verified"
+        "BOM and diff check passed; game runtime not verified",
+        "2026-11-11: existing LevelDataFileTest passed Debug/Release for save/load, shape names, spawn defaults and invalid JSON. Editor/game runtime unverified."
       ],
       "commits": [
         "c6e30cb"
       ],
       "exceptions": [
-        "Explicit constructor removes aggregate status; tracked callers default construct",
-        "Primitive shape enum and other level data remain pending"
+        "Explicit constructor removes aggregate status; tracked callers default construct"
       ]
     },
     {
@@ -7405,21 +7407,21 @@
         "LevelDesc"
       ],
       "discovery": "Level data container separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LevelDesc"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; editor and scene rebuilt",
         "CPU fixture checked JSON primitive parse and serialization",
-        "Member order and default construction retained; BOM and diff check passed; game runtime not verified"
+        "Member order and default construction retained; BOM and diff check passed; game runtime not verified",
+        "2026-11-11: existing LevelDataFileTest passed Debug/Release for save/load, shape names, spawn defaults and invalid JSON. Editor/game runtime unverified."
       ],
       "commits": [
         "41c24d9"
       ],
       "exceptions": [
-        "Explicit constructor removes aggregate status; tracked callers use default construction",
-        "LevelData JSON free functions remain pending"
+        "Explicit constructor removes aggregate status; tracked callers use default construction"
       ]
     },
     {
@@ -7430,21 +7432,22 @@
       ],
       "declarations": [],
       "discovery": "Level JSON parsing and serialization free functions",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [],
       "verification": [
         "Debug/Release standalone tests confirm malformed value throws in Parse and LoadFromFile returns an empty level.",
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
         "CPU fixtures passed object, primitive and spawn parsing and primitive serialization",
         "LevelDataFileTest passed file save/load and invalid destination; write/close failure after open not separately induced",
-        "BOM and diff check passed; game runtime not verified"
+        "BOM and diff check passed; game runtime not verified",
+        "2026-11-11: existing LevelDataFileTest passed Debug/Release for save/load, shape names, spawn defaults and invalid JSON. Editor/game runtime unverified."
       ],
       "commits": [
-        "185f323"
+        "185f323",
+        "63271246"
       ],
       "exceptions": [
-        "JSON output default initialization made explicit with existing null default retained",
-        "Shape enum remains pending review"
+        "JSON output default initialization made explicit with existing null default retained"
       ]
     },
     {
@@ -7457,13 +7460,14 @@
         "ePrimitiveShape"
       ],
       "discovery": "Level shape enum and mesh index mapping",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [],
       "verification": [
         "All four shape names and enum ordinals round-trip through JSON in standalone Debug/Release tests.",
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
         "Primitive JSON sphere parse and serialization fixture passed",
-        "Existing shape ordinals 0-3 and int representation retained; BOM and diff check passed"
+        "Existing shape ordinals 0-3 and int representation retained; BOM and diff check passed",
+        "2026-11-11: existing LevelDataFileTest passed Debug/Release for save/load, shape names, spawn defaults and invalid JSON. Editor/game runtime unverified."
       ],
       "commits": [
         "ce561bf"
