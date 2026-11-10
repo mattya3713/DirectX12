@@ -29,5 +29,22 @@ int main()
 	root = {{ "EnemySpawns", { nlohmann::json::object() } }};
 	options.FarPositionSq = -1.0f;
 	if (LevelLint::Run(root, options).WarningCount() != 0) { return 6; }
+
+	// floatの範囲を超える座標は、距離ではなく非有限値としてエラーにする.
+	root = {{ "PlayerSpawn", {{ "Position", {1.0e300, 0.0, 0.0} }} }};
+	const auto overflow{ LevelLint::Run(root, options) };
+	if (overflow.ErrorCount() != 1 || overflow.WarningCount() != 0) { return 7; }
+	if (overflow.Issues[0].Path != "PlayerSpawn.Position") { return 8; }
+
+	// 同じインスタンス名は、2件目以降だけを警告する.
+	root = {{ "EnemySpawns", {
+		{{ "DefinitionId", "enemy" }, { "InstanceName", "same" }},
+		{{ "DefinitionId", "enemy" }, { "InstanceName", "same" }},
+		{{ "DefinitionId", "enemy" }, { "InstanceName", "same" }}
+	} }};
+	const auto duplicates{ LevelLint::Run(root, options) };
+	if (duplicates.ErrorCount() != 0 || duplicates.WarningCount() != 2) { return 9; }
+	if (duplicates.Issues[0].Path != "EnemySpawns[1].InstanceName" ||
+		duplicates.Issues[1].Path != "EnemySpawns[2].InstanceName") { return 10; }
 	return 0;
 }
