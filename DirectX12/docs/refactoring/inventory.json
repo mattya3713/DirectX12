@@ -3057,10 +3057,15 @@
         "Mouse accessors return values and safe defaults and setters no-op when service is absent; no-input Debug/Release test covers absent and registered state; game ClCompile passed.",
         "Mouse Update, wrap and region/window queries safely return when service is absent; standalone no-input Debug/Release test and game ClCompile passed.",
         "IsCursorInWindow mixed screen and client coordinates; hidden window test failed against baseline and passed after correction; Debug/Release x64 ClCompile passed",
-        "CenterMouseCursor now checks service, window and Windows API results; hidden window and absent window/service test passed without moving cursor; Debug/Release ClCompile passed"
+        "CenterMouseCursor now checks service, window and Windows API results; hidden window and absent window/service test passed without moving cursor; Debug/Release ClCompile passed",
+        "28fca5d8: direct XMFLOAT2 delta return; Debug no-service test passed and isolated project ClCompile passed Debug/Release. Physical cursor behavior unverified."
       ],
-      "commits": ["dd49ffd0"],
-      "exceptions": [        "Actual game focus and cursor locking behavior not tested; other mouse functions and lifetime need further review"
+      "commits": [
+        "dd49ffd0",
+        "28fca5d8"
+      ],
+      "exceptions": [
+        "Actual game focus and cursor locking behavior not tested; other mouse functions and lifetime need further review"
       ]
     },
     {
