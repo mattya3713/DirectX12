@@ -100,10 +100,10 @@ namespace MyString
 			return std::string();
 		}
 
-		std::string utf8_buf(size, 0);
+		std::string encoded(size, 0);
 
 		if (WideCharToMultiByte(CP_THREAD_ACP, 0, reinterpret_cast<const wchar_t*>(UTF16.data()),
-			static_cast<int>(UTF16.size()), &utf8_buf[0], size, nullptr, nullptr) == 0) {
+			static_cast<int>(UTF16.size()), &encoded[0], size, nullptr, nullptr) == 0) {
 
 			DWORD error = GetLastError();
 			std::cerr << "WideCharToMultiByte failed with error: " << error << std::endl;
@@ -111,15 +111,15 @@ namespace MyString
 			return std::string();
 		}
 
-		return utf8_buf;
+		return encoded;
 	}
 
 	// スレッドのANSIコードページからUTF-16へ変換.
-	std::u16string UTF8ToUTF16(const std::string& UTF8)
+	std::u16string UTF8ToUTF16(const std::string& Encoded)
 	{
-		if (UTF8.empty()) { return {}; }
+		if (Encoded.empty()) { return {}; }
 
-		int size = MultiByteToWideChar(CP_THREAD_ACP, 0, UTF8.c_str(), static_cast<int>(UTF8.size()), nullptr, 0);
+		int size = MultiByteToWideChar(CP_THREAD_ACP, 0, Encoded.c_str(), static_cast<int>(Encoded.size()), nullptr, 0);
 
 		// 変換失敗時は空文字列を返す.
 		if (size == 0) {
@@ -131,7 +131,7 @@ namespace MyString
 
 		std::u16string utf16_buf(size, 0);
 
-		int result = MultiByteToWideChar(CP_THREAD_ACP, 0, UTF8.c_str(), static_cast<int>(UTF8.size()),
+		int result = MultiByteToWideChar(CP_THREAD_ACP, 0, Encoded.c_str(), static_cast<int>(Encoded.size()),
 			reinterpret_cast<wchar_t*>(&utf16_buf[0]), size);
 
 		if (result == 0) {

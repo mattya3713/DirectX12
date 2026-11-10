@@ -52,9 +52,9 @@ namespace MyString {
 	std::wstring StringToWString(const std::string& Str);
 
 	// UTF-16からスレッドのANSIコードページへ変換.
-	std::string UTF16ToUTF8(const std::u16string& utf16);
+	std::string UTF16ToUTF8(const std::u16string& UTF16);
 
 	// スレッドのANSIコードページからUTF-16へ変換.
-	std::u16string UTF8ToUTF16(const std::string& utf8);
+	std::u16string UTF8ToUTF16(const std::string& Encoded);
 
 }
