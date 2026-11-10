@@ -37,7 +37,7 @@ public:
 	{
 		const std::string key{ MakeKey(Path) };
 
-		if (std::shared_ptr<T> cached = FindLocked(key)) { return cached; }
+		if (std::shared_ptr<T> cached = FindCached(key)) { return cached; }
 
 		std::shared_ptr<T> loaded{ Loader ? Loader(Path) : nullptr };
 		if (loaded) { m_Cache[key] = loaded; }
@@ -47,7 +47,7 @@ public:
 	// パスから使用中のアセットを探す.
 	std::shared_ptr<T> Find(const std::filesystem::path& Path) const
 	{
-		return FindLocked(MakeKey(Path));
+		return FindCached(MakeKey(Path));
 	}
 
 	/**********************************************************
@@ -87,7 +87,7 @@ private:
 	}
 
 	// 参照切れなら登録を取り除き、nullptrを返す.
-	std::shared_ptr<T> FindLocked(const std::string& Key) const
+	std::shared_ptr<T> FindCached(const std::string& Key) const
 	{
 		const auto it{ m_Cache.find(Key) };
 		if (it == m_Cache.end()) { return nullptr; }
