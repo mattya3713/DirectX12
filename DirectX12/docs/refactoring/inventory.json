@@ -2947,12 +2947,22 @@
         "Stats"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "PooledEnemyFactory"
       ],
-      "verification": ["Debug/Release x64 ClCompile exit 0 without reported warnings or errors", "Spawn, return and collider reset order preserved by inspection", "BOM and diff check passed; runtime and linking not verified", "Temporary catalogs rejected with and without capacity argument; compile-time test and dependent ClCompile passed Debug/Release. Actual pooling runtime unverified."],
-      "commits": ["01d2cc0", "5018d1ba"],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Spawn, return and collider reset order preserved by inspection",
+        "BOM and diff check passed; runtime and linking not verified",
+        "Temporary catalogs rejected with and without capacity argument; compile-time test and dependent ClCompile passed Debug/Release. Actual pooling runtime unverified.",
+        "2026-11-10: reviewed MainScene acquire and return usage and counter mapping; ReusableSlotPoolTest passed Debug/Release. Actual Enemy pool runtime unverified."
+      ],
+      "commits": [
+        "01d2cc0",
+        "5018d1ba",
+        "7b071fd5"
+      ],
       "exceptions": [
         "Allocation failure during enemy reinitialization is handled by deactivating colliders and returning the enemy; actual Enemy exception path not runtime tested",
         "Nested Stats reviewed separately in 4be1d07",
@@ -7581,14 +7591,15 @@
         "PooledEnemyFactory::Stats"
       ],
       "discovery": "Nested pool stats separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "PooledEnemyFactory::Stats"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Default zeros and four-value construction retained; GetStats returns same counters",
-        "BOM and diff check passed; enemy pool runtime not verified"
+        "BOM and diff check passed; enemy pool runtime not verified",
+        "2026-11-10: reviewed MainScene acquire and return usage and counter mapping; ReusableSlotPoolTest passed Debug/Release. Actual Enemy pool runtime unverified."
       ],
       "commits": [
         "4be1d07"
