@@ -102,11 +102,11 @@ void SoundEventEditor::Draw()
 
 		ImGui::Separator();
 
-		char name_buffer[64] = {};
+		char name_buffer[64]{};
 		event.Name.copy(name_buffer, sizeof(name_buffer) - 1);
 		if (ImGui::InputText(IMGUI_JP("イベント名"), name_buffer, sizeof(name_buffer))) { event.Name = name_buffer; }
 
-		char file_buffer[128] = {};
+		char file_buffer[128]{};
 		event.FileName.copy(file_buffer, sizeof(file_buffer) - 1);
 		if (ImGui::InputText(IMGUI_JP("音声ファイル(拡張子無し)"), file_buffer, sizeof(file_buffer))) { event.FileName = file_buffer; }
 
@@ -134,7 +134,7 @@ void SoundEventEditor::Draw()
 	ImGui::Separator();
 
 	// プリセット保存/読込.
-	char preset_buffer[128] = {};
+	char preset_buffer[128]{};
 	m_PresetName.copy(preset_buffer, sizeof(preset_buffer) - 1);
 	if (ImGui::InputText(IMGUI_JP("プリセット名"), preset_buffer, sizeof(preset_buffer))) {
 		m_PresetName = preset_buffer;
