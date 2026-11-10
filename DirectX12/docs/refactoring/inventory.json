@@ -1559,15 +1559,18 @@
         "Existing author/date preserved, State pattern and literal GetStateID noexcept verified",
         "Both C++ files UTF-8 BOM and git diff --check passed",
         "Added constructor parameter documentation; code tokens and BOM verified. Reaction flow reviewed without behavioral changes.",
-        "Full link and runtime not verified"
+        "Full link and runtime not verified",
+        "02881d89: removed unsupported displacement estimate from comment; source review confirms position is reconstructed from easing each update before adding current velocity * delta. No runtime test or behavior change."
       ],
       "commits": [
-        "5ae6272"
+        "5ae6272",
+        "02881d89"
       ],
       "exceptions": [
         "Private phase enum retained; changed base to uint8_t with size/alignment check, not a claim of general ABI compatibility",
         "Pause clip pointer remains non-owning; current callsite passes string literals",
-        "Animation functions can throw; lifecycle exception contract preserved"
+        "Animation functions can throw; lifecycle exception contract preserved",
+        "Knockback offset is not accumulated across updates; actual visual result and intended displacement remain unverified. Gameplay change deferred."
       ]
     },
     {
