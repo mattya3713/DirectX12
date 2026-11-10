@@ -225,10 +225,10 @@ private:
 	};
 
 	/**********************************************************
-	* @brief         : 演出対象の値を取得する.
-	* @param[in,out] : Element  対象のUI要素.
-	* @param[in]     : Property プロパティ名.
-	* @return        : float*   対象の値、未対応ならnullptr.
+	* @brief     : 演出対象の値を取得する.
+	* @param[in,out]: Element  対象のUI要素.
+	* @param[in] : Property プロパティ名.
+	* @return    : float*   対象の値、未対応ならnullptr.
 	**********************************************************/
 	static float* FindProperty(UIElementDesc& Element, const std::string& Property)
 	{
@@ -252,7 +252,8 @@ private:
 	**********************************************************/
 	static float Ease(const std::array<float, 4>& Curve, float Progress)
 	{
-		float lo = 0.0f, hi = 1.0f;
+		float lo{ 0.0f };
+		float hi{ 1.0f };
 		for (int index = 0; index < 24; ++index) {
 			const float t = (lo + hi) * 0.5f;
 			const float x = 3.0f * (1.0f - t) * (1.0f - t) * t * Curve[0] + 3.0f * (1.0f - t) * t * t * Curve[2] + t * t * t;

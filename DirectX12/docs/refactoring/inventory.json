@@ -194,7 +194,8 @@
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; Main and SceneManager consumers rebuilt",
         "Initial values, scene transition conditions, and clearing tracks before layout reload retained",
         "BOM and diff check passed; title runtime and full link not verified",
-        "Reused valid frame delta and millisecond conversion across motion and confirmation updates; isolated Debug/Release ClCompile passed. No targeted title animation test found; live title presentation and transitions unverified."
+        "Reused valid frame delta and millisecond conversion across motion and confirmation updates; isolated Debug/Release ClCompile passed. No targeted title animation test found; live title presentation and transitions unverified.",
+        "Reviewed title menu motion, element pointer lifetime and transition order; aligned property Doxygen and explicit easing bounds initialization. Isolated Debug/Release ClCompile passed; runtime presentation and interaction not verified."
       ],
       "commits": [
         "aa9e301"
