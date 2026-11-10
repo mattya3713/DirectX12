@@ -23,12 +23,17 @@ void HealthSystem::ApplyDamage(float DamageAmount)
 
 	m_HP = std::clamp(m_HP - DamageAmount, m_MinHP, m_MaxHP);
 
-	if (m_OnDamage) { m_OnDamage(DamageAmount); }
+	// 実行中に解除されても通知先を保持する.
+	if (const std::shared_ptr<DamageCallback> on_damage = m_OnDamage) { (*on_damage)(DamageAmount); }
 
 	// 再入したダメージが通知済みの場合は繰り返さない.
-	if (was_alive && !IsAlive() && m_OnDeath && m_DeathNotifications == previous_notifications)
+	if (was_alive && !IsAlive() && m_DeathNotifications == previous_notifications)
 	{
-		++m_DeathNotifications;
-		m_OnDeath();
+		// 実行中に解除されても通知先を保持する.
+		if (const std::shared_ptr<DeathCallback> on_death = m_OnDeath)
+		{
+			++m_DeathNotifications;
+			(*on_death)();
+		}
 	}
 }
