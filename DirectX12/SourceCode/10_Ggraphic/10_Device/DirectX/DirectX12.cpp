@@ -741,51 +741,88 @@ bool IsPresentWaitableCompareEnabled() noexcept
 static thread_local ID3D12GraphicsCommandList* tls_pRecordingParallelCmdList = nullptr;
 
 
+// 初期化.
 DirectX12::DirectX12()
-	: m_hWnd			{ nullptr }
-	, m_pDxgiFactory	{ nullptr }
-	, m_pSwapChain		{ nullptr }
-	, m_SwapChainDesc	{ }
-	, m_pDevice12		{ nullptr }
-	, m_ActiveMainListIndex { 0 }
-	, m_pCmdQueue		{ nullptr }
-	, m_FrameIndex		{ 0 }
-	, m_pRenderTargetViewHeap{ nullptr }
-	, m_pBackBuffer		{ }
-	, m_pDepthBuffer	{ nullptr }
-	, m_pDepthHeap		{ nullptr }
-	, m_DepthClearValue	{ }
-	, m_pSceneColorBuffer  { nullptr }
-	, m_pSceneColorRTVHeap { nullptr }
-	, m_pImGuiManagerForSceneSrv { nullptr }
-	, m_SceneColorWidth { 0 }
-	, m_SceneColorHeight { 0 }
-	, m_SceneColorResizeRequested { false }
-	, m_SceneColorRequestedWidth { 0 }
-	, m_SceneColorRequestedHeight { 0 }
-	, m_pEditorSceneColorBuffer  { nullptr }
-	, m_pEditorSceneColorRTVHeap { nullptr }
-	, m_pEditorDepthBuffer { nullptr }
-	, m_pEditorDepthHeap { nullptr }
-	, m_pImGuiManagerForEditorSrv { nullptr }
-	, m_EditorSceneColorWidth { 0 }
-	, m_EditorSceneColorHeight { 0 }
+	: m_upFrameRewind                   { }
+	, m_hWnd                            { nullptr }
+	, m_pDxgiFactory                    { nullptr }
+	, m_pSwapChain                      { nullptr }
+	, m_SwapChainDesc                   { }
+	, m_pDevice12                       { nullptr }
+	, m_pCmdAllocators                  { }
+	, m_pCmdLists                       { }
+	, m_ActiveMainListIndex             { 0 }
+	, m_bMainListClosed                 { }
+	, m_pParallelCmdAllocators          { }
+	, m_pParallelCmdLists               { }
+	, m_bParallelSlotClosed             { }
+	, m_pCmdQueue                       { nullptr }
+	, m_cpComputeQueue                  { nullptr }
+	, m_pComputeFence                   { nullptr }
+	, m_ComputeFenceValue               { 0 }
+	, m_FrameIndex                      { 0 }
+	, m_bUseOffscreenScene              { false }
+	, m_pRenderTargetViewHeap           { nullptr }
+	, m_pBackBuffer                     { }
+	, m_pDepthBuffer                    { nullptr }
+	, m_pDepthHeap                      { nullptr }
+	, m_pDepthSRVHeap                   { nullptr }
+	, m_DepthClearValue                 { }
+	, m_pSceneColorBuffer               { nullptr }
+	, m_pSceneColorRTVHeap              { nullptr }
+	, m_pImGuiManagerForSceneSrv        { nullptr }
+	, m_SceneColorWidth                 { 0 }
+	, m_SceneColorHeight                { 0 }
+	, m_SceneColorResizeRequested       { false }
+	, m_SceneColorRequestedWidth        { 0 }
+	, m_SceneColorRequestedHeight       { 0 }
+	, m_pEditorSceneColorBuffer         { nullptr }
+	, m_pEditorSceneColorRTVHeap        { nullptr }
+	, m_pEditorDepthBuffer              { nullptr }
+	, m_pEditorDepthHeap                { nullptr }
+	, m_pImGuiManagerForEditorSrv       { nullptr }
+	, m_EditorSceneColorWidth           { 0 }
+	, m_EditorSceneColorHeight          { 0 }
 	, m_EditorSceneColorResizeRequested { false }
-	, m_EditorSceneColorRequestedWidth { 0 }
+	, m_EditorSceneColorRequestedWidth  { 0 }
 	, m_EditorSceneColorRequestedHeight { 0 }
-	, m_pFence			{ nullptr }
-	, m_FenceValue		{ 0 }
-	, m_pPipelineState	{ nullptr }
-	, m_pRootSignature	{ nullptr }
-	, m_LoadLambdaTable	{ }
-	, m_ResourceTable	{ }
-	, m_ViewMatrix		{ DirectX::XMMatrixIdentity() }
-	, m_ProjMatrix		{ DirectX::XMMatrixIdentity() }
-	, m_EyePosition		{ 0.0f, 0.0f, 0.0f }
-	, m_LightViewMatrix { DirectX::XMMatrixIdentity() }
-	, m_LightProjMatrix { DirectX::XMMatrixIdentity() }
-	, m_LightDirection  { 0.0f, -1.0f, 0.0f, 0.003f }
-	, m_LightColor      { 1.0f, 1.0f, 1.0f, 0.0f } // a=0: SetLight()未呼び出しの間は影サンプリングを無効化.
+	, m_pSceneConstBuff                 { }
+	, m_pMappedSceneData                { }
+	, m_pEditorSceneConstBuff           { }
+	, m_pEditorMappedSceneData          { }
+	, m_bDrawingEditorPass              { false }
+	, m_ViewMatrix                      { DirectX::XMMatrixIdentity() }
+	, m_ProjMatrix                      { DirectX::XMMatrixIdentity() }
+	, m_EyePosition                     { 0.0f, 0.0f, 0.0f }
+	, m_LightViewMatrix                 { DirectX::XMMatrixIdentity() }
+	, m_LightProjMatrix                 { DirectX::XMMatrixIdentity() }
+	, m_LightDirection                  { 0.0f, -1.0f, 0.0f, 0.003f }
+	, m_LightColor                      { 1.0f, 1.0f, 1.0f, 0.0f } // a=0: SetLight()未呼び出しの間は影サンプリングを無効化.
+	, m_pFence                          { nullptr }
+	, m_FenceValue                      { 0 }
+	, m_hFenceEvent                     { nullptr }
+	, m_hFrameLatencyWaitable           { nullptr }
+	, m_FrameFenceValues                { }
+	, m_pPipelineState                  { nullptr }
+	, m_pRootSignature                  { nullptr }
+	, m_pViewport                       { }
+	, m_pScissorRect                    { }
+	, m_pSceneColorViewport             { }
+	, m_pSceneColorScissorRect          { }
+	, m_pEditorSceneColorViewport       { }
+	, m_pEditorSceneColorScissorRect    { }
+	, m_LoadLambdaTable                 { }
+	, m_ResourceTable                   { }
+	, m_TexturePathAliases              { }
+	, m_TextureCacheStats               { }
+	, m_pGpuQueryHeap                   { nullptr }
+	, m_pGpuQueryReadback               { nullptr }
+	, m_pMappedGpuQueries               { nullptr }
+	, m_GpuTimestampFrequency           { 0 }
+	, m_GpuTimestampMask                { 0 }
+	, m_GpuDuplicateTimestampMask       { 0 }
+	, m_ResolvedGpuTimestampMasks       { }
+	, m_ResolvedGpuDuplicateMasks       { }
 {
 }
 
@@ -811,7 +848,7 @@ bool DirectX12::Create(HWND hWnd)
 	// デバッグレイヤーをオン.
 	EnableDebuglayer();
 
-#endif _DEBUG
+#endif // _DEBUG
 
 	try {
 		
@@ -865,8 +902,6 @@ bool DirectX12::Create(HWND hWnd)
 	
 	return true;
 }
-#include <DirectXMath.h>
-
 // カメラ行列を設定する(実際の入力処理はCameraBase派生クラス側が担当する).
 void DirectX12::SetCamera(const DirectX::XMMATRIX& View, const DirectX::XMMATRIX& Proj, const DirectX::XMFLOAT3& Eye)
 {

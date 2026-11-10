@@ -39,13 +39,13 @@ struct DX12BufferUploadRequest
 	D3D12_RESOURCE_STATES StateAfter   = D3D12_RESOURCE_STATE_COMMON;
 };
 
-/**********************************************************
-* @author      : 淵脇未来.
-* @date        : 2025/02/18.
-* @brief       : DirectX12セットアップ.
-**********************************************************/
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2025/02/18.
+* @brief     : DirectX12の描画と資源を管理する.
+**********************************************************************************/
 
-class DirectX12
+class DirectX12 final
 {
 public:
 
@@ -369,30 +369,22 @@ private:// 作っていくんだよねぇ~.
 
 
 private:
-	/*******************************************
-	* @brief	アダプターを見つける.
-	* @param	検索する文字列.
-	* @return   見つけたアダプターを返す.
-	*******************************************/
+	// 検索文字列を含むアダプターを返す.
 	IDXGIAdapter* FindAdapter(std::wstring FindWord);
 
-	/*******************************************
-	* @brief	デバッグレイヤーを起動.
-	*******************************************/
+	// デバッグレイヤーを有効化する.
 	void EnableDebuglayer();
 
-	/*******************************************
-	* @brief	テクスチャ名からテクスチャバッファ作成、中身をコピーする.
-	* @param	ファイルパス.
-	* @param	デコード済みCPUデータ(あればデコードを省略).
-	* @param	リソースのポインタを返す.
-	*******************************************/
+	/**********************************************************
+	* @brief     : テクスチャ名からテクスチャバッファを作成し、中身をコピーする.
+	* @param[in] : Texpath  ファイルパス.
+	* @param[in] : Prepared デコード済みCPUデータ(あればデコードを省略).
+	* @return    : MyComPtr<ID3D12Resource> 作成したリソース.
+	**********************************************************/
 	MyComPtr<ID3D12Resource> CreateTextureFromFile(const char* Texpath, const CpuTextureData* Prepared = nullptr);
 	static std::wstring MakeTextureCacheKey(const char* Path);
 
-	/*******************************************
-	* @brief	 テクスチャロードテーブルの作成.
-	*******************************************/
+	// テクスチャロードテーブルの作成.
 	void CreateTextureLoadTable();
 
 
@@ -409,16 +401,16 @@ private:
 	MyComPtr<ID3D12CommandAllocator>		m_pCmdAllocators[FrameBufferCount][MainListCount]; // メイン用アロケータ(フレーム×リスト. 命令をためておくメモリ領域).
 	MyComPtr<ID3D12GraphicsCommandList>		m_pCmdLists[MainListCount];	// メイン用コマンドリスト(前半/後半/終端).
 	UINT									m_ActiveMainListIndex;	// 現在のメイン記録先インデックス(BeginDraw()で0へ戻る).
-	bool									m_bMainListClosed[MainListCount] {}; // 各メインリストのClose済みフラグ(EndDraw()で未Close分を閉じるため).
+	bool									m_bMainListClosed[MainListCount]; // 各メインリストのClose済みフラグ(EndDraw()で未Close分を閉じるため).
 	MyComPtr<ID3D12CommandAllocator>		m_pParallelCmdAllocators[FrameBufferCount][ParallelRecordSlotCount]; // 並列記録用アロケータ(フレーム×スロット. メインと同じフェンス管理で使い回す).
 	MyComPtr<ID3D12GraphicsCommandList>		m_pParallelCmdLists[ParallelRecordSlotCount]; // 並列記録用コマンドリスト(ワーカースレッド1本につき1つ).
-	bool									m_bParallelSlotClosed[ParallelRecordSlotCount] {}; // 並列スロットのClose済みフラグ(EndDraw()のバッチ組み立てに使う).
+	bool									m_bParallelSlotClosed[ParallelRecordSlotCount]; // 並列スロットのClose済みフラグ(EndDraw()のバッチ組み立てに使う).
 	MyComPtr<ID3D12CommandQueue>			m_pCmdQueue;			// コマンドキュー.
 	MyComPtr<ID3D12CommandQueue>			m_cpComputeQueue;		// 非同期コンピュートキュー(Async Compute).
 	MyComPtr<ID3D12Fence>					m_pComputeFence;		// グラフィックス⇔コンピュート同期フェンス.
-	UINT64									m_ComputeFenceValue = 0; // コンピュートフェンスの現在値.
+	UINT64									m_ComputeFenceValue; // コンピュートフェンスの現在値.
 	UINT									m_FrameIndex;			// 現在描画中のバックバッファのインデックス(BeginDraw()で設定).
-	bool									m_bUseOffscreenScene = false; // BeginDraw()に渡された描画先モード(RestoreMainRenderTargets()用).
+	bool									m_bUseOffscreenScene; // BeginDraw()に渡された描画先モード(RestoreMainRenderTargets()用).
 
 	// レンダーターゲット.
 	MyComPtr<ID3D12DescriptorHeap>			m_pRenderTargetViewHeap;// レンダーターゲットビュー.
@@ -456,12 +448,12 @@ private:
 	// シーンを構成するバッファまわり(FrameBufferCount分スロットを持つ. CPUがUpdateSceneBuffer()で
 	// 次フレーム分を書き込む間、GPUが前フレーム分を読み終えていない競合を避けるため単一バッファにしない).
 	MyComPtr<ID3D12Resource>				m_pSceneConstBuff[FrameBufferCount];	// シーン定数バッファのリソース.
-	SceneData*								m_pMappedSceneData[FrameBufferCount] {};	// シーン定数バッファのCPU側マップ済みポインタ.
+	SceneData*								m_pMappedSceneData[FrameBufferCount];	// シーン定数バッファのCPU側マップ済みポインタ.
 
 	// エディターScene Viewの2パス目用(view/proj/eyeのみ毎フレーム書き換える. ライトは1系統目と同値を写す).
 	MyComPtr<ID3D12Resource>				m_pEditorSceneConstBuff[FrameBufferCount];	// 2系統目のシーン定数バッファ.
-	SceneData*								m_pEditorMappedSceneData[FrameBufferCount] {};	// ↑のCPU側マップ済みポインタ.
-	bool									m_bDrawingEditorPass = false;	// 2パス目記録中か(定数バッファ取得先の切替用).
+	SceneData*								m_pEditorMappedSceneData[FrameBufferCount];	// ↑のCPU側マップ済みポインタ.
+	bool									m_bDrawingEditorPass;	// 2パス目記録中か(定数バッファ取得先の切替用).
 
 	// GPUタイムスタンプクエリ(簡易プロファイラ用).
 	static constexpr UINT MaxGpuTimestamps = 16; // 1フレームあたりのタイムスタンプ数(開始/終了の組8個分).
@@ -504,8 +496,8 @@ private:
 	MyComPtr<ID3D12Fence>					m_pFence;				// 処理待ち柵.
 	UINT64									m_FenceValue;			// 処理カウンター.
 	HANDLE									m_hFenceEvent;			// フェンスイベントハンドル.
-	HANDLE									m_hFrameLatencyWaitable = nullptr;	// フレームレイテンシ待機オブジェクト(比較用. 無効時はnull).
-	UINT64									m_FrameFenceValues[FrameBufferCount] {}; // 各アロケータスロットについて「ここまで完了していれば再利用してよい」フェンス値.
+	HANDLE									m_hFrameLatencyWaitable;	// フレームレイテンシ待機オブジェクト(比較用. 無効時はnull).
+	UINT64									m_FrameFenceValues[FrameBufferCount]; // 各アロケータスロットについて「ここまで完了していれば再利用してよい」フェンス値.
 
 	// 描画周りの設定.
 	MyComPtr<ID3D12PipelineState>			m_pPipelineState;		// パイプライン.
@@ -528,11 +520,11 @@ private:
 	// GPUタイムスタンプクエリ(簡易プロファイラ用).
 	MyComPtr<ID3D12QueryHeap>	m_pGpuQueryHeap;     // タイムスタンプクエリヒープ(バックバッファ数xスロット分).
 	MyComPtr<ID3D12Resource>	m_pGpuQueryReadback; // 解決結果の読み取りバッファ(マップ済み).
-	std::uint64_t*				m_pMappedGpuQueries = nullptr; // マップ済み読み取りポインタ.
-	std::uint64_t				m_GpuTimestampFrequency = 0;   // キューのタイムスタンプ周波数(Hz).
-	UINT m_GpuTimestampMask = 0;
-	UINT m_GpuDuplicateTimestampMask = 0;
-	UINT m_ResolvedGpuTimestampMasks[FrameBufferCount] {};
-	UINT m_ResolvedGpuDuplicateMasks[FrameBufferCount] {};
+	std::uint64_t*				m_pMappedGpuQueries; // マップ済み読み取りポインタ.
+	std::uint64_t				m_GpuTimestampFrequency;   // キューのタイムスタンプ周波数(Hz).
+	UINT m_GpuTimestampMask;
+	UINT m_GpuDuplicateTimestampMask;
+	UINT m_ResolvedGpuTimestampMasks[FrameBufferCount];
+	UINT m_ResolvedGpuDuplicateMasks[FrameBufferCount];
 
 };
