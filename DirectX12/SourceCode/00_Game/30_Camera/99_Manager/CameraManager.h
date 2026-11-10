@@ -27,12 +27,13 @@ public:
 
 	/**********************************************************
 	* @brief     : カメラを名前で登録する.
+	*            : 同名のカメラは置き換え、使用中なら解除する.
 	* @param[in] : Name     登録名.
 	* @param[in] : upCamera 登録するカメラ(nullの場合は例外).
 	**********************************************************/
 	void Register(std::string_view Name, std::unique_ptr<CameraBase> upCamera);
 
-	// アクティブカメラを切り替える.
+	// アクティブカメラを切り替える(未登録なら例外).
 	void SetActive(std::string_view Name);
 
 	// アクティブカメラを取得(未設定ならnullptr).
