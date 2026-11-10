@@ -147,16 +147,40 @@ public: // 被弾判定の制御(パリィ等、一時的に無敵にしたいSt
 
 public: // エフェクト再生(フックのみ. 中身は未実装 — Effekseer/自作パーティクル等、方式決定後に実装する).
 
-	// 自分の位置からの相対オフセットで再生する.
+	/**********************************************************
+	* @brief     : 相対位置のエフェクト再生用（未実装）.
+	* @param[in] : Name   エフェクト名.
+	* @param[in] : Offset 自分の位置からのオフセット.
+	* @param[in] : Scale  エフェクトの大きさ.
+	* @param[in] : IsUI   UI用ならtrue.
+	**********************************************************/
 	void PlayEffect(const std::string& Name, const DirectX::XMFLOAT3& Offset = { 0.0f, 0.0f, 0.0f }, float Scale = 1.0f, bool IsUI = false) {}
 
-	// ワールド座標を指定して再生する(パーティクルシステムへ接続済み. 現在はヒットエフェクトのみ).
+	/**********************************************************
+	* @brief     : 指定位置にヒットエフェクトを再生.
+	* @param[in] : Name     未使用.
+	* @param[in] : WorldPos 再生するワールド座標.
+	* @param[in] : Scale    未使用.
+	* @param[in] : IsUI     未使用.
+	**********************************************************/
 	void PlayEffectAtWorldPos(const std::string& Name, const DirectX::XMFLOAT3& WorldPos, float Scale = 1.0f, bool IsUI = false);
 
-	// ワールド座標+回転を指定して再生する.
+	/**********************************************************
+	* @brief     : 位置と回転を指定したエフェクト再生用（未実装）.
+	* @param[in] : Name          エフェクト名.
+	* @param[in] : WorldPos      ワールド座標.
+	* @param[in] : EulerRotation 回転角.
+	* @param[in] : Scale         エフェクトの大きさ.
+	* @param[in] : IsUI          UI用ならtrue.
+	**********************************************************/
 	void PlayEffectAtWorldPos(const std::string& Name, const DirectX::XMFLOAT3& WorldPos, const DirectX::XMFLOAT3& EulerRotation, float Scale = 1.0f, bool IsUI = false) {}
 
-	// スクリーン座標を指定してUIエフェクトを再生する.
+	/**********************************************************
+	* @brief     : UIエフェクト再生用（未実装）.
+	* @param[in] : Name      エフェクト名.
+	* @param[in] : ScreenPos スクリーン座標.
+	* @param[in] : Scale     エフェクトの大きさ.
+	**********************************************************/
 	void PlayEffectUIAtScreenPos(const std::string& Name, const DirectX::XMFLOAT2& ScreenPos, float Scale = 1.0f) {}
 
 protected:
