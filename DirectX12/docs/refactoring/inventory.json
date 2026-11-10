@@ -4951,16 +4951,18 @@
         "Reviewed execute, undo, redo, keyboard handling and timeline/UI/tree command callers; explicit stack initialization and comment updated",
         "Debug/Release x64 ClCompile succeeded without reported warnings; BOM and diff checked; interactive editor and exception handling not tested",
         "Exception test e24216de: throws before command mutation retain history and support retry for Execute, Undo, Redo in Debug/Release; allocation-before-operation behavior added in 6fe6c441.",
-        "a3aa1484 rejects same-stack Execute/Undo/Redo/Clear during command execution. Debug/Release reentrancy, exception and allocation tests pass; dependent x64 ClCompile passes both."
+        "a3aa1484 rejects same-stack Execute/Undo/Redo/Clear during command execution. Debug/Release reentrancy, exception and allocation tests pass; dependent x64 ClCompile passes both.",
+        "27ba4757 deletes copy/move; static assertions, existing exception/reentrancy/allocation tests and dependent x64 ClCompile pass Debug/Release."
       ],
       "commits": [
         "6fe6c441",
         "e24216de",
-        "a3aa1484"
+        "a3aa1484",
+        "27ba4757"
       ],
       "exceptions": [
         "Commands that throw after partial data changes can leave data and history inconsistent; rollback depends on command implementation.",
-        "Guard is not thread synchronization; destruction or moving a stack during its own operation is not covered. Interactive editor and full link unverified."
+        "Guard is not thread synchronization; destruction during its own operation remains unsupported. Interactive editor and full link unverified."
       ]
     },
     {
