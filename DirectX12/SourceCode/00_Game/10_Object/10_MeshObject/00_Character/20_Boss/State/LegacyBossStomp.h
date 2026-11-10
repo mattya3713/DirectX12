@@ -115,14 +115,14 @@ struct LegacyBossStomp final
 		return std::clamp(seconds / 4.25f, 0.0f, 1.0f) * ClipSeconds;
 	}
 	/**********************************************************
-	* @brief      : 着地時刻を判定時刻として求める.
-	* @param[in]  : Windup            跳躍開始までの時間(秒).
-	* @param[in]  : HorizontalSeconds 水平移動の時間(秒).
-	* @param[in]  : ClipSeconds       空中モーションの長さ(秒).
-	* @param[in]  : Before            判定前の余裕時間(現在は入力検証のみ).
-	* @param[in]  : After             判定後の余裕時間(現在は入力検証のみ).
-	* @param[out] : Output            判定時刻の格納先.
-	* @return     : bool 有効な時刻を求められた場合はtrue.
+	* @brief     : 着地時刻を判定時刻として求める.
+	* @param[in] : Windup            跳躍開始までの時間(秒).
+	* @param[in] : HorizontalSeconds 水平移動の時間(秒).
+	* @param[in] : ClipSeconds       空中モーションの長さ(秒).
+	* @param[in] : Before            判定前の余裕時間(現在は入力検証のみ).
+	* @param[in] : After             判定後の余裕時間(現在は入力検証のみ).
+	* @param[out]: Output            判定時刻の格納先.
+	* @return    : bool 有効な時刻を求められた場合はtrue.
 	**********************************************************/
 	static bool TryWindow(float Windup, float HorizontalSeconds, float ClipSeconds, float Before, float After, Window& Output) noexcept
 	{
@@ -136,17 +136,17 @@ struct LegacyBossStomp final
 		return true;
 	}
 	/**********************************************************
-	* @brief      : 接地時刻をまたぐ更新で、接地判定を１回生成する.
-	* @param[in]  : Previous          更新前の経過時間(秒).
-	* @param[in]  : Current           更新後の経過時間(秒).
-	* @param[in]  : Windup            跳躍開始までの時間(秒).
-	* @param[in]  : HorizontalSeconds 水平移動の時間(秒).
-	* @param[in]  : ClipSeconds       空中モーションの長さ(秒).
-	* @param[in]  : Before            判定前の余裕時間(現在は入力検証のみ).
-	* @param[in]  : After             判定後の余裕時間(現在は入力検証のみ).
-	* @param[out] : Output            判定時刻の格納先.
-	* @param[out] : Count             生成した判定時刻の数.
-	* @return     : bool 入力と格納先が有効な場合はtrue.
+	* @brief     : 接地時刻をまたぐ更新で、接地判定を１回生成する.
+	* @param[in] : Previous          更新前の経過時間(秒).
+	* @param[in] : Current           更新後の経過時間(秒).
+	* @param[in] : Windup            跳躍開始までの時間(秒).
+	* @param[in] : HorizontalSeconds 水平移動の時間(秒).
+	* @param[in] : ClipSeconds       空中モーションの長さ(秒).
+	* @param[in] : Before            判定前の余裕時間(現在は入力検証のみ).
+	* @param[in] : After             判定後の余裕時間(現在は入力検証のみ).
+	* @param[out]: Output            判定時刻の格納先.
+	* @param[out]: Count             生成した判定時刻の数.
+	* @return    : bool 入力と格納先が有効な場合はtrue.
 	**********************************************************/
 	static bool BuildTimeSamples(float Previous, float Current, float Windup, float HorizontalSeconds, float ClipSeconds,
 		float Before, float After, std::span<TimeSample> Output, std::size_t& Count) noexcept
