@@ -5,6 +5,7 @@
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h"
 
 #include <cmath>
+#include <utility>
 
 // 初期化.
 MeshObject::MeshObject()

@@ -141,6 +141,8 @@ protected:
 	// アタッチ中のActorへの非所有参照. メッシュ差し替え後へ持ち越さない.
 	MmdlActor* GetMmdlActor() const noexcept;
 	virtual Transform GetMeshWorldTransform() const { return GetTransform(); }
+
+protected:
 	std::shared_ptr<IMesh> m_spMesh; // アタッチ中のメッシュ.
 
 private:
@@ -156,6 +158,7 @@ private:
 	bool TryTransformBoneSegment(const Transform& OwnerPose, const DirectX::XMFLOAT3& Start,
 		const DirectX::XMFLOAT3& End, DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
 
+private:
 	// 非同期ロード前に入ったStateの再生要求を保持する.
 	std::string m_AnimationClip;   // 予約中のクリップ名.
 	float m_AnimationSpeed;        // 再生速度の倍率.

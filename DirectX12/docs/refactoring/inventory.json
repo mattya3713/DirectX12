@@ -1962,7 +1962,8 @@
         "Follow-up declaration documentation only; diff and BOM checked",
         "Follow-up local initialization passed Debug/Release x64 ClCompile",
         "MainScene async attachment and MMdlMesh playback setters inspected; no-clip settings scenario remains unverified",
-        "029d0ef9: eight function documentation blocks use project format; code-only comparison unchanged; dependent Debug/Release ClCompile passed. Existing AttachMesh question remains open."
+        "029d0ef9: eight function documentation blocks use project format; code-only comparison unchanged; dependent Debug/Release ClCompile passed. Existing AttachMesh question remains open.",
+        "Separated protected and private member sections and explicitly included utility for std::move; isolated Debug/Release ClCompile succeeded. Existing AttachMesh behavior retained; runtime unverified."
       ],
       "commits": [
         "154e35a",
