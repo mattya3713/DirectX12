@@ -1924,7 +1924,8 @@
         "ApplyDamage no longer asserts noexcept while calling potentially throwing callbacks; compile-time contract test and Debug/Release x64 ClCompile passed",
         "Simplified unchanged-profile early return preserving trace clear order; documented dual sword trace; Debug/Release x64 ClCompile passed",
         "Popup conversion handles non-finite and out-of-range attack values; extracted conversion tests and Debug/Release x64 ClCompile passed. Full game and rendered popup not tested.",
-        "Effect declarations document that three overloads are unimplemented and the position-only overload ignores name, scale and UI flag; comment-only comparison and BOM checked (b7d8b3ae)."
+        "Effect declarations document that three overloads are unimplemented and the position-only overload ignores name, scale and UI flag; comment-only comparison and BOM checked (b7d8b3ae).",
+        "Reviewed collider registration, hit processing order and non-owning accepted attacks; aligned weapon trace Doxygen and documented/finalized nested aggregate without changing defaults. Isolated Debug/Release ClCompile including player and boss passed; gameplay collision remains untested."
       ],
       "commits": [],
       "exceptions": [

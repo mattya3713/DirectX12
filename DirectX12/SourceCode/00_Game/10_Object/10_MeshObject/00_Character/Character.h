@@ -114,27 +114,27 @@ public: // 攻撃判定の制御(攻撃系Stateから呼ぶ想定).
 		std::span<const CapsuleCollider::SegmentSample> Left) noexcept;
 	std::uint32_t BeginPlayerSwordTraceWindow() noexcept;
 	/**********************************************************
-	* @brief      : 双剣の軌跡を指定時刻で取得.
-	* @param[in]  : ClipName           アニメーション名.
-	* @param[in]  : Seconds            再生時刻(秒).
-	* @param[in]  : BlendOffsetSeconds ブレンド時刻のオフセット(秒).
-	* @param[in]  : OwnerPose          所有者の姿勢.
-	* @param[in]  : FrameFraction      フレーム内の時刻割合(0～1).
-	* @param[out] : OutRight           右剣の判定.
-	* @param[out] : OutLeft            左剣の判定.
-	* @return     : bool               両方取得できたらtrue.
+	* @brief     : 双剣の軌跡を指定時刻で取得.
+	* @param[in] : ClipName           アニメーション名.
+	* @param[in] : Seconds            再生時刻(秒).
+	* @param[in] : BlendOffsetSeconds ブレンド時刻のオフセット(秒).
+	* @param[in] : OwnerPose          所有者の姿勢.
+	* @param[in] : FrameFraction      フレーム内の時刻割合(0～1).
+	* @param[out]: OutRight           右剣の判定.
+	* @param[out]: OutLeft            左剣の判定.
+	* @return    : bool               両方取得できたらtrue.
 	**********************************************************/
 	bool TrySamplePlayerSwordTraceSegment(const std::string& ClipName, float Seconds, float BlendOffsetSeconds,
 		const Transform& OwnerPose, float FrameFraction, CapsuleCollider::SegmentSample& OutRight,
 		CapsuleCollider::SegmentSample& OutLeft) const;
 	/**********************************************************
-	* @brief      : ボスの剣の軌跡を指定時刻で取得.
-	* @param[in]  : ClipName      アニメーション名.
-	* @param[in]  : Seconds       再生時刻(秒).
-	* @param[in]  : OwnerPose     所有者の姿勢.
-	* @param[in]  : FrameFraction フレーム内の時刻割合(0～1).
-	* @param[out] : Out           剣の判定.
-	* @return     : bool          取得できたらtrue.
+	* @brief     : ボスの剣の軌跡を指定時刻で取得.
+	* @param[in] : ClipName      アニメーション名.
+	* @param[in] : Seconds       再生時刻(秒).
+	* @param[in] : OwnerPose     所有者の姿勢.
+	* @param[in] : FrameFraction フレーム内の時刻割合(0～1).
+	* @param[out]: Out           剣の判定.
+	* @return    : bool          取得できたらtrue.
 	**********************************************************/
 	bool TrySampleBossSwordTraceSegment(const std::string& ClipName, float Seconds, const Transform& OwnerPose,
 		float FrameFraction, CapsuleCollider::SegmentSample& Out) const;
@@ -225,13 +225,13 @@ protected:
 private:
 	void UpdateWeaponColliders();
 	/**********************************************************
-	* @brief      : ボーンに合わせて武器判定を設定.
-	* @param[out] : Collider 設定する判定.
-	* @param[in]  : Bone     ボーン名.
-	* @param[in]  : Start    ボーン基準の始点.
-	* @param[in]  : End      ボーン基準の終点.
-	* @param[in]  : Radius   拡大前の判定半径.
-	* @return     : bool     設定できたらtrue.
+	* @brief     : ボーンに合わせて武器判定を設定.
+	* @param[out]: Collider 設定する判定.
+	* @param[in] : Bone     ボーン名.
+	* @param[in] : Start    ボーン基準の始点.
+	* @param[in] : End      ボーン基準の終点.
+	* @param[in] : Radius   拡大前の判定半径.
+	* @return    : bool     設定できたらtrue.
 	**********************************************************/
 	bool SetWeaponSegment(CapsuleCollider& Collider, const char* Bone, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, float Radius);
 	/**********************************************************
@@ -262,13 +262,19 @@ protected:
 	std::map<const ColliderBase*, std::uint32_t> m_ProcessedAttackIds;
 
 private:
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 今回受理した攻撃を保持する. コライダーは所有しない.
+	**********************************************************************************/
+	struct AcceptedAttack final
+	{
+		const ColliderBase* SourceCollider = nullptr; // 攻撃元の判定.
+		std::uint32_t ActivationId = 0;              // 攻撃判定の有効化ID.
+	};
+
+private:
 	AttackProfile m_AttackProfile; // 攻撃判定の形状.
 	DirectX::XMFLOAT3 m_AttackTraceEndPosition; // 記録した武器軌跡の終点位置.
-	// 今回受理した攻撃だけを保持する。コライダーは所有しない。
-	struct AcceptedAttack
-	{
-		const ColliderBase* SourceCollider = nullptr;
-		std::uint32_t ActivationId = 0;
-	};
-	std::vector<AcceptedAttack> m_AcceptedAttacks;
+	std::vector<AcceptedAttack> m_AcceptedAttacks; // 今回受理した攻撃.
 };
