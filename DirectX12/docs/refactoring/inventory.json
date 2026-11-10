@@ -5467,17 +5467,31 @@
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/EntityRegistry.h",
       "files": [
-        "DirectX12/SourceCode/99_Utility/ECS/EntityRegistry.h"
+        "DirectX12/SourceCode/99_Utility/ECS/EntityRegistry.h",
+        "DirectX12/Tools/Tests/EntityRegistryCapacityTest.cpp",
+        "DirectX12/Tools/Tests/run_entity_registry_capacity_test.py"
       ],
       "declarations": [
         "EntityRegistry"
       ],
       "discovery": "EntityRegistry; generation, reuse and allocation failure reviewed",
       "status": "committed",
-      "reviewed_classes": ["EntityRegistry"],
-      "verification": ["Standalone Debug/Release tests exercise allocation failure on destroy and entity reuse", "Debug/Release x64 ClCompile; BOM and diff checked; game link and runtime not verified"],
-      "commits": ["subject: EntityRegistryの破棄失敗時の状態を保護", "subject: ECS遅延破棄の確保失敗を保護"],
-      "exceptions": ["Generation overflow and maximum entity capacity retain existing behavior"]
+      "reviewed_classes": [
+        "EntityRegistry"
+      ],
+      "verification": [
+        "Standalone Debug/Release tests exercise allocation failure on destroy and entity reuse",
+        "Debug/Release x64 ClCompile; BOM and diff checked; game link and runtime not verified",
+        "f6dc5ba1: simulated invalid-index boundary reproduced before fix; Debug/Release boundary and reuse tests, existing registry tests and dependent ClCompile passed. Game runtime and link unverified."
+      ],
+      "commits": [
+        "subject: EntityRegistryの破棄失敗時の状態を保護",
+        "subject: ECS遅延破棄の確保失敗を保護",
+        "f6dc5ba1"
+      ],
+      "exceptions": [
+        "Generation overflow retains existing behavior; stale handle may recur after wrap."
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/EntityTypes.h",
