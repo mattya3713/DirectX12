@@ -65,13 +65,13 @@ private:
 	void CreatePipeline();
 
 private:
-	DirectX12& m_Dx12;
-
 	// 履歴のVRAM使用量を抑えるため、縮小して保持する.
 	static constexpr UINT REWIND_FRAME_COUNT    = 90;  // 保持フレーム数(60FPSで約1.5秒分).
 	static constexpr UINT REWIND_WIDTH          = 960;
 	static constexpr UINT REWIND_HEIGHT         = 540;
 	static constexpr UINT REWIND_PLAYBACK_SPEED = 2;   // 1描画で進める保存フレーム数.
+
+	DirectX12& m_Dx12; // 描画基盤.
 
 	std::vector<MyComPtr<ID3D12Resource>>	m_Ring;				// リングバッファ(縮小コピー先テクスチャ配列).
 	MyComPtr<ID3D12DescriptorHeap>			m_pRtvHeap;			// リング用RTVヒープ(REWIND_FRAME_COUNT個).
