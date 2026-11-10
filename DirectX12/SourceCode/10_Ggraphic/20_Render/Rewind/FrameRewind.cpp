@@ -302,7 +302,7 @@ void FrameRewind::DrawPlaybackFrame()
 
 	if (m_FramesShown >= m_ValidCount)
 	{
-		// 最古フレームまで到達. 保存を再開し、次フレームから通常フロー(LOSE表示)へ復帰する.
+		// 保存範囲を遡り終えたら、次フレームから通常フロー(LOSE表示)へ復帰する.
 		m_Finished = true;
 		m_State    = RewindState::Capture;
 	}

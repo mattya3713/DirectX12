@@ -85,6 +85,6 @@ private:
 	UINT	m_PlayIndex;	// 逆再生中の再生位置(リングインデックス).
 	UINT	m_FramesShown;	// 再生で消費した保存フレーム数.
 	RewindState m_State; // 保存・再生状態.
-	bool	m_Finished; // 最古フレームまで再生し終えたか.
+	bool	m_Finished; // 保存範囲を遡り終えたか.
 	bool m_IsCaptureEnabled; // 保存の有効状態.
 };
