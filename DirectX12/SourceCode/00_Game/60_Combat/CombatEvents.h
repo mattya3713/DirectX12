@@ -40,11 +40,11 @@ struct CombatHitEvent final
 **********************************************************************************/
 struct PlayerDamagedEvent final
 {
-	/**
-	 * @brief 被弾情報を初期化する.
-	 * @param pVictim : 被弾キャラクター.
-	 * @param Point   : ワールド座標の接触位置.
-	 */
+	/**********************************************************
+	* @brief     : 被弾情報を初期化する.
+	* @param[in] : pVictim 被弾キャラクター(非所有).
+	* @param[in] : Point   接触位置(ワールド座標).
+	**********************************************************/
 	PlayerDamagedEvent(Character* pVictim = nullptr, DirectX::XMFLOAT3 Point = {}) noexcept
 		: Victim       { pVictim }
 		, ContactPoint { Point }
