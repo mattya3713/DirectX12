@@ -68,6 +68,7 @@ std::shared_ptr<AsyncModelRequest> AsyncModelLoader::Request(const std::filesyst
 	const std::string key = Path.lexically_normal().generic_string();
 
 	std::shared_ptr<AsyncModelRequest> request{};
+	bool enqueue = false;
 
 	{
 		std::lock_guard<std::mutex> lock(m_QueueMutex);
@@ -83,24 +84,30 @@ std::shared_ptr<AsyncModelRequest> AsyncModelLoader::Request(const std::filesyst
 		if (map_it != m_RequestMap.end())
 		{
 			request = map_it->second.lock();
+			if (!request)
+			{
+				// 掃除後に破棄された共有先は作り直す.
+				m_RequestMap.erase(map_it);
+			}
 		}
-		else
+
+		if (!request)
 		{
 			request = std::make_shared<AsyncModelRequest>();
 			request->m_FilePath = Path; // ワーカーが読むパスはキュー登録前に設定する.
 			m_RequestMap[key] = request;
 		}
+
+		// 登録判定とキュー追加を同じロック内で行い、二重登録と登録漏れを防ぐ.
+		if (request->GetState() == eModelLoadState::Loading && !request->IsQueued())
+		{
+			m_JobQueue.push_back(request); // 失敗時はフラグを立てないので再要求できる.
+			request->SetQueued();
+			enqueue = true;
+		}
 	}
 
-	if (request->GetState() == eModelLoadState::Loading && !request->IsQueued())
-	{
-		request->SetQueued();
-		{
-			std::lock_guard<std::mutex> lock(m_QueueMutex);
-			m_JobQueue.push_back(request);
-		}
-		m_QueueCv.notify_one();
-	}
+	if (enqueue) { m_QueueCv.notify_one(); }
 
 	return request;
 }
