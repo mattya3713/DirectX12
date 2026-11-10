@@ -9,15 +9,17 @@ int main()
 		{ "BossSpawn", {{ "RotationDeg", {-5.0f, 0.0f, 0.0f} }} }
 	};
 	if (!LevelLint::Run(root, options).IsClean()) { return 1; }
+	// 型が不正な項目は例外で中断せず報告する.
 	root = {
 		{ "Objects", {{{ "Mstc", 42 }}} },
 		{ "EnemySpawns", {{{ "DefinitionId", 12 }, { "InstanceName", false }}} }
 	};
 	try {
-		const auto report = LevelLint::Run(root, options);
+		const auto report{ LevelLint::Run(root, options) };
 		if (report.ErrorCount() != 3) { return 2; }
 	}
 	catch (const std::exception&) { return 3; }
+	// 負のスケールは警告する.
 	root = {{ "PlayerSpawn", {{ "Scale", {-1.0f, 1.0f, 1.0f} }} }};
 	if (LevelLint::Run(root, options).WarningCount() != 1) { return 4; }
 	// 先頭3要素が遠距離なら、後続の不正値もエラーとして別に報告する.
