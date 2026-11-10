@@ -27,5 +27,7 @@ int main()
 		buffer.Update(delta, true);
 		if (buffer.Consume()) { return 7; }
 	}
+	buffer.Update(0.25f, true);
+	if (!buffer.Consume()) { return 8; }
 	return 0;
 }
