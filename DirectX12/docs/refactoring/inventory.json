@@ -4329,14 +4329,28 @@
       "reviewed_classes": [
         "AsyncModelLoader"
       ],
-      "verification": ["Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; MainScene and loader rebuilt after dependency cleanup", "All 4 original method bodies identical after bool rename and equivalent shared_ptr initialization; texture-predecode helper unchanged", "Debug and Release old/current CPU worker fixture outputs each match 19 rows, including loader/request layout, exception traits, dedup, publication, drain, restart and owning snapshots", "All 6 members explicitly initialized in declaration order; shutdown flag false preserved; destructor still invokes Shutdown under original implicit noexcept contract", "AsyncModelRequest forward-declared in loader header; complete resource/request includes moved to implementation and MainScene includes its used request type directly; header standalone compile passed", "Author mattya3713 and original 2026/08/23 creation date; queue producer/worker consumer pattern verified; function definitions now follow header order", "UTF-8 BOM and git diff --check passed; full game link/runtime not verified", "Concurrent fixture: 24 same-path requests across 50 rounds deduplicated; queued request after shutdown completed on restart; 1000 idle start/stop cycles passed Debug/optimized on 2026-11-10. Real model and GPU not exercised."],
-      "commits": ["9a52391"],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; MainScene and loader rebuilt after dependency cleanup",
+        "All 4 original method bodies identical after bool rename and equivalent shared_ptr initialization; texture-predecode helper unchanged",
+        "Debug and Release old/current CPU worker fixture outputs each match 19 rows, including loader/request layout, exception traits, dedup, publication, drain, restart and owning snapshots",
+        "All 6 members explicitly initialized in declaration order; shutdown flag false preserved; destructor still invokes Shutdown under original implicit noexcept contract",
+        "AsyncModelRequest forward-declared in loader header; complete resource/request includes moved to implementation and MainScene includes its used request type directly; header standalone compile passed",
+        "Author mattya3713 and original 2026/08/23 creation date; queue producer/worker consumer pattern verified; function definitions now follow header order",
+        "UTF-8 BOM and git diff --check passed; full game link/runtime not verified",
+        "Concurrent fixture: 24 same-path requests across 50 rounds deduplicated; queued request after shutdown completed on restart; 1000 idle start/stop cycles passed Debug/optimized on 2026-11-10. Real model and GPU not exercised.",
+        "a2adefdc: failure-message bad_alloc injection publishes Failed with empty error, next job succeeds; ordinary message, concurrent fixture, dependent ClCompile passed Debug/Release."
+      ],
+      "commits": [
+        "9a52391",
+        "a2adefdc"
+      ],
       "exceptions": [
         "stdafx.h remains first for existing Win32 /Yu precompiled-header settings; x64 uses forced include; project-wide PCH configuration not changed",
         "CPU worker fixture replaces MmdlResource parsing/texture decoding with a stub; no real model, GPU, or runtime verification",
         "Thread creation, mutex locking, condition-variable waiting and join may throw; Initialize/Request/Shutdown/WorkerLoop exception contracts retained; failure injection not performed",
         "Same-path simultaneous Request fixture passed; overlapping Request/Shutdown concurrency not certified or changed",
-        "Allocation frequency and queue/cache memory amounts remain unprofiled; no performance approval claimed"
+        "Allocation frequency and queue/cache memory amounts remain unprofiled; no performance approval claimed",
+        "Mutex lock failure is not handled here; real file/GPU paths were not exercised."
       ]
     },
     {
@@ -6268,15 +6282,18 @@
         "Request layout and default/copy/move traits identical in each configuration; 7 members explicitly initialized in original order, including former Loading/false defaults",
         "Header compiles standalone with forward-declared MmdlResource; public snapshots stay by value to outlive mutex scope",
         "Existing creation date 2026/08/23 from introduction 815c964 preserved; author mattya3713, required friend moved to class top",
-        "UTF-8 BOM and git diff --check passed; new header registered once in both project XML files"
+        "UTF-8 BOM and git diff --check passed; new header registered once in both project XML files",
+        "a2adefdc: failure-message bad_alloc injection publishes Failed with empty error, next job succeeds; ordinary message, concurrent fixture, dependent ClCompile passed Debug/Release."
       ],
       "commits": [
-        "26c3af7"
+        "26c3af7",
+        "a2adefdc"
       ],
       "exceptions": [
         "Worker CPU fixture uses a minimal MmdlResource stub; real model parsing, texture decoding, GPU creation and game runtime not tested",
         "Mutex-locking functions remain potentially throwing; GetResource and GetError retain owning/copy snapshots rather than unsafe references",
-        "Loader friendship retained to set request path before enqueue and publish completion/failure; no additional access granted"
+        "Loader friendship retained to set request path before enqueue and publish completion/failure; no additional access granted",
+        "Mutex lock failure is not handled here; real file/GPU paths were not exercised."
       ]
     },
     {
