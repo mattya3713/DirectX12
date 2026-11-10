@@ -4,6 +4,12 @@
 #include <functional>
 #include <memory>
 #include <stdexcept>
+#include <type_traits>
+
+static_assert(!std::is_copy_constructible_v<EditorCommandStack>);
+static_assert(!std::is_copy_assignable_v<EditorCommandStack>);
+static_assert(!std::is_move_constructible_v<EditorCommandStack>);
+static_assert(!std::is_move_assignable_v<EditorCommandStack>);
 
 namespace {
 class Command final : public IEditorCommand {

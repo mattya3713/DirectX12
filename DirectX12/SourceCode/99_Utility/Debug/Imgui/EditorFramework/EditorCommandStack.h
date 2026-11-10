@@ -22,6 +22,12 @@ public:
 	{
 	}
 
+	// 所有者を固定する(コピー・移動でガード参照と履歴が壊れるため).
+	EditorCommandStack(const EditorCommandStack&) = delete;
+	EditorCommandStack& operator=(const EditorCommandStack&) = delete;
+	EditorCommandStack(EditorCommandStack&&) = delete;
+	EditorCommandStack& operator=(EditorCommandStack&&) = delete;
+
 	// 同一スタックへの操作中の再入はlogic_errorで拒否する.
 	// コマンドをExecuteしてUndoスタックへ積む(Redoスタックはクリアされる).
 	void Execute(std::unique_ptr<IEditorCommand> Command);
