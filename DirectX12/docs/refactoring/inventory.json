@@ -3050,7 +3050,8 @@
         "Removed write-only HWND copy, disabled copying of controller owner, defaulted destructor and moved public constant; CPU test asserts noncopyability and checks service handling.",
         "Guarded Update and SethWnd against an unregistered Input service while preserving independent keyboard/mouse handling; CPU bounds test covers both calls, Debug/Release ClCompile passed.",
         "Reviewed input delegation, ownership and controller access; GetController now rejects negative/out-of-range IDs and unregistered service; CPU bounds test and Debug/Release x64 ClCompile passed",
-        "All 19 controller button, stick and trigger queries use checked non-owning lookup; CPU test covers invalid IDs, unregistered service and idle controller; Debug/Release ClCompile passed"
+        "All 19 controller button, stick and trigger queries use checked non-owning lookup; CPU test covers invalid IDs, unregistered service and idle controller; Debug/Release ClCompile passed",
+        "Reviewed input delegation and added function-definition comments; code-token comparison, BOM and CRLF checks passed. Real input remains untested."
       ],
       "commits": [],
       "exceptions": [
