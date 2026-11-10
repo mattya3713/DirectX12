@@ -37,6 +37,9 @@ public:
 	Main();
 	~Main();
 
+	Main(const Main&)            = delete;
+	Main& operator=(const Main&) = delete;
+
 	HRESULT Create();	// 構築処理.
 	HRESULT LoadData();	// データロード処理.
 	void Update();
