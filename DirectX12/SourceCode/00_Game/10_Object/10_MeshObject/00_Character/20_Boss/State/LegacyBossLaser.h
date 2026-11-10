@@ -22,13 +22,13 @@ struct LegacyBossLaser final
 		bool Active = false;        // 判定の有効状態.
 	};
 
-	/**
-	 * @brief 指定時刻の攻撃判定を求める.
-	 * @param FireElapsed       : 発射開始からの経過時間(秒).
-	 * @param FireDuration      : 発射時間(秒).
-	 * @param IncludeBoundaries : 発射の開始・終了時刻を含めるか.
-	 * @return 判定の形状と有効状態.
-	 */
+	/**********************************************************
+	* @brief     : 指定時刻の攻撃判定を求める.
+	* @param[in] : FireElapsed       発射開始からの経過時間(秒).
+	* @param[in] : FireDuration      発射時間(秒).
+	* @param[in] : IncludeBoundaries 発射の開始・終了時刻を含めるか.
+	* @return    : 判定の形状と有効状態.
+	**********************************************************/
 	static Shape Sample(float FireElapsed, float FireDuration, bool IncludeBoundaries = false) noexcept
 	{
 		Shape shape{};
