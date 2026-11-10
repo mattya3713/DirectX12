@@ -1637,11 +1637,13 @@
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossLaserTest passed MSVC /Od and /O2 with /W4 /WX; invalid input, interval boundaries and geometry covered",
-        "BOM and diff check passed; actual collision and rendering not verified"
+        "BOM and diff check passed; actual collision and rendering not verified",
+        "32ddf709: existing test expressions preserved and evaluated with NDEBUG; Debug/Release passed and intentionally false condition failed in both."
       ],
       "commits": [
         "be1f7be",
-        "93ebe91"
+        "93ebe91",
+        "32ddf709"
       ],
       "exceptions": [
         "Boundary inclusion remains explicit for interval sweep; numerical formulas preserved",
@@ -1665,10 +1667,12 @@
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossRootMotionTest passed MSVC /Od and /O2 with /W4 /WX; full interval, invalid inputs and segmented movement covered",
-        "BOM and diff check passed; game runtime and linking not verified"
+        "BOM and diff check passed; game runtime and linking not verified",
+        "d1309519: existing test expressions preserved and evaluated with NDEBUG; Debug/Release passed and intentionally false condition failed in both."
       ],
       "commits": [
-        "62fefa0"
+        "62fefa0",
+        "d1309519"
       ],
       "exceptions": [
         "Existing InOutBack normalization and arithmetic order retained to preserve movement",
@@ -1694,11 +1698,13 @@
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossShoutTest passed MSVC /Od and /O2 with /W4 /WX; invalid input, time boundaries and radius growth covered",
-        "BOM and diff check passed; actual collision and rendering not verified"
+        "BOM and diff check passed; actual collision and rendering not verified",
+        "79c1b3b1: existing test expressions preserved and evaluated with NDEBUG; Debug/Release passed and intentionally false condition failed in both."
       ],
       "commits": [
         "dc865c3",
-        "5a599dd"
+        "5a599dd",
+        "79c1b3b1"
       ],
       "exceptions": [
         "Timing and radius formulas retained for gameplay compatibility",
