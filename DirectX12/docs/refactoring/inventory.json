@@ -2714,6 +2714,7 @@
         "Mouse"
       ],
       "verification": [
+        "2026-11-10: corrected focus-loss comment to match showing cursor; code unchanged and mocked update tests pass Debug/Release; actual focus and cursor behavior not tested.",
         "Added missing definition comments for Mouse constructor, update and state accessors; comment-only comparison and BOM passed.",
         "Cursor wrap skips SetCursorPos when position is unchanged; extracted-code mock covers interior and corner wrap, Debug/Release test and ClCompile passed. Physical cursor untested.",
         "Simplified client-window bounds comparison; extracted method tests left/top inclusion and right/bottom exclusion in Debug/Release; game ClCompile passed.",
@@ -2724,7 +2725,7 @@
         "IsCursorInWindow mixed screen and client coordinates; hidden window test failed against baseline and passed after correction; Debug/Release x64 ClCompile passed",
         "CenterMouseCursor now checks service, window and Windows API results; hidden window and absent window/service test passed without moving cursor; Debug/Release ClCompile passed"
       ],
-      "commits": [],
+      "commits": ["dd49ffd0"],
       "exceptions": [        "Actual game focus and cursor locking behavior not tested; other mouse functions and lifetime need further review"
       ]
     },
