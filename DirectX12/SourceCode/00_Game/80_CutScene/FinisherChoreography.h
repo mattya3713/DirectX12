@@ -481,7 +481,7 @@ namespace FinisherChoreography
 	* @date      : 2026/11/02.
 	* @brief     : 距離計算用の倍精度ベクトル.
 	**********************************************************************************/
-	struct Vec3d
+	struct Vec3d final
 	{
 		double X = 0.0; // X成分.
 		double Y = 0.0; // Y成分.
@@ -532,6 +532,13 @@ namespace FinisherChoreography
 		return Value;
 	}
 
+	/**********************************************************
+	* @brief     : 点と線分の距離の2乗を求める.
+	* @param[in] : P 対象の点.
+	* @param[in] : A 線分の始点.
+	* @param[in] : B 線分の終点.
+	* @return    : double 距離の2乗.
+	**********************************************************/
 	inline double DistanceSquaredPointSegment(const Vec3d& P, const Vec3d& A, const Vec3d& B) noexcept
 	{
 		const Vec3d ab = SubVec3d(B, A);
@@ -541,6 +548,14 @@ namespace FinisherChoreography
 		return DistanceSquaredVec3d(P, OffsetVec3d(A, ab, t));
 	}
 
+	/**********************************************************
+	* @brief     : 2本の線分の距離の2乗を求める.
+	* @param[in] : P1 1本目の始点.
+	* @param[in] : Q1 1本目の終点.
+	* @param[in] : P2 2本目の始点.
+	* @param[in] : Q2 2本目の終点.
+	* @return    : double 距離の2乗.
+	**********************************************************/
 	inline double DistanceSquaredSegmentSegment(const Vec3d& P1, const Vec3d& Q1,
 		const Vec3d& P2, const Vec3d& Q2) noexcept
 	{
