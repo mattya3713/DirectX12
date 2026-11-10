@@ -13,6 +13,7 @@ namespace MyEasing {
     //-----------------
     // https://easings.net/ja
     // チートシート.
+    // Circ系はTime / MaxTimeが[0, 1]を外れると非数になり得る.
 
     enum class Type
     {
