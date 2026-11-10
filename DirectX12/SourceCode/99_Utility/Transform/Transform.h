@@ -2,8 +2,6 @@
 
 #include <DirectXMath.h>
 #include <span>
-#include <DirectXMathConvert.inl>
-#include <DirectXMathMatrix.inl>
 #include "99_Utility\DirectXMath\DirectXMathExpansion.h"
 
 /**********************************************************************************
