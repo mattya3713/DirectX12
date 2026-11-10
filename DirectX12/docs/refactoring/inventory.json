@@ -364,14 +364,15 @@
         "Options"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LevelLintIssue",
         "LevelLintReport",
         "LevelLint::Options"
       ],
       "verification": [
-        "Each data type and lint functions tracked separately"
+        "Each data type and lint functions tracked separately",
+        "レベル検証全体と型を確認し重複名の検索・挿入を一回に整理。重複検査を含むLevelLintRobustnessTest、隔離Debug/Release ClCompile合格。"
       ],
       "commits": [
         "4832bfd",

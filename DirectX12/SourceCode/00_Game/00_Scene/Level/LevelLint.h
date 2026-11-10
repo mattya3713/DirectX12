@@ -234,7 +234,7 @@ inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 			AddIssue(report, true, "EnemySpawns", "配列である必要があります");
 		}
 		else {
-			std::set<std::string> used_names;
+			std::set<std::string> used_names{};
 
 			for (size_t i = 0; i < spawns.size(); ++i) {
 				const nlohmann::json& entry = spawns[i];
@@ -262,14 +262,9 @@ inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 				if (!name_is_string) {
 					AddIssue(report, true, base + ".InstanceName", "文字列である必要があります");
 				}
-				else if (!instance_name.empty()) {
-					if (used_names.contains(instance_name)) {
-						AddIssue(report, false, base + ".InstanceName",
-							"InstanceName が重複しています: " + instance_name + "(2体目以降は読込時に除外されます)");
-					}
-					else {
-						used_names.insert(instance_name);
-					}
+				else if (!instance_name.empty() && !used_names.insert(instance_name).second) {
+					AddIssue(report, false, base + ".InstanceName",
+						"InstanceName が重複しています: " + instance_name + "(2体目以降は読込時に除外されます)");
 				}
 
 				CheckTransform(entry, base, report);
