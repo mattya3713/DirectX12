@@ -36,7 +36,7 @@ private:
 
 	/**********************************************************
 	* @brief     : 編集操作を履歴に記録する.
-	* @param[in] : pLabel    操作名.
+	* @param[in] : pLabel    履歴が残る間有効な操作名(非所有).
 	* @param[in] : Operation モデルを編集する処理.
 	**********************************************************/
 	void Mutate(const char* pLabel, const std::function<void(UILayoutModel&)>& Operation);
@@ -44,7 +44,7 @@ private:
 	// ドラッグ開始時のスナップショットを記録する.
 	void BeginDrag();
 
-	// ドラッグ終了時に変化があれば履歴へ積む.
+	// ドラッグ終了時に変化があれば履歴へ積む. 操作名は履歴が残る間有効であること.
 	void EndDrag(const char* pLabel);
 
 	/**********************************************************

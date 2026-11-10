@@ -5916,10 +5916,25 @@
       ],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
-      "reviewed_classes": ["UILayoutEditor", "UIModelCommand"],
-      "verification": ["Actual selected-panel function with mocked ImGui and model replacement preserved its local snapshot; Debug/Release x64 ClCompile passed; real UI and undo/redo not tested", "Reviewed command labels: current call sites use static literals; command stores a non-owning pointer", "Model mutation, application and drag rollback tested with allocation failure and Undo/Redo in Debug/Release; selected element copied before drawing. Interactive editor unverified."],
-      "commits": ["954bc663", "79ad77d5", "157f0349"],
-      "exceptions": ["Selected element snapshot copies strings per frame while editor is open; performance unmeasured", "Real ImGui interactions and undo/redo remain unverified"]
+      "reviewed_classes": [
+        "UILayoutEditor",
+        "UIModelCommand"
+      ],
+      "verification": [
+        "Actual selected-panel function with mocked ImGui and model replacement preserved its local snapshot; Debug/Release x64 ClCompile passed; real UI and undo/redo not tested",
+        "Reviewed command labels: current call sites use static literals; command stores a non-owning pointer",
+        "Model mutation, application and drag rollback tested with allocation failure and Undo/Redo in Debug/Release; selected element copied before drawing. Interactive editor unverified.",
+        "編集履歴の操作名が非所有であること、現行呼出が静的文字列であることを確認。Mutate/EndDragに必要な寿命を明記し、コード部分とBOMを照合。"
+      ],
+      "commits": [
+        "954bc663",
+        "79ad77d5",
+        "157f0349"
+      ],
+      "exceptions": [
+        "Selected element snapshot copies strings per frame while editor is open; performance unmeasured",
+        "Real ImGui interactions and undo/redo remain unverified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Log/DebugLog.h",
