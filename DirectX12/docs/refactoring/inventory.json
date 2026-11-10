@@ -2616,7 +2616,7 @@
         "BoxCollider"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "BoxCollider"
       ],
@@ -2628,15 +2628,18 @@
         "Two XMVECTOR output refs and value returns retained without ABI/signature changes to SIMD passing",
         "Existing date/author preserved, Visitor double dispatch verified, final/explicit and inherited copy prohibition retained",
         "Standalone header without PCH /std:c++20 /W3 /WX passed",
-        "UTF-8 BOM on both sources and diff --check passed; full link/runtime not verified"
+        "UTF-8 BOM on both sources and diff --check passed; full link/runtime not verified",
+        "ae28471e: output-parameter documentation aligned; isolated BoxCapsuleContactTest passed Debug. Game runtime and visual collision remain unverified."
       ],
       "commits": [
         "53169ccf",
-        "770d361"
+        "770d361",
+        "ae28471e"
       ],
       "exceptions": [
         "Existing size getter returns a borrowed 12-byte member reference; no mandatory threshold rewrite",
-        "Collision dispatch exception specifications retained until CollisionMath review"
+        "Collision dispatch exception specifications retained until CollisionMath review",
+        "Game runtime collision alignment not verified."
       ]
     },
     {
