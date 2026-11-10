@@ -46,12 +46,15 @@ public:
 			file >> root;
 			if (!root.is_object()) { return false; }
 
-			m_Values.clear();
-			m_Path = Path;
+			// 読み込みが完了してから設定と保存先を反映する.
+			std::unordered_map<std::string, nlohmann::json> values{};
 			for (auto it = root.begin(); it != root.end(); ++it)
 			{
-				m_Values[it.key()] = it.value();
+				values[it.key()] = it.value();
 			}
+			std::filesystem::path path{ Path };
+			m_Values.swap(values);
+			m_Path.swap(path);
 			return true;
 		}
 		catch (const nlohmann::json::exception&) {
