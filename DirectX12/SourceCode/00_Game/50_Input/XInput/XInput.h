@@ -76,7 +76,7 @@ public:
 	bool IsDown(const Key TargetKey);
 	// ボタンを離した瞬間か判定.
 	bool IsUp(const Key TargetKey);
-	// ボタンを押下し続けているか判定.
+	// 前回と今回の両方でボタンが押されているか判定(初回押下は含まない).
 	bool IsRepeat(const Key TargetKey);
 
 	/**********************************************************
@@ -99,7 +99,7 @@ public:
 	bool IsLStickDirectionUp();
 	bool IsRStickDirectionUp();
 
-	// 指定方向にスティックが入力し続けているか判定.
+	// 前回と今回の両方で指定方向に入力されているか判定.
 	bool IsLStickDirectionRepeat(StickState Dir);
 	bool IsRStickDirectionRepeat(StickState Dir);
 
