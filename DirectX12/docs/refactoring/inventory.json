@@ -5259,6 +5259,7 @@
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/SystemScheduler.h",
       "files": [
+        "DirectX12/Tools/Tests/WorldEntityLifetimeTest.cpp",
         "DirectX12/SourceCode/99_Utility/ECS/SystemScheduler.h"
       ],
       "declarations": [
@@ -5268,8 +5269,8 @@
       "discovery": "SystemScheduler; registration order and timing reviewed",
       "status": "in_progress",
       "reviewed_classes": ["SystemScheduler"],
-      "verification": ["World standalone Debug/Release test checks registration order, timing, mutation rejection and recovery after exceptions", "Debug/Release x64 ClCompile; game link and runtime not verified"],
-      "commits": ["subject: SystemSchedulerの初期化とコメントを整理", "subject: System実行中の再入と登録変更を拒否"],
+      "verification": ["2026-11-10: Vibe Code added exception recovery test and documentation; Codex verified unchanged implementation and Debug/Release tests. Game runtime unverified.", "World standalone Debug/Release test checks registration order, timing, mutation rejection and recovery after exceptions", "Debug/Release x64 ClCompile; game link and runtime not verified"],
+      "commits": ["28cb7c0e", "subject: SystemSchedulerの初期化とコメントを整理", "subject: System実行中の再入と登録変更を拒否"],
       "exceptions": ["Entry retains aggregate initialization", "System mutation and recursive execution during Run now throw logic_error", "Copy and move disabled; no project callers copy the scheduler"]
     },
     {
