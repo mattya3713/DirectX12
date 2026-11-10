@@ -88,7 +88,7 @@ void DebugBridgeServer::Pump()
 
 	while (!batch.empty() && processed < kMaxBatchPerFrame)
 	{
-		const PendingRequest request{ batch.front() };
+		const PendingRequest request{ std::move(batch.front()) };
 		batch.pop_front();
 		++processed;
 
@@ -123,7 +123,8 @@ void DebugBridgeServer::Pump()
 			}
 			else if (m_Registry.Contains(request.Command))
 			{
-				const nlohmann::json payload = request.Payload.is_object() ? request.Payload : nlohmann::json{};
+				const nlohmann::json empty_payload{};
+				const nlohmann::json& payload = request.Payload.is_object() ? request.Payload : empty_payload;
 				response["ok"] = true;
 				response["payload"] = m_Registry.Execute(request.Command, payload);
 			}
