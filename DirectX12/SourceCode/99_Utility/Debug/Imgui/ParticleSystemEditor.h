@@ -26,5 +26,7 @@ public:
 private:
 	ParticleSystem::EmitterParams m_Params;      // 編集中のパラメータ.
 	std::string m_PresetName; // プリセット名.
-	bool m_bOpen;             // 表示中か.
+	bool m_bOpen;        // 表示中か.
+	bool m_IsSaveFailed; // 保存失敗を表示中か.
+	bool m_IsLoadFailed; // 読込失敗を表示中か.
 };

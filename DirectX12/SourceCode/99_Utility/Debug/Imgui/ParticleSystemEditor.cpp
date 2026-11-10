@@ -57,9 +57,11 @@ namespace {
 
 // 初期化.
 ParticleSystemEditor::ParticleSystemEditor()
-	: m_Params     {}
-	, m_PresetName { "default_hit" }
-	, m_bOpen      { false }
+	: m_Params       {}
+	, m_PresetName   { "default_hit" }
+	, m_bOpen        { false }
+	, m_IsSaveFailed { false }
+	, m_IsLoadFailed { false }
 {
 }
 
@@ -125,17 +127,23 @@ void ParticleSystemEditor::Draw()
 	if (ImGui::Button(IMGUI_JP("プリセット保存")) && !m_PresetName.empty()) {
 		std::error_code ec{};
 		std::filesystem::create_directories(kJsonDir, ec);
-		FileManager::JsonSave(std::filesystem::path{ kJsonDir } / (m_PresetName + ".json"), ParamsToJson(m_Params));
+		const bool is_saved = !ec && FileManager::JsonSave(std::filesystem::path{ kJsonDir } / (m_PresetName + ".json"), ParamsToJson(m_Params));
+		m_IsSaveFailed = !is_saved;
 	}
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("プリセット読込")) && !m_PresetName.empty()) {
 		const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ kJsonDir } / (m_PresetName + ".json"));
-		if (!data.is_null() && ParamsFromJson(data, m_Params)) {
+		const bool is_loaded = !data.is_null() && ParamsFromJson(data, m_Params);
+		m_IsLoadFailed = !is_loaded;
+		if (is_loaded) {
 			if (ParticleSystem* p_particle_system = ServiceLocator::Get<ParticleSystem>()) {
 				p_particle_system->SetEmitterParams(m_Params);
 			}
 		}
 	}
+
+	if (m_IsSaveFailed) { ImGui::TextColored({ 1.0f, 0.4f, 0.4f, 1.0f }, IMGUI_JP("保存に失敗しました")); }
+	if (m_IsLoadFailed) { ImGui::TextColored({ 1.0f, 0.4f, 0.4f, 1.0f }, IMGUI_JP("読込に失敗しました")); }
 
 	ImGui::End();
 }
