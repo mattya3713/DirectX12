@@ -1,6 +1,10 @@
 ﻿#include "String.h"
 
 #include <Windows.h>
+#include <cstdlib>
+#include <iomanip>
+#include <iostream>
+#include <stdexcept>
 namespace MyString 
 {
 	// 値,型; 形式から値を取り出す.

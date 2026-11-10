@@ -2,13 +2,6 @@
 #include <string>
 #include <typeinfo>
 #include <sstream>
-#include <iostream>
-#include <iomanip>
-#include <cstdlib>
-#include <stdexcept>
-#include <unordered_set>
-#include <locale>
-#include <codecvt>
 
 namespace MyString {
 	// 値を文字列に変換する.
