@@ -172,12 +172,13 @@ bool Character::QueueBossSpinTrace(std::span<const CapsuleCollider::SegmentSampl
 		SetAttackColliderActive(false);
 		return false;
 	}
-	bool valid = true;
-	std::uint32_t previous_id = 0;
+	const std::uint32_t current_id{ m_AttackCollider.GetActivationId() };
+	bool valid{ true };
+	std::uint32_t previous_id{};
 	for (const CapsuleCollider::SegmentSample& sample : Samples)
 	{
 		if (sample.SourceActivationId == 0 || sample.SourceActivationId < previous_id ||
-			sample.SourceActivationId > m_AttackCollider.GetActivationId()) { valid = false; break; }
+			sample.SourceActivationId > current_id) { valid = false; break; }
 		previous_id = sample.SourceActivationId;
 	}
 	if (!valid || !m_AttackCollider.SetSampledTrace(Samples)) { SetAttackColliderActive(false); return false; }
