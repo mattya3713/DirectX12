@@ -2700,14 +2700,16 @@
         "UTF-8 BOM on all 14 touched C++ files and diff --check passed; full game link/runtime not verified",
         "b00d4cad/cc54f663/d66b9013: comment alignment and final on two trace aggregates; isolated box-capsule test passed Debug and dependent ClCompile passed Debug/Release. Gameplay collision unverified.",
         "GetBoundRadius reuses the current center and offset length; isolated Debug ClCompile and existing box-capsule contact test passed. The test does not specifically cover all bounding-radius paths; gameplay and performance unverified.",
-        "Additional temporary actual-class Debug probe passed GetBoundRadius for normal pose, vertical sweep, motion break and sampled trace with nonzero offset; game runtime and performance remain unverified."
+        "Additional temporary actual-class Debug probe passed GetBoundRadius for normal pose, vertical sweep, motion break and sampled trace with nonzero offset; game runtime and performance remain unverified.",
+        "517cd4b8: teleport interpolation explanation and formatting clarified without changing arithmetic or branch conditions; isolated Debug ClCompile and existing box-capsule contact test passed. Teleport gameplay not tested."
       ],
       "commits": [
         "5194a27f",
         "188ad1d",
         "b00d4cad",
         "cc54f663",
-        "d66b9013"
+        "d66b9013",
+        "517cd4b8"
       ],
       "exceptions": [
         "CanReceiveSweep retained as a computed permission query rather than direct bool member getter",
