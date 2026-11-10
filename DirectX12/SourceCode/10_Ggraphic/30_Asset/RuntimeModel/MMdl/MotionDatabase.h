@@ -200,7 +200,7 @@ private:
 		float previous{ -1.0f };
 		for (const auto& row : Entry.at("samples")) {
 			Sample sample{static_cast<int>(m_Clips.size()), row.at("time").get<float>(), row.at("values").get<std::array<float, 32>>()};
-			if (!std::isfinite(sample.Time) || sample.Time <= previous || sample.Time > ClipInfo.End + 1e-5f) { throw std::runtime_error("Invalid motion time"); }
+			if (!std::isfinite(sample.Time) || sample.Time < 0.0f || sample.Time <= previous || sample.Time > ClipInfo.End + 1e-5f) { throw std::runtime_error("Invalid motion time"); }
 			for (float v : sample.Values) { if (!std::isfinite(v)) { throw std::runtime_error("Invalid motion feature"); } }
 			previous = sample.Time;
 			m_Samples.push_back(sample);

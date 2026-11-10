@@ -81,6 +81,19 @@ int wmain(int argc, wchar_t** argv)
 	try { database.Load(path); } catch (const std::exception&) { threw = true; }
 	if (!threw || database.GetClips().size() != 1 || database.GetClips()[0].Name != "second" ||
 		database.GetSamples().size() != 1 || !database.Search({}, true)) { return 7; }
+	// 後続に正の時刻があっても、負の時刻を含むデータは読み込まない.
+	row["time"] = -0.5f;
+	data["clips"][0]["samples"] = nlohmann::json::array({ row, {{ "time", 0.0f }, { "values", std::array<float, 32>{} }} });
+	{
+		std::ofstream file{ path };
+		if (!file || !(file << data)) { return 17; }
+	}
+	threw = false;
+	try { database.Load(path); } catch (const std::exception&) { threw = true; }
+	if (!threw || database.GetClips().size() != 1 || database.GetClips()[0].Name != "second" ||
+		database.GetSamples().size() != 1) { return 18; }
+	// Debugでは同梱JSONライブラリが構文エラー時にアサートする.
+#if !defined(_DEBUG)
 	// 構文が壊れたデータも既存のデータを変更しない.
 	{
 		std::ofstream file{ path };
@@ -90,5 +103,6 @@ int wmain(int argc, wchar_t** argv)
 	try { database.Load(path); } catch (const std::exception&) { threw = true; }
 	if (!threw || database.GetClips().size() != 1 || database.GetClips()[0].Name != "second" ||
 		database.GetSamples().size() != 1 || !database.Search({}, true)) { return 16; }
+#endif
 	return 0;
 }
