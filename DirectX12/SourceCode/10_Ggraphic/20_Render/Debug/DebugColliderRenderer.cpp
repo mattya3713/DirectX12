@@ -43,6 +43,9 @@ namespace
 	// カプセル1本あたりの頂点数を超えた分は無視する旨のアサート用メッセージ.
 	constexpr TCHAR OVERFLOW_MESSAGE[] = _T("DebugColliderRenderer: 同時登録カプセル数が上限(MAX_CAPSULE_COUNT)を超えました。");
 
+	// 線分の登録数が上限を超えた分は無視する旨のアサート用メッセージ.
+	constexpr TCHAR LINE_OVERFLOW_MESSAGE[] = _T("DebugColliderRenderer: 同時登録線分数が上限(MAX_LINE_COUNT)を超えました。");
+
 	// 中心Center・半径Radiusの円周(XZ平面)上、角度Angle(rad)の点を求める.
 	DirectX::XMFLOAT3 RingPoint(const DirectX::XMFLOAT3& Center, float Radius, float Angle) noexcept
 	{
@@ -300,7 +303,7 @@ void DebugColliderRenderer::RegisterCapsule(const DirectX::XMFLOAT3& SegStart, c
 void DebugColliderRenderer::RegisterLine(const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, const DirectX::XMFLOAT3& Color)
 {
 	if (static_cast<int>(m_PendingLines.size()) >= MAX_LINE_COUNT) {
-		_ASSERT_EXPR(false, OVERFLOW_MESSAGE);
+		_ASSERT_EXPR(false, LINE_OVERFLOW_MESSAGE);
 		return;
 	}
 
