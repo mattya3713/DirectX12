@@ -246,7 +246,7 @@ void PlaytestRecorder::DrawImGui()
 	// 状態遷移とHP変化の履歴を表示する.
 	// NOTE: BeginChildの第3引数はImGuiChildFlags. WindowFlagsは第4引数へ(誤渡しするとアサート).
 	ImGui::BeginChild("events", ImVec2(0.0f, 200.0f), ImGuiChildFlags_Border, ImGuiWindowFlags_HorizontalScrollbar);
-	for (auto it = m_Events.rbegin(); it != m_Events.rend(); ++it)
+	for (auto it{ m_Events.crbegin() }; it != m_Events.crend(); ++it)
 	{
 		ImGui::TextUnformatted(it->c_str());
 	}
