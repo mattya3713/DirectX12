@@ -1,10 +1,12 @@
 ﻿#include <cmath>
 #include <vector>
 #include <memory>
+#include <limits>
 #include "00_Game/30_Camera/50_Keyframe/KeyframeCamera.h"
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 
-float GameTime::GetDeltaTime() noexcept { return 0.25f; }
+static float g_DeltaTime{ 0.25f };
+float GameTime::GetDeltaTime() noexcept { return g_DeltaTime; }
 bool GameTime::IsPaused() noexcept { return false; }
 
 int main()
@@ -28,6 +30,27 @@ int main()
 	KeyframeCamera zero_camera{ frames, false, {} };
 	zero_camera.Update();
 	if (std::fabs(zero_camera.GetPosition().x - 2.5f) >= 0.001f) { return 4; }
+
+	// 非有限の区間は瞬間切替として扱う.
+	for (const float invalid : { std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity() }) {
+		frames[1].Duration = invalid;
+		KeyframeCamera invalid_duration{ frames, false, {} };
+		invalid_duration.Update();
+		if (!std::isfinite(invalid_duration.GetPosition().x) || std::fabs(invalid_duration.GetPosition().x - 2.5f) > 0.001f) { return 6; }
+	}
+	frames[1].Duration = 0.0f;
+	KeyframeCamera invalid_delta{ frames, false, {} };
+	for (const float delta : { std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(), -0.1f }) {
+		g_DeltaTime = delta;
+		invalid_delta.Update();
+		if (!std::isfinite(invalid_delta.GetPosition().x) || invalid_delta.GetPosition().x != 0.0f) { return 7; }
+	}
+	g_DeltaTime = 0.0f;
+	invalid_delta.Update();
+	if (invalid_delta.GetPosition().x != 0.0f) { return 9; }
+	g_DeltaTime = 0.25f;
+	invalid_delta.Update();
+	if (std::fabs(invalid_delta.GetPosition().x - 2.5f) > 0.001f) { return 8; }
 
 	// 完了通知中にカメラを破棄しても、通知先は呼び出しが終わるまで残る.
 	auto owner = std::make_shared<int>(1);

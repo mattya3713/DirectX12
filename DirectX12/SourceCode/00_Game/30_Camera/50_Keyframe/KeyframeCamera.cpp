@@ -1,7 +1,7 @@
 ﻿#include "stdafx.h"
 #include "KeyframeCamera.h"
 
-#include <algorithm>
+#include <cmath>
 #include <utility>
 
 #include "00_Game/00_GameLoop/Time/GameTime.h"
@@ -56,11 +56,20 @@ void KeyframeCamera::Update()
 		return;
 	}
 
-	m_SegmentElapsed += GameTime::GetDeltaTime();
+	// 不正な経過時間は受け付けない.
+	const float delta_time{ GameTime::GetDeltaTime() };
+	if (!std::isfinite(delta_time) || delta_time < 0.0f) { return; }
+	m_SegmentElapsed += delta_time;
 
-	// Duration<=0のキーフレーム(瞬間移動)は同一フレーム内で連続して読み飛ばす.
-	while (m_SegmentIndex < m_Keyframes.size() && m_SegmentElapsed >= m_Keyframes[m_SegmentIndex].Duration) {
-		m_SegmentElapsed -= std::max(m_Keyframes[m_SegmentIndex].Duration, 0.0f);
+	// 遷移時間が0以下または非有限の区間は、時間を消費せずに進める.
+	while (m_SegmentIndex < m_Keyframes.size()) {
+		const float duration{ m_Keyframes[m_SegmentIndex].Duration };
+		if (!std::isfinite(duration) || duration <= 0.0f) {
+			++m_SegmentIndex;
+			continue;
+		}
+		if (m_SegmentElapsed < duration) { break; }
+		m_SegmentElapsed -= duration;
 		++m_SegmentIndex;
 	}
 
