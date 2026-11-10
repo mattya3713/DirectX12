@@ -25,5 +25,27 @@ int main()
 
     a.SetPositionOffset({ 3.0f, 0.0f, 4.0f });
     if (std::fabs(a.GetBoundRadius() - 6.0f) > 1e-5f) { return 5; }
+
+    // オフセットは持ち主のYawに合わせて回転する.
+    a_transform.Rotation.y = DirectX::XM_PIDIV2;
+    const auto position{ a.GetPosition() };
+    if (std::fabs(position.x - 4.0f) > 1e-5f || std::fabs(position.z + 3.0f) > 1e-5f) { return 6; }
+
+    // 対象グループは双方が許可したときだけ衝突対象になる.
+    a.SetMyMask(eCollisionGroup::PlayerAttack);
+    a.SetTargetMask(eCollisionGroup::EnemyDamage);
+    b.SetMyMask(eCollisionGroup::EnemyDamage);
+    b.SetTargetMask(eCollisionGroup::PlayerAttack);
+    if (!a.ShouldCollide(b) || !b.ShouldCollide(a)) { return 7; }
+    b.SetTargetMask(eCollisionGroup::None);
+    if (a.ShouldCollide(b) || b.ShouldCollide(a)) { return 8; }
+
+    // 子判定は攻撃元の有効化IDを参照する.
+    b.SetAttackSource(&a);
+    a.SetActive(false);
+    a.SetActive(true);
+    if (a.GetActivationId() != 1 || b.GetActivationId() != a.GetActivationId()) { return 9; }
+    b.SetAttackSource(nullptr);
+    if (b.GetActivationId() != 0) { return 10; }
     return 0;
 }
