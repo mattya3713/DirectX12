@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -12,6 +13,7 @@
 * @date      : 2026/08/23.
 * @brief     : Entityの生成・破棄・生存判定を管理するレジストリ.
 *            : 破棄済みIndexはフリーリストへ戻り、再利用時にGenerationが加算される.
+*            : 世代が上限に達したIndexは再利用しない.
 **********************************************************************************/
 
 namespace ECS {
@@ -22,6 +24,7 @@ namespace ECS {
 		EntityRegistry()
 			: m_Generations{ }
 			, m_FreeIndices{ }
+			, m_RetiredCount{ }
 		{
 		}
 
@@ -61,6 +64,14 @@ namespace ECS {
 		{
 			if (!IsAlive(Entity)) { return false; }
 
+			// 世代の周回による古いEntityの復活を防ぐ.
+			if (m_Generations[Entity.Index] == std::numeric_limits<std::uint32_t>::max())
+			{
+				m_Generations[Entity.Index] = 0;
+				++m_RetiredCount;
+				return true;
+			}
+
 			m_FreeIndices.push_back(Entity.Index);
 			++m_Generations[Entity.Index];
 			return true;
@@ -78,12 +89,13 @@ namespace ECS {
 		// 生存しているEntity数.
 		std::size_t AliveCount() const noexcept
 		{
-			return m_Generations.size() - m_FreeIndices.size();
+			return m_Generations.size() - m_FreeIndices.size() - m_RetiredCount;
 		}
 
 	private:
-		std::vector<std::uint32_t> m_Generations;  // Indexごとの現在世代(1開始. 0は未使用マーク相当にしない).
+		std::vector<std::uint32_t> m_Generations;  // Indexごとの現在世代(0は再利用終了).
 		std::vector<std::uint32_t> m_FreeIndices;  // 破棄済みIndexの再利用待ち.
+		std::size_t m_RetiredCount; // 再利用を終了したIndex数.
 	};
 
 } // namespace ECS
