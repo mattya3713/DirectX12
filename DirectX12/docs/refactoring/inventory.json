@@ -3734,9 +3734,24 @@
       "discovery": "Wireframe capsule and line renderer; caller and Main::Release ownership inspected",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Capsule geometry test checks near-vertical directions and output boundary sentinels, Debug/Release passed", "Wireframe geometry now follows capsule axis; extracted geometry tests cover vertical, horizontal, diagonal, reversed and zero-length cases and exact legacy vertical output, Debug/Release passed", "Member defaults moved to constructor in declaration order; Debug/Release dependent ClCompile passed; GPU allocation and synchronization unchanged", "Main::Release waits for GPU before resetting debug renderer when graphics is ready; static inspection only", "Corrected line limit diagnostic; isolated Debug/Release ClCompile passed. GPU runtime unverified."],
-      "commits": ["subject: カプセル描画の境界テストを追加", "subject: 斜めカプセルのデバッグ描画を修正", "subject: 当たり判定デバッグ描画の初期値を整理", "32461e03"],
-      "exceptions": ["Nested request aggregates and remaining geometry helpers require review", "GPU rendering and initialization failure paths not exercised"]
+      "verification": [
+        "Capsule geometry test checks near-vertical directions and output boundary sentinels, Debug/Release passed",
+        "Wireframe geometry now follows capsule axis; extracted geometry tests cover vertical, horizontal, diagonal, reversed and zero-length cases and exact legacy vertical output, Debug/Release passed",
+        "Member defaults moved to constructor in declaration order; Debug/Release dependent ClCompile passed; GPU allocation and synchronization unchanged",
+        "Main::Release waits for GPU before resetting debug renderer when graphics is ready; static inspection only",
+        "Corrected line limit diagnostic; isolated Debug/Release ClCompile passed. GPU runtime unverified.",
+        "Reviewed request queue and buffer ownership; documented nested request aggregates and GPU fields, retained aggregate initialization, added final. Geometry test and isolated ClCompile passed Debug/Release; GPU rendering not tested."
+      ],
+      "commits": [
+        "subject: カプセル描画の境界テストを追加",
+        "subject: 斜めカプセルのデバッグ描画を修正",
+        "subject: 当たり判定デバッグ描画の初期値を整理",
+        "32461e03"
+      ],
+      "exceptions": [
+        "Nested request aggregates and remaining geometry helpers require review",
+        "GPU rendering and initialization failure paths not exercised"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Debug/DebugGrid.h",

@@ -231,6 +231,7 @@ DebugColliderRenderer::~DebugColliderRenderer()
 	}
 }
 
+// 線分描画用のパイプラインを作成.
 void DebugColliderRenderer::CreatePipeline()
 {
 	// 頂点フォーマット(POSITION+COLOR)がDebugGridと同一のため、シェーダーはGridVertex/GridPixelを共用する.
@@ -290,6 +291,7 @@ void DebugColliderRenderer::CreatePipeline()
 		m_Dx12.GetDevice(), &pipeline_desc, IID_PPV_ARGS(m_pPipelineState.ReleaseAndGetAddressOf()));
 }
 
+// カプセルの描画を登録.
 void DebugColliderRenderer::RegisterCapsule(const DirectX::XMFLOAT3& SegStart, const DirectX::XMFLOAT3& SegEnd, float Radius, const DirectX::XMFLOAT3& Color)
 {
 	if (static_cast<int>(m_PendingCapsules.size()) >= MAX_CAPSULE_COUNT) {
@@ -300,6 +302,7 @@ void DebugColliderRenderer::RegisterCapsule(const DirectX::XMFLOAT3& SegStart, c
 	m_PendingCapsules.push_back({ SegStart, SegEnd, Radius, Color });
 }
 
+// 線分の描画を登録.
 void DebugColliderRenderer::RegisterLine(const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, const DirectX::XMFLOAT3& Color)
 {
 	if (static_cast<int>(m_PendingLines.size()) >= MAX_LINE_COUNT) {
@@ -310,6 +313,7 @@ void DebugColliderRenderer::RegisterLine(const DirectX::XMFLOAT3& Start, const D
 	m_PendingLines.push_back({ Start, End, Color });
 }
 
+// 登録したカプセルと線分を描画.
 void DebugColliderRenderer::Draw()
 {
 	if (m_PendingCapsules.empty() && m_PendingLines.empty()) { return; }

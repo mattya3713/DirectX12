@@ -49,33 +49,43 @@ private:
 	void CreatePipeline();
 
 private:
-	struct CapsuleRequest
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/22.
+	* @brief     : 描画するカプセルの情報.
+	**********************************************************************************/
+	struct CapsuleRequest final
 	{
-		DirectX::XMFLOAT3 SegStart;
-		DirectX::XMFLOAT3 SegEnd;
-		float             Radius;
-		DirectX::XMFLOAT3 Color;
+		DirectX::XMFLOAT3 SegStart; // 中心線の始点.
+		DirectX::XMFLOAT3 SegEnd;   // 中心線の終点.
+		float             Radius;   // 半径.
+		DirectX::XMFLOAT3 Color;    // 描画色.
 	};
 
-	struct LineRequest
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/22.
+	* @brief     : 描画する線分の情報.
+	**********************************************************************************/
+	struct LineRequest final
 	{
-		DirectX::XMFLOAT3 Start;
-		DirectX::XMFLOAT3 End;
-		DirectX::XMFLOAT3 Color;
+		DirectX::XMFLOAT3 Start; // 始点.
+		DirectX::XMFLOAT3 End;   // 終点.
+		DirectX::XMFLOAT3 Color; // 描画色.
 	};
 
-	DirectX12& m_Dx12;
+	DirectX12& m_Dx12; // 描画基盤(非所有).
 
-	MyComPtr<ID3D12RootSignature> m_pRootSignature;
-	MyComPtr<ID3D12PipelineState> m_pPipelineState;
+	MyComPtr<ID3D12RootSignature> m_pRootSignature; // ルートシグネチャ.
+	MyComPtr<ID3D12PipelineState> m_pPipelineState; // 線分描画用パイプライン.
 
 	std::vector<CapsuleRequest> m_PendingCapsules; // 今フレームに登録されたカプセル(Draw()で消費してクリア).
 	std::vector<LineRequest>    m_PendingLines;    // 今フレームに登録された線分(Draw()で消費してクリア).
 
-	MyComPtr<ID3D12Resource> m_pVertexBuffer;
-	D3D12_VERTEX_BUFFER_VIEW m_VertexBufferView;
-	void* m_pMappedVertexBuffer;
+	MyComPtr<ID3D12Resource> m_pVertexBuffer; // 頂点バッファ.
+	D3D12_VERTEX_BUFFER_VIEW m_VertexBufferView; // 頂点バッファの参照情報.
+	void* m_pMappedVertexBuffer; // 頂点バッファの書き込み先.
 
-	MyComPtr<ID3D12Resource> m_pConstantBuffer;
-	DirectX::XMMATRIX* m_pMappedConstantBuffer;
+	MyComPtr<ID3D12Resource> m_pConstantBuffer; // ビュー・射影行列のバッファ.
+	DirectX::XMMATRIX* m_pMappedConstantBuffer; // 行列バッファの書き込み先.
 };
