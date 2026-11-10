@@ -48,23 +48,13 @@ void ThirdPersonCamera::SetTargetPosition(const DirectX::XMFLOAT3& Position) noe
 
 bool ThirdPersonCamera::RefreshFollowTarget(const DirectX::XMFLOAT3& Position) noexcept
 {
-	const float delta_x = Position.x - m_TargetPosition.x;
-	const float delta_y = Position.y - m_TargetPosition.y;
-	const float delta_z = Position.z - m_TargetPosition.z;
-	if (delta_x == 0.0f && delta_y == 0.0f && delta_z == 0.0f) { return false; }
+	const DirectX::XMFLOAT3 delta = Position - m_TargetPosition;
+	if (delta.x == 0.0f && delta.y == 0.0f && delta.z == 0.0f) { return false; }
 	m_TargetPosition = Position;
-	DirectX::XMFLOAT3 position = GetPosition();
-	position.x += delta_x;
-	position.y += delta_y;
-	position.z += delta_z;
-	SetPosition(position);
-	DirectX::XMFLOAT3 look = GetLook();
-	look.x += delta_x;
-	look.y += delta_y;
-	look.z += delta_z;
-	SetLook(look);
+	SetPosition(GetPosition() + delta);
+	SetLook(GetLook() + delta);
 	// 評価済みビューを逆平行移動でずらす(再評価すると入力・シェイクが二重に進む).
-	m_View = DirectX::XMMatrixTranslation(-delta_x, -delta_y, -delta_z) * m_View;
+	m_View = DirectX::XMMatrixTranslation(-delta.x, -delta.y, -delta.z) * m_View;
 	return true;
 }
 
