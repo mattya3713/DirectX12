@@ -65,23 +65,23 @@ void DirectionLight::DrawDebugPanel()
 		return;
 	}
 
-	DirectX::XMFLOAT3 direction = m_Direction;
+	DirectX::XMFLOAT3 direction{ m_Direction };
 	if (ImGui::DragFloat3("Light Dir", &direction.x, 0.02f, -1.0f, 1.0f, "%.2f"))
 	{
 		SetDirection(direction);
 	}
 	ImGui::Text("Dir (normalized) : %.2f, %.2f, %.2f", m_Direction.x, m_Direction.y, m_Direction.z);
 
-	float color[3] = { m_Color.x, m_Color.y, m_Color.z };
+	float color[3]{ m_Color.x, m_Color.y, m_Color.z };
 	if (ImGui::ColorEdit3("Light Color", color))
 	{
 		SetColor({ color[0], color[1], color[2] });
 	}
 
-	float bias = m_ShadowBias;
+	float bias{ m_ShadowBias };
 	if (ImGui::SliderFloat("Shadow Bias", &bias, 0.0f, 0.02f, "%.4f"))
 	{
-		m_ShadowBias = bias;
+		SetShadowBias(bias);
 	}
 
 	ImGui::End();
