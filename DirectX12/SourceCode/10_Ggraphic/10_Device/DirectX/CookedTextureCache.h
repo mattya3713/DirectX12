@@ -73,9 +73,6 @@ private:
 	**********************************************************************************/
 	struct TempCleanup final
 	{
-		HANDLE h;
-		std::wstring path;
-		bool armed;
 		TempCleanup() = delete;
 		TempCleanup(HANDLE v, std::wstring p)
 			: h{ v }, path{ static_cast<std::wstring&&>(p) }, armed{ v != nullptr && v != INVALID_HANDLE_VALUE } {}
@@ -101,6 +98,10 @@ private:
 			}
 		}
 		void dismiss() noexcept { armed = false; }
+
+		HANDLE h;          // 一時ファイルのハンドル.
+		std::wstring path; // 削除する一時ファイルのパス.
+		bool armed;        // 後始末が必要か.
 	};
 
 	/**********************************************************************************
