@@ -2276,14 +2276,16 @@
         "Debug x64 ClCompile exit 0 after fix; full link and visual runtime not tested",
         "Completion callback now survives camera destruction during its own invocation; lifetime test fails before and passes after in Debug/Release, isolated Debug ClCompile passes. Real camera behavior unverified.",
         "0c17a3df: NaN/infinite segment durations skip, negative/nonfinite delta ignored for multi-keyframe playback; zero delta and previous duration/callback tests pass Debug/Release; Debug ClCompile passed.",
-        "f4bd5e86: aggregate and default easing verified, Debug/Release camera test and dependent ClCompile passed; FovY unit checked against CameraBase."
+        "f4bd5e86: aggregate and default easing verified, Debug/Release camera test and dependent ClCompile passed; FovY unit checked against CameraBase.",
+        "82f9500d: relative position, pause and elapsed time crossing segments tested in Debug/Release; visual runtime unverified."
       ],
       "commits": [
         "subject: refactor: キーフレームカメラの初期化を整理",
         "subject: fix: カメラの負の遷移時間を瞬間切替で扱う",
         "03204fd2",
         "0c17a3df",
-        "f4bd5e86"
+        "f4bd5e86",
+        "82f9500d"
       ],
       "exceptions": [
         "Cutscene camera effects not tested visually",
