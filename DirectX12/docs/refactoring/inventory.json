@@ -3059,7 +3059,7 @@
         "Input"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "Input"
       ],
@@ -3069,7 +3069,8 @@
         "Guarded Update and SethWnd against an unregistered Input service while preserving independent keyboard/mouse handling; CPU bounds test covers both calls, Debug/Release ClCompile passed.",
         "Reviewed input delegation, ownership and controller access; GetController now rejects negative/out-of-range IDs and unregistered service; CPU bounds test and Debug/Release x64 ClCompile passed",
         "All 19 controller button, stick and trigger queries use checked non-owning lookup; CPU test covers invalid IDs, unregistered service and idle controller; Debug/Release ClCompile passed",
-        "Reviewed input delegation and added function-definition comments; code-token comparison, BOM and CRLF checks passed. Real input remains untested."
+        "Reviewed input delegation and added function-definition comments; code-token comparison, BOM and CRLF checks passed. Real input remains untested.",
+        "Input全体とMainの更新呼び出し、KeyInput/Mouse/XInputへの委譲、コントローラー所有・非所有の取得を再確認。既存APIと更新順序を維持し追加の処理変更は見送り。過去のCPU試験とDebug/Release ClCompileの結果は上記参照。今回の実入力確認は未実施。"
       ],
       "commits": [],
       "exceptions": [
