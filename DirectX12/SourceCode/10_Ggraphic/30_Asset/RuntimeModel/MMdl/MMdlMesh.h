@@ -20,23 +20,23 @@ class MmdlRenderer;
 class MMdlMesh final : public IMesh
 {
 public:
-	/**
-	 * @brief : ファイルからモデルを作成.
-	 * @param FilePath : モデルファイルのパス.
-	 * @param Renderer : 描画に使うレンダラー(メッシュより長く保持する).
-	 */
+	/**********************************************************
+	* @brief     : ファイルからモデルを作成.
+	* @param[in] : FilePath モデルファイルのパス.
+	* @param[in] : Renderer 描画に使うレンダラー(メッシュより長く保持する).
+	**********************************************************/
 	explicit MMdlMesh(const std::string& FilePath, MmdlRenderer& Renderer);
-	/**
-	 * @brief : ファイルからモデルを作成.
-	 * @param FilePath : モデルファイルのパス.
-	 * @param Renderer : 描画に使うレンダラー(メッシュより長く保持する).
-	 */
+	/**********************************************************
+	* @brief     : ファイルからモデルを作成.
+	* @param[in] : FilePath モデルファイルのパス.
+	* @param[in] : Renderer 描画に使うレンダラー(メッシュより長く保持する).
+	**********************************************************/
 	explicit MMdlMesh(const std::filesystem::path& FilePath, MmdlRenderer& Renderer);
-	/**
-	 * @brief : 読み込み済みリソースからモデルを作成.
-	 * @param Resource : 共有するモデルリソース.
-	 * @param Renderer : 描画に使うレンダラー(メッシュより長く保持する).
-	 */
+	/**********************************************************
+	* @brief     : 読み込み済みリソースからモデルを作成.
+	* @param[in] : Resource 共有するモデルリソース.
+	* @param[in] : Renderer 描画に使うレンダラー(メッシュより長く保持する).
+	**********************************************************/
 	MMdlMesh(std::shared_ptr<MmdlResource> Resource, MmdlRenderer& Renderer);
 	~MMdlMesh() override;
 
@@ -53,13 +53,13 @@ public:
 	float GetCurrentAnimationSeconds() const override;
 	void SetPlaybackSpeed(float Speed) override;
 	void SetAnimationLooping(bool Loop) override;
-	/**
-	 * @brief : 二つのアニメーションを合成する.
-	 * @param First : 一つ目のクリップ名.
-	 * @param Second : 二つ目のクリップ名.
-	 * @param Weight : 合成の重み.
-	 * @return : 合成の設定に成功した場合はtrue.
-	 */
+	/**********************************************************
+	* @brief     : 二つのアニメーションを合成する.
+	* @param[in] : First  一つ目のクリップ名.
+	* @param[in] : Second 二つ目のクリップ名.
+	* @param[in] : Weight 合成の重み.
+	* @return    : 合成の設定に成功した場合はtrue.
+	**********************************************************/
 	bool SetAnimationBlend(const std::string& First, const std::string& Second, float Weight) override;
 	void SetFootIKEnabled(bool Enabled) override;
 
