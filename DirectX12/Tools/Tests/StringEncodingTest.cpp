@@ -1,12 +1,22 @@
 ﻿#include <Windows.h>
 
 #include <cassert>
+#include <iostream>
+#include <sstream>
 #include <string>
 
 #include "99_Utility/String/String.h"
 
 int main()
 {
+	std::ostringstream errors{};
+	std::streambuf* previous{ std::cerr.rdbuf(errors.rdbuf()) };
+	const auto empty_narrow{ MyString::UTF16ToUTF8(u"") };
+	const auto empty_wide{ MyString::UTF8ToUTF16("") };
+	std::cerr.rdbuf(previous);
+	if (!empty_narrow.empty() || !empty_wide.empty() || !errors.str().empty()) { return 1; }
+	const std::u16string embedded{ u'A', u'\0', u'B' };
+	if (MyString::UTF8ToUTF16(MyString::UTF16ToUTF8(embedded)) != embedded) { return 2; }
 	const std::wstring wide { L"\u65e5\u672c" };
 	BOOL used_default {};
 	CPINFOEXW info {};

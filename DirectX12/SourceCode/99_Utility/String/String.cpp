@@ -88,6 +88,7 @@ namespace MyString
 	// UTF-16からスレッドのANSIコードページへ変換.
 	std::string UTF16ToUTF8(const std::u16string& UTF16)
 	{
+		if (UTF16.empty()) { return {}; }
 		// 変換後のバッファサイズを取得.
 		int Size = WideCharToMultiByte(CP_THREAD_ACP, 0, reinterpret_cast<const wchar_t*>(UTF16.data()),
 			static_cast<int>(UTF16.size()), nullptr, 0, nullptr, nullptr);
@@ -122,6 +123,7 @@ namespace MyString
 	// スレッドのANSIコードページからUTF-16へ変換.
 	std::u16string UTF8ToUTF16(const std::string& UTF8)
 	{
+		if (UTF8.empty()) { return {}; }
 
 		// 変換後のバッファサイズを取得.
 		int Size = MultiByteToWideChar(CP_THREAD_ACP, 0, UTF8.c_str(), static_cast<int>(UTF8.size()), nullptr, 0);
