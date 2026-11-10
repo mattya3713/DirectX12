@@ -80,6 +80,8 @@
 
 | `EnemyDefinition` | 構造体初期化とJSON欠損時に共通する最大HP・移動速度の既定値を定数へ集約。値、JSONキー、集成体のフィールド順、別用途のFallbackは維持。 | 集成体の型検査、既定値・JSON変換・検証の既存テストと追加ケースをDebug／最適化ありで実行。BOMを確認し、隔離先でリンク時デバッグ情報とPostBuildEventを無効にしたDebug／Releaseビルドが成功。 | `6d40e479`。実際の敵生成とゲーム実機、通常設定のリンクは未確認。 |
 
+| `EnemyDefinitionCatalog` | `GetIds`でテーブルの件数分を先に確保。元の表の走査順と値は変更せず、呼び出し側のエディターは取得後に並べ替えることを確認。 | 差分とBOMを確認し、隔離先でリンク時デバッグ情報とPostBuildEventを無効にしたDebug／Releaseビルドが成功。 | `c7c73a5d`。実際の一覧表示・ゲーム実機・通常設定のリンクは未確認。性能は未計測。 |
+
 `ErrorBlob`の成功時に非nullのBlobを解放しない挙動は、モックを使った未追跡の`Tools/Tests/ErrorBlobLifetimeTest.cpp`で再現した。共通処理の変更依頼は、借用参照の可能性を理由とする自動承認審査に拒否されている。ソースの検索では大部分が`Detach`、PMX側は`D3DCompileFromFile`の生出力を渡していることを確認したが、所有契約の全体確認と承認回答を待つ。このテストは修正前に失敗するため、現時点ではコミットしない。
 
 過去に存在した`CaptureCadencePolicy.h`とテストの未追跡差分は、Vibeの誤編集後、実行記録の編集前内容から復元した。これらと`inventory.json`を含む既存WIPは別作業として保護する。
