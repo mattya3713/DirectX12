@@ -3377,14 +3377,15 @@
         "PlayerDamagedEvent"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "CombatHitEvent",
         "PlayerDamagedEvent",
         "ParrySuccessEvent"
       ],
       "verification": [
-        "Each event tracked and committed separately"
+        "Each event tracked and committed separately",
+        "CombatHitEvent、PlayerDamagedEvent、ParrySuccessEventの定義とCharacter/CombatCoordinatorの発行、Mainの購読を確認。衝突受付後の発行とパリィ成立通知を維持し、追加のコード変更は不要と判断。実戦闘・SEの再生は未検証。"
       ],
       "commits": [
         "0421484",
