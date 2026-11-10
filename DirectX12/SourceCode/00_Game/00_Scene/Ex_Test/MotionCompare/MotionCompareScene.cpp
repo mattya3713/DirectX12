@@ -32,6 +32,12 @@
 #include "99_Utility/FileManager/FileManager.h"
 
 namespace {
+	/**********************************************************
+	* @brief     : 検証結果の出力ファイルを開く.
+	* @param[in] : Path 保存先.
+	* @param[in] : Mode ファイルのオープンモード.
+	* @return    : 出力ストリーム.
+	**********************************************************/
 	std::ofstream OpenProbeOutput(const std::filesystem::path& Path, std::ios::openmode Mode = std::ios::out)
 	{
 		std::ofstream output;
@@ -39,17 +45,24 @@ namespace {
 		output.open(Path, Mode);
 		return output;
 	}
+	// 出力を確定して閉じる.
 	void CloseProbeOutput(std::ofstream& Output)
 	{
 		Output.flush();
 		Output.close();
 	}
+	/**********************************************************
+	* @brief     : 検証結果の文字列を保存する.
+	* @param[in] : Path 保存先.
+	* @param[in] : Text 保存する文字列.
+	**********************************************************/
 	void WriteProbeText(const std::filesystem::path& Path, const std::string& Text)
 	{
 		std::ofstream output = OpenProbeOutput(Path);
 		output << Text;
 		CloseProbeOutput(output);
 	}
+	// 検証設定を環境変数から取得する.
 	std::string ReadProbeEnvironment(const char* Name)
 	{
 		char* p_value{};
