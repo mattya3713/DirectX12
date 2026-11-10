@@ -71,10 +71,14 @@ public:
 			root[key] = value;
 		}
 
+		// 文字列化に失敗した場合は既存ファイルを開かない.
+		const std::string dumped = root.dump(2);
+
 		std::ofstream file(path);
 		if (!file) { return false; }
-		file << root.dump(2);
-		return true;
+		file << dumped;
+		file.close();
+		return file.good();
 	}
 
 	// 設定値の設定.
