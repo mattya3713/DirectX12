@@ -29,6 +29,13 @@ public:
 
 	// 未接続でもクリップ名を保存し、接続時に再生する.
 	void PlayNamedClip(const std::string& ClipName);
+
+	/**********************************************************
+	* @brief     : 移動速度を設定してモーション検索を有効にする.
+	* @param[in] : WorldVelocity ワールド座標の速度(XZ成分).
+	* @return    : 設定できた場合はtrue.
+	**********************************************************/
+	// Actorがある場合、失敗時も上半身の補間は解除される.
 	bool SetMotionMatchingVelocity(const DirectX::XMFLOAT3& WorldVelocity);
 
 	// アタッチ中のメッシュへActionFrameを直接指定する.
