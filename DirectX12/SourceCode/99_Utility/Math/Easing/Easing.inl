@@ -48,9 +48,9 @@ namespace MyEasing {
     }
 
     // イージング名を取得.
-    const char* GetEasingTypeName(MyEasing::Type type) noexcept
+    const char* GetEasingTypeName(MyEasing::Type EasingType) noexcept
     {
-        switch (type)
+        switch (EasingType)
         {
         case MyEasing::Type::Liner:         return "Liner";
         case MyEasing::Type::InSine:        return "InSine";

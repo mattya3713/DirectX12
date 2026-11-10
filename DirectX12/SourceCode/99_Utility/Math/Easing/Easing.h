@@ -63,7 +63,7 @@ namespace MyEasing {
     template<typename T>
     inline void UpdateEasing(Type Type, float Time, float MaxTime, T Start, T End, T& Out);
     // イージング名を取得する.
-    inline const char* GetEasingTypeName(MyEasing::Type type) noexcept;
+    inline const char* GetEasingTypeName(MyEasing::Type EasingType) noexcept;
 
     /**********************************************************
     * @brief     : 等速で補間.
