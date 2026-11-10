@@ -97,14 +97,27 @@ public:
 	// フレームの先頭で呼ぶ(前フレームのCPU結果と実時間を保存する).
 	void BeginFrame();
 
-	// フレーム末尾で呼ぶ(待ち時間を渡して任意トレースへ1行足す).
+	/**********************************************************
+	* @brief     : フレーム末尾の情報をトレースへ記録する.
+	* @param[in] : ResourceWaitMs リソース待ち時間(ms).
+	* @param[in] : FramePacingMs  フレーム制御の待ち時間(ms).
+	**********************************************************/
 	void EndFrame(float ResourceWaitMs, float FramePacingMs);
 
-	// CPU計測結果を記録する(ScopedTimerから呼ぶ).
+	/**********************************************************
+	* @brief     : CPU計測結果を記録する.
+	* @param[in] : pLabel       計測ラベル.
+	* @param[in] : Milliseconds 計測時間(ms).
+	**********************************************************/
 	void RecordCpuMilliseconds(const char* pLabel, float Milliseconds);
 
 	bool IsTraceEnabled() const noexcept;
 
+	/**********************************************************
+	* @brief     : 区間計測の結果を記録する.
+	* @param[in] : Stage        計測した区間.
+	* @param[in] : Milliseconds 計測時間(ms).
+	**********************************************************/
 	void RecordTraceStage(eTraceStage Stage, float Milliseconds) noexcept;
 
 	// GPUスコープの開始/終了(DirectX12のタイムスタンプクエリを積む).

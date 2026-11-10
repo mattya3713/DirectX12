@@ -6698,7 +6698,8 @@
         "TraceScope default values moved to constructor in declaration order; Debug/Release x64 ClCompile passed",
         "Profiler member initializers moved in declaration order preserving debug/release and environment overrides; Debug/Release x64 ClCompile passed",
         "Frame map swap tested in isolation for populated, empty and changing labels; Profiler.cpp compiled separately in Debug and Release with warnings treated as errors",
-        "Reviewed ScopedTimer non-owning label and current CPU:Update/CPU:Draw literal callers; documented lifetime and used brace initialization. Isolated Debug/Release ClCompile passed. Runtime profiling and destructor allocation failure remain unverified."
+        "Reviewed ScopedTimer non-owning label and current CPU:Update/CPU:Draw literal callers; documented lifetime and used brace initialization. Isolated Debug/Release ClCompile passed. Runtime profiling and destructor allocation failure remain unverified.",
+        "EndFrameとCPU区間記録の実装を照合し複数引数とms単位を明記。コメント以外とBOMを比較、実計測は未実施。"
       ],
       "commits": [
         "subject: プロファイラの計測スコープを整理",
