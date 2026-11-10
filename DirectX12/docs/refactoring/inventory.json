@@ -1596,11 +1596,13 @@
         "LegacyBossJumpOnly::Frame"
       ],
       "verification": [
+        "2026-11-10: Sample formatting preserves all non-whitespace bytes; Debug and optimized tests pass with assertions enabled; gameplay not tested",
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossJumpOnlyTest passed MSVC /Od and /O2 with /W4 /WX; phase boundaries, landing crossing, and placement covered",
         "BOM and diff check passed; actual collision and rendering not verified"
       ],
       "commits": [
+        "3f5ca89d",
         "31a750f",
         "e3f3b20"
       ],
