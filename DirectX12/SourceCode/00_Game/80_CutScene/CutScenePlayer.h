@@ -52,9 +52,9 @@ private:
 	void BeginTrack(const CutSceneTrack& Track);
 
 	/**********************************************************
-	* @brief        : キーフレームを補間し、対象へ反映する.
-	* @param[in]    : Track   再生中のトラック.
-	* @param[in]    : Elapsed タイムラインの経過時間(秒).
+	* @brief     : キーフレームを補間し、対象へ反映する.
+	* @param[in] : Track   再生中のトラック.
+	* @param[in] : Elapsed タイムラインの経過時間(秒).
 	**********************************************************/
 	void ProcessSkinMeshTrack(const CutSceneTrack& Track, float Elapsed);
 
