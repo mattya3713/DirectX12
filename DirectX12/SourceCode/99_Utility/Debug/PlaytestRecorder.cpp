@@ -29,6 +29,7 @@ namespace {
 	{
 		switch (Id)
 		{
+		case PlayerState::eID::None:          return "None";
 		case PlayerState::eID::Idle:          return "Idle";
 		case PlayerState::eID::Run:           return "Run";
 		case PlayerState::eID::AttackCombo_0: return "AttackCombo_0";
@@ -46,6 +47,7 @@ namespace {
 	{
 		switch (Id)
 		{
+		case BossState::eID::None:          return "None";
 		case BossState::eID::Idle:          return "Idle";
 		case BossState::eID::Move:          return "Move";
 		case BossState::eID::Attack:        return "Attack";

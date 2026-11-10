@@ -5892,10 +5892,25 @@
       ],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
-      "reviewed_classes": ["PlaytestRecorder"],
-      "verification": ["Debug and Release x64 ClCompile exit 0 with no reported warnings; initial values preserved; no link or runtime verification", "CSV helper test passed for exact output, read-only write failure and consecutive exclusive saves; directory and close failures not simulated", "Isolated test compiled actual recorder constructor, Toggle and SaveToCsv bodies; failed saves preserve recording until retry succeeds; full game UI not tested", "State names checked against enums; existing CSV tests passed Debug/optimized. Partial failed CSV and runtime remain unverified."],
-      "commits": ["2f5e7f90", "3fffd8c9"],
-      "exceptions": ["CSV recording allocates each frame; performance not measured", "Event history is unbounded despite old 100-entry comment; display performance unmeasured", "Pending unsaved recording remains in memory only and is lost if the process exits"]
+      "reviewed_classes": [
+        "PlaytestRecorder"
+      ],
+      "verification": [
+        "Debug and Release x64 ClCompile exit 0 with no reported warnings; initial values preserved; no link or runtime verification",
+        "CSV helper test passed for exact output, read-only write failure and consecutive exclusive saves; directory and close failures not simulated",
+        "Isolated test compiled actual recorder constructor, Toggle and SaveToCsv bodies; failed saves preserve recording until retry succeeds; full game UI not tested",
+        "State names checked against enums; existing CSV tests passed Debug/optimized. Partial failed CSV and runtime remain unverified.",
+        "Player and Boss None state previously recorded as unknown despite being defined; explicit None mapping added. State-name verification now covers all enum values and passed; isolated Debug ClCompile passed. Gameplay and recorder UI not tested."
+      ],
+      "commits": [
+        "2f5e7f90",
+        "3fffd8c9"
+      ],
+      "exceptions": [
+        "CSV recording allocates each frame; performance not measured",
+        "Event history is unbounded despite old 100-entry comment; display performance unmeasured",
+        "Pending unsaved recording remains in memory only and is lost if the process exits"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/DebugBridge/DebugBridgeRegistry.h",
