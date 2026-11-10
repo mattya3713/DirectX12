@@ -48,16 +48,16 @@ private:
 private:
 	std::vector<std::string> m_CsvLines; // CSVの記録行.
 	std::vector<std::string> m_Events;   // 状態遷移とHP変化の履歴.
-	int   m_Frame;                       // 記録フレーム数.
-	float m_ElapsedTime;                 // 記録時間(秒).
-	float m_PrevPlayerHp;                // 前フレームのプレイヤーHP.
-	float m_PrevBossHp;                  // 前フレームのボスHP.
+	int   m_Frame;        // 記録フレーム数.
+	float m_ElapsedTime;  // 記録時間(秒).
+	float m_PrevPlayerHp; // 前フレームのプレイヤーHP.
+	float m_PrevBossHp;   // 前フレームのボスHP.
 	std::string m_PrevPlayerState;       // 前フレームのプレイヤーステート.
 	std::string m_PrevBossState;         // 前フレームのボスステート.
 	std::string m_LastSavePath;          // 最後に保存したCSVのパス.
-	bool m_IsRecording;                  // 記録中か.
-	bool m_IsSavePending;                // 保存に失敗した記録があるか.
-	bool m_IsOpen;                       // 画面を表示するか.
+	bool m_IsRecording;   // 記録中か.
+	bool m_IsSavePending; // 保存に失敗した記録があるか.
+	bool m_IsOpen;        // 画面を表示するか.
 };
 
 #endif // _DEBUG
