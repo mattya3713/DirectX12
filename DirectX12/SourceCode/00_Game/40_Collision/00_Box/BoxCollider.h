@@ -33,9 +33,9 @@ public:
 	DirectX::XMVECTOR GetLocalAxisZ() const noexcept;
 
 	/**********************************************************
-	* @brief      : Yaw回転後の両軸をまとめて算出.
-	* @param[out] : OutAxisX X軸の出力先.
-	* @param[out] : OutAxisZ Z軸の出力先.
+	* @brief     : Yaw回転後の両軸をまとめて算出.
+	* @param[out]: OutAxisX X軸の出力先.
+	* @param[out]: OutAxisZ Z軸の出力先.
 	**********************************************************/
 	void GetLocalAxes(DirectX::XMVECTOR& OutAxisX, DirectX::XMVECTOR& OutAxisZ) const noexcept;
 
