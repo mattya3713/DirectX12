@@ -12,6 +12,10 @@ namespace {
 	constexpr float APPROACH_SPEED = 10.0f * SPACE;
 	constexpr float STRAFE_RADIUS = 20.0f * SPACE;
 	constexpr double DURATION = 5.0;
+	constexpr float WALK_SPEED = 5.0f; // 接近クリップの再生速度.
+	constexpr float STRAFE_SPEED = 3.0f; // 回り込みクリップの再生速度.
+	constexpr float STRAFE_ANGLE_RATE = 0.4f; // 回り込みの角速度(ラジアン/秒).
+	constexpr double STRAFE_BLEND = 0.7; // 円軌道へ寄せる補間率.
 
 	// 座標が有限か.
 	bool IsFinite(const DirectX::XMFLOAT3& Position) noexcept
@@ -44,7 +48,7 @@ void MoveContinue::Enter()
 	Boss* p_boss = GetBoss();
 	if (!p_boss) { return; }
 	p_boss->SetAttackColliderActive(false);
-	PlayMovementClip("boss_walk2", true, 5.0f);
+	PlayMovementClip("boss_walk2", true, WALK_SPEED);
 	p_boss->SkipNextAnimationAdvance();
 	FaceTarget();
 }
@@ -93,7 +97,7 @@ void MoveContinue::Update()
 		if (remaining <= travel)
 		{
 			m_Phase = ePhase::Stop;
-			PlayMovementClip("boss_walk3", false, 5.0f);
+			PlayMovementClip("boss_walk3", false, WALK_SPEED);
 		}
 		break;
 	}
@@ -107,24 +111,24 @@ void MoveContinue::Update()
 			m_BaseAngle = distance > 0.0 ? static_cast<float>(std::atan2(-dx, -dz)) : 0.0f;
 			m_RotationAngle = 0.0f;
 			m_Phase = ePhase::Strafe;
-			PlayMovementClip(m_RotationDirection > 0.0f ? "boss_left_alignment1" : "boss_light_alignment", true, 3.0f);
+			PlayMovementClip(m_RotationDirection > 0.0f ? "boss_left_alignment1" : "boss_light_alignment", true, STRAFE_SPEED);
 		}
 		break;
 	}
 	case ePhase::Strafe:
 	{
 		// 左右45度の範囲で回り込む.
-		m_RotationAngle += 0.4f * delta_time * m_RotationDirection;
+		m_RotationAngle += STRAFE_ANGLE_RATE * delta_time * m_RotationDirection;
 		if (std::fabs(m_RotationAngle) >= DirectX::XM_PIDIV4)
 		{
 			m_RotationAngle = std::clamp(m_RotationAngle, -DirectX::XM_PIDIV4, DirectX::XM_PIDIV4);
 			m_RotationDirection = -m_RotationDirection;
-			PlayMovementClip(m_RotationDirection > 0.0f ? "boss_left_alignment1" : "boss_light_alignment", true, 3.0f);
+			PlayMovementClip(m_RotationDirection > 0.0f ? "boss_left_alignment1" : "boss_light_alignment", true, STRAFE_SPEED);
 		}
 		const double angle = static_cast<double>(m_BaseAngle) + m_RotationAngle;
 		const double ideal_x = static_cast<double>(target.x) + std::sin(angle) * STRAFE_RADIUS;
 		const double ideal_z = static_cast<double>(target.z) + std::cos(angle) * STRAFE_RADIUS;
-		const double blend = std::clamp(0.7 * delta_time, 0.0, 1.0);
+		const double blend = std::clamp(STRAFE_BLEND * delta_time, 0.0, 1.0);
 		const double next_x = static_cast<double>(position.x) + (ideal_x - position.x) * blend;
 		const double next_z = static_cast<double>(position.z) + (ideal_z - position.z) * blend;
 		const double limit = (std::numeric_limits<float>::max)();
