@@ -47,8 +47,7 @@
 // DirectSound.
 #pragma comment( lib, "dsound.lib" )
 
-// ライブラリを設定しなくてはならない.
-// $(DXTEX_DIR)\Bin\Desktop_2022_Win10\x64\Debugをリンカー>全般>追加のライブラリディレクトリに追加.
+// DirectXTexのライブラリディレクトリはプロジェクトの構成別設定を参照する.
 #pragma comment( lib,"DirectXTex.lib" )
 
 
