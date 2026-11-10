@@ -84,14 +84,14 @@ namespace ECS {
 		// Componentを取得する(無ければnullptr).
 		T* TryGet(const Entity& Entity) noexcept
 		{
-			const std::int32_t dense_index{ DenseIndexOf(Entity) };
-			return (dense_index >= 0) ? &m_DenseComponents[static_cast<std::size_t>(dense_index)] : nullptr;
+			const std::uint32_t dense_index{ DenseIndexOf(Entity) };
+			return (dense_index != kInvalidDense) ? &m_DenseComponents[static_cast<std::size_t>(dense_index)] : nullptr;
 		}
 
 		const T* TryGet(const Entity& Entity) const noexcept
 		{
-			const std::int32_t dense_index{ DenseIndexOf(Entity) };
-			return (dense_index >= 0) ? &m_DenseComponents[static_cast<std::size_t>(dense_index)] : nullptr;
+			const std::uint32_t dense_index{ DenseIndexOf(Entity) };
+			return (dense_index != kInvalidDense) ? &m_DenseComponents[static_cast<std::size_t>(dense_index)] : nullptr;
 		}
 
 		// Componentを削除する(存在しなければfalse). 削除はswap-and-pop(O(1)).
@@ -99,8 +99,8 @@ namespace ECS {
 		// どちらの代入も例外を出す型では、失敗時に要素が変化し得る.
 		bool Remove(const Entity& Entity)
 		{
-			const std::int32_t dense_index{ DenseIndexOf(Entity) };
-			if (dense_index < 0) { return false; }
+			const std::uint32_t dense_index{ DenseIndexOf(Entity) };
+			if (dense_index == kInvalidDense) { return false; }
 
 			const std::size_t index{ static_cast<std::size_t>(dense_index) };
 			const std::size_t last{ m_DenseComponents.size() - 1 };
@@ -130,7 +130,7 @@ namespace ECS {
 		// Entityの全Component削除時に呼ぶ(Entity破棄時).
 		bool RemoveIfPresent(const Entity& Entity) override { return Remove(Entity); }
 
-		bool Has(const Entity& Entity) const noexcept { return DenseIndexOf(Entity) >= 0; }
+		bool Has(const Entity& Entity) const noexcept { return DenseIndexOf(Entity) != kInvalidDense; }
 
 		std::size_t Size() const noexcept { return m_DenseComponents.size(); }
 
@@ -145,14 +145,14 @@ namespace ECS {
 	private:
 		static constexpr std::uint32_t kInvalidDense = 0xFFFFFFFF;
 
-		// Entity.Index → 密配列位置(存在しなければ-1).
-		std::int32_t DenseIndexOf(const Entity& Entity) const noexcept
+		// Entity.Index → 密配列位置(存在しなければkInvalidDense).
+		std::uint32_t DenseIndexOf(const Entity& Entity) const noexcept
 		{
-			if (!Entity.IsValid() || Entity.Index >= m_SparseToDense.size()) { return -1; }
+			if (!Entity.IsValid() || Entity.Index >= m_SparseToDense.size()) { return kInvalidDense; }
 			const std::uint32_t dense{ m_SparseToDense[Entity.Index] };
 			// 再利用されたIndexでも、古い世代からは参照させない.
-			if (dense == kInvalidDense || m_DenseEntities[dense] != Entity) { return -1; }
-			return static_cast<std::int32_t>(dense);
+			if (dense == kInvalidDense || m_DenseEntities[dense] != Entity) { return kInvalidDense; }
+			return dense;
 		}
 
 		void GrowFor(std::uint32_t Index)
