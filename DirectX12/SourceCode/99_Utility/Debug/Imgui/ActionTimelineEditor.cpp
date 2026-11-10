@@ -59,12 +59,15 @@ namespace {
 		**********************************************************/
 		TimelineStateCommand(ActionTimelineEditor* pOwner, ActionTimelineEditor::SettingsData OldState,
 			ActionTimelineEditor::SettingsData NewState, const char* pLabel)
-			: m_pOwner  { pOwner }
-			, m_OldState{ std::move(OldState) }
-			, m_NewState{ std::move(NewState) }
-			, m_Label   { pLabel }
+			: m_pOwner   { pOwner }
+			, m_OldState { std::move(OldState) }
+			, m_NewState { std::move(NewState) }
+			, m_Label    { pLabel }
 		{
 		}
+
+		TimelineStateCommand(const TimelineStateCommand&) = delete;
+		TimelineStateCommand& operator=(const TimelineStateCommand&) = delete;
 
 		void Execute() override { m_pOwner->ApplySettings(m_NewState); }
 		void Undo() override { m_pOwner->ApplySettings(m_OldState); }
