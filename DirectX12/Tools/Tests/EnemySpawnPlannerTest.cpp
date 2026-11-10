@@ -8,6 +8,7 @@
 #include <fstream>
 #include <limits>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "00_Game/50_Enemy/Planner/EnemySpawnPlanner.h"
@@ -42,6 +43,12 @@ namespace
 	}
 
 }
+
+// PlannerはCatalogを非所有参照で保持するため一時Catalogからの構築は不可.
+static_assert(std::is_constructible_v<EnemySpawnPlanner, EnemyDefinitionCatalog&> &&
+	std::is_constructible_v<EnemySpawnPlanner, const EnemyDefinitionCatalog&>);
+static_assert(!std::is_constructible_v<EnemySpawnPlanner, EnemyDefinitionCatalog> &&
+	!std::is_constructible_v<EnemySpawnPlanner, const EnemyDefinitionCatalog>);
 
 int main(int argc, char** argv)
 {

@@ -82,6 +82,8 @@ struct EnemySpawnPlan final
 * @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : レベルの敵配置から生成計画を作る.
+*            : カタログを非所有参照し、生成計画もカタログ内の定義を参照する.
+*            : カタログの破棄・再読込で生成計画の定義参照は無効になり得る.
 **********************************************************************************/
 class EnemySpawnPlanner final
 {
@@ -90,6 +92,10 @@ public:
 		: m_Catalog{ Catalog }
 	{
 	}
+
+	// 非所有参照を保持するため一時Catalogからの構築は禁止.
+	EnemySpawnPlanner(EnemyDefinitionCatalog&&)            = delete;
+	EnemySpawnPlanner(const EnemyDefinitionCatalog&&)      = delete;
 
 	EnemySpawnPlanner(const EnemySpawnPlanner&)            = delete;
 	EnemySpawnPlanner& operator=(const EnemySpawnPlanner&) = delete;
