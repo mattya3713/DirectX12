@@ -13,6 +13,7 @@
 #include <memory>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 #include <DirectXTex.h>
 
 #include "00_Game/00_Scene/SceneManager.h"
@@ -500,7 +501,7 @@ void MotionCompareScene::UpdateDeadBlendProbeTransitions()
 		m_CandidateClip = target;
 		if (m_upBaselineActor) { m_upBaselineActor->PlayAnimation(target); }
 		if (m_upCandidateActor) { m_upCandidateActor->PlayAnimation(target); }
-		m_MoveSpeed = (std::string(target) == "dual_sword_ue_idle_fk_v1") ? 0.0f : m_DeadBlendBaseSpeed;
+		m_MoveSpeed = (std::string_view{ target } == "dual_sword_ue_idle_fk_v1") ? 0.0f : m_DeadBlendBaseSpeed;
 	}
 }
 
