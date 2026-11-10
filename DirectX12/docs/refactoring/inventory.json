@@ -1572,11 +1572,13 @@
         "2026-11-10: Debug and optimized tests with assertions active passed; Move.cpp is the only source caller; actual boss gameplay unverified",
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossDecisionTest passed MSVC /Od and /O2 with /W4 /WX; invalid input, endpoint, range and weighted selection covered",
-        "BOM and diff check passed; gameplay and linking not verified"
+        "BOM and diff check passed; gameplay and linking not verified",
+        "6c13fbdf: decision boundary/distribution test evaluated in Debug/Release; intentionally impossible tolerance failed in both."
       ],
       "commits": [
         "acd68db",
-        "a0e9cf4"
+        "a0e9cf4",
+        "6c13fbdf"
       ],
       "exceptions": [
         "Weight table and public constant names retained; summation order preserved to avoid changing selection boundaries"
