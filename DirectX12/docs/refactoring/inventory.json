@@ -2600,7 +2600,8 @@
         "CPU investigation reproduced same-name one-shot restart returning to itself instead of the original camera; CombatCoordinator avoids this for ParryReaction by checking the active name",
         "CPU test reproduced repeated same-name one-shot failing to restore original camera; fixed by retaining prior return target. Tests passed same-name, no-return, nested different names; Debug/Release x64 ClCompile passed",
         "Nested first -> second -> first one-shot return cycle fixed; CPU regression test and Debug/Release x64 ClCompile passed; full link and game visuals not tested",
-        "Defaulted empty destructor and documented missing-name lookup; camera registration test passed and isolated Debug/Release ClCompile passed. Gameplay visuals unverified."
+        "Defaulted empty destructor and documented missing-name lookup; camera registration test passed and isolated Debug/Release ClCompile passed. Gameplay visuals unverified.",
+        "Register uses insert_or_assign instead of default-inserting an empty camera; existing camera registration and one-shot restoration test passed Debug, isolated Debug ClCompile succeeded; game runtime unverified."
       ],
       "commits": [
         "dfc5726c",

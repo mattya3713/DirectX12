@@ -32,7 +32,7 @@ void CameraManager::Register(std::string_view Name, std::unique_ptr<CameraBase> 
 		m_pActiveCamera = nullptr;
 	}
 
-	m_Cameras[key] = std::move(upCamera);
+	m_Cameras.insert_or_assign(key, std::move(upCamera));
 	m_OneShotReturns.erase(key);
 }
 
