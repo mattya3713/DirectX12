@@ -2474,7 +2474,7 @@
         "KeyframeCamera"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "KeyframeCamera",
         "CameraKeyframe"
@@ -2487,7 +2487,8 @@
         "Completion callback now survives camera destruction during its own invocation; lifetime test fails before and passes after in Debug/Release, isolated Debug ClCompile passes. Real camera behavior unverified.",
         "0c17a3df: NaN/infinite segment durations skip, negative/nonfinite delta ignored for multi-keyframe playback; zero delta and previous duration/callback tests pass Debug/Release; Debug ClCompile passed.",
         "f4bd5e86: aggregate and default easing verified, Debug/Release camera test and dependent ClCompile passed; FovY unit checked against CameraBase.",
-        "82f9500d: relative position, pause and elapsed time crossing segments tested in Debug/Release; visual runtime unverified."
+        "82f9500d: relative position, pause and elapsed time crossing segments tested in Debug/Release; visual runtime unverified.",
+        "21410f76: defaulted empty destructor; existing duration/callback test passed Debug and isolated Debug ClCompile passed. Visual gameplay unverified."
       ],
       "commits": [
         "subject: refactor: キーフレームカメラの初期化を整理",
@@ -2495,7 +2496,8 @@
         "03204fd2",
         "0c17a3df",
         "f4bd5e86",
-        "82f9500d"
+        "82f9500d",
+        "21410f76"
       ],
       "exceptions": [
         "Cutscene camera effects not tested visually",
