@@ -124,11 +124,13 @@
         "Missing creation date from first tracked GameTime introduction 2b97567 (2026-08-04), author specified mattya3713; Service Locator integration retained",
         "42 C++ consumer files change only include path; vcxproj/filters each register renamed header and source exactly once",
         "GameTimeFiniteTest reproduces acceptance of infinite scale before fix and checks finite, non-finite and negative inputs in Debug/Release; subsequent project Debug/Release ClCompile passed",
-        "UTF-8 BOM verified on current changed C++ files and git diff --check passed; full game link/runtime not verified"
+        "UTF-8 BOM verified on current changed C++ files and git diff --check passed; full game link/runtime not verified",
+        "eff7ba97: constructor initializers aligned; whitespace-insensitive diff empty; scoped-scale and finite tests passed Debug/Release, project Debug ClCompile passed."
       ],
       "commits": [
         "916bc6a",
-        "subject: 時間倍率の非有限値を検出"
+        "subject: 時間倍率の非有限値を検出",
+        "eff7ba97"
       ],
       "exceptions": [
         "MaintainFPS standard-library sleep path is not proven nonthrowing; noexcept not added",
