@@ -41,7 +41,7 @@ namespace {
 		const float magnitude = DirectX::XMVectorGetX(DirectX::XMVector2Length(v_input));
 		if (magnitude <= DEADZONE) { return { 0.0f, 0.0f }; }
 
-		const float normalized_magnitude = std::min(1.0f, (magnitude - DEADZONE) / (XInput::THUMB_MAX - DEADZONE));
+		const float normalized_magnitude = (std::min)(1.0f, (magnitude - DEADZONE) / (XInput::THUMB_MAX - DEADZONE));
 		const DirectX::XMVECTOR v_clamped = DirectX::XMVectorScale(DirectX::XMVector2Normalize(v_input), normalized_magnitude);
 		DirectX::XMFLOAT2 result{};
 		DirectX::XMStoreFloat2(&result, v_clamped);
