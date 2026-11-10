@@ -2367,6 +2367,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/40_Collision/00_Core/ColliderBase.h",
       "files": [
+        "DirectX12/Tools/Tests/SphereColliderTest.cpp",
         "DirectX12/SourceCode/00_Game/40_Collision/00_Core/ColliderBase.h",
         "DirectX12/SourceCode/00_Game/40_Collision/00_Core/ColliderBase.cpp"
       ],
@@ -2379,6 +2380,7 @@
         "ColliderBase"
       ],
       "verification": [
+        "2026-11-10: Vibe Code review found no safe change; Codex confirmed no copied-file edits and tested mask symmetry, attack-source activation ID and yaw offset using real colliders in Debug/Release. Game runtime untested.",
         "Final Debug/Release x64 ClCompile exit 0 without compiler warnings or errors after correcting one QA reference",
         "13-row old/current CPU differential probe identical: sizeof=80/alignof=8, yaw offset positions, activation edges, shared attack source, masks, attack amount and event add/clear",
         "ColliderBase and Combat standalone header compile without PCH or forced Windows include passed /W3 /WX (NOMINMAX)",
@@ -2391,6 +2393,7 @@
         "UTF-8 BOM on all 13 touched C++ files and diff --check passed; full link/runtime not verified"
       ],
       "commits": [
+        "608851af",
         "d654094"
       ],
       "exceptions": [
