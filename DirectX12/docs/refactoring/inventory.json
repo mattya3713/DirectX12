@@ -1698,12 +1698,14 @@
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossLaserTest passed MSVC /Od and /O2 with /W4 /WX; invalid input, interval boundaries and geometry covered",
         "BOM and diff check passed; actual collision and rendering not verified",
-        "32ddf709: existing test expressions preserved and evaluated with NDEBUG; Debug/Release passed and intentionally false condition failed in both."
+        "32ddf709: existing test expressions preserved and evaluated with NDEBUG; Debug/Release passed and intentionally false condition failed in both.",
+        "40ea0a14: remaining old function comments converted to project format; code unchanged and dependent Debug/Release ClCompile passed; runtime unverified."
       ],
       "commits": [
         "be1f7be",
         "93ebe91",
-        "32ddf709"
+        "32ddf709",
+        "40ea0a14"
       ],
       "exceptions": [
         "Boundary inclusion remains explicit for interval sweep; numerical formulas preserved",
@@ -1761,12 +1763,14 @@
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossShoutTest passed MSVC /Od and /O2 with /W4 /WX; invalid input, time boundaries and radius growth covered",
         "BOM and diff check passed; actual collision and rendering not verified",
-        "79c1b3b1: existing test expressions preserved and evaluated with NDEBUG; Debug/Release passed and intentionally false condition failed in both."
+        "79c1b3b1: existing test expressions preserved and evaluated with NDEBUG; Debug/Release passed and intentionally false condition failed in both.",
+        "0a30e626: remaining old function comments converted to project format; code unchanged and dependent Debug/Release ClCompile passed; runtime unverified."
       ],
       "commits": [
         "dc865c3",
         "5a599dd",
-        "79c1b3b1"
+        "79c1b3b1",
+        "0a30e626"
       ],
       "exceptions": [
         "Timing and radius formulas retained for gameplay compatibility",
@@ -2007,7 +2011,8 @@
         "Runtime load test linked real FileManager and verified valid file, malformed field rejection and default layout; MSVC /FI Windows.h required for existing String.cpp dependency",
         "Runtime load test passed without forced Windows.h after String.cpp dependency fix",
         "Corrected misplaced RemoveElement and DuplicateElement declaration comments against implementation; comment-only change",
-        "28d19f8e/eede57cd: no in-repository subclasses found; UIElementDesc aggregate and defaults retained; existing layout test passed Debug and dependent ClCompile passed Debug/Release. Interactive UI unverified."
+        "28d19f8e/eede57cd: no in-repository subclasses found; UIElementDesc aggregate and defaults retained; existing layout test passed Debug and dependent ClCompile passed Debug/Release. Interactive UI unverified.",
+        "9514ca42: remaining old function comments converted to project format; code unchanged and dependent Debug/Release ClCompile passed; runtime unverified."
       ],
       "commits": [
         "b28e685",
@@ -2017,7 +2022,8 @@
         "b958cfc",
         "subject: test: UI配置のファイル読込と代替表示を確認",
         "28d19f8e",
-        "eede57cd"
+        "eede57cd",
+        "9514ca42"
       ],
       "exceptions": [
         "UIElementDesc default member initializers retained to preserve aggregate initialization",
@@ -2062,10 +2068,12 @@
         "UILayoutModel"
       ],
       "verification": [
-        "No project subclass; existing layout Debug test and dependent Debug/Release ClCompile passed."
+        "No project subclass; existing layout Debug test and dependent Debug/Release ClCompile passed.",
+        "9514ca42: remaining old function comments converted to project format; code unchanged and dependent Debug/Release ClCompile passed; runtime unverified."
       ],
       "commits": [
-        "eede57cd"
+        "eede57cd",
+        "9514ca42"
       ],
       "exceptions": [
         "Interactive UI unverified."
@@ -3120,8 +3128,19 @@
       "reviewed_classes": [
         "CombatCoordinator"
       ],
-      "verification": ["Debug/Release x64 ClCompile exit 0 without warnings or errors; coordinator and consumers rebuilt", "Non-owning optional views remain empty at construction; parry and camera conditions retained", "Removed noexcept from parry entry and helper because event handlers and boss state allocation can throw; compile-time public contract checked; Debug/Release ClCompile passed. Exception recovery and gameplay runtime not tested.", "BOM and diff check passed; parry runtime not verified", "Production parry framing calculations tested Debug/optimized including aliased inputs. Camera appearance and runtime unverified."],
-      "commits": ["b9aed36", "3e6f25be"],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without warnings or errors; coordinator and consumers rebuilt",
+        "Non-owning optional views remain empty at construction; parry and camera conditions retained",
+        "Removed noexcept from parry entry and helper because event handlers and boss state allocation can throw; compile-time public contract checked; Debug/Release ClCompile passed. Exception recovery and gameplay runtime not tested.",
+        "BOM and diff check passed; parry runtime not verified",
+        "Production parry framing calculations tested Debug/optimized including aliased inputs. Camera appearance and runtime unverified.",
+        "c2caae13: remaining old function comments converted to project format; code unchanged and dependent Debug/Release ClCompile passed; runtime unverified."
+      ],
+      "commits": [
+        "b9aed36",
+        "3e6f25be",
+        "c2caae13"
+      ],
       "exceptions": [
         "Camera fitting helper free functions tracked separately",
         "Parry and camera runtime not verified; no exception-injection or recovery test performed"
