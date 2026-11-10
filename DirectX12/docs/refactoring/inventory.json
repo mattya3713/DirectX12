@@ -5721,13 +5721,22 @@
       ],
       "discovery": "Pool allocation failure and PooledEnemyFactory caller reviewed",
       "status": "in_progress",
-      "reviewed_classes": ["ReusableSlotPool"],
+      "reviewed_classes": [
+        "ReusableSlotPool"
+      ],
       "verification": [
         "Standalone allocation-failure test passed return rollback, acquisition failure, normal reuse and capacity limit",
-        "Debug/Release x64 ClCompile passed; full game link and runtime not tested"
+        "Debug/Release x64 ClCompile passed; full game link and runtime not tested",
+        "012ff276: reentrant creation rechecks maximum and reserve; nested success, capacity rejection, callback throw, post-callback allocation failure and existing pool tests passed Debug/Release. Dependent ClCompile passed both."
       ],
-      "commits": ["subject: 再利用プールの確保失敗時に状態を保つ"],
-      "exceptions": ["Prepared one-return capacity verified under forced allocation failure; enemy reinitialization rollback added in dependent class; actual Enemy exception path not runtime tested"]
+      "commits": [
+        "subject: 再利用プールの確保失敗時に状態を保つ",
+        "012ff276"
+      ],
+      "exceptions": [
+        "Prepared one-return capacity verified under forced allocation failure; enemy reinitialization rollback added in dependent class; actual Enemy exception path not runtime tested",
+        "No concurrent access synchronization; actual enemy runtime not tested."
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Profiling/Profiler.h",
