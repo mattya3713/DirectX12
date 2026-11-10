@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $source = [IO.File]::ReadAllText((Join-Path $project 'SourceCode\00_Game\00_GameLoop\WinMain.cpp'), [Text.Encoding]::UTF8)
 $begin = $source.IndexOf('INT WINAPI WinMain(')
@@ -11,13 +11,15 @@ $prefix = @'
 using INT = int;
 using HINSTANCE = void*;
 using PSTR = char*;
+using DWORD = unsigned long;
 #define WINAPI
 #define MAX_PATH 260
+#define MAXDWORD 0xffffffffUL
 #define SUCCEEDED(x) ((x) >= 0)
 constexpr int WND_W = 1280, WND_H = 720;
 int initResult = 0, createResult = 0, loopResult = 0;
 std::vector<std::string> events;
-int GetModuleFileNameW(void*, wchar_t*, int) { return 0; }
+DWORD GetModuleFileNameW(void*, wchar_t*, DWORD) { return 0; }
 namespace Diagnostics { void InstallCrashDumpHandler() {} }
 struct Main {
     ~Main() { events.emplace_back("destroy"); }

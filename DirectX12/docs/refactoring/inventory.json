@@ -6855,11 +6855,21 @@
       ],
       "declarations": [],
       "discovery": "Unpaired implementation; manual class/free-function review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [],
-      "verification": ["Removed impossible make_unique null branch and clarified startup flow; extracted WinMain tested for window/create failure and loop return with cleanup in Debug/Release; Debug/Release ClCompile passed", "Long executable path retry verified using simulated API in Debug and optimized tests; isolated Debug/Release ClCompile passed. Actual game launch unverified."],
-      "commits": ["subject: ゲーム起動と終了の流れを整理", "0b9eb026"],
-      "exceptions": ["Working-directory selection, allocation failure and actual window/game launch not verified", "Long executable paths retry with a larger buffer; actual OS launch and filesystem exceptions unverified"]
+      "verification": [
+        "Removed impossible make_unique null branch and clarified startup flow; extracted WinMain tested for window/create failure and loop return with cleanup in Debug/Release; Debug/Release ClCompile passed",
+        "Long executable path retry verified using simulated API in Debug and optimized tests; isolated Debug/Release ClCompile passed. Actual game launch unverified.",
+        "起動・初期化失敗・後片付けを確認し初期化と引数説明を整理。既存フローテストは疑似Windows定義が現行コードと不一致で失敗したため修正し、Debug/Release合格。隔離Debug ClCompile合格、実起動未確認。"
+      ],
+      "commits": [
+        "subject: ゲーム起動と終了の流れを整理",
+        "0b9eb026"
+      ],
+      "exceptions": [
+        "Working-directory selection, allocation failure and actual window/game launch not verified",
+        "Long executable paths retry with a larger buffer; actual OS launch and filesystem exceptions unverified"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeConverterMain.cpp",
