@@ -51,11 +51,13 @@ namespace {
 
 // 初期化.
 SoundEventEditor::SoundEventEditor()
-	: m_Events     {}
-	, m_Selected   { -1 }
-	, m_PresetName { "sound_events" }
-	, m_LastPlayed {}
-	, m_bOpen      { false }
+	: m_Events       {}
+	, m_Selected     { -1 }
+	, m_PresetName   { "sound_events" }
+	, m_LastPlayed   {}
+	, m_bOpen        { false }
+	, m_IsSaveFailed { false }
+	, m_IsLoadFailed { false }
 {
 }
 
@@ -139,11 +141,18 @@ void SoundEventEditor::Draw()
 	}
 
 	if (ImGui::Button(IMGUI_JP("プリセット保存"))) {
-		SavePresets();
+		m_IsSaveFailed = !SavePresets();
 	}
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("プリセット読込"))) {
-		LoadPresets(m_PresetName);
+		m_IsLoadFailed = !LoadPresets(m_PresetName);
+	}
+
+	if (m_IsSaveFailed) {
+		ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), IMGUI_JP("保存失敗"));
+	}
+	if (m_IsLoadFailed) {
+		ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), IMGUI_JP("読込失敗"));
 	}
 
 	ImGui::End();

@@ -66,4 +66,6 @@ private:
 	std::string m_PresetName;             // プリセット名.
 	std::unordered_map<std::string, std::chrono::steady_clock::time_point> m_LastPlayed; // 最終再生時刻.
 	bool m_bOpen;                         // 表示中か.
+	bool m_IsSaveFailed;                 // 保存失敗したか.
+	bool m_IsLoadFailed;                 // 読込失敗したか.
 };
