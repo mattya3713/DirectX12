@@ -7,6 +7,7 @@
 * @author    : mattya3713.
 * @date      : 2026/08/09.
 * @brief     : キー入力判定クラス, ServiceLocator経由で利用する.
+* @pattern   : Service Locator.
 **********************************************************************************/
 
 class KeyInput final
