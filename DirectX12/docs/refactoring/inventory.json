@@ -5629,31 +5629,18 @@
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Settings/SettingsManager.h",
-      "files": [
-        "DirectX12/SourceCode/99_Utility/Settings/SettingsManager.h"
-      ],
+      "files": ["DirectX12/SourceCode/99_Utility/Settings/SettingsManager.h", "DirectX12/Tools/Tests/SettingsManagerLoadTest.cpp", "DirectX12/Tools/Tests/SettingsManagerSaveTest.cpp", "DirectX12/Tools/Tests/SettingsManagerSetExceptionTest.cpp"],
       "declarations": [
         "SettingsManager"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "SettingsManager"
       ],
-      "verification": [
-        "Debug/Release x64 ClCompile exit 0; MainScene and ThirdPersonCamera rebuilt",
-        "CPU fixture passed save/load, missing file, malformed JSON preservation and type mismatch defaults using a task-local file",
-        "Project and filters each contain the renamed header once; existing default path and ownership preserved",
-        "BOM and git diff --check verified; full game link and runtime not verified"
-      ],
-      "commits": [
-        "81ad685"
-      ],
-      "exceptions": [
-        "Original Load comment said a missing file is not failure, but implementation returns false; comment corrected without changing behavior",
-        "Public constructor and Instance remain as before; no strict Singleton claim added",
-        "Contains retains its existing noexcept contract; JSON and filesystem operations retain original exception contracts"
-      ]
+      "verification": ["Debug/Release x64 ClCompile exit 0; MainScene and ThirdPersonCamera rebuilt", "CPU fixture passed save/load, missing file, malformed JSON preservation and type mismatch defaults using a task-local file", "Project and filters each contain the renamed header once; existing default path and ownership preserved", "BOM and git diff --check verified; full game link and runtime not verified", "Load, save and conversion failure tests passed Debug/Release on 2026-11-10; malformed JSON case is skipped in Debug. Current class and camera/scene callers reviewed. Full game link/runtime unverified."],
+      "commits": ["81ad685", "898d97cc", "85a3f52d", "6ef860e8", "1080a022"],
+      "exceptions": ["Original Load comment said a missing file is not failure, but implementation returns false; comment corrected without changing behavior", "Public constructor and Instance remain as before; no strict Singleton claim added", "Contains retains its existing noexcept contract; JSON and filesystem operations retain original exception contracts", "Save may leave a partial file after opening if writing fails; existing behavior retained.", "Malformed JSON test is skipped in Debug due to JSON library assertion; Release verified."]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/SingleTrigger/SingleTrigger.h",
