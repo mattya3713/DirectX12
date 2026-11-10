@@ -5884,10 +5884,25 @@
       ],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
-      "reviewed_classes": ["SoundEventEditor", "SoundEventData"],
-      "verification": ["Extracted real play/stop entry points with stubs: null, unknown and valid names handled; actual audio not tested", "Isolated actual preset parsing/load code: loading an empty preset clears stale selection; invalid event type preserves prior data; game UI and audio not verified", "Save/load failure feedback added; isolated Debug/Release ClCompile passed. UI and audio unverified."],
-      "commits": ["3760919b"],
-      "exceptions": ["SoundEventData retains aggregate member initializers to preserve aggregate behavior", "Preset loading does not clear cooldown history; review intended behavior", "Save/load failure feedback added; actual UI and file failures require review", "Remaining comment style requires follow-up"]
+      "reviewed_classes": [
+        "SoundEventEditor",
+        "SoundEventData"
+      ],
+      "verification": [
+        "Extracted real play/stop entry points with stubs: null, unknown and valid names handled; actual audio not tested",
+        "Isolated actual preset parsing/load code: loading an empty preset clears stale selection; invalid event type preserves prior data; game UI and audio not verified",
+        "Save/load failure feedback added; isolated Debug/Release ClCompile passed. UI and audio unverified.",
+        "クラスコメントをinclude後に移し、イベント定義とResetの説明を追加。集成体の初期値・コード部分とBOMを照合。再生・UIは未検証。"
+      ],
+      "commits": [
+        "3760919b"
+      ],
+      "exceptions": [
+        "SoundEventData retains aggregate member initializers to preserve aggregate behavior",
+        "Preset loading does not clear cooldown history; review intended behavior",
+        "Save/load failure feedback added; actual UI and file failures require review",
+        "Remaining comment style requires follow-up"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/UILayoutEditor.h",

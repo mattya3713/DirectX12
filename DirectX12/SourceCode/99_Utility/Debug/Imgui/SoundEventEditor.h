@@ -1,20 +1,24 @@
 ﻿#pragma once
 
+#include <chrono>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : サウンドイベントの編集と再生を行う.
 **********************************************************************************/
 
-#include <chrono>
-#include <string>
-#include <unordered_map>
-#include <vector>
-
 class SoundEventEditor final
 {
 public:
-	// イベント1件分の定義.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/23.
+	* @brief     : サウンドイベント1件の設定.
+	**********************************************************************************/
 	struct SoundEventData
 	{
 		std::string Name;              // イベント名(例: attack_hit).
@@ -23,8 +27,9 @@ public:
 		float       Pitch      = 1.0f; // ピッチ.
 		int         MaxVoices  = 1;    // 同時再生数上限.
 		float       Cooldown   = 0.1f; // 再発までの最低間隔(秒).
-		bool        IsLoop     = false;
+		bool        IsLoop     = false; // ループ再生するか.
 
+		// 設定を初期値に戻す.
 		void Reset()
 		{
 			Name.clear();
