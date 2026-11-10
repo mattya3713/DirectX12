@@ -4211,7 +4211,8 @@
         "Front composite configuration reader documented and reformatted; comment-stripped code unchanged",
         "ConversionResult fields and uses reviewed; aggregate initialization and code tokens unchanged",
         "Unused RuntimeFormat dependency removed; main game and converter Debug/Release ClCompile passed",
-        "API parameter documentation checked against conversion implementation; comment-stripped header unchanged"
+        "API parameter documentation checked against conversion implementation; comment-stripped header unchanged",
+        "Reproduced 64-byte PMX bone name silently becoming empty in real helper, then propagated WriteFixedString failure to the existing conversion error. RuntimeConverterPmxBoneNameTest passes Debug/Release for 63 and 64 bytes including multibyte input; isolated converter Debug ClCompile passes. Full PMX conversion not executed."
       ],
       "commits": [
         "subject: モデル変換ツールのビルド確認を記録",
@@ -4223,7 +4224,7 @@
       "exceptions": [
         "ConversionResult retains member initialization to preserve aggregate initialization",
         "Conversion implementation and runtime file outputs not fully reviewed",
-        "Potential actual PMX conversion defect: MakePmxBone ignores WriteFixedString failure for names of 64 bytes or more; the zero-initialized Name still contains a terminator, so the caller memchr check cannot detect this case. Source analysis only; runtime reproduction, output impact and fix remain pending."
+        "PMX bone-name fix was tested through the real MakePmxBone helper, not full PMX file conversion; game playback and generated output remain unverified."
       ]
     },
     {

@@ -271,16 +271,17 @@ namespace {
 		return slots;
 	}
 
-	RuntimeFormat::SkinBone MakePmxBone(const Model::ModelData& Source, std::size_t Index)
+	bool MakePmxBone(const Model::ModelData& Source, std::size_t Index, RuntimeFormat::SkinBone& OutBone)
 	{
 		RuntimeFormat::SkinBone bone{};
 		const Model::Bone& source = Source.Bones[Index];
-		WriteFixedString(bone.Name, sizeof(bone.Name), source.Name);
+		if (!WriteFixedString(bone.Name, sizeof(bone.Name), source.Name)) { return false; }
 		bone.ParentIndex = source.ParentBoneIndex == Model::Bone::NoParentIndex ? -1 : static_cast<std::int32_t>(source.ParentBoneIndex);
 		const DirectX::XMFLOAT3 parent = bone.ParentIndex >= 0 ? Source.Bones[bone.ParentIndex].Position : DirectX::XMFLOAT3{ 0,0,0 };
 		bone.BindPosition = { source.Position.x - parent.x, source.Position.y - parent.y, source.Position.z - parent.z };
 		bone.BindRotation = { 0,0,0,1 }; bone.BindScale = { 1,1,1 };
-		return bone;
+		OutBone = bone;
+		return true;
 	}
 
 	bool BuildPmxOrder(const Model::ModelData& Source, std::vector<std::size_t>& OutOrder, std::vector<std::size_t>& OutRemap,
@@ -389,9 +390,9 @@ RuntimeConverter::ConversionResult RuntimeConverter::ConvertPmx(const std::files
 		for (std::size_t new_index = 0; new_index < order.size(); ++new_index)
 		{
 			const std::size_t old_index = order[new_index];
-			RuntimeFormat::SkinBone bone = MakePmxBone(model, old_index);
+			RuntimeFormat::SkinBone bone{};
+			if (!MakePmxBone(model, old_index, bone)) { result.Error = "PMXのボーン名が固定長上限を超えています。"; return result; }
 			if (bone.ParentIndex >= 0) { bone.ParentIndex = static_cast<std::int32_t>(remap[bone.ParentIndex]); }
-			if (std::memchr(bone.Name, '\0', sizeof(bone.Name)) == nullptr) { result.Error = "PMXのボーン名が固定長上限を超えています。"; return result; }
 			bones.push_back(bone);
 			slots[new_index].BoneIndex = static_cast<std::int32_t>(new_index);
 			const DirectX::XMMATRIX bind_world = DirectX::XMMatrixTranslationFromVector(DirectX::XMLoadFloat3(&model.Bones[old_index].Position));
