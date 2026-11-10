@@ -93,8 +93,12 @@ public:
 		float Scale = 1.0f; // 入力スケール(軸系で使用).
 	};
 
-	// アクションにバインドされた入力群を表す構造体.
-	struct ActionBinding
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/09.
+	* @brief     : アクションに割り当てる入力元をまとめる.
+	**********************************************************************************/
+	struct ActionBinding final
 	{
 		eActionType Type = eActionType::Button;	// アクションタイプ.
 		std::vector<InputSource> Sources;		// バインドされた入力ソース一覧.
