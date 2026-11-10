@@ -67,12 +67,23 @@ namespace {
 	}
 }
 
+// 初期化.
 Boss::Boss(float HPMultiplier)
-	: Enemy          { BOSS_MOVE_SPEED, BOSS_AGGRO_RANGE, BOSS_ATTACK_RANGE, BOSS_LOSE_RANGE }
-	, m_StateMachine { this }
-	, m_LaserCollider { &GetTransform() }
-	, m_ShoutCollider { &GetTransform() }
-	, m_JumpOnlyCollider { &m_JumpOnlyTransform }
+	: Enemy                          { BOSS_MOVE_SPEED, BOSS_AGGRO_RANGE, BOSS_ATTACK_RANGE, BOSS_LOSE_RANGE }
+	, m_Ragdoll                      {}
+	, m_StateMachine                 { this }
+	, m_LaserCollider                { &GetTransform() }
+	, m_ShoutCollider                { &GetTransform() }
+	, m_JumpOnlyTransform            {}
+	, m_JumpOnlyCollider             { &m_JumpOnlyTransform }
+	, m_Snowballs                    {}
+	, m_IsJumpOnlyVisible            { true }
+	, m_JumpOnlyWarning              {}
+	, m_CurrentStateID               { BossState::eID::None }
+	, m_JustDodgeSlowRemaining       { 0.0f }
+	, m_IsJustDodgeAttackCancelled   { false }
+	, m_JustDodgeCancelledState      { BossState::eID::None }
+	, m_PendingStaggerKnockBack      { 0.0f, 0.0f, 0.0f }
 {
 	// Enemy()が登録したOnDeathはEnemy自身の(Bossからは使わない)StateMachine<Enemy>を
 	// 動かすものなので、Boss専用StateMachineを動かすものに差し替える.

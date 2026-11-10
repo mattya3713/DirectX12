@@ -112,16 +112,16 @@ private:
 	StateMachine<Boss> m_StateMachine;                        // 現在ステートの保持・更新.
 	CapsuleCollider m_LaserCollider;
 	CapsuleCollider m_ShoutCollider;
-	Transform m_JumpOnlyTransform{};
+	Transform m_JumpOnlyTransform;
 	CapsuleCollider m_JumpOnlyCollider;
-	std::array<std::unique_ptr<LegacySnowball>, SnowballCapacity> m_Snowballs{};
-	bool m_IsJumpOnlyVisible = true;
-	DirectX::XMFLOAT4 m_JumpOnlyWarning{};
-	BossState::eID      m_CurrentStateID = BossState::eID::None;
-	float m_JustDodgeSlowRemaining = 0.0f;
-	bool m_IsJustDodgeAttackCancelled = false;
-	BossState::eID m_JustDodgeCancelledState = BossState::eID::None;
+	std::array<std::unique_ptr<LegacySnowball>, SnowballCapacity> m_Snowballs;
+	bool m_IsJumpOnlyVisible;
+	DirectX::XMFLOAT4 m_JumpOnlyWarning;
+	BossState::eID m_CurrentStateID;
+	float m_JustDodgeSlowRemaining;
+	bool m_IsJustDodgeAttackCancelled;
+	BossState::eID m_JustDodgeCancelledState;
 
 	// 硬直中ヒットの吹き飛び要求(OnDamagedが設定し、BossState::ParryReactionが消費する. 水平成分のみ使用).
-	DirectX::XMFLOAT3 m_PendingStaggerKnockBack { 0.0f, 0.0f, 0.0f };
+	DirectX::XMFLOAT3 m_PendingStaggerKnockBack;
 };
