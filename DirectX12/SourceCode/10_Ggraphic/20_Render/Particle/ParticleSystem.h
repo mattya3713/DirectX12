@@ -18,11 +18,11 @@ struct ID3D12Resource;
 class SpriteRenderer;
 
 /**********************************************************************************
-* @author    : Coder 青龍(せいりゅう).
+* @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : オリジナルパーティクルシステム(CPU更新+ビルボード描画の最小構成).
-*            : パーティクル実体はObjectPool経由で生成/破棄される
-*            : (毎フレームのnew/deleteは発生しない). ServiceLocator経由で利用する.
+*            : パーティクル実体はObjectPoolで再利用し、不足時は追加確保する.
+*            : ServiceLocator経由で利用する.
 *            : 描画パイプライン(PSO等)はプロセス単位で1つ(cpp内の静的状態).
 **********************************************************************************/
 
@@ -287,7 +287,7 @@ private:
 	// スラッシュリボンは寿命管理だけをここで持つ(頂点は既存の動的頂点バッファへ直接書く).
 	static constexpr int kSlashRibbonCapacity = 16;
 
-	ObjectPool<Particle> m_Pool;   // パーティクル実体のプール(new/deleteなし).
+	ObjectPool<Particle> m_Pool;   // パーティクル実体のプール.
 	EmitterParams        m_Params; // 現在の発生パラメータ(Editorから変更される).
 	std::array<SlashRibbon, kSlashRibbonCapacity> m_SlashRibbons{};
 	std::array<LegacyHitInstance, 24> m_LegacyHits{};
