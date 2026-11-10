@@ -7658,7 +7658,8 @@
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
         "CPU lint fixture checked invalid root and result counts",
         "LevelLintRobustnessTest reproduces spurious scale warning and string type exception before fixes; missing scale, invalid field types and negative scale pass in Debug/Release; project Debug/Release ClCompile passed",
-        "BOM and diff check passed"
+        "BOM and diff check passed",
+        "Constructed lint issue directly in result vector; existing LevelLintRobustnessTest passed Debug, isolated Debug/Release ClCompile passed. Editor runtime and performance unverified."
       ],
       "commits": [
         "84814380",

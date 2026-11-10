@@ -108,7 +108,7 @@ namespace {
 	**********************************************************/
 	inline void AddIssue(LevelLintReport& Report, bool IsError, std::string Path, std::string Message)
 	{
-		Report.Issues.push_back({ IsError, std::move(Path), std::move(Message) });
+		Report.Issues.emplace_back(IsError, std::move(Path), std::move(Message));
 	}
 
 	/**********************************************************
