@@ -565,17 +565,8 @@
       "reviewed_classes": [
         "PlayerState::AttackCombo_0"
       ],
-      "verification": [
-        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player reference rebuilt",
-        "cpp non-comment code identical; no state flow, clip path, speed or damage changed",
-        "Existing date/author preserved; State pattern, getter position and literal GetStateID noexcept reviewed",
-        "No own members; final/explicit and inherited virtual destruction/copy prohibition already correct",
-        "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified",
-        "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved"
-      ],
-      "commits": [
-        "d8c81f6"
-      ],
+      "verification": ["Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player reference rebuilt", "cpp non-comment code identical; no state flow, clip path, speed or damage changed", "Existing date/author preserved; State pattern, getter position and literal GetStateID noexcept reviewed", "No own members; final/explicit and inherited virtual destruction/copy prohibition already correct", "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified", "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved", "Shared defense cancel/update/transition helper preserves ordering; extracted helper probe and isolated Debug/Release ClCompile passed. Game runtime unverified."],
+      "commits": ["d8c81f6", "67742037"],
       "exceptions": [
         "Settings filename constructs std::string and may allocate; noexcept not added"
       ]
@@ -594,17 +585,8 @@
       "reviewed_classes": [
         "PlayerState::AttackCombo_1"
       ],
-      "verification": [
-        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player reference rebuilt",
-        "cpp non-comment code identical; no state flow, clip path, speed or damage changed",
-        "Existing date/author preserved; State pattern, getter position and literal GetStateID noexcept reviewed",
-        "No own members; final/explicit and inherited virtual destruction/copy prohibition already correct",
-        "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified",
-        "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved"
-      ],
-      "commits": [
-        "e3d4c67"
-      ],
+      "verification": ["Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player reference rebuilt", "cpp non-comment code identical; no state flow, clip path, speed or damage changed", "Existing date/author preserved; State pattern, getter position and literal GetStateID noexcept reviewed", "No own members; final/explicit and inherited virtual destruction/copy prohibition already correct", "UTF-8 BOM on both files and diff --check passed; full link/runtime not verified", "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved", "Shared defense cancel/update/transition helper preserves ordering; extracted helper probe and isolated Debug/Release ClCompile passed. Game runtime unverified."],
+      "commits": ["e3d4c67", "67742037"],
       "exceptions": [
         "Settings filename constructs std::string and may allocate; noexcept not added"
       ]
@@ -673,8 +655,8 @@
       "reviewed_classes": [
         "PlayerState::Combat"
       ],
-      "verification": ["Debug and Release x64 ClCompile exit 0 without compiler warnings or errors; Player, combo stages, parry and finisher rebuilt", "All 16 method bodies match after comment/whitespace removal and equivalent input threshold substitution", "19 members explicitly initialized in declaration order; all 16 explicit header defaults retained and 3 implicit object defaults preserved", "MSVC x64 legacy layout probe sizeof/alignof passed with Windows.h prerequisite; member order/types unchanged", "Header support structs/free function unchanged; own includes and method definition order reviewed", "Existing author/date preserved, State pattern confirmed, copying remains deleted through StateBase", "UTF-8 BOM on both files, constructor brace columns at tab width 4, git diff --check passed", "Link and runtime not verified", "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved", "Identical configured attack predicates consolidated with evaluation order retained; sword trace timing test and isolated Debug/Release ClCompile passed. Game runtime and link unverified."],
-      "commits": ["893b169", "70c74122"],
+      "verification": ["Debug and Release x64 ClCompile exit 0 without compiler warnings or errors; Player, combo stages, parry and finisher rebuilt", "All 16 method bodies match after comment/whitespace removal and equivalent input threshold substitution", "19 members explicitly initialized in declaration order; all 16 explicit header defaults retained and 3 implicit object defaults preserved", "MSVC x64 legacy layout probe sizeof/alignof passed with Windows.h prerequisite; member order/types unchanged", "Header support structs/free function unchanged; own includes and method definition order reviewed", "Existing author/date preserved, State pattern confirmed, copying remains deleted through StateBase", "UTF-8 BOM on both files, constructor brace columns at tab width 4, git diff --check passed", "Link and runtime not verified", "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved", "Identical configured attack predicates consolidated with evaluation order retained; sword trace timing test and isolated Debug/Release ClCompile passed. Game runtime and link unverified.", "Shared defense cancel/update/transition helper preserves ordering; extracted helper probe and isolated Debug/Release ClCompile passed. Game runtime unverified."],
+      "commits": ["893b169", "70c74122", "67742037"],
       "exceptions": [
         "GetSettingsFileName remains potentially throwing because overrides construct strings",
         "Class remains extensible for combo and parry states; no final added",
