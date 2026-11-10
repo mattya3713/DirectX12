@@ -27,8 +27,8 @@ namespace {
 		DirectX::XMFLOAT4 AmbientUseNormalMap; // rgb=環境光色, a=法線マップ使用フラグ.
 	};
 
-	constexpr UINT TransformCBAlignedSize = 256; // ワールド行列1つ分(CBVは256アライン).
-	constexpr UINT MaterialCBAlignedSize = static_cast<UINT>((sizeof(MstcMaterialConstantBuffer) + 255) & ~255);
+	constexpr UINT TRANSFORM_CB_ALIGNED_SIZE = 256; // ワールド行列1つ分(CBVは256アライン).
+	constexpr UINT MATERIAL_CB_ALIGNED_SIZE = static_cast<UINT>((sizeof(MstcMaterialConstantBuffer) + 255) & ~255);
 
 } // namespace
 
@@ -170,7 +170,7 @@ void MstcActor::CreateResources()
 	// フレームごとに変換行列の書き込み先を分ける.
 	{
 		const auto heap_prop = upload_heap_prop;
-		const auto desc = CD3DX12_RESOURCE_DESC::Buffer(TransformCBAlignedSize * DirectX12::FrameBufferCount);
+		const auto desc = CD3DX12_RESOURCE_DESC::Buffer(TRANSFORM_CB_ALIGNED_SIZE * DirectX12::FrameBufferCount);
 
 		MyAssert::IsFailed(_T("MstcActor: Transform Constant Bufferの作成"),
 			&ID3D12Device::CreateCommittedResource, p_device,
@@ -183,7 +183,7 @@ void MstcActor::CreateResources()
 
 		for (UINT frame = 0; frame < DirectX12::FrameBufferCount; ++frame) {
 			auto* p_slot = reinterpret_cast<MstcTransformConstantBuffer*>(
-				reinterpret_cast<std::uint8_t*>(m_pMappedTransformCB) + frame * TransformCBAlignedSize);
+				reinterpret_cast<std::uint8_t*>(m_pMappedTransformCB) + frame * TRANSFORM_CB_ALIGNED_SIZE);
 			p_slot->World = m_WorldMatrix;
 		}
 	}
@@ -191,7 +191,7 @@ void MstcActor::CreateResources()
 	// マテリアル定数を登録する.
 	{
 		const auto heap_prop = upload_heap_prop;
-		const auto desc = CD3DX12_RESOURCE_DESC::Buffer(MaterialCBAlignedSize);
+		const auto desc = CD3DX12_RESOURCE_DESC::Buffer(MATERIAL_CB_ALIGNED_SIZE);
 
 		MyAssert::IsFailed(_T("MstcActor: Material Constant Bufferの作成"),
 			&ID3D12Device::CreateCommittedResource, p_device,
@@ -209,7 +209,7 @@ void MstcActor::CreateResources()
 		m_pMaterialConstantBuffer->Unmap(0, nullptr);
 
 		m_MaterialCBVDesc.BufferLocation = m_pMaterialConstantBuffer->GetGPUVirtualAddress();
-		m_MaterialCBVDesc.SizeInBytes    = MaterialCBAlignedSize;
+		m_MaterialCBVDesc.SizeInBytes    = MATERIAL_CB_ALIGNED_SIZE;
 	}
 
 	// フレーム別の変換行列とマテリアル・テクスチャを登録する.
@@ -239,9 +239,9 @@ void MstcActor::CreateResources()
 
 		// b1はフレームごとに異なる領域を参照する.
 		D3D12_CONSTANT_BUFFER_VIEW_DESC transform_cbv_desc = {};
-		transform_cbv_desc.SizeInBytes = TransformCBAlignedSize;
+		transform_cbv_desc.SizeInBytes = TRANSFORM_CB_ALIGNED_SIZE;
 		for (UINT frame = 0; frame < DirectX12::FrameBufferCount; ++frame) {
-			transform_cbv_desc.BufferLocation = m_pTransformConstantBuffer->GetGPUVirtualAddress() + frame * TransformCBAlignedSize;
+			transform_cbv_desc.BufferLocation = m_pTransformConstantBuffer->GetGPUVirtualAddress() + frame * TRANSFORM_CB_ALIGNED_SIZE;
 			p_device->CreateConstantBufferView(&transform_cbv_desc, current_cpu_handle);
 			current_cpu_handle.Offset(m_CbvSrvUavDescriptorSize);
 		}
@@ -318,7 +318,7 @@ void MstcActor::Draw()
 	if (frame >= DirectX12::FrameBufferCount) { throw std::runtime_error("MstcActor: invalid frame index."); }
 	// BeginDrawでこのフレームのGPU完了を待った後に書き込む.
 	auto* p_slot = reinterpret_cast<MstcTransformConstantBuffer*>(
-		reinterpret_cast<std::uint8_t*>(m_pMappedTransformCB) + frame * TransformCBAlignedSize);
+		reinterpret_cast<std::uint8_t*>(m_pMappedTransformCB) + frame * TRANSFORM_CB_ALIGNED_SIZE);
 	p_slot->World = m_WorldMatrix;
 
 	D3D12_GPU_DESCRIPTOR_HANDLE transform_handle = heap_start;

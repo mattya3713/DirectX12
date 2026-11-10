@@ -41,7 +41,7 @@ struct CommandList {
     void DrawIndexedInstanced(UINT,int,int,int,int) { ++drawCount; }
 };
 constexpr int D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST = 4;
-constexpr UINT TransformCBAlignedSize = 256;
+constexpr UINT TRANSFORM_CB_ALIGNED_SIZE = 256;
 class DirectX12 {
 public:
     static constexpr UINT FrameBufferCount = 2;
