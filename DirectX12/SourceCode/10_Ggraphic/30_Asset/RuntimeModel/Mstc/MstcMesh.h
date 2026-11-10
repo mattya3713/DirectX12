@@ -20,11 +20,11 @@ struct Transform;
 class MstcMesh final : public IMesh
 {
 public:
-	/**
-	 * @brief : ファイルから静的モデルを作成.
-	 * @param FilePath : モデルファイルのパス.
-	 * @param Renderer : 描画に使うレンダラー(メッシュより長く保持する).
-	 */
+	/**********************************************************
+	* @brief     : ファイルから静的モデルを作成.
+	* @param[in] : FilePath モデルファイルのパス.
+	* @param[in] : Renderer 描画に使うレンダラー(メッシュより長く保持する).
+	**********************************************************/
 	MstcMesh(const std::filesystem::path& FilePath, MstcRenderer& Renderer);
 	~MstcMesh() override;
 
