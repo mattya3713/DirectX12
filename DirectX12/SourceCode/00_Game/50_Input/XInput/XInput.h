@@ -177,7 +177,7 @@ private:
 	* @param[in] : StickSlope スティック入力.
 	* @return    : bool       閾値を超えていればtrue.
 	**********************************************************/
-	bool IsOutsideDeadZone(const float& DeadZone, const DirectX::XMFLOAT2& StickSlope);
+	static bool IsOutsideDeadZone(float DeadZone, const DirectX::XMFLOAT2& StickSlope) noexcept;
 	/**********************************************************
 	* @brief     : スティック入力の方向を判定.
 	* @param[in] : UseStickDir スティック入力.

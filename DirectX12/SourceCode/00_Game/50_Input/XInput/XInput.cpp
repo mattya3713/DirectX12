@@ -342,7 +342,7 @@ WORD XInput::GenerateGamePadValue(const Key TargetKey)
 	return KEY_TABLE[static_cast<int>(TargetKey)];
 }
 
-bool XInput::IsOutsideDeadZone(const float& DeadZone, const DirectX::XMFLOAT2& StickSlope)
+bool XInput::IsOutsideDeadZone(float DeadZone, const DirectX::XMFLOAT2& StickSlope) noexcept
 {
 	const DirectX::XMVECTOR v_direction = DirectX::XMLoadFloat2(&StickSlope);
 	const DirectX::XMVECTOR v_length_sq = DirectX::XMVector2LengthSq(v_direction);
