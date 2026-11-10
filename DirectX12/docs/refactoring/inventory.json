@@ -5944,9 +5944,9 @@
       "discovery": "Unpaired implementation; manual class/free-function review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Preserved the first validation error and its matching reason; regression test covers simultaneous missing error fields. Four tests passed with standalone Debug/Release /W4 builds.", "Added repeatable regression tests for shipped samples, empty/missing directories and six invalid JSON types; 3 Python tests passed against Debug-built executable.", "Empty/missing sample directory now fails; unreadable JSON is counted as failure. Standalone Debug/Release /W4 compile and valid/empty/missing cases passed; unreadable file not reproduced.", "Validated JSON field types before extraction to avoid exceptions; built standalone /W4 Debug, 8 existing samples passed and 6 malformed samples returned failures without crashing."],
-      "commits": [],
-      "exceptions": []
+      "verification": ["Preserved the first validation error and its matching reason; regression test covers simultaneous missing error fields. Four tests passed with standalone Debug/Release /W4 builds.", "Added repeatable regression tests for shipped samples, empty/missing directories and six invalid JSON types; 3 Python tests passed against Debug-built executable.", "Empty/missing sample directory now fails; unreadable JSON is counted as failure. Standalone Debug/Release /W4 compile and valid/empty/missing cases passed; unreadable file not reproduced.", "Validated JSON field types before extraction to avoid exceptions; built standalone /W4 Debug, 8 existing samples passed and 6 malformed samples returned failures without crashing.", "C++ validator built Debug and 4 Python regression cases passed; separate .NET 10 probe found C# validator throws InvalidOperationException for non-object root, numeric type, numeric command and numeric error rather than returning failure."],
+      "commits": ["cf551b48", "e56adc34", "cc8e9ced"],
+      "exceptions": ["C# EnvelopeValidator claims the same rules, but throws on several malformed input types that C++ reports as errors; C# is outside this C++ refactor scope and remains unchanged."]
     },
     {
       "id": "DirectX12/Tools/DebugBridge/ServerSmokeHarness.cpp",
