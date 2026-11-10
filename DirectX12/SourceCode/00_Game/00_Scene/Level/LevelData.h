@@ -383,9 +383,11 @@ namespace LevelData {
 	// レベルJSONへ書き出す.
 	inline bool WriteToFile(const std::filesystem::path& Path, const LevelDesc& Desc)
 	{
+		// 変換に失敗しても既存ファイルを消さないよう、先にJSONを作る.
+		const std::string json = Serialize(Desc).dump(2);
 		std::ofstream file(Path);
 		if (!file) { return false; }
-		file << Serialize(Desc).dump(2);
+		file << json;
 		file.close();
 		return !file.fail();
 	}

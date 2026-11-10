@@ -1,6 +1,7 @@
 ﻿#include "00_Game/00_Scene/Level/LevelData.h"
 
 #include <array>
+#include <iterator>
 
 int main(int argc, char** argv)
 {
@@ -42,5 +43,19 @@ int main(int argc, char** argv)
 	if (missing_position.BossSpawn.Position.z != 8.0f) { return 10; }
 	const auto short_position{ LevelData::Parse({ { "BossSpawn", {{ "Position", { 2.0f, 3.0f } }} } }) };
 	if (short_position.BossSpawn.Position.x != 0.0f || short_position.BossSpawn.Position.z != 0.0f) { return 11; }
+	// JSON文字列の変換失敗時は、既存ファイルを消さない.
+	{
+		std::ofstream output{ file, std::ios::binary | std::ios::trunc };
+		output << "original level";
+		if (!output) { return 12; }
+	}
+	level.Objects[0].MstcFile = std::string(1, static_cast<char>(0xFF));
+	bool serialization_failed = false;
+	try { (void)LevelData::WriteToFile(file, level); }
+	catch (const nlohmann::json::exception&) { serialization_failed = true; }
+	if (!serialization_failed) { return 13; }
+	std::ifstream previous{ file, std::ios::binary };
+	const std::string contents{ std::istreambuf_iterator<char>{ previous }, std::istreambuf_iterator<char>{} };
+	if (contents != "original level") { return 14; }
 	return 0;
 }
