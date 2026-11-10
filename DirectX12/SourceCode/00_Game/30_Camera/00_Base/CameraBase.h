@@ -37,11 +37,11 @@ public: // Getter・Setter.
 
 	// 視点の設定.
 	const DirectX::XMFLOAT3& GetPosition() const noexcept;
-	void SetPosition(const DirectX::XMFLOAT3& Position);
+	void SetPosition(const DirectX::XMFLOAT3& Position) noexcept;
 
 	// 注視点の設定.
 	const DirectX::XMFLOAT3& GetLook() const noexcept;
-	void SetLook(const DirectX::XMFLOAT3& Look);
+	void SetLook(const DirectX::XMFLOAT3& Look) noexcept;
 
 	// ビュー行列の取得.
 	const DirectX::XMMATRIX& GetViewMatrix() const noexcept;

@@ -52,7 +52,7 @@ const DirectX::XMFLOAT3& CameraBase::GetPosition() const noexcept
 }
 
 // 視点の設定.
-void CameraBase::SetPosition(const DirectX::XMFLOAT3& Position)
+void CameraBase::SetPosition(const DirectX::XMFLOAT3& Position) noexcept
 {
 	m_upTransform->Position = Position;
 }
@@ -64,7 +64,7 @@ const DirectX::XMFLOAT3& CameraBase::GetLook() const noexcept
 }
 
 // 注視点の設定.
-void CameraBase::SetLook(const DirectX::XMFLOAT3& Look)
+void CameraBase::SetLook(const DirectX::XMFLOAT3& Look) noexcept
 {
 	m_LookPos = Look;
 }

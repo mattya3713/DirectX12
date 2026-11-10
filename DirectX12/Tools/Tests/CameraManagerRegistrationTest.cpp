@@ -2,6 +2,7 @@
 #include <stdexcept>
 #include <cstdlib>
 #include <new>
+#include <type_traits>
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 
@@ -26,6 +27,9 @@ public:
 
 int main()
 {
+	static_assert(std::is_nothrow_copy_assignable_v<DirectX::XMFLOAT3>);
+	static_assert(noexcept(std::declval<TestCamera&>().SetPosition(std::declval<const DirectX::XMFLOAT3&>())));
+	static_assert(noexcept(std::declval<TestCamera&>().SetLook(std::declval<const DirectX::XMFLOAT3&>())));
 	CameraManager manager{};
 	auto camera = std::make_unique<TestCamera>();
 	CameraBase* original = camera.get();
