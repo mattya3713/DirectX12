@@ -76,18 +76,20 @@ namespace MyAssert {
         // 関数を実行.
         ResultType Result = std::invoke(std::forward<FunctionPtr>(Func), std::forward<FuncArgs>(Args)...);
 
-        // エラー判定(HRISULT).
+        // エラー判定(HRESULT).
         if constexpr (std::is_same_v<ResultType, HRESULT>) {
             if (FAILED(Result)) {
                 throw std::runtime_error(FormatErrorMessage(ErrorMsg, Result));
-                return false;
             }
         }
         // エラー判定(bool).
         else if constexpr (std::is_same_v<ResultType, bool>) {
             if (!Result) {
+#if UNICODE
+                throw std::runtime_error(MyString::WStringToString(std::wstring(ErrorMsg)));
+#else
                 throw std::runtime_error(std::string(ErrorMsg));
-                return false;
+#endif
             }
         }
 
