@@ -8,8 +8,8 @@
 #include "10_Device/DirectX/DirectX12.h"
 
 // 初期化.
-MstcRenderer::MstcRenderer(DirectX12& dx12)
-	: m_Dx12           { dx12 }
+MstcRenderer::MstcRenderer(DirectX12& Dx12)
+	: m_Dx12           { Dx12 }
 	, m_pPipelineState {}
 	, m_pRootSignature {}
 	, m_pWhiteTex      {}
