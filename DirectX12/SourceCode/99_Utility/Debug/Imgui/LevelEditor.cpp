@@ -189,12 +189,28 @@ LevelEditor::LevelEditor()
 
 void LevelEditor::SetOnLevelChanged(std::function<void(const std::filesystem::path&)> Callback)
 {
-	m_OnLevelChanged = std::move(Callback);
+	if (Callback)
+	{
+		auto next = std::make_shared<std::function<void(const std::filesystem::path&)>>(std::move(Callback));
+		m_OnLevelChanged = std::move(next);
+	}
+	else
+	{
+		m_OnLevelChanged.reset();
+	}
 }
 
 void LevelEditor::SetOnFocusRequested(std::function<void(const DirectX::XMFLOAT3&)> Callback)
 {
-	m_OnFocusRequested = std::move(Callback);
+	if (Callback)
+	{
+		auto next = std::make_shared<std::function<void(const DirectX::XMFLOAT3&)>>(std::move(Callback));
+		m_OnFocusRequested = std::move(next);
+	}
+	else
+	{
+		m_OnFocusRequested.reset();
+	}
 }
 
 DirectX::XMFLOAT3* LevelEditor::GetSelectedPosition()
@@ -414,7 +430,8 @@ void LevelEditor::Draw()
 		if (Input::IsKeyDown(VK_DELETE)) { DeleteSelected(); }
 		if (Input::IsKeyDown('D') && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) { DuplicateSelected(); }
 		if (Input::IsKeyDown('F') && m_OnFocusRequested) {
-			if (DirectX::XMFLOAT3* p_position = GetSelectedPosition()) { m_OnFocusRequested(*p_position); }
+			const std::shared_ptr<std::function<void(const DirectX::XMFLOAT3&)>> focus_callback = m_OnFocusRequested;
+			if (DirectX::XMFLOAT3* p_position = GetSelectedPosition()) { (*focus_callback)(*p_position); }
 		}
 	}
 
@@ -436,7 +453,10 @@ void LevelEditor::DrawHierarchyPanel()
 		ImGuiManager::Combo("Level", m_SelectedFile, m_FileNames);
 		if (m_SelectedFile != previous) {
 			LoadSelected();
-			if (m_OnLevelChanged) { m_OnLevelChanged(m_SelectedPath); }
+			if (m_OnLevelChanged) {
+				const std::shared_ptr<std::function<void(const std::filesystem::path&)>> level_callback = m_OnLevelChanged;
+				(*level_callback)(m_SelectedPath);
+			}
 		}
 	}
 	else {
@@ -455,7 +475,8 @@ void LevelEditor::DrawHierarchyPanel()
 	ImGui::SameLine();
 	if (m_SelectedFile.empty()) { ImGui::BeginDisabled(); }
 	if (ImGui::Button(IMGUI_JP("上書き保存")) && SaveSelected() && m_OnLevelChanged) {
-		m_OnLevelChanged(m_SelectedPath);
+		const std::shared_ptr<std::function<void(const std::filesystem::path&)>> level_callback = m_OnLevelChanged;
+		(*level_callback)(m_SelectedPath);
 	}
 	if (m_SelectedFile.empty()) { ImGui::EndDisabled(); }
 
@@ -471,7 +492,10 @@ void LevelEditor::DrawHierarchyPanel()
 			if (SaveSelected()) {
 				ScanFiles();
 				std::memset(m_NewFileName, 0, sizeof(m_NewFileName));
-				if (m_OnLevelChanged) { m_OnLevelChanged(m_SelectedPath); }
+				if (m_OnLevelChanged) {
+					const std::shared_ptr<std::function<void(const std::filesystem::path&)>> level_callback = m_OnLevelChanged;
+					(*level_callback)(m_SelectedPath);
+				}
 			}
 		}
 	}

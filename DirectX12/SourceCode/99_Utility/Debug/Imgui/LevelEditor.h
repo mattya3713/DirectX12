@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -132,8 +133,9 @@ private:
 	bool             m_LintRan; // 検証を1度でも実行したか(未実行時は「問題なし」を出さない).
 	LevelLintReport  m_LintReport;        // 最新の検証結果(検証ボタン・保存/読込時に更新).
 
-	std::function<void(const std::filesystem::path&)> m_OnLevelChanged; // レベル確定時のコールバック.
-	std::function<void(const DirectX::XMFLOAT3&)> m_OnFocusRequested; // カメラフォーカス要求時のコールバック.
+	// 通知中の解除・差し替えでも、実行中の通知先を保持する.
+	std::shared_ptr<std::function<void(const std::filesystem::path&)>> m_OnLevelChanged; // レベル確定時のコールバック.
+	std::shared_ptr<std::function<void(const DirectX::XMFLOAT3&)>> m_OnFocusRequested; // カメラフォーカス要求時のコールバック.
 
 	bool m_IsSaveFailed; // 保存失敗の表示.
 
