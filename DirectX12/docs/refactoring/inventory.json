@@ -1658,7 +1658,7 @@
         "LegacyBossJumpOnly"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossJumpOnly",
         "LegacyBossJumpOnly::Frame"
@@ -1668,7 +1668,8 @@
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossJumpOnlyTest passed MSVC /Od and /O2 with /W4 /WX; phase boundaries, landing crossing, and placement covered",
         "BOM and diff check passed; actual collision and rendering not verified",
-        "fe49b660: test conditions and setup calls execute under NDEBUG; Debug/Release passed and injected false condition failed in both."
+        "fe49b660: test conditions and setup calls execute under NDEBUG; Debug/Release passed and injected false condition failed in both.",
+        "2026-11-10: JumpOnly consumer and relocation calls reviewed; existing jump phase and landing test passed Debug and Release. Runtime collision and visuals unverified."
       ],
       "commits": [
         "3f5ca89d",
@@ -7731,14 +7732,15 @@
         "LegacyBossJumpOnly::Frame"
       ],
       "discovery": "Jump frame separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossJumpOnly::Frame"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Field order, defaults and partial aggregate initialization preserved",
-        "BOM and diff check passed; gameplay and linking not verified"
+        "BOM and diff check passed; gameplay and linking not verified",
+        "2026-11-10: JumpOnly consumer and relocation calls reviewed; existing jump phase and landing test passed Debug and Release. Runtime collision and visuals unverified."
       ],
       "commits": [
         "31a750f"
