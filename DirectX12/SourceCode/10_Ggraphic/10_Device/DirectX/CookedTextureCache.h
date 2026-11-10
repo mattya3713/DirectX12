@@ -134,7 +134,6 @@ private:
 	**********************************************************************************/
 	struct HashCloser final
 	{
-		BCRYPT_HASH_HANDLE h;
 		explicit HashCloser(BCRYPT_HASH_HANDLE v) noexcept : h{ v } {}
 		~HashCloser() noexcept
 		{
@@ -146,6 +145,8 @@ private:
 		HashCloser& operator=(const HashCloser&) = delete;
 		HashCloser(HashCloser&&) = delete;
 		HashCloser& operator=(HashCloser&&) = delete;
+
+		BCRYPT_HASH_HANDLE h; // 破棄するハッシュハンドル.
 	};
 
 	/**********************************************************************************
