@@ -25,6 +25,7 @@ int main(int argc, char** argv)
 		file.close();
 		if (file.fail()) { return 3; }
 	}
+	// 初回と再読込でメッシュ・骨格・アニメーションを確認する.
 	XParser parser{};
 	Model::ModelData model{};
 	XSkeleton::SkeletalData skeleton{};
@@ -40,6 +41,7 @@ int main(int argc, char** argv)
 		skeleton.Clips[0].BoneAnimations[0].PositionKeys.size() != 1 ||
 		model.Vertices[0].BoneWeights[0] != 1.0f ||
 		skeleton.Clips[0].BoneAnimations[0].PositionKeys[0].Value.x != 1.0f) { return 5; }
+	// 読み込み失敗時は直前の結果を保持する.
 	try {
 		parser.LoadSkeletal(path + ".missing", model, skeleton);
 		return 6;
@@ -79,6 +81,7 @@ int main(int argc, char** argv)
 	catch (const std::runtime_error&) {
 		if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 15; }
 	}
+	// 不正な個数と座標を拒否する.
 	for (const char* count : { "-1", "4294967296" }) {
 		{
 			std::ofstream file{ invalid_path };
@@ -141,6 +144,7 @@ int main(int argc, char** argv)
 	catch (const std::runtime_error&) {
 		if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 31; }
 	}
+	// 閉じていないアニメーションとフレームを拒否する.
 	for (const char* animation : { "AnimationSet motion {", "AnimationSet motion { Animation { { root }" }) {
 		{
 			std::ofstream file{ invalid_path };
