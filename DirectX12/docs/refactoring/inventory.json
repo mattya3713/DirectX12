@@ -6403,16 +6403,18 @@
         "PlayerDamagedEvent"
       ],
       "discovery": "Combat event separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "PlayerDamagedEvent"
       ],
       "verification": [
+        "2026-11-10: Doxygen aligned; non-comment code unchanged and standalone construction checks passed Debug/Release. Runtime combat unverified.",
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; publishers and subscribers rebuilt",
         "Default and two-argument construction retain victim pointer and contact position",
         "BOM and diff check passed; combat runtime not verified"
       ],
       "commits": [
+        "5e807216",
         "d830177"
       ],
       "exceptions": [
