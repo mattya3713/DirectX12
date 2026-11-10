@@ -39,8 +39,12 @@ public:
 		Z,
 	};
 
+public:
 	LevelEditor();
 	~LevelEditor() = default;
+
+	LevelEditor(const LevelEditor&) = delete;
+	LevelEditor& operator=(const LevelEditor&) = delete;
 
 	// 毎フレーム呼ぶ. ファイル選択・オブジェクト編集・保存/読込を行う. m_bOpenがfalseの間は即returnする.
 	void Draw();
