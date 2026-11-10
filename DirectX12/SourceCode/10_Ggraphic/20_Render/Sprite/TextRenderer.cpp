@@ -2,14 +2,15 @@
 
 #include "SpriteRenderer.h"
 #include "20_Resource/Font/FontLoader.h"
-#include "20_Resource/Font/FontRegistry.h"
 #include "99_Utility/Localization/LocalizationTable.h"
 #include "99_Utility/String/String.h"
+
+#if _DEBUG
+#include "20_Resource/Font/FontRegistry.h"
 #include "99_Utility/Debug/Log/DebugLog.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 #include "99_Utility/Debug/Imgui/DebugConsole.h"
 
-#if _DEBUG
 // デバッグコンソールへフォント切替・情報表示コマンドを登録する(初回Draw時に1度).
 static void RegisterFontDebugCommands()
 {
