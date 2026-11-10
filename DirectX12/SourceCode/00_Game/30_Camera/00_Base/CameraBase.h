@@ -55,16 +55,16 @@ public: // Getter・Setter.
 	// 右方向ベクトルの取得.
 	DirectX::XMFLOAT3 GetRight() const noexcept;
 	/**********************************************************
-	* @brief      : 回転角から前方向と右方向を求める.
-	* @param[out] : Forward 前方向の出力先.
-	* @param[out] : Right   右方向の出力先.
+	* @brief     : 回転角から前方向と右方向を求める.
+	* @param[out]: Forward 前方向の出力先.
+	* @param[out]: Right   右方向の出力先.
 	**********************************************************/
 	void GetBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept;
 
 	/**********************************************************
-	* @brief      : 揺れを含まない移動方向を求める. 方向を作れない場合は両方ともゼロにする.
-	* @param[out] : Forward 前方向の出力先.
-	* @param[out] : Right   右方向の出力先.
+	* @brief     : 揺れを含まない移動方向を求める. 方向を作れない場合は両方ともゼロにする.
+	* @param[out]: Forward 前方向の出力先.
+	* @param[out]: Right   右方向の出力先.
 	**********************************************************/
 	void GetMovementBasis(DirectX::XMFLOAT3& Forward, DirectX::XMFLOAT3& Right) const noexcept;
 

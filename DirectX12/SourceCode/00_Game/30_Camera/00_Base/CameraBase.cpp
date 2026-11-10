@@ -34,9 +34,7 @@ CameraBase::CameraBase()
 }
 
 // 終了.
-CameraBase::~CameraBase()
-{
-}
+CameraBase::~CameraBase() = default;
 
 // ビュー・プロジェクション行列の更新.
 void CameraBase::UpdateViewProjection()
