@@ -18,7 +18,10 @@ void KeyInput::Update()
 	memcpy_s(p_instance->m_OldKeyState, sizeof(p_instance->m_OldKeyState), p_instance->m_NowKeyState, sizeof(p_instance->m_NowKeyState));
 
 	// 入力されているキーを調べる.
-	if (GetKeyboardState(p_instance->m_NowKeyState) == false) { return; }
+	// 失敗時に現在状態を変えないよう、一時バッファへ読み込む.
+	BYTE key_state[KEY_MAX]{};
+	if (GetKeyboardState(key_state) == false) { return; }
+	memcpy_s(p_instance->m_NowKeyState, sizeof(p_instance->m_NowKeyState), key_state, sizeof(key_state));
 }
 
 // キーの押下状態を判定.

@@ -9,7 +9,7 @@ $prefix = @'
 using BYTE = unsigned char;
 BYTE keyboard[256]{};
 bool readOk = true;
-bool GetKeyboardState(BYTE* destination) { if (!readOk) return false; std::memcpy(destination, keyboard, sizeof(keyboard)); return true; }
+bool GetKeyboardState(BYTE* destination) { if (!readOk) { std::memset(destination, 0, sizeof(keyboard)); return false; } std::memcpy(destination, keyboard, sizeof(keyboard)); return true; }
 class KeyInput {
 public:
     KeyInput();
@@ -47,7 +47,7 @@ int main() {
     if (!KeyInput::IsKeyUp(65) || KeyInput::IsKeyPress(65) || !KeyInput::IsKeyPress(66)) return 5;
     readOk = false;
     KeyInput::Update();
-    if (!KeyInput::IsKeyRepeat(66) || KeyInput::IsKeyDown(66)) return 6;
+    if (!KeyInput::IsKeyRepeat(66) || KeyInput::IsKeyDown(66) || !KeyInput::IsKeyPress(66) || KeyInput::IsKeyUp(65)) return 6;
     instance = nullptr;
     KeyInput::Update();
     return KeyInput::IsKeyPress(66) ? 7 : 0;
