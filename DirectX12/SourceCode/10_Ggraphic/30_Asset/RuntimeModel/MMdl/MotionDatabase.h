@@ -22,7 +22,7 @@ public:
 	* @date      : 2026/11/02.
 	* @brief     : 一時刻のモーション特徴量.
 	**********************************************************************************/
-	struct Sample
+	struct Sample final
 	{
 		int Clip = -1;                  // クリップ番号.
 		float Time = 0;                 // クリップ内の時刻(秒).
@@ -34,7 +34,7 @@ public:
 	* @date      : 2026/11/02.
 	* @brief     : 検索対象のアニメーションクリップ.
 	**********************************************************************************/
-	struct Clip
+	struct Clip final
 	{
 		std::string Name; // クリップ名.
 		float End = 0;    // 検索対象の終端(秒).
@@ -86,7 +86,7 @@ public:
 	* @brief     : 検索条件とサンプルの差を計算する.
 	* @param[in] : Row   比較するサンプル.
 	* @param[in] : Query 検索する特徴量.
-	* @return    : 正規化した差の重み付き二乗和.
+	* @return    : float 正規化した差の重み付き二乗和.
 	**********************************************************/
 	float Cost(const Sample& Row, const std::array<float, 32>& Query) const noexcept
 	{
@@ -102,7 +102,7 @@ public:
 	* @brief     : 特徴量が最も近いサンプルを探す.
 	* @param[in] : Query 検索する特徴量.
 	* @param[in] : Idle  待機モーションを探す場合はtrue.
-	* @return    : 該当サンプル. 見つからない場合はnullptr.
+	* @return    : const Sample* 該当サンプル. 見つからない場合はnullptr.
 	*            : 再読込成功・移動・破棄後は使用しない.
 	**********************************************************/
 	const Sample* Search(const std::array<float, 32>& Query, bool Idle) const noexcept
@@ -125,7 +125,7 @@ public:
 	* @brief     : クリップ内で指定時刻に最も近いサンプルを探す.
 	* @param[in] : ClipIndex クリップ番号.
 	* @param[in] : Time      時刻(秒).
-	* @return    : 該当サンプル. 見つからない場合はnullptr.
+	* @return    : const Sample* 該当サンプル. 見つからない場合はnullptr.
 	*            : 再読込成功・移動・破棄後は使用しない.
 	**********************************************************/
 	const Sample* Nearest(int ClipIndex, float Time) const noexcept

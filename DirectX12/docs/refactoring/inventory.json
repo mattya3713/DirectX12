@@ -4380,9 +4380,26 @@
       "discovery": "Reload lifecycle and data initialization reviewed; search behavior and remaining function style require review",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["2026-11-10: Vibe Code proposed lifetime documentation; Codex corrected vector versus element lifetime and verified code unchanged, reload/search tests passed Debug/Release with stub file reader. Runtime unverified.", "Before fix, second load fails because samples accumulate; Debug/Release tests with both stub and real FileManager JsonLoad verify replacement, invalid-data preservation, trajectory, cost, search filtering and invalid query; project Debug/Release ClCompile passed"],
-      "commits": ["7d425943", "subject: モーションデータの再読込を安全化", "subject: モーションデータ構造と初期化を整理", "subject: モーション検索の処理を整理", "subject: モーションデータ読込の検証を整理", "subject: モーション再読込とファイル読込の連携を検証", "subject: 実モーションデータの読込を検証", "subject: 破損したモーションJSONの再読込を検証", "subject: モーションデータのコピーを禁止"],
-      "exceptions": ["Real file reader tested with generated valid JSON, invalid sample count, malformed JSON and actual PlayerMotionDatabase.json; malformed JSON emits expected Debug assertion to stderr; game runtime and full game link unverified", "Sample and Clip keep aggregate defaults; successful reload invalidates pointers to old samples"]
+      "verification": [
+        "2026-11-10: Vibe Code proposed lifetime documentation; Codex corrected vector versus element lifetime and verified code unchanged, reload/search tests passed Debug/Release with stub file reader. Runtime unverified.",
+        "Before fix, second load fails because samples accumulate; Debug/Release tests with both stub and real FileManager JsonLoad verify replacement, invalid-data preservation, trajectory, cost, search filtering and invalid query; project Debug/Release ClCompile passed",
+        "Marked Clip and Sample final without changing aggregate defaults; documented search return types. Existing reload/search test with stub JSON reader passed Debug and isolated Debug/Release ClCompile passed; game runtime unverified."
+      ],
+      "commits": [
+        "7d425943",
+        "subject: モーションデータの再読込を安全化",
+        "subject: モーションデータ構造と初期化を整理",
+        "subject: モーション検索の処理を整理",
+        "subject: モーションデータ読込の検証を整理",
+        "subject: モーション再読込とファイル読込の連携を検証",
+        "subject: 実モーションデータの読込を検証",
+        "subject: 破損したモーションJSONの再読込を検証",
+        "subject: モーションデータのコピーを禁止"
+      ],
+      "exceptions": [
+        "Real file reader tested with generated valid JSON, invalid sample count, malformed JSON and actual PlayerMotionDatabase.json; malformed JSON emits expected Debug assertion to stderr; game runtime and full game link unverified",
+        "Sample and Clip keep aggregate defaults; successful reload invalidates pointers to old samples"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/StopSoleSelection.h",
