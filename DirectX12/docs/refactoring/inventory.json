@@ -2746,6 +2746,7 @@
         "VirtualPad"
       ],
       "verification": [
+        "2026-11-10: trigger threshold consolidated with source equivalence after constant substitution. Replay test passed Debug and Release with NOMINMAX; script without NOMINMAX fails compiling XInput.cpp. Hardware trigger and game not tested.",
         "Reviewed replay state and binding-map callers; documented replay members and removed inaccurate claim that direct external map access currently exists. Header code unchanged.",
         "Moved constructor declarations after public types and removed unused private coyote timer; real VirtualPad replay CPU test passed. Aggregate input defaults preserved.",
         "Member initialization moved to constructor in declaration order; defaults and aggregate input bindings preserved",
@@ -2756,6 +2757,7 @@
         "Axis clamping avoids Windows min/max macro collision; standalone replay test passed without NOMINMAX; Debug/Release x64 ClCompile passed"
       ],
       "commits": [
+        "6044cd21",
         "subject: refactor: 仮想パッドの初期化を明示",
         "subject: docs: 仮想パッドの入力判定を明記"
       ],
