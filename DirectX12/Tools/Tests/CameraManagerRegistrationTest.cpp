@@ -30,6 +30,15 @@ int main()
 	static_assert(std::is_nothrow_copy_assignable_v<DirectX::XMFLOAT3>);
 	static_assert(noexcept(std::declval<TestCamera&>().SetPosition(std::declval<const DirectX::XMFLOAT3&>())));
 	static_assert(noexcept(std::declval<TestCamera&>().SetLook(std::declval<const DirectX::XMFLOAT3&>())));
+	// 使用中の登録を差し替えた後、名前だけが残らない.
+	CameraManager replaced_manager{};
+	replaced_manager.Register("active", std::make_unique<TestCamera>());
+	replaced_manager.SetActive("active");
+	replaced_manager.Register("active", std::make_unique<TestCamera>());
+	if (replaced_manager.GetActive() || !replaced_manager.GetActiveName().empty()) { return 12; }
+	replaced_manager.SetActive("active");
+	if (replaced_manager.GetActive() != replaced_manager.Find("active") || replaced_manager.GetActiveName() != "active") { return 13; }
+
 	CameraManager manager{};
 	auto camera = std::make_unique<TestCamera>();
 	CameraBase* original = camera.get();
@@ -72,6 +81,12 @@ int main()
 	manager.PlayOneShot("shot", { frame });
 	manager.Update();
 	if (manager.GetActive() != return_to) { return 6; }
+	// 現在の名前への参照を渡して同じ演出を再開しても、名前が壊れない.
+	manager.PlayOneShot("alias", { frame });
+	manager.PlayOneShot(manager.GetActiveName(), { frame });
+	if (manager.GetActiveName() != "alias") { return 14; }
+	manager.Update();
+	if (manager.GetActive() != return_to) { return 15; }
 	CameraManager empty_manager{};
 	empty_manager.PlayOneShot("shot", { frame });
 	empty_manager.PlayOneShot("shot", { frame });

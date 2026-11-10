@@ -28,6 +28,7 @@ void CameraManager::Register(std::string_view Name, std::unique_ptr<CameraBase> 
 	if (it != m_Cameras.end() && m_pActiveCamera == it->second.get()) {
 		m_pActiveCamera->OnDeactivated();
 		m_pActiveCamera = nullptr;
+		m_ActiveName.clear();
 	}
 
 	m_Cameras.insert_or_assign(key, std::move(upCamera));
@@ -74,6 +75,7 @@ void CameraManager::Update()
 // 演出カメラの再生.
 void CameraManager::PlayOneShot(std::string_view Name, std::vector<CameraKeyframe> Keyframes, bool IsRelativeToFirst)
 {
+	const std::string name{ Name };
 	// 戻り先はこの時点でアクティブだったカメラの名前(KeyframeCamera再生後に自動で戻す).
 	std::optional<std::string> return_to{};
 	if (m_pActiveCamera) {
@@ -83,7 +85,7 @@ void CameraManager::PlayOneShot(std::string_view Name, std::vector<CameraKeyfram
 		for (size_t i{}; current && i <= m_OneShotReturns.size(); ++i) {
 			const auto it{ m_OneShotReturns.find(*current) };
 			if (it == m_OneShotReturns.end()) { break; }
-			if (*current == Name) {
+			if (*current == name) {
 				return_to = it->second;
 				break;
 			}
@@ -92,7 +94,7 @@ void CameraManager::PlayOneShot(std::string_view Name, std::vector<CameraKeyfram
 	}
 
 	auto up_camera = std::make_unique<KeyframeCamera>(std::move(Keyframes), IsRelativeToFirst, [this, return_to] { if (return_to) { SetActive(*return_to); } });
-	Register(Name, std::move(up_camera));
-	m_OneShotReturns[std::string(Name)] = std::move(return_to);
-	SetActive(Name);
+	Register(name, std::move(up_camera));
+	m_OneShotReturns[name] = std::move(return_to);
+	SetActive(name);
 }
