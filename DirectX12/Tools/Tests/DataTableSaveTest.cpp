@@ -29,5 +29,14 @@ int wmain(int argc, wchar_t** argv)
 	if (table.Save(directory) || !table.Save(output)) { return 3; }
 	DataTable<TestRecord> loaded{};
 	if (!loaded.Load(output) || !loaded.Find("one") || loaded.Find("one")->Value != 7) { return 4; }
+
+	// 変換に失敗しても保存済みのファイルは残る.
+	table.Set(std::string(1, static_cast<char>(0xff)), TestRecord{ 9 });
+	bool threw{ false };
+	try { (void)table.Save(output); }
+	catch (const nlohmann::json::exception&) { threw = true; }
+	if (!threw) { return 5; }
+	DataTable<TestRecord> reloaded{};
+	if (!reloaded.Load(output) || !reloaded.Find("one") || reloaded.Find("one")->Value != 7) { return 6; }
 	return 0;
 }

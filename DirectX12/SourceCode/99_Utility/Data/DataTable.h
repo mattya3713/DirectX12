@@ -62,9 +62,12 @@ public:
 			array.push_back(std::move(entry));
 		}
 
+		// 保存先を開く前に変換し、変換例外時に既存ファイルを切り詰めない.
+		const std::string text{ array.dump(2) };
+
 		std::ofstream file{ Path };
 		if (!file) { return false; }
-		file << array.dump(2);
+		file << text;
 		file.close();
 		return !file.fail();
 	}
