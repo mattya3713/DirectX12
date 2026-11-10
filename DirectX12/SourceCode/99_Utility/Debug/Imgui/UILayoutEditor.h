@@ -18,6 +18,12 @@ public:
 	UILayoutEditor();
 	~UILayoutEditor() = default;
 
+	// 履歴が保持する編集対象のアドレスを固定する.
+	UILayoutEditor(const UILayoutEditor&) = delete;
+	UILayoutEditor& operator=(const UILayoutEditor&) = delete;
+	UILayoutEditor(UILayoutEditor&&) = delete;
+	UILayoutEditor& operator=(UILayoutEditor&&) = delete;
+
 	// 毎フレーム呼ぶ. レイアウト編集・プレビュー・保存/読込を行う.
 	void Draw();
 
