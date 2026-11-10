@@ -28,8 +28,9 @@ public:
 public:
 	RagdollComponent() noexcept;
 
-	// 定義の設定(非所有. 生存期間は呼び出し側で管理する).
+	// 定義の設定(非所有. 参照中の生存期間は呼び出し側で管理する).
 	const RagdollDefinition* GetDefinition() const noexcept { return m_pDefinition; }
+	// 有効中の設定変更は受け付けない.
 	void SetDefinition(const RagdollDefinition* pDefinition);
 
 	// アニメーション姿勢(ボーンワールド位置)を受け取り、物理姿勢へ引き継いで活性化する.
@@ -71,9 +72,9 @@ private:
 	void SolveConstraints();
 
 private:
-	const RagdollDefinition* m_pDefinition;   // 定義(非所有).
-	eState                   m_State;         // 活性状態.
-	std::vector<BodyState>   m_Bodies;        // Definition.Bonesと同じ順序.
-	std::vector<float>       m_RestLengths;   // 親子間の静止距離(Activate時に記録).
-	std::vector<int>         m_ParentIndices; // 活性化時の親ボーン番号.
+	const RagdollDefinition* m_pDefinition; // 定義(非所有).
+	eState m_State;                        // 活性状態.
+	std::vector<BodyState> m_Bodies;        // Definition.Bonesと同じ順序.
+	std::vector<float>     m_RestLengths;   // 親子間の静止距離(Activate時に記録).
+	std::vector<int>       m_ParentIndices; // 活性化時の親ボーン番号.
 };
