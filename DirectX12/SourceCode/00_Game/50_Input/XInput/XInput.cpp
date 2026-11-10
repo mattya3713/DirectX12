@@ -302,8 +302,8 @@ const bool XInput::IsConnect() const noexcept
 
 bool XInput::SetVibration(WORD LeftMotorSpd, WORD RightMotorSpd)
 {
-	m_Vibration.wLeftMotorSpeed  = std::clamp(LeftMotorSpd, VIBRATION_MIN, VIBRATION_MAX);
-	m_Vibration.wRightMotorSpeed = std::clamp(RightMotorSpd, VIBRATION_MIN, VIBRATION_MAX);
+	m_Vibration.wLeftMotorSpeed  = LeftMotorSpd;
+	m_Vibration.wRightMotorSpeed = RightMotorSpd;
 
 	// 振動設定があった場合フラグをtrueにする.
 	if ((LeftMotorSpd != 0) || (RightMotorSpd != 0))
