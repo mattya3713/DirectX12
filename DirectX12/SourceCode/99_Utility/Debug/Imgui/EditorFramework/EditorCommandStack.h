@@ -18,9 +18,11 @@ public:
 	EditorCommandStack()
 		: m_UndoStack {}
 		, m_RedoStack {}
+		, m_InOperation { false }
 	{
 	}
 
+	// 同一スタックへの操作中の再入はlogic_errorで拒否する.
 	// コマンドをExecuteしてUndoスタックへ積む(Redoスタックはクリアされる).
 	void Execute(std::unique_ptr<IEditorCommand> Command);
 
@@ -47,4 +49,5 @@ public:
 private:
 	std::vector<std::unique_ptr<IEditorCommand>>	m_UndoStack; // 過去に実行したコマンド(末尾=最新).
 	std::vector<std::unique_ptr<IEditorCommand>>	m_RedoStack; // Undo済みコマンド(末尾=直近に取消したもの).
+	bool m_InOperation; // 操作中の再入防止.
 };

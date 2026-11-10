@@ -15,11 +15,39 @@ namespace
 		const std::size_t next{ capacity == 0 ? 1 : (capacity > maximum / 2 ? maximum : capacity * 2) };
 		Stack.reserve(next);
 	}
+
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/10.
+	* @brief     : 履歴の操作中フラグを管理する.
+	* @pattern   : RAII.
+	**********************************************************************************/
+	class OperationGuard final
+	{
+	public:
+		// 同じ履歴への再入を拒否する.
+		explicit OperationGuard(bool& InOperation)
+			: m_InOperation { InOperation }
+		{
+			if (m_InOperation) { throw std::logic_error("EditorCommandStack operation reentry is not supported"); }
+			m_InOperation = true;
+		}
+
+		~OperationGuard() noexcept { m_InOperation = false; }
+
+		OperationGuard(const OperationGuard&) = delete;
+		OperationGuard& operator=(const OperationGuard&) = delete;
+
+	private:
+		bool&	m_InOperation;
+	};
 }
 
 // コマンドをExecuteしてUndoスタックへ積む.
 void EditorCommandStack::Execute(std::unique_ptr<IEditorCommand> Command)
 {
+	OperationGuard guard{ m_InOperation };
+
 	if (!Command) { return; }
 
 	EnsureCapacity(m_UndoStack);
@@ -31,6 +59,8 @@ void EditorCommandStack::Execute(std::unique_ptr<IEditorCommand> Command)
 // 直前の操作を取り消す.
 bool EditorCommandStack::Undo()
 {
+	OperationGuard guard{ m_InOperation };
+
 	if (m_UndoStack.empty()) { return false; }
 
 	EnsureCapacity(m_RedoStack);
@@ -44,6 +74,8 @@ bool EditorCommandStack::Undo()
 // 取り消した操作をやり直す.
 bool EditorCommandStack::Redo()
 {
+	OperationGuard guard{ m_InOperation };
+
 	if (m_RedoStack.empty()) { return false; }
 
 	EnsureCapacity(m_UndoStack);
@@ -81,6 +113,8 @@ void EditorCommandStack::HandleShortcuts()
 // スタックを空にする.
 void EditorCommandStack::Clear()
 {
+	OperationGuard guard{ m_InOperation };
+
 	m_UndoStack.clear();
 	m_RedoStack.clear();
 }
