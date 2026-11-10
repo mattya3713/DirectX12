@@ -34,5 +34,11 @@ int main()
 		loader.Shutdown();
 		if (MmdlResource::Parses.load() != before + 2 || restart->GetState() != eModelLoadState::CpuParsed) { return 4; }
 	}
+	AsyncModelLoader idle{};
+	for (int iteration{}; iteration < 1000; ++iteration)
+	{
+		if (!idle.Initialize()) { return 5; }
+		idle.Shutdown();
+	}
 	return 0;
 }

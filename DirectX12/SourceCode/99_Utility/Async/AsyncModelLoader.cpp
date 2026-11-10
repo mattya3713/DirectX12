@@ -57,7 +57,11 @@ void AsyncModelLoader::Shutdown()
 {
 	if (!m_Worker.joinable()) { return; }
 
-	m_IsShutdown.store(true);
+	{
+		// 待機条件と同じロックで終了を通知する.
+		std::lock_guard<std::mutex> lock(m_QueueMutex);
+		m_IsShutdown.store(true);
+	}
 	m_QueueCv.notify_all();
 	m_Worker.join();
 }
