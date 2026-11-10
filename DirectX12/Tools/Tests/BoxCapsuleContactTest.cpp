@@ -2,6 +2,7 @@
 #include "00_Game/40_Collision/00_Capsule/CapsuleCollider.h"
 #include "00_Game/40_Collision/00_Core/CollisionMath.h"
 #include "99_Utility/Transform/Transform.h"
+#include <cmath>
 
 int main()
 {
@@ -22,5 +23,28 @@ int main()
     if (!CollisionMath::TestBoxVsCapsule(box, capsule).IsHit) { return 4; }
     capsule_transform.Position = { 1.4f, 0.0f, 0.0f };
     if (!CollisionMath::TestBoxVsCapsule(box, capsule).IsHit) { return 5; }
+
+    // Yaw回転後も箱の軸が直交し、単位長を保つ.
+    box_transform.Rotation.y = DirectX::XM_PIDIV2;
+    const auto axis_x{ box.GetLocalAxisX() };
+    const auto axis_z{ box.GetLocalAxisZ() };
+    if (std::fabs(DirectX::XMVectorGetX(axis_x)) > 1e-5f ||
+        std::fabs(DirectX::XMVectorGetZ(axis_x) + 1.0f) > 1e-5f ||
+        std::fabs(DirectX::XMVectorGetX(axis_z) - 1.0f) > 1e-5f ||
+        std::fabs(DirectX::XMVectorGetZ(axis_z)) > 1e-5f) { return 6; }
+    if (std::fabs(DirectX::XMVectorGetX(DirectX::XMVector3Dot(axis_x, axis_z))) > 1e-5f) { return 7; }
+
+    // 長方形の長辺が回転後のZ方向にも接触する.
+    box.SetSize({ 4.0f, 2.0f, 2.0f });
+    capsule_transform.Position = { 0.0f, 0.0f, 2.4f };
+    if (!CollisionMath::TestBoxVsCapsule(box, capsule).IsHit) { return 10; }
+    capsule_transform.Position.z = 2.6f;
+    if (CollisionMath::TestBoxVsCapsule(box, capsule).IsHit) { return 11; }
+    box.SetSize({ 2.0f, 2.0f, 2.0f });
+
+    // 外接球半径は箱の半対角線と位置オフセットの長さを含む.
+    if (std::fabs(box.GetBoundRadius() - std::sqrt(3.0f)) > 1e-5f) { return 8; }
+    box.SetPositionOffset({ 3.0f, 0.0f, 4.0f });
+    if (std::fabs(box.GetBoundRadius() - (std::sqrt(3.0f) + 5.0f)) > 1e-5f) { return 9; }
     return 0;
 }

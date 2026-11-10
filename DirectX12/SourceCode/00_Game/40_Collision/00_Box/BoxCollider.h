@@ -12,6 +12,7 @@
 class BoxCollider final : public ColliderBase
 {
 public:
+	// 持ち主のTransformを非所有参照する. null不可で、この判定より長く保持する.
 	explicit BoxCollider(const Transform* pOwnerTransform) noexcept;
 	~BoxCollider() override = default;
 
