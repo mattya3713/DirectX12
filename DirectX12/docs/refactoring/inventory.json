@@ -4882,7 +4882,7 @@
         "AssetManager"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "AssetManager<T>"
       ],
@@ -4894,7 +4894,8 @@
         "Author corrected to mattya3713, existing 2026/08/23 date retained; two-argument methods document all arguments and Load return; no unsupported pattern claimed",
         "Debug/Release probes rechecked normalized paths, shared references, unload and expired cleanup; ClCompile passed",
         "UTF-8 BOM verified; git diff --check passed; full game link/runtime not verified",
-        "3015207d: CPU-only tests of normalized paths, loader calls, weak expiry, unload lifetime, null and throwing loader passed Debug/Release."
+        "3015207d: CPU-only tests of normalized paths, loader calls, weak expiry, unload lifetime, null and throwing loader passed Debug/Release.",
+        "Reviewed the weak cache and MMdlActor cache caller. Existing AssetManagerTest passed Debug and Release: normalized path reuse, unload lifetime, expiration, null and throwing loader, and retry. GPU loading and concurrent access remain untested."
       ],
       "commits": [
         "11d056d",
