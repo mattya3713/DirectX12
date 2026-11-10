@@ -105,7 +105,20 @@ public:
 	**********************************************************/
 	void Set(const std::string& Key, const T& Value)
 	{
-		m_Entries[Key] = Value;
+		// 新規項目への代入に失敗したら挿入を取り消す.
+		const auto [it, inserted]{ m_Entries.try_emplace(Key) };
+		if (!inserted)
+		{
+			it->second = Value;
+			return;
+		}
+		try {
+			it->second = Value;
+		}
+		catch (...) {
+			m_Entries.erase(it);
+			throw;
+		}
 	}
 
 	// キーに対応するデータを削除.
