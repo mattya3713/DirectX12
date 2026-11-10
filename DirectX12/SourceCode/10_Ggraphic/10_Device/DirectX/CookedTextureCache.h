@@ -49,7 +49,6 @@ private:
 	**********************************************************************************/
 	struct FileCloser final
 	{
-		HANDLE h;
 		explicit FileCloser(HANDLE v) noexcept : h{ v } {}
 		~FileCloser() noexcept
 		{
@@ -61,6 +60,8 @@ private:
 		FileCloser& operator=(const FileCloser&) = delete;
 		FileCloser(FileCloser&&) = delete;
 		FileCloser& operator=(FileCloser&&) = delete;
+
+		HANDLE h; // 閉じるファイルハンドル.
 	};
 
 	// 所有する一時ファイルだけを消す.先に閉じてから消す.
