@@ -2666,13 +2666,17 @@
         "Standalone header without PCH /std:c++20 /W3 /WX passed",
         "Existing date/author and final/explicit retained; Visitor double dispatch confirmed; inherited copying prohibition retained",
         "SIMD ref outputs and computed pose values retained; no references to temporary values introduced",
-        "UTF-8 BOM on all 14 touched C++ files and diff --check passed; full game link/runtime not verified"
+        "UTF-8 BOM on all 14 touched C++ files and diff --check passed; full game link/runtime not verified",
+        "b00d4cad/cc54f663/d66b9013: comment alignment and final on two trace aggregates; isolated box-capsule test passed Debug and dependent ClCompile passed Debug/Release. Gameplay collision unverified."
       ],
-      "commits": ["5194a27f",
-        "188ad1d"
+      "commits": [
+        "5194a27f",
+        "188ad1d",
+        "b00d4cad",
+        "cc54f663",
+        "d66b9013"
       ],
       "exceptions": [
-        "Pose/SegmentSample definitions and aggregate defaults unchanged; separate pending data-unit review preserves initialization contract",
         "CanReceiveSweep retained as a computed permission query rather than direct bool member getter",
         "Original collision dispatch exception contracts retained pending CollisionMath review",
         "CPU probe is bounded evidence, not exhaustive collision correctness or game visual QA"
@@ -6755,7 +6759,7 @@
         "CapsuleCollider::SegmentSample"
       ],
       "discovery": "Nested aggregate trace data separated from CapsuleCollider class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "CapsuleCollider::Pose",
         "CapsuleCollider::SegmentSample"
@@ -6763,10 +6767,14 @@
       "verification": [
         "Aggregate declarations/defaults unchanged during owning class refactor",
         "Comment and whitespace-only diff checked; member names, order, defaults and aggregate status preserved",
-        "Creation date taken from 2370ed4 introduction; owner class CPU differential probe recorded in 188ad1d"
+        "Creation date taken from 2370ed4 introduction; owner class CPU differential probe recorded in 188ad1d",
+        "b00d4cad/cc54f663/d66b9013: comment alignment and final on two trace aggregates; isolated box-capsule test passed Debug and dependent ClCompile passed Debug/Release. Gameplay collision unverified."
       ],
       "commits": [
-        "subject: docs: カプセル判定の軌跡データを整理"
+        "subject: docs: カプセル判定の軌跡データを整理",
+        "b00d4cad",
+        "cc54f663",
+        "d66b9013"
       ],
       "exceptions": [
         "Aggregate member initializers retained for brace initialization and frame fraction default",
