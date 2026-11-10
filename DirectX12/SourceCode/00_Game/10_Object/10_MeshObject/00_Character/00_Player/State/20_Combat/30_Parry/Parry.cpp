@@ -26,6 +26,47 @@ namespace {
 	constexpr float PARRY_SUCCESS_SPEED = 2.3f;
 	constexpr float PARRY_RELEASE_START_SECONDS = 2.926f;
 	constexpr float PARRY_RELEASE_SECONDS = 1.0f / 60.0f; // 旧60FPSの離脱1フレームを基準にする.
+
+	/**********************************************************
+	* @brief     : パリィ成立位置へ斬撃パーティクルを生成する.
+	* @param[in] : Particles 描画先のパーティクルシステム.
+	* @param[in] : Player_   パリィしたプレイヤー.
+	* @param[in] : Info      攻撃との接触情報.
+	**********************************************************/
+	void SpawnParrySlashParticles(ParticleSystem& Particles, Player& Player_, const CollisionInfo& Info)
+	{
+		const DirectX::XMFLOAT4 body_sphere = Player_.GetBodyFramingSphere();
+		DirectX::XMFLOAT3 center = Info.ContactPoint;
+		// 近似接点が体内へ埋まるため、上半身のカメラ側へ寄せる.
+		center.y = (std::max)(center.y, body_sphere.y + body_sphere.w * 0.5f);
+		const DirectX::XMFLOAT3& rotation = Player_.GetTransform().Rotation;
+		const DirectX::XMMATRIX rotation_matrix = DirectX::XMMatrixRotationRollPitchYawFromVector(DirectX::XMLoadFloat3(&rotation));
+		DirectX::XMFLOAT3 normal{};
+		DirectX::XMStoreFloat3(&normal, DirectX::XMVector3TransformNormal(
+			DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f), rotation_matrix));
+		if (const CameraManager* cp_cameras = ServiceLocator::Get<CameraManager>()) {
+			if (const CameraBase* cp_camera = cp_cameras->GetActive()) {
+				const DirectX::XMFLOAT3& camera_pos = cp_camera->GetPosition();
+				const DirectX::XMFLOAT3 to_camera{ camera_pos.x - center.x, camera_pos.y - center.y, camera_pos.z - center.z };
+				const float length_sq = to_camera.x * to_camera.x + to_camera.y * to_camera.y + to_camera.z * to_camera.z;
+				if (std::isfinite(to_camera.x) && std::isfinite(to_camera.y) && std::isfinite(to_camera.z) &&
+					std::isfinite(length_sq) && length_sq > 1e-6f) {
+					const float inv_length = 1.0f / std::sqrt(length_sq);
+					normal = { to_camera.x * inv_length, to_camera.y * inv_length, to_camera.z * inv_length };
+				}
+			}
+		}
+		const float surface_offset = body_sphere.w * 0.5f;
+		center.x += normal.x * surface_offset;
+		center.y += normal.y * surface_offset;
+		center.z += normal.z * surface_offset;
+		const float radius = body_sphere.w * 0.25f;
+		const float width = radius * 0.15f;
+		const float rolls[] = { 0.0f, DirectX::XM_PI / 3.0f, -DirectX::XM_PI / 3.0f };
+		for (const float roll : rolls) {
+			Particles.SpawnSlash(center, normal, roll, radius, width, { 1.0f, 0.92f, 0.7f, 1.0f }, 0.12f);
+		}
+	}
 }
 
 namespace PlayerState {
@@ -108,38 +149,7 @@ void Parry::Update()
 				if (GetPlayer()->HasParryReactionTarget()) {
 					GetPlayer()->AddUltValue(100.0f * GetPlayer()->ComboMultiplier(), PlayerAccess::ComboEconomyKey{});
 					if (ParticleSystem* p_particles = ServiceLocator::Get<ParticleSystem>()) {
-						const DirectX::XMFLOAT4 body_sphere = GetPlayer()->GetBodyFramingSphere();
-						DirectX::XMFLOAT3 center = info.ContactPoint;
-						// 近似接点が体内へ埋まるため、上半身のカメラ側へ寄せる.
-						center.y = (std::max)(center.y, body_sphere.y + body_sphere.w * 0.5f);
-						const DirectX::XMFLOAT3& rotation = GetPlayer()->GetTransform().Rotation;
-						const DirectX::XMMATRIX rotation_matrix = DirectX::XMMatrixRotationRollPitchYawFromVector(DirectX::XMLoadFloat3(&rotation));
-						DirectX::XMFLOAT3 normal{};
-						DirectX::XMStoreFloat3(&normal, DirectX::XMVector3TransformNormal(
-							DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f), rotation_matrix));
-						if (const CameraManager* cp_cameras = ServiceLocator::Get<CameraManager>()) {
-							if (const CameraBase* cp_camera = cp_cameras->GetActive()) {
-								const DirectX::XMFLOAT3& camera_pos = cp_camera->GetPosition();
-								const DirectX::XMFLOAT3 to_camera{
-									camera_pos.x - center.x, camera_pos.y - center.y, camera_pos.z - center.z };
-								const float length_sq = to_camera.x * to_camera.x + to_camera.y * to_camera.y + to_camera.z * to_camera.z;
-								if (std::isfinite(to_camera.x) && std::isfinite(to_camera.y) && std::isfinite(to_camera.z) &&
-									std::isfinite(length_sq) && length_sq > 1e-6f) {
-									const float inv_length = 1.0f / std::sqrt(length_sq);
-									normal = { to_camera.x * inv_length, to_camera.y * inv_length, to_camera.z * inv_length };
-								}
-							}
-						}
-						const float surface_offset = body_sphere.w * 0.5f;
-						center.x += normal.x * surface_offset;
-						center.y += normal.y * surface_offset;
-						center.z += normal.z * surface_offset;
-						const float radius = body_sphere.w * 0.25f;
-						const float width = radius * 0.15f;
-						const float rolls[] = { 0.0f, DirectX::XM_PI / 3.0f, -DirectX::XM_PI / 3.0f };
-						for (const float roll : rolls) {
-							p_particles->SpawnSlash(center, normal, roll, radius, width, { 1.0f, 0.92f, 0.7f, 1.0f }, 0.12f);
-						}
+						SpawnParrySlashParticles(*p_particles, *GetPlayer(), info);
 					}
 				}
 			}
