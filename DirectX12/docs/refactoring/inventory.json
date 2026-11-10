@@ -2261,16 +2261,19 @@
         "ThirdPersonCamera"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "ThirdPersonCamera"
       ],
       "verification": [
         "Reviewed target following, cursor handling and MainScene callers; retained settings restore behavior and moved mouse speed default to constructor",
         "Debug/Release x64 ClCompile succeeded without reported warnings; no full link, runtime or cursor input test",
-        "2026-11-10: cursor focus and follow-target implementation reviewed; behavior kept unchanged. Declaration/definition ordering remains for review."
+        "2026-11-10: cursor focus and follow-target implementation reviewed; behavior kept unchanged. Declaration/definition ordering remains for review.",
+        "ac46c059: definitions ordered to match header; eight method signatures/bodies and debug static definition match before; Debug/Release ClCompile passed. Visual runtime unverified."
       ],
-      "commits": [],
+      "commits": [
+        "ac46c059"
+      ],
       "exceptions": [
         "Invalid target, settings values and delta time not yet tested; actual camera motion and cursor interaction not verified"
       ]
