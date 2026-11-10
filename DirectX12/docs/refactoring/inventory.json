@@ -4949,11 +4949,16 @@
       ],
       "verification": [
         "Reviewed execute, undo, redo, keyboard handling and timeline/UI/tree command callers; explicit stack initialization and comment updated",
-        "Debug/Release x64 ClCompile succeeded without reported warnings; BOM and diff checked; interactive editor and exception handling not tested"
+        "Debug/Release x64 ClCompile succeeded without reported warnings; BOM and diff checked; interactive editor and exception handling not tested",
+        "Exception test e24216de: throws before command mutation retain history and support retry for Execute, Undo, Redo in Debug/Release; allocation-before-operation behavior added in 6fe6c441."
       ],
-      "commits": [],
+      "commits": [
+        "6fe6c441",
+        "e24216de"
+      ],
       "exceptions": [
-        "Command exceptions or allocation failure after an operation can leave data and history out of sync; recovery semantics require targeted tests; interactive editor not verified"
+        "Commands that throw after partial data changes can leave data and history inconsistent; rollback depends on command implementation.",
+        "Same-stack reentrancy during a command can invalidate history or destroy the active command; not reproduced or fixed. Interactive editor unverified."
       ]
     },
     {
