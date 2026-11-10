@@ -11,6 +11,7 @@ namespace MathExpansion
 {
     /**********************************************************
     * @brief     : 浮動小数点数を絶対誤差で比較する.
+    *            : 許容誤差が有限なら、NaNや無限大は一致しない.
     * @param[in] : a       比較する値.
     * @param[in] : b       比較する値.
     * @param[in] : epsilon 許容誤差.
@@ -112,7 +113,7 @@ namespace MathExpansion
 * @brief     : 成分ごとに加算する.
 * @param[in,out]: lhs 左辺.
 * @param[in]    : rhs 右辺.
-* @return    : 更新後の左辺.
+* @return       : 更新後の左辺.
 **********************************************************/
 constexpr DirectX::XMFLOAT3& operator+=(DirectX::XMFLOAT3& lhs, const DirectX::XMFLOAT3& rhs) noexcept
 {
@@ -124,7 +125,7 @@ constexpr DirectX::XMFLOAT3& operator+=(DirectX::XMFLOAT3& lhs, const DirectX::X
 * @brief     : 成分ごとに減算する.
 * @param[in,out]: lhs 左辺.
 * @param[in]    : rhs 右辺.
-* @return    : 更新後の左辺.
+* @return       : 更新後の左辺.
 **********************************************************/
 constexpr DirectX::XMFLOAT3& operator-=(DirectX::XMFLOAT3& lhs, const DirectX::XMFLOAT3& rhs) noexcept
 {
@@ -136,7 +137,7 @@ constexpr DirectX::XMFLOAT3& operator-=(DirectX::XMFLOAT3& lhs, const DirectX::X
 * @brief     : 成分ごとに乗算する.
 * @param[in,out]: lhs 左辺.
 * @param[in]    : rhs 右辺.
-* @return    : 更新後の左辺.
+* @return       : 更新後の左辺.
 **********************************************************/
 constexpr DirectX::XMFLOAT3& operator*=(DirectX::XMFLOAT3& lhs, const DirectX::XMFLOAT3& rhs) noexcept
 {
@@ -148,7 +149,7 @@ constexpr DirectX::XMFLOAT3& operator*=(DirectX::XMFLOAT3& lhs, const DirectX::X
 * @brief     : 各成分にスカラーを掛ける.
 * @param[in,out]: lhs    左辺.
 * @param[in]    : scalar スカラー.
-* @return    : 更新後の左辺.
+* @return       : 更新後の左辺.
 **********************************************************/
 constexpr DirectX::XMFLOAT3& operator*=(DirectX::XMFLOAT3& lhs, const float scalar) noexcept
 {
@@ -160,7 +161,7 @@ constexpr DirectX::XMFLOAT3& operator*=(DirectX::XMFLOAT3& lhs, const float scal
 * @brief     : 各成分をスカラーで割る.
 * @param[in,out]: lhs    左辺.
 * @param[in]    : scalar スカラー.
-* @return    : 更新後の左辺.
+* @return       : 更新後の左辺.
 **********************************************************/
 constexpr DirectX::XMFLOAT3& operator/=(DirectX::XMFLOAT3& lhs, const float scalar) noexcept
 {
