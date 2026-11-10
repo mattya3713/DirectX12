@@ -3106,18 +3106,45 @@
       "status": "in_progress",
       "reviewed_classes": [
         "DirectX12::AdditionalMaterial",
-        "DirectX12::MaterialForHlsl"
+        "DirectX12::MaterialForHlsl",
+        "DirectX12::Material"
       ],
       "verification": [
         "AdditionalMaterial only: defaults and member offsets matched old/new Debug/Release; dependent x64 ClCompile passed both. GPU runtime and full link unverified.",
-        "MaterialForHlsl: old/new size, offsets and defaults match in Debug/Release; dependent x64 ClCompile passed both. HLSL compatibility and GPU runtime not verified."
+        "MaterialForHlsl: old/new size, offsets and defaults match in Debug/Release; dependent x64 ClCompile passed both. HLSL compatibility and GPU runtime not verified.",
+        "Material: old/new size and sampled defaults match in Debug/Release; dependent x64 ClCompile passed both. GPU runtime not verified."
       ],
       "commits": [
         "b3cc847b",
-        "500c664b"
+        "500c664b",
+        "92832550"
       ],
       "exceptions": [
         "Other DirectX12 types and GPU lifetime paths remain unreviewed."
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.h#Material",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.h"
+      ],
+      "declarations": [
+        "DirectX12::Material"
+      ],
+      "discovery": "Nested combined material data separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "DirectX12::Material"
+      ],
+      "verification": [
+        "Vibe Code proposed declaration cleanup; Codex verified old/new size and sampled defaults Debug/Release and compiled dependents both."
+      ],
+      "commits": [
+        "92832550"
+      ],
+      "exceptions": [
+        "final prevents subclassing; no in-repository derived type found",
+        "GPU runtime and full game link not tested"
       ]
     },
     {
