@@ -3502,7 +3502,8 @@
         "Nearly parallel segment distance: crossing, offset crossing and parallel cases pass in Debug and Release; Debug and Release ClCompile passed. Runtime and visuals not verified.",
         "Small-radius clearance tolerance no longer exceeds radius squared; actual geometry test reproduces prior overlap miss and checks overlap/tangency in Debug/Release; Debug/Release ClCompile passed",
         "Reviewed Build and static clearance entry; hoisted segment teleport predicate out of triangle loop; real choreography tested for baseline build, geometry, empty/invalid inputs and teleport in Debug/Release; Debug/Release ClCompile passed",
-        "Removed redundant first-burst condition: previous_burst starts at zero. Existing choreography tests passed Debug/Release; isolated Debug/Release ClCompile succeeded; no game runtime."
+        "Removed redundant first-burst condition: previous_burst starts at zero. Existing choreography tests passed Debug/Release; isolated Debug/Release ClCompile succeeded; no game runtime.",
+        "Reused the cross product in segment-triangle intersection and documented static clearance: existing Debug/Release choreography tests and isolated Debug/Release ClCompile passed. Performance and in-game visuals not measured."
       ],
       "commits": [
         "subject: 必殺演出の代替経路選択をテスト",

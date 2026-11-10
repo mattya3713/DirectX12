@@ -632,12 +632,13 @@ namespace FinisherChoreography
 		const Vec3d direction = SubVec3d(B, A);
 		const Vec3d edge1 = SubVec3d(V1, V0);
 		const Vec3d edge2 = SubVec3d(V2, V0);
-		const double determinant = DotVec3d(edge1, CrossVec3d(direction, edge2));
+		const Vec3d direction_cross_edge2 = CrossVec3d(direction, edge2);
+		const double determinant = DotVec3d(edge1, direction_cross_edge2);
 		if (!(determinant != 0.0)) { return false; }
 
 		const double inverse_determinant = 1.0 / determinant;
 		const Vec3d origin_to_vertex = SubVec3d(A, V0);
-		const double u = DotVec3d(origin_to_vertex, CrossVec3d(direction, edge2)) * inverse_determinant;
+		const double u = DotVec3d(origin_to_vertex, direction_cross_edge2) * inverse_determinant;
 		if (u < 0.0 || u > 1.0) { return false; }
 
 		const Vec3d q = CrossVec3d(origin_to_vertex, edge1);
@@ -669,8 +670,15 @@ namespace FinisherChoreography
 			ToVec3d(V0), ToVec3d(V1), ToVec3d(V2));
 	}
 
-	// 実体判定を包む球で、演出の静的メッシュ貫通を避ける. 武器や衣装は含まない.
-	// ベースラインが通ればイベントは触らない. 塞がっている場合だけ固定候補を順に試す.
+	/**********************************************************
+	* @brief     : 静的メッシュを避ける必殺演出の経路を探す.
+	* @param[in] : In         開始時の位置とタイミング.
+	* @param[in] : Triangles  静的メッシュの三角形.
+	* @param[in,out]: InOutEvent 検証し、必要なら置き換える演出.
+	* @return    : bool       通過できる経路があればtrue.
+	**********************************************************/
+	// 実体を包む球で検証する. 武器や衣装は含まない.
+	// 元の経路が塞がっている場合だけ固定候補を順に試す.
 	inline bool FitStaticClearance(const Snapshot& In,
 		const std::vector<std::array<DirectX::XMFLOAT3, 3>>& Triangles,
 		CutSceneEvent& InOutEvent)
