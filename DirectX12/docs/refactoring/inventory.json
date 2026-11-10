@@ -6487,7 +6487,8 @@
         "Condensed 31 descriptions and documented definitions; comments stripped from both files match previous code and BOM checked.",
         "Debug/Release x64 ClCompile and standalone continuity test for 31 easing types passed; boss root motion regression passed; game link and runtime not verified",
         "Switch formatting preserves all non-whitespace bytes; existing continuity, scaling and reversal tests passed Debug/Release and isolated dependent ClCompile passed. Invalid zero duration and runtime remain unverified.",
-        "各曲線の時間比と分岐を確認し、途中変更しない時間比をconst化。式と演算順は維持。EasingContinuityTestと依存先の隔離ClCompileはDebug/Release合格。ゲーム内演出は未確認。"
+        "各曲線の時間比と分岐を確認し、途中変更しない時間比をconst化。式と演算順は維持。EasingContinuityTestと依存先の隔離ClCompileはDebug/Release合格。ゲーム内演出は未確認。",
+        "31種類の式と分岐を再確認し、現行ソースのEasingContinuityTestをDebug/Releaseで再ビルド・実行成功。ゲーム演出と全入力値の網羅は未確認。スペース字下げは既存スタイルを維持。"
       ],
       "commits": [
         "subject: イージング関数の宣言コメントを整理",
