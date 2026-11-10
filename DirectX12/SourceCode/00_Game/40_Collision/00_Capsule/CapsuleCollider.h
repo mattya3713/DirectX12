@@ -144,9 +144,9 @@ public:
 	DirectX::XMVECTOR GetSegmentEnd() const noexcept;
 
 	/**********************************************************
-	* @brief      : 中心線分の両端をワールド座標で算出.
-	* @param[out] : OutStart 始点の出力先.
-	* @param[out] : OutEnd   終点の出力先.
+	* @brief     : 中心線分の両端をワールド座標で算出.
+	* @param[out]: OutStart 始点の出力先.
+	* @param[out]: OutEnd   終点の出力先.
 	**********************************************************/
 	void GetSegment(DirectX::XMVECTOR& OutStart, DirectX::XMVECTOR& OutEnd) const noexcept;
 
