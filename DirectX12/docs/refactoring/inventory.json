@@ -4413,19 +4413,22 @@
         "StopSoleSelection"
       ],
       "discovery": "Selection and both callers reviewed",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "StopSoleSelection"
       ],
       "verification": [
         "Comment-only source change reviewed; standalone test passed left/right selection, duplicate vertices and invalid inputs",
         "Debug/Release x64 ClCompile passed; game link and visual runtime not tested",
-        "足裏頂点選択のボーン参照を整理。既存単体テストはDebug/Release合格、隔離環境のClCompileもDebug/Release合格。ゲーム上の見た目は未確認。"
+        "足裏頂点選択のボーン参照を整理。既存単体テストはDebug/Release合格、隔離環境のClCompileもDebug/Release合格。ゲーム上の見た目は未確認。",
+        "選択ロジック全体と呼出元の確認を踏まえ、値を維持して初期化表記を整理。隔離Debug/Release ClCompile合格。"
       ],
       "commits": [
         "subject: 停止時の足裏頂点選択を整理"
       ],
-      "exceptions": []
+      "exceptions": [
+        "ゲーム実行時の停止姿勢と描画は未確認。"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/Mstc/MstcActor.h",

@@ -40,11 +40,11 @@ public:
 	{
 		OutVertices[0].clear();
 		OutVertices[1].clear();
-		const size_t bone_count = Skeleton.Bones.size();
-		const size_t slot_count = Skeleton.SkinSlots.size();
+		const size_t bone_count{ Skeleton.Bones.size() };
+		const size_t slot_count{ Skeleton.SkinSlots.size() };
 		if (bone_count == 0 || slot_count == 0) { return false; }
-		const int ankle[2] = { LeftAnkle, RightAnkle };
-		const int toe[2] = { LeftToe, RightToe };
+		const int ankle[2]{ LeftAnkle, RightAnkle };
+		const int toe[2]{ LeftToe, RightToe };
 		for (int side = 0; side < 2; ++side)
 		{
 			if (ankle[side] < 0 || toe[side] < 0) { return false; }
@@ -69,16 +69,16 @@ public:
 			float weight[4]{};
 			uint32_t slot[4]{};
 			int bone_indices[4]{};
-			float positive_sum = 0.0f;
+			float positive_sum{ 0.0f };
 			for (int k = 0; k < 4; ++k)
 			{
-				const float influence = vertex.BoneWeights[k];
+				const float influence{ vertex.BoneWeights[k] };
 				if (!std::isfinite(influence) || influence < 0.0f) { return false; }
 				if (influence <= 0.0f) { continue; }
 				// BoneIndicesは骨格ではなくSkinSlotの索引.
-				const uint32_t skin_slot = vertex.BoneIndices[k];
+				const uint32_t skin_slot{ vertex.BoneIndices[k] };
 				if (skin_slot >= slot_count) { return false; }
-				const int bone = Skeleton.SkinSlots[skin_slot].BoneIndex;
+				const int bone{ Skeleton.SkinSlots[skin_slot].BoneIndex };
 				if (bone < 0 || static_cast<size_t>(bone) >= bone_count) { return false; }
 				weight[k] = influence;
 				slot[k] = skin_slot;
@@ -88,11 +88,11 @@ public:
 			if (!std::isfinite(positive_sum) || positive_sum <= 0.0001f) { return false; }
 			for (int side = 0; side < 2; ++side)
 			{
-				float side_weight = 0.0f;
+				float side_weight{ 0.0f };
 				for (int k = 0; k < 4; ++k)
 				{
 					if (weight[k] <= 0.0f) { continue; }
-					const int bone = bone_indices[k];
+					const int bone{ bone_indices[k] };
 					if (bone == toe[side] || bone == ankle[side]) { side_weight += weight[k]; }
 				}
 				if (side_weight / positive_sum >= 0.5f)
