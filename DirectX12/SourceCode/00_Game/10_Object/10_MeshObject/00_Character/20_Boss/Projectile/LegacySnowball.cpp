@@ -116,41 +116,50 @@ void LegacySnowball::Update()
 			// 着地フレームの接触を受けてから、次の更新で割れ表示にする.
 			m_LandingReached = true;
 		}
+
 		const float begin = (std::min)(previous_elapsed, LegacySnowballMotion::FlightSeconds);
-		const float end = (std::min)(m_Elapsed, LegacySnowballMotion::FlightSeconds);
+		const float end   = (std::min)(m_Elapsed, LegacySnowballMotion::FlightSeconds);
 		// 全飛翔を48分割すると、放物線と弦の高さ差は0.001未満になる.
-		const int intervals = (std::max)(1, static_cast<int>(std::ceil((end-begin) / LegacySnowballMotion::FlightSeconds * 48.0f)));
+		const int intervals = (std::max)(1,
+			static_cast<int>(std::ceil((end - begin) / LegacySnowballMotion::FlightSeconds * 48.0f)));
+
+		// 採取時刻を等間隔に並べ、放物線を折れ線で近似する.
 		std::array<float, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> times{};
 		static_assert(CapsuleCollider::MAXIMUM_TRACE_SAMPLES >= 51);
 		std::size_t count = 0;
 		for (int index = 0; index <= intervals; ++index)
 		{
-			times[count++] = begin+(end-begin)*static_cast<float>(index)/static_cast<float>(intervals);
+			times[count++] = begin + (end - begin) * static_cast<float>(index) / static_cast<float>(intervals);
 		}
+
 		// 地面で高さを止める境界は、弦が地面を横切らないよう別に切る.
 		const double arc = 20.0 * LegacySnowballMotion::Space;
-		const double slope = static_cast<double>(m_Target.y)-m_Spawn.y+arc;
-		const double discriminant = slope*slope+4.0*arc*(static_cast<double>(m_Spawn.y)-LegacySnowballMotion::GroundHeight);
+		const double slope = static_cast<double>(m_Target.y) - m_Spawn.y + arc;
+		const double discriminant = slope * slope + 4.0 * arc * (static_cast<double>(m_Spawn.y) - LegacySnowballMotion::GroundHeight);
 		if (discriminant >= 0.0)
 		{
-			for (double sign : {-1.0,1.0})
+			for (double sign : {-1.0, 1.0})
 			{
-				const float crossing = static_cast<float>((slope+sign*std::sqrt(discriminant))/(2.0*arc)*LegacySnowballMotion::FlightSeconds);
+				const float crossing = static_cast<float>((slope + sign * std::sqrt(discriminant)) / (2.0 * arc) * LegacySnowballMotion::FlightSeconds);
 				if (crossing > begin && crossing < end) { times[count++] = crossing; }
 			}
 		}
-		std::sort(times.begin(),times.begin()+count);
-		count = static_cast<std::size_t>(std::unique(times.begin(),times.begin()+count)-times.begin());
+
+		// 採取時刻を並べ、重複を取り除く.
+		std::sort(times.begin(), times.begin() + count);
+		count = static_cast<std::size_t>(std::unique(times.begin(), times.begin() + count) - times.begin());
+
+		// 各時刻の中心位置とフレーム内進行度から線分を作る.
 		std::array<CapsuleCollider::SegmentSample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> samples{};
 		for (std::size_t index = 0; index < count; ++index)
 		{
 			const float elapsed = times[index];
-			DirectX::XMFLOAT3 center = LegacySnowballMotion::Flight(m_Spawn,m_Target,elapsed);
-			center.y = (std::max)(center.y,LegacySnowballMotion::GroundHeight)+LegacySnowballMotion::ColliderOffset;
-			const float fraction = delta > 0.0f ? std::clamp((elapsed-previous_elapsed)/delta,0.0f,1.0f) : 1.0f;
-			samples[index] = {center,center,LegacySnowballMotion::Radius,fraction,m_AttackCollider.GetActivationId(),index > 0 && end > begin};
+			DirectX::XMFLOAT3 center = LegacySnowballMotion::Flight(m_Spawn, m_Target, elapsed);
+			center.y = (std::max)(center.y, LegacySnowballMotion::GroundHeight) + LegacySnowballMotion::ColliderOffset;
+			const float fraction = delta > 0.0f ? std::clamp((elapsed - previous_elapsed) / delta, 0.0f, 1.0f) : 1.0f;
+			samples[index] = {center, center, LegacySnowballMotion::Radius, fraction, m_AttackCollider.GetActivationId(), index > 0 && end > begin};
 		}
-		m_AttackCollider.SetSampledTrace({samples.data(),count});
+		m_AttackCollider.SetSampledTrace({samples.data(), count});
 		break;
 	}
 	case Phase::Returning:
