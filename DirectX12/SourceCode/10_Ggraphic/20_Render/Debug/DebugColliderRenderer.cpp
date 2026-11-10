@@ -46,7 +46,13 @@ namespace
 	// 線分の登録数が上限を超えた分は無視する旨のアサート用メッセージ.
 	constexpr TCHAR LINE_OVERFLOW_MESSAGE[] = _T("DebugColliderRenderer: 同時登録線分数が上限(MAX_LINE_COUNT)を超えました。");
 
-	// 中心Center・半径Radiusの円周(XZ平面)上、角度Angle(rad)の点を求める.
+	/**********************************************************
+	* @brief     : XZ平面の円周上の点を求める.
+	* @param[in] : Center 円の中心.
+	* @param[in] : Radius 円の半径.
+	* @param[in] : Angle  角度(ラジアン).
+	* @return    : DirectX::XMFLOAT3 円周上の点.
+	**********************************************************/
 	DirectX::XMFLOAT3 RingPoint(const DirectX::XMFLOAT3& Center, float Radius, float Angle) noexcept
 	{
 		return DirectX::XMFLOAT3{
@@ -55,7 +61,15 @@ namespace
 			Center.z + Radius * std::sinf(Angle) };
 	}
 
-	// 円周をRING_SEGMENT_COUNT本の線分として書き込む.
+	/**********************************************************
+	* @brief     : 円周を線分として書き込む.
+	* @param[out]: pOut   頂点の出力先.
+	* @param[in] : Index  書き込み開始位置.
+	* @param[in] : Center 円の中心.
+	* @param[in] : Radius 円の半径.
+	* @param[in] : Color  描画色.
+	* @return    : int    書き込み後の位置.
+	**********************************************************/
 	int AppendRing(LineVertex* pOut, int Index, const DirectX::XMFLOAT3& Center, float Radius, const DirectX::XMFLOAT3& Color) noexcept
 	{
 		for (int i = 0; i < RING_SEGMENT_COUNT; ++i)
@@ -68,7 +82,17 @@ namespace
 		return Index;
 	}
 
-	// 半球キャップの円弧を1本書き込む(CapCenterからHorizontalAngle方向・Upward方向へ90度分).
+	/**********************************************************
+	* @brief     : 半球キャップの円弧を1本書き込む.
+	* @param[out]: pOut            頂点の出力先.
+	* @param[in] : Index           書き込み開始位置.
+	* @param[in] : CapCenter       半球の中心.
+	* @param[in] : Radius          半径.
+	* @param[in] : HorizontalAngle 円弧の水平方向(ラジアン).
+	* @param[in] : Upward          上向きの半球ならtrue.
+	* @param[in] : Color           描画色.
+	* @return    : int             書き込み後の位置.
+	**********************************************************/
 	int AppendCapArc(LineVertex* pOut, int Index, const DirectX::XMFLOAT3& CapCenter, float Radius,
 		float HorizontalAngle, bool Upward, const DirectX::XMFLOAT3& Color) noexcept
 	{
@@ -97,12 +121,12 @@ namespace
 	}
 
 	/**********************************************************
-	* @brief      : 上向きのカプセル頂点を作る.
-	* @param[out] : pOut     頂点の出力先.
-	* @param[in]  : SegStart 中心線の始点.
-	* @param[in]  : SegEnd   中心線の終点.
-	* @param[in]  : Radius   半径.
-	* @param[in]  : Color    描画色.
+	* @brief     : 上向きのカプセル頂点を作る.
+	* @param[out]: pOut     頂点の出力先.
+	* @param[in] : SegStart 中心線の始点.
+	* @param[in] : SegEnd   中心線の終点.
+	* @param[in] : Radius   半径.
+	* @param[in] : Color    描画色.
 	**********************************************************/
 	void BuildVerticalCapsuleVertices(LineVertex* pOut,
 		const DirectX::XMFLOAT3& SegStart, const DirectX::XMFLOAT3& SegEnd, float Radius, const DirectX::XMFLOAT3& Color) noexcept
@@ -129,12 +153,12 @@ namespace
 	}
 
 	/**********************************************************
-	* @brief      : 中心線に沿ったカプセル頂点を作る.
-	* @param[out] : pOut     頂点の出力先.
-	* @param[in]  : SegStart 中心線の始点.
-	* @param[in]  : SegEnd   中心線の終点.
-	* @param[in]  : Radius   半径.
-	* @param[in]  : Color    描画色.
+	* @brief     : 中心線に沿ったカプセル頂点を作る.
+	* @param[out]: pOut     頂点の出力先.
+	* @param[in] : SegStart 中心線の始点.
+	* @param[in] : SegEnd   中心線の終点.
+	* @param[in] : Radius   半径.
+	* @param[in] : Color    描画色.
 	**********************************************************/
 	void BuildCapsuleVertices(LineVertex* pOut,
 		const DirectX::XMFLOAT3& SegStart, const DirectX::XMFLOAT3& SegEnd, float Radius, const DirectX::XMFLOAT3& Color) noexcept

@@ -3732,15 +3732,20 @@
         "LineRequest"
       ],
       "discovery": "Wireframe capsule and line renderer; caller and Main::Release ownership inspected",
-      "status": "in_progress",
-      "reviewed_classes": [],
+      "status": "committed",
+      "reviewed_classes": [
+        "DebugColliderRenderer",
+        "CapsuleRequest",
+        "LineRequest"
+      ],
       "verification": [
         "Capsule geometry test checks near-vertical directions and output boundary sentinels, Debug/Release passed",
         "Wireframe geometry now follows capsule axis; extracted geometry tests cover vertical, horizontal, diagonal, reversed and zero-length cases and exact legacy vertical output, Debug/Release passed",
         "Member defaults moved to constructor in declaration order; Debug/Release dependent ClCompile passed; GPU allocation and synchronization unchanged",
         "Main::Release waits for GPU before resetting debug renderer when graphics is ready; static inspection only",
         "Corrected line limit diagnostic; isolated Debug/Release ClCompile passed. GPU runtime unverified.",
-        "Reviewed request queue and buffer ownership; documented nested request aggregates and GPU fields, retained aggregate initialization, added final. Geometry test and isolated ClCompile passed Debug/Release; GPU rendering not tested."
+        "Reviewed request queue and buffer ownership; documented nested request aggregates and GPU fields, retained aggregate initialization, added final. Geometry test and isolated ClCompile passed Debug/Release; GPU rendering not tested.",
+        "Reviewed ring, cap and oriented capsule vertex builders and documented parameters; code unchanged, geometry and output sentinel test passed Debug/Release."
       ],
       "commits": [
         "subject: カプセル描画の境界テストを追加",
@@ -3749,7 +3754,6 @@
         "32461e03"
       ],
       "exceptions": [
-        "Nested request aggregates and remaining geometry helpers require review",
         "GPU rendering and initialization failure paths not exercised"
       ]
     },
