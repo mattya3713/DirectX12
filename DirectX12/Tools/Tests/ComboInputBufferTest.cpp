@@ -5,15 +5,18 @@
 int main()
 {
 	ComboInputBuffer buffer{};
+	// 先行入力は期限内に一度だけ消費できる.
 	if (buffer.Consume()) { return 1; }
 	buffer.Update(0.016f, true);
 	buffer.Update(0.1f, false);
 	if (!buffer.Consume() || buffer.Consume()) { return 2; }
+	// 期限切れの入力は消費できない.
 	buffer.Update(0.016f, true);
 	buffer.Update(0.12f, false);
 	if (buffer.Consume()) { return 3; }
+	// 時間停止中は保留時間が減らない.
 	buffer.Update(0.016f, true);
-	for (int i = 0; i < 100; ++i) { buffer.Update(0.0f, false); }
+	for (int i{ 0 }; i < 100; ++i) { buffer.Update(0.0f, false); }
 	if (!buffer.Consume()) { return 4; }
 	buffer.Update(0.016f, true);
 	buffer.Update(0.1f, true);
@@ -22,6 +25,7 @@ int main()
 	buffer.Update(0.016f, true);
 	buffer.Clear();
 	if (buffer.Consume()) { return 6; }
+	// 無効な経過時間では入力を破棄する.
 	for (float delta : { -0.01f, 0.251f, (std::numeric_limits<float>::infinity)(), (std::numeric_limits<float>::quiet_NaN)() }) {
 		buffer.Update(0.016f, true);
 		buffer.Update(delta, true);
