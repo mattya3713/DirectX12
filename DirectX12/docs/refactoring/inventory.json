@@ -3613,9 +3613,16 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Compile-time assertions confirm EmitterParams copy and setter can throw while getter remains noexcept; GPU and runtime not verified"],
-      "commits": [],
-      "exceptions": ["Other ParticleSystem responsibilities, GPU resource lifetimes and performance remain to be reviewed"]
+      "verification": [
+        "Compile-time assertions confirm EmitterParams copy and setter can throw while getter remains noexcept; GPU and runtime not verified",
+        "e095af1a: author corrected; pool growth and per-update temporary vector reviewed and misleading no-allocation claim removed. Code unchanged; Debug/Release ClCompile passed. Allocation costs not measured."
+      ],
+      "commits": [
+        "e095af1a"
+      ],
+      "exceptions": [
+        "Other ParticleSystem responsibilities, GPU resource lifetimes and performance remain to be reviewed"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Particle/SlashRibbon.h",
