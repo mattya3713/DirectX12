@@ -6772,12 +6772,14 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
+        "2026-11-10: overflow coordinates and repeated instance names tested in Debug and Release; invalid Windows filename returned not-found, so filesystem-error handling remains unverified",
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
         "CPU lint fixture checked invalid root and result counts",
         "LevelLintRobustnessTest reproduces spurious scale warning and string type exception before fixes; missing scale, invalid field types and negative scale pass in Debug/Release; project Debug/Release ClCompile passed",
         "BOM and diff check passed"
       ],
       "commits": [
+        "84814380",
         "4e5eba6",
         "subject: レベル検証の誤警告と型エラーを修正"
       ],
