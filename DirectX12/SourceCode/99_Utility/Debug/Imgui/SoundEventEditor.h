@@ -30,7 +30,7 @@ public:
 		bool        IsLoop     = false; // ループ再生するか.
 
 		// 設定を初期値に戻す.
-		void Reset()
+		void Reset() noexcept
 		{
 			Name.clear();
 			FileName.clear();
@@ -64,8 +64,9 @@ private:
 	// 試聴/Combatからの再生(Cooldown判定込み).
 	void PlayEvent(const SoundEventData& Event);
 
-	// プリセット保存/読込(Data/Json/SoundEvent/<名前>.json).
+	// プリセットをData/Json/SoundEventへ保存する.
 	bool SavePresets() const;
+	// 指定したプリセットを読み込む.
 	bool LoadPresets(const std::string& Name);
 
 private:
