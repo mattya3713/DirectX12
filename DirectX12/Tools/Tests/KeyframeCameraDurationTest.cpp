@@ -9,8 +9,9 @@
 static_assert(std::is_aggregate_v<CameraKeyframe>);
 
 static float g_DeltaTime{ 0.25f };
+static bool g_IsPaused{};
 float GameTime::GetDeltaTime() noexcept { return g_DeltaTime; }
-bool GameTime::IsPaused() noexcept { return false; }
+bool GameTime::IsPaused() noexcept { return g_IsPaused; }
 
 int main()
 {
@@ -55,6 +56,21 @@ int main()
 	g_DeltaTime = 0.25f;
 	invalid_delta.Update();
 	if (std::fabs(invalid_delta.GetPosition().x - 2.5f) > 0.001f) { return 8; }
+
+	// 相対座標と区間をまたぐ経過時間を、絶対座標に変換して補間する.
+	std::vector<CameraKeyframe> relative_frames{
+		{ { 10.0f, 0.0f, 0.0f }, { 10.0f, 0.0f, 1.0f }, 1.0f, 0.0f },
+		{ { 4.0f, 0.0f, 0.0f }, { 4.0f, 0.0f, 1.0f }, 1.0f, 0.5f },
+		{ { 8.0f, 0.0f, 0.0f }, { 8.0f, 0.0f, 1.0f }, 1.0f, 1.0f }
+	};
+	KeyframeCamera relative_camera{ relative_frames, true, {} };
+	g_DeltaTime = 0.75f;
+	g_IsPaused = true;
+	relative_camera.Update();
+	if (relative_camera.GetPosition().x != 10.0f) { return 11; }
+	g_IsPaused = false;
+	relative_camera.Update();
+	if (std::fabs(relative_camera.GetPosition().x - 15.0f) > 0.001f) { return 12; }
 
 	// 完了通知中にカメラを破棄しても、通知先は呼び出しが終わるまで残る.
 	auto owner = std::make_shared<int>(1);
