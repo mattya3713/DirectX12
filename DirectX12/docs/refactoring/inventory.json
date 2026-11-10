@@ -2348,7 +2348,7 @@
         "CameraBase"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "CameraBase"
       ],
@@ -2361,7 +2361,8 @@
         "Camera basis callers and implementation reviewed; definition comments revised without changing executable code; runtime and performance not measured",
         "Reordered definitions to match header; Debug x64 ClCompile exit 0 with no warnings in minimal output; full link and runtime not tested",
         "Header access ordering and movement basis zero-output behavior reviewed; Debug and Release x64 ClCompile exit 0, no warnings in minimal output; full link/runtime not tested",
-        "Defaulted empty destructor and aligned output parameter comments; camera registration test passed and isolated Debug/Release ClCompile passed. Gameplay visuals unverified."
+        "Defaulted empty destructor and aligned output parameter comments; camera registration test passed and isolated Debug/Release ClCompile passed. Gameplay visuals unverified.",
+        "Reviewed accessors, view/projection updates and shake lifetime; retained movement-basis algorithm to preserve input behavior. Existing CameraManagerRegistrationTest passed Debug against byte-identical CameraBase snapshot; game visuals not tested."
       ],
       "commits": [
         "b6c42eee",
@@ -2374,7 +2375,7 @@
       ],
       "exceptions": [
         "Movement basis calculation retained to avoid changing player input behavior; performance not measured",
-        "Accessor contract and remaining layout review pending"
+        "Full game link and runtime camera appearance remain unverified."
       ]
     },
     {
