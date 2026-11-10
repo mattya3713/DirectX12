@@ -567,7 +567,7 @@ CollisionInfo TestBoxVsBox(const BoxCollider& A, const BoxCollider& B)
 	// Yaw回転のみなので、分離軸は共通のY軸と両者のX/Z軸の5本で足りる.
 	const DirectX::XMVECTOR candidate_axes[5] = { axis_y, axis_ax, axis_az, axis_bx, axis_bz };
 
-	float min_overlap = std::numeric_limits<float>::max();
+	float min_overlap = (std::numeric_limits<float>::max)();
 	DirectX::XMVECTOR best_normal = axis_y;
 
 	for (const DirectX::XMVECTOR& axis : candidate_axes)
@@ -676,8 +676,8 @@ CollisionInfo TestBoxVsCapsule(const BoxCollider& Box, const CapsuleCollider& Ca
 	// 箱とカプセル中心線の高さ範囲.
 	const float box_min_y     = DirectX::XMVectorGetY(v_box_center) - half_y;
 	const float box_max_y     = DirectX::XMVectorGetY(v_box_center) + half_y;
-	const float capsule_min_y = std::min(DirectX::XMVectorGetY(p1), DirectX::XMVectorGetY(p2));
-	const float capsule_max_y = std::max(DirectX::XMVectorGetY(p1), DirectX::XMVectorGetY(p2));
+	const float capsule_min_y = (std::min)(DirectX::XMVectorGetY(p1), DirectX::XMVectorGetY(p2));
+	const float capsule_max_y = (std::max)(DirectX::XMVectorGetY(p1), DirectX::XMVectorGetY(p2));
 
 	// 鉛直カプセルなので、水平面の判定は中心線の片端だけでよい.
 	const DirectX::XMVECTOR to_capsule = DirectX::XMVectorSubtract(p1, v_box_center);

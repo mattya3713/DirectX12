@@ -237,14 +237,14 @@ void CapsuleCollider::GetSegment(DirectX::XMVECTOR& OutStart, DirectX::XMVECTOR&
 // 半球と移動軌跡を含む外接球半径を算出.
 float CapsuleCollider::GetBoundRadius() const noexcept
 {
-	float bound = std::max(m_Height * 0.5f, m_Radius) + GetOffsetLength();
+	float bound = (std::max)(m_Height * 0.5f, m_Radius) + GetOffsetLength();
 	// 狭域判定が補間する受け手の移動も、陣営によらず含める.
 	if (IsVerticalSweepActive() || (IsVertical() && m_IsPreviousPoseValid && CanReceiveSweep()))
 	{
 		const Pose begin = GetMotionStart();
 		const DirectX::XMFLOAT3 end = GetPosition();
 		const float dx = end.x - begin.Center.x, dy = end.y - begin.Center.y, dz = end.z - begin.Center.z;
-		bound = std::max({ m_Height * 0.5f, m_Radius, begin.Height * 0.5f, begin.Radius }) + GetOffsetLength() + std::sqrt(dx * dx + dy * dy + dz * dz);
+		bound = (std::max)({ m_Height * 0.5f, m_Radius, begin.Height * 0.5f, begin.Radius }) + GetOffsetLength() + std::sqrt(dx * dx + dy * dy + dz * dz);
 	}
 	const DirectX::XMFLOAT3 center = GetPosition();
 	if (IsMotionBreakSet())
