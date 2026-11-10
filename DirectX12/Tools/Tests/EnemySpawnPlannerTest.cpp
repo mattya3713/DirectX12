@@ -23,12 +23,20 @@ namespace
 			} \
 		} while (false)
 
-	// 配置1件分の入力を簡潔に組むための補助.
+	/**********************************************************
+	* @brief     : 配置1件分の入力を作成.
+	* @param[in] : DefinitionId 敵定義のID.
+	* @param[in] : InstanceName 配置名.
+	* @param[in] : Position     位置.
+	* @param[in] : RotationDeg  回転角度(度).
+	* @param[in] : Scale        拡大率.
+	* @return    : LevelEnemySpawnDesc 配置情報.
+	**********************************************************/
 	LevelEnemySpawnDesc MakeSpawn(const std::string& DefinitionId, const std::string& InstanceName,
 		const DirectX::XMFLOAT3& Position, const DirectX::XMFLOAT3& RotationDeg, const DirectX::XMFLOAT3& Scale)
 	{
 		LevelEnemySpawnDesc spawn{};
-		spawn.DefinitionId = DefinitionId;
+		spawn.DefinitionId  = DefinitionId;
 		spawn.InstanceName  = InstanceName;
 		spawn.Position      = Position;
 		spawn.RotationDeg   = RotationDeg;
@@ -83,7 +91,7 @@ int main(int argc, char** argv)
 
 	EnemySpawnPlanner planner{ catalog };
 
-	const float nan_value = std::numeric_limits<float>::quiet_NaN();
+	const float nan_value{ std::numeric_limits<float>::quiet_NaN() };
 	const std::vector<LevelEnemySpawnDesc> spawns{
 		MakeSpawn("goblin", "alpha", { 1.0f, 2.0f, 3.0f }, { 90.0f, 180.0f, 270.0f }, { 2.0f, 2.0f, 2.0f }),
 		MakeSpawn("unknown", "beta", { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }),
@@ -95,7 +103,7 @@ int main(int argc, char** argv)
 		MakeSpawn("goblin", "beta", { 13.0f, 14.0f, 15.0f }, { 0.0f, 90.0f, 0.0f }, { 1.0f, 1.0f, 1.0f }),
 	};
 
-	const EnemySpawnPlan plan = planner.Plan(spawns);
+	const EnemySpawnPlan plan{ planner.Plan(spawns) };
 
 	// 正常系はLevel順序を保ち、除外系はIssuesへ理由付きで残る.
 	TEST_CHECK(plan.Count() == 4);
@@ -146,7 +154,7 @@ int main(int argc, char** argv)
 		NearlyEqual(last.Transform.Rotation.z, 0.0f));
 
 	// 空の入力では生成予定も除外情報も空.
-	const EnemySpawnPlan empty_plan = planner.Plan({});
+	const EnemySpawnPlan empty_plan{ planner.Plan({}) };
 	TEST_CHECK(empty_plan.Empty() && empty_plan.Issues.empty());
 
 	std::filesystem::remove(file);
