@@ -78,17 +78,35 @@ class PlayerAnimationProbeScene final : public SceneBase
 	{
 	public:
 		static constexpr unsigned int kCapacity = 4096;
-		struct Record
+		/**********************************************************************************
+		* @author    : mattya3713.
+		* @date      : 2026/11/02.
+		* @brief     : CPU計測の開始・終了情報.
+		**********************************************************************************/
+		struct Record final
 		{
-			unsigned long long EventIndex = 0;
-			const char* Stage = nullptr;
-			unsigned int SceneFrame = 0;
-			long long BeginTick = 0;
-			long long EndTick = 0;
-			long long Frequency = 0;
-			unsigned long long BeginCycles = 0;
-			unsigned long long EndCycles = 0;
-			int CyclesValid = 0;
+			Record() noexcept
+				: EventIndex  { 0 }
+				, Stage       { nullptr }
+				, SceneFrame  { 0 }
+				, BeginTick   { 0 }
+				, EndTick     { 0 }
+				, Frequency   { 0 }
+				, BeginCycles { 0 }
+				, EndCycles   { 0 }
+				, CyclesValid { 0 }
+			{
+			}
+
+			unsigned long long EventIndex;  // 記録順の番号.
+			const char*        Stage;       // 計測区間名(非所有).
+			unsigned int       SceneFrame;  // シーンのフレーム番号.
+			long long          BeginTick;   // 開始時刻.
+			long long          EndTick;     // 終了時刻.
+			long long          Frequency;   // 時刻の周波数.
+			unsigned long long BeginCycles; // 開始時のスレッドサイクル数.
+			unsigned long long EndCycles;   // 終了時のスレッドサイクル数.
+			int                CyclesValid; // サイクル数が有効なら1.
 		};
 		// 計測結果の保存先を設定する.
 		explicit CpuTraceRecorder(const std::wstring& Path)
