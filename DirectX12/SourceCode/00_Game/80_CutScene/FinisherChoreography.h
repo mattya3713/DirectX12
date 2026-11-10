@@ -136,6 +136,14 @@ namespace FinisherChoreography
 		return { RadiansToDegrees(pitch), RadiansToDegrees(yaw), 0.0f };
 	}
 
+	/**********************************************************
+	* @brief        : カメラのキーを追加する.
+	* @param[in,out]: Track    追加先のトラック.
+	* @param[in]    : Time     キーの時刻(秒).
+	* @param[in]    : Position カメラ位置.
+	* @param[in]    : LookAt   注視点.
+	* @param[in]    : Easing   補間の種類.
+	**********************************************************/
 	inline void AddCameraKey(CutSceneTrack& Track, float Time, const DirectX::XMFLOAT3& Position,
 		const DirectX::XMFLOAT3& LookAt, MyEasing::Type Easing)
 	{
@@ -148,6 +156,16 @@ namespace FinisherChoreography
 		Track.Keyframes.push_back(key);
 	}
 
+	/**********************************************************
+	* @brief        : 主人公のキーを追加する.
+	* @param[in,out]: Track       追加先のトラック.
+	* @param[in]    : Time        キーの時刻(秒).
+	* @param[in]    : Position    主人公の位置.
+	* @param[in,out]: PreviousYaw 前後の向きを連続化する基準(ラジアン).
+	* @param[in]    : DesiredYaw  設定したい向き(ラジアン).
+	* @param[in]    : Player      主人公の開始姿勢.
+	* @param[in]    : Easing      補間の種類.
+	**********************************************************/
 	inline void AddPlayerKey(CutSceneTrack& Track, float Time, const DirectX::XMFLOAT3& Position,
 		float& PreviousYaw, float DesiredYaw, const Transform& Player, MyEasing::Type Easing)
 	{

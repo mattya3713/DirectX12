@@ -3606,7 +3606,8 @@
         "Reviewed Build and static clearance entry; hoisted segment teleport predicate out of triangle loop; real choreography tested for baseline build, geometry, empty/invalid inputs and teleport in Debug/Release; Debug/Release ClCompile passed",
         "Removed redundant first-burst condition: previous_burst starts at zero. Existing choreography tests passed Debug/Release; isolated Debug/Release ClCompile succeeded; no game runtime.",
         "Reused the cross product in segment-triangle intersection and documented static clearance: existing Debug/Release choreography tests and isolated Debug/Release ClCompile passed. Performance and in-game visuals not measured.",
-        "Buildの連続斬撃の移動先・斬撃位置で重複する高さ計算を共通化。既存FinisherChoreographyTestと隔離ClCompileはDebug/Release合格。ゲーム内演出は未確認。"
+        "Buildの連続斬撃の移動先・斬撃位置で重複する高さ計算を共通化。既存FinisherChoreographyTestと隔離ClCompileはDebug/Release合格。ゲーム内演出は未確認。",
+        "キー生成とYawの連続化を確認し複数引数の説明を追加。コメント以外とBOMを照合。ゲーム内演出は未検証。"
       ],
       "commits": [
         "subject: 必殺演出の代替経路選択をテスト",
