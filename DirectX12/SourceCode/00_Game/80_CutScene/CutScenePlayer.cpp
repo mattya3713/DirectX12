@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
+#include <utility>
 
 #include "00_Game/10_Object/00_Base/GameObject.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
@@ -80,7 +82,7 @@ void CutScenePlayer::Stop()
 	m_IsPlaying   = false;
 	m_OnFinished  = nullptr;
 
-	// ループ再生を開始したSEはXAudio2側で自動停止しないため、個別に止める.
+	// 再生したSE名を指定してループを停止する(同名のループにも作用する).
 	if (SoundManager* p_sound_manager = ServiceLocator::Get<SoundManager>()) {
 		for (const std::string& sound_name : m_ActiveLoopSoundNames) {
 			p_sound_manager->StopLooping(sound_name);
@@ -177,7 +179,7 @@ void CutScenePlayer::BeginTrack(const CutSceneTrack& Track)
 }
 
 // 対象の姿勢を更新.
-void CutScenePlayer::ProcessSkinMeshTrack(const CutSceneTrack& Track, float LocalTime)
+void CutScenePlayer::ProcessSkinMeshTrack(const CutSceneTrack& Track, float Elapsed)
 {
 	// 実インスタンスの解決(v1はExistingInstanceのみ. SpawnedInstanceは要MmdlRenderer登録で別タスク).
 	GameObject* p_target{ nullptr };
@@ -209,7 +211,7 @@ void CutScenePlayer::ProcessSkinMeshTrack(const CutSceneTrack& Track, float Loca
 	const CutSceneKeyframe* cp_next{ &Track.Keyframes.back() };
 
 	for (size_t i{ 0 }; i + 1 < frame_count; ++i) {
-		if (LocalTime >= Track.Keyframes[i].Time && LocalTime < Track.Keyframes[i + 1].Time) {
+		if (Elapsed >= Track.Keyframes[i].Time && Elapsed < Track.Keyframes[i + 1].Time) {
 			cp_prev = &Track.Keyframes[i];
 			cp_next = &Track.Keyframes[i + 1];
 			break;
@@ -217,7 +219,7 @@ void CutScenePlayer::ProcessSkinMeshTrack(const CutSceneTrack& Track, float Loca
 	}
 
 	const float segment = (cp_next->Time > cp_prev->Time) ? (cp_next->Time - cp_prev->Time) : 1.0f;
-	const float local   = std::clamp(LocalTime - cp_prev->Time, 0.0f, segment);
+	const float local   = std::clamp(Elapsed - cp_prev->Time, 0.0f, segment);
 
 	DirectX::XMFLOAT3 position{};
 	DirectX::XMFLOAT3 rotation{};

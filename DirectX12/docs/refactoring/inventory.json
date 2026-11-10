@@ -3484,16 +3484,32 @@
     },
     {
       "id": "DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.h",
-      "files": ["DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.h", "DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.cpp", "DirectX12/Tools/Tests/RunCutScenePreparationTest.ps1"],
+      "files": [
+        "DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.h",
+        "DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.cpp",
+        "DirectX12/Tools/Tests/RunCutScenePreparationTest.ps1"
+      ],
       "declarations": [
         "CutScenePlayer"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
-      "reviewed_classes": ["CutScenePlayer"],
-      "verification": ["2026-11-10: PlayEvent rejects NaN and infinite duration without replacing active state; extracted real method failed before and passed after in Debug/Release. Isolated Debug ClCompile passed; real playback unverified.", "Initial constructor and interface review; Debug and Release x64 ClCompile", "PlayEvent prepares flags and name before state replacement; extracted method tests three allocation failure points and success in Debug/Release, baseline failure reproduced; isolated Debug/Release ClCompile passed. Real playback and GPU unverified."],
-      "commits": ["5ab3a86", "d3305559"],
-      "exceptions": ["Runtime cutscene and looped audio not verified; editor can restart while playing and prior loop sounds remain tracked until Stop (not reproduced). StopLooping stops every same-name loop, including other owners; fix requires ownership-aware testing"]
+      "reviewed_classes": [
+        "CutScenePlayer"
+      ],
+      "verification": [
+        "2026-11-10: PlayEvent rejects NaN and infinite duration without replacing active state; extracted real method failed before and passed after in Debug/Release. Isolated Debug ClCompile passed; real playback unverified.",
+        "Initial constructor and interface review; Debug and Release x64 ClCompile",
+        "PlayEvent prepares flags and name before state replacement; extracted method tests three allocation failure points and success in Debug/Release, baseline failure reproduced; isolated Debug/Release ClCompile passed. Real playback and GPU unverified.",
+        "Renamed skin-track time parameter to match absolute timeline semantics and documented StopLooping name-wide behavior; explicitly included filesystem/utility. Preparation tests and isolated ClCompile passed Debug/Release; loop sound ownership and runtime remain unverified."
+      ],
+      "commits": [
+        "5ab3a86",
+        "d3305559"
+      ],
+      "exceptions": [
+        "Runtime cutscene and looped audio not verified; editor can restart while playing and prior loop sounds remain tracked until Stop (not reproduced). StopLooping stops every same-name loop, including other owners; fix requires ownership-aware testing"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/80_CutScene/FinisherChoreography.h",

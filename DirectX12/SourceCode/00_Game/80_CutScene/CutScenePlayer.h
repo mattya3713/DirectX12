@@ -68,6 +68,6 @@ private:
 	bool                       m_IsPlaying;         // 再生中か.
 	std::function<void()>      m_OnFinished;        // 再生完了時の処理.
 
-	std::vector<std::string> m_ActiveLoopSoundNames; // ループ再生を開始したSE名(Stop()で個別に止めるため).
+	std::vector<std::string> m_ActiveLoopSoundNames; // 再生したループSE名(Stop()で名前を指定して停止).
 	bool                     m_TargetResolveWarned;   // 対象未解決の警告を出したか.
 };
