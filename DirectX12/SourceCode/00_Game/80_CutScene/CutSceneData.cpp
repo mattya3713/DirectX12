@@ -139,8 +139,9 @@ bool CutSceneEventFromJson(const nlohmann::json& JsonData, CutSceneEvent& OutEve
 		event.Name         = JsonData.value(kKeyName, "");
 		event.TotalDuration = JsonData.value(kKeyDuration, 0.0f);
 
-		if (JsonData.contains(kKeyTracks) && JsonData[kKeyTracks].is_array()) {
-			for (const nlohmann::json& track_json : JsonData[kKeyTracks]) {
+		const auto tracks_it{ JsonData.find(kKeyTracks) };
+		if (tracks_it != JsonData.end() && tracks_it->is_array()) {
+			for (const nlohmann::json& track_json : *tracks_it) {
 				CutSceneTrack track{};
 				track.Type       = TrackTypeFromInt(track_json.value(kKeyType, 0));
 				track.Name       = track_json.value(kKeyTrackName, "");
@@ -151,8 +152,9 @@ bool CutSceneEventFromJson(const nlohmann::json& JsonData, CutSceneEvent& OutEve
 				track.SoundName  = track_json.value(kKeySound, "");
 				track.IsLoopSound = track_json.value(kKeyLoopSound, false);
 
-				if (track_json.contains(kKeyFrames) && track_json[kKeyFrames].is_array()) {
-					for (const nlohmann::json& frame_json : track_json[kKeyFrames]) {
+				const auto frames_it{ track_json.find(kKeyFrames) };
+				if (frames_it != track_json.end() && frames_it->is_array()) {
+					for (const nlohmann::json& frame_json : *frames_it) {
 						CutSceneKeyframe frame{};
 						frame.Time        = frame_json.value(kKeyTime, 0.0f);
 						frame.Position    = Vec3FromJson(frame_json, kKeyPosition);
