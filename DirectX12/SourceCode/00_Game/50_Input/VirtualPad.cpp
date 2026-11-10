@@ -26,7 +26,7 @@ template <typename KeyCheckFunc, typename ButtonCheckFunc>
 bool VirtualPad::CheckActionState(eGameAction Action, eButtonQuery Query, KeyCheckFunc&& KeyCheck, ButtonCheckFunc&& ButtonCheck) const
 {
 	// アクションのバインディングを取得.
-	auto it = m_KeyMap.find(Action);
+	const auto it{ m_KeyMap.find(Action) };
 	if (it == m_KeyMap.end() || it->second.Type != eActionType::Button)
 	{
 		return false;
@@ -56,8 +56,8 @@ bool VirtualPad::CheckActionState(eGameAction Action, eButtonQuery Query, KeyChe
 			// コントローラートリガー軸をボタンとして扱う場合の特殊なケース.
 			case InputSource::eSourceType::ControllerTriggerAxis:
 			{
-				float trigger_value = 0.0f;
-				float past_trigger_value = 0.0f;
+				float trigger_value{ 0.0f };
+				float past_trigger_value{ 0.0f };
 				if (source.StickTarget == InputSource::eStickTarget::LeftTrigger) {
 					trigger_value = Input::GetLTrigger();
 					past_trigger_value = Input::GetPastLTrigger();
@@ -151,7 +151,7 @@ bool VirtualPad::IsActionUp(eGameAction Action) const noexcept
 // 軸アクションの合計値を取得.
 float VirtualPad::GetSingleAxisValue(eGameAction ComponentAction) const noexcept
 {
-	auto it = m_KeyMap.find(ComponentAction);
+	const auto it{ m_KeyMap.find(ComponentAction) };
 	if (it == m_KeyMap.end() || it->second.Type != eActionType::Axis)
 	{
 		return 0.0f;
@@ -163,7 +163,7 @@ float VirtualPad::GetSingleAxisValue(eGameAction ComponentAction) const noexcept
 
 	for (const auto& source : binding.Sources)
 	{
-		float value = 0.0f;
+		float value{ 0.0f };
 
 		switch (source.Type)
 		{
@@ -214,7 +214,7 @@ float VirtualPad::GetSingleAxisValue(eGameAction ComponentAction) const noexcept
 		total_value += value * source.Scale;
 	}
 
-	// 軸の値の最大値を1.0fに制限.
+	// 軸の値を-1.0fから1.0fに制限.
 	return (std::min)(1.0f, (std::max)(-1.0f, total_value));
 }
 

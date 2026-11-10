@@ -207,6 +207,6 @@ private:
 	DirectX::XMFLOAT2 m_ProbeMove;           // 再生する移動入力.
 
 #if _DEBUG
-	std::optional<DirectX::XMFLOAT2> m_DebugMoveOverride;
+	std::optional<DirectX::XMFLOAT2> m_DebugMoveOverride; // デバッグ用の移動軸.
 #endif
 };
