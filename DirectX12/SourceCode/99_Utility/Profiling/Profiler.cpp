@@ -61,17 +61,35 @@ namespace {
 		unsigned int WroteRow = 0;
 	};
 
-	struct PendingTail
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : 次のフレームまで保留するフレーム末尾の計測結果.
+	**********************************************************************************/
+	struct PendingTail final
 	{
-		bool Valid = false;
-		std::chrono::steady_clock::time_point Entry {};
-		std::chrono::steady_clock::time_point Exit {};
-		std::chrono::steady_clock::time_point PreviousBegin {};
-		unsigned int Frame = 0;
-		double LoopMs = -1.0;
-		double MemoryMs = 0.0;
-		double WriteMs = 0.0;
-		unsigned int WroteRow = 0;
+		PendingTail() noexcept
+			: Valid         { false }
+			, Entry         { }
+			, Exit          { }
+			, PreviousBegin { }
+			, Frame         { 0 }
+			, LoopMs        { -1.0 }
+			, MemoryMs      { 0.0 }
+			, WriteMs       { 0.0 }
+			, WroteRow      { 0 }
+		{
+		}
+
+		bool Valid; // 保留中の計測が有効か.
+		std::chrono::steady_clock::time_point Entry;         // 末尾処理の開始時刻.
+		std::chrono::steady_clock::time_point Exit;          // 末尾処理の終了時刻.
+		std::chrono::steady_clock::time_point PreviousBegin; // 対象フレームの開始時刻.
+		unsigned int Frame;    // 対象フレームの番号.
+		double LoopMs;         // ゲームループの所要時間(ms).
+		double MemoryMs;       // メモリ情報の取得時間(ms).
+		double WriteMs;        // トレースの書き込み時間(ms).
+		unsigned int WroteRow; // 行を書き込んだ場合は1.
 	};
 
 	struct PerfTrace final
