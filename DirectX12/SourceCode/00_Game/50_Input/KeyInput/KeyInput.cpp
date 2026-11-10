@@ -9,7 +9,7 @@ KeyInput::KeyInput()
 }
 
 // 入力状態を更新.
-void KeyInput::Update()
+void KeyInput::Update() noexcept
 {
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
 	if (!p_instance) { return; }
@@ -25,7 +25,7 @@ void KeyInput::Update()
 }
 
 // キーの押下状態を判定.
-bool KeyInput::IsKeyPress(int Key)
+bool KeyInput::IsKeyPress(int Key) noexcept
 {
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
@@ -34,7 +34,7 @@ bool KeyInput::IsKeyPress(int Key)
 }
 
 // 全キーの押下状態を判定.
-bool KeyInput::IsKeyPress(const std::vector<int>& KeyList)
+bool KeyInput::IsKeyPress(const std::vector<int>& KeyList) noexcept
 {
 	for (const auto& key : KeyList)
 	{
@@ -47,7 +47,7 @@ bool KeyInput::IsKeyPress(const std::vector<int>& KeyList)
 }
 
 // キーを押した瞬間を判定.
-bool KeyInput::IsKeyDown(int Key)
+bool KeyInput::IsKeyDown(int Key) noexcept
 {
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
@@ -59,7 +59,7 @@ bool KeyInput::IsKeyDown(int Key)
 }
 
 // 同時押しの末尾キーを押した瞬間を判定.
-bool KeyInput::IsKeyDown(const std::vector<int>& KeyList)
+bool KeyInput::IsKeyDown(const std::vector<int>& KeyList) noexcept
 {
 	if (KeyList.empty() || IsKeyDown(KeyList.back()) == false) { return false; }
 	for (const auto& key : KeyList)
@@ -73,7 +73,7 @@ bool KeyInput::IsKeyDown(const std::vector<int>& KeyList)
 }
 
 // キーを離した瞬間を判定.
-bool KeyInput::IsKeyUp(int Key)
+bool KeyInput::IsKeyUp(int Key) noexcept
 {
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
@@ -85,7 +85,7 @@ bool KeyInput::IsKeyUp(int Key)
 }
 
 // キーを押し続けているか判定.
-bool KeyInput::IsKeyRepeat(int Key)
+bool KeyInput::IsKeyRepeat(int Key) noexcept
 {
 	if (Key < 0 || Key >= KEY_MAX) { return false; }
 	KeyInput* p_instance = ServiceLocator::Get<KeyInput>();
@@ -97,7 +97,7 @@ bool KeyInput::IsKeyRepeat(int Key)
 }
 
 // 全キーを押し続けているか判定.
-bool KeyInput::IsKeyRepeat(const std::vector<int>& KeyList)
+bool KeyInput::IsKeyRepeat(const std::vector<int>& KeyList) noexcept
 {
 	for (const auto& key : KeyList)
 	{

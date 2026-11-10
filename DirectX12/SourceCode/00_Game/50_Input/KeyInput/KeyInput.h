@@ -18,22 +18,22 @@ public:
 	KeyInput& operator=(const KeyInput&) = delete;
 
 	// 更新.
-	static void Update();
+	static void Update() noexcept;
 
 	// 押下しているか. 範囲外のキーはfalse.
-	static bool IsKeyPress(int Key);
-	static bool IsKeyPress(const std::vector<int>& KeyList);
+	static bool IsKeyPress(int Key) noexcept;
+	static bool IsKeyPress(const std::vector<int>& KeyList) noexcept;
 
 	// 押下した瞬間. 一覧では末尾が押された瞬間を判定.
-	static bool IsKeyDown(int Key);
-	static bool IsKeyDown(const std::vector<int>& KeyList);
+	static bool IsKeyDown(int Key) noexcept;
+	static bool IsKeyDown(const std::vector<int>& KeyList) noexcept;
 
 	// 離した瞬間.
-	static bool IsKeyUp(int Key);
+	static bool IsKeyUp(int Key) noexcept;
 
 	// 押下し続けているか.
-	static bool IsKeyRepeat(int Key);
-	static bool IsKeyRepeat(const std::vector<int>& KeyList);
+	static bool IsKeyRepeat(int Key) noexcept;
+	static bool IsKeyRepeat(const std::vector<int>& KeyList) noexcept;
 
 private:
 	static constexpr int KEY_MAX = 256; // キー状態の要素数.

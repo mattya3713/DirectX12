@@ -13,14 +13,14 @@ bool GetKeyboardState(BYTE* destination) { if (!readOk) { std::memset(destinatio
 class KeyInput {
 public:
     KeyInput();
-    static void Update();
-    static bool IsKeyPress(int Key);
-    static bool IsKeyPress(const std::vector<int>& KeyList);
-    static bool IsKeyDown(int Key);
-    static bool IsKeyDown(const std::vector<int>& KeyList);
-    static bool IsKeyUp(int Key);
-    static bool IsKeyRepeat(int Key);
-    static bool IsKeyRepeat(const std::vector<int>& KeyList);
+    static void Update() noexcept;
+    static bool IsKeyPress(int Key) noexcept;
+    static bool IsKeyPress(const std::vector<int>& KeyList) noexcept;
+    static bool IsKeyDown(int Key) noexcept;
+    static bool IsKeyDown(const std::vector<int>& KeyList) noexcept;
+    static bool IsKeyUp(int Key) noexcept;
+    static bool IsKeyRepeat(int Key) noexcept;
+    static bool IsKeyRepeat(const std::vector<int>& KeyList) noexcept;
 private:
     static constexpr int KEY_MAX = 256;
     BYTE m_NowKeyState[KEY_MAX];

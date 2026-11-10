@@ -1,7 +1,13 @@
 ﻿#include <vector>
+#include <utility>
 #include "00_Game/50_Input/KeyInput/KeyInput.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
+static_assert(noexcept(KeyInput::Update()));
+static_assert(noexcept(KeyInput::IsKeyPress(0)));
+static_assert(noexcept(KeyInput::IsKeyDown(std::declval<const std::vector<int>&>())));
+static_assert(noexcept(KeyInput::IsKeyUp(0)));
+static_assert(noexcept(KeyInput::IsKeyRepeat(std::declval<const std::vector<int>&>())));
 int main()
 {
     KeyInput input{};
