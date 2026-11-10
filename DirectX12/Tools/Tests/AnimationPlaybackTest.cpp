@@ -17,6 +17,21 @@ int main()
 		MmdlPlayback::AdvanceTime(3.0f, 10.0f, -1.0f, false) != 3.0f ||
 		MmdlPlayback::AdvanceTime(3.0f, 0.0f, 1.0f, true) != 0.0f) { return 1; }
 
+	const DirectX::XMVECTOR fallback{ DirectX::XMVectorSet(7.0f, 8.0f, 9.0f, 0.0f) };
+	const std::vector<XSkeleton::TimedKey<DirectX::XMFLOAT3>> empty_keys{};
+	if (DirectX::XMVectorGetX(MmdlPlayback::InterpolateVector3Keys(empty_keys, 1.0f, fallback)) != 7.0f) { return 9; }
+	const std::vector<XSkeleton::TimedKey<DirectX::XMFLOAT3>> position_keys{
+		{ 0, { 0.0f, 0.0f, 0.0f } }, { 5, { 5.0f, 0.0f, 0.0f } },
+		{ 5, { 8.0f, 0.0f, 0.0f } }, { 10, { 10.0f, 0.0f, 0.0f } } };
+	if (DirectX::XMVectorGetX(MmdlPlayback::InterpolateVector3Keys(position_keys, -1.0f, fallback)) != 0.0f ||
+		DirectX::XMVectorGetX(MmdlPlayback::InterpolateVector3Keys(position_keys, 5.0f, fallback)) != 5.0f ||
+		DirectX::XMVectorGetX(MmdlPlayback::InterpolateVector3Keys(position_keys, 11.0f, fallback)) != 10.0f) { return 10; }
+	const std::vector<XSkeleton::TimedKey<DirectX::XMFLOAT4>> rotation_keys{
+		{ 0, { 0.0f, 0.0f, 0.0f, 1.0f } }, { 10, { 0.0f, 1.0f, 0.0f, 0.0f } } };
+	const DirectX::XMVECTOR rotation{ MmdlPlayback::InterpolateQuaternionKeys(rotation_keys, 5.0f, DirectX::XMQuaternionIdentity()) };
+	if (std::fabs(DirectX::XMVectorGetY(rotation) - 0.70710678f) > 0.0001f ||
+		std::fabs(DirectX::XMVectorGetW(rotation) - 0.70710678f) > 0.0001f) { return 11; }
+
 	XSkeleton::SkeletalData skeleton{};
 	skeleton.Bones.resize(2);
 	skeleton.Bones[0].Name = "root";
