@@ -31,7 +31,12 @@ namespace {
 		}
 	}
 
-	// カタログに存在しない敵IDの数を数える(保存時の警告用).
+	/**********************************************************
+	* @brief     : カタログに存在しない敵IDを数える.
+	* @param[in] : Spawns  保存する敵の配置.
+	* @param[in] : Catalog 敵定義の一覧.
+	* @return    : 存在しないIDを持つ配置の数.
+	**********************************************************/
 	int CountUnknownEnemyIds(const std::vector<LevelEnemySpawnDesc>& Spawns, const EnemyDefinitionCatalog& Catalog)
 	{
 		int unknown = 0;
@@ -62,7 +67,12 @@ namespace {
 		}
 	}
 
-	// 軸の表示色を返す(ホバー・ドラッグ中は明るくする).
+	/**********************************************************
+	* @brief     : 軸の表示色を取得する.
+	* @param[in] : Axis      表示する軸.
+	* @param[in] : Highlight ホバー・ドラッグ中ならtrue.
+	* @return    : 軸の表示色.
+	**********************************************************/
 	DirectX::XMFLOAT3 GizmoAxisColor(LevelEditor::eGizmoAxis Axis, bool Highlight) noexcept
 	{
 		switch (Axis)
@@ -76,7 +86,14 @@ namespace {
 		}
 	}
 
-	// ワールド座標をクライアント座標系のスクリーン位置へ投影する(背面ならfalse).
+	/**********************************************************
+	* @brief     : ワールド座標をスクリーン位置へ投影する.
+	* @param[in] : World    投影するワールド座標.
+	* @param[in] : ViewProj ビュー射影行列.
+	* @param[in] : Viewport 投影先のビューポート.
+	* @param[out]: Out      クライアント座標系の位置.
+	* @return    : 前方に投影できた場合はtrue.
+	**********************************************************/
 	bool ProjectToScreen(const DirectX::XMFLOAT3& World, const DirectX::XMMATRIX& ViewProj, const D3D12_VIEWPORT& Viewport, DirectX::XMFLOAT2& Out) noexcept
 	{
 		const DirectX::XMVECTOR clip = DirectX::XMVector4Transform(
@@ -90,7 +107,13 @@ namespace {
 		return true;
 	}
 
-	// 点とスクリーン線分の距離(2D).
+	/**********************************************************
+	* @brief     : 点とスクリーン線分の距離を求める.
+	* @param[in] : Point 対象の点.
+	* @param[in] : A     線分の始点.
+	* @param[in] : B     線分の終点.
+	* @return    : 点と線分の距離.
+	**********************************************************/
 	float PointSegmentDistance(const DirectX::XMFLOAT2& Point, const DirectX::XMFLOAT2& A, const DirectX::XMFLOAT2& B) noexcept
 	{
 		const float ab_x = B.x - A.x;
@@ -106,7 +129,15 @@ namespace {
 		return std::sqrtf(dx * dx + dy * dy);
 	}
 
-	// マウス位置を通るワールドレイの近端・遠端を求める.
+	/**********************************************************
+	* @brief     : マウス位置を通るレイの近端・遠端を求める.
+	* @param[in] : Mouse    マウスのクライアント座標.
+	* @param[in] : ViewProj ビュー射影行列.
+	* @param[in] : Viewport 対象のビューポート.
+	* @param[out]: RayNear  レイの近端(ワールド座標).
+	* @param[out]: RayFar   レイの遠端(ワールド座標).
+	* @return    : 計算できた場合はtrue.
+	**********************************************************/
 	bool BuildMouseRayEnds(const DirectX::XMFLOAT2& Mouse, const DirectX::XMMATRIX& ViewProj, const D3D12_VIEWPORT& Viewport, DirectX::XMFLOAT3& RayNear, DirectX::XMFLOAT3& RayFar) noexcept
 	{
 		if (Viewport.Width <= 0.0f || Viewport.Height <= 0.0f) { return false; }
@@ -125,7 +156,15 @@ namespace {
 		return true;
 	}
 
-	// レイと軸直線(LineOrigin+LineDir)の最近接点における軸上パラメータを求める(平行時はfalse).
+	/**********************************************************
+	* @brief     : レイに最も近い軸上のパラメータを求める.
+	* @param[in] : RayOrigin  レイの始点.
+	* @param[in] : RayDir     正規化されたレイの方向.
+	* @param[in] : LineOrigin 軸直線上の点.
+	* @param[in] : LineDir    正規化された軸の方向.
+	* @param[out]: OutT       軸直線上のパラメータ.
+	* @return    : 平行でなければtrue.
+	**********************************************************/
 	bool ClosestAxisParam(const DirectX::XMFLOAT3& RayOrigin, const DirectX::XMFLOAT3& RayDir,
 		const DirectX::XMFLOAT3& LineOrigin, const DirectX::XMFLOAT3& LineDir, float& OutT) noexcept
 	{
