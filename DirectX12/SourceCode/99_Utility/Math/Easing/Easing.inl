@@ -10,39 +10,39 @@ namespace MyEasing {
     template<typename T>
     void UpdateEasing(Type Type, float Time, float MaxTime, T Start, T End, T& Out)
     {
-       switch (Type)
+        switch (Type)
         {
-            case MyEasing::Type::Liner:         Liner       (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InSine:        InSine      (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::OutSine:       OutSine     (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InOutSine:     InOutSine   (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InQuad:        InQuad      (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::OutQuad:       OutQuad     (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InOutQuad:     InOutQuad   (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InCubic:       InCubic     (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::OutCubic:      OutCubic    (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InOutCubic:    InOutCubic  (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InQuart:       InQuart     (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::OutQuart:      OutQuart    (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InOutQuart:    InOutQuart  (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InQuint:       InQuint     (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::OutQuint:      OutQuint    (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InOutQuint:    InOutQuint  (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InExpo:        InExpo      (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::OutExpo:       OutExpo     (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InOutExpo:     InOutExpo   (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InCirc:        InCirc      (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::OutCirc:       OutCirc     (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InOutCirc:     InOutCirc   (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InBack:        InBack      (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::OutBack:       OutBack     (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InOutBack:     InOutBack   (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InElastic:     InElastic   (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::OutElastic:    OutElastic  (Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::Liner:         Liner(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InSine:        InSine(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::OutSine:       OutSine(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InOutSine:     InOutSine(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InQuad:        InQuad(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::OutQuad:       OutQuad(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InOutQuad:     InOutQuad(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InCubic:       InCubic(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::OutCubic:      OutCubic(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InOutCubic:    InOutCubic(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InQuart:       InQuart(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::OutQuart:      OutQuart(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InOutQuart:    InOutQuart(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InQuint:       InQuint(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::OutQuint:      OutQuint(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InOutQuint:    InOutQuint(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InExpo:        InExpo(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::OutExpo:       OutExpo(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InOutExpo:     InOutExpo(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InCirc:        InCirc(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::OutCirc:       OutCirc(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InOutCirc:     InOutCirc(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InBack:        InBack(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::OutBack:       OutBack(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InOutBack:     InOutBack(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InElastic:     InElastic(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::OutElastic:    OutElastic(Time, MaxTime, Start, End, Out); break;
             case MyEasing::Type::InOutElastic:  InOutElastic(Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InBounce:      InBounce    (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::OutBounce:     OutBounce   (Time, MaxTime, Start, End, Out); break;
-            case MyEasing::Type::InOutBounce:   InOutBounce (Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InBounce:      InBounce(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::OutBounce:     OutBounce(Time, MaxTime, Start, End, Out); break;
+            case MyEasing::Type::InOutBounce:   InOutBounce(Time, MaxTime, Start, End, Out); break;
             default:                              Out = Start; // 例外は動かさない.
         }
     }
