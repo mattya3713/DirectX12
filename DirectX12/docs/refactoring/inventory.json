@@ -2686,12 +2686,12 @@
         "KeyInput"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "KeyInput"
       ],
-      "verification": ["KeyInput copy disabled and state-query comments clarified; Debug/Release ClCompile and state tests passed.", "Simplified single-key state returns; extracted key transition tests and game ClCompile passed in Debug/Release.", "Extracted implementation test covers press, repeat, release, ordered chords, read failure and absent service with fake keyboard in Debug/Release; physical input not tested.", "Single integer key arguments passed by value and empty destructor defaulted; Debug/Release ClCompile and KeyInputBoundsTest passed. Physical input untested.", "Reviewed key state transitions and Input/VirtualPad callers; invalid key indexes, empty key-down list and unregistered service return false; standalone bounds test and Debug/Release x64 ClCompile passed", "Update now safely ignores absent service; bounds test covers it; Debug/Release x64 ClCompile succeeded without warnings", "Keyboard failure preserves prior state; boundary and noexcept tests passed Debug/Release; isolated dependent ClCompile passed. Physical input unverified."],
-      "commits": ["c3aac9a8", "e5853107"],
+      "verification": ["2026-11-10: Debug/Release state tests rerun; Service Locator pattern documented with no code changes. Physical input untested.", "KeyInput copy disabled and state-query comments clarified; Debug/Release ClCompile and state tests passed.", "Simplified single-key state returns; extracted key transition tests and game ClCompile passed in Debug/Release.", "Extracted implementation test covers press, repeat, release, ordered chords, read failure and absent service with fake keyboard in Debug/Release; physical input not tested.", "Single integer key arguments passed by value and empty destructor defaulted; Debug/Release ClCompile and KeyInputBoundsTest passed. Physical input untested.", "Reviewed key state transitions and Input/VirtualPad callers; invalid key indexes, empty key-down list and unregistered service return false; standalone bounds test and Debug/Release x64 ClCompile passed", "Update now safely ignores absent service; bounds test covers it; Debug/Release x64 ClCompile succeeded without warnings", "Keyboard failure preserves prior state; boundary and noexcept tests passed Debug/Release; isolated dependent ClCompile passed. Physical input unverified."],
+      "commits": ["778af94b", "c3aac9a8", "e5853107"],
       "exceptions": [
         "Windows keyboard state, focus behavior and physical input not tested; empty press/repeat lists retain prior semantics"
       ]
