@@ -3,6 +3,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 #include "AsyncModelRequest.h"
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlResource.h"
@@ -130,7 +131,7 @@ void AsyncModelLoader::WorkerLoop()
 
 			if (m_IsShutdown.load() && m_JobQueue.empty()) { return; }
 
-			job = m_JobQueue.front();
+			job = std::move(m_JobQueue.front());
 			m_JobQueue.pop_front();
 		}
 
@@ -140,7 +141,7 @@ void AsyncModelLoader::WorkerLoop()
 			auto resource = std::make_shared<MmdlResource>(job->GetPath());
 			resource->LoadFromFiles(); // CPUパースのみ(GPUリソース生成はメインスレッドで行う).
 			if (IsTexturePredecodeEnabled()) { resource->PrepareTextures(); }
-			job->Complete(resource);
+			job->Complete(std::move(resource));
 		}
 		catch (const std::exception& e)
 		{
