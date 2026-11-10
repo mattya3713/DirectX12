@@ -7131,11 +7131,15 @@
         "BuildSwordTraceTimeSamples"
       ],
       "discovery": "Separated from Combat class to avoid marking co-located data/functions reviewed prematurely",
-      "status": "in_progress",
-      "reviewed_classes": [],
+      "status": "committed",
+      "reviewed_classes": [
+        "ColliderWindow",
+        "SwordTraceTimeSample"
+      ],
       "verification": [
         "Reviewed sampling and callers; documented aggregate fields, sample allocation and interface. Code unchanged; no gameplay runtime verification.",
-        "Extracted time-sampling test passes Debug/Release for multiple windows, capacity, invalid ordering and no overlap; game collision runtime not tested."
+        "Extracted time-sampling test passes Debug/Release for multiple windows, capacity, invalid ordering and no overlap; game collision runtime not tested.",
+        "通常攻撃・必殺技の集成体利用と採取処理を再確認。窓の検証に関する誤解を招くコメントを修正。現行コード抽出テストがDebug/Release成功、実ゲーム未確認。"
       ],
       "commits": [],
       "exceptions": [

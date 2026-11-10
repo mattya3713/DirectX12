@@ -60,7 +60,7 @@ namespace PlayerState {
 		if (Previous == Current) { return true; }
 		// 1秒あたりの軌跡サンプル数.
 		constexpr float TRACE_SAMPLES_PER_SECOND{ 240.0f };
-		// 窓と今回フレームの重なり範囲を求める. 窓の妥当性は呼び出し側で確認済みとする.
+		// 判定窓と今回フレームの重なり範囲を求める.
 		const auto overlap_range = [Previous, Current](const ColliderWindow& Window, float& OutFirst, float& OutLast) noexcept
 		{
 			OutFirst = (std::max)(Previous, Window.Start);
