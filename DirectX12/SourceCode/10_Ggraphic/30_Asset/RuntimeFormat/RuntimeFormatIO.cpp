@@ -384,17 +384,17 @@ bool RuntimeFormatIO::WriteMstc(const std::filesystem::path& FilePath, const Run
 		static_cast<std::uint32_t>(Data.Vertices.size()), static_cast<std::uint32_t>(Data.Indices.size()),
 		static_cast<std::uint32_t>(Data.MaterialPath.size())};
 	std::vector<char> payload;
-	std::uint64_t vertex_bytes = 0;
+	std::uint64_t payload_bytes = 0;
 	std::uint64_t index_bytes = 0;
-	if (!CanMultiply(Data.Vertices.size(), sizeof(RuntimeFormat::StaticVertex), vertex_bytes) ||
+	if (!CanMultiply(Data.Vertices.size(), sizeof(RuntimeFormat::StaticVertex), payload_bytes) ||
 		!CanMultiply(Data.Indices.size(), sizeof(std::uint16_t), index_bytes) ||
-		!CanAdd(vertex_bytes, index_bytes, vertex_bytes) ||
-		!CanAdd(vertex_bytes, Data.MaterialPath.size(), vertex_bytes) ||
-		vertex_bytes > std::numeric_limits<std::size_t>::max())
+		!CanAdd(payload_bytes, index_bytes, payload_bytes) ||
+		!CanAdd(payload_bytes, Data.MaterialPath.size(), payload_bytes) ||
+		payload_bytes > std::numeric_limits<std::size_t>::max())
 	{
 		return false;
 	}
-	payload.reserve(static_cast<std::size_t>(vertex_bytes));
+	payload.reserve(static_cast<std::size_t>(payload_bytes));
 	if (!Data.Vertices.empty() &&
 		!AppendBytes(payload, Data.Vertices.data(), Data.Vertices.size() * sizeof(RuntimeFormat::StaticVertex)))
 	{
