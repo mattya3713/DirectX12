@@ -4203,10 +4203,28 @@
       ],
       "discovery": "Conversion API and aggregate result; implementation review ongoing",
       "status": "in_progress",
-      "reviewed_classes": ["ConversionResult"],
-      "verification": ["RuntimeConverter Debug and Release full builds both reached link and failed LNK1101 MSPDB140.DLL version mismatch; no conversion run", "Front composite configuration reader documented and reformatted; comment-stripped code unchanged", "ConversionResult fields and uses reviewed; aggregate initialization and code tokens unchanged", "Unused RuntimeFormat dependency removed; main game and converter Debug/Release ClCompile passed", "API parameter documentation checked against conversion implementation; comment-stripped header unchanged"],
-      "commits": ["subject: モデル変換ツールのビルド確認を記録", "subject: モデル変換の設定読み込みを整理", "subject: モデル変換結果の構造を整理", "subject: モデル変換APIの依存を整理", "subject: モデル変換APIの入力を明記"],
-      "exceptions": ["ConversionResult retains member initialization to preserve aggregate initialization", "Conversion implementation and runtime file outputs not fully reviewed"]
+      "reviewed_classes": [
+        "ConversionResult"
+      ],
+      "verification": [
+        "RuntimeConverter Debug and Release full builds both reached link and failed LNK1101 MSPDB140.DLL version mismatch; no conversion run",
+        "Front composite configuration reader documented and reformatted; comment-stripped code unchanged",
+        "ConversionResult fields and uses reviewed; aggregate initialization and code tokens unchanged",
+        "Unused RuntimeFormat dependency removed; main game and converter Debug/Release ClCompile passed",
+        "API parameter documentation checked against conversion implementation; comment-stripped header unchanged"
+      ],
+      "commits": [
+        "subject: モデル変換ツールのビルド確認を記録",
+        "subject: モデル変換の設定読み込みを整理",
+        "subject: モデル変換結果の構造を整理",
+        "subject: モデル変換APIの依存を整理",
+        "subject: モデル変換APIの入力を明記"
+      ],
+      "exceptions": [
+        "ConversionResult retains member initialization to preserve aggregate initialization",
+        "Conversion implementation and runtime file outputs not fully reviewed",
+        "Potential actual PMX conversion defect: MakePmxBone ignores WriteFixedString failure for names of 64 bytes or more; the zero-initialized Name still contains a terminator, so the caller memchr check cannot detect this case. Source analysis only; runtime reproduction, output impact and fix remain pending."
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormat.h",
