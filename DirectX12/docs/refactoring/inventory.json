@@ -4036,9 +4036,23 @@
       "discovery": "TextRenderer draws glyphs using SpriteRenderer; ScreenText and MainScene callers",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Deleted copying of the sprite-bound renderer and placed font accessors after drawing methods; call sites use owned instance or references and Debug/Release ClCompile passed.", "Removed unused D3D12/math includes and redundant debug comment; Debug/Release ClCompile passed. Glyph advance derives from GDI gmCellIncX; zero-advance semantics remain unresolved.", "Windows GDI with Meiryo 32px returned U+200D width 6, height 33, advance 0 and a nonempty bitmap; atlas placement and rendered result unverified", "Duplicate includes removed and reference initialization retained; Debug/Release dependent ClCompile passed", "Font command argument regression tested Debug/optimized; isolated Debug/Release ClCompile passed. Actual UI unverified."],
-      "commits": ["subject: 文字送り幅の調査結果を記録", "subject: 文字描画の依存と説明を整理", "6ce6e78a"],
-      "exceptions": ["Drawable glyph with AdvanceX <= 0 uses Scale squared, unlike missing/blank glyph paths; zero-advance characters may need distinct treatment, so intended behavior remains unresolved", "Graphics and runtime output not tested"]
+      "verification": [
+        "Deleted copying of the sprite-bound renderer and placed font accessors after drawing methods; call sites use owned instance or references and Debug/Release ClCompile passed.",
+        "Removed unused D3D12/math includes and redundant debug comment; Debug/Release ClCompile passed. Glyph advance derives from GDI gmCellIncX; zero-advance semantics remain unresolved.",
+        "Windows GDI with Meiryo 32px returned U+200D width 6, height 33, advance 0 and a nonempty bitmap; atlas placement and rendered result unverified",
+        "Duplicate includes removed and reference initialization retained; Debug/Release dependent ClCompile passed",
+        "Font command argument regression tested Debug/optimized; isolated Debug/Release ClCompile passed. Actual UI unverified.",
+        "Reproduced scale-squared fallback on drawable zero-advance glyph at scale 2; corrected it to match existing blank/missing-glyph fallback. Extracted production DrawText2D regression passed Debug/Release for zero advance, blank, missing and newline using stub font/sprite; isolated Debug ClCompile passed. Real font rendering untested."
+      ],
+      "commits": [
+        "subject: 文字送り幅の調査結果を記録",
+        "subject: 文字描画の依存と説明を整理",
+        "6ce6e78a"
+      ],
+      "exceptions": [
+        "Graphics and runtime output not tested",
+        "Zero-advance glyphs retain the existing fallback advance; whether combining characters should instead advance zero requires typography design and real rendering validation."
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Stage/AstralStageRenderer.h",

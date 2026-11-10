@@ -110,7 +110,7 @@ void TextRenderer::DrawText2D(int FontId, const std::string& Utf8Text,
 				Color);
 		}
 
-		cursor_x += ((p_glyph->AdvanceX > 0.0f) ? p_glyph->AdvanceX : Scale) * Scale;
+		cursor_x += (p_glyph->AdvanceX > 0.0f) ? p_glyph->AdvanceX * Scale : Scale;
 	}
 }
 
