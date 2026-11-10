@@ -94,7 +94,7 @@ void ParticleSystemEditor::Draw()
 		params.TextureName = texture_buffer;
 	}
 
-	m_Params = params;
+	m_Params = std::move(params);
 
 	ImGui::Separator();
 

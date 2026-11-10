@@ -5886,10 +5886,21 @@
       ],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
-      "reviewed_classes": ["ParticleSystemEditor"],
-      "verification": ["Isolated preset parser test: valid data applies; invalid color element leaves all previous values intact; game UI and effect preview not verified", "Save/load failure feedback added; isolated Debug/Release ClCompile passed. UI and file failure paths unverified."],
-      "commits": ["66f05acd"],
-      "exceptions": ["Preset save/load feedback added; actual UI and numeric value bounds require review", "Actual particle rendering and preview behavior not tested"]
+      "reviewed_classes": [
+        "ParticleSystemEditor"
+      ],
+      "verification": [
+        "Isolated preset parser test: valid data applies; invalid color element leaves all previous values intact; game UI and effect preview not verified",
+        "Save/load failure feedback added; isolated Debug/Release ClCompile passed. UI and file failure paths unverified.",
+        "編集後に再利用しない一時パラメータをmove代入し、クラスコメントの位置を修正。分離環境Debug/Release ClCompile成功。GUI操作と性能未確認。"
+      ],
+      "commits": [
+        "66f05acd"
+      ],
+      "exceptions": [
+        "Preset save/load feedback added; actual UI and numeric value bounds require review",
+        "Actual particle rendering and preview behavior not tested"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/Debug/Imgui/SoundEventEditor.h",

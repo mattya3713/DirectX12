@@ -1,15 +1,15 @@
 ﻿#pragma once
 
+#include <string>
+
+#include "10_Ggraphic/20_Render/Particle/ParticleSystem.h"
+
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/23.
 * @brief     : ParticleSystemの発生パラメータを編集し、プリセット保存/読込/
 *            : プレビュー再生を行うImGuiツール(_DEBUG限定).
 **********************************************************************************/
-
-#include <string>
-
-#include "10_Ggraphic/20_Render/Particle/ParticleSystem.h"
 
 class ParticleSystemEditor final
 {
