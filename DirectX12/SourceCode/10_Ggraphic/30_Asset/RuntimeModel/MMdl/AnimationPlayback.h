@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <span>
+#include <vector>
 
 namespace MmdlPlayback {
 /**********************************************************
@@ -98,7 +99,7 @@ inline DirectX::XMMATRIX SampleBoneLocalTransform(const XSkeleton::Bone& Bone,
 * @date      : 2026/11/02.
 * @brief     : ボーン姿勢をブレンドするための参照と時間.
 **********************************************************************************/
-struct LocalPoseBlend
+struct LocalPoseBlend final
 {
 	std::span<const DirectX::XMMATRIX> SourceLocals; // 遷移前の姿勢(非所有).
 	std::span<const unsigned char> UpperMask;         // 上半身に含まれるボーン(非所有).
@@ -108,17 +109,17 @@ struct LocalPoseBlend
 };
 
 /**********************************************************
-* @brief      : ボーンに付属する線分をモデル座標で取得する.
-* @param[in]  : Skeleton  ボーン階層.
-* @param[in]  : Clip      アニメーションクリップ.
-* @param[in]  : BoneIndex 対象ボーンの番号.
-* @param[in]  : Time      サンプリング時刻.
-* @param[in]  : Start     ボーン座標での線分の始点.
-* @param[in]  : End       ボーン座標での線分の終点.
-* @param[out] : OutStart  モデル座標での始点.
-* @param[out] : OutEnd    モデル座標での終点.
-* @param[in]  : pBlend    ブレンド情報(nullならブレンドなし).
-* @return     : 取得に成功した場合はtrue.
+* @brief     : ボーンに付属する線分をモデル座標で取得する.
+* @param[in] : Skeleton  ボーン階層.
+* @param[in] : Clip      アニメーションクリップ.
+* @param[in] : BoneIndex 対象ボーンの番号.
+* @param[in] : Time      サンプリング時刻.
+* @param[in] : Start     ボーン座標での線分の始点.
+* @param[in] : End       ボーン座標での線分の終点.
+* @param[out]: OutStart  モデル座標での始点.
+* @param[out]: OutEnd    モデル座標での終点.
+* @param[in] : pBlend    ブレンド情報(nullならブレンドなし).
+* @return    : bool      取得に成功した場合はtrue.
 **********************************************************/
 inline bool TrySampleBoneSegment(const XSkeleton::SkeletalData& Skeleton,
 	const XSkeleton::AnimationClip& Clip, int BoneIndex, float Time,
