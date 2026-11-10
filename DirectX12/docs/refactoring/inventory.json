@@ -4240,7 +4240,7 @@
         "LocalPoseBlend"
       ],
       "discovery": "Playback time, key interpolation and bone sampling helpers partially reviewed",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LocalPoseBlend"
       ],
@@ -4250,7 +4250,8 @@
         "Debug/Release CPU tests cover loop, clamping, hierarchy, blend including upper-body timing, invalid time and parent; both project configurations compile",
         "DirectXMath Debug probe: directly interpolating quaternion keys at NaN time triggers its assertion; finite sample comparisons and vector NaN baseline completed. No code change made.",
         "79b158bf: NaN key sampling uses defaults; Debug/Release tests pass and 1301 finite sample times plus infinities match old outputs bitwise for sampled vector/quaternion keys. Dependent ClCompile passed both.",
-        "Marked LocalPoseBlend final while preserving aggregate defaults and documented bone segment arguments; explicit vector include. Existing AnimationPlaybackTest passed Debug and isolated Debug/Release ClCompile passed; runtime unverified."
+        "Marked LocalPoseBlend final while preserving aggregate defaults and documented bone segment arguments; explicit vector include. Existing AnimationPlaybackTest passed Debug and isolated Debug/Release ClCompile passed; runtime unverified.",
+        "再生時間更新、キー補間、姿勢ブレンド・階層走査を確認。仕様と過去のビット単位比較を考慮し処理は保持。関数コメントの形式のみ修正し差分確認、今回のテスト再実行なし。"
       ],
       "commits": [
         "f7d070ec",

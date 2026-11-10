@@ -102,7 +102,7 @@ inline DirectX::XMMATRIX SampleBoneLocalTransform(const XSkeleton::Bone& Bone,
 struct LocalPoseBlend final
 {
 	std::span<const DirectX::XMMATRIX> SourceLocals; // 遷移前の姿勢(非所有).
-	std::span<const unsigned char> UpperMask;         // 上半身に含まれるボーン(非所有).
+	std::span<const unsigned char> UpperMask;        // 上半身に含まれるボーン(非所有).
 	float Elapsed       = 0.0f;  // 遷移開始からの経過時間(秒).
 	float Duration      = 0.2f;  // 全身の遷移時間(秒).
 	float UpperDuration = -1.0f; // 上半身の遷移時間(秒. 負数で全身と同じ).
@@ -189,17 +189,17 @@ inline bool TrySampleBoneSegment(const XSkeleton::SkeletalData& Skeleton,
 }
 
 /**********************************************************
-* @brief      : ブレンドせずにボーンに付属する線分を取得する.
-*               IKや再生時計は変更しない.
-* @param[in]  : Skeleton  ボーン階層.
-* @param[in]  : Clip      アニメーションクリップ.
-* @param[in]  : BoneIndex 対象ボーンの番号.
-* @param[in]  : Time      サンプリング時刻.
-* @param[in]  : Start     ボーン座標での線分の始点.
-* @param[in]  : End       ボーン座標での線分の終点.
-* @param[out] : OutStart  モデル座標での始点.
-* @param[out] : OutEnd    モデル座標での終点.
-* @return     : 取得に成功した場合はtrue.
+* @brief     : ブレンドせずにボーンに付属する線分を取得する.
+*              IKや再生時計は変更しない.
+* @param[in] : Skeleton  ボーン階層.
+* @param[in] : Clip      アニメーションクリップ.
+* @param[in] : BoneIndex 対象ボーンの番号.
+* @param[in] : Time      サンプリング時刻.
+* @param[in] : Start     ボーン座標での線分の始点.
+* @param[in] : End       ボーン座標での線分の終点.
+* @param[out]: OutStart  モデル座標での始点.
+* @param[out]: OutEnd    モデル座標での終点.
+* @return    : bool      取得に成功した場合はtrue.
 **********************************************************/
 inline bool TrySampleUnblendedBoneSegment(const XSkeleton::SkeletalData& Skeleton,
 	const XSkeleton::AnimationClip& Clip, int BoneIndex, float Time,
