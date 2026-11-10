@@ -380,7 +380,12 @@ namespace LevelData {
 		}
 	}
 
-	// レベルJSONへ書き出す.
+	/**********************************************************
+	* @brief     : レベルデータをJSONファイルへ書き出す.
+	* @param[in] : Path 出力先のパス.
+	* @param[in] : Desc 保存する配置データ.
+	* @return    : 書き込みに成功した場合はtrue.
+	**********************************************************/
 	inline bool WriteToFile(const std::filesystem::path& Path, const LevelDesc& Desc)
 	{
 		// 変換に失敗しても既存ファイルを消さないよう、先にJSONを作る.
