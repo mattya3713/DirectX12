@@ -3166,7 +3166,8 @@
         "Axis clamping avoids Windows min/max macro collision; standalone replay test passed without NOMINMAX; Debug/Release x64 ClCompile passed",
         "bdbf3e47/4e64ae9b: parameter documentation and input-check lambda cleanup; existing replay test passed Debug with NOMINMAX, isolated Debug/Release ClCompile passed. Physical input and normal button callback paths not exercised by replay test.",
         "0b61aa78/52c5b829: input-source and action-binding aggregates reviewed separately; aggregate defaults retained; isolated Debug/Release ClCompile passed.",
-        "Removed unused integer from internal controller button callback, preserving default controller selection; existing replay test and isolated Debug ClCompile passed. Replay does not exercise physical controller button callbacks."
+        "Removed unused integer from internal controller button callback, preserving default controller selection; existing replay test and isolated Debug ClCompile passed. Replay does not exercise physical controller button callbacks.",
+        "実入力の軸集計を確認し水平軸の共通判定と初期化を整理。VirtualPadReplayTestと隔離Debug ClCompile合格。リプレイテストは変更した実スティック経路を通らず、実機コントローラは未検証。"
       ],
       "commits": [
         "6044cd21",

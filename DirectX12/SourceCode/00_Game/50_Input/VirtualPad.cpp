@@ -157,7 +157,8 @@ float VirtualPad::GetSingleAxisValue(eGameAction ComponentAction) const noexcept
 	}
 
 	const ActionBinding& binding = it->second;
-	float total_value = 0.0f;
+	const bool is_horizontal{ ComponentAction == eGameAction::Move_Axis_X || ComponentAction == eGameAction::Camera_X };
+	float total_value{ 0.0f };
 
 	for (const auto& source : binding.Sources)
 	{
@@ -176,12 +177,12 @@ float VirtualPad::GetSingleAxisValue(eGameAction ComponentAction) const noexcept
 			case InputSource::eSourceType::ControllerTriggerAxis:
 				if (source.StickTarget == InputSource::eStickTarget::Left)
 				{
-					value = (ComponentAction == eGameAction::Move_Axis_X || ComponentAction == eGameAction::Camera_X) ?
+					value = is_horizontal ?
 						Input::GetLStickDirection().x : Input::GetLStickDirection().y;
 				}
 				else if (source.StickTarget == InputSource::eStickTarget::Right)
 				{
-					value = (ComponentAction == eGameAction::Move_Axis_X || ComponentAction == eGameAction::Camera_X) ?
+					value = is_horizontal ?
 						Input::GetRStickDirection().x : Input::GetRStickDirection().y;
 				}
 				else if (source.StickTarget == InputSource::eStickTarget::LeftTrigger)
@@ -220,7 +221,7 @@ float VirtualPad::GetSingleAxisValue(eGameAction ComponentAction) const noexcept
 DirectX::XMFLOAT2 VirtualPad::GetAxisInput(eGameAxisAction AxisType) const noexcept
 {
 	if (m_ProbeInputEnabled) { return AxisType == eGameAxisAction::Move ? m_ProbeMove : DirectX::XMFLOAT2{}; }
-	DirectX::XMFLOAT2 result = { 0.0f, 0.0f };
+	DirectX::XMFLOAT2 result{ 0.0f, 0.0f };
 
 	// それぞれの軸を取得.
 	if (AxisType == eGameAxisAction::Move)
@@ -242,11 +243,11 @@ DirectX::XMFLOAT2 VirtualPad::GetAxisInput(eGameAxisAction AxisType) const noexc
 	}
 
 	// 正規化.
-	float length_sq = result.x * result.x + result.y * result.y;
+	const float length_sq{ result.x * result.x + result.y * result.y };
 
 	if (length_sq > 1.0f)
 	{
-		float length = std::sqrt(length_sq);
+		const float length{ std::sqrt(length_sq) };
 		result.x /= length;
 		result.y /= length;
 	}
