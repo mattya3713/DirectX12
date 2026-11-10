@@ -384,7 +384,7 @@ CollisionInfo TestCapsuleVsCapsule(const CapsuleCollider& A, const CapsuleCollid
 	}
 	CollisionInfo info{};
 
-	DirectX::XMVECTOR p1, p2, q1, q2;
+	DirectX::XMVECTOR p1{}, p2{}, q1{}, q2{};
 	A.GetSegment(p1, p2);
 	B.GetSegment(q1, q2);
 
@@ -465,7 +465,7 @@ CollisionInfo TestCapsuleVsSphere(const CapsuleCollider& Capsule, const SphereCo
 	if (Capsule.IsSampledTraceSet()) { return TestSampledCapsule(Capsule, Sphere); }
 	CollisionInfo info{};
 
-	DirectX::XMVECTOR p1, p2;
+	DirectX::XMVECTOR p1{}, p2{};
 	Capsule.GetSegment(p1, p2);
 
 	const DirectX::XMFLOAT3 sphere_position = Sphere.GetPosition();
@@ -478,7 +478,7 @@ CollisionInfo TestCapsuleVsSphere(const CapsuleCollider& Capsule, const SphereCo
 	const float e = DirectX::XMVectorGetX(DirectX::XMVector3Dot(ap, ab));
 	const float f = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(ab));
 
-	DirectX::XMVECTOR closest_p;
+	DirectX::XMVECTOR closest_p{};
 	if (e <= 0.0f)      { closest_p = p1; }
 	else if (e >= f)    { closest_p = p2; }
 	else                { closest_p = DirectX::XMVectorAdd(p1, DirectX::XMVectorScale(ab, e / f)); }
@@ -559,7 +559,7 @@ CollisionInfo TestBoxVsBox(const BoxCollider& A, const BoxCollider& B)
 	const float half_ax = size_a.x * 0.5f, half_ay = size_a.y * 0.5f, half_az = size_a.z * 0.5f;
 	const float half_bx = size_b.x * 0.5f, half_by = size_b.y * 0.5f, half_bz = size_b.z * 0.5f;
 
-	DirectX::XMVECTOR axis_ax, axis_az, axis_bx, axis_bz;
+	DirectX::XMVECTOR axis_ax{}, axis_az{}, axis_bx{}, axis_bz{};
 	A.GetLocalAxes(axis_ax, axis_az);
 	B.GetLocalAxes(axis_bx, axis_bz);
 	const DirectX::XMVECTOR axis_y  = DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f); // Yaw回転のみのため両者共通.
@@ -616,7 +616,7 @@ CollisionInfo TestBoxVsSphere(const BoxCollider& Box, const SphereCollider& Sphe
 	const DirectX::XMFLOAT3 sphere_pos = Sphere.GetPosition();
 	const DirectX::XMVECTOR v_sphere_center = DirectX::XMLoadFloat3(&sphere_pos);
 
-	DirectX::XMVECTOR axis_x, axis_z;
+	DirectX::XMVECTOR axis_x{}, axis_z{};
 	Box.GetLocalAxes(axis_x, axis_z);
 	const DirectX::XMFLOAT3& size  = Box.GetSize();
 
@@ -661,14 +661,14 @@ CollisionInfo TestBoxVsCapsule(const BoxCollider& Box, const CapsuleCollider& Ca
 	CollisionInfo info{};
 
 	// 通常の実体判定は鉛直カプセル. 武器軌道は上の専用経路で扱う.
-	DirectX::XMVECTOR p1, p2;
+	DirectX::XMVECTOR p1{}, p2{};
 	Capsule.GetSegment(p1, p2);
 	const float radius = Capsule.GetRadius();
 
 	const DirectX::XMFLOAT3 box_pos = Box.GetPosition();
 	const DirectX::XMVECTOR v_box_center = DirectX::XMLoadFloat3(&box_pos);
 
-	DirectX::XMVECTOR axis_x, axis_z;
+	DirectX::XMVECTOR axis_x{}, axis_z{};
 	Box.GetLocalAxes(axis_x, axis_z);
 	const DirectX::XMFLOAT3& size  = Box.GetSize();
 	const float half_y = size.y * 0.5f;
