@@ -1397,7 +1397,7 @@
         "MoveContinue"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "BossState::MoveContinue"
       ],
@@ -1409,14 +1409,17 @@
         "Existing private phase values 0..3 retained, _MAX=4; no external access or serialization found",
         "Creation date from introduction commit 2370ed4 (2026-11-02); State pattern and GetStateID noexcept verified",
         "UTF-8 BOM on both sources and git diff --check passed",
-        "Full link and runtime not verified"
+        "Full link and runtime not verified",
+        "0e86884b: movement clip speeds, strafe angular rate and blend named; numeric substitution matches original, isolated Debug/Release ClCompile passed. No state-specific test; gameplay unverified."
       ],
       "commits": [
-        "c1a8149"
+        "c1a8149",
+        "0e86884b"
       ],
       "exceptions": [
         "Existing private phase enum retained for progression; unsigned char replaced by identical target uint8_t",
-        "Movement and clip helpers may call operations not guaranteed noexcept; no exception contract tightened"
+        "Movement and clip helpers may call operations not guaranteed noexcept; no exception contract tightened",
+        "Actual movement and animation timing not verified in game."
       ]
     },
     {
