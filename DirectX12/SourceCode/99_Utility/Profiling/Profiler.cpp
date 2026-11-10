@@ -48,17 +48,35 @@ namespace {
 	// 既存列の末尾に足す入力内訳(ヘッダーは旧行の改行を外して連結する).
 	constexpr char kTraceInputHeader[] = ",interval_peak_input_keyboard_ms,interval_peak_input_mouse_ms,interval_peak_input_controllers_ms,interval_max_loop_input_keyboard_ms,interval_max_loop_input_mouse_ms,interval_max_loop_input_controllers_ms\n";
 
-	struct TailRecord
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : フレーム末尾処理のピーク時の計測結果.
+	**********************************************************************************/
+	struct TailRecord final
 	{
-		unsigned int Frame = 0;
-		double TotalMs = -1.0;
-		double SelfMs = -1.0;
-		double MemoryMs = -1.0;
-		double WriteMs = -1.0;
-		double GapMs = -1.0;
-		double LoopMs = -1.0;
-		double IntervalMs = -1.0;
-		unsigned int WroteRow = 0;
+		TailRecord() noexcept
+			: Frame      { 0 }
+			, TotalMs    { -1.0 }
+			, SelfMs     { -1.0 }
+			, MemoryMs   { -1.0 }
+			, WriteMs    { -1.0 }
+			, GapMs      { -1.0 }
+			, LoopMs     { -1.0 }
+			, IntervalMs { -1.0 }
+			, WroteRow   { 0 }
+		{
+		}
+
+		unsigned int Frame;    // ピーク時のフレーム番号.
+		double TotalMs;        // 末尾処理の開始から次のフレームまで(ms).
+		double SelfMs;         // 末尾処理の実行時間(ms).
+		double MemoryMs;       // メモリ情報の取得時間(ms).
+		double WriteMs;        // トレースの書き込み時間(ms).
+		double GapMs;          // 末尾処理後から次のフレームまで(ms).
+		double LoopMs;         // ゲームループの所要時間(ms).
+		double IntervalMs;     // フレームの開始間隔(ms).
+		unsigned int WroteRow; // 行を書き込んだ場合は1.
 	};
 
 	/**********************************************************************************
