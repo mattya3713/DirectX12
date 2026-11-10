@@ -90,7 +90,8 @@
         "Debug/Release x64 ClCompile exit 0 without warnings or errors; Main and WinMain compiled",
         "Reviewed constructor member order and debug bridge/title/fixed replay ordering against original diff",
         "BOM and diff check passed; full link/runtime not verified",
-        "3890e633/a435ac97: explicitly deleted copy and defaulted empty destructor; isolated Main/WinMain Debug/Release ClCompile passed for header, Debug ClCompile for destructor. Release remains explicitly called by WinMain; startup/shutdown runtime unverified."
+        "3890e633/a435ac97: explicitly deleted copy and defaulted empty destructor; isolated Main/WinMain Debug/Release ClCompile passed for header, Debug ClCompile for destructor. Release remains explicitly called by WinMain; startup/shutdown runtime unverified.",
+        "Reviewed Create, Update, Draw, Release, Loop and window message flow; preserved GPU wait, scene destruction, input and render ordering. No new build or runtime check. Debug probe helpers remain for separate review."
       ],
       "commits": [
         "6432e4b",
