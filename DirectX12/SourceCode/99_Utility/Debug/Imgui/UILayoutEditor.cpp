@@ -5,6 +5,7 @@
 #include <cstring>
 #include <functional>
 #include <string>
+#include <utility>
 
 #include "ImGuiManager.h"
 #include "99_Utility/FileManager/FileManager.h"
@@ -87,18 +88,18 @@ void UILayoutEditor::ApplyModel(const UILayoutModel& Model)
 	}
 }
 
-// 編集操作をスナップショット経由でUndoスタックへ積みながら実行する.
+// 編集操作はコピーに適用し、変化があれば履歴経由で本体へ反映する.
 void UILayoutEditor::Mutate(const char* pLabel, const std::function<void(UILayoutModel&)>& Operation)
 {
-	UILayoutModel before = m_Model;
-	Operation(m_Model);
+	// 操作はコピーに適用し、履歴を確保してから本体へ反映する.
+	UILayoutModel candidate{ m_Model };
+	Operation(candidate);
 
 	// 変化がなければ履歴に積まない.
-	if (!UILayoutModel::Equal(before, m_Model))
-	{
-		auto p_command = std::make_unique<UIModelCommand>(this, std::move(before), m_Model, pLabel);
-		m_Commands.Execute(std::move(p_command));
-	}
+	if (UILayoutModel::Equal(m_Model, candidate)) { return; }
+
+	auto p_command = std::make_unique<UIModelCommand>(this, m_Model, std::move(candidate), pLabel);
+	m_Commands.Execute(std::move(p_command));
 }
 
 // ドラッグ開始時のスナップショットを記録する.
