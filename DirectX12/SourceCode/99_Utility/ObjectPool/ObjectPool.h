@@ -84,9 +84,18 @@ public:
 			// 取得に失敗した場合はプールの管理状態を戻す.
 			if (is_new)
 			{
-				m_ActivePositions.pop_back();
+				// 再入で末尾が変わっていても、失敗した要素だけを除く.
+				const std::size_t owned_index{ m_OwnedIndices.at(p_object) };
+				if (owned_index + 1 < m_Owned.size())
+				{
+					T* const p_moved{ m_Owned.back().get() };
+					std::swap(m_Owned[owned_index], m_Owned.back());
+					m_ActivePositions[owned_index] = m_ActivePositions.back();
+					m_OwnedIndices.at(p_moved) = owned_index;
+				}
 				m_OwnedIndices.erase(p_object);
 				m_Owned.pop_back();
+				m_ActivePositions.pop_back();
 			}
 			else
 			{
