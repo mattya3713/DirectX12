@@ -53,7 +53,7 @@ struct EnemySpawnIssue final
 
 	size_t      SourceIndex;  // 元の配置番号.
 	std::string DefinitionId; // 敵定義のID.
-	std::string Reason; // "unknown_definition" / "invalid_transform" / "duplicate_instance_name".
+	std::string Reason;       // "unknown_definition" / "invalid_transform" / "duplicate_instance_name".
 };
 
 /**********************************************************************************
