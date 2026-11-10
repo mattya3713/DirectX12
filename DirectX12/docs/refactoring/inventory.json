@@ -3262,7 +3262,8 @@
         "Unclassified stick direction now clears previous state; old behavior reproduced with -0.5 input after Right, and Debug/Release extracted-code tests and game ClCompile passed. No in-game direct caller found; physical controller untested.",
         "Reviewed button conversion and VirtualPad default sentinel; None and Max now return no input without indexing outside table; bounds test and Debug/Release ClCompile passed",
         "Added required Windows include and explicit constructor; controller bounds test passed without forced include, Debug/Release ClCompile passed",
-        "Replaced scalar store with XMVectorGetX for squared stick length; documented button state helper. Existing axis/clamp/stick-state tests and isolated Debug/Release ClCompile passed; those tests do not directly exercise IsOutsideDeadZone; hardware untested."
+        "Replaced scalar store with XMVectorGetX for squared stick length; documented button state helper. Existing axis/clamp/stick-state tests and isolated Debug/Release ClCompile passed; those tests do not directly exercise IsOutsideDeadZone; hardware untested.",
+        "スティック方向判定の閾値コメントを実際の非正規化入力に合わせ、ボタン判定の局所変数を整理。VirtualPadReplayTestと隔離Debug ClCompile合格。テストは実スティック入力を通らない。"
       ],
       "commits": [
         "1b584174"

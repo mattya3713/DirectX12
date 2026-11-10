@@ -49,6 +49,7 @@ namespace {
 	}
 }
 
+// 初期化.
 XInput::XInput(DWORD PadId)
 	: m_PadID			{ PadId }
 	, m_State			{}
@@ -95,7 +96,7 @@ void XInput::EndProc()
 
 bool XInput::IsDown(const Key TargetKey)
 {
-	WORD game_pad = GenerateGamePadValue(TargetKey);
+	const WORD game_pad{ GenerateGamePadValue(TargetKey) };
 
 	// 今回入力で前回未入力の場合、押した瞬間.
 	return IsKeyCore(game_pad, m_State) && !IsKeyCore(game_pad, m_PastState);
@@ -103,7 +104,7 @@ bool XInput::IsDown(const Key TargetKey)
 
 bool XInput::IsUp(const Key TargetKey)
 {
-	WORD game_pad = GenerateGamePadValue(TargetKey);
+	const WORD game_pad{ GenerateGamePadValue(TargetKey) };
 
 	// 今回未入力で前回入力の場合、離した瞬間.
 	return !IsKeyCore(game_pad, m_State) && IsKeyCore(game_pad, m_PastState);
@@ -111,7 +112,7 @@ bool XInput::IsUp(const Key TargetKey)
 
 bool XInput::IsRepeat(const Key TargetKey)
 {
-	WORD game_pad = GenerateGamePadValue(TargetKey);
+	const WORD game_pad{ GenerateGamePadValue(TargetKey) };
 
 	// 今回入力で前回入力の場合、押し続けている.
 	return IsKeyCore(game_pad, m_State) && IsKeyCore(game_pad, m_PastState);
@@ -365,7 +366,7 @@ bool XInput::IsStickInput(const DirectX::XMFLOAT2& UseStickDir, StickState& OutS
 	const DirectX::XMVECTOR v_left = DirectX::XMVectorSet(-1.0f, 0.0f, 0.0f, 0.0f);
 	const DirectX::XMVECTOR v_down = DirectX::XMVectorSet(0.0f, -1.0f, 0.0f, 0.0f);
 
-	// 角度のしきい値(cos 45°).
+	// 各方向の入力値がこの閾値を超えたとき、方向入力として扱う.
 	constexpr float THRESHOLD = 0.707f;
 
 	const float dot_right = DirectX::XMVectorGetX(DirectX::XMVector2Dot(v_stick_direction, v_right));
