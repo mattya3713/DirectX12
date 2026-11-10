@@ -47,7 +47,7 @@ bool VirtualPad::CheckActionState(eGameAction Action, eButtonQuery Query, KeyChe
 				break;
 
 			case InputSource::eSourceType::ControllerButton:
-				if (ButtonCheck(source.ControllerKey, source.KeyCode))
+				if (ButtonCheck(source.ControllerKey))
 				{
 					return true;
 				}
@@ -99,7 +99,7 @@ bool VirtualPad::IsActionPress(eGameAction Action) const noexcept
 		return Input::IsKeyRepeat(code);
 		};
 
-	auto button_check = [](XInput::Key key, int) {
+	auto button_check = [](XInput::Key key) {
 		return Input::IsButtonRepeat(key);
 		};
 
@@ -120,7 +120,7 @@ bool VirtualPad::IsActionDown(eGameAction Action, float InputBufferTime) const n
 		return Input::IsKeyDown(code);
 		};
 
-	auto button_check = [](XInput::Key key, int) {
+	auto button_check = [](XInput::Key key) {
 		return Input::IsButtonDown(key);
 		};
 
@@ -140,7 +140,7 @@ bool VirtualPad::IsActionUp(eGameAction Action) const noexcept
 		return Input::IsKeyUp(code);
 		};
 
-	auto button_check = [](XInput::Key key, int) {
+	auto button_check = [](XInput::Key key) {
 		return Input::IsButtonUp(key);
 		};
 
