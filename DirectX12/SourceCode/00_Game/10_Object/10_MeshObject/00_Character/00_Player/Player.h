@@ -54,14 +54,14 @@ public:
 
 #if _DEBUG
 	/**********************************************************
-	* @brief      : 残像のデバッグ情報を取得.
-	* @param[in]  : Slot           残像の番号.
-	* @param[out] : Serial         残像の識別番号.
-	* @param[out] : Position       残像の位置.
-	* @param[out] : Alpha          残像の不透明度.
-	* @param[out] : CpuPoseHash    CPU側の姿勢ハッシュ.
-	* @param[out] : UploadPoseHash 描画用の姿勢ハッシュ.
-	* @return     : bool           有効な残像を取得できたらtrue.
+	* @brief     : 残像のデバッグ情報を取得.
+	* @param[in] : Slot           残像の番号.
+	* @param[out]: Serial         残像の識別番号.
+	* @param[out]: Position       残像の位置.
+	* @param[out]: Alpha          残像の不透明度.
+	* @param[out]: CpuPoseHash    CPU側の姿勢ハッシュ.
+	* @param[out]: UploadPoseHash 描画用の姿勢ハッシュ.
+	* @return    : bool           有効な残像を取得できたらtrue.
 	**********************************************************/
 	bool TryGetAfterimageDebugSample(size_t Slot, unsigned int& Serial, DirectX::XMFLOAT3& Position,
 		float& Alpha, std::uint64_t& CpuPoseHash, std::uint64_t& UploadPoseHash) const noexcept;
@@ -243,8 +243,8 @@ private:
 	float m_MaxUltValue;     // 必殺ゲージの最大値.
 
 	// パリィ成立時のリアクション目標(CombatCoordinatorが設定し、Parryが消費する).
-	bool m_HasParryReactionTarget;               // 目標の有無.
+	bool m_HasParryReactionTarget;             // 目標の有無.
 	DirectX::XMFLOAT3 m_ParryReactionTargetPos; // 目標位置.
-	float m_ParryReactionTargetYawDeg;           // 目標の向き(度).
-	float m_ParryReactionDuration;               // リアクション時間(秒).
+	float m_ParryReactionTargetYawDeg;         // 目標の向き(度).
+	float m_ParryReactionDuration;             // リアクション時間(秒).
 };

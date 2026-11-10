@@ -488,7 +488,8 @@
         "Consolidated clearance flag readers in 3fa6771a; original test wrongly assumed false defaults and missed unset-variable regression, corrected in subsequent change. Gameplay not run.",
         "Reviewed Player header entry points and aligned paired movement, run-speed and debug getter/setter comments; header code unchanged and BOM verified.",
         "Reviewed hit aggregation and dual-sword IDs; no code changed. ID wrap, collider address reuse and runtime unverified.",
-        "2721ba6e: current-state callback lifetime protected for Update/LateUpdate/Draw. Reproduced premature destruction before fix; lifetime, pooled return and rejected-transition tests pass Debug/Release; dependent ClCompile passed using isolated snapshot."
+        "2721ba6e: current-state callback lifetime protected for Update/LateUpdate/Draw. Reproduced premature destruction before fix; lifetime, pooled return and rejected-transition tests pass Debug/Release; dependent ClCompile passed using isolated snapshot.",
+        "残像デバッグ取得のDoxygen表記とパリィ目標のコメント位置を整理。差分はコメント・空白のみ、テスト再実行なし。Player全体の処理とゲーム実行は引き続き確認対象。"
       ],
       "commits": [
         "097cf3d7",
