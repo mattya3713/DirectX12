@@ -797,10 +797,12 @@
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "DodgeRootMotionTest passed MSVC /Od and /O2 with /W4 /WX",
         "Test checks endpoint clamping, intermediate values, monotonicity and accumulated movement",
-        "BOM and diff check passed; game runtime and linking not verified"
+        "BOM and diff check passed; game runtime and linking not verified",
+        "38f07fe0: all checks execute with NDEBUG; Debug/Release pass and deliberately wrong quarter-point exits with expected failure in Release. Prior O2 result alone did not prove checks were active under NDEBUG."
       ],
       "commits": [
-        "c25e8f0"
+        "c25e8f0",
+        "38f07fe0"
       ],
       "exceptions": [
         "Existing ignored .ai-project/technical/tests/dodge_root_motion_test.cpp is obsolete and still references removed Progress data; tracked test exercises current curve instead",
