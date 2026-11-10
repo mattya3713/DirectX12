@@ -1604,12 +1604,14 @@
         "2026-11-10: Sample formatting preserves all non-whitespace bytes; Debug and optimized tests pass with assertions enabled; gameplay not tested",
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossJumpOnlyTest passed MSVC /Od and /O2 with /W4 /WX; phase boundaries, landing crossing, and placement covered",
-        "BOM and diff check passed; actual collision and rendering not verified"
+        "BOM and diff check passed; actual collision and rendering not verified",
+        "fe49b660: test conditions and setup calls execute under NDEBUG; Debug/Release passed and injected false condition failed in both."
       ],
       "commits": [
         "3f5ca89d",
         "31a750f",
-        "e3f3b20"
+        "e3f3b20",
+        "fe49b660"
       ],
       "exceptions": [
         "Public timing constants and phase representation retained for compatibility",
@@ -1724,12 +1726,14 @@
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossSpinTest passed MSVC /Od and /O2 with /W4 /WX; both windows, gap, invalid input and insufficient capacity covered",
-        "BOM and diff check passed; actual collision and rendering not verified"
+        "BOM and diff check passed; actual collision and rendering not verified",
+        "0095b235: test conditions and setup calls execute under NDEBUG; Debug/Release passed and injected false condition failed in both."
       ],
       "commits": [
         "c8b09db",
         "edf59ae",
-        "d5605b4"
+        "d5605b4",
+        "0095b235"
       ],
       "exceptions": [
         "Sampling order and interval boundaries retained to avoid changing collision timing",
@@ -1759,14 +1763,16 @@
         "LegacyBossStompTest passed MSVC /Od and /O2 with /W4 /WX; landing crossing, no duplicate and insufficient output covered",
         "BOM and diff check passed; actual collision and rendering not verified",
         "Follow-up changes only add function documentation; code unchanged by diff review",
-        "Follow-up initialization changes passed Debug/Release x64 ClCompile and LegacyBossStompTest /Od and /O2"
+        "Follow-up initialization changes passed Debug/Release x64 ClCompile and LegacyBossStompTest /Od and /O2",
+        "c5e8abae: test conditions and setup calls execute under NDEBUG; Debug/Release passed and injected false condition failed in both."
       ],
       "commits": [
         "a14799b",
         "66d1b6c",
         "f8fdae4",
         "68358b7",
-        "35c9b0d"
+        "35c9b0d",
+        "c5e8abae"
       ],
       "exceptions": [
         "Before and After are currently validated but do not change single-impact timing; retained for existing API compatibility",
