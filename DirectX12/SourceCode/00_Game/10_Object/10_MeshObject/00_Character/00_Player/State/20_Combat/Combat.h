@@ -58,10 +58,20 @@ namespace PlayerState {
 		if (!std::isfinite(Previous) || !std::isfinite(Current) || Previous < 0.0f || Current < Previous ||
 			!std::isfinite(AnimationSpeed) || AnimationSpeed <= 0.0f) { return false; }
 		if (Previous == Current) { return true; }
+		// 1秒あたりの軌跡サンプル数.
+		constexpr float TRACE_SAMPLES_PER_SECOND{ 240.0f };
+		// 窓と今回フレームの重なり範囲を求める. 窓の妥当性は呼び出し側で確認済みとする.
+		const auto overlap_range = [Previous, Current](const ColliderWindow& Window, float& OutFirst, float& OutLast) noexcept
+		{
+			OutFirst = (std::max)(Previous, Window.Start);
+			OutLast = (std::min)(Current, std::nextafter(Window.Start + Window.Duration, Window.Start));
+		};
 		// 判定窓ごとの必要数を求め、出力容量を確認.
 		const size_t capacity = (std::min)(Out.size(), CapsuleCollider::MAXIMUM_TRACE_SAMPLES);
-		size_t window_count = 0, needed = 0;
-		float total_span = 0.0f, previous_end = 0.0f;
+		size_t window_count{ 0 };    // 出力対象の窓の数.
+		size_t needed{ 0 };          // 必要な時刻の数. 容量超過は容量+1で飽和させる.
+		float total_span{ 0.0f };    // 出力対象の窓の合計時間(秒、再生倍率適用済み).
+		float previous_end{ 0.0f };  // 直前の窓の終了時刻(秒).
 		for (const ColliderWindow& window : Windows)
 		{
 			const float end = window.Start + window.Duration;
@@ -69,15 +79,19 @@ namespace PlayerState {
 				window.Start < previous_end || window.Duration <= 0.0f) { return false; }
 			previous_end = end;
 			if (Current < window.Start || Previous >= end) { continue; }
-			const float first = (std::max)(Previous, window.Start);
-			const float last = (std::min)(Current, std::nextafter(end, window.Start));
+			float first{ 0.0f }, last{ 0.0f };
+			overlap_range(window, first, last);
 			const float span = (last - first) * AnimationSpeed;
 			if (!std::isfinite(span) || span < 0.0f) { return false; }
-			++window_count; total_span += span;
-			const float intervals = std::ceil(span * 240.0f);
-			needed = (std::min)(capacity + 1, needed + 1 + (intervals > static_cast<float>(capacity) ? capacity + 1 : static_cast<size_t>(intervals)));
+			++window_count;
+			total_span += span;
+			// 容量を超えた必要数はそれ以上増やしても判別できないため、容量+1で打ち止めにする.
+			const float intervals = std::ceil(span * TRACE_SAMPLES_PER_SECOND);
+			needed = (std::min)(capacity + 1,
+				needed + 1 + (intervals > static_cast<float>(capacity) ? capacity + 1 : static_cast<size_t>(intervals)));
 		}
 		if (window_count == 0) { return true; }
+		// 窓が多すぎると分割の余裕がないため、容量の半分までに制限する.
 		if (window_count > capacity / 2 || !std::isfinite(total_span)) { return false; }
 		// 容量に応じて窓ごとの時刻を分割.
 		for (size_t index = 0; index < Windows.size(); ++index)
@@ -85,10 +99,11 @@ namespace PlayerState {
 			const ColliderWindow& window = Windows[index];
 			const float end = window.Start + window.Duration;
 			if (Current < window.Start || Previous >= end) { continue; }
-			const float first = (std::max)(Previous, window.Start);
-			const float last = (std::min)(Current, std::nextafter(end, window.Start));
+			float first{ 0.0f }, last{ 0.0f };
+			overlap_range(window, first, last);
 			const float span = (last - first) * AnimationSpeed;
-			const size_t intervals = needed <= capacity ? static_cast<size_t>(std::ceil(span * 240.0f)) :
+			// 容量に収まるときは窓ごとの密度、収まらないときは合計時間への割合で分割数を決める.
+			const size_t intervals = needed <= capacity ? static_cast<size_t>(std::ceil(span * TRACE_SAMPLES_PER_SECOND)) :
 				1 + static_cast<size_t>(static_cast<float>(capacity - 2 * window_count) * (span / total_span));
 			if (OutCount + intervals + 1 > capacity) { OutCount = 0; return false; }
 			for (size_t step = 0; step <= intervals; ++step)
