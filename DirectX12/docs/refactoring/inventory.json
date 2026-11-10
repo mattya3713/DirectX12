@@ -5958,7 +5958,7 @@
         "IComponentStorage"
       ],
       "discovery": "ComponentStorage; addition exception safety reviewed",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "ComponentStorage",
         "IComponentStorage"
@@ -5967,7 +5967,8 @@
         "Standalone Debug/Release tests exercise allocation failure, invalid IDs, generation collision, overwrite and reuse",
         "Debug/Release x64 ClCompile; game link and runtime not verified",
         "942e2710: nothrow copy is used when move assignment may throw; World survivor and noexcept move paths tested alongside existing ECS tests in Debug/Release, dependent ClCompile passed.",
-        "b7f556ea: reduced-width fixture reproduced signed index failure before fix; lookup, stale generation and swap removal pass Debug/Release. Existing ComponentStorage and World tests, dependent ClCompile pass. Runtime unverified."
+        "b7f556ea: reduced-width fixture reproduced signed index failure before fix; lookup, stale generation and swap removal pass Debug/Release. Existing ComponentStorage and World tests, dependent ClCompile pass. Runtime unverified.",
+        "追加・世代確認・参照取得・末尾要素を使う削除と例外時の制約を確認。コメントと初期化を整理しWorldEntityLifetimeTestと隔離ClCompileはDebug/Release合格。実ゲームは未確認。"
       ],
       "commits": [
         "subject: ComponentStorageの追加失敗時の整合性を保護",

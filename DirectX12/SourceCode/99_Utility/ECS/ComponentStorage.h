@@ -48,12 +48,12 @@ namespace ECS {
 		* @brief     : 追加・上書きする. 無効IDや別世代の競合時は例外を送出する.
 		* @param[in] : Entity 追加先のEntity.
 		* @param[in] : Value  追加する値.
-		* @return    : 追加または更新した値への参照.
+		* @return    : T&     追加または更新した値への参照.
 		**********************************************************/
 		T& Add(const Entity& Entity, const T& Value)
 		{
 			if (!Entity.IsValid()) { throw std::invalid_argument("Invalid entity"); }
-			if (T* existing = TryGet(Entity))
+			if (T* existing{ TryGet(Entity) })
 			{
 				*existing = Value;
 				return *existing;
@@ -155,14 +155,15 @@ namespace ECS {
 			return dense;
 		}
 
+		// Entity.Indexに対応する領域を確保する.
 		void GrowFor(std::uint32_t Index)
 		{
 			if (Index >= m_SparseToDense.size()) { m_SparseToDense.resize(static_cast<std::size_t>(Index) + 1, kInvalidDense); }
 		}
 
-		std::vector<T>                m_DenseComponents; // 密な実体配列.
-		std::vector<Entity>           m_DenseEntities;   // 密配列各要素の所有Entity.
-		std::vector<std::uint32_t>    m_SparseToDense;   // Entity.Index → 密配列位置.
+		std::vector<T> m_DenseComponents;             // 密な実体配列.
+		std::vector<Entity> m_DenseEntities;          // 密配列各要素の所有Entity.
+		std::vector<std::uint32_t> m_SparseToDense;   // Entity.Index → 密配列位置.
 	};
 
 } // namespace ECS
