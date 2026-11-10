@@ -187,12 +187,8 @@ DirectX::XMFLOAT2 Mouse::GetPastClientCursorPosition()
 // カーソルの移動量を取得.
 DirectX::XMFLOAT2 Mouse::GetClientCursorDelta()
 {
-	Mouse* p_instance = ServiceLocator::Get<Mouse>();
-	if (!p_instance) { return {}; }
-	float x = static_cast<float>(p_instance->m_ClientCursorDelta.x);
-	float y = static_cast<float>(p_instance->m_ClientCursorDelta.y);
-
-	return DirectX::XMFLOAT2(x, y);
+	const Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	return p_instance ? p_instance->m_ClientCursorDelta : DirectX::XMFLOAT2{};
 }
 
 // ホイールの操作方向を取得.
