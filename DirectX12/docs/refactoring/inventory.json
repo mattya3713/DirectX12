@@ -6009,11 +6009,11 @@
         "GameTime::ScopedDeltaScale"
       ],
       "discovery": "Nested scope guard separated for per-class review/commit",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "GameTime::ScopedDeltaScale"
       ],
-      "verification": ["Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; time and Boss consumers rebuilt", "Both full files have identical non-comment code after whitespace normalization", "Existing final/explicit/noexcept, deleted copy/move, saved scale initialization and destructor restore verified", "Missing class creation date established from introduction commit 2370ed4 (2026-11-02); Scope Guard behavior verified at Boss.cpp use", "UTF-8 BOM on both sources and diff --check passed; full game link/runtime not verified", "Nested scope, invalid factors, unwind and thread isolation tested Debug/optimized. Actual frame timing unverified."],
+      "verification": ["Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; time and Boss consumers rebuilt", "Both full files have identical non-comment code after whitespace normalization", "Existing final/explicit/noexcept, deleted copy/move, saved scale initialization and destructor restore verified", "Missing class creation date established from introduction commit 2370ed4 (2026-11-02); Scope Guard behavior verified at Boss.cpp use", "UTF-8 BOM on both sources and diff --check passed; full game link/runtime not verified", "Nested scope, invalid factors, unwind and thread isolation tested Debug/optimized and rerun 2026-11-10. Actual frame timing unverified."],
       "commits": ["a53a9e1", "5a43bb67"],
       "exceptions": [
         "Nested class retained with GameTime to encapsulate private thread_local scale"
