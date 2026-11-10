@@ -8,9 +8,9 @@
 namespace MyString 
 {
 	// 値,型; 形式から値を取り出す.
-	std::string ExtractAmount(const std::string& str)
+	std::string ExtractAmount(const std::string& Str)
 	{
-		std::istringstream input { str };
+		std::istringstream input { Str };
 		std::string value {};
 		std::string type {};
 		if (!std::getline(input, value, ',') || !std::getline(input, type, ';')) { return {}; }
@@ -31,11 +31,11 @@ namespace MyString
 	}
 
 	// 特定の行を取り出す.
-	std::string ExtractLine(const std::string& str, int Line)
+	std::string ExtractLine(const std::string& Str, int Line)
 	{
 		if (Line < 0) { return {}; }
 
-		std::istringstream input { str };
+		std::istringstream input { Str };
 		std::string line {};
 		// 指定行まで読み進める.
 		for (int i { 0 }; i < Line; ++i)

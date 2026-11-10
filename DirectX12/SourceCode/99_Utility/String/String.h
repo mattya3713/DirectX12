@@ -6,24 +6,24 @@
 namespace MyString {
 	// 値を文字列に変換する.
 	template<typename T>
-	std::string ToString(const T& value)
+	std::string ToString(const T& Value)
 	{
 		std::stringstream ss {};
-		ss << value << "," << typeid(T).name() << ";";
+		ss << Value << "," << typeid(T).name() << ";";
 		return ss.str();
 	}
 	// 文字列から値を戻す.
 	template<typename T>
-	T FromString(const std::string& str)
+	T FromString(const std::string& Str)
 	{
-		std::stringstream ss { str };
+		std::stringstream ss { Str };
 		T value {};
 		ss >> value;
 		return value;
 	}
 
 	// 値,型; 形式から値を取り出す.
-	std::string ExtractAmount(const std::string& str);
+	std::string ExtractAmount(const std::string& Str);
 
 	/**********************************************************
 	* @brief     : 指定した行を取り出す.
@@ -39,7 +39,7 @@ namespace MyString {
 	bool Stob(const std::string& Str);
 
 	// ワイド文字をマルチバイトに変換.
-	std::string WStringToString(const std::wstring& wideStr);
+	std::string WStringToString(const std::wstring& WideStr);
 
 	// マルチバイトをワイド文字に変換.
 	std::wstring StringToWString(const std::string& Str);
