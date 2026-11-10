@@ -39,6 +39,9 @@ namespace {
 		{
 		}
 
+		UIModelCommand(const UIModelCommand&) = delete;
+		UIModelCommand& operator=(const UIModelCommand&) = delete;
+
 		void Execute() override { m_pOwner->ApplyModel(m_NewModel); }
 		void Undo() override { m_pOwner->ApplyModel(m_OldModel); }
 		const char* GetLabel() const override { return m_Label; }
