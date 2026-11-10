@@ -12,10 +12,17 @@ int main(int argc, char** argv)
 	level.PlayerSpawn = LevelSpawnDesc{ true, { 1.0f, 2.0f, 3.0f }, 90.0f };
 	level.Objects.emplace_back("arena.mstc", DirectX::XMFLOAT3{ 2.0f, 0.0f, 1.0f },
 		DirectX::XMFLOAT3{}, DirectX::XMFLOAT3{ 1.0f, 1.0f, 1.0f });
+	level.EnemySpawns.emplace_back();
+	level.EnemySpawns.back().DefinitionId = "enemy";
+	level.Primitives.emplace_back();
+	level.Primitives.back().Shape = ePrimitiveShape::Sphere;
 	if (!LevelData::WriteToFile(file, level)) { return 2; }
 	const LevelDesc loaded = LevelData::LoadFromFile(file);
 	if (loaded.Objects.size() != 1 || loaded.Objects[0].MstcFile != "arena.mstc" ||
-		!loaded.PlayerSpawn.HasValue || loaded.PlayerSpawn.Position.x != 1.0f || loaded.PlayerSpawn.YawDeg != 90.0f) { return 3; }
+		loaded.EnemySpawns.size() != 1 || loaded.EnemySpawns[0].DefinitionId != "enemy" ||
+		loaded.Primitives.size() != 1 || loaded.Primitives[0].Shape != ePrimitiveShape::Sphere ||
+		!loaded.PlayerSpawn.HasValue || loaded.PlayerSpawn.Position.x != 1.0f || loaded.PlayerSpawn.YawDeg != 90.0f ||
+		level.Objects.size() != 1 || level.EnemySpawns.size() != 1 || level.Primitives.size() != 1) { return 3; }
 	if (LevelData::WriteToFile(root, level)) { return 4; }
 	const nlohmann::json invalid = {{ "Objects", {{{ "Mstc", 42 }}} }};
 	bool parse_failed = false;

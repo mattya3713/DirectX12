@@ -341,9 +341,9 @@ namespace LevelData {
 		}
 
 		nlohmann::json out{};
-		out["Objects"]     = objects;
-		out["EnemySpawns"] = enemy_spawns;
-		out["Primitives"]  = primitives;
+		out["Objects"]     = std::move(objects);
+		out["EnemySpawns"] = std::move(enemy_spawns);
+		out["Primitives"]  = std::move(primitives);
 
 		if (Desc.PlayerSpawn.HasValue)
 		{
