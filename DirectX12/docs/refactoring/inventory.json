@@ -5936,7 +5936,8 @@
         "CSV helper test passed for exact output, read-only write failure and consecutive exclusive saves; directory and close failures not simulated",
         "Isolated test compiled actual recorder constructor, Toggle and SaveToCsv bodies; failed saves preserve recording until retry succeeds; full game UI not tested",
         "State names checked against enums; existing CSV tests passed Debug/optimized. Partial failed CSV and runtime remain unverified.",
-        "Player and Boss None state previously recorded as unknown despite being defined; explicit None mapping added. State-name verification now covers all enum values and passed; isolated Debug ClCompile passed. Gameplay and recorder UI not tested."
+        "Player and Boss None state previously recorded as unknown despite being defined; explicit None mapping added. State-name verification now covers all enum values and passed; isolated Debug ClCompile passed. Gameplay and recorder UI not tested.",
+        "記録・表示・保存処理を確認し標準の時刻・ファイルヘッダーを明示、不要なInput.h直接includeを削除。分離環境Debug/Release ClCompile成功。録画・保存の実機動作未確認。"
       ],
       "commits": [
         "2f5e7f90",
