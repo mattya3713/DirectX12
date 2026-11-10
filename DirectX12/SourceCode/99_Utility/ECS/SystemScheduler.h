@@ -31,7 +31,7 @@ namespace ECS {
 		* @brief     : Systemを登録する. 実行中は例外を送出する.
 		* @param[in] : Name   System名.
 		* @param[in] : System 実行する処理.
-		* @return    : 登録順のインデックス.
+		* @return    : std::size_t 登録順のインデックス.
 		**********************************************************/
 		std::size_t Add(const std::string& Name, SystemFn System)
 		{
@@ -61,9 +61,9 @@ namespace ECS {
 			{
 				if (!entry.System) { continue; }
 
-				const auto start = std::chrono::steady_clock::now();
+				const auto start{ std::chrono::steady_clock::now() };
 				entry.System(World, DeltaTime);
-				const auto end = std::chrono::steady_clock::now();
+				const auto end{ std::chrono::steady_clock::now() };
 
 				entry.LastExecutionSeconds = std::chrono::duration<float>(end - start);
 			}
@@ -104,7 +104,7 @@ namespace ECS {
 			std::chrono::duration<float> LastExecutionSeconds{}; // 最終実行時間(秒).
 		};
 
-		std::vector<Entry> m_Systems;
+		std::vector<Entry> m_Systems; // 登録順のSystem.
 		bool m_IsRunning; // Systemを実行中か.
 	};
 
