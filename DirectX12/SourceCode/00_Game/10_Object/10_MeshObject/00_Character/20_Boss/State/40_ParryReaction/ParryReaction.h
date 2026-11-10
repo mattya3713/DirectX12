@@ -25,7 +25,7 @@ namespace BossState {
 		* @param[in] : TargetYawDeg    目標角度(度).
 		* @param[in] : Duration        位置合わせと最低硬直の時間(秒).
 		* @param[in] : DelayedReaction 怯み・復帰まで再生するか.
-		* @param[in] : pPauseClip      静止するクリップ(nullptrなら現在のクリップ).
+		* @param[in] : pPauseClip      静止するクリップ(非所有. nullptrなら現在のクリップ).
 		* @param[in] : PauseSeconds    クリップの静止位置(秒).
 		**********************************************************/
 		ParryReaction(Boss* pOwner, const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration,

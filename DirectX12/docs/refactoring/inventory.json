@@ -1584,7 +1584,7 @@
         "ParryReaction"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "BossState::ParryReaction"
       ],
@@ -1600,7 +1600,8 @@
         "Full link and runtime not verified",
         "02881d89: removed unsupported displacement estimate from comment; source review confirms position is reconstructed from easing each update before adding current velocity * delta. No runtime test or behavior change.",
         "Named existing 30 fps conversion and corrected Exit comment: substituted constant matches original code; isolated Debug ClCompile passed. Runtime parry/knockback unverified.",
-        "Named the existing 0.3 second freeze constant; inspected Boss::EnterParryReaction clip selection and knockback consumption. Isolated Debug ClCompile passed; freeze timing and knockback not tested in game."
+        "Named the existing 0.3 second freeze constant; inspected Boss::EnterParryReaction clip selection and knockback consumption. Isolated Debug ClCompile passed; freeze timing and knockback not tested in game.",
+        "パリィ硬直のフェーズ、位置補間、速度減衰と呼出元の静止クリップを再確認。非所有を引数コメントに追加。コード部分・BOMを照合。実戦闘の見え方は未確認。"
       ],
       "commits": [
         "5ae6272",
