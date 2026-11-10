@@ -51,6 +51,7 @@ namespace {
 	constexpr float BOSS_LOSE_RANGE   = 30.0f;
 	constexpr float JUST_DODGE_SLOW_SCALE = 0.1f;
 	constexpr float JUST_DODGE_SLOW_DURATION = 1.25f;
+	constexpr DirectX::XMFLOAT3 BOSS_BIND_WAIST{ 0.030064f, 1.209948f, 0.040041f }; // boss.msknの腰の基準位置.
 
 	/**********************************************************
 	* @brief        : 有効なレーザー判定へ発射形状を反映する.
@@ -192,12 +193,11 @@ void Boss::SetJumpOnlyMotionBreak(const Transform& Before, const Transform& Afte
 		DirectX::XMFLOAT3 waist{}, unused{};
 		if (p_actor && p_actor->TrySampleUnblendedBoneSegment(Clip,"boss_Wast",Seconds,{},{},waist,unused))
 		{
-			constexpr DirectX::XMFLOAT3 bind_waist{0.030064f,1.209948f,0.040041f};
 			Transform mesh = Owner;
 			mesh.Rotation.y += DirectX::XM_PI;
 			DirectX::XMFLOAT3 displacement{};
 			DirectX::XMStoreFloat3(&displacement,DirectX::XMVector3TransformNormal(DirectX::XMVectorSubtract(
-				DirectX::XMLoadFloat3(&waist),DirectX::XMLoadFloat3(&bind_waist)),mesh.GetMatrix()));
+				DirectX::XMLoadFloat3(&waist),DirectX::XMLoadFloat3(&BOSS_BIND_WAIST)),mesh.GetMatrix()));
 			pose.Center.x += displacement.x; pose.Center.y += displacement.y; pose.Center.z += displacement.z;
 		}
 		return pose;
@@ -381,9 +381,8 @@ void Boss::UpdateDamageColliderPose()
 	if (p_actor && p_actor->TryGetBoneModelPosition("boss_Wast", waist))
 	{
 		// boss.msknのバインド位置. 押し出し用Bodyは骨へ追従させない.
-		constexpr DirectX::XMFLOAT3 bind_waist{ 0.030064f, 1.209948f, 0.040041f };
 		const DirectX::XMVECTOR delta = DirectX::XMVectorSubtract(
-			DirectX::XMLoadFloat3(&waist), DirectX::XMLoadFloat3(&bind_waist));
+			DirectX::XMLoadFloat3(&waist), DirectX::XMLoadFloat3(&BOSS_BIND_WAIST));
 		const DirectX::XMMATRIX to_collider = GetMeshWorldTransform().GetMatrix() *
 			DirectX::XMMatrixRotationY(-GetTransform().Rotation.y);
 		DirectX::XMFLOAT3 displacement{};

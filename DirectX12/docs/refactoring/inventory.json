@@ -1152,7 +1152,8 @@
         "Boss Idle setup now precedes registration and partial registration rolls back on exception; extracted test covers setup failure and each of three registration failures, unrelated collider and normal path. Debug/Release test and game ClCompile passed; full constructor/gameplay untested.",
         "Static review showed no SetDefinition caller and model-space bone positions mixed with world-space fallback; Boss now supplies definition and calls MeshObject world-space conversion; Debug/Release ClCompile and RagdollComponent tests passed",
         "Debug joint drawing uses activation snapshot and bounds checks; Debug/Release ClCompile passed",
-        "Bossのメンバ初期値を宣言順のコンストラクタへ移動。コライダー登録テストと分離環境Debug/Release ClCompile成功。実戦闘・リンク未確認。"
+        "Bossのメンバ初期値を宣言順のコンストラクタへ移動。コライダー登録テストと分離環境Debug/Release ClCompile成功。実戦闘・リンク未確認。",
+        "通常・瞬間移動時の腰基準位置を共通化。値・計算順は維持し、分離環境Debug/Release ClCompile成功。実戦闘とリンク未確認。"
       ],
       "commits": [
         "subject: ボスのラグドール初期化を修正",
