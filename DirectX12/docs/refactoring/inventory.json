@@ -3496,10 +3496,24 @@
       ],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
-      "reviewed_classes": ["CutSceneKeyframe", "CutSceneTrack", "CutSceneEvent"],
-      "verification": ["2026-11-10: removed repeated EndTime scan; duration tests including multiple and empty tracks pass Debug/Release, isolated project Debug ClCompile passes. Playback and performance unmeasured.", "Comment-only diff inspected; Debug/Release x64 ClCompile passed"],
-      "commits": ["8bea58d4"],
-      "exceptions": ["Aggregate member defaults preserved for existing initialization", "Out-of-order keyframe duration fixed; copied playback tracks are stable-sorted and nonfinite times rejected; sorting tested in Debug/Release, actual playback interpolation remains unverified", "Malformed JSON value types now return false without modifying output; valid round-trip and malformed cases tested in Debug/Release"]
+      "reviewed_classes": [
+        "CutSceneKeyframe",
+        "CutSceneTrack",
+        "CutSceneEvent"
+      ],
+      "verification": [
+        "2026-11-10: removed repeated EndTime scan; duration tests including multiple and empty tracks pass Debug/Release, isolated project Debug ClCompile passes. Playback and performance unmeasured.",
+        "Comment-only diff inspected; Debug/Release x64 ClCompile passed",
+        "JSONの座標キー参照を一度の検索に整理。既存CutSceneDurationTestの保存往復・不正値・時刻検査がDebug/Release合格、隔離Debug ClCompile合格。ゲーム内再生と性能は未確認。"
+      ],
+      "commits": [
+        "8bea58d4"
+      ],
+      "exceptions": [
+        "Aggregate member defaults preserved for existing initialization",
+        "Out-of-order keyframe duration fixed; copied playback tracks are stable-sorted and nonfinite times rejected; sorting tested in Debug/Release, actual playback interpolation remains unverified",
+        "Malformed JSON value types now return false without modifying output; valid round-trip and malformed cases tested in Debug/Release"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/80_CutScene/CutScenePlayer.h",

@@ -43,10 +43,11 @@ namespace {
 	DirectX::XMFLOAT3 Vec3FromJson(const nlohmann::json& JsonData, const char* Key)
 	{
 		DirectX::XMFLOAT3 result{ 0.0f, 0.0f, 0.0f };
-		if (JsonData.contains(Key) && JsonData[Key].is_array() && JsonData[Key].size() >= 3) {
-			result.x = JsonData[Key][0].get<float>();
-			result.y = JsonData[Key][1].get<float>();
-			result.z = JsonData[Key][2].get<float>();
+		const auto it{ JsonData.find(Key) };
+		if (it != JsonData.end() && it->is_array() && it->size() >= 3) {
+			result.x = (*it)[0].get<float>();
+			result.y = (*it)[1].get<float>();
+			result.z = (*it)[2].get<float>();
 		}
 		return result;
 	}
@@ -69,6 +70,7 @@ bool CutSceneTrack::SortKeyframes()
 	return true;
 }
 
+// 最後のキーフレームの時刻を取得.
 float CutSceneTrack::EndTime() const noexcept
 {
 	if (Keyframes.empty()) { return 0.0f; }
@@ -79,6 +81,7 @@ float CutSceneTrack::EndTime() const noexcept
 	return end_time;
 }
 
+// トラックから再生時間を更新.
 void CutSceneEvent::RecalculateDuration() noexcept
 {
 	TotalDuration = 0.0f;
@@ -88,6 +91,7 @@ void CutSceneEvent::RecalculateDuration() noexcept
 	}
 }
 
+// カットシーンデータをJSONへ変換.
 nlohmann::json CutSceneEventToJson(const CutSceneEvent& Event)
 {
 	nlohmann::json tracks = nlohmann::json::array();
@@ -125,6 +129,7 @@ nlohmann::json CutSceneEventToJson(const CutSceneEvent& Event)
 	};
 }
 
+// JSONからカットシーンデータを作成.
 bool CutSceneEventFromJson(const nlohmann::json& JsonData, CutSceneEvent& OutEvent)
 {
 	if (JsonData.is_null()) { return false; }
