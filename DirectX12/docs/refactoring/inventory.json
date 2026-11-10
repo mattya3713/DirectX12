@@ -5431,11 +5431,13 @@
       ],
       "verification": [
         "Reviewed reference counting, copy/move, Attach/Detach and QueryInterface; test reproduced releasing sole reference during self-As, and passed after preserving source reference",
-        "test-comptr-lifetime.ps1 passed; Debug/Release x64 ClCompile succeeded with no reported warnings; no full link or GPU execution"
+        "test-comptr-lifetime.ps1 passed; Debug/Release x64 ClCompile succeeded with no reported warnings; no full link or GPU execution",
+        "派生利用が見当たらないためfinalを追加し、nullptr_t用cstddefを明示。参照カウントテストと分離環境Debug/Release ClCompile成功。外部利用・GPU実行・リンク未確認。"
       ],
       "commits": [],
       "exceptions": [
-        "COM object and GPU lifetimes outside self-As remain subject to caller synchronization; runtime GPU paths unverified"
+        "COM object and GPU lifetimes outside self-As remain subject to caller synchronization; runtime GPU paths unverified",
+        "MyComPtrの外部プロジェクトにおける派生利用は未確認。"
       ]
     },
     {

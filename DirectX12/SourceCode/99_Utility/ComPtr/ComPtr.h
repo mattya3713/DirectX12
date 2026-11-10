@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <cstddef>
 #include <utility>      // std::swap を使用するためにインクルード.
 #include <type_traits>  // std::is_convertible を使用するためにインクルード.
 
@@ -9,7 +10,7 @@
 **********************************************************************************/
 
 template <typename T>
-class MyComPtr {
+class MyComPtr final {
 public:
     // デフォルトコンストラクタ.
     MyComPtr() : m_ptr(nullptr) {}
