@@ -26,8 +26,8 @@ public:
 	**********************************************************************************/
 	struct WindowParam final
 	{
-		float Start    = 0.0f;
-		float Duration = 0.1f;
+		float Start    = 0.0f; // 判定開始時刻(秒).
+		float Duration = 0.1f; // 判定時間(秒).
 
 		bool operator==(const WindowParam& Other) const noexcept { return Start == Other.Start && Duration == Other.Duration; }
 	};
@@ -39,10 +39,10 @@ public:
 	**********************************************************************************/
 	struct SettingsData final
 	{
-		float ComboStartTime    = 0.0f;
-		float MinComboTransTime = 0.0f;
-		float ComboEndTime      = 1.0f;
-		std::vector<WindowParam> Windows;
+		float ComboStartTime    = 0.0f; // 次段の入力受付開始(秒).
+		float MinComboTransTime = 0.0f; // 次段へ遷移できる最短時刻(秒).
+		float ComboEndTime      = 1.0f; // 入力受付とアクションの終了時刻(秒).
+		std::vector<WindowParam> Windows; // 攻撃判定の区間.
 	};
 
 public:
@@ -138,7 +138,7 @@ private:
 private:
 	static constexpr float        kBarHeight    = 48.0f; // タイムラインバーの高さ(pixel).
 	static constexpr float        kHandleGrabPx = 7.0f;  // 右端ハンドル/マーカーを掴める幅(pixel).
-	static constexpr const char*  kJsonDir      = "Data\\Json\\Player\\AttackCombo";
+	static constexpr const char*  kJsonDir      = "Data\\Json\\Player\\AttackCombo"; // 編集対象の保存先.
 
 	std::vector<std::string> m_FileNames;    // 選択肢(JSONファイル名).
 	std::string              m_SelectedFile; // 現在選択中のJSONファイル名.
