@@ -58,7 +58,7 @@ public:
 	* @param[in] : First  一つ目のクリップ名.
 	* @param[in] : Second 二つ目のクリップ名.
 	* @param[in] : Weight 合成の重み.
-	* @return    : 合成の設定に成功した場合はtrue.
+	* @return    : bool   合成の設定に成功した場合はtrue.
 	**********************************************************/
 	bool SetAnimationBlend(const std::string& First, const std::string& Second, float Weight) override;
 	void SetFootIKEnabled(bool Enabled) override;

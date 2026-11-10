@@ -4290,7 +4290,7 @@
         "MMdlMesh"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "MMdlMesh"
       ],
@@ -4299,7 +4299,8 @@
         "No game link, animation playback, GPU resource lifetime or visual runtime test",
         "MmdlActor stores renderer by reference and model resource by shared_ptr; MainScene declares renderer before player/boss and SceneManager waits for GPU before scene switch; external Actor pointer follows mesh lifetime",
         "Comment-only lifetime clarification; no new build or GPU/runtime test",
-        "9c01f4bb: function comments aligned to project format; code unchanged and dependent Debug/Release ClCompile passed. Rendering and GPU lifetime not verified."
+        "9c01f4bb: function comments aligned to project format; code unchanged and dependent Debug/Release ClCompile passed. Rendering and GPU lifetime not verified.",
+        "Reviewed constructor, delegation, clip selection and actor lifetime; retained duplicate clip search pending measurement and clarified bool return comment. Comment-only comparison and BOM passed; no new runtime or GPU lifetime test."
       ],
       "commits": [
         "subject: docs: アニメーションメッシュの操作を整理",
