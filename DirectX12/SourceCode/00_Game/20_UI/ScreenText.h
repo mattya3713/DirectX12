@@ -101,6 +101,14 @@ private:
 	// 残り時間からフェード込みのアルファを求める.
 	static float CalculateAlpha(const Entry& Item) noexcept;
 
+	/**********************************************************
+	* @brief     : 文字列と表示時間が有効か確認する.
+	* @param[in] : Text     表示文字列.
+	* @param[in] : Duration 表示時間(秒).
+	* @return    : 表示できる場合はtrue.
+	**********************************************************/
+	static bool CanShow(const std::string& Text, float Duration) noexcept;
+
 	// 残り時間がこの割合を下回ったらフェードアウトを開始する.
 	static constexpr float FADE_START_RATIO = 0.4f;
 

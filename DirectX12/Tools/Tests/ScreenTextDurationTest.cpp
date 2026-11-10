@@ -26,7 +26,16 @@ int main()
 	text.Show("test", 0.0f, 0.0f, infinity);
 	text.Show("test", 0.0f, 0.0f, -infinity);
 	text.Show("test", 0.0f, 0.0f, 0.0f);
+	text.ShowWorld("test", {}, nan);
+	text.ShowWorld("test", {}, infinity);
+	text.ShowWorld("test", {}, -infinity);
+	text.ShowWorld("test", {}, 0.0f);
+	text.Show("", 0.0f, 0.0f, 1.0f);
+	text.ShowWorld("", {}, 1.0f);
 	assert(text.m_Entries.empty());
+	text.ShowWorld("world", {}, 1.0f);
+	assert(text.m_Entries.size() == 1 && text.m_Entries[0].IsWorldPosition);
+	text.Clear();
 	text.Show("test", 0.0f, 0.0f, 1.0f);
 	assert(text.m_Entries.size() == 1);
 	text.Update(0.5f);

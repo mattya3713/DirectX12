@@ -41,7 +41,7 @@ void ScreenText::Show(const std::string& Text,
 	float Scale,
 	const DirectX::XMFLOAT4& Color)
 {
-	if (Text.empty() || !std::isfinite(Duration) || Duration <= 0.0f) { return; }
+	if (!CanShow(Text, Duration)) { return; }
 
 	Entry entry{};
 	entry.Text      = Text;
@@ -62,7 +62,7 @@ void ScreenText::ShowWorld(const std::string& Text,
 	const DirectX::XMFLOAT4& Color,
 	bool Stack)
 {
-	if (Text.empty() || !std::isfinite(Duration) || Duration <= 0.0f) { return; }
+	if (!CanShow(Text, Duration)) { return; }
 
 	Entry entry{};
 	entry.Text            = Text;
@@ -211,4 +211,10 @@ float ScreenText::CalculateAlpha(const Entry& Item) noexcept
 		alpha *= (Item.Remaining / fade_start);
 	}
 	return alpha;
+}
+
+// 文字列と表示時間が有効か確認.
+bool ScreenText::CanShow(const std::string& Text, float Duration) noexcept
+{
+	return !Text.empty() && std::isfinite(Duration) && Duration > 0.0f;
 }
