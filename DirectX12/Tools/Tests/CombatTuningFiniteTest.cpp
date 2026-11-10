@@ -70,5 +70,17 @@ int main()
     values.JustDodgeRadius = 6.0f;
     CombatTuning::ClampToValidRange(values);
     if (values.JustDodgeRadius != 5.0f) { return 5; }
+
+    // 各調整値がJSONへの保存と読み込みで失われないことを確認する.
+    float next = 1.0f;
+    for (auto field : fields) { values.*field = next; next += 0.125f; }
+    const nlohmann::json serialized = values;
+    if (serialized.size() != sizeof(fields) / sizeof(fields[0])) { return 8; }
+    const CombatTuningData restored = serialized.get<CombatTuningData>();
+    for (auto field : fields) { if (restored.*field != values.*field) { return 6; } }
+
+    // 空のJSONでは各項目に既定値が使われる.
+    const CombatTuningData missing = nlohmann::json::object().get<CombatTuningData>();
+    for (auto field : fields) { if (missing.*field != defaults.*field) { return 7; } }
     return 0;
 }
