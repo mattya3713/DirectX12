@@ -41,64 +41,6 @@ ThirdPersonCamera::~ThirdPersonCamera()
 {
 }
 
-void ThirdPersonCamera::SetTargetPosition(const DirectX::XMFLOAT3& Position) noexcept
-{
-	m_TargetPosition = Position;
-}
-
-bool ThirdPersonCamera::RefreshFollowTarget(const DirectX::XMFLOAT3& Position) noexcept
-{
-	const DirectX::XMFLOAT3 delta = Position - m_TargetPosition;
-	if (delta.x == 0.0f && delta.y == 0.0f && delta.z == 0.0f) { return false; }
-	m_TargetPosition = Position;
-	SetPosition(GetPosition() + delta);
-	SetLook(GetLook() + delta);
-	// 評価済みビューを逆平行移動でずらす(再評価すると入力・シェイクが二重に進む).
-	m_View = DirectX::XMMatrixTranslation(-delta.x, -delta.y, -delta.z) * m_View;
-	return true;
-}
-
-void ThirdPersonCamera::SetLookOffset(const DirectX::XMFLOAT3& Offset) noexcept
-{
-	m_LookOffset = Offset;
-}
-
-void ThirdPersonCamera::SetDistance(float Distance) noexcept
-{
-	m_Distance = Distance;
-}
-
-void ThirdPersonCamera::SetOrbitSpeed(float Speed) noexcept
-{
-	m_OrbitSpeed = Speed;
-}
-
-#if _DEBUG
-bool ThirdPersonCamera::ms_IsCursorTrackingEnabled = false;
-#endif
-
-void ThirdPersonCamera::OnActivated()
-{
-#if _DEBUG
-	if (!ms_IsCursorTrackingEnabled) { return; }
-#endif
-	// 別アプリの操作中はカーソルに触れない.
-	if (IsOwnForeground() == false) { return; }
-	// カーソルを隠し、毎フレーム中央に固定する
-	// (ウィンドウ端・画面端でカーソルが止まって回転できなくなるのを防ぐため).
-	Input::SetShowCursor(false);
-	Input::SetCenterMouseCursor(true);
-	Input::CenterMouseCursor();
-}
-
-void ThirdPersonCamera::OnDeactivated()
-{
-	Input::SetCenterMouseCursor(false);
-	if (IsOwnForeground()) {
-		Input::SetShowCursor(true);
-	}
-}
-
 // 更新.
 void ThirdPersonCamera::Update()
 {
@@ -181,4 +123,69 @@ void ThirdPersonCamera::Update()
 	SetLook(look_pos);
 
 	UpdateViewProjection();
+}
+
+#if _DEBUG
+bool ThirdPersonCamera::ms_IsCursorTrackingEnabled = false;
+#endif
+
+// カーソルを固定.
+void ThirdPersonCamera::OnActivated()
+{
+#if _DEBUG
+	if (!ms_IsCursorTrackingEnabled) { return; }
+#endif
+	// 別アプリの操作中はカーソルに触れない.
+	if (IsOwnForeground() == false) { return; }
+	// カーソルを隠し、毎フレーム中央に固定する
+	// (ウィンドウ端・画面端でカーソルが止まって回転できなくなるのを防ぐため).
+	Input::SetShowCursor(false);
+	Input::SetCenterMouseCursor(true);
+	Input::CenterMouseCursor();
+}
+
+// カーソルの固定を解除.
+void ThirdPersonCamera::OnDeactivated()
+{
+	Input::SetCenterMouseCursor(false);
+	if (IsOwnForeground()) {
+		Input::SetShowCursor(true);
+	}
+}
+
+// 注視ターゲット座標の設定.
+void ThirdPersonCamera::SetTargetPosition(const DirectX::XMFLOAT3& Position) noexcept
+{
+	m_TargetPosition = Position;
+}
+
+// 追従ターゲットの反映.
+bool ThirdPersonCamera::RefreshFollowTarget(const DirectX::XMFLOAT3& Position) noexcept
+{
+	const DirectX::XMFLOAT3 delta = Position - m_TargetPosition;
+	if (delta.x == 0.0f && delta.y == 0.0f && delta.z == 0.0f) { return false; }
+	m_TargetPosition = Position;
+	SetPosition(GetPosition() + delta);
+	SetLook(GetLook() + delta);
+	// 評価済みビューを逆平行移動でずらす(再評価すると入力・シェイクが二重に進む).
+	m_View = DirectX::XMMatrixTranslation(-delta.x, -delta.y, -delta.z) * m_View;
+	return true;
+}
+
+// 注視オフセットの設定.
+void ThirdPersonCamera::SetLookOffset(const DirectX::XMFLOAT3& Offset) noexcept
+{
+	m_LookOffset = Offset;
+}
+
+// ターゲットからの距離の設定.
+void ThirdPersonCamera::SetDistance(float Distance) noexcept
+{
+	m_Distance = Distance;
+}
+
+// 周回速度の設定.
+void ThirdPersonCamera::SetOrbitSpeed(float Speed) noexcept
+{
+	m_OrbitSpeed = Speed;
 }
