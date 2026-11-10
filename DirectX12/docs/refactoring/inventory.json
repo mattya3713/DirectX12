@@ -2245,16 +2245,71 @@
         "UILayoutRuntime"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "UILayoutRuntime",
         "UIHudSnapshot",
         "HealthTrail"
       ],
-      "verification": ["Reviewed loading, game value binding, health trails and drawing; explicit initialization and class comments updated; runtime rendering and GPU lifetime not verified", "Debug and Release x64 ClCompile completed without reported warnings; UILayoutRuntimeLoadTest passed with UILayoutModel, FileManager and String linked; no game launch or full link", "Function comments aligned with conventions; isolated Debug/Release ClCompile passed. Runtime HUD unverified."],
-      "commits": ["6925928b"],
+      "verification": [
+        "Reviewed loading, game value binding, health trails and drawing; explicit initialization and class comments updated; runtime rendering and GPU lifetime not verified",
+        "Debug and Release x64 ClCompile completed without reported warnings; UILayoutRuntimeLoadTest passed with UILayoutModel, FileManager and String linked; no game launch or full link",
+        "Function comments aligned with conventions; isolated Debug/Release ClCompile passed. Runtime HUD unverified.",
+        "c80012ae/e68f4b33: HUD snapshot and trail documentation and declarations aligned; aggregate initialization retained; dependent Debug/Release ClCompile passed. HUD runtime unverified."
+      ],
+      "commits": [
+        "6925928b",
+        "c80012ae",
+        "e68f4b33"
+      ],
       "exceptions": [
         "UIHudSnapshot and HealthTrail retain member defaults to preserve aggregate initialization and reset behavior; drawing allocates temporary map each frame, performance unmeasured"
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/20_UI/UILayoutRuntime.h#UIHudSnapshot",
+      "files": [
+        "DirectX12/SourceCode/00_Game/20_UI/UILayoutRuntime.h"
+      ],
+      "declarations": [
+        "UIHudSnapshot"
+      ],
+      "discovery": "HUD data reviewed separately",
+      "status": "committed",
+      "reviewed_classes": [
+        "UIHudSnapshot"
+      ],
+      "verification": [
+        "Existing aggregate initialization retained; dependent Debug/Release ClCompile passed."
+      ],
+      "commits": [
+        "c80012ae"
+      ],
+      "exceptions": [
+        "Member defaults retained for aggregate reset; runtime HUD unverified."
+      ]
+    },
+    {
+      "id": "DirectX12/SourceCode/00_Game/20_UI/UILayoutRuntime.h#HealthTrail",
+      "files": [
+        "DirectX12/SourceCode/00_Game/20_UI/UILayoutRuntime.h"
+      ],
+      "declarations": [
+        "HealthTrail"
+      ],
+      "discovery": "HUD data reviewed separately",
+      "status": "committed",
+      "reviewed_classes": [
+        "HealthTrail"
+      ],
+      "verification": [
+        "Existing aggregate initialization retained; dependent Debug/Release ClCompile passed."
+      ],
+      "commits": [
+        "e68f4b33"
+      ],
+      "exceptions": [
+        "Member defaults retained for aggregate reset; runtime HUD unverified."
       ]
     },
     {
