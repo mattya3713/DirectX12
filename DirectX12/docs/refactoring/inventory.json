@@ -7110,7 +7110,7 @@
         "EnemySpawnRequest"
       ],
       "discovery": "Request data separated from factory review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "EnemySpawnRequest"
       ],
@@ -7118,7 +7118,8 @@
         "Debug/Release x64 ClCompile exit 0; standalone header and CPU fixture compiled separately because no product translation unit includes this header",
         "CPU fixture confirmed null definition, zero position, unit scale, and valid/unknown request resolution",
         "Definition and Transform initialized in original declaration order; IsValid logic unchanged",
-        "UTF-8 BOM and diff check passed; full game link/runtime not verified"
+        "UTF-8 BOM and diff check passed; full game link/runtime not verified",
+        "要求の非所有参照、定義のIsValid、Factoryでの設定順と参照先を確認。Factoryの変数初期化とコメントを整理し、隔離環境でEnemyFactoryLifetimeTestをDebug/Releaseコンパイル成功。実生成は未確認。実作業ツリーのStateBase.hに既存の+があり通常環境はコンパイル不可。"
       ],
       "commits": [
         "ef18783"

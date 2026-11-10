@@ -51,14 +51,14 @@ public:
 	EnemyFactory& operator=(const EnemyFactory&) = delete;
 
 	/**********************************************************
-	* @brief         : 敵定義から生成要求を組み立てる.
-	* @param[in]     : DefinitionId 敵定義のID.
-	* @param[in,out] : OutRequest   定義を設定する要求. Transformは維持する.
-	* @return        : bool         定義が有効ならtrue.
+	* @brief        : 敵定義から生成要求を組み立てる.
+	* @param[in]    : DefinitionId 敵定義のID.
+	* @param[in,out]: OutRequest   定義を設定する要求. Transformは維持する.
+	* @return       : bool         定義が有効ならtrue.
 	**********************************************************/
 	bool TryBuildRequest(const std::string& DefinitionId, EnemySpawnRequest& OutRequest) const noexcept
 	{
-		const EnemyDefinition* cp_definition = m_Catalog.Find(DefinitionId);
+		const EnemyDefinition* cp_definition{ m_Catalog.Find(DefinitionId) };
 		if (!cp_definition || !cp_definition->IsValid()) { return false; }
 
 		OutRequest.Definition = cp_definition;
@@ -71,7 +71,7 @@ public:
 		if (!Request.IsValid()) { return nullptr; }
 
 		// 構築時にコライダー登録とIdleステート初期化を行う.
-		auto enemy = std::make_unique<Enemy>();
+		auto enemy{ std::make_unique<Enemy>() };
 
 		// 定義適用(移動速度・最大HP).
 		enemy->ApplyTuning(Request.Definition->MoveSpeed, Request.Definition->MaxHP);
