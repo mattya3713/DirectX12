@@ -29,7 +29,7 @@ namespace MyString {
 		return value;
 	}
 
-	// 特定の行の値を取り出す.
+	// 値,型; 形式から値を取り出す.
 	std::string ExtractAmount(const std::string& str);
 
 	/**********************************************************
