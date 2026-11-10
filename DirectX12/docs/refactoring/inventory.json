@@ -5759,10 +5759,23 @@
       ],
       "discovery": "ObjectPool; class conventions, acquisition and release exception safety reviewed",
       "status": "committed",
-      "reviewed_classes": ["ObjectPool"],
-      "verification": ["Standalone Debug/Release tests cover reset exceptions and recovery for new and reused objects", "Debug/Release x64 ClCompile; game link and runtime not verified"],
-      "commits": ["subject: ObjectPoolの取得失敗時の状態を保護", "subject: ObjectPoolの初期化とコメントを整理"],
-      "exceptions": ["Allocation failures during release can still propagate; shared-pointer deleter failure terminates as before", "Runtime and performance not measured"]
+      "reviewed_classes": [
+        "ObjectPool"
+      ],
+      "verification": [
+        "Standalone Debug/Release tests cover reset exceptions and recovery for new and reused objects",
+        "Debug/Release x64 ClCompile; game link and runtime not verified",
+        "742640a6: return capacity reserved when new objects are acquired; forced allocation failure during return, constructor reentry and reservation failure tested alongside state lifetime in Debug/Release; dependent ClCompile passed both."
+      ],
+      "commits": [
+        "subject: ObjectPoolの取得失敗時の状態を保護",
+        "subject: ObjectPoolの初期化とコメントを整理",
+        "742640a6"
+      ],
+      "exceptions": [
+        "Runtime and performance not measured",
+        "Acquisition may now fail earlier while reserving return storage; storage overhead unmeasured. Pool corruption, Reset reentrancy, runtime and GPU are not covered."
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ObjectPool/OwnershipTracker.h",
