@@ -7005,7 +7005,8 @@
         "Position constructor made explicit; conversion type assertion and project Debug/Release ClCompile passed",
         "Tools source search found two direct Transform users; standalone Debug BoxCapsuleContactTest passed alongside TransformTest",
         "Radians and all-component scalar-operation comments checked; existing transform and approximate equality tests passed. Game runtime unverified.",
-        "df97fce7: no project subclass found; matrix operation order retained; TransformTest and dependent ClCompile pass Debug/Release. External consumers and runtime unverified."
+        "df97fce7: no project subclass found; matrix operation order retained; TransformTest and dependent ClCompile pass Debug/Release. External consumers and runtime unverified.",
+        "行列合成順と成分ごとの加減算を確認し説明追加。コメント以外とBOMを照合し、現行TransformTestをDebug/Releaseで再ビルド・実行成功。"
       ],
       "commits": [
         "subject: Transformの初期化を整理",

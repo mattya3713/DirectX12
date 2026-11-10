@@ -68,6 +68,7 @@ struct Transform final
             DirectX::XMMatrixTranslationFromVector(position);
     }
 
+    // 位置・回転・拡大率を成分ごとに加算する.
     [[nodiscard]] constexpr Transform operator+(const Transform& Other) const noexcept
     {
         return Transform{
@@ -77,6 +78,7 @@ struct Transform final
         };
     }
 
+    // 位置・回転・拡大率を成分ごとに減算する.
     [[nodiscard]] constexpr Transform operator-(const Transform& Other) const noexcept
     {
         return Transform{
