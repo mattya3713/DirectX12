@@ -25,10 +25,10 @@ struct EnemySpawnPlanEntry final
 	{
 	}
 
-	const EnemyDefinition* Definition;           // カタログ内の定義への非所有参照.
-	Transform              Transform;            // スポーン時のTransform.
-	std::string            InstanceName;         // デバッグ表示用(空可).
-	size_t                 SourceIndex;          // 元Level配列での位置.
+	const EnemyDefinition* Definition; // カタログ内の定義への非所有参照.
+	Transform   Transform;    // スポーン時のTransform.
+	std::string InstanceName; // デバッグ表示用(空可).
+	size_t      SourceIndex;  // 元Level配列での位置.
 };
 
 /**********************************************************************************
