@@ -5620,7 +5620,8 @@
         "Debug/Release x64 ClCompile succeeded without reported warnings; BOM and diff checked; interactive editor and exception handling not tested",
         "Exception test e24216de: throws before command mutation retain history and support retry for Execute, Undo, Redo in Debug/Release; allocation-before-operation behavior added in 6fe6c441.",
         "a3aa1484 rejects same-stack Execute/Undo/Redo/Clear during command execution. Debug/Release reentrancy, exception and allocation tests pass; dependent x64 ClCompile passes both.",
-        "27ba4757 deletes copy/move; static assertions, existing exception/reentrancy/allocation tests and dependent x64 ClCompile pass Debug/Release."
+        "27ba4757 deletes copy/move; static assertions, existing exception/reentrancy/allocation tests and dependent x64 ClCompile pass Debug/Release.",
+        "Reviewed actual timeline, UI and tree command application; documented that command exceptions retain history but command implementations must restore partial target changes. Header comment only; isolated Debug/Release ClCompile passed. Interactive editing remains untested."
       ],
       "commits": [
         "6fe6c441",

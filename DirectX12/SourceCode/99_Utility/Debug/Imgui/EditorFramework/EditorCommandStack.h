@@ -29,6 +29,7 @@ public:
 	EditorCommandStack& operator=(EditorCommandStack&&) = delete;
 
 	// 同一スタックへの操作中の再入はlogic_errorで拒否する.
+	// 操作が例外を送出した場合、履歴は維持する. 編集対象の復元はコマンド側で行う.
 	// コマンドをExecuteしてUndoスタックへ積む(Redoスタックはクリアされる).
 	void Execute(std::unique_ptr<IEditorCommand> Command);
 
