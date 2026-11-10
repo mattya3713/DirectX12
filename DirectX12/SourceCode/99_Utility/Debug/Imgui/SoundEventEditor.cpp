@@ -244,7 +244,7 @@ bool SoundEventEditor::SavePresets() const
 		events.push_back(EventToJson(event));
 	}
 
-	const nlohmann::json data = { { "Events", events } };
+	const nlohmann::json data = { { "Events", std::move(events) } };
 	return FileManager::JsonSave(std::filesystem::path{ JSON_DIRECTORY } / (m_PresetName + ".json"), data);
 }
 
