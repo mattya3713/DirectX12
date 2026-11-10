@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -60,8 +61,8 @@ public:
 	// ID検索(見つからなければFallback()を返す. 呼び出し側でnullチェックが不要).
 	const EnemyDefinition& GetOrFallback(const std::string& Id) const
 	{
-		const EnemyDefinition* p_definition = Find(Id);
-		return p_definition ? *p_definition : Fallback();
+		const EnemyDefinition* cp_definition{ Find(Id) };
+		return cp_definition ? *cp_definition : Fallback();
 	}
 
 	// 存在確認.
