@@ -3355,7 +3355,7 @@
         "CombatCoordinator"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "CombatCoordinator"
       ],
@@ -3366,7 +3366,8 @@
         "BOM and diff check passed; parry runtime not verified",
         "Production parry framing calculations tested Debug/optimized including aliased inputs. Camera appearance and runtime unverified.",
         "c2caae13: remaining old function comments converted to project format; code unchanged and dependent Debug/Release ClCompile passed; runtime unverified.",
-        "Reviewed parry framing and documented helper inputs/outputs; explicitly included utility for std::move. Isolated Debug ClCompile passed; runtime visual framing unverified."
+        "Reviewed parry framing and documented helper inputs/outputs; explicitly included utility for std::move. Isolated Debug ClCompile passed; runtime visual framing unverified.",
+        "Reviewed view lifetime and parry event, timing, target positioning and camera invocation order; preserved gameplay behavior. Existing test_parry_framing.py passes unoptimized/optimized for merge and pre/post-move bounds. It does not exercise coordinator integration or camera visuals."
       ],
       "commits": [
         "b9aed36",
