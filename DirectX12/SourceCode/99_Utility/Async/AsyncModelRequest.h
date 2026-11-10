@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <memory>
 #include <mutex>
+#include <new>
 #include <string>
 #include <utility>
 
@@ -92,11 +93,19 @@ private:
 		m_State      = eModelLoadState::CpuParsed;
 	}
 
-	// 失敗理由を公開.
-	void Fail(const std::string& Message)
+	// 失敗理由を公開. メッセージを確保できなくても失敗状態にする.
+	void Fail(const char* Message)
 	{
 		std::lock_guard<std::mutex> lock(m_Mutex);
-		m_Error = Message;
+		try
+		{
+			m_Error = Message;
+		}
+		catch (const std::bad_alloc&)
+		{
+			// 文字列保存に失敗しても状態のみはFailedへ進める.
+			m_Error.clear();
+		}
 		m_State = eModelLoadState::Failed;
 	}
 
