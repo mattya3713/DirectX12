@@ -2998,17 +2998,8 @@
       "reviewed_classes": [
         "CombatTuning"
       ],
-      "verification": [
-        "Save checks stream state after close; CombatTuningSaveTest passed open failure and save/load roundtrip; mid-write failure not simulated",
-        "CombatTuningFiniteTest covers NaN and infinity defaults for all 42 clamped fields, including JustDodgeRadius's editor range and representative finite boundaries; Debug/Release tests and project ClCompile passed",
-        "BOM and diff check passed; game runtime and full link not verified"
-      ],
-      "commits": [
-        "6ad27c0",
-        "subject: 戦闘調整値のNaNを既定値へ戻す",
-        "subject: ジャスト回避距離の設定範囲を検証",
-        "subject: 戦闘調整値の非有限値処理を統一"
-      ],
+      "verification": ["Save checks stream state after close; CombatTuningSaveTest passed open failure and save/load roundtrip; mid-write failure not simulated", "CombatTuningFiniteTest covers NaN and infinity defaults for all 42 clamped fields, including JustDodgeRadius's editor range and representative finite boundaries; Debug/Release tests and project ClCompile passed", "BOM and diff check passed; game runtime and full link not verified", "All 42 current fields checked for clamp/from_json/to_json coverage; JSON roundtrip and defaults passed Debug/Release, omission mutant rejected. Game runtime not tested."],
+      "commits": ["6ad27c0", "subject: 戦闘調整値のNaNを既定値へ戻す", "subject: ジャスト回避距離の設定範囲を検証", "subject: 戦闘調整値の非有限値処理を統一", "de0f2664"],
       "exceptions": [
         "JSON conversion and clamp helper free functions tracked separately",
         "Get remains before action methods to preserve existing definition order"
