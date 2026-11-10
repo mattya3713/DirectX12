@@ -34,7 +34,10 @@ namespace {
 		* @param[in] : pLabel   履歴より長く保持される操作名.
 		**********************************************************/
 		BTModelCommand(BTTreeEditor* pOwner, BTTreeModel OldModel, BTTreeModel NewModel, const char* pLabel)
-			: m_pOwner(pOwner), m_OldModel(std::move(OldModel)), m_NewModel(std::move(NewModel)), m_Label(pLabel)
+			: m_pOwner   { pOwner }
+			, m_OldModel { std::move(OldModel) }
+			, m_NewModel { std::move(NewModel) }
+			, m_Label    { pLabel }
 		{
 		}
 
@@ -43,10 +46,10 @@ namespace {
 		const char* GetLabel() const override { return m_Label; }
 
 	private:
-		BTTreeEditor* const m_pOwner;
-		const BTTreeModel   m_OldModel;
-		const BTTreeModel   m_NewModel;
-		const char* const   m_Label;
+		BTTreeEditor* const m_pOwner;   // 編集対象.
+		const BTTreeModel   m_OldModel; // 編集前のモデル.
+		const BTTreeModel   m_NewModel; // 編集後のモデル.
+		const char* const   m_Label;    // 履歴より長く保持される操作名.
 	};
 
 	/**********************************************************
