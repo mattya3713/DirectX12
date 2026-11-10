@@ -12,8 +12,9 @@
 
 namespace {
 
-	constexpr const char* kJsonDir = "Data/Json/SoundEvent";
+	constexpr const char* JSON_DIRECTORY = "Data/Json/SoundEvent"; // プリセットの保存先.
 
+	// イベントの設定をJSONに変換する.
 	nlohmann::json EventToJson(const SoundEventEditor::SoundEventData& Event)
 	{
 		return {
@@ -27,6 +28,7 @@ namespace {
 		};
 	}
 
+	// JSONからイベントの設定を読み取る.
 	SoundEventEditor::SoundEventData EventFromJson(const nlohmann::json& JsonData)
 	{
 		SoundEventEditor::SoundEventData event{};
@@ -40,6 +42,7 @@ namespace {
 		return event;
 	}
 
+	// デバッグログが利用できる場合にメッセージを出す.
 	void LogToConsole(const std::string& Message)
 	{
 		if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
@@ -234,7 +237,7 @@ void SoundEventEditor::PlayEvent(const SoundEventData& Event)
 bool SoundEventEditor::SavePresets() const
 {
 	std::error_code ec{};
-	std::filesystem::create_directories(kJsonDir, ec);
+	std::filesystem::create_directories(JSON_DIRECTORY, ec);
 
 	nlohmann::json events = nlohmann::json::array();
 	for (const SoundEventData& event : m_Events) {
@@ -242,13 +245,13 @@ bool SoundEventEditor::SavePresets() const
 	}
 
 	const nlohmann::json data = { { "Events", events } };
-	return FileManager::JsonSave(std::filesystem::path{ kJsonDir } / (m_PresetName + ".json"), data);
+	return FileManager::JsonSave(std::filesystem::path{ JSON_DIRECTORY } / (m_PresetName + ".json"), data);
 }
 
 // プリセットを読み込む.
 bool SoundEventEditor::LoadPresets(const std::string& Name)
 {
-	const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ kJsonDir } / (Name + ".json"));
+	const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ JSON_DIRECTORY } / (Name + ".json"));
 	if (data.is_null() || !data.contains("Events") || !data["Events"].is_array()) { return false; }
 
 	std::vector<SoundEventData> events{};
