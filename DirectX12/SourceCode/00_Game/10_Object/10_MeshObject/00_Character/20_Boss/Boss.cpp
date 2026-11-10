@@ -51,6 +51,20 @@ namespace {
 	constexpr float BOSS_LOSE_RANGE   = 30.0f;
 	constexpr float JUST_DODGE_SLOW_SCALE = 0.1f;
 	constexpr float JUST_DODGE_SLOW_DURATION = 1.25f;
+
+	/**********************************************************
+	* @brief        : 有効なレーザー判定へ発射形状を反映する.
+	* @param[in,out]: Collider レーザーの判定.
+	* @param[in]    : Shape    反映する形状.
+	**********************************************************/
+	void ApplyLaserShape(CapsuleCollider& Collider, const LegacyBossLaser::Shape& Shape) noexcept
+	{
+		Collider.SetRadius(Shape.Radius);
+		Collider.SetHeight(Shape.Height);
+		Collider.SetPositionOffset({ 0.0f, 0.0f, Shape.ForwardOffset });
+		Collider.SetAttackAmount(CombatTuning::Get().BeamAmount);
+		Collider.SetActive(true);
+	}
 }
 
 Boss::Boss(float HPMultiplier)
@@ -244,11 +258,7 @@ void Boss::SetLaserAttackElapsed(float Elapsed, float Duration) noexcept
 	m_LaserCollider.ClearVerticalSweep();
 	const LegacyBossLaser::Shape shape = LegacyBossLaser::Sample(Elapsed, Duration);
 	if (!shape.Active) { m_LaserCollider.SetActive(false); return; }
-	m_LaserCollider.SetRadius(shape.Radius);
-	m_LaserCollider.SetHeight(shape.Height);
-	m_LaserCollider.SetPositionOffset({ 0.0f, 0.0f, shape.ForwardOffset });
-	m_LaserCollider.SetAttackAmount(CombatTuning::Get().BeamAmount);
-	m_LaserCollider.SetActive(true);
+	ApplyLaserShape(m_LaserCollider, shape);
 }
 
 void Boss::SetLaserAttackInterval(float Begin, float End, float Duration) noexcept
@@ -262,11 +272,7 @@ void Boss::SetLaserAttackInterval(float Begin, float End, float Duration) noexce
 	if (end <= begin) { m_LaserCollider.SetActive(false); return; }
 	const LegacyBossLaser::Shape from = LegacyBossLaser::Sample(begin, Duration, true);
 	const LegacyBossLaser::Shape to = LegacyBossLaser::Sample(end, Duration, true);
-	m_LaserCollider.SetRadius(to.Radius);
-	m_LaserCollider.SetHeight(to.Height);
-	m_LaserCollider.SetPositionOffset({0,0,to.ForwardOffset});
-	m_LaserCollider.SetAttackAmount(CombatTuning::Get().BeamAmount);
-	m_LaserCollider.SetActive(true);
+	ApplyLaserShape(m_LaserCollider, to);
 	const Transform& transform = GetTransform();
 	const DirectX::XMFLOAT3 start{
 		transform.Position.x + std::sin(transform.Rotation.y) * from.ForwardOffset,
