@@ -103,6 +103,7 @@ public:
 	* @param[in] : Query 検索する特徴量.
 	* @param[in] : Idle  待機モーションを探す場合はtrue.
 	* @return    : 該当サンプル. 見つからない場合はnullptr.
+	*            : 再読込成功・移動・破棄後は使用しない.
 	**********************************************************/
 	const Sample* Search(const std::array<float, 32>& Query, bool Idle) const noexcept
 	{
@@ -125,6 +126,7 @@ public:
 	* @param[in] : ClipIndex クリップ番号.
 	* @param[in] : Time      時刻(秒).
 	* @return    : 該当サンプル. 見つからない場合はnullptr.
+	*            : 再読込成功・移動・破棄後は使用しない.
 	**********************************************************/
 	const Sample* Nearest(int ClipIndex, float Time) const noexcept
 	{
@@ -138,9 +140,9 @@ public:
 		return p_best;
 	}
 
-	// クリップ一覧の取得.
+	// クリップ一覧の取得. 要素への参照は再読込成功・移動・破棄後に使用しない.
 	const std::vector<Clip>& GetClips() const noexcept { return m_Clips; }
-	// 特徴量一覧の取得.
+	// 特徴量一覧の取得. 要素への参照は再読込成功・移動・破棄後に使用しない.
 	const std::vector<Sample>& GetSamples() const noexcept { return m_Samples; }
 	// 特徴量の倍率の取得.
 	float GetPlayerScale() const noexcept { return m_PlayerScale; }
