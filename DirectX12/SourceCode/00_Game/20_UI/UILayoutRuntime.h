@@ -106,11 +106,11 @@ public:
 	const UILayoutModel& GetModel() const noexcept { return m_Model; }
 	UILayoutModel&       GetModel() noexcept { return m_Model; }
 
-	/**
-	 * @brief : ゲーム値をHUDに反映.
-	 * @param Snapshot : HPの割合.
-	 * @param DeltaTime : 前回からの経過時間(秒).
-	 */
+	/**********************************************************
+	* @brief     : ゲーム値をHUDに反映.
+	* @param[in] : Snapshot  HPの割合.
+	* @param[in] : DeltaTime 前回からの経過時間(秒).
+	**********************************************************/
 	void BindGameValues(const UIHudSnapshot& Snapshot, float DeltaTime = 0.0f)
 	{
 		UpdateHealthTrail(m_PlayerHealthTrail, Snapshot.PlayerHpRatio, DeltaTime);
@@ -131,11 +131,11 @@ public:
 		}
 	}
 
-	/**
-	 * @brief : レイアウトを描画.
-	 * @param Renderer : 描画に使うレンダラー.
-	 * @param EntranceProgress : HUDの表示進行度(0〜1).
-	 */
+	/**********************************************************
+	* @brief         : レイアウトを描画.
+	* @param[in,out] : Renderer         描画に使うレンダラー.
+	* @param[in]     : EntranceProgress HUDの表示進行度(0〜1).
+	**********************************************************/
 	void Draw(SpriteRenderer& Renderer, float EntranceProgress = 1.0f);
 
 private:
