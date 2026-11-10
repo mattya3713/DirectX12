@@ -18,6 +18,9 @@ public:
 	CutSceneEditor();
 	~CutSceneEditor() = default;
 
+	CutSceneEditor(const CutSceneEditor&) = delete;
+	CutSceneEditor& operator=(const CutSceneEditor&) = delete;
+
 	// 毎フレーム呼ぶ(DebugビルドのMainSceneから). m_bOpenがfalseの間は即returnする.
 	void Draw();
 

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <utility>
 
 #include "ImGuiManager.h"
 #include "00_Game/80_CutScene/CutScenePlayer.h"
@@ -27,11 +28,11 @@ namespace {
 
 // 初期化.
 CutSceneEditor::CutSceneEditor()
-	: m_Event{}
-	, m_SelectedTrack{ -1 }
-	, m_SelectedFrame{ -1 }
-	, m_LoadName{}
-	, m_bOpen{ false }
+	: m_Event         {}
+	, m_SelectedTrack { -1 }
+	, m_SelectedFrame { -1 }
+	, m_LoadName      {}
+	, m_bOpen         { false }
 {
 }
 
