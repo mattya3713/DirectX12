@@ -166,8 +166,14 @@ namespace FinisherChoreography
 		Track.Keyframes.push_back(key);
 	}
 
-	// スナップショットから内蔵撃破演出を組み立てる. 不正値はクランプせず失敗させる.
-	// StrikeYawOffsetは斬撃ルートだけを回す(開幕ワイド・決め位置・タイミングは動かさない).
+	/**********************************************************
+	* @brief     : 開始時の状態から内蔵撃破演出を組み立てる.
+	* @param[in] : In              開始時の位置とタイミング.
+	* @param[out]: OutEvent        生成したカットシーン.
+	* @param[in] : StrikeYawOffset 斬撃ルートの回転量(ラジアン).
+	* @return    : bool            生成できたらtrue.
+	**********************************************************/
+	// 不正値はクランプせず失敗する. 回転量は開幕・決め位置・タイミングには影響しない.
 	inline bool Build(const Snapshot& In, CutSceneEvent& OutEvent, float StrikeYawOffset = 0.0f)
 	{
 		OutEvent = CutSceneEvent{};
@@ -188,7 +194,7 @@ namespace FinisherChoreography
 		for (int i = 0; i < In.BurstCount; ++i) {
 			const float burst = In.BurstTimes[i];
 			if (!std::isfinite(burst) || burst <= previous_burst || burst > In.FinalSlashTime ||
-				(i == 0 && burst <= 0.0f) || (i == In.BurstCount - 1 && burst != In.FinalSlashTime)) { return false; }
+				(i == In.BurstCount - 1 && burst != In.FinalSlashTime)) { return false; }
 			previous_burst = burst;
 		}
 
