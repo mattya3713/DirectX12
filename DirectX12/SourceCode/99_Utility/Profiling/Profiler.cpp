@@ -113,41 +113,79 @@ namespace {
 		unsigned int WroteRow; // 行を書き込んだ場合は1.
 	};
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/02.
+	* @brief     : フレームの計測結果と出力ファイルを管理する.
+	**********************************************************************************/
 	struct PerfTrace final
 	{
-		PerfTrace() = default;
+		PerfTrace() noexcept
+			: File                             { INVALID_HANDLE_VALUE }
+			, Checked                          { false }
+			, Enabled                          { false }
+			, Warned                           { false }
+			, Samples                          { 0 }
+			, StartTime                        { }
+			, LastRowTime                      { }
+			, HasLastRow                       { false }
+			, FrameOrdinal                     { 0 }
+			, IntervalFrames                   { 0 }
+			, IntervalMaxLoopMs                { -1.0f }
+			, IntervalMaxFrameIntervalMs       { -1.0f }
+			, IntervalMaxLoopFrame             { 0 }
+			, IntervalMaxLoopResourceWaitMs    { -1.0f }
+			, IntervalMaxLoopPacingMs          { -1.0f }
+			, IntervalMaxLoopUpdateMs          { -1.0f }
+			, IntervalMaxLoopDrawMs            { -1.0f }
+			, IntervalMaxLoopFrameIntervalMs   { -1.0f }
+			, IntervalPeakUpdateMs             { -1.0f }
+			, IntervalPeakUpdateFrame          { 0 }
+			, IntervalPeakStages               { }
+			, IntervalMaxLoopStages            { }
+			, IntervalPeakPreparationThreadCycles { -1 }
+			, IntervalPeakPreparationProcessFaults { -1 }
+			, IntervalMaxLoopPreparationThreadCycles { -1 }
+			, IntervalMaxLoopPreparationProcessFaults { -1 }
+			, IntervalTailPeak                 { }
+			, IntervalWritePeak                { }
+			, IntervalTailPairs                { 0 }
+			, IntervalWritePairs               { 0 }
+			, PendingSample                    { }
+		{
+		}
 		PerfTrace(const PerfTrace&) = delete;
 		PerfTrace& operator=(const PerfTrace&) = delete;
-		HANDLE File = INVALID_HANDLE_VALUE;
-		bool Checked = false;
-		bool Enabled = false;
-		bool Warned = false;
-		unsigned int Samples = 0;
-		std::chrono::steady_clock::time_point StartTime {};
-		std::chrono::steady_clock::time_point LastRowTime {};
-		bool HasLastRow = false;
-		unsigned int FrameOrdinal = 0; // 完了フレーム通番(ピーク帰属用).
-		unsigned int IntervalFrames = 0; // 行出力後の累積フレーム数.
-		float IntervalMaxLoopMs = -1.0f; // 区間の最大ループ時間.
-		float IntervalMaxFrameIntervalMs = -1.0f; // 区間の最大フレーム間隔.
-		unsigned int IntervalMaxLoopFrame = 0;
-		float IntervalMaxLoopResourceWaitMs = -1.0f;
-		float IntervalMaxLoopPacingMs = -1.0f;
-		float IntervalMaxLoopUpdateMs = -1.0f;
-		float IntervalMaxLoopDrawMs = -1.0f;
-		float IntervalMaxLoopFrameIntervalMs = -1.0f;
-		float IntervalPeakUpdateMs = -1.0f; // 区間のUpdate最大値.
-		unsigned int IntervalPeakUpdateFrame = 0; // ピーク時の通番(無しは0).
-		std::array<float, static_cast<size_t>(Profiler::eTraceStage::Count)> IntervalPeakStages{}; // ピーク時と同フレームの内訳.
-		std::array<float, static_cast<size_t>(Profiler::eTraceStage::Count)> IntervalMaxLoopStages{}; // 最長ループ時と同フレームの内訳.
-		long long IntervalPeakPreparationThreadCycles = -1; // Updateピーク時Preparationの生カウンタ.
-		long long IntervalPeakPreparationProcessFaults = -1;
-		long long IntervalMaxLoopPreparationThreadCycles = -1; // 最長ループ時Preparationの生カウンタ.
-		long long IntervalMaxLoopPreparationProcessFaults = -1;
+		HANDLE File;             // 出力ファイル.
+		bool Checked;            // 出力先を確認済みか.
+		bool Enabled;            // 計測出力が有効か.
+		bool Warned;             // エラーを通知済みか.
+		unsigned int Samples;    // 出力した行数.
+		std::chrono::steady_clock::time_point StartTime;   // 計測開始時刻.
+		std::chrono::steady_clock::time_point LastRowTime; // 前回の行出力時刻.
+		bool HasLastRow;         // 行を出力済みか.
+		unsigned int FrameOrdinal; // 完了フレーム通番(ピーク帰属用).
+		unsigned int IntervalFrames; // 行出力後の累積フレーム数.
+		float IntervalMaxLoopMs; // 区間の最大ループ時間.
+		float IntervalMaxFrameIntervalMs; // 区間の最大フレーム間隔.
+		unsigned int IntervalMaxLoopFrame; // 最長ループ時のフレーム番号.
+		float IntervalMaxLoopResourceWaitMs; // 最長ループ時のリソース待ち(ms).
+		float IntervalMaxLoopPacingMs;       // 最長ループ時のフレーム制御待ち(ms).
+		float IntervalMaxLoopUpdateMs;       // 最長ループ時の更新時間(ms).
+		float IntervalMaxLoopDrawMs;         // 最長ループ時の描画時間(ms).
+		float IntervalMaxLoopFrameIntervalMs; // 最長ループ時のフレーム開始間隔(ms).
+		float IntervalPeakUpdateMs; // 区間のUpdate最大値.
+		unsigned int IntervalPeakUpdateFrame; // ピーク時の通番(無しは0).
+		std::array<float, static_cast<size_t>(Profiler::eTraceStage::Count)> IntervalPeakStages; // ピーク時と同フレームの内訳.
+		std::array<float, static_cast<size_t>(Profiler::eTraceStage::Count)> IntervalMaxLoopStages; // 最長ループ時と同フレームの内訳.
+		long long IntervalPeakPreparationThreadCycles; // Updateピーク時Preparationの生カウンタ.
+		long long IntervalPeakPreparationProcessFaults; // Updateピーク時のページフォルト数.
+		long long IntervalMaxLoopPreparationThreadCycles; // 最長ループ時Preparationの生カウンタ.
+		long long IntervalMaxLoopPreparationProcessFaults; // 最長ループ時のページフォルト数.
 		TailRecord IntervalTailPeak; // 区間のtail最大(全指標を同フレームから保存).
 		TailRecord IntervalWritePeak; // 区間のWriteFile最大(全指標を同フレームから保存).
-		unsigned int IntervalTailPairs = 0;
-		unsigned int IntervalWritePairs = 0;
+		unsigned int IntervalTailPairs;  // 区間内の末尾計測数.
+		unsigned int IntervalWritePairs; // 区間内の行出力を含む末尾計測数.
 		PendingTail PendingSample; // 次BeginFrameで消費する直前EndFrameの計測.
 
 		~PerfTrace() { Close(); }
