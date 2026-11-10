@@ -11,6 +11,9 @@
 #include "30_Asset/Parser/ModelData.h"
 #include "MMdlSkeletonData.h"
 
+// 頂点の識別にfloatのビット表現を使う.
+static_assert(sizeof(float) == sizeof(uint32_t), "vertex signature requires 32-bit float");
+
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/11/02.
