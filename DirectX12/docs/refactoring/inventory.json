@@ -3014,8 +3014,8 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": ["CutSceneKeyframe", "CutSceneTrack", "CutSceneEvent"],
-      "verification": ["Comment-only diff inspected; Debug/Release x64 ClCompile passed"],
-      "commits": [],
+      "verification": ["2026-11-10: removed repeated EndTime scan; duration tests including multiple and empty tracks pass Debug/Release, isolated project Debug ClCompile passes. Playback and performance unmeasured.", "Comment-only diff inspected; Debug/Release x64 ClCompile passed"],
+      "commits": ["8bea58d4"],
       "exceptions": ["Aggregate member defaults preserved for existing initialization", "Out-of-order keyframe duration fixed; copied playback tracks are stable-sorted and nonfinite times rejected; sorting tested in Debug/Release, actual playback interpolation remains unverified", "Malformed JSON value types now return false without modifying output; valid round-trip and malformed cases tested in Debug/Release"]
     },
     {
