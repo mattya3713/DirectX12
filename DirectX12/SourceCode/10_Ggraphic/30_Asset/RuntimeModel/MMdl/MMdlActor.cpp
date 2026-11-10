@@ -581,7 +581,7 @@ namespace {
 	}
 
 	// MmdlResourceのプロセス共通キャッシュ(同じmsknパスの二重ロード防止用).
-	AssetManager<MmdlResource>& GetResourceCache() noexcept
+	AssetManager<MmdlResource>& GetResourceCache()
 	{
 		static AssetManager<MmdlResource> s_Cache;
 		return s_Cache;
