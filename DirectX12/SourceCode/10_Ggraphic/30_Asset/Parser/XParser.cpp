@@ -37,7 +37,7 @@ namespace {
 			SkipSeparatorsAndComments();
 			if (m_Pos >= m_Source.size()) { return false; }
 
-			const char c = m_Source[m_Pos];
+			const char c{ m_Source[m_Pos] };
 
 			if (c == '{' || c == '}')
 			{
@@ -48,14 +48,14 @@ namespace {
 
 			if (c == '"')
 			{
-				const size_t close = m_Source.find('"', m_Pos + 1);
+				const size_t close{ m_Source.find('"', m_Pos + 1) };
 				if (close == std::string::npos) { throw std::runtime_error("Unterminated string in X file"); }
 				OutToken = m_Source.substr(m_Pos + 1, close - (m_Pos + 1));
 				m_Pos = close + 1;
 				return true;
 			}
 
-			const size_t start = m_Pos;
+			const size_t start{ m_Pos };
 			while (m_Pos < m_Source.size() && !IsSeparator(m_Source[m_Pos])
 				&& m_Source[m_Pos] != '{' && m_Source[m_Pos] != '}' && m_Source[m_Pos] != '"')
 			{
@@ -65,18 +65,20 @@ namespace {
 			return true;
 		}
 
+		// 浮動小数点数を読む.
 		float NextFloat()
 		{
 			std::string token{};
 			if (!Next(token)) { throw std::runtime_error("Invalid float in X file"); }
 			char* p_end{};
-			const float value = std::strtof(token.c_str(), &p_end);
+			const float value{ std::strtof(token.c_str(), &p_end) };
 			if (p_end == token.c_str() || *p_end != '\0' || !std::isfinite(value)) {
 				throw std::runtime_error("Invalid float in X file");
 			}
 			return value;
 		}
 
+		// 符号なし整数を読む.
 		uint32_t NextUInt()
 		{
 			std::string token{};
@@ -85,7 +87,7 @@ namespace {
 			}
 			char* p_end{};
 			errno = 0;
-			const unsigned long value = std::strtoul(token.c_str(), &p_end, 10);
+			const unsigned long value{ std::strtoul(token.c_str(), &p_end, 10) };
 			if (p_end == token.c_str() || *p_end != '\0' || errno == ERANGE ||
 				value > (std::numeric_limits<uint32_t>::max)()) {
 				throw std::runtime_error("Invalid unsigned integer in X file");
@@ -114,11 +116,13 @@ namespace {
 		}
 
 	private:
+		// 空白または区切り文字か判定する.
 		static bool IsSeparator(char c) noexcept
 		{
 			return c == ';' || c == ',' || std::isspace(static_cast<unsigned char>(c)) != 0;
 		}
 
+		// 区切り文字と行コメントを読み飛ばす.
 		void SkipSeparatorsAndComments()
 		{
 			for (;;)
@@ -131,7 +135,7 @@ namespace {
 
 				if (!is_line_comment) { return; }
 
-				const size_t newline = m_Source.find('\n', m_Pos);
+				const size_t newline{ m_Source.find('\n', m_Pos) };
 				m_Pos = (newline == std::string::npos) ? m_Source.size() : newline + 1;
 			}
 		}
