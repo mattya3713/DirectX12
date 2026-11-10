@@ -321,18 +321,8 @@
         "LevelSpawnDesc",
         "LevelDesc"
       ],
-      "verification": ["Reviewed JSON parse/load exception behavior; corrected comments that claimed malformed values never throw. Comment-only comparison passed.",
-        "Individual classes, JSON functions and shape enum tracked separately"
-      ],
-      "commits": [
-        "2b0d529",
-        "90c0ba2",
-        "ec8cbc4",
-        "c6e30cb",
-        "41c24d9",
-        "185f323",
-        "subject: refactor: レベル図形の列挙値を明示"
-      ],
+      "verification": ["Reviewed JSON parse/load exception behavior; corrected comments that claimed malformed values never throw. Comment-only comparison passed.", "Individual classes, JSON functions and shape enum tracked separately", "Serialization failure now preserves an existing level file before opening; before/after regression and isolated Debug/Release ClCompile passed. Open failure with invalid content now throws before returning false; post-open write failure remains unprotected."],
+      "commits": ["2b0d529", "90c0ba2", "ec8cbc4", "c6e30cb", "41c24d9", "185f323", "subject: refactor: レベル図形の列挙値を明示", "0ca38633"],
       "exceptions": [
         "Game runtime and full link not verified"
       ]
