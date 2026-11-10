@@ -41,6 +41,14 @@ namespace {
 
 		return true;
 	}
+
+	// プリセット名から保存・読込先を作る.
+	std::filesystem::path MakePresetPath(const char* Name)
+	{
+		std::string name{ Name };
+		if (name.find(".json") == std::string::npos) { name += ".json"; }
+		return std::filesystem::path{ kPresetDir } / name;
+	}
 }
 
 // 初期化.
@@ -103,9 +111,7 @@ void CombatTuningEditor::Draw()
 
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("保存")) && m_PresetName[0] != '\0' && IsPresetNameValid(m_PresetName)) {
-		std::string name = m_PresetName;
-		if (name.find(".json") == std::string::npos) { name += ".json"; }
-		const std::filesystem::path path = std::filesystem::path(kPresetDir) / name;
+		const std::filesystem::path path{ MakePresetPath(m_PresetName) };
 
 		// 書き出す直前にもう一度全項目を検証する. 不正値が残っているなら保存しない.
 		if (CombatTuningRules::Validate(CombatTuning::Get()).IsClean()) {
@@ -123,9 +129,7 @@ void CombatTuningEditor::Draw()
 
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("読込")) && m_PresetName[0] != '\0' && IsPresetNameValid(m_PresetName)) {
-		std::string name = m_PresetName;
-		if (name.find(".json") == std::string::npos) { name += ".json"; }
-		m_WasLoadFailed = !CombatTuning::Load(std::filesystem::path(kPresetDir) / name);
+		m_WasLoadFailed = !CombatTuning::Load(MakePresetPath(m_PresetName));
 		if (!m_WasLoadFailed) {
 			// 読み込んだ値の検査は次フレームの先頭で行われる.
 			m_InvalidInputLog.clear();
