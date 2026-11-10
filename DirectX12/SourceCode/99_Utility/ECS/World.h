@@ -102,6 +102,7 @@ namespace ECS {
 		bool RemoveComponent(const Entity& Entity) { return GetOrCreateStorage<T>().Remove(Entity); }
 
 		// 1種のComponentを持つ全Entityへ処理する.
+		// 処理中に同じ型を追加・削除すると参照が無効になり、反復結果も変わり得る.
 		template<typename T, typename Func>
 		void ForEach(Func&& Func_)
 		{
@@ -115,6 +116,7 @@ namespace ECS {
 		}
 
 		// 2種のComponentを持つ全Entityへ処理する(片方を基準にもう片方を検索).
+		// 処理中に対象型を追加・削除すると参照が無効になり、反復結果も変わり得る.
 		template<typename TFirst, typename TSecond, typename Func>
 		void ForEach(Func&& Func_)
 		{
