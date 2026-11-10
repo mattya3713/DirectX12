@@ -236,14 +236,16 @@ namespace FinisherChoreography
 		for (int i = 0; i < kRushStrikeCount; ++i) {
 			const float angle = base_yaw + kStrikeAngles[i] + StrikeYawOffset;
 			const DirectX::XMFLOAT3 direction = DirectionFromYaw(angle);
+			// 瞬間移動先と斬撃位置の高さを揃える.
+			const float strike_height{ std::max(start_ground_y, start_ground_y + player_radius * kStrikeHeights[i]) };
 			const DirectX::XMFLOAT3 outer_position = {
 				boss_position.x + direction.x * radius,
-				std::max(start_ground_y, start_ground_y + player_radius * kStrikeHeights[i]),
+				strike_height,
 				boss_position.z + direction.z * radius
 			};
 			const DirectX::XMFLOAT3 inner_position = {
 				boss_position.x + direction.x * inner_radius,
-				std::max(start_ground_y, start_ground_y + player_radius * kStrikeHeights[i]),
+				strike_height,
 				boss_position.z + direction.z * inner_radius
 			};
 			const DirectX::XMFLOAT3 inner_to_boss = {
