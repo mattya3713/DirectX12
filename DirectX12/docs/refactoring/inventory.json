@@ -82,7 +82,7 @@
         "Main"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "Main"
       ],
@@ -91,7 +91,8 @@
         "Reviewed constructor member order and debug bridge/title/fixed replay ordering against original diff",
         "BOM and diff check passed; full link/runtime not verified",
         "3890e633/a435ac97: explicitly deleted copy and defaulted empty destructor; isolated Main/WinMain Debug/Release ClCompile passed for header, Debug ClCompile for destructor. Release remains explicitly called by WinMain; startup/shutdown runtime unverified.",
-        "Reviewed Create, Update, Draw, Release, Loop and window message flow; preserved GPU wait, scene destruction, input and render ordering. No new build or runtime check. Debug probe helpers remain for separate review."
+        "Reviewed Create, Update, Draw, Release, Loop and window message flow; preserved GPU wait, scene destruction, input and render ordering. No new build or runtime check. Debug probe helpers remain for separate review.",
+        "Reviewed debug bridge registration, title replay input/capture and fixed-step completion with loop call order; kept GPU synchronization and window visibility restrictions. No new runtime, GPU or link verification."
       ],
       "commits": [
         "6432e4b",
