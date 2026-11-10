@@ -85,7 +85,7 @@ public:
 		return (it != m_Entries.end()) ? &it->second : nullptr;
 	}
 
-	// データの設定. キー欠落はassertで検出し、無効時は既定値を返す.
+	// データを取得. キー欠落はassertで検出し、無効時は既定値を返す.
 	const T& Get(const std::string& Key) const
 	{
 		static const T default_value{};
