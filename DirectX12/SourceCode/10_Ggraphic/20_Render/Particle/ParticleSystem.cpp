@@ -75,6 +75,28 @@ namespace {
 	}
 }
 
+// 初期化.
+ParticleSystem::ParticleSystem()
+	: m_Pool                    {}
+	, m_Params                  {}
+	, m_SlashRibbons            {}
+	, m_LegacyHits              {}
+	, m_LegacyHitRandomState    { 0x6D2B79F5u }
+	, m_pLegacyHitLine          { nullptr }
+	, m_pLegacyHitGlow          { nullptr }
+	, m_LegacyFinisherEffects   {}
+	, m_LegacyDodgeWave         {}
+	, m_LegacyDodgeImpact       {}
+	, m_LegacyDodgeRandomState  { 0x78B3D52Fu }
+	, m_pLegacyDodgeLine        { nullptr }
+	, m_LegacyFinisherPositions {}
+	, m_LegacyFinisherUvs       {}
+	, m_LegacyFinisherColors    {}
+	, m_pLegacyFinisherLaser    { nullptr }
+	, m_pLegacyFinisherAurora   { nullptr }
+	, m_pLegacyFinisherParticle { nullptr }
+{
+}
 // パイプライン(ルートシグネチャ/PSO/動的頂点バッファ)を構築する.
 bool ParticleSystem::Initialize(ID3D12Device* pDevice)
 {

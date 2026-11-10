@@ -177,7 +177,7 @@ public:
 		bool m_IsActive = false;
 	};
 
-	ParticleSystem() = default;
+	ParticleSystem();
 	~ParticleSystem() = default;
 
 	ParticleSystem(const ParticleSystem&)            = delete;
@@ -289,24 +289,24 @@ private:
 
 	ObjectPool<Particle> m_Pool;   // パーティクル実体のプール.
 	EmitterParams        m_Params; // 現在の発生パラメータ(Editorから変更される).
-	std::array<SlashRibbon, kSlashRibbonCapacity> m_SlashRibbons{};
-	std::array<LegacyHitInstance, 24> m_LegacyHits{};
-	std::uint32_t m_LegacyHitRandomState = 0x6D2B79F5u;
+	std::array<SlashRibbon, kSlashRibbonCapacity> m_SlashRibbons;
+	std::array<LegacyHitInstance, 24> m_LegacyHits;
+	std::uint32_t m_LegacyHitRandomState;
 	// DirectX12のテクスチャキャッシュが所有する.
-	ID3D12Resource* m_pLegacyHitLine = nullptr;
-	ID3D12Resource* m_pLegacyHitGlow = nullptr;
+	ID3D12Resource* m_pLegacyHitLine;
+	ID3D12Resource* m_pLegacyHitGlow;
 
-	LegacyFinisherEffects m_LegacyFinisherEffects{};
-	LegacyDodgeWave m_LegacyDodgeWave{};
-	LegacyDodgeImpact m_LegacyDodgeImpact{};
-	std::uint32_t m_LegacyDodgeRandomState = 0x78B3D52Fu;
-	ID3D12Resource* m_pLegacyDodgeLine = nullptr;
+	LegacyFinisherEffects m_LegacyFinisherEffects;
+	LegacyDodgeWave m_LegacyDodgeWave;
+	LegacyDodgeImpact m_LegacyDodgeImpact;
+	std::uint32_t m_LegacyDodgeRandomState;
+	ID3D12Resource* m_pLegacyDodgeLine;
 	// Rendererが即時コピーするため、材質・ビュー間で同じ領域を再利用できる.
-	std::array<DirectX::XMFLOAT3, LegacyFinisherEffects::kMaxVertices> m_LegacyFinisherPositions{};
-	std::array<DirectX::XMFLOAT2, LegacyFinisherEffects::kMaxVertices> m_LegacyFinisherUvs{};
-	std::array<DirectX::XMFLOAT4, LegacyFinisherEffects::kMaxVertices> m_LegacyFinisherColors{};
+	std::array<DirectX::XMFLOAT3, LegacyFinisherEffects::kMaxVertices> m_LegacyFinisherPositions;
+	std::array<DirectX::XMFLOAT2, LegacyFinisherEffects::kMaxVertices> m_LegacyFinisherUvs;
+	std::array<DirectX::XMFLOAT4, LegacyFinisherEffects::kMaxVertices> m_LegacyFinisherColors;
 	// DirectX12のテクスチャキャッシュが所有する.
-	ID3D12Resource* m_pLegacyFinisherLaser = nullptr;
-	ID3D12Resource* m_pLegacyFinisherAurora = nullptr;
-	ID3D12Resource* m_pLegacyFinisherParticle = nullptr;
+	ID3D12Resource* m_pLegacyFinisherLaser;
+	ID3D12Resource* m_pLegacyFinisherAurora;
+	ID3D12Resource* m_pLegacyFinisherParticle;
 };
