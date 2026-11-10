@@ -5399,11 +5399,23 @@
         "Entity"
       ],
       "discovery": "Entity; validity and generation-based comparisons reviewed",
-      "status": "in_progress",
-      "reviewed_classes": ["Entity"],
-      "verification": ["Debug/Release EntityRegistry and ComponentStorage tests cover aggregate initialization and generation checks", "Debug/Release x64 ClCompile; game link and runtime not verified"],
-      "commits": ["subject: ECSのEntity識別子コメントを整理"],
-      "exceptions": ["Default member initializers retained for aggregate initialization"]
+      "status": "committed",
+      "reviewed_classes": [
+        "Entity"
+      ],
+      "verification": [
+        "Debug/Release EntityRegistry and ComponentStorage tests cover aggregate initialization and generation checks",
+        "Debug/Release x64 ClCompile; game link and runtime not verified",
+        "3c58d393: comparison contracts documented; non-comment tokens unchanged; EntityRegistry, ComponentStorage and World tests and dependent x64 ClCompile passed Debug/Release."
+      ],
+      "commits": [
+        "f0b45144",
+        "3c58d393"
+      ],
+      "exceptions": [
+        "Default member initializers retained for aggregate initialization",
+        "Aggregate default initializers intentionally retained; real game runtime not tested."
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/SampleComponents.h",
