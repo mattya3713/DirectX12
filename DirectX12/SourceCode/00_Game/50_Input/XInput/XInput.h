@@ -14,8 +14,21 @@
 
 class XInput final
 {
-public:
+public: // 定数.
 
+	// トリガー入力範囲.
+	static constexpr BYTE TRIGGER_MIN = 0;
+	static constexpr BYTE TRIGGER_MAX = 255;
+
+	// スティック入力範囲.
+	static constexpr SHORT THUMB_MIN = -32768;
+	static constexpr SHORT THUMB_MAX = 32767;
+
+	// 振動範囲.
+	static constexpr WORD VIBRATION_MIN = 0;
+	static constexpr WORD VIBRATION_MAX = 65535;
+
+public:
 	enum Key
 	{
 		None = -1,
@@ -166,26 +179,12 @@ private:
 	**********************************************************/
 	bool IsOutsideDeadZone(const float& DeadZone, const DirectX::XMFLOAT2& StickSlope);
 	/**********************************************************
-	* @brief      : スティック入力の方向を判定.
-	* @param[in]  : UseStickDir スティック入力.
-	* @param[out] : OutState    判定した方向.
-	* @return     : bool        方向を判定できたらtrue.
+	* @brief     : スティック入力の方向を判定.
+	* @param[in] : UseStickDir スティック入力.
+	* @param[out]: OutState    判定した方向.
+	* @return    : bool        方向を判定できたらtrue.
 	**********************************************************/
 	bool IsStickInput(const DirectX::XMFLOAT2& UseStickDir, StickState& OutState);
-
-public: // 定数.
-
-	// トリガー入力範囲.
-	static constexpr BYTE TRIGGER_MIN = 0;
-	static constexpr BYTE TRIGGER_MAX = 255;
-
-	// スティック入力範囲.
-	static constexpr SHORT THUMB_MIN = -32768;
-	static constexpr SHORT THUMB_MAX = 32767;
-
-	// 振動範囲.
-	static constexpr WORD VIBRATION_MIN = 0;
-	static constexpr WORD VIBRATION_MAX = 65535;
 
 private:
 	DWORD				m_PadID;			// パッド番号(0～3).
