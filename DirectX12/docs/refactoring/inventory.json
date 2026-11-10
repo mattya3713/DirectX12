@@ -1169,7 +1169,7 @@
         "LegacySnowballMotion"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacySnowballMotion"
       ],
@@ -1177,14 +1177,16 @@
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Trajectory formulas and evaluation order preserved by diff review",
         "Reviewed trajectory, caller phase transitions and collision sampling; clarified timing, speed and damage units without changing code.",
-        "BOM and diff check passed; motion runtime not verified"
+        "BOM and diff check passed; motion runtime not verified",
+        "2026-11-10: reviewed trajectory, callers and collision sampling; LegacySnowballMotionTest passed Debug and Release. Game runtime unverified."
       ],
       "commits": [
         "33f20be"
       ],
       "exceptions": [
         "Public constants retain names for existing callers; operation order retained to preserve floating-point results",
-        "No behavior or performance improvement claimed"
+        "No behavior or performance improvement claimed",
+        "Flight and collision alignment not observed in game."
       ]
     },
     {
