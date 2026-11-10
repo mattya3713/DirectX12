@@ -388,9 +388,7 @@ namespace {
 	{
 		RawSkinWeightBlock block{};
 
-		std::string bone_name;
-		Tok.Next(bone_name); // クォート除去済み.
-		block.BoneName = bone_name;
+		Tok.Next(block.BoneName); // クォート除去済み.
 
 		const uint32_t weight_count = Tok.NextUInt();
 		block.VertexIndices.resize(weight_count);
