@@ -16,7 +16,6 @@
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "99_Utility/ComPtr/ComPtr.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
-#include "..\..\..\..\Data\Library\DirectXTex\Common\d3dx12.h"
 
 namespace {
 
