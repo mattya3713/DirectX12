@@ -2619,7 +2619,8 @@
         "CPU test reproduced repeated same-name one-shot failing to restore original camera; fixed by retaining prior return target. Tests passed same-name, no-return, nested different names; Debug/Release x64 ClCompile passed",
         "Nested first -> second -> first one-shot return cycle fixed; CPU regression test and Debug/Release x64 ClCompile passed; full link and game visuals not tested",
         "Defaulted empty destructor and documented missing-name lookup; camera registration test passed and isolated Debug/Release ClCompile passed. Gameplay visuals unverified.",
-        "Register uses insert_or_assign instead of default-inserting an empty camera; existing camera registration and one-shot restoration test passed Debug, isolated Debug ClCompile succeeded; game runtime unverified."
+        "Register uses insert_or_assign instead of default-inserting an empty camera; existing camera registration and one-shot restoration test passed Debug, isolated Debug ClCompile succeeded; game runtime unverified.",
+        "登録・切替・演出終了後の戻り先と所有関係を確認し、局所変数とコメントを整理。CameraManagerRegistrationTestと隔離Debug ClCompile合格。実ゲームの画角は未確認。"
       ],
       "commits": [
         "dfc5726c",

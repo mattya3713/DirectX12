@@ -21,12 +21,10 @@ void CameraManager::Register(std::string_view Name, std::unique_ptr<CameraBase> 
 {
 	if (!upCamera) { throw std::invalid_argument("CameraManager: camera is null."); }
 
-	auto key = std::string(Name);
-	auto it = m_Cameras.find(key);
+	const std::string key{ Name };
+	const auto it{ m_Cameras.find(key) };
 
-	// 同名再登録でアクティブカメラ自身が破棄される場合は、破棄前に非アクティブ化して
-	// 参照を切る(m_pActiveCameraのダングリング防止. シーン往復時の再登録や
-	// PlayOneShotの同名列連続再生で発生しうる).
+	// 使用中のカメラを上書きする前に非アクティブ化し、参照を解除する.
 	if (it != m_Cameras.end() && m_pActiveCamera == it->second.get()) {
 		m_pActiveCamera->OnDeactivated();
 		m_pActiveCamera = nullptr;
@@ -40,7 +38,7 @@ void CameraManager::Register(std::string_view Name, std::unique_ptr<CameraBase> 
 void CameraManager::SetActive(std::string_view Name)
 {
 	std::string name{ Name };
-	auto it = m_Cameras.find(name);
+	const auto it{ m_Cameras.find(name) };
 	if (it == m_Cameras.end()) {
 		throw std::runtime_error(name + "という名前のカメラは登録されていません。");
 	}
@@ -61,7 +59,7 @@ CameraBase* CameraManager::GetActive() const noexcept
 // 登録名からカメラを取得.
 CameraBase* CameraManager::Find(std::string_view Name) const
 {
-	auto it = m_Cameras.find(std::string(Name));
+	const auto it{ m_Cameras.find(std::string(Name)) };
 	return it != m_Cameras.end() ? it->second.get() : nullptr;
 }
 
@@ -81,9 +79,9 @@ void CameraManager::PlayOneShot(std::string_view Name, std::vector<CameraKeyfram
 	if (m_pActiveCamera) {
 		return_to = m_ActiveName;
 		// 中断中の演出を再生するときは、その演出の元の戻り先を引き継ぐ.
-		auto current = return_to;
+		auto current{ return_to };
 		for (size_t i{}; current && i <= m_OneShotReturns.size(); ++i) {
-			const auto it = m_OneShotReturns.find(*current);
+			const auto it{ m_OneShotReturns.find(*current) };
 			if (it == m_OneShotReturns.end()) { break; }
 			if (*current == Name) {
 				return_to = it->second;
