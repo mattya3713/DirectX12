@@ -11,6 +11,7 @@
 
 namespace {
 	constexpr float PARRY_REACTION_ROTATE_SPEED = 720.0f; // 度/秒.
+	constexpr float ANIMATION_FRAMES_PER_SECOND = 30.0f; // アニメーションのフレームレート.
 
 	// 硬直中ヒットの吹き飛び残速の減衰率(1/秒).
 	constexpr float STAGGER_KNOCK_BACK_DAMPING = 8.0f;
@@ -54,7 +55,7 @@ void ParryReaction::Enter()
 	}
 	GetBoss()->SetAnimationLooping(false);
 	GetBoss()->SetAnimPlaybackSpeed(0.0f);
-	GetBoss()->SetCurrentFrame(std::clamp(m_PauseSeconds, 0.0f, duration) * 30.0f);
+	GetBoss()->SetCurrentFrame(std::clamp(m_PauseSeconds, 0.0f, duration) * ANIMATION_FRAMES_PER_SECOND);
 
 	// 前状態のExitで確定した高さを維持する.
 	m_TargetPosition.y = m_StartPosition.y;
@@ -103,7 +104,7 @@ void ParryReaction::Update()
 	}
 }
 
-// 攻撃判定と再生速度を戻す.
+// 攻撃判定を止め、再生速度を戻す.
 void ParryReaction::Exit()
 {
 	GetBoss()->SetAttackColliderActive(false);
@@ -122,7 +123,7 @@ void ParryReaction::UpdateAnimation(float Delta)
 		m_PhaseElapsed += step;
 		remaining -= step;
 		if (m_Phase != Phase::Freeze) {
-			GetBoss()->SetCurrentFrame((std::min)(m_PhaseElapsed * m_AnimationSpeed, m_AnimationDuration) * 30.0f);
+			GetBoss()->SetCurrentFrame((std::min)(m_PhaseElapsed * m_AnimationSpeed, m_AnimationDuration) * ANIMATION_FRAMES_PER_SECOND);
 		}
 		if (m_PhaseElapsed < duration) { break; }
 		m_PhaseElapsed = 0.0f;
