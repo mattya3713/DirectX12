@@ -54,20 +54,24 @@ public:
 	// Present直後に毎回GPU完了を待つ必要をなくす(CPU/GPUのパイプライニング).
 	static constexpr UINT FrameBufferCount = 2;
 
-	// シェーダ側に投げられるマテリアルデータ.
-	struct MaterialForHlsl {
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2024/10/20.
+	* @brief     : シェーダ側へ渡すマテリアルデータ.
+	**********************************************************************************/
+	struct MaterialForHlsl final {
 		DirectX::XMFLOAT3	Diffuse;	// ディフューズ色.		
 		float				Alpha;		// α値.		
-		DirectX::XMFLOAT3	Specular;	// スペキュラの強.		
-		float				Specularity;// スペキュラ色.		
+		DirectX::XMFLOAT3	Specular;	// スペキュラ色.
+		float				Specularity;// スペキュラの強さ.
 		DirectX::XMFLOAT3	Ambient;	// アンビエント色.		
 
 		MaterialForHlsl()
-			: Diffuse		(0.0f, 0.0f, 0.0f)
-			, Alpha			(0.0f)
-			, Specular		(0.0f, 0.0f, 0.0f)
-			, Specularity	(0.0f)
-			, Ambient		(0.0f, 0.0f, 0.0f)
+			: Diffuse		{ 0.0f, 0.0f, 0.0f }
+			, Alpha			{ 0.0f }
+			, Specular		{ 0.0f, 0.0f, 0.0f }
+			, Specularity	{ 0.0f }
+			, Ambient		{ 0.0f, 0.0f, 0.0f }
 		{}
 	};
 
