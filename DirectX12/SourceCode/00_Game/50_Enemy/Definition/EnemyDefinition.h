@@ -13,11 +13,14 @@
 
 struct EnemyDefinition
 {
+	static constexpr float DEFAULT_MAX_HP     = 100.0f; // 最大HPの既定値.
+	static constexpr float DEFAULT_MOVE_SPEED = 3.0f;   // 移動速度の既定値.
+
 	std::string Id;           // 種別ID(カタログ検索キー. 例: "goblin", "goblin_fast").
 	std::string DisplayName;  // デバッグ表示用の名前.
 	std::string ModelId;      // 使用モデルの識別子(将来ResourceCatalogから解決).
-	float       MaxHP        = 100.0f; // 最大HP.
-	float       MoveSpeed    = 3.0f;   // 移動速度.
+	float       MaxHP        = DEFAULT_MAX_HP;     // 最大HP.
+	float       MoveSpeed    = DEFAULT_MOVE_SPEED; // 移動速度.
 	std::string AttackRef;    // 攻撃定義への参照キー(将来の攻撃カタログ用. 空なら攻撃なし).
 	std::string RagdollDefID; // Ragdoll定義への参照キー(空ならRagdoll無効).
 
@@ -38,8 +41,8 @@ inline void from_json(const nlohmann::json& Data, EnemyDefinition& Def)
 	Def.Id          = Data.value("Id", std::string());
 	Def.DisplayName = Data.value("DisplayName", Def.Id);
 	Def.ModelId     = Data.value("ModelId", std::string());
-	Def.MaxHP       = Data.value("MaxHP", 100.0f);
-	Def.MoveSpeed   = Data.value("MoveSpeed", 3.0f);
+	Def.MaxHP       = Data.value("MaxHP", EnemyDefinition::DEFAULT_MAX_HP);
+	Def.MoveSpeed   = Data.value("MoveSpeed", EnemyDefinition::DEFAULT_MOVE_SPEED);
 	Def.AttackRef   = Data.value("AttackRef", std::string());
 	Def.RagdollDefID = Data.value("RagdollDefId", std::string());
 }

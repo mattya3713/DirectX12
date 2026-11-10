@@ -19,6 +19,9 @@ int main()
 	_set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
 	EnemyDefinition definition {};
 	assert(!definition.IsValid());
+	const EnemyDefinition defaults = nlohmann::json{{ "Id", "default" }}.get<EnemyDefinition>();
+	assert(defaults.IsValid() && defaults.DisplayName == "default");
+	assert(defaults.MaxHP == definition.MaxHP && defaults.MoveSpeed == definition.MoveSpeed);
 	definition.Id = "enemy";
 	assert(definition.IsValid());
 	definition.MaxHP = std::numeric_limits<float>::infinity();
