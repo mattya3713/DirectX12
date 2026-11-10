@@ -10,7 +10,13 @@
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace {
-	constexpr const char* kJsonDir = "Data/Json/Particle";
+	constexpr const char* JSON_DIRECTORY = "Data/Json/Particle"; // プリセットの保存先.
+
+	// プリセット名から保存・読込先を作る.
+	std::filesystem::path PresetPath(const std::string& Name)
+	{
+		return std::filesystem::path{ JSON_DIRECTORY } / (Name + ".json");
+	}
 
 	nlohmann::json ParamsToJson(const ParticleSystem::EmitterParams& Params)
 	{
@@ -126,13 +132,13 @@ void ParticleSystemEditor::Draw()
 
 	if (ImGui::Button(IMGUI_JP("プリセット保存")) && !m_PresetName.empty()) {
 		std::error_code ec{};
-		std::filesystem::create_directories(kJsonDir, ec);
-		const bool is_saved = !ec && FileManager::JsonSave(std::filesystem::path{ kJsonDir } / (m_PresetName + ".json"), ParamsToJson(m_Params));
+		std::filesystem::create_directories(JSON_DIRECTORY, ec);
+		const bool is_saved = !ec && FileManager::JsonSave(PresetPath(m_PresetName), ParamsToJson(m_Params));
 		m_IsSaveFailed = !is_saved;
 	}
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("プリセット読込")) && !m_PresetName.empty()) {
-		const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ kJsonDir } / (m_PresetName + ".json"));
+		const nlohmann::json data = FileManager::JsonLoad(PresetPath(m_PresetName));
 		const bool is_loaded = !data.is_null() && ParamsFromJson(data, m_Params);
 		m_IsLoadFailed = !is_loaded;
 		if (is_loaded) {
