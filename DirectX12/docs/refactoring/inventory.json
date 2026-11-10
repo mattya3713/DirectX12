@@ -2341,6 +2341,7 @@
         "CapsuleCollider"
       ],
       "verification": [
+        "2026-11-10: Windows min/max macro collisions fixed in collision math and capsule together; real box-capsule contact test links and passes Debug/Release without NOMINMAX; isolated game Debug ClCompile passed. Gameplay visuals not tested.",
         "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; collision and gameplay consumers rebuilt",
         "All 21 out-of-line method bodies match after names and explicit SIMD local initialization; definitions match header order",
         "All 20 original member defaults preserved in constructor and declaration order, including value-initialized trace array with nested defaults",
@@ -2351,7 +2352,7 @@
         "SIMD ref outputs and computed pose values retained; no references to temporary values introduced",
         "UTF-8 BOM on all 14 touched C++ files and diff --check passed; full game link/runtime not verified"
       ],
-      "commits": [
+      "commits": ["5194a27f",
         "188ad1d"
       ],
       "exceptions": [
@@ -2434,13 +2435,14 @@
       "status": "in_progress",
       "reviewed_classes": [],
       "verification": [
+        "2026-11-10: Windows min/max macro collisions fixed in collision math and capsule together; real box-capsule contact test links and passes Debug/Release without NOMINMAX; isolated game Debug ClCompile passed. Gameplay visuals not tested.",
         "Reproduced missed box contact with vertical capsule hemisphere; fixed closest points along Y; standalone test passed upper/lower contact, side contact and corner/separated misses; Debug/Release x64 ClCompile passed",
         "Historical blade test needs renamed APIs; temporary adapted copy reached 205740 checks, but HotPath failed identically against HEAD baseline and modified code",
         "Historical blade test adapted temporarily to renamed methods passed 205740 checks and 1000 hot-path iterations with zero allocations using /MD; /MDd failed due to 2000 tracked allocations while trace/spin/stomp results all passed",
         "Public collision declarations documented without code changes; BOM verified and BoxCapsuleContactTest.cpp compiled in Debug and Release with warnings treated as errors",
         "Checked that SetSampledTrace rejects a first sample requesting a previous-sample sweep before CollisionMath indexes the previous sample"
       ],
-      "commits": ["18371fb7", "subject: 衝突判定の宣言コメントを整理"],
+      "commits": ["5194a27f", "18371fb7", "subject: 衝突判定の宣言コメントを整理"],
       "exceptions": [
         "Historical blade test source still uses pre-refactor method names; /MDd allocates in hot-path check, /MD passes; game runtime and collision visual alignment not verified"
       ]
