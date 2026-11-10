@@ -6675,10 +6675,12 @@
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without warnings or errors",
         "Default values preserved; only default construction and copying used",
-        "BOM and diff check passed; title animation runtime not verified"
+        "BOM and diff check passed; title animation runtime not verified",
+        "ff709e3d: control-point order checked against Ease; formatting and comments updated, Debug/Release dependent ClCompile passed. Title runtime unverified."
       ],
       "commits": [
-        "ee3b449"
+        "ee3b449",
+        "ff709e3d"
       ],
       "exceptions": [
         "Explicit constructor removes aggregate status; tracked usage default constructs the key",
