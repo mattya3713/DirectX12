@@ -3710,10 +3710,26 @@
       ],
       "discovery": "Playback time, key interpolation and bone sampling helpers partially reviewed",
       "status": "in_progress",
-      "reviewed_classes": ["LocalPoseBlend"],
-      "verification": ["2026-11-10: Vibe Code named blended affine components; Codex verified old/new pose samples over 1001 cases bitwise in Debug/Release, existing tests and isolated dependent ClCompile passed in both. Visual runtime and performance unmeasured.", "Function comments reviewed against implementation; Debug/Release ClCompile passed", "Debug/Release CPU tests cover loop, clamping, hierarchy, blend including upper-body timing, invalid time and parent; both project configurations compile"],
-      "commits": ["f7d070ec", "subject: アニメーション再生補助関数の説明を整理", "subject: アニメーション姿勢ブレンドの検証を追加", "subject: アニメーション補間の初期化を整理", "subject: ボーン位置取得の初期化を整理"],
-      "exceptions": ["Aggregate member initializers preserved to keep defaults and aggregate construction; linear key search retained without performance evidence; runtime and full link remain unverified"]
+      "reviewed_classes": [
+        "LocalPoseBlend"
+      ],
+      "verification": [
+        "2026-11-10: Vibe Code named blended affine components; Codex verified old/new pose samples over 1001 cases bitwise in Debug/Release, existing tests and isolated dependent ClCompile passed in both. Visual runtime and performance unmeasured.",
+        "Function comments reviewed against implementation; Debug/Release ClCompile passed",
+        "Debug/Release CPU tests cover loop, clamping, hierarchy, blend including upper-body timing, invalid time and parent; both project configurations compile",
+        "DirectXMath Debug probe: directly interpolating quaternion keys at NaN time triggers its assertion; finite sample comparisons and vector NaN baseline completed. No code change made."
+      ],
+      "commits": [
+        "f7d070ec",
+        "subject: アニメーション再生補助関数の説明を整理",
+        "subject: アニメーション姿勢ブレンドの検証を追加",
+        "subject: アニメーション補間の初期化を整理",
+        "subject: ボーン位置取得の初期化を整理"
+      ],
+      "exceptions": [
+        "Aggregate member initializers preserved to keep defaults and aggregate construction; linear key search retained without performance evidence; runtime and full link remain unverified",
+        "Direct quaternion interpolation does not validate NaN time and asserts in Debug; TrySampleBoneSegment checks finiteness before calling it. Other callers and release effects unverified."
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h",
