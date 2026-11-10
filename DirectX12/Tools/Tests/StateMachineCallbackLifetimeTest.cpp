@@ -1,0 +1,79 @@
+﻿#include "99_Utility/StateMachine/StateMachine.h"
+#include "99_Utility/ObjectPool/ObjectPool.h"
+#include <memory>
+
+struct Owner {
+    StateMachine<Owner>* machine{};
+    bool destroyed{};
+    bool alive_after_transition{};
+    int exits{};
+};
+class NextState final : public StateBase<Owner> {
+public:
+    explicit NextState(Owner* pOwner) : StateBase{pOwner} {}
+};
+class PassiveState final : public StateBase<Owner> {
+public:
+    PassiveState(Owner* pOwner, int& Calls) : StateBase{pOwner}, calls_{Calls} {}
+    bool CanChangeState() const override { return false; }
+    void Update() override { ++calls_; }
+    void LateUpdate() override { ++calls_; }
+    void Draw() override { ++calls_; }
+private:
+    int& calls_;
+};
+class TransitionState final : public StateBase<Owner> {
+public:
+    TransitionState(Owner* pOwner, int Mode) : StateBase{pOwner}, mode_{Mode} {}
+    ~TransitionState() override { m_pOwner->destroyed = true; }
+    void Update() override { if (mode_ == 0) Transition(); }
+    void LateUpdate() override { if (mode_ == 1) Transition(); }
+    void Draw() override { if (mode_ == 2) Transition(); }
+    void Exit() override { ++m_pOwner->exits; }
+private:
+    void Transition() {
+        Owner* owner{ m_pOwner };
+        owner->machine->ChangeState(std::make_shared<NextState>(owner));
+        owner->alive_after_transition = !owner->destroyed;
+    }
+    int mode_;
+};
+struct PoolOwner;
+class PooledState final : public StateBase<PoolOwner> {
+public:
+    explicit PooledState(PoolOwner* pOwner) : StateBase{pOwner} {}
+    void Update() override;
+};
+struct PoolOwner {
+    StateMachine<PoolOwner>* machine{};
+    ObjectPool<PooledState>* pool{};
+    bool active_during_callback{};
+};
+void PooledState::Update() {
+    PoolOwner* owner{ m_pOwner };
+    owner->machine->ChangeState(nullptr);
+    owner->active_during_callback = owner->pool->GetActiveCount() == 1;
+}
+int main() {
+    for (int mode{}; mode != 3; ++mode) {
+        Owner owner{}; StateMachine<Owner> machine{ &owner }; owner.machine = &machine;
+        machine.ChangeState(std::make_shared<TransitionState>(&owner, mode));
+        if (mode == 0) machine.Update();
+        else if (mode == 1) machine.LateUpdate();
+        else machine.Draw();
+        if (!owner.alive_after_transition || !owner.destroyed || owner.exits != 1 || !machine) return mode + 1;
+    }
+    Owner owner{}; StateMachine<Owner> machine{ &owner }; owner.machine = &machine;
+    int calls{};
+    machine.ChangeState(std::make_shared<PassiveState>(&owner, calls));
+    machine.ChangeState(std::make_shared<NextState>(&owner));
+    machine.Update(); machine.LateUpdate(); machine.Draw();
+    if (calls != 3) return 4;
+    ObjectPool<PooledState> pool{}; PoolOwner pool_owner{};
+    StateMachine<PoolOwner> pooled_machine{ &pool_owner };
+    pool_owner.machine = &pooled_machine; pool_owner.pool = &pool;
+    pooled_machine.ChangeState(pool.AcquireShared(&pool_owner));
+    pooled_machine.Update();
+    if (!pool_owner.active_during_callback || pool.GetActiveCount() != 0 || pool.GetFreeCount() != 1) return 5;
+    return 0;
+}

@@ -28,7 +28,7 @@
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace {
-	// ChangeState直後にreturnし、返却済みのステートには触れない.
+	// 実行中のステートは呼び出しが終わってからプールへ返る.
 	ObjectPool<PlayerState::Idle>& GetIdleStatePool()
 	{
 		static ObjectPool<PlayerState::Idle> pool;

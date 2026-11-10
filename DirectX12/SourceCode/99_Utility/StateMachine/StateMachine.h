@@ -54,17 +54,26 @@ public:
 
 	void Update()
 	{
-		if (m_spCurrentState) { m_spCurrentState->Update(); }
+		// 遷移後も実行中のステートを保持する.
+		const auto sp_state{ m_spCurrentState };
+
+		if (sp_state) { sp_state->Update(); }
 	}
 
 	void LateUpdate()
 	{
-		if (m_spCurrentState) { m_spCurrentState->LateUpdate(); }
+		// 遷移後も実行中のステートを保持する.
+		const auto sp_state{ m_spCurrentState };
+
+		if (sp_state) { sp_state->LateUpdate(); }
 	}
 
 	void Draw()
 	{
-		if (m_spCurrentState) { m_spCurrentState->Draw(); }
+		// 遷移後も実行中のステートを保持する.
+		const auto sp_state{ m_spCurrentState };
+
+		if (sp_state) { sp_state->Draw(); }
 	}
 
 	// 現在ステートが存在するか.
