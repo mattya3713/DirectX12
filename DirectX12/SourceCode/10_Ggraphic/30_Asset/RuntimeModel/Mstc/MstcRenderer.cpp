@@ -21,9 +21,7 @@ MstcRenderer::MstcRenderer(DirectX12& Dx12)
 }
 
 // 解放.
-MstcRenderer::~MstcRenderer()
-{
-}
+MstcRenderer::~MstcRenderer() = default;
 
 // 描画パイプラインを設定する.
 void MstcRenderer::BeforDraw()
@@ -212,13 +210,13 @@ HRESULT MstcRenderer::CompileShaderFromFile(
 	ID3DBlob** ShaderBlob)
 {
 	MyComPtr<ID3DBlob> error_blob{};
-	HRESULT result = D3DCompileFromFile(
+	const HRESULT result{ D3DCompileFromFile(
 		FilePath.c_str(),
 		nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE,
 		EntryPoint, Target,
 		D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION,
 		0, ShaderBlob, error_blob.ReleaseAndGetAddressOf()
-	);
+	) };
 
 	MyAssert::ErrorBlob(result, FAILED(result) ? error_blob.Detach() : nullptr);
 
