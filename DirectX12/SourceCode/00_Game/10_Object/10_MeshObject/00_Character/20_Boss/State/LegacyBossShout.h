@@ -16,9 +16,9 @@ struct LegacyBossShout final
 	**********************************************************************************/
 	struct Shape final
 	{
-		float Radius = 0.0f;       // 判定の半径.
-		float CenterHeight = 0.0f; // 判定中心の高さ.
-		bool Active = false;       // 判定の有効状態.
+		float Radius       = 0.0f;  // 判定の半径.
+		float CenterHeight = 0.0f;  // 判定中心の高さ.
+		bool  Active       = false; // 判定の有効状態.
 	};
 	/**********************************************************
 	* @brief     : 指定時刻の攻撃判定を求める.
