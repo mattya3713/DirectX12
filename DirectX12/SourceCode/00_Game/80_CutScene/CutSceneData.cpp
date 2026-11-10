@@ -126,14 +126,14 @@ nlohmann::json CutSceneEventToJson(const CutSceneEvent& Event)
 			{ kKeyLoopAnim,   track.IsLoopAnim },
 			{ kKeySound,      track.SoundName },
 			{ kKeyLoopSound,  track.IsLoopSound },
-			{ kKeyFrames,     frames },
+			{ kKeyFrames,     std::move(frames) },
 		});
 	}
 
 	return {
 		{ kKeyName,     Event.Name },
 		{ kKeyDuration, Event.TotalDuration },
-		{ kKeyTracks,   tracks },
+		{ kKeyTracks,   std::move(tracks) },
 	};
 }
 
