@@ -94,5 +94,7 @@ void KeyframeCamera::Update()
 void KeyframeCamera::Finish()
 {
 	m_IsFinished = true;
-	if (m_OnFinished) { m_OnFinished(); }
+	// コールバック内でカメラが破棄されても呼び出しが完結するよう、ローカルに移してから実行する.
+	std::function<void()> on_finished{ std::move(m_OnFinished) };
+	if (on_finished) { on_finished(); }
 }
