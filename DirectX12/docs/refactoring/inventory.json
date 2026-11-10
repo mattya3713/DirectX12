@@ -5469,7 +5469,8 @@
       "files": [
         "DirectX12/SourceCode/99_Utility/ECS/EntityRegistry.h",
         "DirectX12/Tools/Tests/EntityRegistryCapacityTest.cpp",
-        "DirectX12/Tools/Tests/run_entity_registry_capacity_test.py"
+        "DirectX12/Tools/Tests/run_entity_registry_capacity_test.py",
+        "DirectX12/Tools/Tests/EntityRegistryGenerationTest.cpp"
       ],
       "declarations": [
         "EntityRegistry"
@@ -5482,15 +5483,17 @@
       "verification": [
         "Standalone Debug/Release tests exercise allocation failure on destroy and entity reuse",
         "Debug/Release x64 ClCompile; BOM and diff checked; game link and runtime not verified",
-        "f6dc5ba1: simulated invalid-index boundary reproduced before fix; Debug/Release boundary and reuse tests, existing registry tests and dependent ClCompile passed. Game runtime and link unverified."
+        "f6dc5ba1: simulated invalid-index boundary reproduced before fix; Debug/Release boundary and reuse tests, existing registry tests and dependent ClCompile passed. Game runtime and link unverified.",
+        "24041ffe: 8-bit generation fixture reproduced stale-ID reuse before fix; wrap, retired count, reuse and capacity tests pass Debug/Release. Existing registry and World lifetime/allocation tests and dependent ClCompile pass."
       ],
       "commits": [
         "subject: EntityRegistryの破棄失敗時の状態を保護",
         "subject: ECS遅延破棄の確保失敗を保護",
-        "f6dc5ba1"
+        "f6dc5ba1",
+        "24041ffe"
       ],
       "exceptions": [
-        "Generation overflow retains existing behavior; stale handle may recur after wrap."
+        "Retired indices consume index capacity permanently; full game runtime and link unverified."
       ]
     },
     {
