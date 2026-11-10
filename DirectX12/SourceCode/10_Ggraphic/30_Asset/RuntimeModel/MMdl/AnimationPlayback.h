@@ -154,10 +154,12 @@ inline bool TrySampleBoneSegment(const XSkeleton::SkeletalData& Skeleton,
 			DirectX::XMVECTOR dst_scale{}, dst_rotation{}, dst_translation{};
 			if (!DirectX::XMMatrixDecompose(&src_scale, &src_rotation, &src_translation, pBlend->SourceLocals[bone_index]) ||
 				!DirectX::XMMatrixDecompose(&dst_scale, &dst_rotation, &dst_translation, local)) { return false; }
-			local = DirectX::XMMatrixAffineTransformation(DirectX::XMVectorLerp(src_scale, dst_scale, alpha),
-				DirectX::XMVectorZero(), DirectX::XMQuaternionSlerp(DirectX::XMQuaternionNormalize(src_rotation),
-					DirectX::XMQuaternionNormalize(dst_rotation), alpha),
-				DirectX::XMVectorLerp(src_translation, dst_translation, alpha));
+			const DirectX::XMVECTOR blended_scale{ DirectX::XMVectorLerp(src_scale, dst_scale, alpha) };
+			const DirectX::XMVECTOR blended_rotation{ DirectX::XMQuaternionSlerp(DirectX::XMQuaternionNormalize(src_rotation),
+				DirectX::XMQuaternionNormalize(dst_rotation), alpha) };
+			const DirectX::XMVECTOR blended_translation{ DirectX::XMVectorLerp(src_translation, dst_translation, alpha) };
+			local = DirectX::XMMatrixAffineTransformation(blended_scale, DirectX::XMVectorZero(),
+				blended_rotation, blended_translation);
 		}
 		if (bone.ParentIndex < 0)
 		{
