@@ -160,13 +160,17 @@ namespace {
 	typedef std::vector<uint32_t> Face;
 	typedef std::unordered_map<std::string, Model::Material> NamedMaterialTable;
 
-	// 1つのSkinWeightsブロック(まだボーン名を解決していない生データ).
-	struct RawSkinWeightBlock
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/11.
+	* @brief     : ボーン名を解決する前のSkinWeightsデータ.
+	**********************************************************************************/
+	struct RawSkinWeightBlock final
 	{
-		std::string           BoneName;
+		std::string           BoneName;      // 重みを適用するボーン名.
 		std::vector<uint32_t> VertexIndices; // Positionsと同じインデックス空間.
-		std::vector<float>    Weights;
-		DirectX::XMFLOAT4X4   OffsetMatrix { 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 };
+		std::vector<float>    Weights;       // 頂点ごとの重み.
+		DirectX::XMFLOAT4X4   OffsetMatrix { 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 }; // ボーンのオフセット行列.
 	};
 
 	// 1つのMeshブロックから読み取った、変換前の生データ.
