@@ -79,9 +79,9 @@ void DebugGrid::Draw()
 // 描画用パイプラインを作る.
 void DebugGrid::CreatePipeline()
 {
-	MyComPtr<ID3DBlob> vertex_shader_blob;
-	MyComPtr<ID3DBlob> pixel_shader_blob;
-	MyComPtr<ID3DBlob> error_blob;
+	MyComPtr<ID3DBlob> vertex_shader_blob{};
+	MyComPtr<ID3DBlob> pixel_shader_blob{};
+	MyComPtr<ID3DBlob> error_blob{};
 
 	HRESULT result = D3DCompileFromFile(L"Data\\Shader\\Debug\\GridVertex.hlsl", nullptr,
 		D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "vs_5_0",
@@ -95,15 +95,15 @@ void DebugGrid::CreatePipeline()
 		pixel_shader_blob.ReleaseAndGetAddressOf(), error_blob.ReleaseAndGetAddressOf());
 	MyAssert::ErrorBlob(result, error_blob.Detach());
 
-	CD3DX12_ROOT_PARAMETER root_parameter;
+	CD3DX12_ROOT_PARAMETER root_parameter{};
 	root_parameter.InitAsConstantBufferView(0);
 	const CD3DX12_ROOT_SIGNATURE_DESC root_signature_desc{
 		1, &root_parameter, 0, nullptr,
 		D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT
 	};
 
-	MyComPtr<ID3DBlob> root_signature_blob;
-	MyComPtr<ID3DBlob> root_signature_error_blob;
+	MyComPtr<ID3DBlob> root_signature_blob{};
+	MyComPtr<ID3DBlob> root_signature_error_blob{};
 	MyAssert::IsFailed(_T("DebugGridのルートシグネチャをシリアライズ"), &D3D12SerializeRootSignature,
 		&root_signature_desc, D3D_ROOT_SIGNATURE_VERSION_1, root_signature_blob.ReleaseAndGetAddressOf(),
 		root_signature_error_blob.ReleaseAndGetAddressOf());
@@ -139,7 +139,7 @@ void DebugGrid::CreateGridVertices()
 	const DirectX::XMFLOAT3 gray{ 0.5f, 0.5f, 0.5f };
 	const DirectX::XMFLOAT3 blue{ 0.0f, 0.0f, 1.0f };
 	const DirectX::XMFLOAT3 red{ 1.0f, 0.0f, 0.0f };
-	std::vector<GridVertex> vertices;
+	std::vector<GridVertex> vertices{};
 	vertices.reserve(84);
 	for (int x = -10; x <= 10; ++x) {
 		const DirectX::XMFLOAT3 color = x == 0 ? blue : gray;
@@ -158,7 +158,7 @@ void DebugGrid::CreateGridVertices()
 	MyAssert::IsFailed(_T("DebugGridの頂点バッファ作成"), &ID3D12Device::CreateCommittedResource,
 		m_Dx12.GetDevice(), &upload_heap_properties, D3D12_HEAP_FLAG_NONE, &vertex_buffer_desc,
 		D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(m_pVertexBuffer.ReleaseAndGetAddressOf()));
-	GridVertex* p_mapped_vertices = nullptr;
+	GridVertex* p_mapped_vertices{};
 	MyAssert::IsFailed(_T("DebugGridの頂点バッファをマップ"), &ID3D12Resource::Map,
 		m_pVertexBuffer.Get(), 0, nullptr, reinterpret_cast<void**>(&p_mapped_vertices));
 	std::copy(vertices.begin(), vertices.end(), p_mapped_vertices);
