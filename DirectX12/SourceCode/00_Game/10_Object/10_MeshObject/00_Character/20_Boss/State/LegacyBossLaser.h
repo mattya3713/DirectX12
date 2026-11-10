@@ -16,10 +16,10 @@ struct LegacyBossLaser final
 	**********************************************************************************/
 	struct Shape final
 	{
-		float Radius = 0.0f;        // 判定の半径.
-		float Height = 0.0f;        // 判定の高さ.
-		float ForwardOffset = 0.0f; // 正面方向のオフセット.
-		bool Active = false;        // 判定の有効状態.
+		float Radius        = 0.0f;  // 判定の半径.
+		float Height        = 0.0f;  // 判定の高さ.
+		float ForwardOffset = 0.0f;  // 正面方向のオフセット.
+		bool  Active        = false; // 判定の有効状態.
 	};
 
 	/**********************************************************
