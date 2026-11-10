@@ -28,13 +28,13 @@ public:
 	virtual void SetPlaybackSpeed(float /*Speed*/) {}
 	// ループ再生を設定する(未対応の場合は何もしない).
 	virtual void SetAnimationLooping(bool /*Loop*/) {}
-	/**
-	 * @brief : 二つのアニメーションを合成する.
-	 * @param First : 一つ目のクリップ名.
-	 * @param Second : 二つ目のクリップ名.
-	 * @param Weight : 合成の重み.
-	 * @return : 合成できる場合はtrue. 未対応の場合はfalse.
-	 */
+	/**********************************************************
+	* @brief     : 二つのアニメーションを合成する.
+	* @param[in] : First  一つ目のクリップ名.
+	* @param[in] : Second 二つ目のクリップ名.
+	* @param[in] : Weight 合成の重み.
+	* @return    : 合成できる場合はtrue. 未対応の場合はfalse.
+	**********************************************************/
 	virtual bool SetAnimationBlend(const std::string& /*First*/, const std::string& /*Second*/, float /*Weight*/) { return false; }
 	// 足IKの有効・無効を設定する(未対応の場合は何もしない).
 	virtual void SetFootIKEnabled(bool /*Enabled*/) {}
