@@ -3104,7 +3104,8 @@
         "Mouse Update, wrap and region/window queries safely return when service is absent; standalone no-input Debug/Release test and game ClCompile passed.",
         "IsCursorInWindow mixed screen and client coordinates; hidden window test failed against baseline and passed after correction; Debug/Release x64 ClCompile passed",
         "CenterMouseCursor now checks service, window and Windows API results; hidden window and absent window/service test passed without moving cursor; Debug/Release ClCompile passed",
-        "28fca5d8: direct XMFLOAT2 delta return; Debug no-service test passed and isolated project ClCompile passed Debug/Release. Physical cursor behavior unverified."
+        "28fca5d8: direct XMFLOAT2 delta return; Debug no-service test passed and isolated project ClCompile passed Debug/Release. Physical cursor behavior unverified.",
+        "Simplified four coordinate getters while preserving conversions and missing-service defaults; existing MouseNoServiceTest Debug and isolated Debug ClCompile passed. Physical input unverified."
       ],
       "commits": [
         "dd49ffd0",

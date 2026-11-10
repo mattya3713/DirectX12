@@ -143,45 +143,33 @@ void Mouse::SethWnd(HWND hWnd)
 // 現在のスクリーン座標を取得.
 DirectX::XMFLOAT2 Mouse::GetCursorPosition()
 {
-	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	const Mouse* p_instance = ServiceLocator::Get<Mouse>();
 	if (!p_instance) { return {}; }
-	float x = static_cast<float>(p_instance->m_NowMousePoint.x);
-	float y = static_cast<float>(p_instance->m_NowMousePoint.y);
-
-	return DirectX::XMFLOAT2(x, y);
+	return { static_cast<float>(p_instance->m_NowMousePoint.x), static_cast<float>(p_instance->m_NowMousePoint.y) };
 }
 
 // 現在のクライアント座標を取得.
 DirectX::XMFLOAT2 Mouse::GetClientCursorPosition()
 {
-	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	const Mouse* p_instance = ServiceLocator::Get<Mouse>();
 	if (!p_instance) { return {}; }
-	float x = static_cast<float>(p_instance->m_NowClientMousePoint.x);
-	float y = static_cast<float>(p_instance->m_NowClientMousePoint.y);
-
-	return DirectX::XMFLOAT2(x, y);
+	return { static_cast<float>(p_instance->m_NowClientMousePoint.x), static_cast<float>(p_instance->m_NowClientMousePoint.y) };
 }
 
 // 前回のスクリーン座標を取得.
 DirectX::XMFLOAT2 Mouse::GetPastCursorPosition()
 {
-	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	const Mouse* p_instance = ServiceLocator::Get<Mouse>();
 	if (!p_instance) { return {}; }
-	float x = static_cast<float>(p_instance->m_PastMousePoint.x);
-	float y = static_cast<float>(p_instance->m_PastMousePoint.y);
-
-	return DirectX::XMFLOAT2(x, y);
+	return { static_cast<float>(p_instance->m_PastMousePoint.x), static_cast<float>(p_instance->m_PastMousePoint.y) };
 }
 
 // 前回のクライアント座標を取得.
 DirectX::XMFLOAT2 Mouse::GetPastClientCursorPosition()
 {
-	Mouse* p_instance = ServiceLocator::Get<Mouse>();
+	const Mouse* p_instance = ServiceLocator::Get<Mouse>();
 	if (!p_instance) { return {}; }
-	float x = static_cast<float>(p_instance->m_PastClientMousePoint.x);
-	float y = static_cast<float>(p_instance->m_PastClientMousePoint.y);
-
-	return DirectX::XMFLOAT2(x, y);
+	return { static_cast<float>(p_instance->m_PastClientMousePoint.x), static_cast<float>(p_instance->m_PastClientMousePoint.y) };
 }
 
 // カーソルの移動量を取得.
