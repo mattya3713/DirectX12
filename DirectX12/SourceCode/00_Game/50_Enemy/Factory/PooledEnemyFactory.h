@@ -96,7 +96,6 @@ public:
 	// 敵を返却し、コライダーを無効化する. 返却できた場合はポインタをnullptrにする.
 	bool Return(Enemy*& pEnemy)
 	{
-		if (!pEnemy || !m_Pool.Owns(pEnemy)) { return false; }
 		if (!m_Pool.Return(pEnemy)) { return false; }
 
 		// 返却中はすべてのコライダーを無効化する.
