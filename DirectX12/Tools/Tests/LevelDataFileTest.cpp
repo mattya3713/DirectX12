@@ -37,5 +37,10 @@ int main(int argc, char** argv)
 		const auto serialized = LevelData::Serialize(shape_level);
 		if (serialized["Primitives"][0]["Shape"] != shape_names[i]) { return 9; }
 	}
+	// Bossの位置は未指定と要素数不足で既存の既定値が異なる.
+	const auto missing_position{ LevelData::Parse({ { "BossSpawn", nlohmann::json::object() } }) };
+	if (missing_position.BossSpawn.Position.z != 8.0f) { return 10; }
+	const auto short_position{ LevelData::Parse({ { "BossSpawn", {{ "Position", { 2.0f, 3.0f } }} } }) };
+	if (short_position.BossSpawn.Position.x != 0.0f || short_position.BossSpawn.Position.z != 0.0f) { return 11; }
 	return 0;
 }

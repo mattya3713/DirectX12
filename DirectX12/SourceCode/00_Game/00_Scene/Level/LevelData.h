@@ -162,6 +162,63 @@ struct LevelDesc final
 
 namespace LevelData {
 
+	/**********************************************************
+	* @brief     : 数値配列をXMFLOAT3へ読み込む.
+	* @param[in] : Entry 読み込み元のJSONオブジェクト.
+	* @param[in] : Key   読み込むキー名.
+	* @param[out]: Out   読み込み先. 欠損・要素数不足は既定値のまま.
+	**********************************************************/
+	inline void ReadFloat3(const nlohmann::json& Entry, const char* Key, DirectX::XMFLOAT3& Out)
+	{
+		const auto values{ Entry.value(Key, std::vector<float>{ Out.x, Out.y, Out.z }) };
+		if (values.size() >= 3) { Out = { values[0], values[1], values[2] }; }
+	}
+
+	/**********************************************************
+	* @brief     : 数値配列をXMFLOAT4へ読み込む.
+	* @param[in] : Entry 読み込み元のJSONオブジェクト.
+	* @param[in] : Key   読み込むキー名.
+	* @param[out]: Out   読み込み先. 欠損・要素数不足は既定値のまま.
+	**********************************************************/
+	inline void ReadFloat4(const nlohmann::json& Entry, const char* Key, DirectX::XMFLOAT4& Out)
+	{
+		const auto values{ Entry.value(Key, std::vector<float>{ Out.x, Out.y, Out.z, Out.w }) };
+		if (values.size() >= 4) { Out = { values[0], values[1], values[2], values[3] }; }
+	}
+
+	// XMFLOAT3をJSONの数値配列へ書き出す.
+	inline nlohmann::json ToArray(const DirectX::XMFLOAT3& Value)
+	{
+		return { Value.x, Value.y, Value.z };
+	}
+
+	// XMFLOAT4をJSONの数値配列へ書き出す.
+	inline nlohmann::json ToArray(const DirectX::XMFLOAT4& Value)
+	{
+		return { Value.x, Value.y, Value.z, Value.w };
+	}
+
+	// 図形名を種類へ変換する(未知の名前はBox).
+	inline ePrimitiveShape ShapeFromName(const std::string& Name)
+	{
+		if (Name == "Plane")    { return ePrimitiveShape::Plane; }
+		if (Name == "Sphere")   { return ePrimitiveShape::Sphere; }
+		if (Name == "Cylinder") { return ePrimitiveShape::Cylinder; }
+		return ePrimitiveShape::Box;
+	}
+
+	// 種類を図形名へ変換する(範囲外はBox).
+	inline const char* ShapeToName(ePrimitiveShape Shape)
+	{
+		switch (Shape)
+		{
+		case ePrimitiveShape::Plane:    return "Plane";
+		case ePrimitiveShape::Sphere:   return "Sphere";
+		case ePrimitiveShape::Cylinder: return "Cylinder";
+		default:                        return "Box";
+		}
+	}
+
 	// JSONから配置を復元する. 型が不正な値はJSON例外を送出する.
 	inline LevelDesc Parse(const nlohmann::json& Root)
 	{
@@ -175,14 +232,11 @@ namespace LevelData {
 			for (const nlohmann::json& entry : Root["Objects"])
 			{
 				LevelObjectDesc object{};
-				object.MstcFile    = entry.value("Mstc", std::string());
+				object.MstcFile = entry.value("Mstc", std::string());
 				if (object.MstcFile.empty()) { continue; }
-				const auto position   = entry.value("Position",    std::vector<float>{ 0.0f, 0.0f, 0.0f });
-				const auto rotation   = entry.value("RotationDeg", std::vector<float>{ 0.0f, 0.0f, 0.0f });
-				const auto scale      = entry.value("Scale",       std::vector<float>{ 1.0f, 1.0f, 1.0f });
-				if (position.size() >= 3) { object.Position    = { position[0], position[1], position[2] }; }
-				if (rotation.size() >= 3) { object.RotationDeg = { rotation[0], rotation[1], rotation[2] }; }
-				if (scale.size() >= 3)    { object.Scale       = { scale[0], scale[1], scale[2] }; }
+				ReadFloat3(entry, "Position",    object.Position);
+				ReadFloat3(entry, "RotationDeg", object.RotationDeg);
+				ReadFloat3(entry, "Scale",       object.Scale);
 				desc.Objects.push_back(std::move(object));
 			}
 		}
@@ -196,12 +250,9 @@ namespace LevelData {
 				spawn.DefinitionId = entry.value("DefinitionId", std::string());
 				if (spawn.DefinitionId.empty()) { continue; } // ID欠損はスキップ(安全に無効化).
 				spawn.InstanceName = entry.value("InstanceName", std::string());
-				const auto position = entry.value("Position",    std::vector<float>{ 0.0f, 0.0f, 0.0f });
-				const auto rotation = entry.value("RotationDeg", std::vector<float>{ 0.0f, 0.0f, 0.0f });
-				const auto scale    = entry.value("Scale",       std::vector<float>{ 1.0f, 1.0f, 1.0f });
-				if (position.size() >= 3) { spawn.Position    = { position[0], position[1], position[2] }; }
-				if (rotation.size() >= 3) { spawn.RotationDeg = { rotation[0], rotation[1], rotation[2] }; }
-				if (scale.size() >= 3)    { spawn.Scale       = { scale[0], scale[1], scale[2] }; }
+				ReadFloat3(entry, "Position",    spawn.Position);
+				ReadFloat3(entry, "RotationDeg", spawn.RotationDeg);
+				ReadFloat3(entry, "Scale",       spawn.Scale);
 				desc.EnemySpawns.push_back(std::move(spawn));
 			}
 		}
@@ -212,20 +263,13 @@ namespace LevelData {
 			for (const nlohmann::json& entry : Root["Primitives"])
 			{
 				LevelPrimitiveDesc primitive{};
-				const std::string shape = entry.value("Shape", std::string("Box"));
-				if (shape == "Plane") { primitive.Shape = ePrimitiveShape::Plane; }
-				else if (shape == "Sphere") { primitive.Shape = ePrimitiveShape::Sphere; }
-				else if (shape == "Cylinder") { primitive.Shape = ePrimitiveShape::Cylinder; }
-				const auto position = entry.value("Position", std::vector<float>{ 0.0f, 0.0f, 0.0f });
-				const auto rotation = entry.value("RotationDeg", std::vector<float>{ 0.0f, 0.0f, 0.0f });
-				const auto scale = entry.value("Scale", std::vector<float>{ 1.0f, 1.0f, 1.0f });
-				const auto color = entry.value("Color", std::vector<float>{ 0.7f, 0.7f, 0.7f, 1.0f });
-				if (position.size() >= 3) { primitive.Position = { position[0], position[1], position[2] }; }
-				if (rotation.size() >= 3) { primitive.RotationDeg = { rotation[0], rotation[1], rotation[2] }; }
-				if (scale.size() >= 3) { primitive.Scale = { scale[0], scale[1], scale[2] }; }
-				if (color.size() >= 4) { primitive.Color = { color[0], color[1], color[2], color[3] }; }
+				primitive.Shape = ShapeFromName(entry.value("Shape", std::string("Box")));
+				ReadFloat3(entry, "Position",    primitive.Position);
+				ReadFloat3(entry, "RotationDeg", primitive.RotationDeg);
+				ReadFloat3(entry, "Scale",       primitive.Scale);
+				ReadFloat4(entry, "Color",       primitive.Color);
 				primitive.HasCollision = entry.value("HasCollision", false);
-				desc.Primitives.push_back(primitive);
+				desc.Primitives.push_back(std::move(primitive));
 			}
 		}
 
@@ -234,18 +278,24 @@ namespace LevelData {
 		{
 			const nlohmann::json& spawn = Root["PlayerSpawn"];
 			desc.PlayerSpawn.HasValue = true;
-			const auto position = spawn.value("Position", std::vector<float>{ 0.0f, 0.0f, 0.0f });
-			if (position.size() >= 3) { desc.PlayerSpawn.Position = { position[0], position[1], position[2] }; }
-			desc.PlayerSpawn.YawDeg   = spawn.value("YawDeg", 0.0f);
+			ReadFloat3(spawn, "Position", desc.PlayerSpawn.Position);
+			desc.PlayerSpawn.YawDeg = spawn.value("YawDeg", 0.0f);
 		}
 
 		if (Root.contains("BossSpawn"))
 		{
 			const nlohmann::json& spawn = Root["BossSpawn"];
 			desc.BossSpawn.HasValue = true;
-			const auto position = spawn.value("Position", std::vector<float>{ 0.0f, 0.0f, 8.0f });
-			if (position.size() >= 3) { desc.BossSpawn.Position = { position[0], position[1], position[2] }; }
-			desc.BossSpawn.YawDeg   = spawn.value("YawDeg", 180.0f);
+			// Position欠損時のみ既定位置(0,0,8). 要素数不足は既定(0,0,0)のまま.
+			if (spawn.contains("Position"))
+			{
+				ReadFloat3(spawn, "Position", desc.BossSpawn.Position);
+			}
+			else
+			{
+				desc.BossSpawn.Position = { 0.0f, 0.0f, 8.0f };
+			}
+			desc.BossSpawn.YawDeg = spawn.value("YawDeg", 180.0f);
 		}
 
 		return desc;
@@ -259,9 +309,9 @@ namespace LevelData {
 		{
 			objects.push_back({
 				{ "Mstc",        object.MstcFile },
-				{ "Position",    { object.Position.x, object.Position.y, object.Position.z } },
-				{ "RotationDeg", { object.RotationDeg.x, object.RotationDeg.y, object.RotationDeg.z } },
-				{ "Scale",       { object.Scale.x, object.Scale.y, object.Scale.z } },
+				{ "Position",    ToArray(object.Position) },
+				{ "RotationDeg", ToArray(object.RotationDeg) },
+				{ "Scale",       ToArray(object.Scale) },
 			});
 		}
 
@@ -271,25 +321,21 @@ namespace LevelData {
 			enemy_spawns.push_back({
 				{ "DefinitionId", spawn.DefinitionId },
 				{ "InstanceName", spawn.InstanceName },
-				{ "Position",     { spawn.Position.x, spawn.Position.y, spawn.Position.z } },
-				{ "RotationDeg",  { spawn.RotationDeg.x, spawn.RotationDeg.y, spawn.RotationDeg.z } },
-				{ "Scale",        { spawn.Scale.x, spawn.Scale.y, spawn.Scale.z } },
+				{ "Position",     ToArray(spawn.Position) },
+				{ "RotationDeg",  ToArray(spawn.RotationDeg) },
+				{ "Scale",        ToArray(spawn.Scale) },
 			});
 		}
 
 		nlohmann::json primitives = nlohmann::json::array();
 		for (const LevelPrimitiveDesc& primitive : Desc.Primitives)
 		{
-			const char* shape = "Box";
-			if (primitive.Shape == ePrimitiveShape::Plane) { shape = "Plane"; }
-			else if (primitive.Shape == ePrimitiveShape::Sphere) { shape = "Sphere"; }
-			else if (primitive.Shape == ePrimitiveShape::Cylinder) { shape = "Cylinder"; }
 			primitives.push_back({
-				{ "Shape", shape },
-				{ "Position", { primitive.Position.x, primitive.Position.y, primitive.Position.z } },
-				{ "RotationDeg", { primitive.RotationDeg.x, primitive.RotationDeg.y, primitive.RotationDeg.z } },
-				{ "Scale", { primitive.Scale.x, primitive.Scale.y, primitive.Scale.z } },
-				{ "Color", { primitive.Color.x, primitive.Color.y, primitive.Color.z, primitive.Color.w } },
+				{ "Shape",       ShapeToName(primitive.Shape) },
+				{ "Position",    ToArray(primitive.Position) },
+				{ "RotationDeg", ToArray(primitive.RotationDeg) },
+				{ "Scale",       ToArray(primitive.Scale) },
+				{ "Color",       ToArray(primitive.Color) },
 				{ "HasCollision", primitive.HasCollision },
 			});
 		}
@@ -302,7 +348,7 @@ namespace LevelData {
 		if (Desc.PlayerSpawn.HasValue)
 		{
 			out["PlayerSpawn"] = {
-				{ "Position", { Desc.PlayerSpawn.Position.x, Desc.PlayerSpawn.Position.y, Desc.PlayerSpawn.Position.z } },
+				{ "Position", ToArray(Desc.PlayerSpawn.Position) },
 				{ "YawDeg",   Desc.PlayerSpawn.YawDeg }
 			};
 		}
@@ -310,7 +356,7 @@ namespace LevelData {
 		if (Desc.BossSpawn.HasValue)
 		{
 			out["BossSpawn"] = {
-				{ "Position", { Desc.BossSpawn.Position.x, Desc.BossSpawn.Position.y, Desc.BossSpawn.Position.z } },
+				{ "Position", ToArray(Desc.BossSpawn.Position) },
 				{ "YawDeg",   Desc.BossSpawn.YawDeg }
 			};
 		}
