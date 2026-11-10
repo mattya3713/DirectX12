@@ -1561,11 +1561,12 @@
         "Choice"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossDecision::Choice"
       ],
       "verification": [
+        "2026-11-10: Debug and optimized tests with assertions active passed; Move.cpp is the only source caller; actual boss gameplay unverified",
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "LegacyBossDecisionTest passed MSVC /Od and /O2 with /W4 /WX; invalid input, endpoint, range and weighted selection covered",
         "BOM and diff check passed; gameplay and linking not verified"
@@ -6939,11 +6940,12 @@
         "LegacyBossDecision::Choice"
       ],
       "discovery": "Choice separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossDecision::Choice"
       ],
       "verification": [
+        "2026-11-10: Debug and optimized tests with assertions active passed; Move.cpp is the only source caller; actual boss gameplay unverified",
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Aggregate initialization and weights preserved",
         "BOM and diff check passed; boss runtime not verified"
