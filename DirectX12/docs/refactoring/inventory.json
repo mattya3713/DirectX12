@@ -3103,11 +3103,35 @@
         "TextureCacheStats"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "not_started",
-      "reviewed_classes": [],
-      "verification": [],
-      "commits": [],
-      "exceptions": []
+      "status": "in_progress",
+      "reviewed_classes": ["DirectX12::AdditionalMaterial"],
+      "verification": ["AdditionalMaterial only: defaults and member offsets matched old/new Debug/Release; dependent x64 ClCompile passed both. GPU runtime and full link unverified."],
+      "commits": ["b3cc847b"],
+      "exceptions": ["All other DirectX12 types and GPU lifetime paths remain unreviewed."]
+    },
+    {
+      "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.h#AdditionalMaterial",
+      "files": [
+        "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/DirectX12.h"
+      ],
+      "declarations": [
+        "DirectX12::AdditionalMaterial"
+      ],
+      "discovery": "Nested material metadata separated for per-class review",
+      "status": "committed",
+      "reviewed_classes": [
+        "DirectX12::AdditionalMaterial"
+      ],
+      "verification": [
+        "Vibe Code proposed brace initialization and Doxygen; Codex corrected format and date from introduction ca0fecb3, checked defaults and layout against baseline Debug/Release, and compiled dependents Debug/Release."
+      ],
+      "commits": [
+        "b3cc847b"
+      ],
+      "exceptions": [
+        "final prevents subclassing; no in-repository derived type found",
+        "GPU runtime and full game link not tested"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/10_Device/DirectX/RenderBatchOrder.h",
