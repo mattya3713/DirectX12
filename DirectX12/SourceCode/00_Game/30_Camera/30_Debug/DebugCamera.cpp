@@ -11,8 +11,7 @@ namespace {
 	constexpr float SLOW_MOVE_SPEED    = 2.0f;
 	constexpr float ROTATION_SPEED     = 0.0035f;
 	constexpr float MAX_PITCH          = DirectX::XMConvertToRadians(89.0f);
-	// ホイール1ノッチあたりの前後移動量(1フレームの経過時間に依存させない.
-	// ノッチは離散的な入力であり、フレームレートで移動量が変わってしまうのは不自然なため).
+	// ホイール1ノッチあたりの前後移動量(離散入力のためフレームレートに依存させない).
 	constexpr float ZOOM_STEP          = 1.0f;
 	constexpr float FOCUS_DISTANCE     = 8.0f;
 }
@@ -24,8 +23,7 @@ DebugCamera::DebugCamera()
 	, m_SlowMoveSpeed	{ SLOW_MOVE_SPEED }
 	, m_IsRotating		{ false }
 {
-	// Player(原点)・Boss(Z=8)がコライダー基準の等身大スケールに補正された後の見え方に合わせた初期値
-	// (旧DirectX12.cpp時代の値は、まだ大きすぎたモデルスケール基準だったため近すぎて見えなくなっていた).
+	// コライダー基準の等身大スケール補正後のPlayer・Bossの見え方に合わせた初期値.
 	SetPosition({ 0.0f, 4.0f, -8.0f });
 	SetLook({ 0.0f, 1.5f, 4.0f });
 	SetYaw(0.0f);
