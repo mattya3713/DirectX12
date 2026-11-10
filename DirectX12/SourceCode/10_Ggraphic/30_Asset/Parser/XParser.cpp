@@ -223,16 +223,20 @@ namespace {
 		std::vector<RawBoneAnimation> BoneAnimations; // ボーンごとのアニメーション.
 	};
 
-	// 解析全体を通して蓄積していく状態.
-	struct ParseContext
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/11.
+	* @brief     : Xファイルの解析中に蓄積するデータ.
+	**********************************************************************************/
+	struct ParseContext final
 	{
-		std::string ModelDirPath;
-		NamedMaterialTable NamedMaterials;
+		std::string        ModelDirPath;   // モデルファイルのディレクトリ.
+		NamedMaterialTable NamedMaterials; // 名前付きマテリアル.
 		std::vector<XSkeleton::Bone> Bones; // Frame階層をそのまま反映したボーン木.
 		std::vector<XSkeleton::SkinSlot> SkinSlots; // ResolveSkinning()で(メッシュ,ボーン)の組ごとに追加する.
-		std::vector<RawAnimationClip> RawClips;
-		std::vector<RawMesh> Meshes;
-		uint32_t TicksPerSecond = 4800;
+		std::vector<RawAnimationClip> RawClips; // 変換前のアニメーション.
+		std::vector<RawMesh>          Meshes;   // 変換前のメッシュ.
+		uint32_t TicksPerSecond { 4800 }; // アニメーションの秒あたりのティック数.
 	};
 
 	int32_t FindBoneIndexByName(const ParseContext& Ctx, const std::string& Name)
