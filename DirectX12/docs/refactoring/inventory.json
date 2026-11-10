@@ -653,19 +653,8 @@
       "reviewed_classes": [
         "PlayerState::Parry"
       ],
-      "verification": [
-        "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player reference rebuilt",
-        "Enter/Update/Exit bodies identical except local const pointer names and comments/whitespace",
-        "All 7 header member defaults moved to constructor in unchanged declaration order",
-        "All 6 local timing/rotation constants unchanged; parry hit events, damage suppression and success reward ordering retained",
-        "Existing author/date preserved, State pattern and literal GetStateID noexcept verified",
-        "Inherited copy prohibition and final/explicit already correct; complete DirectX type required for position member",
-        "UTF-8 BOM on both files and git diff --check passed; full link/runtime not verified",
-        "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved"
-      ],
-      "commits": [
-        "a1dfc88"
-      ],
+      "verification": ["Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; Player reference rebuilt", "Enter/Update/Exit bodies identical except local const pointer names and comments/whitespace", "All 7 header member defaults moved to constructor in unchanged declaration order", "All 6 local timing/rotation constants unchanged; parry hit events, damage suppression and success reward ordering retained", "Existing author/date preserved, State pattern and literal GetStateID noexcept verified", "Inherited copy prohibition and final/explicit already correct; complete DirectX type required for position member", "UTF-8 BOM on both files and git diff --check passed; full link/runtime not verified", "Follow-up: ColliderBase now includes its Windows flag-operator prerequisite; previous missing-macro dependency resolved", "Parry particle generation extracted with effects body and execution conditions preserved; isolated Debug/Release ClCompile passed. In-game effect appearance and link unverified."],
+      "commits": ["a1dfc88", "5a4ab3c"],
       "exceptions": [
         "Lifecycle methods can call throwing animation/particle operations; noexcept not added"
       ]
