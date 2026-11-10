@@ -173,20 +173,24 @@ namespace {
 		DirectX::XMFLOAT4X4   OffsetMatrix { 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 }; // ボーンのオフセット行列.
 	};
 
-	// 1つのMeshブロックから読み取った、変換前の生データ.
-	struct RawMesh
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/08/11.
+	* @brief     : Meshブロックから読み取った変換前のデータ.
+	**********************************************************************************/
+	struct RawMesh final
 	{
-		std::vector<DirectX::XMFLOAT3> Positions;
-		std::vector<Face>              Faces;
+		std::vector<DirectX::XMFLOAT3> Positions; // 頂点位置.
+		std::vector<Face>              Faces;     // 面ごとの頂点インデックス.
 
-		std::vector<DirectX::XMFLOAT3> Normals;
+		std::vector<DirectX::XMFLOAT3> Normals;     // 法線.
 		std::vector<Face>              FaceNormals; // Facesと同じ数、各面の法線インデックス.
 
 		std::vector<DirectX::XMFLOAT2> UVs; // Positionsと同じインデックス空間(面ごとの別インデックスは持たない).
 
-		uint32_t              MaterialCount = 0;
+		uint32_t              MaterialCount { 0 }; // マテリアル数.
 		std::vector<uint32_t> FaceMaterialIndices; // Facesと同じ数、各面が使うマテリアルIndex.
-		std::vector<Model::Material> Materials;
+		std::vector<Model::Material> Materials; // マテリアル.
 
 		// SkinWeights無しのメッシュだけ頂点へ焼き込む.
 		DirectX::XMFLOAT4X4 Transform { 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 };
