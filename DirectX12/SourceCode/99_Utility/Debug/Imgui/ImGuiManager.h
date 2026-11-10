@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <Windows.h>
+#include <d3d12.h>
 
 #include "ImGui/imgui.h"
 #include "99_Utility/ComPtr/ComPtr.h"
