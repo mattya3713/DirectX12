@@ -177,21 +177,30 @@ bool CapsuleCollider::IsMotionBreakSet() const noexcept
 // 瞬間移動の切れ目を除いて姿勢を補間.
 CapsuleCollider::Pose CapsuleCollider::GetMotionPose(float FrameFraction) const noexcept
 {
-	Pose begin = GetMotionStart(), end = GetPose();
+	Pose begin = GetMotionStart();
+	Pose end = GetPose();
 	float t = std::clamp(FrameFraction, 0.0f, 1.0f);
 	if (IsMotionBreakSet())
 	{
-		// 再出現前後を補間して、存在しない移動経路を作らない.
-		if (t < m_MotionBreakFraction) { end = m_BeforeMotionBreak; t /= m_MotionBreakFraction; }
+		// 瞬間移動の前後を分けて補間し、存在しない移動経路を作らない.
+		if (t < m_MotionBreakFraction)
+		{
+			end = m_BeforeMotionBreak;
+			t /= m_MotionBreakFraction;
+		}
 		else
 		{
 			begin = m_AfterMotionBreak;
-			t = m_MotionBreakFraction < 1.0f ? (t-m_MotionBreakFraction)/(1.0f-m_MotionBreakFraction) : 1.0f;
+			t = m_MotionBreakFraction < 1.0f ? (t - m_MotionBreakFraction) / (1.0f - m_MotionBreakFraction) : 1.0f;
 		}
 	}
-	return {{begin.Center.x+(end.Center.x-begin.Center.x)*t, begin.Center.y+(end.Center.y-begin.Center.y)*t,
-		begin.Center.z+(end.Center.z-begin.Center.z)*t}, begin.Radius+(end.Radius-begin.Radius)*t,
-		begin.Height+(end.Height-begin.Height)*t};
+	return {
+		{ begin.Center.x + (end.Center.x - begin.Center.x) * t,
+		  begin.Center.y + (end.Center.y - begin.Center.y) * t,
+		  begin.Center.z + (end.Center.z - begin.Center.z) * t },
+		begin.Radius + (end.Radius - begin.Radius) * t,
+		begin.Height + (end.Height - begin.Height) * t
+	};
 }
 
 // 今の有効化に属するサンプル軌跡を取得.
