@@ -100,7 +100,7 @@ void Combat::Update()
 		if (std::isfinite(playback_speed) && playback_speed > 0.0f)
 		{
 			// クリップ終端後も硬直時間を進める.
-			m_CurrentTime += GameTime::GetDeltaTime() * (playback_speed / m_AnimationSpeed);
+			m_CurrentTime += m_TraceFrameDelta * (playback_speed / m_AnimationSpeed);
 		}
 	}
 	else
