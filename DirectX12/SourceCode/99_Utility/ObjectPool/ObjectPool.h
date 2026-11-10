@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <limits>
 #include <memory>
+#include <stdexcept>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -44,7 +45,13 @@ public:
 
 		if (is_new)
 		{
-			m_Owned.push_back(std::make_unique<T>(std::forward<Args>(Args_)...));
+			// 生成後に返却先を確保し、返却時の確保を避ける.
+			std::unique_ptr<T> p_created{ std::make_unique<T>(std::forward<Args>(Args_)...) };
+
+			if (m_Owned.size() >= m_Free.max_size()) { throw std::length_error("ObjectPool: free capacity exceeded"); }
+			ReserveFree(m_Owned.size() + 1);
+
+			m_Owned.push_back(std::move(p_created));
 			p_object = m_Owned.back().get();
 			try
 			{
@@ -155,6 +162,18 @@ public:
 
 private:
 	static constexpr std::size_t INACTIVE_POSITION = (std::numeric_limits<std::size_t>::max)();
+
+	// 返却先の容量を必要数まで確保する.
+	void ReserveFree(std::size_t Required)
+	{
+		if (m_Free.capacity() >= Required) { return; }
+
+		const std::size_t max_size = m_Free.max_size();
+		const std::size_t current   = m_Free.capacity();
+		std::size_t new_capacity{ current > max_size - current ? max_size : current * 2 };
+		if (new_capacity < Required) { new_capacity = Required; }
+		m_Free.reserve(new_capacity);
+	}
 
 	std::vector<std::unique_ptr<T>> m_Owned;  // 全オブジェクトの所有(破棄はここで一括).
 	std::vector<T*>                 m_Active; // 使用中.
