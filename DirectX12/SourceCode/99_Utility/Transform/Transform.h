@@ -13,10 +13,6 @@
 **********************************************************************************/
 struct Transform final
 {
-    DirectX::XMFLOAT3 Position; // 位置.
-    DirectX::XMFLOAT3 Rotation; // オイラー角 (Pitch, Yaw, Roll、ラジアン).
-    DirectX::XMFLOAT3 Scale;    // 大きさ.
-
     constexpr Transform() noexcept
         : Position{ 0.0f, 0.0f, 0.0f }
         , Rotation{ 0.0f, 0.0f, 0.0f }
@@ -170,4 +166,8 @@ struct Transform final
     {
         return !(*this == Other);
     }
+
+    DirectX::XMFLOAT3 Position; // 位置.
+    DirectX::XMFLOAT3 Rotation; // オイラー角 (Pitch, Yaw, Roll、ラジアン).
+    DirectX::XMFLOAT3 Scale;    // 大きさ.
 };
