@@ -95,11 +95,11 @@ bool VirtualPad::IsActionPress(eGameAction Action) const noexcept
 		if (Action == eGameAction::None) { return false; }
 		return Action == m_ProbeHeld || Action == m_ProbeExtraHeld;
 	}
-	auto key_check = [](const int& code) {
+	auto key_check = [](int code) {
 		return Input::IsKeyRepeat(code);
 		};
 
-	auto button_check = [](XInput::Key key, const int code) {
+	auto button_check = [](XInput::Key key, int) {
 		return Input::IsButtonRepeat(key);
 		};
 
@@ -115,12 +115,12 @@ bool VirtualPad::IsActionDown(eGameAction Action, float InputBufferTime) const n
 		if (!current) { return false; }
 		return Action != m_ProbePrevious && Action != m_ProbeExtraPrevious;
 	}
-	auto key_check = [](const int& code) {
+	auto key_check = [](int code) {
 		// TODO(未実装): InputBufferTimeを使う場合ここに追加.
 		return Input::IsKeyDown(code);
 		};
 
-	auto button_check = [](XInput::Key key, const int code) {
+	auto button_check = [](XInput::Key key, int) {
 		return Input::IsButtonDown(key);
 		};
 
@@ -136,11 +136,11 @@ bool VirtualPad::IsActionUp(eGameAction Action) const noexcept
 		if (!previous) { return false; }
 		return Action != m_ProbeHeld && Action != m_ProbeExtraHeld;
 	}
-	auto key_check = [](const int& code) {
+	auto key_check = [](int code) {
 		return Input::IsKeyUp(code);
 		};
 
-	auto button_check = [](XInput::Key key, const int code) {
+	auto button_check = [](XInput::Key key, int) {
 		return Input::IsButtonUp(key);
 		};
 
