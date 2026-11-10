@@ -28,6 +28,14 @@ int main()
 		DirectX::XMVectorGetX(MmdlPlayback::InterpolateVector3Keys(position_keys, 11.0f, fallback)) != 10.0f) { return 10; }
 	const std::vector<XSkeleton::TimedKey<DirectX::XMFLOAT4>> rotation_keys{
 		{ 0, { 0.0f, 0.0f, 0.0f, 1.0f } }, { 10, { 0.0f, 1.0f, 0.0f, 0.0f } } };
+	const float nan_time{ std::numeric_limits<float>::quiet_NaN() };
+	const float infinity{ std::numeric_limits<float>::infinity() };
+	const DirectX::XMVECTOR nan_position{ MmdlPlayback::InterpolateVector3Keys(position_keys, nan_time, fallback) };
+	const DirectX::XMVECTOR nan_rotation{ MmdlPlayback::InterpolateQuaternionKeys(rotation_keys, nan_time, fallback) };
+	if (DirectX::XMVectorGetX(nan_position) != 7.0f || DirectX::XMVectorGetY(nan_position) != 8.0f ||
+		DirectX::XMVectorGetX(nan_rotation) != 7.0f || DirectX::XMVectorGetY(nan_rotation) != 8.0f ||
+		DirectX::XMVectorGetX(MmdlPlayback::InterpolateVector3Keys(position_keys, infinity, fallback)) != 10.0f ||
+		DirectX::XMVectorGetW(MmdlPlayback::InterpolateQuaternionKeys(rotation_keys, -infinity, fallback)) != 1.0f) { return 12; }
 	const DirectX::XMVECTOR rotation{ MmdlPlayback::InterpolateQuaternionKeys(rotation_keys, 5.0f, DirectX::XMQuaternionIdentity()) };
 	if (std::fabs(DirectX::XMVectorGetY(rotation) - 0.70710678f) > 0.0001f ||
 		std::fabs(DirectX::XMVectorGetW(rotation) - 0.70710678f) > 0.0001f) { return 11; }

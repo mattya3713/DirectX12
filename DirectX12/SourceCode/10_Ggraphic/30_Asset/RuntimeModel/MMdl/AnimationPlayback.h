@@ -25,12 +25,13 @@ inline float AdvanceTime(float Current, float Duration, float Delta, bool Loop) 
 * @brief     : 位置または拡縮のキーを線形補間する.
 * @param[in] : Keys         時刻順に並んだキー.
 * @param[in] : Time         サンプリング時刻.
-* @param[in] : DefaultValue キーがない場合の値.
+* @param[in] : DefaultValue キーがない場合や時刻がNaNの場合の値.
 * @return    : 補間したベクトル.
 **********************************************************/
 inline DirectX::XMVECTOR InterpolateVector3Keys(
 	const std::vector<XSkeleton::TimedKey<DirectX::XMFLOAT3>>& Keys, float Time, DirectX::XMVECTOR DefaultValue)
 {
+	if (std::isnan(Time)) { return DefaultValue; }
 	if (Keys.empty()) { return DefaultValue; }
 	if (Time <= static_cast<float>(Keys.front().Time)) { return DirectX::XMLoadFloat3(&Keys.front().Value); }
 	if (Time >= static_cast<float>(Keys.back().Time))  { return DirectX::XMLoadFloat3(&Keys.back().Value); }
@@ -51,12 +52,13 @@ inline DirectX::XMVECTOR InterpolateVector3Keys(
 * @brief     : 回転キーを球面線形補間する.
 * @param[in] : Keys         時刻順に並んだキー.
 * @param[in] : Time         サンプリング時刻.
-* @param[in] : DefaultValue キーがない場合の値.
+* @param[in] : DefaultValue キーがない場合や時刻がNaNの場合の値.
 * @return    : 補間した回転.
 **********************************************************/
 inline DirectX::XMVECTOR InterpolateQuaternionKeys(
 	const std::vector<XSkeleton::TimedKey<DirectX::XMFLOAT4>>& Keys, float Time, DirectX::XMVECTOR DefaultValue)
 {
+	if (std::isnan(Time)) { return DefaultValue; }
 	if (Keys.empty()) { return DefaultValue; }
 	if (Time <= static_cast<float>(Keys.front().Time)) { return DirectX::XMLoadFloat4(&Keys.front().Value); }
 	if (Time >= static_cast<float>(Keys.back().Time))  { return DirectX::XMLoadFloat4(&Keys.back().Value); }
