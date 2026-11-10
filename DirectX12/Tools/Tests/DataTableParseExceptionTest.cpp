@@ -3,10 +3,24 @@
 #include <stdexcept>
 #include "99_Utility/Data/DataTable.h"
 
-struct Record { int Value{}; };
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2026/11/10.
+* @brief     : JSON変換時の失敗を検証するデータ.
+**********************************************************************************/
+struct Record final
+{
+	int Value{}; // 読み取った値.
+};
+/**********************************************************
+* @brief     : テスト用データへ変換する.
+* @param[in] : Data JSONデータ.
+* @param[out]: Out  変換先.
+**********************************************************/
 void from_json(const nlohmann::json& Data, Record& Out)
 {
 	Out.Value = Data.at("Value").get<int>();
+	// 2件目の変換途中で例外を発生させる.
 	if (Out.Value == 2) { throw std::runtime_error("injected conversion failure"); }
 }
 
