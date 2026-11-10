@@ -6,6 +6,7 @@
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <stdexcept>
 
@@ -208,14 +209,16 @@ void LegacySnowball::BeginBreak()
 // 接触判定.
 bool LegacySnowball::ProcessContacts()
 {
-	// Playerは先に防御状態を更新する. 解除済みの接触を反射・着弾へ持ち越さない.
-	for (const CollisionInfo& info : m_AttackCollider.GetCollisionEvents()) {
+	// 防御を先に調べ、同時接触では反射を優先する. 解除済みの判定は無視する.
+	const auto& contacts = m_AttackCollider.GetCollisionEvents();
+	for (const CollisionInfo& info : contacts) {
 		if (!info.IsHit || !info.OtherCollider || !info.OtherCollider->IsActive()) { continue; }
 		if ((info.OtherCollider->GetMyMask() & eCollisionGroup::PlayerParry) != eCollisionGroup::None) {
 			return TryReflect();
 		}
 	}
-	for (const CollisionInfo& info : m_AttackCollider.GetCollisionEvents()) {
+	// 反射しなかった場合は被弾側への接触を調べる.
+	for (const CollisionInfo& info : contacts) {
 		if (!info.IsHit || !info.OtherCollider || !info.OtherCollider->IsActive()) { continue; }
 		if ((info.OtherCollider->GetMyMask() & eCollisionGroup::PlayerDamage) != eCollisionGroup::None) {
 			BeginBreak();

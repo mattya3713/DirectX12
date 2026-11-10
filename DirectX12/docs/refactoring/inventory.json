@@ -1162,8 +1162,17 @@
       "reviewed_classes": [
         "LegacySnowball"
       ],
-      "verification": ["Debug/Release x64 ClCompile exit 0 without reported warnings or errors", "Initial values and collider lifetime/order reviewed; logic preserved", "BOM and diff check passed; runtime, rendering and linking not verified", "Flight collision trace formatting clarified without changing tokens or sample order; BOM and isolated Debug ClCompile passed. Collision runtime and performance not verified."],
-      "commits": ["7a38566", "c43b2857"],
+      "verification": [
+        "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
+        "Initial values and collider lifetime/order reviewed; logic preserved",
+        "BOM and diff check passed; runtime, rendering and linking not verified",
+        "Flight collision trace formatting clarified without changing tokens or sample order; BOM and isolated Debug ClCompile passed. Collision runtime and performance not verified.",
+        "Reviewed launch, flight, contact priority and visual lifecycle; reuse the same collision-event reference across the two priority-ordered passes and explicitly include array. Isolated Debug ClCompile passed; no contact or gameplay runtime test performed."
+      ],
+      "commits": [
+        "7a38566",
+        "c43b2857"
+      ],
       "exceptions": [
         "Phase enum representation and names retained for existing callers",
         "Flight trace and contact handling deliberately retained because collision timing depends on update order"
