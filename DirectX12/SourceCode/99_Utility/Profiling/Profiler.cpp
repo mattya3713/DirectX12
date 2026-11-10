@@ -594,7 +594,7 @@ void Profiler::DrawImGui()
 	if (!m_bOpen) { return; }
 
 	// 表示だけ間引く(計測自体は毎フレーム継続する).
-	if (m_DisplayRefreshTimer >= kDisplayRefreshInterval && m_DisplayFrameCount > 0)
+	if (m_DisplayRefreshTimer >= DISPLAY_REFRESH_INTERVAL && m_DisplayFrameCount > 0)
 	{
 		m_DisplayFps = static_cast<float>(m_DisplayFrameCount) / m_DisplayRefreshTimer;
 		m_DisplayDeltaMs = m_DisplayRefreshTimer * 1000.0f / static_cast<float>(m_DisplayFrameCount);

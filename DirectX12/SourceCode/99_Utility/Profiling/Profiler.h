@@ -141,7 +141,7 @@ private:
 	Profiler& operator=(Profiler&&)      = delete;
 
 private:
-	static constexpr float kDisplayRefreshInterval = 0.5f; // 表示スナップショットの更新間隔.
+	static constexpr float DISPLAY_REFRESH_INTERVAL = 0.5f; // 表示スナップショットの更新間隔.
 	float m_TraceGpuMilliseconds;
 	bool m_HasTraceGpuSample;
 
