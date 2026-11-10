@@ -67,7 +67,7 @@ public:
 	* @param[in] : First    １つ目のクリップ名.
 	* @param[in] : Second   ２つ目のクリップ名.
 	* @param[in] : Weight   ２つ目のクリップの重み.
-	* @return    : bool    設定できた場合はtrue.
+	* @return    : bool     設定できた場合はtrue.
 	**********************************************************/
 	bool SetAnimationBlend(const std::string& First, const std::string& Second, float Weight) { return m_spMesh && m_spMesh->SetAnimationBlend(First, Second, Weight); }
 
@@ -83,7 +83,7 @@ public:
 	* @param[in] : BoneName     ボーン名.
 	* @param[in] : LocalPoint   ボーン上の点.
 	* @param[out]: Out          変換した位置.
-	* @return    : bool       取得できた場合はtrue.
+	* @return    : bool         取得できた場合はtrue.
 	**********************************************************/
 	bool TryGetBoneWorldPoint(const std::string& BoneName, const DirectX::XMFLOAT3& LocalPoint, DirectX::XMFLOAT3& Out) const;
 	/**********************************************************
@@ -96,7 +96,7 @@ public:
 	* @param[in] : End         ボーン上の線分の終点.
 	* @param[out]: OutStart    ワールド座標での始点.
 	* @param[out]: OutEnd      ワールド座標での終点.
-	* @return    : bool       取得できた場合はtrue.
+	* @return    : bool        取得できた場合はtrue.
 	**********************************************************/
 	bool TrySampleUnblendedBoneWorldSegment(const std::string& ClipName, const std::string& BoneName, float Seconds,
 		const Transform& OwnerPose, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
@@ -112,7 +112,7 @@ public:
 	* @param[in] : End                  ボーン上の線分の終点.
 	* @param[out]: OutStart             ワールド座標での始点.
 	* @param[out]: OutEnd               ワールド座標での終点.
-	* @return    : bool       取得できた場合はtrue.
+	* @return    : bool                 取得できた場合はtrue.
 	**********************************************************/
 	bool TrySampleCrossFadedBoneWorldSegment(const std::string& ClipName, const std::string& BoneName,
 		float Seconds, float BlendOffsetSeconds, const Transform& OwnerPose,
