@@ -107,9 +107,9 @@ namespace ECS {
 		void ForEach(Func&& Func_)
 		{
 			auto& storage = GetOrCreateStorage<T>();
-			for (size_t i = 0; i < storage.Size(); ++i)
+			for (size_t i{ 0 }; i < storage.Size(); ++i)
 			{
-				const Entity entity = storage.EntityAt(i);
+				const Entity entity{ storage.EntityAt(i) };
 				if (!IsAlive(entity)) { continue; }
 				if (T* component = storage.TryGet(entity)) { Func_(entity, *component); }
 			}
@@ -123,12 +123,12 @@ namespace ECS {
 			auto& first = GetOrCreateStorage<TFirst>();
 			auto& second = GetOrCreateStorage<TSecond>();
 
-			for (size_t i = 0; i < first.Size(); ++i)
+			for (size_t i{ 0 }; i < first.Size(); ++i)
 			{
-				const Entity entity = first.EntityAt(i);
+				const Entity entity{ first.EntityAt(i) };
 				if (!IsAlive(entity)) { continue; }
 
-				TSecond* p_second = second.TryGet(entity);
+				TSecond* p_second{ second.TryGet(entity) };
 				if (!p_second) { continue; }
 
 				Func_(entity, *first.TryGet(entity), *p_second);
@@ -139,7 +139,7 @@ namespace ECS {
 		* @brief     : Systemを登録する.
 		* @param[in] : Name   System名.
 		* @param[in] : System 実行する処理.
-		* @return    : 登録順のインデックス.
+		* @return    : std::size_t 登録順のインデックス.
 		**********************************************************/
 		std::size_t AddSystem(const std::string& Name, SystemScheduler::SystemFn System)
 		{

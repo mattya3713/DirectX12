@@ -6136,7 +6136,8 @@
         "Debug/Release tests cover entity insertion, allocation failure before deferred destruction and retry",
         "Debug/Release x64 ClCompile; game link and runtime not verified",
         "ForEach mutation risks documented; standalone probe confirms removing the current component skips a moved entry. Current production caller only updates Transform. Runtime unverified; mutation behavior retained.",
-        "942e2710: nothrow copy is used when move assignment may throw; World survivor and noexcept move paths tested alongside existing ECS tests in Debug/Release, dependent ClCompile passed."
+        "942e2710: nothrow copy is used when move assignment may throw; World survivor and noexcept move paths tested alongside existing ECS tests in Debug/Release, dependent ClCompile passed.",
+        "遅延破棄と1種・2種のComponent反復を確認し、局所変数の初期化を整理。WorldEntityLifetimeTestと隔離ClCompileはDebug/Release合格。反復中の対象型変更の既存挙動は維持、ゲーム実行は未確認。"
       ],
       "commits": [
         "c3bcf9fc",
