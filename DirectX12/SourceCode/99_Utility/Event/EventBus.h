@@ -29,21 +29,22 @@ public:
 	template<typename TEvent>
 	void Subscribe(std::function<void(const TEvent&)> Handler)
 	{
-		auto handler = std::make_shared<std::function<void(const void*)>>(
+		HandlerPtr handler = std::make_shared<HandlerFunc>(
 			[Handler = std::move(Handler)](const void* p_event) {
 				Handler(*static_cast<const TEvent*>(p_event));
 			});
 		m_Handlers[std::type_index(typeid(TEvent))].push_back(std::move(handler));
 	}
 
-	// 配信中に購読解除されても、今回のハンドラを保持する.
+	// 配信開始時点のリストをコピーするスナップショット方式.
+	// 配信中の購読/購読解除は、次回以降の配信にのみ反映される.
 	template<typename TEvent>
 	void Publish(const TEvent& Event)
 	{
 		const auto it = m_Handlers.find(std::type_index(typeid(TEvent)));
 		if (it == m_Handlers.end()) { return; }
 
-		const auto handlers = it->second;
+		const HandlerList handlers = it->second;
 		for (const auto& handler : handlers)
 		{
 			(*handler)(&Event);
@@ -57,5 +58,10 @@ public:
 	}
 
 private:
-	std::unordered_map<std::type_index, std::vector<std::shared_ptr<std::function<void(const void*)>>>> m_Handlers; // イベント型ごとの購読処理.
+	// 型消去済みハンドラとその共有ポインタ、イベント型別の登録リスト.
+	using HandlerFunc = std::function<void(const void*)>;
+	using HandlerPtr  = std::shared_ptr<HandlerFunc>;
+	using HandlerList = std::vector<HandlerPtr>;
+
+	std::unordered_map<std::type_index, HandlerList> m_Handlers; // イベント型ごとの購読処理.
 };
