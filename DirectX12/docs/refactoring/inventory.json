@@ -3515,7 +3515,8 @@
         "2026-11-10: removed repeated EndTime scan; duration tests including multiple and empty tracks pass Debug/Release, isolated project Debug ClCompile passes. Playback and performance unmeasured.",
         "Comment-only diff inspected; Debug/Release x64 ClCompile passed",
         "JSONの座標キー参照を一度の検索に整理。既存CutSceneDurationTestの保存往復・不正値・時刻検査がDebug/Release合格、隔離Debug ClCompile合格。ゲーム内再生と性能は未確認。",
-        "JSON track and keyframe arrays each use one lookup; existing CutSceneDurationTest passed Debug/Release including round-trip and malformed JSON; isolated Debug ClCompile passed. Game playback and performance unverified."
+        "JSON track and keyframe arrays each use one lookup; existing CutSceneDurationTest passed Debug/Release including round-trip and malformed JSON; isolated Debug ClCompile passed. Game playback and performance unverified.",
+        "Added final and field descriptions to related Keyframe/Track/Event aggregate data; initializers and serialized fields retained. Aggregate traits /W4 /WX, existing CutSceneDurationTest Debug/Release, and isolated Debug/Release ClCompile passed. Real cutscene visuals untested."
       ],
       "commits": [
         "8bea58d4"
