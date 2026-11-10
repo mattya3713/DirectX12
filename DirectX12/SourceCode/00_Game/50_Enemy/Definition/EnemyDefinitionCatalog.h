@@ -71,6 +71,7 @@ public:
 	std::vector<std::string> GetIds() const
 	{
 		std::vector<std::string> ids{};
+		ids.reserve(m_Table.GetSize());
 		for (const auto& [key, value] : m_Table) { ids.push_back(key); }
 		return ids;
 	}
