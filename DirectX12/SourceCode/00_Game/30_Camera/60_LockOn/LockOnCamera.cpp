@@ -291,18 +291,17 @@ void LockOnCamera::Update()
 	if (!std::isfinite(separation_sq)) { return; }
 
 	// 同位置に重なって向きが決まらないフレームは、直前の向きをそのまま使う.
-	float dir_x = m_LastDirection.x;
-	float dir_z = m_LastDirection.y;
+	const float separation{ std::sqrt(separation_sq) };
+	float dir_x{ m_LastDirection.x };
+	float dir_z{ m_LastDirection.y };
 	if (separation_sq > MIN_SEPARATION_SQ) {
-		const float length = std::sqrt(separation_sq);
-		dir_x = to_boss_x / length;
-		dir_z = to_boss_z / length;
+		dir_x = to_boss_x / separation;
+		dir_z = to_boss_z / separation;
 		m_LastDirection = { dir_x, dir_z };
 	}
 
 	DirectX::XMFLOAT3 desired_position{};
 	desired_position.x = m_PlayerPosition.x - dir_x * m_Distance;
-	const float separation = std::sqrt(separation_sq);
 	const float close_height = 2.0f * LEGACY_SPACE_SCALE * LEGACY_SPACE_SCALE / (separation + LEGACY_SPACE_SCALE);
 	desired_position.y = m_PlayerPosition.y + m_Height + close_height;
 	desired_position.z = m_PlayerPosition.z - dir_z * m_Distance;
