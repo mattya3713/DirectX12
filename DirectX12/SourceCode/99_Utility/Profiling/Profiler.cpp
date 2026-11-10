@@ -677,8 +677,8 @@ void Profiler::DrawImGui()
 
 // ===== ScopedTimer =====
 Profiler::ScopedTimer::ScopedTimer(const char* pLabel)
-	: m_pLabel(pLabel)
-	, m_Start(std::chrono::steady_clock::now())
+	: m_pLabel { pLabel }
+	, m_Start  { std::chrono::steady_clock::now() }
 {
 }
 

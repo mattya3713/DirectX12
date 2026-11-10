@@ -32,7 +32,7 @@ public:
 		ScopedTimer& operator=(const ScopedTimer&) = delete;
 
 	private:
-		const char* m_pLabel;
+		const char* m_pLabel; // 計測終了まで有効なラベル(非所有).
 		std::chrono::steady_clock::time_point m_Start;
 	};
 
