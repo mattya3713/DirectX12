@@ -104,14 +104,14 @@ namespace MathExpansion
 **********************************************************/
 [[nodiscard]] constexpr DirectX::XMFLOAT3 operator/(const DirectX::XMFLOAT3& v, const float scalar) noexcept
 {
-    const float inv = 1.0f / scalar;
+    const float inv{ 1.0f / scalar };
     return { v.x * inv, v.y * inv, v.z * inv };
 }
 
 /**********************************************************
 * @brief     : 成分ごとに加算する.
-* @param[in,out] : lhs 左辺.
-* @param[in]     : rhs 右辺.
+* @param[in,out]: lhs 左辺.
+* @param[in]    : rhs 右辺.
 * @return    : 更新後の左辺.
 **********************************************************/
 constexpr DirectX::XMFLOAT3& operator+=(DirectX::XMFLOAT3& lhs, const DirectX::XMFLOAT3& rhs) noexcept
@@ -122,8 +122,8 @@ constexpr DirectX::XMFLOAT3& operator+=(DirectX::XMFLOAT3& lhs, const DirectX::X
 
 /**********************************************************
 * @brief     : 成分ごとに減算する.
-* @param[in,out] : lhs 左辺.
-* @param[in]     : rhs 右辺.
+* @param[in,out]: lhs 左辺.
+* @param[in]    : rhs 右辺.
 * @return    : 更新後の左辺.
 **********************************************************/
 constexpr DirectX::XMFLOAT3& operator-=(DirectX::XMFLOAT3& lhs, const DirectX::XMFLOAT3& rhs) noexcept
@@ -134,8 +134,8 @@ constexpr DirectX::XMFLOAT3& operator-=(DirectX::XMFLOAT3& lhs, const DirectX::X
 
 /**********************************************************
 * @brief     : 成分ごとに乗算する.
-* @param[in,out] : lhs 左辺.
-* @param[in]     : rhs 右辺.
+* @param[in,out]: lhs 左辺.
+* @param[in]    : rhs 右辺.
 * @return    : 更新後の左辺.
 **********************************************************/
 constexpr DirectX::XMFLOAT3& operator*=(DirectX::XMFLOAT3& lhs, const DirectX::XMFLOAT3& rhs) noexcept
@@ -146,8 +146,8 @@ constexpr DirectX::XMFLOAT3& operator*=(DirectX::XMFLOAT3& lhs, const DirectX::X
 
 /**********************************************************
 * @brief     : 各成分にスカラーを掛ける.
-* @param[in,out] : lhs    左辺.
-* @param[in]     : scalar スカラー.
+* @param[in,out]: lhs    左辺.
+* @param[in]    : scalar スカラー.
 * @return    : 更新後の左辺.
 **********************************************************/
 constexpr DirectX::XMFLOAT3& operator*=(DirectX::XMFLOAT3& lhs, const float scalar) noexcept
@@ -158,13 +158,13 @@ constexpr DirectX::XMFLOAT3& operator*=(DirectX::XMFLOAT3& lhs, const float scal
 
 /**********************************************************
 * @brief     : 各成分をスカラーで割る.
-* @param[in,out] : lhs    左辺.
-* @param[in]     : scalar スカラー.
+* @param[in,out]: lhs    左辺.
+* @param[in]    : scalar スカラー.
 * @return    : 更新後の左辺.
 **********************************************************/
 constexpr DirectX::XMFLOAT3& operator/=(DirectX::XMFLOAT3& lhs, const float scalar) noexcept
 {
-    const float inv = 1.0f / scalar;
+    const float inv{ 1.0f / scalar };
     lhs.x *= inv; lhs.y *= inv; lhs.z *= inv;
     return lhs;
 }
@@ -193,8 +193,8 @@ constexpr DirectX::XMFLOAT3& operator/=(DirectX::XMFLOAT3& lhs, const float scal
 
 /**********************************************************
 * @brief     : 3要素の配列から各成分を設定する.
-* @param[out] : out    設定先.
-* @param[in]  : values 設定する値.
+* @param[out]: out    設定先.
+* @param[in] : values 設定する値.
 **********************************************************/
 constexpr void SetFromSpan(DirectX::XMFLOAT3& out, std::span<const float, 3> values) noexcept
 {

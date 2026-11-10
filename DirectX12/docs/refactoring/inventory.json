@@ -5942,9 +5942,21 @@
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
       "reviewed_classes": [],
-      "verification": ["Actual header tested in Debug/Release for vector operations, compound operations, span, tolerance boundaries, NaN and infinity; comment correction changes no code", "Reviewed approximate comparisons and vector arithmetic; documentation updated without changing non-comment code; BOM and diff verified", "Transform and camera/combat include paths inspected; no direct references to NearlyEqual outside this header found"],
-      "commits": ["subject: ベクトル演算と近似比較を検証", "subject: ベクトル演算の説明を整理"],
-      "exceptions": ["Approximate equality is non-transitive and treats NaN and same-sign infinity as unequal; existing semantics retained pending caller review", "Division by zero retains floating-point behavior and is not tested", "Transitive standard includes retained pending dependency audit"]
+      "verification": [
+        "Actual header tested in Debug/Release for vector operations, compound operations, span, tolerance boundaries, NaN and infinity; comment correction changes no code",
+        "Reviewed approximate comparisons and vector arithmetic; documentation updated without changing non-comment code; BOM and diff verified",
+        "Transform and camera/combat include paths inspected; no direct references to NearlyEqual outside this header found",
+        "XMFLOAT3演算と近似比較を確認。除算の逆数の初期化と複合演算のDoxygen形式を整理、計算順は維持。DirectXMathExpansionTestと関連コードの隔離ClCompileはDebug/Release合格。性能・実ゲームは未検証。"
+      ],
+      "commits": [
+        "subject: ベクトル演算と近似比較を検証",
+        "subject: ベクトル演算の説明を整理"
+      ],
+      "exceptions": [
+        "Approximate equality is non-transitive and treats NaN and same-sign infinity as unequal; existing semantics retained pending caller review",
+        "Division by zero retains floating-point behavior and is not tested",
+        "Transitive standard includes retained pending dependency audit"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/ECS/ComponentStorage.h",
