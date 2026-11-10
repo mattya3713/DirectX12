@@ -9,7 +9,7 @@
 #include "99_Utility/Localization/LocalizationTable.h"
 
 namespace {
-	constexpr const char* kPresetDir = "Data\\Json\\Combat";
+	constexpr const char* PRESET_DIRECTORY = "Data\\Json\\Combat";
 
 	// 項目テーブルの内容をスライダーとして並べて編集する.
 	void DrawFieldGroup(const std::vector<CombatTuningFieldRule>& Rules)
@@ -47,7 +47,7 @@ namespace {
 	{
 		std::string name{ Name };
 		if (name.find(".json") == std::string::npos) { name += ".json"; }
-		return std::filesystem::path{ kPresetDir } / name;
+		return std::filesystem::path{ PRESET_DIRECTORY } / name;
 	}
 }
 
@@ -150,7 +150,7 @@ void CombatTuningEditor::Draw()
 		ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.3f, 1.0f), IMGUI_JP("プリセットの保存に失敗しました"));
 	}
 
-	// プリセット名の不正文字チェック(保存/読込ボタン押下時に表示).
+	// プリセット名に使用できない文字があれば表示する.
 	if (m_PresetName[0] != '\0' && !IsPresetNameValid(m_PresetName)) {
 		ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.3f, 1.0f), IMGUI_JP("プリセット名に使えない文字があります(\\ / : ..)"));
 	}
