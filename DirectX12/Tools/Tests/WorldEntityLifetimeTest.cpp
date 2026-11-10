@@ -9,8 +9,13 @@ int main()
 	const ECS::Entity first{ world.CreateEntity() };
 	world.AddComponent<int>(first, 10);
 	if (!world.DestroyEntity(first)) { return 1; }
+	// 破棄予約は重複できず、生存判定には即座に反映される.
+	if (world.IsAlive(first) || world.DestroyEntity(first)) { return 14; }
+	// コンポーネントは実際の破棄まで参照・追加できる.
+	if (!world.GetComponent<int>(first) || *world.GetComponent<int>(first) != 10) { return 15; }
 	world.AddComponent<int>(first, 11);
 	world.FlushDestroyed();
+	if (world.GetComponent<int>(first) || world.IsAlive(first)) { return 16; }
 	const ECS::Entity current{ world.CreateEntity() };
 	if (current.Index != first.Index || current.Generation == first.Generation) { return 2; }
 	world.AddComponent<int>(current, 20);
