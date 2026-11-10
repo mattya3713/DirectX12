@@ -1689,7 +1689,7 @@
         "Shape"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossLaser",
         "LegacyBossLaser::Shape"
@@ -1699,13 +1699,15 @@
         "LegacyBossLaserTest passed MSVC /Od and /O2 with /W4 /WX; invalid input, interval boundaries and geometry covered",
         "BOM and diff check passed; actual collision and rendering not verified",
         "32ddf709: existing test expressions preserved and evaluated with NDEBUG; Debug/Release passed and intentionally false condition failed in both.",
-        "40ea0a14: remaining old function comments converted to project format; code unchanged and dependent Debug/Release ClCompile passed; runtime unverified."
+        "40ea0a14: remaining old function comments converted to project format; code unchanged and dependent Debug/Release ClCompile passed; runtime unverified.",
+        "8ca650d6: shape member alignment only; whitespace-insensitive diff empty, dependent Debug/Release ClCompile passed. Existing collision tests retained; runtime unverified."
       ],
       "commits": [
         "be1f7be",
         "93ebe91",
         "32ddf709",
-        "40ea0a14"
+        "40ea0a14",
+        "8ca650d6"
       ],
       "exceptions": [
         "Boundary inclusion remains explicit for interval sweep; numerical formulas preserved",
@@ -1754,7 +1756,7 @@
         "Shape"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossShout",
         "LegacyBossShout::Shape"
@@ -1764,13 +1766,15 @@
         "LegacyBossShoutTest passed MSVC /Od and /O2 with /W4 /WX; invalid input, time boundaries and radius growth covered",
         "BOM and diff check passed; actual collision and rendering not verified",
         "79c1b3b1: existing test expressions preserved and evaluated with NDEBUG; Debug/Release passed and intentionally false condition failed in both.",
-        "0a30e626: remaining old function comments converted to project format; code unchanged and dependent Debug/Release ClCompile passed; runtime unverified."
+        "0a30e626: remaining old function comments converted to project format; code unchanged and dependent Debug/Release ClCompile passed; runtime unverified.",
+        "f226b9b0: shape member alignment only; whitespace-insensitive diff empty, dependent Debug/Release ClCompile passed. Existing collision tests retained; runtime unverified."
       ],
       "commits": [
         "dc865c3",
         "5a599dd",
         "79c1b3b1",
-        "0a30e626"
+        "0a30e626",
+        "f226b9b0"
       ],
       "exceptions": [
         "Timing and radius formulas retained for gameplay compatibility",
@@ -7611,17 +7615,19 @@
         "LegacyBossLaser::Shape"
       ],
       "discovery": "Laser shape separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossLaser::Shape"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Field values and initialization retained",
-        "BOM and diff check passed; collision runtime and linking not verified"
+        "BOM and diff check passed; collision runtime and linking not verified",
+        "8ca650d6: shape member alignment only; whitespace-insensitive diff empty, dependent Debug/Release ClCompile passed. Existing collision tests retained; runtime unverified."
       ],
       "commits": [
-        "be1f7be"
+        "be1f7be",
+        "8ca650d6"
       ],
       "exceptions": [
         "Default member initializers retained to preserve aggregate initialization semantics"
@@ -7636,17 +7642,19 @@
         "LegacyBossShout::Shape"
       ],
       "discovery": "Shout shape separated for per-class review",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LegacyBossShout::Shape"
       ],
       "verification": [
         "Debug/Release x64 ClCompile exit 0 without reported warnings or errors",
         "Field values and initialization retained",
-        "BOM and diff check passed; collision runtime and linking not verified"
+        "BOM and diff check passed; collision runtime and linking not verified",
+        "f226b9b0: shape member alignment only; whitespace-insensitive diff empty, dependent Debug/Release ClCompile passed. Existing collision tests retained; runtime unverified."
       ],
       "commits": [
-        "dc865c3"
+        "dc865c3",
+        "f226b9b0"
       ],
       "exceptions": [
         "Default member initializers retained to preserve aggregate initialization semantics"
