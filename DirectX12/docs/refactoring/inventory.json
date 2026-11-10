@@ -953,7 +953,7 @@
         "Enemy"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "Enemy"
       ],
@@ -965,7 +965,8 @@
         "Reviewed enemy states: no CanChangeState override found; ChangeState behavior retained",
         "ApplyTuning delegates to noexcept health setters; behavior retained",
         "Last change comment-only and diff inspected; prior Debug/Release ClCompile passed",
-        "EnemyDefinition factories validate MaxHP > 0; shared HealthSystem now prevents negative maximum and inverted bounds"
+        "EnemyDefinition factories validate MaxHP > 0; shared HealthSystem now prevents negative maximum and inverted bounds",
+        "Reviewed initialization, collider setup, tuning and state transition/update order; Boss uses its own state machine so inheritance and behavior remain unchanged. No new runtime test; earlier Debug/Release ClCompile evidence retained."
       ],
       "commits": [
         "15f1113",
