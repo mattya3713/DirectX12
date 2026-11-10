@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -94,7 +95,8 @@ namespace ECS {
 		}
 
 		// Componentを削除する(存在しなければfalse). 削除はswap-and-pop(O(1)).
-		// 移動代入が例外を出す型では、移動元と移動先の値が変化したままになり得る.
+		// 例外を出さないコピーが使える場合は、生存中の末尾要素を保護する.
+		// どちらの代入も例外を出す型では、失敗時に要素が変化し得る.
 		bool Remove(const Entity& Entity)
 		{
 			const std::int32_t dense_index{ DenseIndexOf(Entity) };
@@ -106,7 +108,14 @@ namespace ECS {
 			if (index != last)
 			{
 				// 末尾要素を詰め替えて、そのEntityの逆引きも更新する.
-				m_DenseComponents[index] = std::move(m_DenseComponents[last]);
+				if constexpr (std::is_nothrow_copy_assignable_v<T> && !std::is_nothrow_move_assignable_v<T>)
+				{
+					m_DenseComponents[index] = m_DenseComponents[last];
+				}
+				else
+				{
+					m_DenseComponents[index] = std::move(m_DenseComponents[last]);
+				}
 				m_DenseEntities[index]   = m_DenseEntities[last];
 				m_SparseToDense[m_DenseEntities[index].Index] = static_cast<std::uint32_t>(index);
 			}
