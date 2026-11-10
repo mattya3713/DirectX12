@@ -7,6 +7,9 @@
 #include <string_view>
 #include <tuple>
 #include <locale>
+#include <memory>
+#include <functional>
+#include <utility>
 #include <windows.h>        // HRESULT と Windows API の定義が含まれる
 #include <d3dcompiler.h>    // Blobの定義が含まれる.
 
@@ -94,10 +97,13 @@ namespace MyAssert {
     /*******************************************
     * @brief    ErrorBlobに入ったエラーを出力.
     * @param    成功かどうか.
-    * @param    ErrorBlob.
+    * @param    ErrorBlobの所有権(成功時も解放する).
     *******************************************/
     static inline void ErrorBlob(const HRESULT& Result, ID3DBlob* ErrorMsg)
     {
+        // 受け取った参照は成功時も例外発生時も解放する.
+        const auto release = [](ID3DBlob* pBlob) noexcept { if (pBlob) { pBlob->Release(); } };
+        std::unique_ptr<ID3DBlob, decltype(release)> blob{ ErrorMsg, release };
         if (SUCCEEDED(Result)) {
             return;
         }
@@ -112,10 +118,6 @@ namespace MyAssert {
         }
         else {
             ErrStr = L"ErrorMsg is null";
-        }
-
-        if (ErrorMsg) {
-            ErrorMsg->Release();
         }
 
         throw std::runtime_error(FormatErrorMessage(ErrStr, Result));
