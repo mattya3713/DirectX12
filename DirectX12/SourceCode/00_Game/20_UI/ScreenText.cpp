@@ -97,6 +97,8 @@ void ScreenText::ShowWorld(const std::string& Text,
 // 表示時間の更新.
 void ScreenText::Update(float DeltaTime)
 {
+	if (!std::isfinite(DeltaTime)) { return; }
+
 	for (Entry& e : m_Entries) {
 		e.Remaining -= DeltaTime;
 	}

@@ -40,6 +40,10 @@ int main()
 	assert(text.m_Entries.size() == 1);
 	text.Update(0.5f);
 	assert(text.m_Entries.size() == 1);
+	for (float invalid : { nan, infinity, -infinity }) {
+		text.Update(invalid);
+		if (text.m_Entries.size() != 1 || text.m_Entries[0].Remaining != 0.5f) { return 4; }
+	}
 	text.Update(0.5f);
 	assert(text.m_Entries.empty());
 }
