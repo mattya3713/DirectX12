@@ -79,7 +79,9 @@ UILayoutEditor::UILayoutEditor()
 // 編集データを一括差し替える.
 void UILayoutEditor::ApplyModel(const UILayoutModel& Model)
 {
-	m_Model = Model;
+	// 反映前にコピーを用意する.
+	UILayoutModel candidate{ Model };
+	m_Model = std::move(candidate);
 
 	// 選択中要素が消えていたら選択解除.
 	if (!m_SelectedId.empty() && !m_Model.Find(m_SelectedId))
