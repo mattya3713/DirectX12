@@ -30,6 +30,9 @@ namespace {
 		{
 		}
 
+		Tokenizer(const Tokenizer&) = delete;
+		Tokenizer& operator=(const Tokenizer&) = delete;
+
 		// 空白・区切り文字で分割し、波括弧と引用文字列は個別に読む.
 		// ファイル終端ならfalseを返す.
 		bool Next(std::string& OutToken)
