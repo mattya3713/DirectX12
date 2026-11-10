@@ -47,6 +47,14 @@ int main()
 	object.RotateToTarget(90.0f, 200.0f);
 	if (std::fabs(object.GetTransform().Rotation.y - DirectX::XM_PIDIV2) > 0.0001f) { return 11; }
 
+	// 反対方向ちょうどのときは、既存の負方向へ回転する.
+	pose.Rotation.y = 0.0f;
+	object.SetTransform(pose);
+	object.RotateToTarget(180.0f, 90.0f);
+	if (std::fabs(object.GetTransform().Rotation.y + DirectX::XM_PIDIV4) > 0.0001f) { return 14; }
+	pose.Rotation.y = DirectX::XM_PIDIV2;
+	object.SetTransform(pose);
+
 	// 負の時間と非有限の現在角では更新しない.
 	delta_time = -0.5f;
 	object.RotateToTarget(0.0f, 10.0f);
