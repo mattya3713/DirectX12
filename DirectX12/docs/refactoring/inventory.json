@@ -6312,7 +6312,7 @@
         "LocalizationTable"
       ],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
+      "status": "committed",
       "reviewed_classes": [
         "LocalizationTable"
       ],
@@ -6320,7 +6320,8 @@
         "Debug/Release x64 ClCompile exit 0 without compiler warnings or errors; consumer files rebuilt",
         "Standalone header compile and CPU fixture passed: successful switch, missing/non-object language keeps current state, missing-key reference remains stable across insertions and switch",
         "Constructor initializes existing values in original order; class remains noncopyable and original lookup behavior retained",
-        "UTF-8 BOM and diff check passed; full game link and runtime not verified"
+        "UTF-8 BOM and diff check passed; full game link and runtime not verified",
+        "言語ファイル読み込み、言語切替、未登録キーキャッシュとTextRenderer/MainSceneの使用を確認。初期化・コメントを整理し隔離Debug/Release ClCompile合格。ゲーム画面での言語切替・表示は未確認。"
       ],
       "commits": [
         "f73146c"

@@ -55,7 +55,7 @@ public:
 	// 翻訳済み文字列の参照は、次の言語切替が成功するまで有効.
 	const std::string& GetText(const std::string& Key) const
 	{
-		const auto it = m_Strings.find(Key);
+		const auto it{ m_Strings.find(Key) };
 		if (it != m_Strings.end()) { return it->second; }
 
 		// 未登録キーはキャッシュして同じ文字列への参照を返し続ける(ImGuiへ渡す際の寿命対策).
@@ -67,14 +67,14 @@ private:
 	* @brief     : 言語ファイルを読み込む.
 	* @param[in] : Language 言語名.
 	* @param[out]: Out      読み込んだ文字列の格納先.
-	* @return    : 読み込みに成功したらtrue.
+	* @return    : bool     読み込みに成功したらtrue.
 	**********************************************************/
 	bool ReadLanguageFile(const std::string& Language, std::unordered_map<std::string, std::string>& Out) const
 	{
 		const std::filesystem::path path =
 			std::filesystem::path(LOCALIZATION_DIR) / (Language + ".json");
 
-		std::ifstream file(path);
+		std::ifstream file{ path };
 		if (!file) { return false; }
 
 		try {
@@ -83,7 +83,7 @@ private:
 			if (!root.is_object()) { return false; }
 
 			Out.clear();
-			for (auto it = root.begin(); it != root.end(); ++it)
+			for (auto it{ root.begin() }; it != root.end(); ++it)
 			{
 				if (!it.value().is_string()) { continue; }
 				Out[it.key()] = it.value().get<std::string>();
@@ -98,6 +98,6 @@ private:
 private:
 	std::string m_Language; // 現在の言語.
 
-	std::unordered_map<std::string, std::string>  m_Strings;   // キー→現在言語の文字列.
+	std::unordered_map<std::string, std::string> m_Strings; // キー→現在言語の文字列.
 	mutable std::unordered_map<std::string, std::string> m_MissCache; // 未登録キーの参照安定化用.
 };
