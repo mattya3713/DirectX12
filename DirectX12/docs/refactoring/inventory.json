@@ -6157,11 +6157,28 @@
         "EventBus"
       ],
       "discovery": "EventBus; snapshot delivery, subscriber lifetime and state retention reviewed",
-      "status": "in_progress",
-      "reviewed_classes": ["EventBus"],
-      "verification": ["2026-11-10: Vibe Code proposed exception propagation and handler lifetime tests; Codex reviewed and verified Debug/Release. No implementation change; allocation-failure map state and game runtime unverified.", "Standalone Debug/Release test checks notification order, nested dispatch, subscription changes and mutable handler state", "Debug/Release x64 ClCompile; game link and runtime not verified", "Type aliases clarify shared handlers; unsubscribe, re-subscribe, mutable state and recursive dispatch passed Debug/Release; isolated dependent ClCompile passed. Runtime and performance unverified."],
-      "commits": ["7d918443", "subject: EventBusの初期化と購読動作を整理", "subject: EventBusの購読処理の状態を保持", "subject: EventBusの入れ子配信を検証", "f39c9cc5"],
-      "exceptions": ["Handler state now persists across deliveries; dispatch still copies the subscriber list", "Runtime and performance not measured"]
+      "status": "committed",
+      "reviewed_classes": [
+        "EventBus"
+      ],
+      "verification": [
+        "2026-11-10: Vibe Code proposed exception propagation and handler lifetime tests; Codex reviewed and verified Debug/Release. No implementation change; allocation-failure map state and game runtime unverified.",
+        "Standalone Debug/Release test checks notification order, nested dispatch, subscription changes and mutable handler state",
+        "Debug/Release x64 ClCompile; game link and runtime not verified",
+        "Type aliases clarify shared handlers; unsubscribe, re-subscribe, mutable state and recursive dispatch passed Debug/Release; isolated dependent ClCompile passed. Runtime and performance unverified.",
+        "イベント型別の購読・一覧コピー配信・購読解除とハンドラ寿命を確認し、初期化と説明を整理。EventBusTestと依存先の隔離ClCompileはDebug/Release合格。実ゲームと性能は未計測。"
+      ],
+      "commits": [
+        "7d918443",
+        "subject: EventBusの初期化と購読動作を整理",
+        "subject: EventBusの購読処理の状態を保持",
+        "subject: EventBusの入れ子配信を検証",
+        "f39c9cc5"
+      ],
+      "exceptions": [
+        "Handler state now persists across deliveries; dispatch still copies the subscriber list",
+        "Runtime and performance not measured"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/99_Utility/FileManager/FileManager.h",

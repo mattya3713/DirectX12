@@ -29,10 +29,10 @@ public:
 	template<typename TEvent>
 	void Subscribe(std::function<void(const TEvent&)> Handler)
 	{
-		HandlerPtr handler = std::make_shared<HandlerFunc>(
+		HandlerPtr handler{ std::make_shared<HandlerFunc>(
 			[Handler = std::move(Handler)](const void* p_event) {
 				Handler(*static_cast<const TEvent*>(p_event));
-			});
+			}) };
 		m_Handlers[std::type_index(typeid(TEvent))].push_back(std::move(handler));
 	}
 
@@ -41,16 +41,17 @@ public:
 	template<typename TEvent>
 	void Publish(const TEvent& Event)
 	{
-		const auto it = m_Handlers.find(std::type_index(typeid(TEvent)));
+		const auto it{ m_Handlers.find(std::type_index(typeid(TEvent))) };
 		if (it == m_Handlers.end()) { return; }
 
-		const HandlerList handlers = it->second;
+		const HandlerList handlers{ it->second };
 		for (const auto& handler : handlers)
 		{
 			(*handler)(&Event);
 		}
 	}
 
+	// 指定したイベント型の購読をすべて解除する.
 	template<typename TEvent>
 	void UnsubscribeAll()
 	{
