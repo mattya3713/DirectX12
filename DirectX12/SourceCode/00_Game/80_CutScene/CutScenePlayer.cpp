@@ -56,9 +56,13 @@ bool CutScenePlayer::PlayEvent(const CutSceneEvent& Event, std::function<void()>
 	for (CutSceneTrack& track : tracks) {
 		if (!track.SortKeyframes()) { return false; }
 	}
+	// 領域の確保が終わってから再生状態を切り替える.
+	std::vector<bool> track_started(tracks.size(), false);
+	std::string event_name{ Event.Name };
+
 	m_Tracks        = std::move(tracks);
-	m_TrackStarted.assign(m_Tracks.size(), false);
-	m_EventName     = Event.Name;
+	m_TrackStarted  = std::move(track_started);
+	m_EventName     = std::move(event_name);
 	m_TotalDuration = Event.TotalDuration;
 	m_ElapsedTime   = 0.0f;
 	m_CameraFovDegrees = CameraFovDegrees;
