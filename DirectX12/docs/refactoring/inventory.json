@@ -396,6 +396,7 @@
     {
       "id": "DirectX12/SourceCode/00_Game/10_Object/00_Base/GameObject.h",
       "files": [
+        "DirectX12/Tools/Tests/GameObjectRotationTest.cpp",
         "DirectX12/SourceCode/00_Game/10_Object/00_Base/GameObject.h",
         "DirectX12/SourceCode/00_Game/10_Object/00_Base/GameObject.cpp"
       ],
@@ -407,8 +408,8 @@
       "reviewed_classes": [
         "GameObject"
       ],
-      "verification": ["Debug/Release x64 ClCompile exit 0 without warnings or errors; derived objects rebuilt", "ECS handle initialization remains default invalid, member order and rotation calculation for valid inputs retained", "GameObjectRotationTest checks ordinary turning, wraparound and invalid angle/speed/delta in Debug/Release; project Debug/Release ClCompile passed", "Default constructor noexcept and empty virtual destructor defaulted; standalone type traits confirm nothrow member construction and virtual destructor; Debug/Release ClCompile passed.", "BOM and diff check passed; runtime not verified", "Shortest rotation in both directions, target arrival, negative delta and NaN current yaw tested Debug/optimized; runtime not verified."],
-      "commits": ["65acdac", "subject: ゲームオブジェクトの回転異常値を防ぐ", "8079d3c4"],
+      "verification": ["2026-11-10: opposite-direction tie and existing rotation tests pass Debug/Release. Vibe Code review timed out twice and produced no code changes. Game runtime unverified.", "Debug/Release x64 ClCompile exit 0 without warnings or errors; derived objects rebuilt", "ECS handle initialization remains default invalid, member order and rotation calculation for valid inputs retained", "GameObjectRotationTest checks ordinary turning, wraparound and invalid angle/speed/delta in Debug/Release; project Debug/Release ClCompile passed", "Default constructor noexcept and empty virtual destructor defaulted; standalone type traits confirm nothrow member construction and virtual destructor; Debug/Release ClCompile passed.", "BOM and diff check passed; runtime not verified", "Shortest rotation in both directions, target arrival, negative delta and NaN current yaw tested Debug/optimized; runtime not verified."],
+      "commits": ["556ec8af", "65acdac", "subject: ゲームオブジェクトの回転異常値を防ぐ", "8079d3c4"],
       "exceptions": [
         "Entity and Transform remain complete types because they are stored by value",
         "Derived virtual interfaces and copy prohibition preserved"
