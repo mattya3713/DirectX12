@@ -23,8 +23,8 @@ static void RegisterFontDebugCommands()
 
 	// font <id> : アクティブフォントを切り替える(FontRegistry未登録なら既定へ戻す).
 	p_console->RegisterCommand("font", [](const DebugConsole::CommandArgs& Args) {
-		if (Args.empty()) { return; }
-		const int id = FontRegistry::Resolve(Args[0]);
+		if (Args.size() < 2) { return; }
+		const int id = FontRegistry::Resolve(Args[1]);
 		TextRenderer::SetActiveFont(id);
 	});
 
