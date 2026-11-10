@@ -2644,8 +2644,8 @@
       "reviewed_classes": [
         "EnemySpawnPlanner"
       ],
-      "verification": ["Debug/Release x64 ClCompile exit 0; MainScene consumer rebuilt", "Plan, IsFinite and MakeTransform code identical after local initialization and constant identifier normalization; no geometry or ordering changes", "UTF-8 BOM and diff check passed; full game link/runtime not verified", "Shared lookup and input/ordering tests passed Debug/optimized; isolated Debug/Release build passed. Runtime unverified.", "Temporary catalogs rejected at compile time; existing spawn test runs with NDEBUG. Debug/Release tests and dependent ClCompile passed; runtime unverified."],
-      "commits": ["2a3e7fb", "5fca0c7f", "14da3f69", "00397942", "82db399b"],
+      "verification": ["2026-11-10: duplicate-name check uses insert result; existing invalid, duplicate, empty-name and source-order tests passed Debug/Release; isolated project ClCompile passed both. Performance and game runtime unmeasured.", "Debug/Release x64 ClCompile exit 0; MainScene consumer rebuilt", "Plan, IsFinite and MakeTransform code identical after local initialization and constant identifier normalization; no geometry or ordering changes", "UTF-8 BOM and diff check passed; full game link/runtime not verified", "Shared lookup and input/ordering tests passed Debug/optimized; isolated Debug/Release build passed. Runtime unverified.", "Temporary catalogs rejected at compile time; existing spawn test runs with NDEBUG. Debug/Release tests and dependent ClCompile passed; runtime unverified."],
+      "commits": ["e5f10793", "2a3e7fb", "5fca0c7f", "14da3f69", "00397942", "82db399b"],
       "exceptions": [
         "Plan allocates and keeps its potentially throwing contract; shared catalog remains non-owning",
         "Three aggregate data structures in same file are separately pending review"
