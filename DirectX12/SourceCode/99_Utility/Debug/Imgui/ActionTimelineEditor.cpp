@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <fstream>
 #include <memory>
+#include <type_traits>
 #include <utility>
 
 #include "ImGuiManager.h"
@@ -10,6 +11,7 @@
 #include "99_Utility/FileManager/FileManager.h"
 
 namespace {
+	static_assert(std::is_nothrow_move_assignable_v<ActionTimelineEditor::SettingsData>);
 	// ファイル名→アニメーションクリップ名の対応表(Player側StateのApplyNamedClip呼び出しと一致させる).
 	struct ClipMapping
 	{
@@ -197,7 +199,12 @@ void ActionTimelineEditor::Draw(MmdlActor& Actor)
 // 編集データを差し替える.
 void ActionTimelineEditor::ApplySettings(const SettingsData& Data)
 {
-	m_Data = Data;
+	// 自身への反映は不要.
+	if (&Data == &m_Data) { return; }
+
+	// 反映前にコピーを用意する.
+	SettingsData copied{ Data };
+	m_Data = std::move(copied);
 }
 
 // アクションのファイル一覧を更新する.
