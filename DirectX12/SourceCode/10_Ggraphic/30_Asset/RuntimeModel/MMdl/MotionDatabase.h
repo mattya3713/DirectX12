@@ -24,7 +24,7 @@ public:
 	**********************************************************************************/
 	struct Sample final
 	{
-		int Clip = -1;                  // クリップ番号.
+		int Clip = -1;                 // クリップ番号.
 		float Time = 0;                 // クリップ内の時刻(秒).
 		std::array<float, 32> Values{}; // 特徴量.
 	};
@@ -36,8 +36,8 @@ public:
 	**********************************************************************************/
 	struct Clip final
 	{
-		std::string Name; // クリップ名.
-		float End = 0;    // 検索対象の終端(秒).
+		std::string Name;  // クリップ名.
+		float End = 0;     // 検索対象の終端(秒).
 		bool Idle = false; // 待機モーションか.
 	};
 
@@ -65,10 +65,10 @@ public:
 		*this = std::move(pending);
 	}
 	/**********************************************************
-	* @brief         : 検索条件に移動速度と予測軌道を設定する.
-	* @param[in,out] : Query 検索する特徴量.
-	* @param[in]     : X     モデル座標でのX速度.
-	* @param[in]     : Z     モデル座標でのZ速度.
+	* @brief        : 検索条件に移動速度と予測軌道を設定する.
+	* @param[in,out]: Query 検索する特徴量.
+	* @param[in]    : X     モデル座標でのX速度.
+	* @param[in]    : Z     モデル座標でのZ速度.
 	**********************************************************/
 	void SetTrajectory(std::array<float, 32>& Query, float X, float Z) const noexcept
 	{

@@ -4401,12 +4401,17 @@
         "Sample"
       ],
       "discovery": "Reload lifecycle and data initialization reviewed; search behavior and remaining function style require review",
-      "status": "in_progress",
-      "reviewed_classes": [],
+      "status": "committed",
+      "reviewed_classes": [
+        "MotionDatabase",
+        "Clip",
+        "Sample"
+      ],
       "verification": [
         "2026-11-10: Vibe Code proposed lifetime documentation; Codex corrected vector versus element lifetime and verified code unchanged, reload/search tests passed Debug/Release with stub file reader. Runtime unverified.",
         "Before fix, second load fails because samples accumulate; Debug/Release tests with both stub and real FileManager JsonLoad verify replacement, invalid-data preservation, trajectory, cost, search filtering and invalid query; project Debug/Release ClCompile passed",
-        "Marked Clip and Sample final without changing aggregate defaults; documented search return types. Existing reload/search test with stub JSON reader passed Debug and isolated Debug/Release ClCompile passed; game runtime unverified."
+        "Marked Clip and Sample final without changing aggregate defaults; documented search return types. Existing reload/search test with stub JSON reader passed Debug and isolated Debug/Release ClCompile passed; game runtime unverified.",
+        "読込・特徴量正規化・待機/移動の検索条件・終端除外・最近傍と再読込後の参照寿命を確認。既存挙動を維持しコメントと空白のみ整形、差分確認。今回テスト再実行なし、既存の検証は上記参照。"
       ],
       "commits": [
         "7d425943",
