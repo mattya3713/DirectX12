@@ -1996,12 +1996,12 @@ MyComPtr<ID3D12Resource> DirectX12::GetTextureByPath(const char* texpath, const 
 	const auto alias = m_TexturePathAliases.find(texpath);
 	if (alias != m_TexturePathAliases.end()) {
 		++m_TextureCacheStats.Hits;
-		return m_ResourceTable.at(alias->second);
+		return *alias->second;
 	}
-	const std::wstring key = MakeTextureCacheKey(texpath);
+	std::wstring key = MakeTextureCacheKey(texpath);
 	const auto found = m_ResourceTable.find(key);
 	if (found != m_ResourceTable.end()) {
-		m_TexturePathAliases.emplace(texpath, key);
+		m_TexturePathAliases.emplace(texpath, &found->second);
 		++m_TextureCacheStats.Hits;
 		return found->second;
 	}
@@ -2016,10 +2016,10 @@ MyComPtr<ID3D12Resource> DirectX12::GetTextureByPath(const char* texpath, const 
 		}
 	}
 	else { ++m_TextureCacheStats.Failures; }
-	// 欠損画像もシーン中は再試行しない.
-	m_ResourceTable.emplace(key, texture);
-	m_TexturePathAliases.emplace(texpath, key);
-	return texture;
+	// 欠損画像もシーン中は再試行しない. パス表記は同じリソース表の要素を参照する.
+	const auto entry = m_ResourceTable.emplace(std::move(key), std::move(texture)).first;
+	m_TexturePathAliases.emplace(texpath, &entry->second);
+	return entry->second;
 }
 
 std::wstring DirectX12::MakeTextureCacheKey(const char* Path)

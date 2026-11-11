@@ -526,7 +526,8 @@ private:
 
 	// 同じ画像の相対パス表記をまとめる. 作業ディレクトリはシーン中に変更しない.
 	std::map<std::wstring, MyComPtr<ID3D12Resource>> m_ResourceTable;
-	std::map<std::string, std::wstring, std::less<>> m_TexturePathAliases;
+	// リソース表の要素を参照する(非所有). リソース表より先に破棄する.
+	std::map<std::string, const MyComPtr<ID3D12Resource>*, std::less<>> m_TexturePathAliases;
 	TextureCacheStats m_TextureCacheStats;
 
 	// GPUタイムスタンプクエリ(簡易プロファイラ用).
