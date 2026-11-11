@@ -2,8 +2,10 @@
 
 #include <d3d12.h>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
+#include "99_Utility/ComPtr/ComPtr.h"
 #include "..\\..\\..\\Data\\Library\\DirectXTex\\Common\\d3dx12.h"
 
 /**********************************************************************************
@@ -91,8 +93,7 @@ public:
 	{
 		std::vector<MyComPtr<ID3D12Resource>> AtlasPages; // CPU書き込み可能なアトラス(満杯で追加).
 		std::wstring                   FaceName;              // ラスタライズに使うフェイス名.
-		std::vector<Glyph>             Glyphs;
-		std::vector<wchar_t>           Chars;
+		std::unordered_map<wchar_t, Glyph> Glyphs; // 文字コードごとのグリフ.
 		float                          LineHeight  = 0.0f;
 		float                          Ascent      = 0.0f;
 		int                            PixelHeight = 0;       // 読み込み時に要求した高さ(グリフ生成に使う).

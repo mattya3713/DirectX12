@@ -147,13 +147,10 @@ const FontLoader::Glyph* FontLoader::GetGlyph(int FontId, wchar_t Char)
 	FontCache* p_cache = FindCache(FontId);
 	if (!p_cache || p_cache->AtlasPages.empty()) { return nullptr; }
 
-	for (size_t i = 0; i < p_cache->Chars.size(); ++i)
-	{
-		if (p_cache->Chars[i] == Char)
-		{
-			++p_cache->Stats.CacheHits;
-			return &p_cache->Glyphs[i];
-		}
+	const auto found = p_cache->Glyphs.find(Char);
+	if (found != p_cache->Glyphs.end()) {
+		++p_cache->Stats.CacheHits;
+		return &found->second;
 	}
 
 	// フォントのグリフ情報を取得する.
@@ -254,16 +251,7 @@ const FontLoader::Glyph* FontLoader::GetGlyph(int FontId, wchar_t Char)
 	}
 
 
-	p_cache->Chars.push_back(Char);
-	try {
-		p_cache->Glyphs.push_back(glyph);
-	}
-	catch (...) {
-		// 文字とグリフの対応を維持する.
-		p_cache->Chars.pop_back();
-		throw;
-	}
-	return &p_cache->Glyphs.back();
+	return &p_cache->Glyphs.try_emplace(Char, glyph).first->second;
 }
 
 // 行の高さを返す.

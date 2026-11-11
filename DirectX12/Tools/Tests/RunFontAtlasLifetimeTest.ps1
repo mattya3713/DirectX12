@@ -5,15 +5,15 @@ $begin = $source.IndexOf('MyComPtr<ID3D12Resource> CreateAtlasPage(')
 $end = $source.IndexOf('std::map<int, FontLoader::FontCache>& Caches()', $begin)
 $guardBegin = $source.IndexOf('class FontSelectionGuard final')
 $guardEnd = $source.IndexOf('MyComPtr<ID3D12Resource> CreateAtlasPage(', $guardBegin)
-$appendBegin = $source.IndexOf('p_cache->Chars.push_back(Char);')
-$appendEnd = $source.IndexOf('return &p_cache->Glyphs.back();', $appendBegin)
-if ($begin -lt 0 -or $end -le $begin -or $guardBegin -lt 0 -or $guardEnd -le $guardBegin -or $appendBegin -lt 0 -or $appendEnd -le $appendBegin) { throw 'Font atlas factory, GDI guard or cache insertion not found' }
-$appendEnd += 'return &p_cache->Glyphs.back();'.Length
+$append = [regex]::Match($source, '(?m)^\s*return &p_cache->Glyphs\.try_emplace\(Char, glyph\)\.first->second;')
+if ($begin -lt 0 -or $end -le $begin -or $guardBegin -lt 0 -or $guardEnd -le $guardBegin -or !$append.Success) { throw 'Font atlas factory, GDI guard or cache insertion not found' }
 $comPtr = (Join-Path $project 'SourceCode\99_Utility\ComPtr\ComPtr.h').Replace('\', '/')
 $prefix = @'
 #include <stdexcept>
 #include <cstddef>
-#include <vector>
+#include <cstdlib>
+#include <new>
+#include <unordered_map>
 using HRESULT = int;
 #define E_POINTER -1
 #define IID_PPV_ARGS(x) x
@@ -56,12 +56,14 @@ struct MyAssert {
     }
 };
 bool failGlyph = false;
-struct GlyphVector {
-    std::vector<int> values;
-    void push_back(int value) { if (failGlyph) throw std::bad_alloc(); values.push_back(value); }
-    int& back() { return values.back(); }
-};
-struct GlyphCache { std::vector<wchar_t> Chars; GlyphVector Glyphs; };
+void* operator new(std::size_t size) {
+    if (failGlyph) throw std::bad_alloc{};
+    if (void* memory = std::malloc(size ? size : 1)) return memory;
+    throw std::bad_alloc{};
+}
+void operator delete(void* memory) noexcept { std::free(memory); }
+void operator delete(void* memory, std::size_t) noexcept { std::free(memory); }
+struct GlyphCache { std::unordered_map<wchar_t, int> Glyphs; };
 '@.Replace('COM_PTR_PATH', $comPtr)
 $appendPrefix = 'const int* AppendGlyph(GlyphCache* p_cache, wchar_t Char, int glyph) {'
 $appendSuffix = '}'
@@ -77,15 +79,19 @@ int main() {
     catch (const std::runtime_error&) {}
     if (cleanupOrder != 123) return 5;
     GlyphCache cache{};
-    if (*AppendGlyph(&cache, L'A', 42) != 42) return 6;
+    const int* first = AppendGlyph(&cache, L'A', 42);
+    if (*first != 42) return 6;
     failGlyph = true;
-    try { AppendGlyph(&cache, L'B', 43); return 7; } catch (const std::bad_alloc&) {}
-    return cache.Chars.size() == 1 && cache.Chars[0] == L'A' && cache.Glyphs.values.size() == 1 ? 0 : 8;
+    try { AppendGlyph(&cache, L'B', 43); return 7; } catch (const std::bad_alloc&) { failGlyph = false; }
+    if (cache.Glyphs.size() != 1 || cache.Glyphs.contains(L'B') || &cache.Glyphs.at(L'A') != first) return 8;
+    for (wchar_t ch = 1000; ch < 1200; ++ch) AppendGlyph(&cache, ch, ch);
+    if (AppendGlyph(&cache, L'A', 99) != first || *first != 42 || cache.Glyphs.size() != 201) return 9;
+    return 0;
 }
 '@
 $temp = Join-Path $env:TEMP ('senzan-font-atlas-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp | Out-Null
-[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $source.Substring($guardBegin, $guardEnd - $guardBegin) + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $appendPrefix + "`r`n" + $source.Substring($appendBegin, $appendEnd - $appendBegin) + "`r`n" + $appendSuffix + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
+[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $source.Substring($guardBegin, $guardEnd - $guardBegin) + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $appendPrefix + "`r`n" + $append.Value + "`r`n" + $appendSuffix + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vcvars = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC\Auxiliary\Build\vcvars64.bat' | Select-Object -First 1
 if (!$vcvars) { throw 'Visual C++ tools not found' }
