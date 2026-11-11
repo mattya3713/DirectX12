@@ -630,43 +630,21 @@ MmdlActor::MmdlActor(const char* FilePath, MmdlRenderer& Renderer)
 
 // ファイルを読み込み、キャッシュへ登録する.
 MmdlActor::MmdlActor(const std::filesystem::path& FilePath, MmdlRenderer& Renderer)
-	: m_Renderer                            { Renderer }
-	, m_Dx12                                { Renderer.GetDirectX12() }
-	, m_spResource                          { AcquireResource(FilePath) }
-	, m_Afterimages                         {}
-	, m_AfterimageCurrentPalette            {}
-	, m_AfterimagesPrepareAttempted         { false }
-	, m_AfterimagesPrepared                 { false }
-	, m_AfterimagePending                   { false }
-	, m_IsFinisherAfterimage                { false }
-	, m_IsFinisherAfterimageEmissionEnabled { true }
-	, m_AfterimageEmitterRemaining          { 0.0f }
-	, m_AfterimageSpawnElapsed              { 0.0f }
-	, m_AfterimageUpdateDelta               { 0.0f }
-	, m_AfterimageNextCell                  { 0 }
-	, m_AfterimageDescriptorBase            { 0 }
-	, m_AfterimageSerial                    { 0 }
-	, m_Skeleton                            { SelectSkeletonForCompare(m_spResource.get(), m_OwnedSkeleton) }
-	, m_AnimationByBone                     {}
-	, m_BlendFirstByBone                    {}
-	, m_BlendSecondByBone                   {}
-	, m_PoseWorldTransforms                 {}
+	: MmdlActor(Renderer, &FilePath, {})
 {
-	if (!m_spResource->HasCpuData())
-	{
-		m_spResource->LoadFromFiles();
-
-		// ロードが完了したリソースをキャッシュへ登録する(参照切れで自然解放される).
-		GetResourceCache().Register(FilePath, m_spResource);
-	}
-	InitializeLoadedResource();
 }
 
 // 共有リソースから初期化する.
 MmdlActor::MmdlActor(std::shared_ptr<MmdlResource> Resource, MmdlRenderer& Renderer)
+	: MmdlActor(Renderer, nullptr, std::move(Resource))
+{
+}
+
+// 読み込み元に応じたリソースを選び、Actorを初期化する.
+MmdlActor::MmdlActor(MmdlRenderer& Renderer, const std::filesystem::path* FilePath, std::shared_ptr<MmdlResource> Resource)
 	: m_Renderer                            { Renderer }
 	, m_Dx12                                { Renderer.GetDirectX12() }
-	, m_spResource                          { std::move(Resource) }
+	, m_spResource                          { FilePath ? AcquireResource(*FilePath) : std::move(Resource) }
 	, m_Afterimages                         {}
 	, m_AfterimageCurrentPalette            {}
 	, m_AfterimagesPrepareAttempted         { false }
@@ -680,20 +658,121 @@ MmdlActor::MmdlActor(std::shared_ptr<MmdlResource> Resource, MmdlRenderer& Rende
 	, m_AfterimageNextCell                  { 0 }
 	, m_AfterimageDescriptorBase            { 0 }
 	, m_AfterimageSerial                    { 0 }
+	, m_WorldMatrix                         { DirectX::XMMatrixIdentity() }
+	, m_Opacity                             { 1.0f }
+	, m_pMappedTransformCB                  {}
+	, m_pMappedBoneTransforms               {}
+	, m_CbvSrvUavDescriptorSize             { 0 }
 	, m_Skeleton                            { SelectSkeletonForCompare(m_spResource.get(), m_OwnedSkeleton) }
 	, m_AnimationByBone                     {}
 	, m_BlendFirstByBone                    {}
 	, m_BlendSecondByBone                   {}
 	, m_PoseWorldTransforms                 {}
+	, m_LocalHeight                         { 0.0f }
+	, m_FrontCompositeOpacity               { 1.0f }
+	, m_FrontCompositeMaxDistance           { 0.0f }
+	, m_CurrentClipIndex                    { -1 }
+	, m_LoopAnimation                       { true }
+	, m_AnimationBlendFirst                 { -1 }
+	, m_AnimationBlendSecond                { -1 }
+	, m_AnimationBlendWeight                { 0.0f }
+	, m_CurrentTime                         { 0.0f }
+	, m_IsExternallyDriven                  { false }
+	, m_PlaybackSpeed                       { 1.0f }
+	, m_SkipNextAnimationAdvance            { false }
+	, m_FootIKEnabled                       { false }
+	, m_FootIKInitialized                   { false }
+	, m_FootMatchedStopEnabled              { false }
+	, m_FootStopResolved                    { false }
+	, m_FootStopValid                       { false }
+	, m_FootStopToe                         {-1, -1}
+	, m_FootStopBindY                       {0.0f, 0.0f}
+	, m_FootStopToeY                        {0.0f, 0.0f}
+	, m_FootStopVelocity                    {0.0f, 0.0f}
+	, m_FootStopHasPrevious                 {false, false}
+	, m_FootStopHasVelocity                 {false, false}
+	, m_FootStopActive                      { false }
+	, m_FootStopTarget                      {false, false}
+	, m_BlendFootClearanceEnabled           { false }
+	, m_BlendFootClearanceGroundY           { 0.0f }
+	, m_BlendFootClearanceValid             { false }
+	, m_pMotionDatabase                     { nullptr }
+	, m_MotionJoints                        {-1, -1, -1}
+	, m_MotionPose                          {}
+	, m_PreviousMotionPose                  {}
+	, m_MotionWorldVelocity                 {}
+	, m_LastSearchVelocity                  {}
+	, m_MotionClip                          { -1 }
+	, m_UpperBodyClip                       { -1 }
+	, m_MotionSearchElapsed                 { 0.0f }
+	, m_MotionMatchingEnabled               { false }
+	, m_HasMotionPose                       { false }
+	, m_HasMotionVelocity                   { false }
+	, m_IsBlending                          { false }
+	, m_BlendElapsed                        { 0.0f }
+	, m_BlendDuration                       { kBlendDuration }
+	, m_NextAnimationBlendDuration          { -1.0f }
+	, m_NextUpperBodyBlendDuration          { -1.0f }
+	, m_UpperBodyBlendDuration              { -1.0f }
+	, m_UpperBodyBlendMaskResolved          { false }
+	, m_UpperBodyBlendMaskValid             { false }
+	, m_IsRunEntryEffectorCompare           { false }
+#if _DEBUG
+	, m_DeadBlendingEnabled                 { false }
+	, m_DeadBlendDiagnostics                { false }
+	, m_DeadBlendingActive                  { false }
+	, m_DeadHasPrevious                     { false }
+	, m_DeadHasVelocity                     { false }
+	, m_DeadVelocityClip                    { -1 }
+	, m_LastMaxLocalAngleChange             { 0.0f }
+	, m_LastMaxLocalPositionChange          { 0.0f }
+#endif
+	, m_StopPlantActive                     { false }
+	, m_StopPlantSide                       { -1 }
+	, m_StopPlantElapsed                    { 0.0f }
+	, m_StopPlantAnchor                     {}
+	, m_StopPlantLanding                    {}
+	, m_StopPlantHasLanding                 { false }
+	, m_StopPlantUpper                      {-1, -1}
+	, m_StopPlantLower                      {-1, -1}
+	, m_StopPlantAnkle                      {-1, -1}
+	, m_TurnPlantUpper                      {-1, -1}
+	, m_TurnPlantLower                      {-1, -1}
+	, m_TurnPlantAnkle                      {-1, -1}
+	, m_TurnPlantToe                        {-1, -1}
+	, m_TurnPlantResolved                   { false }
+	, m_TurnPlantValid                      { false }
+	, m_TurnPlantHasPrevious                { false }
+	, m_TurnPlantPrevClip                   { -1 }
+	, m_TurnPlantPrevYaw                    { 0.0f }
+	, m_TurnPlantPrevSec                    { 0.0f }
+	, m_TurnPlantPrevRawToe                 {}
+	, m_TurnPlantLeg                        {}
+	, m_StopSoleCompareValid                { false }
+	, m_StopSoleUpper                       {-1, -1}
+	, m_StopSoleLower                       {-1, -1}
+	, m_StopSoleAnkle                       {-1, -1}
+	, m_StopSoleToe                         {-1, -1}
+	, m_IdleFootPlantArmed                  { false }
+	, m_IdleFootPlantHasWorld               { false }
+	, m_IdleFootPlantAnchored               { false, false }
+	, m_IdleFootPlantAnchor                 {}
+	, m_IdleFootPlantActorWorld             { DirectX::XMMatrixIdentity() }
+	, m_UnplantedStopPending                { false }
+	, m_UnplantedStopActive                 { false }
+	, m_UnplantedStopElapsed                { 0.0f }
+	, m_UnplantedStopSupportSide            { -1 }
+	, m_UnplantedStopActorWorld             { DirectX::XMMatrixIdentity() }
 {
 	if (!m_spResource) { throw std::invalid_argument("MmdlResourceがnullです"); }
 	if (!m_spResource->HasCpuData())
 	{
 		m_spResource->LoadFromFiles();
+		// パスから新規に読み込んだリソースを共有する.
+		if (FilePath) { GetResourceCache().Register(*FilePath, m_spResource); }
 	}
 	InitializeLoadedResource();
 }
-
 
 MmdlActor::~MmdlActor()
 {

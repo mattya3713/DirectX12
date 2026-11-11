@@ -198,6 +198,14 @@ private:
 private:
 	void DrawInternal(bool AfterimagesOnly);
 
+	/**********************************************************
+	* @brief     : リソースを読み込み、Actorの既定値を初期化.
+	* @param[in] : Renderer 描画に使うモデルレンダラー.
+	* @param[in] : FilePath パスで読み込む場合のファイル。共有リソース経路ではnullptr.
+	* @param[in] : Resource 共有リソース。パスで読み込む場合は空.
+	**********************************************************/
+	MmdlActor(MmdlRenderer& Renderer, const std::filesystem::path* FilePath, std::shared_ptr<MmdlResource> Resource);
+
 	// 読み込み済みモデルから再生と描画の初期状態を作る.
 	void InitializeLoadedResource();
 
@@ -278,16 +286,16 @@ private:
 	UINT m_AfterimageDescriptorBase;
 	unsigned int m_AfterimageSerial;
 
-	DirectX::XMMATRIX             m_WorldMatrix = DirectX::XMMatrixIdentity(); // 最後にSetWorldMatrix()された値(毎フレーム今回のスロットへ書き戻す).
-	float m_Opacity = 1.0f;
+	DirectX::XMMATRIX             m_WorldMatrix; // 最後にSetWorldMatrix()された値(毎フレーム今回のスロットへ書き戻す).
+	float m_Opacity;
 	MyComPtr<ID3D12Resource>      m_pTransformConstantBuffer[kFrameBufferCount];
-	PMX::TransformConstantBuffer* m_pMappedTransformCB[kFrameBufferCount] {};
+	PMX::TransformConstantBuffer* m_pMappedTransformCB[kFrameBufferCount];
 
 	MyComPtr<ID3D12Resource>  m_pBoneTransformBuffer[kFrameBufferCount]; // StructuredBuffer<float4x4>(t3). ボーン数ぶん.
-	DirectX::XMMATRIX*        m_pMappedBoneTransforms[kFrameBufferCount] {};
+	DirectX::XMMATRIX*        m_pMappedBoneTransforms[kFrameBufferCount];
 
 	MyComPtr<ID3D12DescriptorHeap> m_pCbvSrvUavHeap;
-	UINT m_CbvSrvUavDescriptorSize = 0;
+	UINT m_CbvSrvUavDescriptorSize;
 
 	Model::ModelData               m_ModelData;
 	XSkeleton::SkeletalData        m_OwnedSkeleton;
@@ -299,7 +307,7 @@ private:
 	std::vector<const XSkeleton::BoneAnimation*> m_BlendSecondByBone; // ブレンド先クリップの索引.
 	std::vector<DirectX::XMMATRIX> m_PoseWorldTransforms; // 階層を反映したモデル座標の行列.
 
-	float m_LocalHeight = 0.0f; // バインドポーズでの高さ(Y方向 max-min. モデルサイズ検知用).
+	float m_LocalHeight; // バインドポーズでの高さ(Y方向 max-min. モデルサイズ検知用).
 
 	std::vector<MyComPtr<ID3D12Resource>> m_pTextureResource; // ベーステクスチャ(MaterialIndexに対応).
 	std::vector<DirectX::XMFLOAT3>       m_BoneModelPositions; // モデル座標のボーン位置.
@@ -307,18 +315,18 @@ private:
 	std::vector<MyComPtr<ID3D12Resource>> m_pToonResource; // トゥーンテクスチャ(MaterialIndexに対応).
 	std::vector<MyComPtr<ID3D12Resource>> m_pSphereResource; // スフィアテクスチャ(MaterialIndexに対応).
 	std::vector<RuntimeFormat::SkinSubmeshRole> m_SkinSubmeshRoles; // モデル固有の合成役割.
-	float m_FrontCompositeOpacity = 1.0f; // オフスクリーン結果の不透明度.
-	float m_FrontCompositeMaxDistance = 0.0f; // 髪を奥へ緩和する距離.
+	float m_FrontCompositeOpacity; // オフスクリーン結果の不透明度.
+	float m_FrontCompositeMaxDistance; // 髪を奥へ緩和する距離.
 
-	int   m_CurrentClipIndex = -1; // 再生中のクリップ(m_Skeleton.Clipsへのインデックス. -1=未再生=バインドポーズ).
-	bool m_LoopAnimation = true;
-	int m_AnimationBlendFirst = -1;
-	int m_AnimationBlendSecond = -1;
-	float m_AnimationBlendWeight = 0.0f;
-	float m_CurrentTime      = 0.0f; // 現在のクリップ内再生時刻(ファイル依存の時間軸. 秒ではない).
-	bool  m_IsExternallyDriven = false; // 外部指定フレームで再生を停止中.
-	float m_PlaybackSpeed    = 1.0f; // 再生速度倍率(コンボフロー用. 1.0=等速).
-	bool  m_SkipNextAnimationAdvance = false;
+	int   m_CurrentClipIndex; // 再生中のクリップ(m_Skeleton.Clipsへのインデックス. -1=未再生=バインドポーズ).
+	bool m_LoopAnimation;
+	int m_AnimationBlendFirst;
+	int m_AnimationBlendSecond;
+	float m_AnimationBlendWeight;
+	float m_CurrentTime; // 現在のクリップ内再生時刻(ファイル依存の時間軸. 秒ではない).
+	bool  m_IsExternallyDriven; // 外部指定フレームで再生を停止中.
+	float m_PlaybackSpeed; // 再生速度倍率(コンボフロー用. 1.0=等速).
+	bool  m_SkipNextAnimationAdvance;
 	struct FootIKState
 	{
 		int Upper = -1;
@@ -337,20 +345,20 @@ private:
 		DirectX::XMFLOAT3 CorrectedToe{};
 	};
 	FootIKState m_FootIK[2];
-	bool m_FootIKEnabled = false;
-	bool m_FootIKInitialized = false;
+	bool m_FootIKEnabled;
+	bool m_FootIKInitialized;
 	// 接地推定付き停止ブレンド用(Playerだけopt-in. 実コリジョン接地ではない).
-	bool m_FootMatchedStopEnabled = false;
-	bool m_FootStopResolved = false;
-	bool m_FootStopValid = false;
-	int m_FootStopToe[2] = {-1, -1};
-	float m_FootStopBindY[2] = {0.0f, 0.0f};
-	float m_FootStopToeY[2] = {0.0f, 0.0f};
-	float m_FootStopVelocity[2] = {0.0f, 0.0f};
-	bool m_FootStopHasPrevious[2] = {false, false};
-	bool m_FootStopHasVelocity[2] = {false, false};
-	bool m_FootStopActive = false;
-	bool m_FootStopTarget[2] = {false, false};
+	bool m_FootMatchedStopEnabled;
+	bool m_FootStopResolved;
+	bool m_FootStopValid;
+	int m_FootStopToe[2];
+	float m_FootStopBindY[2];
+	float m_FootStopToeY[2];
+	float m_FootStopVelocity[2];
+	bool m_FootStopHasPrevious[2];
+	bool m_FootStopHasVelocity[2];
+	bool m_FootStopActive;
+	bool m_FootStopTarget[2];
 	std::vector<char> m_FootStopMask;
 	void InvalidateFootMatchedStop() noexcept;
 	void DiscardFootMatchedStopBlend() noexcept;
@@ -363,64 +371,66 @@ private:
 		int Toe = -1;
 	};
 	BlendFootClearanceLeg m_BlendFootClearanceLeg[2];
-	bool  m_BlendFootClearanceEnabled = false;
-	float m_BlendFootClearanceGroundY = 0.0f;
-	bool  m_BlendFootClearanceValid = false;
+	bool  m_BlendFootClearanceEnabled;
+	float m_BlendFootClearanceGroundY;
+	bool  m_BlendFootClearanceValid;
 	std::vector<DirectX::XMMATRIX> m_BlendFootClearanceSource;
 	std::vector<DirectX::XMMATRIX> m_BlendFootClearanceTarget;
 	void ResolveBlendFootClearance();
 	void ApplyBlendFootClearance(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
-	const MotionDatabase* m_pMotionDatabase = nullptr;
+	const MotionDatabase* m_pMotionDatabase;
 	std::shared_ptr<const MotionDatabase> m_spMotionDatabase;
 	std::vector<int> m_MotionClips;
 	std::vector<const XSkeleton::BoneAnimation*> m_UpperBodyAnimations;
-	std::array<int, 3> m_MotionJoints{-1, -1, -1};
-	std::array<DirectX::XMFLOAT3, 3> m_MotionPose{}, m_PreviousMotionPose{};
-	DirectX::XMFLOAT3 m_MotionWorldVelocity{}, m_LastSearchVelocity{};
-	int m_MotionClip = -1;
-	int m_UpperBodyClip = -1;
-	float m_MotionSearchElapsed = 0.0f;
-	bool m_MotionMatchingEnabled = false;
-	bool m_HasMotionPose = false;
-	bool m_HasMotionVelocity = false;
+	std::array<int, 3> m_MotionJoints;
+	std::array<DirectX::XMFLOAT3, 3> m_MotionPose;
+	std::array<DirectX::XMFLOAT3, 3> m_PreviousMotionPose;
+	DirectX::XMFLOAT3 m_MotionWorldVelocity;
+	DirectX::XMFLOAT3 m_LastSearchVelocity;
+	int m_MotionClip;
+	int m_UpperBodyClip;
+	float m_MotionSearchElapsed;
+	bool m_MotionMatchingEnabled;
+	bool m_HasMotionPose;
+	bool m_HasMotionVelocity;
 
 	// クロスフェード用(PlayAnimation切替時に前ポーズへ線形補間で滑らかにつなぐ).
 	static constexpr float kBlendDuration = 0.2f;                       // ブレンド時間(秒).
 	std::vector<DirectX::XMMATRIX> m_BlendSourceLocals;                 // ブレンド開始時の各ボーンのローカル変換.
 	std::vector<DirectX::XMMATRIX> m_LastLocalTransforms;               // 前フレームの各ボーンのローカル変換(スナップショット取得用).
-	bool  m_IsBlending   = false;                                       // ブレンド中か.
-	float m_BlendElapsed = 0.0f;                                        // ブレンド経過時間(秒).
-	float m_BlendDuration = kBlendDuration;
-	float m_NextAnimationBlendDuration = -1.0f;
-	float m_NextUpperBodyBlendDuration = -1.0f;
-	float m_UpperBodyBlendDuration = -1.0f;
+	bool  m_IsBlending;                                       // ブレンド中か.
+	float m_BlendElapsed;                                        // ブレンド経過時間(秒).
+	float m_BlendDuration;
+	float m_NextAnimationBlendDuration;
+	float m_NextUpperBodyBlendDuration;
+	float m_UpperBodyBlendDuration;
 	std::vector<unsigned char> m_UpperBodyBlendMask;
-	bool m_UpperBodyBlendMaskResolved = false;
-	bool m_UpperBodyBlendMaskValid = false;
+	bool m_UpperBodyBlendMaskResolved;
+	bool m_UpperBodyBlendMaskValid;
 	bool ResolveUpperBodyBlendMask();
 	void ClearUpperBodyBlend() noexcept
 	{
 		m_NextUpperBodyBlendDuration = m_UpperBodyBlendDuration = -1.0f;
 	}
 	// アイドル→走り開始の足先だけを比較する.
-	bool m_IsRunEntryEffectorCompare = false;
+	bool m_IsRunEntryEffectorCompare;
 #if _DEBUG
 	// 比較用の速度は半減期で減衰させる(短くすると外挿がすぐ消える).
 	static constexpr float kDeadBlendHalfLife = 0.05f;                   // 速度半減期(秒).
-	bool m_DeadBlendingEnabled = false;                                 // 右Actorの比較用フラグ.
-	bool m_DeadBlendDiagnostics = false;
-	bool m_DeadBlendingActive = false;                                  // 減衰外挿で混ぜている最中か.
-	bool m_DeadHasPrevious = false;                                     // 速度計算用の前回出力があるか.
-	bool m_DeadHasVelocity = false;                                     // 速度が有効か.
-	int m_DeadVelocityClip = -1;                                        // 速度を測ったクリップ.
+	bool m_DeadBlendingEnabled;                                 // 右Actorの比較用フラグ.
+	bool m_DeadBlendDiagnostics;
+	bool m_DeadBlendingActive;                                  // 減衰外挿で混ぜている最中か.
+	bool m_DeadHasPrevious;                                     // 速度計算用の前回出力があるか.
+	bool m_DeadHasVelocity;                                     // 速度が有効か.
+	int m_DeadVelocityClip;                                        // 速度を測ったクリップ.
 	std::vector<DirectX::XMMATRIX> m_DeadPreviousLocals;                // 前回出力(速度計算用).
 	std::vector<DirectX::XMFLOAT3> m_DeadLinearVelocities;              // 各ボーンの並進速度.
 	std::vector<DirectX::XMFLOAT3> m_DeadAngularVelocities;             // 各ボーンの角速度(軸*rad/s).
 	std::vector<DirectX::XMMATRIX> m_DeadSourceLocals;                 // 切替時の出力姿勢.
 	std::vector<DirectX::XMFLOAT3> m_DeadSourceLinear;                 // 切替時の並進速度.
 	std::vector<DirectX::XMFLOAT3> m_DeadSourceAngular;                // 切替時の角速度.
-	float m_LastMaxLocalAngleChange = 0.0f;                             // 前回出力からの最大角変化(rad).
-	float m_LastMaxLocalPositionChange = 0.0f;                          // 前回出力からの最大位置変化.
+	float m_LastMaxLocalAngleChange;                             // 前回出力からの最大角変化(rad).
+	float m_LastMaxLocalPositionChange;                          // 前回出力からの最大位置変化.
 	void EnsureDeadBlendingCapacity();
 	void ResetDeadBlendingHistory() noexcept;
 #endif
@@ -428,15 +438,15 @@ private:
 	static constexpr float kStopPlantHoldTime = 1.0f / 15.0f;
 	static constexpr float kStopPlantStepTime = 1.0f / 5.0f;
 	static constexpr float kStopPlantTotalTime = kStopPlantHoldTime + kStopPlantStepTime;
-	bool m_StopPlantActive = false;
-	int m_StopPlantSide = -1;
-	float m_StopPlantElapsed = 0.0f;
-	DirectX::XMFLOAT3 m_StopPlantAnchor{};
-	DirectX::XMFLOAT3 m_StopPlantLanding{};
-	bool m_StopPlantHasLanding = false;
-	int m_StopPlantUpper[2] = {-1, -1};
-	int m_StopPlantLower[2] = {-1, -1};
-	int m_StopPlantAnkle[2] = {-1, -1};
+	bool m_StopPlantActive;
+	int m_StopPlantSide;
+	float m_StopPlantElapsed;
+	DirectX::XMFLOAT3 m_StopPlantAnchor;
+	DirectX::XMFLOAT3 m_StopPlantLanding;
+	bool m_StopPlantHasLanding;
+	int m_StopPlantUpper[2];
+	int m_StopPlantLower[2];
+	int m_StopPlantAnkle[2];
 	void ClearStopPlantCompare() noexcept;
 	void ApplyStopPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
 	// 旋回中の接地ずれを抑える.
@@ -451,35 +461,35 @@ private:
 	};
 	void ClearTurnPlantCompare() noexcept;
 	void ApplyTurnPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
-	int m_TurnPlantUpper[2] = {-1, -1};
-	int m_TurnPlantLower[2] = {-1, -1};
-	int m_TurnPlantAnkle[2] = {-1, -1};
-	int m_TurnPlantToe[2] = {-1, -1};
-	bool m_TurnPlantResolved = false;
-	bool m_TurnPlantValid = false;
-	bool m_TurnPlantHasPrevious = false;
-	int m_TurnPlantPrevClip = -1;
-	float m_TurnPlantPrevYaw = 0.0f;
-	float m_TurnPlantPrevSec = 0.0f;
-	DirectX::XMFLOAT3 m_TurnPlantPrevRawToe[2]{};
-	TurnPlantLeg m_TurnPlantLeg[2]{};
+	int m_TurnPlantUpper[2];
+	int m_TurnPlantLower[2];
+	int m_TurnPlantAnkle[2];
+	int m_TurnPlantToe[2];
+	bool m_TurnPlantResolved;
+	bool m_TurnPlantValid;
+	bool m_TurnPlantHasPrevious;
+	int m_TurnPlantPrevClip;
+	float m_TurnPlantPrevYaw;
+	float m_TurnPlantPrevSec;
+	DirectX::XMFLOAT3 m_TurnPlantPrevRawToe[2];
+	TurnPlantLeg m_TurnPlantLeg[2];
 	// 停止アイドルの靴底クリアランス比較. 実際に描かれる靴の頂点だけを測る.
 	static constexpr float kStopSoleClearanceMargin = 0.0001f;
-	bool m_StopSoleCompareValid = false;
-	int m_StopSoleUpper[2] = {-1, -1};
-	int m_StopSoleLower[2] = {-1, -1};
-	int m_StopSoleAnkle[2] = {-1, -1};
-	int m_StopSoleToe[2] = {-1, -1};
+	bool m_StopSoleCompareValid;
+	int m_StopSoleUpper[2];
+	int m_StopSoleLower[2];
+	int m_StopSoleAnkle[2];
+	int m_StopSoleToe[2];
 	std::vector<int> m_StopSoleVertices[2];
 	std::vector<DirectX::XMMATRIX> m_StopSolePalette;
 	void InitializeStopSoleCompare();
 	bool MeasureStopSoleHeight(int Side, const std::vector<DirectX::XMMATRIX>& Worlds, float& OutWorldY);
 	void ApplyStopSoleCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
-	bool m_IdleFootPlantArmed = false;
-	bool m_IdleFootPlantHasWorld = false;
-	bool m_IdleFootPlantAnchored[2] = { false, false };
-	DirectX::XMFLOAT3 m_IdleFootPlantAnchor[2]{};
-	DirectX::XMMATRIX m_IdleFootPlantActorWorld = DirectX::XMMatrixIdentity();
+	bool m_IdleFootPlantArmed;
+	bool m_IdleFootPlantHasWorld;
+	bool m_IdleFootPlantAnchored[2];
+	DirectX::XMFLOAT3 m_IdleFootPlantAnchor[2];
+	DirectX::XMMATRIX m_IdleFootPlantActorWorld;
 	void ClearIdleFootPlant() noexcept;
 	void ApplyIdleFootPlant(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
 	// 接地候補が無い停止で、支持足を残したまま二足を順に踏み替える比較.
@@ -496,11 +506,11 @@ private:
 		DirectX::XMMATRIX StartToeLocal = DirectX::XMMatrixIdentity();
 		DirectX::XMMATRIX EndToeLocal = DirectX::XMMatrixIdentity();
 	};
-	bool m_UnplantedStopPending = false;
-	bool m_UnplantedStopActive = false;
-	float m_UnplantedStopElapsed = 0.0f;
-	int m_UnplantedStopSupportSide = -1;
-	DirectX::XMMATRIX m_UnplantedStopActorWorld = DirectX::XMMatrixIdentity();
+	bool m_UnplantedStopPending;
+	bool m_UnplantedStopActive;
+	float m_UnplantedStopElapsed;
+	int m_UnplantedStopSupportSide;
+	DirectX::XMMATRIX m_UnplantedStopActorWorld;
 	UnplantedStopLeg m_UnplantedStopLeg[2];
 	std::vector<DirectX::XMMATRIX> m_UnplantedStopSourceWorlds;
 	std::vector<DirectX::XMMATRIX> m_UnplantedStopTargetLocals;
