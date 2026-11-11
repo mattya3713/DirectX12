@@ -1522,18 +1522,7 @@ void MmdlActor::ClearUnplantedStopCompare() noexcept
 	m_UnplantedStopElapsed = 0.0f;
 	m_UnplantedStopSupportSide = -1;
 	m_UnplantedStopActorWorld = DirectX::XMMatrixIdentity();
-	for (int side = 0; side < 2; ++side)
-	{
-		UnplantedStopLeg& leg = m_UnplantedStopLeg[side];
-		leg.StartAnkleModel = DirectX::XMMatrixIdentity();
-		leg.EndAnkleModel = DirectX::XMMatrixIdentity();
-		leg.StartAnkleWorld = DirectX::XMFLOAT3{};
-		leg.EndAnkleWorld = DirectX::XMFLOAT3{};
-		leg.StartAnkleRotation = DirectX::XMFLOAT4{};
-		leg.EndAnkleRotation = DirectX::XMFLOAT4{};
-		leg.StartToeLocal = DirectX::XMMatrixIdentity();
-		leg.EndToeLocal = DirectX::XMMatrixIdentity();
-	}
+	for (UnplantedStopLeg& leg : m_UnplantedStopLeg) { leg = UnplantedStopLeg{}; }
 }
 
 bool MmdlActor::InitializeUnplantedStopCompare(const std::vector<DirectX::XMMATRIX>& Locals,
@@ -1883,7 +1872,7 @@ void MmdlActor::ApplyUnplantedStopCompare(std::vector<DirectX::XMMATRIX>& Locals
 void MmdlActor::ResolveBlendFootClearance()
 {
 	m_BlendFootClearanceValid = false;
-	for (int side = 0; side < 2; ++side) { m_BlendFootClearanceLeg[side] = BlendFootClearanceLeg{}; }
+	for (BlendFootClearanceLeg& leg : m_BlendFootClearanceLeg) { leg = BlendFootClearanceLeg{}; }
 	const size_t bone_count = m_Skeleton.Bones.size();
 	if (bone_count == 0) { return; }
 	for (size_t i = 0; i < bone_count; ++i)
@@ -2079,15 +2068,7 @@ void MmdlActor::ClearTurnPlantCompare() noexcept
 	m_TurnPlantPrevSec = 0.0f;
 	m_TurnPlantPrevRawToe[0] = DirectX::XMFLOAT3{};
 	m_TurnPlantPrevRawToe[1] = DirectX::XMFLOAT3{};
-	for (int i = 0; i < 2; ++i)
-	{
-		m_TurnPlantLeg[i].Holding = false;
-		m_TurnPlantLeg[i].Releasing = false;
-		m_TurnPlantLeg[i].AnchorWorld = DirectX::XMFLOAT3{};
-		m_TurnPlantLeg[i].HoldOffset = DirectX::XMFLOAT3{};
-		m_TurnPlantLeg[i].ReleaseStart = DirectX::XMFLOAT3{};
-		m_TurnPlantLeg[i].ReleaseElapsed = 0.0f;
-	}
+	for (TurnPlantLeg& leg : m_TurnPlantLeg) { leg = TurnPlantLeg{}; }
 }
 
 void MmdlActor::ApplyTurnPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds)

@@ -329,20 +329,37 @@ private:
 	bool  m_SkipNextAnimationAdvance;
 	struct FootIKState
 	{
-		int Upper = -1;
-		int Lower = -1;
-		int Ankle = -1;
-		int Toe = -1;
-		bool Locked = false;
-		bool HasPrevious = false;
-		bool HasAnchor = false;
-		bool CanRelock = true;
-		float PreviousToeY = 0.0f;
-		float MinToeHeight = FLT_MAX;
-		float Weight = 0.0f;
-		DirectX::XMFLOAT3 Anchor{};
-		DirectX::XMFLOAT3 AnimatedToe{};
-		DirectX::XMFLOAT3 CorrectedToe{};
+		int               Upper;
+		int               Lower;
+		int               Ankle;
+		int               Toe;
+		bool              Locked;
+		bool              HasPrevious;
+		bool              HasAnchor;
+		bool              CanRelock;
+		float             PreviousToeY;
+		float             MinToeHeight;
+		float             Weight;
+		DirectX::XMFLOAT3 Anchor;
+		DirectX::XMFLOAT3 AnimatedToe;
+		DirectX::XMFLOAT3 CorrectedToe;
+
+		FootIKState() noexcept
+			: Upper        { -1 }
+			, Lower        { -1 }
+			, Ankle        { -1 }
+			, Toe          { -1 }
+			, Locked       { false }
+			, HasPrevious  { false }
+			, HasAnchor    { false }
+			, CanRelock    { true }
+			, PreviousToeY { 0.0f }
+			, MinToeHeight { FLT_MAX }
+			, Weight       { 0.0f }
+			, Anchor       {}
+			, AnimatedToe  {}
+			, CorrectedToe {}
+		{}
 	};
 	FootIKState m_FootIK[2];
 	bool m_FootIKEnabled;
@@ -365,10 +382,17 @@ private:
 	// 足先クリアランス補正(Playerだけopt-in. 停止ブレンドとは独立).
 	struct BlendFootClearanceLeg
 	{
-		int Upper = -1;
-		int Lower = -1;
-		int Ankle = -1;
-		int Toe = -1;
+		int Upper;
+		int Lower;
+		int Ankle;
+		int Toe;
+
+		BlendFootClearanceLeg() noexcept
+			: Upper { -1 }
+			, Lower { -1 }
+			, Ankle { -1 }
+			, Toe   { -1 }
+		{}
 	};
 	BlendFootClearanceLeg m_BlendFootClearanceLeg[2];
 	bool  m_BlendFootClearanceEnabled;
@@ -452,12 +476,21 @@ private:
 	// 旋回中の接地ずれを抑える.
 	struct TurnPlantLeg
 	{
-		bool Holding = false;
-		bool Releasing = false;
-		DirectX::XMFLOAT3 AnchorWorld{};
-		DirectX::XMFLOAT3 HoldOffset{};
-		DirectX::XMFLOAT3 ReleaseStart{};
-		float ReleaseElapsed = 0.0f;
+		bool              Holding;
+		bool              Releasing;
+		DirectX::XMFLOAT3 AnchorWorld;
+		DirectX::XMFLOAT3 HoldOffset;
+		DirectX::XMFLOAT3 ReleaseStart;
+		float             ReleaseElapsed;
+
+		TurnPlantLeg() noexcept
+			: Holding        { false }
+			, Releasing      { false }
+			, AnchorWorld    {}
+			, HoldOffset     {}
+			, ReleaseStart   {}
+			, ReleaseElapsed { 0.0f }
+		{}
 	};
 	void ClearTurnPlantCompare() noexcept;
 	void ApplyTurnPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
@@ -497,14 +530,25 @@ private:
 	static constexpr float kUnplantedStopTotalTime = 2.0f * kUnplantedStopStepTime;
 	struct UnplantedStopLeg
 	{
-		DirectX::XMMATRIX StartAnkleModel = DirectX::XMMatrixIdentity();
-		DirectX::XMMATRIX EndAnkleModel = DirectX::XMMatrixIdentity();
-		DirectX::XMFLOAT3 StartAnkleWorld{};
-		DirectX::XMFLOAT3 EndAnkleWorld{};
-		DirectX::XMFLOAT4 StartAnkleRotation{};
-		DirectX::XMFLOAT4 EndAnkleRotation{};
-		DirectX::XMMATRIX StartToeLocal = DirectX::XMMatrixIdentity();
-		DirectX::XMMATRIX EndToeLocal = DirectX::XMMatrixIdentity();
+		DirectX::XMMATRIX StartAnkleModel;
+		DirectX::XMMATRIX EndAnkleModel;
+		DirectX::XMFLOAT3 StartAnkleWorld;
+		DirectX::XMFLOAT3 EndAnkleWorld;
+		DirectX::XMFLOAT4 StartAnkleRotation;
+		DirectX::XMFLOAT4 EndAnkleRotation;
+		DirectX::XMMATRIX StartToeLocal;
+		DirectX::XMMATRIX EndToeLocal;
+
+		UnplantedStopLeg() noexcept
+			: StartAnkleModel    { DirectX::XMMatrixIdentity() }
+			, EndAnkleModel      { DirectX::XMMatrixIdentity() }
+			, StartAnkleWorld    {}
+			, EndAnkleWorld      {}
+			, StartAnkleRotation {}
+			, EndAnkleRotation   {}
+			, StartToeLocal      { DirectX::XMMatrixIdentity() }
+			, EndToeLocal        { DirectX::XMMatrixIdentity() }
+		{}
 	};
 	bool m_UnplantedStopPending;
 	bool m_UnplantedStopActive;
