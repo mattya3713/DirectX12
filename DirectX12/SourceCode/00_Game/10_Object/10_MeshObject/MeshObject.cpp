@@ -7,6 +7,15 @@
 #include <cmath>
 #include <utility>
 
+namespace {
+	// メッシュが持つモデルアクターを取得する.
+	MmdlActor* FindMmdlActor(IMesh* pMesh) noexcept
+	{
+		MMdlMesh* p_mesh{ dynamic_cast<MMdlMesh*>(pMesh) };
+		return p_mesh ? p_mesh->GetActor() : nullptr;
+	}
+}
+
 // 初期化.
 MeshObject::MeshObject()
 	: m_spMesh                 {}
@@ -37,13 +46,23 @@ void MeshObject::Draw()
 // メッシュの接続.
 void MeshObject::AttachMesh(std::shared_ptr<IMesh> pMesh)
 {
+	if (pMesh)
+	{
+		if (MmdlActor* p_actor{ FindMmdlActor(pMesh.get()) })
+		{
+			p_actor->SetFootMatchedStopEnabled(m_FootMatchedStopEnabled);
+		}
+
+		if (!m_AnimationClip.empty())
+		{
+			pMesh->PlayNamedClip(m_AnimationClip);
+			pMesh->SetPlaybackSpeed(m_AnimationSpeed);
+			pMesh->SetAnimationLooping(m_AnimationLooping);
+		}
+	}
+
+	// 再生設定に失敗したときは、接続中のメッシュを保持する.
 	m_spMesh = std::move(pMesh);
-	if (!m_spMesh) { return; }
-	if (MmdlActor* p_actor{ GetMmdlActor() }) { p_actor->SetFootMatchedStopEnabled(m_FootMatchedStopEnabled); }
-	if (m_AnimationClip.empty()) { return; }
-	m_spMesh->PlayNamedClip(m_AnimationClip);
-	m_spMesh->SetPlaybackSpeed(m_AnimationSpeed);
-	m_spMesh->SetAnimationLooping(m_AnimationLooping);
 }
 
 // クリップの再生.
@@ -204,8 +223,7 @@ bool MeshObject::ResetDebugAnimationStart(const std::string& ClipName)
 // 接続中のアクターを取得.
 MmdlActor* MeshObject::GetMmdlActor() const noexcept
 {
-	MMdlMesh* p_mesh{ dynamic_cast<MMdlMesh*>(m_spMesh.get()) };
-	return p_mesh ? p_mesh->GetActor() : nullptr;
+	return FindMmdlActor(m_spMesh.get());
 }
 
 // ボーン線分の座標変換.

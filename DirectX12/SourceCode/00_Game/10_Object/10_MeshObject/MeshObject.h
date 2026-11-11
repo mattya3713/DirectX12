@@ -24,7 +24,7 @@ public:
 	void Draw() override;
 
 public:
-	// メッシュを接続し、予約中のクリップがあれば再生設定を適用する.
+	// 予約中の再生設定を適用してからメッシュを接続する.
 	void AttachMesh(std::shared_ptr<IMesh> pMesh);
 
 	// 未接続でもクリップ名を保存し、接続時に再生する.
