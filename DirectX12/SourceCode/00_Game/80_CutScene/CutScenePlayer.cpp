@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
+#include <iterator>
 #include <utility>
 
 #include "00_Game/10_Object/00_Base/GameObject.h"
@@ -205,39 +206,33 @@ void CutScenePlayer::ProcessSkinMeshTrack(const CutSceneTrack& Track, float Elap
 		return;
 	}
 
-	// 現在時刻を挟むキーフレーム対を見つけて補間する.
-	const size_t frame_count{ Track.Keyframes.size() };
-	if (frame_count == 0) { return; }
-
-	const CutSceneKeyframe* cp_prev{ &Track.Keyframes.front() };
-	const CutSceneKeyframe* cp_next{ &Track.Keyframes.back() };
-
-	for (size_t i{ 0 }; i + 1 < frame_count; ++i) {
-		if (Elapsed >= Track.Keyframes[i].Time && Elapsed < Track.Keyframes[i + 1].Time) {
-			cp_prev = &Track.Keyframes[i];
-			cp_next = &Track.Keyframes[i + 1];
-			break;
-		}
+	// 再生前に整列済み. 区間内の同時刻キーは最後のものを使う.
+	const auto& keyframes = Track.Keyframes;
+	if (keyframes.empty()) { return; }
+	const auto next = std::upper_bound(keyframes.begin(), keyframes.end(), Elapsed,
+		[](float Time, const CutSceneKeyframe& Frame) { return Time < Frame.Time; });
+	const CutSceneKeyframe* p_prev{ &keyframes.front() };
+	const CutSceneKeyframe* p_next{ &keyframes.back() };
+	if (next != keyframes.begin() && next != keyframes.end()) {
+		p_prev = &*std::prev(next);
+		p_next = &*next;
 	}
 
-	const float segment = (cp_next->Time > cp_prev->Time) ? (cp_next->Time - cp_prev->Time) : 1.0f;
-	const float local   = std::clamp(Elapsed - cp_prev->Time, 0.0f, segment);
+	const float segment = (p_next->Time > p_prev->Time) ? (p_next->Time - p_prev->Time) : 1.0f;
+	const float local   = std::clamp(Elapsed - p_prev->Time, 0.0f, segment);
 
 	DirectX::XMFLOAT3 position{};
 	DirectX::XMFLOAT3 rotation{};
 	float scale{ 1.0f };
 
-	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->Position.x, cp_next->Position.x, position.x);
-	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->Position.y, cp_next->Position.y, position.y);
-	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->Position.z, cp_next->Position.z, position.z);
-	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->RotationDeg.x * DEG_TO_RAD, cp_next->RotationDeg.x * DEG_TO_RAD, rotation.x);
-	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->RotationDeg.y * DEG_TO_RAD, cp_next->RotationDeg.y * DEG_TO_RAD, rotation.y);
-	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->RotationDeg.z * DEG_TO_RAD, cp_next->RotationDeg.z * DEG_TO_RAD, rotation.z);
-	MyEasing::UpdateEasing(cp_next->Easing, local, segment, cp_prev->Scale, cp_next->Scale, scale);
+	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->Position.x, p_next->Position.x, position.x);
+	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->Position.y, p_next->Position.y, position.y);
+	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->Position.z, p_next->Position.z, position.z);
+	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->RotationDeg.x * DEG_TO_RAD, p_next->RotationDeg.x * DEG_TO_RAD, rotation.x);
+	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->RotationDeg.y * DEG_TO_RAD, p_next->RotationDeg.y * DEG_TO_RAD, rotation.y);
+	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->RotationDeg.z * DEG_TO_RAD, p_next->RotationDeg.z * DEG_TO_RAD, rotation.z);
+	MyEasing::UpdateEasing(p_next->Easing, local, segment, p_prev->Scale, p_next->Scale, scale);
 
-	Transform transform{};
-	transform.Position = position;
-	transform.Rotation = rotation;
-	transform.Scale    = { scale, scale, scale };
+	const Transform transform{ position, rotation, { scale, scale, scale } };
 	p_target->SetTransform(transform);
 }
