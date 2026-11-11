@@ -336,3 +336,8 @@
 
 - バージョン違いの要求に対するエラー応答をクライアントが読まない場合に、停止が完了しないことを実Named Pipeで再現した。接続・読み取り・送信でOVERLAPPEDの完了待ちを共用し、終了時は処理を取り消して完了まで待つ。プロトコル違反の応答を読み取るまでの同期I/Oは通常時に維持し、停止要求が来た時点で取り消す。 [Named Pipe Server Using Overlapped I/O](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-server-using-overlapped-i-o) [CancelSynchronousIo](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelsynchronousio)
 - 実Named PipeのDebugテストで通常のping、未読のエラー応答、未読の128 KiB超の応答、エラーを読んだ後の切断、接続待ちからの停止・再起動を確認。対象ソースはDebug／Releaseの隔離コンパイル成功。通信処理はDebug限定。ゲーム内からの停止と全体リンクは未確認。
+
+## デバッグブリッジのスタンドアロン疎通
+
+- ハーネスのビルド例にDebug指定がなく、Debug限定のサーバー宣言を使用できなかった。コンパイル条件と実行コマンドを追記。子プロセスの15秒期限は整数のchrono秒で表す。
+- サンドボックス外の非表示起動で、実C++サーバーと既存PowerShellクライアントの6要求が変更前後とも成功。以前のタイムアウトはこの条件では再現しなかった。今回の15秒タイムアウト自体とゲーム内通信は未確認。

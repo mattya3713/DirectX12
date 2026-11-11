@@ -2,9 +2,10 @@
 // PowerShellクライアント(PipeClientSmokeTest.ps1)を子プロセスで起動し、
 // Pump()を回しながら応答が正しく返るかを確認する.
 // ビルド例(DirectX12ディレクトリから):
-//   cl /nologo /EHsc /std:c++20 /W4 /I SourceCode /I Data\Library ^
+//   cl /nologo /EHsc /std:c++20 /W4 /utf-8 /MDd /D_DEBUG /I SourceCode /I Data\Library ^
 //     tools\DebugBridge\ServerSmokeHarness.cpp ^
-//     SourceCode\99_Utility\DebugBridge\DebugBridgeServer.cpp
+//     SourceCode\99_Utility\DebugBridge\DebugBridgeServer.cpp /Fe:ServerSmokeHarness.exe
+//   ServerSmokeHarness.exe
 
 #include <algorithm>
 #include <chrono>
@@ -16,7 +17,7 @@
 
 int main()
 {
-	DebugBridgeServer server;
+	DebugBridgeServer server{};
 
 	server.SetRuntimeInfoResolver([]() -> nlohmann::json {
 		return {
@@ -27,7 +28,7 @@ int main()
 		};
 	});
 
-	const std::wstring pipe_name = L"senzan.debugbridge.smoke." + std::to_wstring(GetCurrentProcessId());
+	const std::wstring pipe_name{ L"senzan.debugbridge.smoke." + std::to_wstring(GetCurrentProcessId()) };
 	if (!server.Start(L"\\\\.\\pipe\\" + pipe_name))
 	{
 		std::cout << "[FAIL] server start" << std::endl;
@@ -81,9 +82,9 @@ int main()
 		}
 	};
 
-	const auto start = std::chrono::steady_clock::now();
-	DWORD wait_result = WAIT_TIMEOUT;
-	while (std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count() < 15.0)
+	const auto deadline{ std::chrono::steady_clock::now() + std::chrono::seconds{ 15 } };
+	DWORD wait_result{ WAIT_TIMEOUT };
+	while (std::chrono::steady_clock::now() < deadline)
 	{
 		if (!server.IsRunning()) {
 			std::cout << "[FAIL] server stopped before client completed" << std::endl;
@@ -95,7 +96,7 @@ int main()
 		if (wait_result != WAIT_TIMEOUT) { break; }
 	}
 
-	DWORD exit_code = 1;
+	DWORD exit_code{ 1 };
 	if (wait_result == WAIT_OBJECT_0) {
 		if (!GetExitCodeProcess(process.hProcess, &exit_code)) { exit_code = 1; }
 	}
@@ -110,7 +111,7 @@ int main()
 	CloseHandle(process.hProcess);
 	server.Stop();
 
-	const bool pass = wait_result == WAIT_OBJECT_0 && exit_code == 0;
+	const bool pass{ wait_result == WAIT_OBJECT_0 && exit_code == 0 };
 	std::cout << (pass ? "HARNESS PASS" : "HARNESS FAIL") << std::endl;
 	return pass ? 0 : 1;
 }
