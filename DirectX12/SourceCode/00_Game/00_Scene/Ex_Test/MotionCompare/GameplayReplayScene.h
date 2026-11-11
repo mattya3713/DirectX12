@@ -634,10 +634,11 @@ public:
 					m_UpdateSamples.back().SceneMs = m_UpdateSamples.back().UpdateMs;
 					FlushUpdateSplit();
 				}
-				WriteText(m_Directory / "result.txt", "success: frames=" + std::to_string(m_Frame) + "\n");
+				// 診断が必要な試行では、保存が終わってから成功を通知する.
 				if (m_ChainContact || (m_ParryContact != eParryContact::None && (m_ContactAttack == eContactAttack::Beam ||
 					m_ContactAttack == eContactAttack::Attack || m_ContactAttack == eContactAttack::Spin ||
 					m_ContactAttack == eContactAttack::Jump || m_ContactAttack == eContactAttack::Shout || m_ContactAttack == eContactAttack::JumpOnly || m_ContactAttack == eContactAttack::Throwing))) { RecordLaserGpuDiagnostics(); }
+				WriteText(m_Directory / "result.txt", "success: frames=" + std::to_string(m_Frame) + "\n");
 				m_Finished = true;
 				PostQuitMessage(0);
 				return;
