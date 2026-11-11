@@ -21,109 +21,36 @@ VirtualPad::VirtualPad()
 {
 }
 
-// アクションの状態をチェックする汎用ヘルパー.
-template <typename KeyCheckFunc, typename ButtonCheckFunc>
-bool VirtualPad::CheckActionState(eGameAction Action, eButtonQuery Query, KeyCheckFunc&& KeyCheck, ButtonCheckFunc&& ButtonCheck) const
-{
-	// アクションのバインディングを取得.
-	const auto it{ m_KeyMap.find(Action) };
-	if (it == m_KeyMap.end() || it->second.Type != eActionType::Button)
-	{
-		return false;
-	}
-
-	const ActionBinding& binding = it->second;
-
-	for (const auto& source : binding.Sources)
-	{
-		switch (source.Type)
-		{
-			case InputSource::eSourceType::KeyBorad:
-			case InputSource::eSourceType::MouseButton:
-				if (KeyCheck(source.KeyCode))
-				{
-					return true;
-				}
-				break;
-
-			case InputSource::eSourceType::ControllerButton:
-				if (ButtonCheck(source.ControllerKey))
-				{
-					return true;
-				}
-				break;
-
-			// コントローラートリガー軸をボタンとして扱う場合の特殊なケース.
-			case InputSource::eSourceType::ControllerTriggerAxis:
-			{
-				float trigger_value{ 0.0f };
-				float past_trigger_value{ 0.0f };
-				if (source.StickTarget == InputSource::eStickTarget::LeftTrigger) {
-					trigger_value = Input::GetLTrigger();
-					past_trigger_value = Input::GetPastLTrigger();
-				}
-				else if (source.StickTarget == InputSource::eStickTarget::RightTrigger) {
-					trigger_value = Input::GetRTrigger();
-					past_trigger_value = Input::GetPastRTrigger();
-				}
-
-				// 現在と前回の値から押下・押下開始・解除を判定.
-				if (Query == eButtonQuery::Held) {
-					if (trigger_value >= TRIGGER_BUTTON_THRESHOLD) return true;
-				}
-				else if (Query == eButtonQuery::Down) {
-					if (trigger_value >= TRIGGER_BUTTON_THRESHOLD && past_trigger_value < TRIGGER_BUTTON_THRESHOLD) return true;
-				}
-				else {
-					if (trigger_value < TRIGGER_BUTTON_THRESHOLD && past_trigger_value >= TRIGGER_BUTTON_THRESHOLD) return true;
-				}
-				break;
-			}
-
-			// スティック方向のボタン判定は未対応. 移動軸は別経路で取得する.
-			default:
-				break;
-		}
-	}
-
-	return false;
-}
-
 // 押され続けているか.
 bool VirtualPad::IsActionPress(eGameAction Action) const noexcept
 {
 	if (m_ProbeInputEnabled) {
-		if (Action == eGameAction::None) { return false; }
-		return Action == m_ProbeHeld || Action == m_ProbeExtraHeld;
+		return CheckReplayAction(Action, eButtonQuery::Held);
 	}
 	auto key_check = [](int code) {
 		return Input::IsKeyRepeat(code);
-		};
+	};
 
 	auto button_check = [](XInput::Key key) {
 		return Input::IsButtonRepeat(key);
-		};
+	};
 
 	return CheckActionState(Action, eButtonQuery::Held, key_check, button_check);
 }
 
 // 押された瞬間か.
-bool VirtualPad::IsActionDown(eGameAction Action, float InputBufferTime) const noexcept
+bool VirtualPad::IsActionDown(eGameAction Action, float /*InputBufferTime*/) const noexcept
 {
 	if (m_ProbeInputEnabled) {
-		if (Action == eGameAction::None) { return false; }
-		const bool current = Action == m_ProbeHeld || Action == m_ProbeExtraHeld;
-		if (!current) { return false; }
-		return Action != m_ProbePrevious && Action != m_ProbeExtraPrevious;
+		return CheckReplayAction(Action, eButtonQuery::Down);
 	}
 	auto key_check = [](int code) {
-		// TODO(未実装): InputBufferTimeを使う場合ここに追加.
 		return Input::IsKeyDown(code);
-		};
+	};
 
 	auto button_check = [](XInput::Key key) {
 		return Input::IsButtonDown(key);
-		};
+	};
 
 	return CheckActionState(Action, eButtonQuery::Down, key_check, button_check);
 }
@@ -132,90 +59,17 @@ bool VirtualPad::IsActionDown(eGameAction Action, float InputBufferTime) const n
 bool VirtualPad::IsActionUp(eGameAction Action) const noexcept
 {
 	if (m_ProbeInputEnabled) {
-		if (Action == eGameAction::None) { return false; }
-		const bool previous = Action == m_ProbePrevious || Action == m_ProbeExtraPrevious;
-		if (!previous) { return false; }
-		return Action != m_ProbeHeld && Action != m_ProbeExtraHeld;
+		return CheckReplayAction(Action, eButtonQuery::Up);
 	}
 	auto key_check = [](int code) {
 		return Input::IsKeyUp(code);
-		};
+	};
 
 	auto button_check = [](XInput::Key key) {
 		return Input::IsButtonUp(key);
-		};
+	};
 
 	return CheckActionState(Action, eButtonQuery::Up, key_check, button_check);
-}
-
-// 軸アクションの合計値を取得.
-float VirtualPad::GetSingleAxisValue(eGameAction ComponentAction) const noexcept
-{
-	const auto it{ m_KeyMap.find(ComponentAction) };
-	if (it == m_KeyMap.end() || it->second.Type != eActionType::Axis)
-	{
-		return 0.0f;
-	}
-
-	const ActionBinding& binding = it->second;
-	const bool is_horizontal{ ComponentAction == eGameAction::Move_Axis_X || ComponentAction == eGameAction::Camera_X };
-	float total_value{ 0.0f };
-
-	for (const auto& source : binding.Sources)
-	{
-		float value{ 0.0f };
-
-		switch (source.Type)
-		{
-			case InputSource::eSourceType::KeyBorad:
-				if (Input::IsKeyRepeat(source.KeyCode))
-				{
-					value = 1.0f;
-				}
-				break;
-
-			case InputSource::eSourceType::ControllerStickAxis:
-			case InputSource::eSourceType::ControllerTriggerAxis:
-				if (source.StickTarget == InputSource::eStickTarget::Left)
-				{
-					value = is_horizontal ?
-						Input::GetLStickDirection().x : Input::GetLStickDirection().y;
-				}
-				else if (source.StickTarget == InputSource::eStickTarget::Right)
-				{
-					value = is_horizontal ?
-						Input::GetRStickDirection().x : Input::GetRStickDirection().y;
-				}
-				else if (source.StickTarget == InputSource::eStickTarget::LeftTrigger)
-				{
-					value = Input::GetLTrigger();
-				}
-				else if (source.StickTarget == InputSource::eStickTarget::RightTrigger)
-				{
-					value = Input::GetRTrigger();
-				}
-				break;
-
-			case InputSource::eSourceType::MouseMove:
-				if (ComponentAction == eGameAction::Camera_X)
-				{
-					value = Input::GetClientCursorDelta().x;
-				}
-				else if (ComponentAction == eGameAction::Camera_Y)
-				{
-					value = Input::GetClientCursorDelta().y;
-				}
-				break;
-
-			default:
-				continue;
-		}
-
-		total_value += value * source.Scale;
-	}
-
-	// 軸の値を-1.0fから1.0fに制限.
-	return (std::min)(1.0f, (std::max)(-1.0f, total_value));
 }
 
 // 複合軸取得.
@@ -386,4 +240,159 @@ void VirtualPad::SetupDefaultBindings()
 			{ ESource::MouseMove, 0, EKey::None, EStickState::None, ETarget::None, -0.5f }
 		}
 	};
+}
+
+// 再生中の2つの入力枠をまとめて判定する.
+bool VirtualPad::CheckReplayAction(eGameAction Action, eButtonQuery Query) const noexcept
+{
+	if (Action == eGameAction::None) { return false; }
+
+	const bool held{ Action == m_ProbeHeld || Action == m_ProbeExtraHeld };
+	const bool was_held{ Action == m_ProbePrevious || Action == m_ProbeExtraPrevious };
+	switch (Query)
+	{
+	case eButtonQuery::Held: return held;
+	case eButtonQuery::Down: return held && !was_held;
+	case eButtonQuery::Up:   return !held && was_held;
+	}
+
+	return false;
+}
+
+// アクションの状態をチェックする汎用ヘルパー.
+template <typename KeyCheckFunc, typename ButtonCheckFunc>
+bool VirtualPad::CheckActionState(eGameAction Action, eButtonQuery Query, KeyCheckFunc&& KeyCheck, ButtonCheckFunc&& ButtonCheck) const
+{
+	// アクションのバインディングを取得.
+	const auto it{ m_KeyMap.find(Action) };
+	if (it == m_KeyMap.end() || it->second.Type != eActionType::Button)
+	{
+		return false;
+	}
+
+	const ActionBinding& binding = it->second;
+
+	for (const auto& source : binding.Sources)
+	{
+		switch (source.Type)
+		{
+			case InputSource::eSourceType::KeyBorad:
+			case InputSource::eSourceType::MouseButton:
+				if (KeyCheck(source.KeyCode))
+				{
+					return true;
+				}
+				break;
+
+			case InputSource::eSourceType::ControllerButton:
+				if (ButtonCheck(source.ControllerKey))
+				{
+					return true;
+				}
+				break;
+
+			// コントローラートリガー軸をボタンとして扱う場合の特殊なケース.
+			case InputSource::eSourceType::ControllerTriggerAxis:
+			{
+				float trigger_value{ 0.0f };
+				float past_trigger_value{ 0.0f };
+				if (source.StickTarget == InputSource::eStickTarget::LeftTrigger) {
+					trigger_value = Input::GetLTrigger();
+					past_trigger_value = Input::GetPastLTrigger();
+				}
+				else if (source.StickTarget == InputSource::eStickTarget::RightTrigger) {
+					trigger_value = Input::GetRTrigger();
+					past_trigger_value = Input::GetPastRTrigger();
+				}
+
+				// 現在と前回の値から押下・押下開始・解除を判定.
+				if (Query == eButtonQuery::Held) {
+					if (trigger_value >= TRIGGER_BUTTON_THRESHOLD) return true;
+				}
+				else if (Query == eButtonQuery::Down) {
+					if (trigger_value >= TRIGGER_BUTTON_THRESHOLD && past_trigger_value < TRIGGER_BUTTON_THRESHOLD) return true;
+				}
+				else {
+					if (trigger_value < TRIGGER_BUTTON_THRESHOLD && past_trigger_value >= TRIGGER_BUTTON_THRESHOLD) return true;
+				}
+				break;
+			}
+
+			// スティック方向のボタン判定は未対応. 移動軸は別経路で取得する.
+			default:
+				break;
+		}
+	}
+
+	return false;
+}
+
+// 軸アクションの合計値を取得.
+float VirtualPad::GetSingleAxisValue(eGameAction ComponentAction) const noexcept
+{
+	const auto it{ m_KeyMap.find(ComponentAction) };
+	if (it == m_KeyMap.end() || it->second.Type != eActionType::Axis)
+	{
+		return 0.0f;
+	}
+
+	const ActionBinding& binding = it->second;
+	const bool is_horizontal{ ComponentAction == eGameAction::Move_Axis_X || ComponentAction == eGameAction::Camera_X };
+	float total_value{ 0.0f };
+
+	for (const auto& source : binding.Sources)
+	{
+		float value{ 0.0f };
+
+		switch (source.Type)
+		{
+			case InputSource::eSourceType::KeyBorad:
+				if (Input::IsKeyRepeat(source.KeyCode))
+				{
+					value = 1.0f;
+				}
+				break;
+
+			case InputSource::eSourceType::ControllerStickAxis:
+			case InputSource::eSourceType::ControllerTriggerAxis:
+				if (source.StickTarget == InputSource::eStickTarget::Left)
+				{
+					value = is_horizontal ?
+						Input::GetLStickDirection().x : Input::GetLStickDirection().y;
+				}
+				else if (source.StickTarget == InputSource::eStickTarget::Right)
+				{
+					value = is_horizontal ?
+						Input::GetRStickDirection().x : Input::GetRStickDirection().y;
+				}
+				else if (source.StickTarget == InputSource::eStickTarget::LeftTrigger)
+				{
+					value = Input::GetLTrigger();
+				}
+				else if (source.StickTarget == InputSource::eStickTarget::RightTrigger)
+				{
+					value = Input::GetRTrigger();
+				}
+				break;
+
+			case InputSource::eSourceType::MouseMove:
+				if (ComponentAction == eGameAction::Camera_X)
+				{
+					value = Input::GetClientCursorDelta().x;
+				}
+				else if (ComponentAction == eGameAction::Camera_Y)
+				{
+					value = Input::GetClientCursorDelta().y;
+				}
+				break;
+
+			default:
+				continue;
+		}
+
+		total_value += value * source.Scale;
+	}
+
+	// 軸の値を-1.0fから1.0fに制限.
+	return (std::min)(1.0f, (std::max)(-1.0f, total_value));
 }

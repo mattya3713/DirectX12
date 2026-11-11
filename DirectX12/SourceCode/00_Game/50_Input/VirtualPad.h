@@ -112,7 +112,7 @@ public:
 	std::map<eGameAction, ActionBinding> m_KeyMap;
 
 public:
-	// 指定アクションが押され続けているかを返す.
+	// 指定アクションの押下状態を返す. 通常のキーとボタンは2フレーム目から成立する.
 	bool IsActionPress(eGameAction Action) const noexcept;
 
 	/**********************************************************
@@ -183,6 +183,14 @@ private:
 		Down,
 		Up
 	};
+
+	/**********************************************************
+	* @brief     : 再生中のアクションの状態を判定.
+	* @param[in] : Action 判定するアクション.
+	* @param[in] : Query  押下状態の種類.
+	* @return    : bool   指定の状態ならtrue.
+	**********************************************************/
+	bool CheckReplayAction(eGameAction Action, eButtonQuery Query) const noexcept;
 
 	/**********************************************************
 	* @brief     : 割り当てられた入力からアクションの状態を判定.
