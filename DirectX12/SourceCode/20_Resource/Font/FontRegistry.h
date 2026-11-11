@@ -56,6 +56,9 @@ public:
 	// 登録だけを消す. FontLoaderのキャッシュは残る.
 	static void Clear();
 
+	// フォント解放時に、解決済みIDを無効にする.
+	static void ResetResolvedFonts() noexcept;
+
 	// テスト時に読み込み処理を差し替える.
 	static void SetLoaderForTest(LoaderFn Fn) noexcept { s_Loader = Fn; }
 

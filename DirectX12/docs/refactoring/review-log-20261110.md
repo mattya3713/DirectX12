@@ -202,3 +202,8 @@
 
 - アトラスをCOMMONで作成し、提出済み描画が残る場合だけ完了を待ってからMap、矩形書き込み、Unmapを行う。従来はGENERIC_READで作成し、Mapを経由せずに書き込んでいた。既存の描画フェンスを待つため、新規シグナルは送らない。書き込みに失敗したグリフはUVを確定せず、キャッシュにも入れない。WaitForGPUの説明も、実装どおり描画キューのみを待つ表記へ修正した。 [WriteToSubresource](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nf-d3d12-id3d12resource-writetosubresource) [D3D12の暗黙の状態遷移](https://learn.microsoft.com/en-us/windows/win32/direct3d12/using-resource-barriers-to-synchronize-resource-states-in-direct3d-12#implicit-state-transitions)
 - 既存6テストをDebug／Releaseで実行。完了済みの場合に待機しないこと、Map・書き込み失敗の戻りと後始末、WARPで矩形だけが更新されることを確認した。ゲーム内でのフォント描画、待機時間、デバイス再初期化は未検証。
+
+## フォント初期化と終了
+
+- 既定フォントの初回読込に失敗した場合、次の取得時に再試行する。終了時はGPU待機とシーン破棄の後、デバイスの診断・破棄より先にフォントアトラスを解放する。選択中のフォントとレジストリの解決済みIDも初期化する。レジストリの登録定義は次の解決で再利用できる。
+- フォントの既存3テストと関連ソースの隔離コンパイルがDebug／Releaseで成功。初回失敗からの再試行、解放後に別のIDで取得できること、登録定義を保持したまま解決結果を消去することを模擬環境で確認した。ゲームの再起動を伴うGDI・GPU動作と全体リンクは未確認。

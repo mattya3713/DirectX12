@@ -81,6 +81,7 @@ namespace {
 	}
 
 	int g_NextId = 1;
+	int g_DefaultFontId = -1;
 }
 
 // フォントを読み込み、フォントIDを返す.
@@ -101,8 +102,18 @@ int FontLoader::GetDefaultFont()
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 	if (!p_dx12 || !p_dx12->GetDevice()) { return -1; }
 
-	static int default_id = LoadFont(L"Meiryo", 32);
-	return default_id;
+	if (g_DefaultFontId < 0)
+	{
+		g_DefaultFontId = LoadFont(L"Meiryo", 32);
+	}
+	return g_DefaultFontId;
+}
+
+// 描画完了後にフォントのキャッシュを解放する.
+void FontLoader::Clear()
+{
+	Caches().clear();
+	g_DefaultFontId = -1;
 }
 
 FontLoader::FontCache* FontLoader::FindCache(int FontId)

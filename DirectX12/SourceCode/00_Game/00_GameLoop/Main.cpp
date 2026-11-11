@@ -14,6 +14,9 @@
 #include "99_Utility/Debug/Log/DebugLog.h"
 #include "99_Utility/Debug/Imgui/DebugConsole.h"
 #include "10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h"
+#include "10_Ggraphic/20_Render/Sprite/TextRenderer.h"
+#include "20_Resource/Font/FontLoader.h"
+#include "20_Resource/Font/FontRegistry.h"
 #include "99_Utility/Debug/Imgui/GameView.h"
 #include "99_Utility/Sound/SoundManager.h"
 #include "99_Utility/Profiling/Profiler.h"
@@ -388,6 +391,11 @@ void Main::Release()
 		ServiceLocator::Provide<DebugLog>(nullptr);
 		m_upDebugLog.reset();
 	}
+
+    // 描画とシーンの解放後に、フォントのGPU資源と参照IDを解放する.
+    TextRenderer::SetActiveFont(-1);
+    FontRegistry::ResetResolvedFonts();
+    FontLoader::Clear();
 
 #if _DEBUG
     // オブジェクトの解放ミスを検出.

@@ -102,6 +102,16 @@ void FontRegistry::Clear()
 }
 
 
+// 解決済みIDと状態を初期化する.
+void FontRegistry::ResetResolvedFonts() noexcept
+{
+	for (Entry& entry : Table())
+	{
+		entry.LoaderFontId = -1;
+		entry.Fallback = false;
+	}
+}
+
 // 既定のロード処理(プライベートフォント登録→GDIラスタライズ).
 #ifndef FONT_REGISTRY_NO_DEFAULT_LOADER
 int FontRegistry::DefaultLoader(const std::string& File, const std::wstring& Family, int PixelHeight)
