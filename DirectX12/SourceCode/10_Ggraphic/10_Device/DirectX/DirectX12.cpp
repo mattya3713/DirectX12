@@ -14,6 +14,63 @@
 #include <filesystem>
 #include <stdexcept>
 
+namespace
+{
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/11.
+	* @brief     : 同期アップロードのフェンスと待機イベントを保持する.
+	**********************************************************************************/
+	class UploadCompletion final
+	{
+	public:
+		static constexpr UINT64 TARGET_VALUE = 1;
+
+		explicit UploadCompletion(ID3D12Device& Device)
+			: m_Fence {}
+			, m_Event { nullptr }
+		{
+			MyAssert::IsFailed(_T("アップロード用フェンスの生成"),
+				&ID3D12Device::CreateFence, &Device, 0, D3D12_FENCE_FLAG_NONE,
+				IID_PPV_ARGS(m_Fence.ReleaseAndGetAddressOf()));
+
+			m_Event = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+			if (m_Event == nullptr) {
+				const DWORD error = GetLastError();
+				MyAssert::IsFailed(_T("アップロード用待機イベントの生成"),
+					[error]() -> HRESULT { return error != ERROR_SUCCESS ? HRESULT_FROM_WIN32(error) : E_FAIL; });
+			}
+		}
+
+		~UploadCompletion() { CloseHandle(m_Event); }
+		UploadCompletion(const UploadCompletion&) = delete;
+		UploadCompletion& operator=(const UploadCompletion&) = delete;
+
+		/**********************************************************
+		* @brief     : アップロードをキューへ送信する.
+		* @param[in] : Queue       実行キュー.
+		* @param[in] : CommandList 記録済みのコマンドリスト.
+		**********************************************************/
+		void Submit(ID3D12CommandQueue& Queue, ID3D12CommandList& CommandList) const noexcept
+		{
+			ID3D12CommandList* command_lists[] = { &CommandList };
+			Queue.ExecuteCommandLists(_countof(command_lists), command_lists);
+			if (FAILED(Queue.Signal(m_Fence.Get(), TARGET_VALUE))) {
+				// 送信済みの資源を解放せずに終了する.
+				OutputDebugStringA("UploadCompletion: queue Signal failed.\n");
+				std::terminate();
+			}
+		}
+
+		ID3D12Fence* GetFence() const noexcept { return m_Fence.Get(); }
+		HANDLE GetEvent() const noexcept { return m_Event; }
+
+	private:
+		MyComPtr<ID3D12Fence> m_Fence; // コピー完了を示すフェンス.
+		HANDLE m_Event;               // フェンス待機用のイベント.
+	};
+}
+
 #if _DEBUG
 #include "CookedTextureCache.h"
 #endif
@@ -2715,28 +2772,15 @@ void DirectX12::UploadBufferSync(ID3D12Resource* DestResource, const void* SrcDa
 		DestResource, D3D12_RESOURCE_STATE_COPY_DEST, StateAfter);
 	temp_cmd_list->ResourceBarrier(1, &barrier);
 
-	temp_cmd_list->Close();
+	MyAssert::IsFailed(_T("アップロード用コマンドリストを閉じる"),
+		&ID3D12GraphicsCommandList::Close, temp_cmd_list.Get());
 
-	// --- 実行してGPU完了を同期的に待つ(完了後はupload_buffer/temp_*が安全に破棄される) ---
-	ID3D12CommandList* pp_command_lists[] = { temp_cmd_list.Get() };
-	m_pCmdQueue->ExecuteCommandLists(_countof(pp_command_lists), pp_command_lists);
-
-	MyComPtr<ID3D12Fence> upload_fence;
-	HANDLE upload_fence_event = CreateEvent(nullptr, FALSE, FALSE, nullptr);
-	UINT64 fence_value_for_upload = 0;
-	MyAssert::IsFailed(_T("UploadBufferSync: フェンスの生成"),
-		&ID3D12Device::CreateFence, m_pDevice12.Get(),
-		fence_value_for_upload, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(upload_fence.ReleaseAndGetAddressOf()));
-
-	m_pCmdQueue->Signal(upload_fence.Get(), ++fence_value_for_upload);
-
-	if (upload_fence->GetCompletedValue() < fence_value_for_upload)
-	{
-		// INFINITE待ちはGPUデバイスロスト時に無応答のまま永久ハングするため使わない
-		// (BeginDraw/WaitForGPUと同じ理由. WaitFenceOrTerminateOnDeviceLossへ統一).
-		WaitFenceOrTerminateOnDeviceLoss(upload_fence.Get(), upload_fence_event, fence_value_for_upload);
+	// 送信前に待機手段を用意し、完了まで中間バッファを保持する.
+	const UploadCompletion completion{ *m_pDevice12.Get() };
+	completion.Submit(*m_pCmdQueue.Get(), *temp_cmd_list.Get());
+	if (completion.GetFence()->GetCompletedValue() < UploadCompletion::TARGET_VALUE) {
+		WaitFenceOrTerminateOnDeviceLoss(completion.GetFence(), completion.GetEvent(), UploadCompletion::TARGET_VALUE);
 	}
-	if (upload_fence_event != nullptr) { CloseHandle(upload_fence_event); }
 }
 
 // UploadBufferSync()の複数件まとめ版(詳細はヘッダのコメント参照). 中間アップロードバッファは
@@ -2789,25 +2833,15 @@ void DirectX12::UploadBuffersSync(const std::vector<DX12BufferUploadRequest>& Re
 		upload_buffers.push_back(std::move(upload_buffer));
 	}
 
-	temp_cmd_list->Close();
+	MyAssert::IsFailed(_T("アップロード用コマンドリストを閉じる"),
+		&ID3D12GraphicsCommandList::Close, temp_cmd_list.Get());
 
-	ID3D12CommandList* pp_command_lists[] = { temp_cmd_list.Get() };
-	m_pCmdQueue->ExecuteCommandLists(_countof(pp_command_lists), pp_command_lists);
-
-	MyComPtr<ID3D12Fence> upload_fence;
-	HANDLE upload_fence_event = CreateEvent(nullptr, FALSE, FALSE, nullptr);
-	UINT64 fence_value_for_upload = 0;
-	MyAssert::IsFailed(_T("UploadBuffersSync: フェンスの生成"),
-		&ID3D12Device::CreateFence, m_pDevice12.Get(),
-		fence_value_for_upload, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(upload_fence.ReleaseAndGetAddressOf()));
-
-	m_pCmdQueue->Signal(upload_fence.Get(), ++fence_value_for_upload);
-
-	if (upload_fence->GetCompletedValue() < fence_value_for_upload)
-	{
-		WaitFenceOrTerminateOnDeviceLoss(upload_fence.Get(), upload_fence_event, fence_value_for_upload);
+	// 送信前に待機手段を用意し、完了まで中間バッファを保持する.
+	const UploadCompletion completion{ *m_pDevice12.Get() };
+	completion.Submit(*m_pCmdQueue.Get(), *temp_cmd_list.Get());
+	if (completion.GetFence()->GetCompletedValue() < UploadCompletion::TARGET_VALUE) {
+		WaitFenceOrTerminateOnDeviceLoss(completion.GetFence(), completion.GetEvent(), UploadCompletion::TARGET_VALUE);
 	}
-	if (upload_fence_event != nullptr) { CloseHandle(upload_fence_event); }
 }
 
 // テクスチャ名からテクスチャバッファ作成、中身をコピーする.
@@ -3018,53 +3052,36 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath, c
 	);
 	tempCmdList->ResourceBarrier(1, &textureBarrier);
 
-	tempCmdList->Close(); // コマンドリストを閉じる
+	MyAssert::IsFailed(_T("アップロード用コマンドリストを閉じる"),
+		&ID3D12GraphicsCommandList::Close, tempCmdList.Get());
 
 #if _DEBUG
 	if (trace_enabled) {
 		trace_prepare_end = std::chrono::steady_clock::now();
 	}
 #endif
-	// --- 4. コマンドリストを実行し、GPUの完了を待機 ---
-	ID3D12CommandList* ppCommandLists[] = { tempCmdList.Get() };
-	m_pCmdQueue->ExecuteCommandLists(_countof(ppCommandLists), ppCommandLists); // メインのキューで実行
 
-	// --- GPUがこのアップロードを完了するまで同期的に待機 ---
-	MyComPtr<ID3D12Fence> uploadFence;
-	HANDLE uploadFenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
-	UINT64 fenceValueForUpload = 0;
-
-	MyAssert::IsFailed(
-		_T("アップロード用フェンスの生成"),
-		&ID3D12Device::CreateFence, m_pDevice12.Get(),
-		fenceValueForUpload,
-		D3D12_FENCE_FLAG_NONE,
-		IID_PPV_ARGS(uploadFence.ReleaseAndGetAddressOf()));
-
-	// キューにシグナルコマンドを積む
-	m_pCmdQueue->Signal(uploadFence.Get(), ++fenceValueForUpload);
+	{
+		// 送信前に待機手段を用意し、完了までテクスチャの転送資源を保持する.
+		const UploadCompletion completion{ *m_pDevice12.Get() };
+		completion.Submit(*m_pCmdQueue.Get(), *tempCmdList.Get());
 
 #if _DEBUG
-	if (trace_enabled) {
-		trace_submit_end = std::chrono::steady_clock::now();
-	}
+		if (trace_enabled) {
+			trace_submit_end = std::chrono::steady_clock::now();
+		}
 #endif
-	// イベントがシグナルされるまで待つ(INFINITEはGPUデバイスロスト時に無応答のまま
-	// 永久ハングするため使わない. BeginDraw/WaitForGPUと同じ理由).
-	if (uploadFence->GetCompletedValue() < fenceValueForUpload) {
-		WaitFenceOrTerminateOnDeviceLoss(uploadFence.Get(), uploadFenceEvent, fenceValueForUpload);
-	}
+		// イベントがシグナルされるまで待つ(INFINITEはGPUデバイスロスト時に無応答のまま
+		// 永久ハングするため使わない. BeginDraw/WaitForGPUと同じ理由).
+		if (completion.GetFence()->GetCompletedValue() < UploadCompletion::TARGET_VALUE) {
+			WaitFenceOrTerminateOnDeviceLoss(completion.GetFence(), completion.GetEvent(), UploadCompletion::TARGET_VALUE);
+		}
 #if _DEBUG
-	if (trace_enabled) {
-		trace_wait_end = std::chrono::steady_clock::now();
-	}
+		if (trace_enabled) {
+			trace_wait_end = std::chrono::steady_clock::now();
+		}
 #endif
-	// イベントハンドルをクローズ
-	if (uploadFenceEvent != nullptr) {
-		CloseHandle(uploadFenceEvent);
 	}
-	// ここで textureUploadHeap, tempCmdAllocator, tempCmdList, uploadFence は安全に解放される
-	// （すべてローカル変数で MyComPtr であるため、スコープを抜けると自動的に Release される）
 
 #if _DEBUG
 	if (trace_enabled) {
