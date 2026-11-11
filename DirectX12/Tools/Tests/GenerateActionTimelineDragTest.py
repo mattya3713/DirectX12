@@ -10,6 +10,7 @@ equals = part('bool SettingsEquals(', '\n\t/************************************
 command = part('class TimelineStateCommand final', '\n\t};') + '\n};\n'
 ctor = part('ActionTimelineEditor::ActionTimelineEditor()', '// 編集画面を描画する.')
 apply = part('void ActionTimelineEditor::ApplySettings(', '// アクションのファイル一覧を更新する.')
+draw_start = part('void ActionTimelineEditor::Draw(', '// 数値直接入力') + 'ImGui::End();\n}\n'
 start = source.index('void ActionTimelineEditor::CommitDrag(')
 body = source.index('{', start)
 depth = 0
@@ -43,10 +44,18 @@ bool fail_allocation{};
 void* operator new(std::size_t n) { if (fail_allocation) throw std::bad_alloc{}; if (auto p = std::malloc(n)) return p; throw std::bad_alloc{}; }
 void operator delete(void* p) noexcept { std::free(p); }
 void operator delete(void* p, std::size_t) noexcept { std::free(p); }
+#define IMGUI_JP(text) text
+class MmdlActor {};
+ImGuiIO::ImGuiIO() = default;
 namespace ImGui {
-ImGuiIO& GetIO() { std::abort(); }
-bool IsKeyPressed(ImGuiKey, bool) { std::abort(); }
-ImGuiKey GetKeyIndex(ImGuiKey) { std::abort(); }
+ImGuiKey TestKey = ImGuiKey_None;
+ImGuiIO& GetIO() { static ImGuiIO io{}; return io; }
+void MemFree(void* p) { std::free(p); }
+bool IsKeyPressed(ImGuiKey Key, bool) { return Key == TestKey; }
+ImGuiKey GetKeyIndex(ImGuiKey Key) { return Key; }
+void SetNextWindowPos(const ImVec2&, ImGuiCond, const ImVec2&) {}
+bool Begin(const char*, bool*, ImGuiWindowFlags) { return true; }
+void End() {}
 }
 bool ActionTimelineEditor::ScanFiles() { return true; }
 bool ActionTimelineEditor::LoadSelected(MmdlActor*) { return false; }
@@ -75,7 +84,34 @@ int main() {
  e.m_DragMode = ActionTimelineEditor::DragMode::Scrub;
  e.CommitDrag();
  if (e.m_Commands.GetUndoDepth() != 1 || e.m_DragMode != ActionTimelineEditor::DragMode::None) return 7;
+
+ // An uncommitted timeline drag must not consume either shortcut.
+ MmdlActor actor{};
+ ImGui::GetIO().KeyCtrl = true;
+ ImGui::TestKey = ImGuiKey_Z;
+ e.m_DragStartSnapshot = e.m_Data;
+ e.m_DragMode = ActionTimelineEditor::DragMode::MoveComboStart;
+ e.m_Data.ComboStartTime = 0.75f;
+ e.Draw(actor);
+ if (e.m_Data.ComboStartTime != 0.75f || e.m_Commands.GetUndoDepth() != 1) return 8;
+ e.CommitDrag();
+ if (e.m_Commands.GetUndoDepth() != 2) return 9;
+ e.Draw(actor);
+ if (e.m_Data.ComboStartTime != 0.5f || e.m_Commands.GetUndoDepth() != 1) return 10;
+
+ ImGui::TestKey = ImGuiKey_Y;
+ e.m_DragStartSnapshot = e.m_Data;
+ e.m_DragMode = ActionTimelineEditor::DragMode::MoveComboStart;
+ e.m_Data.ComboStartTime = 0.6f;
+ e.Draw(actor);
+ if (e.m_Data.ComboStartTime != 0.6f || e.m_Commands.GetUndoDepth() != 1) return 11;
+
+ // Scrubbing has no edit snapshot to protect.
+ e.m_Data = e.m_DragStartSnapshot;
+ e.m_DragMode = ActionTimelineEditor::DragMode::Scrub;
+ e.Draw(actor);
+ if (e.m_Data.ComboStartTime != 0.75f || e.m_Commands.GetUndoDepth() != 2) return 12;
  return 0;
 }
 '''
-Path(sys.argv[2]).write_text(prefix + equals + command + '\n}\n' + ctor + apply + commit + test, encoding='utf-8-sig')
+Path(sys.argv[2]).write_text(prefix + equals + command + '\n}\n' + ctor + draw_start + apply + commit + test, encoding='utf-8-sig')

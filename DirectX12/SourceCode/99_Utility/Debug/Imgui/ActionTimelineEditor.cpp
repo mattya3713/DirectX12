@@ -114,8 +114,11 @@ void ActionTimelineEditor::Draw(MmdlActor& Actor)
 	ImGui::SetNextWindowPos(ImVec2(500.0f, 430.0f), ImGuiCond_FirstUseEver);
 	if (!ImGui::Begin(IMGUI_JP("Action Timeline Editor"))) { ImGui::End(); return; }
 
-	// Ctrl+Z / Ctrl+Y(Ctrl+Shift+Z)での取り消し・やり直し(共通Editorフレームワーク).
-	m_Commands.HandleShortcuts();
+	// 編集中のドラッグが履歴へ積まれるまでは取り消し・やり直しを受け付けない.
+	if (m_DragMode == DragMode::None || m_DragMode == DragMode::Scrub)
+	{
+		m_Commands.HandleShortcuts();
+	}
 
 	// 数値直接入力等で範囲外になった値はドラッグ編集と同じ制約へ常時クランプする.
 	if (ClampSettings(m_Data)) {
