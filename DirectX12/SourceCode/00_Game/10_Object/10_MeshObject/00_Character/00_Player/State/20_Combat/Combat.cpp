@@ -455,75 +455,50 @@ void Combat::DecideRushDirection(bool AllowInputRedirect)
 // 攻撃に合わせて踏み込む.
 void Combat::ProcessRushMovement()
 {
-	if (m_IsRushEnabled == false) { return; }
-	if (m_CurrentTime >= m_ComboEndTime) { return; } // 攻撃時間中のみ詰める.
+	if (!m_IsRushEnabled || m_CurrentTime >= m_ComboEndTime) { return; }
 
-	// 再生速度に関係なく、設定した距離で止める.
-	if (m_RushPhaseRatio >= 1.0f)
-	{
-		const float delta_time = GameTime::GetDeltaTime();
-		const float playback_speed = GetPlayer()->GetAnimPlaybackSpeed();
-		if (!std::isfinite(delta_time) || delta_time <= 0.0f) { return; }
-		if (!std::isfinite(playback_speed) || playback_speed <= 0.0f) { return; }
-		if (!std::isfinite(m_CurrentTime) || m_CurrentTime < 0.0f) { return; }
-		if (!std::isfinite(m_ComboEndTime) || m_ComboEndTime <= 0.0f) { return; }
-		if (!std::isfinite(m_RushTotalDistance) || m_RushTotalDistance <= 0.0f) { return; }
-		if (!std::isfinite(m_RushAppliedDistance) || m_RushAppliedDistance < 0.0f || m_RushAppliedDistance > m_RushTotalDistance) { return; }
-
-		const float time_scale = (HasConfiguredAttack())
-			? playback_speed / m_AnimationSpeed
-			: playback_speed;
-		const float next_time = m_CurrentTime + delta_time * time_scale;
-		if (!std::isfinite(next_time)) { return; }
-
-		float progress = next_time / m_ComboEndTime;
-		progress = std::clamp(progress, 0.0f, 1.0f);
-		float target = m_RushTotalDistance * progress;
-		if (!std::isfinite(target)) { return; }
-		target = std::clamp(target, 0.0f, m_RushTotalDistance);
-
-		float step = target - m_RushAppliedDistance;
-		if (!std::isfinite(step) || step <= 0.0f) { return; }
-		if (m_RushAppliedDistance + step > m_RushTotalDistance) { step = m_RushTotalDistance - m_RushAppliedDistance; }
-		step = LimitRushStep(step);
-		// 接触で止めた移動を、敵が離れた後に取り戻さない.
-		if (m_IsTargetRush) { m_RushAppliedDistance = target; }
-		if (!std::isfinite(step) || step <= 0.0f) { return; }
-
-		GetPlayer()->AddPosition({ m_RushDirection.x * step,
-			0.0f,
-			m_RushDirection.z * step });
-		m_RushAppliedDistance = std::clamp(target, 0.0f, m_RushTotalDistance);
-		return;
-	}
-
-	// 前寄せは再生位置から累積目標を決める(刻み依存なし).
-	const float delta_time = GameTime::GetDeltaTime();
+	const float delta_time{ GameTime::GetDeltaTime() };
 	if (!std::isfinite(delta_time) || delta_time <= 0.0f) { return; }
 	if (!std::isfinite(m_CurrentTime) || m_CurrentTime < 0.0f) { return; }
 	if (!std::isfinite(m_ComboEndTime) || m_ComboEndTime <= 0.0f) { return; }
 	if (!std::isfinite(m_RushTotalDistance) || m_RushTotalDistance <= 0.0f) { return; }
-	if (!std::isfinite(m_RushAppliedDistance) || m_RushAppliedDistance < 0.0f || m_RushAppliedDistance > m_RushTotalDistance) { return; }
+	if (!std::isfinite(m_RushAppliedDistance) || m_RushAppliedDistance < 0.0f ||
+		m_RushAppliedDistance > m_RushTotalDistance) { return; }
 
-	const float window = m_ComboEndTime * m_RushPhaseRatio;
-	if (!std::isfinite(window) || window <= 0.0f) { return; }
+	// 攻撃全体で進む場合は次の再生時刻、前寄せの場合は現在時刻から累積距離を決める.
+	const bool is_full_phase{ m_RushPhaseRatio >= 1.0f };
+	float distance_ratio{};
+	if (is_full_phase)
+	{
+		const float playback_speed{ GetPlayer()->GetAnimPlaybackSpeed() };
+		if (!std::isfinite(playback_speed) || playback_speed <= 0.0f) { return; }
+		const float time_scale{ HasConfiguredAttack() ? playback_speed / m_AnimationSpeed : playback_speed };
+		const float next_time{ m_CurrentTime + delta_time * time_scale };
+		if (!std::isfinite(next_time)) { return; }
+		distance_ratio = std::clamp(next_time / m_ComboEndTime, 0.0f, 1.0f);
+	}
+	else
+	{
+		const float window{ m_ComboEndTime * m_RushPhaseRatio };
+		if (!std::isfinite(window) || window <= 0.0f) { return; }
+		const float progress{ std::clamp(m_CurrentTime / window, 0.0f, 1.0f) };
+		distance_ratio = 1.0f - (1.0f - progress) * (1.0f - progress) * (1.0f - progress);
+	}
 
-	float progress = m_CurrentTime / window;
-	progress = std::clamp(progress, 0.0f, 1.0f);
-	const float eased = 1.0f - (1.0f - progress) * (1.0f - progress) * (1.0f - progress);
-	float target = m_RushTotalDistance * eased;
+	float target{ m_RushTotalDistance * distance_ratio };
 	if (!std::isfinite(target)) { return; }
 	target = std::clamp(target, 0.0f, m_RushTotalDistance);
 
-	float step = target - m_RushAppliedDistance;
+	float step{ target - m_RushAppliedDistance };
 	if (!std::isfinite(step) || step <= 0.0f) { return; }
 	if (m_RushAppliedDistance + step > m_RushTotalDistance) { step = m_RushTotalDistance - m_RushAppliedDistance; }
 	step = LimitRushStep(step);
+	// 接触で止めた移動を、敵が離れた後に取り戻さない.
 	if (m_IsTargetRush) { m_RushAppliedDistance = target; }
 	if (!std::isfinite(step) || step <= 0.0f) { return; }
 
 	GetPlayer()->AddPosition({ m_RushDirection.x * step, 0.0f, m_RushDirection.z * step });
-	m_RushAppliedDistance = m_IsTargetRush
+	m_RushAppliedDistance = is_full_phase || m_IsTargetRush
 		? target
 		: std::min(m_RushAppliedDistance + step, m_RushTotalDistance);
 }

@@ -222,7 +222,7 @@ namespace PlayerState {
 		bool m_IsTargetRush;  // 相手との接触位置まで突進するか.
 
 		float m_RushTotalDistance;   // 今回の突進距離.
-		float m_RushAppliedDistance; // 適用済みの累積移動量.
+		float m_RushAppliedDistance; // 処理済みの累積距離. 相手に止められた分も含む.
 		float m_RushPhaseRatio;      // 攻撃時間に対する踏み込み区間の割合.
 
 	private:
