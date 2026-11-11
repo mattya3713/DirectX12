@@ -181,7 +181,7 @@ namespace {
 * @brief     : レベルデータを検証.
 * @param[in] : Root      レベルデータのJSON.
 * @param[in] : Options_  検証条件.
-* @return    : 検証結果.
+* @return    : LevelLintReport 検証結果.
 **********************************************************/
 inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 {
@@ -217,9 +217,19 @@ inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 					// Parse段階で無視されるため、ここでは確実にデータ不備として通知する.
 					AddIssue(report, true, base + ".Mstc", "必須フィールド Mstc が空です(このエントリは読込時に破棄されます)");
 				}
-				else if (!Options_.MstcDir.empty()
-					&& !std::filesystem::exists(std::filesystem::path(Options_.MstcDir) / mstc)) {
-					AddIssue(report, false, base + ".Mstc", "モデルファイルが見つかりません: " + mstc);
+				else if (!Options_.MstcDir.empty()) {
+					try {
+						const auto status{ std::filesystem::status(Options_.MstcDir / mstc) };
+						if (!std::filesystem::exists(status)) {
+							AddIssue(report, false, base + ".Mstc", "モデルファイルが見つかりません: " + mstc);
+						}
+						else if (!std::filesystem::is_regular_file(status)) {
+							AddIssue(report, false, base + ".Mstc", "通常のモデルファイルではありません: " + mstc);
+						}
+					}
+					catch (const std::filesystem::filesystem_error&) {
+						AddIssue(report, false, base + ".Mstc", "モデルファイルの存在を確認できません");
+					}
 				}
 
 				CheckTransform(entry, base, report);
@@ -314,7 +324,7 @@ inline LevelLintReport Run(const nlohmann::json& Root, const Options& Options_)
 * @brief     : レベルファイルを検証し、読込失敗や構文エラーを報告.
 * @param[in] : Path      ファイルのパス.
 * @param[in] : Options_  検証条件.
-* @return    : 検証結果.
+* @return    : LevelLintReport 検証結果.
 **********************************************************/
 inline LevelLintReport RunFile(const std::filesystem::path& Path, const Options& Options_ = {})
 {

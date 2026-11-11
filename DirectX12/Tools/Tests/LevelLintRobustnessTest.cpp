@@ -48,5 +48,13 @@ int main()
 	if (duplicates.ErrorCount() != 0 || duplicates.WarningCount() != 2) { return 9; }
 	if (duplicates.Issues[0].Path != "EnemySpawns[1].InstanceName" ||
 		duplicates.Issues[1].Path != "EnemySpawns[2].InstanceName") { return 10; }
+
+	// ディレクトリをモデルに指定した場合も、配置の検証は続ける.
+	options.MstcDir = ".";
+	root = {{ "Objects", {{{ "Mstc", "." }, { "Position", "invalid" }}} }};
+	const auto directory{ LevelLint::Run(root, options) };
+	if (directory.WarningCount() != 1 || directory.ErrorCount() != 1) { return 11; }
+	if (directory.Issues[0].Path != "Objects[0].Mstc" ||
+		directory.Issues[1].Path != "Objects[0].Position") { return 12; }
 	return 0;
 }
