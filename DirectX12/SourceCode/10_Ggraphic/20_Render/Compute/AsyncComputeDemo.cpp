@@ -356,10 +356,10 @@ bool AsyncComputeDemo::Impl::CreatePipeline(ID3D12Device* pDevice)
 	MyComPtr<ID3DBlob> cs_blob(nullptr);
 #if _DEBUG
 	constexpr UINT kCompileFlags = D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION;
-	ID3DBlob* error_blob = nullptr;
+	MyComPtr<ID3DBlob> error_blob{};
 	const HRESULT hr = D3DCompileFromFile(L"Data/Shader/Compute/TestCompute.hlsl", nullptr,
 		D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "cs_5_0", kCompileFlags, 0,
-		cs_blob.GetAddressOf(), &error_blob);
+		cs_blob.GetAddressOf(), error_blob.ReleaseAndGetAddressOf());
 
 	if (FAILED(hr))
 	{
@@ -367,8 +367,7 @@ bool AsyncComputeDemo::Impl::CreatePipeline(ID3D12Device* pDevice)
 			p_debug_log->LogError(std::string("TestCompute.hlsl compile failed: ")
 				+ (error_blob ? static_cast<const char*>(error_blob->GetBufferPointer()) : "unknown"));
 		}
-		if (error_blob) { error_blob->Release(); }
-		return false;
+			return false;
 	}
 #else
 	if (FAILED(D3DReadFileToBlob(L"Data/Shader/Compute/TestCompute.cso", cs_blob.GetAddressOf())))
@@ -458,15 +457,17 @@ bool AsyncComputeDemo::Impl::Execute(DirectX12& Dx12)
 	ID3D12Fence*        p_fence         = Dx12.GetComputeFence();
 	if (!p_compute_queue || !p_fence) { return false; }
 
-	// タイムスタンプ周波数はキューごとに取得する(初回のみ).
+	// 周波数の取得に成功したときだけGPU時間の計算に使う.
 	if (m_TimestampFrequency == 0) {
 #if _DEBUG
 		ComputeCpuTrace::Scope stage{ trace, "timestamp.frequency", TraceFrame() };
-		const HRESULT hr = p_compute_queue->GetTimestampFrequency(&m_TimestampFrequency);
+#endif
+		UINT64 frequency{};
+		const HRESULT hr = p_compute_queue->GetTimestampFrequency(&frequency);
+		if (SUCCEEDED(hr)) { m_TimestampFrequency = frequency; }
+#if _DEBUG
 		stage.SetHr(hr);
 		stage.SetResult(static_cast<long long>(m_TimestampFrequency));
-#else
-		p_compute_queue->GetTimestampFrequency(&m_TimestampFrequency);
 #endif
 	}
 
