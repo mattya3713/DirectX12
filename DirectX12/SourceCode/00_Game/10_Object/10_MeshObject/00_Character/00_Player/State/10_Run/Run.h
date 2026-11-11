@@ -29,7 +29,7 @@ namespace PlayerState {
 		void Enter() override;
 		void Update() override;
 		void LateUpdate() override;
-		void Exit() noexcept override;
+		void Exit() override;
 
 		// StateIDの設定.
 		PlayerState::eID GetStateID() const noexcept override { return PlayerState::eID::Run; }
@@ -42,11 +42,11 @@ namespace PlayerState {
 		void UpdateAnimSpeed(const DirectX::XMFLOAT3& Move);
 
 		// 再生速度の設定.
-		void SetAnimSpeed(float Speed) noexcept;
+		void SetAnimSpeed(float Speed);
 
 #if _DEBUG
 		// 手動設定が有効なら再生速度を設定.
-		bool TryApplyManualAnimSpeed() noexcept;
+		bool TryApplyManualAnimSpeed();
 
 		/**********************************************************
 		* @brief     : 移動方向の診断ログを出力.
