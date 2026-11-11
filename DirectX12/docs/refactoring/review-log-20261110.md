@@ -331,3 +331,8 @@
 
 - 接続待ち中の停止ではCancelIoExの直後にOVERLAPPEDとイベントを解放していた。キャンセルを要求した後、GetOverlappedResultで完了を待ってから解放する。イベント作成に失敗した場合もパイプを閉じ、停止状態を公開する。 [CancelIoEx](https://learn.microsoft.com/windows/win32/api/ioapiset/nf-ioapiset-cancelioex) [GetOverlappedResult](https://learn.microsoft.com/windows/win32/api/ioapiset/nf-ioapiset-getoverlappedresult)
 - 接続待ちまで進めてからクライアントなしで停止する回帰条件を追加。実Named PipeのDebugテストで停止・再起動と既存のpingを確認。Debug／Releaseの隔離コンパイルに成功。Releaseでは通信処理はビルド対象外。クライアントが接続したまま応答を読まない場合の終了、イベント生成失敗の実測、ゲーム全体のリンクは未確認。
+
+## デバッグブリッジの応答送信中の停止
+
+- バージョン違いの要求に対するエラー応答をクライアントが読まない場合に、停止が完了しないことを実Named Pipeで再現した。接続・読み取り・送信でOVERLAPPEDの完了待ちを共用し、終了時は処理を取り消して完了まで待つ。プロトコル違反の応答を読み取るまでの同期I/Oは通常時に維持し、停止要求が来た時点で取り消す。 [Named Pipe Server Using Overlapped I/O](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-server-using-overlapped-i-o) [CancelSynchronousIo](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelsynchronousio)
+- 実Named PipeのDebugテストで通常のping、未読のエラー応答、未読の128 KiB超の応答、エラーを読んだ後の切断、接続待ちからの停止・再起動を確認。対象ソースはDebug／Releaseの隔離コンパイル成功。通信処理はDebug限定。ゲーム内からの停止と全体リンクは未確認。

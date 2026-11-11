@@ -70,7 +70,16 @@ bool DebugBridgeServer::Start(const std::wstring& PipeName)
 void DebugBridgeServer::Stop()
 {
 	m_Shutdown = true;
-	if (m_Thread.joinable()) { m_Thread.join(); }
+	if (m_Thread.joinable())
+	{
+		const HANDLE thread{ m_Thread.native_handle() };
+		// エラー応答の読み取り待ちを解除する。停止直前に待ち始めた場合も取り消す.
+		while (WaitForSingleObject(thread, 10) == WAIT_TIMEOUT)
+		{
+			CancelSynchronousIo(thread);
+		}
+		m_Thread.join();
+	}
 	m_Running = false;
 }
 
@@ -281,39 +290,44 @@ void DebugBridgeServer::ThreadMain(std::wstring PipeName)
 		return;
 	}
 
-	const HANDLE connect_event{ CreateEventW(nullptr, TRUE, FALSE, nullptr) };
-	if (!connect_event)
+	const HANDLE io_event{ CreateEventW(nullptr, TRUE, FALSE, nullptr) };
+	if (!io_event)
 	{
 		CloseHandle(pipe);
 		m_Running = false;
 		return;
 	}
 
+	// 通信は一度に一件ずつ行い、取り消した処理も完了まで待つ.
+	const auto wait_for_io = [&](OVERLAPPED& Operation, DWORD& Bytes)
+	{
+		DWORD wait_result{ WAIT_TIMEOUT };
+		while (!m_Shutdown && wait_result == WAIT_TIMEOUT)
+		{
+			wait_result = WaitForSingleObject(io_event, 100);
+		}
+		if (!m_Shutdown && wait_result == WAIT_OBJECT_0)
+		{
+			return GetOverlappedResult(pipe, &Operation, &Bytes, FALSE) != FALSE;
+		}
+
+		CancelIoEx(pipe, &Operation);
+		GetOverlappedResult(pipe, &Operation, &Bytes, TRUE);
+		return false;
+	};
+
 	while (!m_Shutdown)
 	{
 		OVERLAPPED connect_overlapped{};
-		connect_overlapped.hEvent = connect_event;
-		ResetEvent(connect_event);
+		connect_overlapped.hEvent = io_event;
+		ResetEvent(io_event);
 		if (!ConnectNamedPipe(pipe, &connect_overlapped))
 		{
 			const DWORD error{ GetLastError() };
 			if (error == ERROR_IO_PENDING)
 			{
-				DWORD wait_result{ WAIT_TIMEOUT };
-				while (!m_Shutdown && wait_result == WAIT_TIMEOUT)
-				{
-					wait_result = WaitForSingleObject(connect_event, 100);
-				}
-
 				DWORD bytes{};
-				if (m_Shutdown || wait_result != WAIT_OBJECT_0)
-				{
-					// キャンセル要求の後も、接続処理が完了するまでOVERLAPPEDを保持する.
-					CancelIoEx(pipe, &connect_overlapped);
-					GetOverlappedResult(pipe, &connect_overlapped, &bytes, TRUE);
-					break;
-				}
-				if (!GetOverlappedResult(pipe, &connect_overlapped, &bytes, FALSE)) { continue; }
+				if (!wait_for_io(connect_overlapped, bytes)) { continue; }
 			}
 			else if (error != ERROR_PIPE_CONNECTED)
 			{
@@ -342,8 +356,8 @@ void DebugBridgeServer::ThreadMain(std::wstring PipeName)
 					break;
 				}
 
-				// 応答の送信(入力の有無に関係なく毎回フラッシュする).
-				for (;;)
+				// 入力の有無にかかわらず、待機中の応答を送信する.
+				while (!m_Shutdown)
 				{
 					std::string line_to_send{};
 					{
@@ -352,18 +366,29 @@ void DebugBridgeServer::ThreadMain(std::wstring PipeName)
 						line_to_send.swap(m_ResponseQueue.front());
 						m_ResponseQueue.pop_front();
 					}
-					DWORD written{ 0 };
-					if (!WriteFile(pipe, line_to_send.data(), static_cast<DWORD>(line_to_send.size()), &written, nullptr))
+					OVERLAPPED write_overlapped{};
+					write_overlapped.hEvent = io_event;
+					ResetEvent(io_event);
+					DWORD written{};
+					const DWORD size{ static_cast<DWORD>(line_to_send.size()) };
+					const bool sent{ WriteFile(pipe, line_to_send.data(), size, &written, &write_overlapped) ||
+						(GetLastError() == ERROR_IO_PENDING && wait_for_io(write_overlapped, written)) };
+					if (!sent || written != size)
 					{
 						disconnected = true;
 						break;
 					}
 				}
-				if (disconnected || m_ForceDisconnect.load()) { break; }
+				if (m_Shutdown || disconnected || m_ForceDisconnect.load()) { break; }
 
 				if (available == 0) { Sleep(5); continue; } // 入力無し. 少し待って再ポーリング.
 
-				if (!ReadFile(pipe, chunk, sizeof(chunk), &read_bytes, nullptr) || read_bytes == 0)
+				OVERLAPPED read_overlapped{};
+				read_overlapped.hEvent = io_event;
+				ResetEvent(io_event);
+				const bool received{ ReadFile(pipe, chunk, sizeof(chunk), &read_bytes, &read_overlapped) ||
+					(GetLastError() == ERROR_IO_PENDING && wait_for_io(read_overlapped, read_bytes)) };
+				if (!received || read_bytes == 0)
 				{
 					disconnected = true;
 					break;
@@ -387,12 +412,16 @@ void DebugBridgeServer::ThreadMain(std::wstring PipeName)
 			}
 		}
 
-		FlushFileBuffers(pipe);
+		// プロトコル違反で切断する場合は、送ったエラー応答の読み取りを待つ.
+		if (!m_Shutdown && !disconnected && m_ForceDisconnect.load())
+		{
+			FlushFileBuffers(pipe);
+		}
 		DisconnectNamedPipe(pipe); // 切断→次のClientの再接続待ちへ戻る.
 		m_ForceDisconnect = false;
 	}
 
-	CloseHandle(connect_event);
+	CloseHandle(io_event);
 	CloseHandle(pipe);
 	m_Running = false;
 }
