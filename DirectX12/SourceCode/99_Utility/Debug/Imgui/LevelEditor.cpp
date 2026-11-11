@@ -158,29 +158,41 @@ namespace {
 	}
 
 	/**********************************************************
-	* @brief     : マウス位置を通るレイの近端・遠端を求める.
+	* @brief     : マウス位置を通るワールド空間のレイ方向を求める.
 	* @param[in] : Mouse    マウスのクライアント座標.
 	* @param[in] : ViewProj ビュー射影行列.
 	* @param[in] : Viewport 対象のビューポート.
-	* @param[out]: RayNear  レイの近端(ワールド座標).
-	* @param[out]: RayFar   レイの遠端(ワールド座標).
-	* @return    : 計算できた場合はtrue.
+	* @param[out]: RayDir   正規化したレイの方向.
+	* @return    : bool     有効な方向を取得できた場合はtrue.
 	**********************************************************/
-	bool BuildMouseRayEnds(const DirectX::XMFLOAT2& Mouse, const DirectX::XMMATRIX& ViewProj, const D3D12_VIEWPORT& Viewport, DirectX::XMFLOAT3& RayNear, DirectX::XMFLOAT3& RayFar) noexcept
+	bool BuildMouseRayDirection(const DirectX::XMFLOAT2& Mouse, const DirectX::XMMATRIX& ViewProj,
+		const D3D12_VIEWPORT& Viewport, DirectX::XMFLOAT3& RayDir) noexcept
 	{
 		if (Viewport.Width <= 0.0f || Viewport.Height <= 0.0f) { return false; }
-		const float ndc_x = (Mouse.x - Viewport.TopLeftX) / Viewport.Width * 2.0f - 1.0f;
-		const float ndc_y = 1.0f - (Mouse.y - Viewport.TopLeftY) / Viewport.Height * 2.0f;
-		const DirectX::XMMATRIX inv = DirectX::XMMatrixInverse(nullptr, ViewProj);
-		DirectX::XMVECTOR near_point = DirectX::XMVector4Transform(DirectX::XMVectorSet(ndc_x, ndc_y, 0.0f, 1.0f), inv);
-		DirectX::XMVECTOR far_point = DirectX::XMVector4Transform(DirectX::XMVectorSet(ndc_x, ndc_y, 1.0f, 1.0f), inv);
-		const float near_w = DirectX::XMVectorGetW(near_point);
-		const float far_w = DirectX::XMVectorGetW(far_point);
-		if (std::fabsf(near_w) < 0.00001f || std::fabsf(far_w) < 0.00001f) { return false; }
-		near_point = DirectX::XMVectorDivide(near_point, DirectX::XMVectorReplicate(near_w));
-		far_point = DirectX::XMVectorDivide(far_point, DirectX::XMVectorReplicate(far_w));
-		DirectX::XMStoreFloat3(&RayNear, near_point);
-		DirectX::XMStoreFloat3(&RayFar, far_point);
+		const float ndc_x{ (Mouse.x - Viewport.TopLeftX) / Viewport.Width * 2.0f - 1.0f };
+		const float ndc_y{ 1.0f - (Mouse.y - Viewport.TopLeftY) / Viewport.Height * 2.0f };
+
+		DirectX::XMVECTOR determinant{};
+		const DirectX::XMMATRIX inverse{ DirectX::XMMatrixInverse(&determinant, ViewProj) };
+		const float det{ DirectX::XMVectorGetX(determinant) };
+		if (!std::isfinite(det) || det == 0.0f) { return false; }
+
+		const DirectX::XMVECTOR near_point{ DirectX::XMVector4Transform(
+			DirectX::XMVectorSet(ndc_x, ndc_y, 0.0f, 1.0f), inverse) };
+		const DirectX::XMVECTOR far_point{ DirectX::XMVector4Transform(
+			DirectX::XMVectorSet(ndc_x, ndc_y, 1.0f, 1.0f), inverse) };
+		const float near_w{ DirectX::XMVectorGetW(near_point) };
+		const float far_w{ DirectX::XMVectorGetW(far_point) };
+		if (!std::isfinite(near_w) || !std::isfinite(far_w) ||
+			std::fabs(near_w) < 0.00001f || std::fabs(far_w) < 0.00001f) { return false; }
+
+		const DirectX::XMVECTOR direction{ DirectX::XMVectorSubtract(
+			DirectX::XMVectorDivide(far_point, DirectX::XMVectorReplicate(far_w)),
+			DirectX::XMVectorDivide(near_point, DirectX::XMVectorReplicate(near_w))) };
+		const float length_sq{ DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(direction)) };
+		if (!std::isfinite(length_sq) || length_sq <= 0.0f) { return false; }
+
+		DirectX::XMStoreFloat3(&RayDir, DirectX::XMVector3Normalize(direction));
 		return true;
 	}
 
@@ -191,7 +203,7 @@ namespace {
 	* @param[in] : LineOrigin 軸直線上の点.
 	* @param[in] : LineDir    正規化された軸の方向.
 	* @param[out]: OutT       軸直線上のパラメータ.
-	* @return    : 平行でなければtrue.
+	* @return    : bool     有効なパラメータを取得できた場合はtrue.
 	**********************************************************/
 	bool ClosestAxisParam(const DirectX::XMFLOAT3& RayOrigin, const DirectX::XMFLOAT3& RayDir,
 		const DirectX::XMFLOAT3& LineOrigin, const DirectX::XMFLOAT3& LineDir, float& OutT) noexcept
@@ -204,8 +216,10 @@ namespace {
 		const float d = DirectX::XMVectorGetX(DirectX::XMVector3Dot(ray_dir, w0));
 		const float e = DirectX::XMVectorGetX(DirectX::XMVector3Dot(line_dir, w0));
 		const float denom = 1.0f - b * b;
-		if (std::fabsf(denom) < 0.00001f) { return false; }
-		OutT = (e - b * d) / denom;
+		if (!std::isfinite(denom) || std::fabs(denom) < 0.00001f) { return false; }
+		const float axis_t{ (e - b * d) / denom };
+		if (!std::isfinite(axis_t)) { return false; }
+		OutT = axis_t;
 		return true;
 	}
 
@@ -398,17 +412,14 @@ void LevelEditor::UpdateGizmo()
 			}
 
 			if (m_HoverAxis != eGizmoAxis::None && Input::IsKeyDown(VK_LBUTTON)) {
-				m_DragAxis = m_HoverAxis;
-				m_DragStartPosition = origin;
-				m_DragStartAxisT = 0.0f;
-				DirectX::XMFLOAT3 ray_near{};
-				DirectX::XMFLOAT3 ray_far{};
-				if (BuildMouseRayEnds(mouse, view_proj, viewport, ray_near, ray_far)) {
-					DirectX::XMVECTOR ray_dir_v = DirectX::XMVector3Normalize(DirectX::XMVectorSubtract(
-						DirectX::XMLoadFloat3(&ray_far), DirectX::XMLoadFloat3(&ray_near)));
-					DirectX::XMFLOAT3 ray_dir{};
-					DirectX::XMStoreFloat3(&ray_dir, ray_dir_v);
-					ClosestAxisParam(p_camera->GetPosition(), ray_dir, origin, GizmoAxisDir(m_DragAxis), m_DragStartAxisT);
+				DirectX::XMFLOAT3 ray_dir{};
+				float axis_t{};
+				if (BuildMouseRayDirection(mouse, view_proj, viewport, ray_dir) &&
+					ClosestAxisParam(p_camera->GetPosition(), ray_dir, origin, GizmoAxisDir(m_HoverAxis), axis_t)) {
+					// 開始位置を取得できたときだけドラッグを始める.
+					m_DragStartPosition = origin;
+					m_DragStartAxisT = axis_t;
+					m_DragAxis = m_HoverAxis;
 				}
 			}
 		}
@@ -419,21 +430,15 @@ void LevelEditor::UpdateGizmo()
 			m_DragAxis = eGizmoAxis::None;
 		}
 		else {
-			DirectX::XMFLOAT3 ray_near{};
-			DirectX::XMFLOAT3 ray_far{};
-			if (BuildMouseRayEnds(mouse, view_proj, viewport, ray_near, ray_far)) {
-				DirectX::XMVECTOR ray_dir_v = DirectX::XMVector3Normalize(DirectX::XMVectorSubtract(
-					DirectX::XMLoadFloat3(&ray_far), DirectX::XMLoadFloat3(&ray_near)));
-				DirectX::XMFLOAT3 ray_dir{};
-				DirectX::XMStoreFloat3(&ray_dir, ray_dir_v);
-				const DirectX::XMFLOAT3 drag_dir = GizmoAxisDir(m_DragAxis);
-				float axis_t = 0.0f;
-				if (ClosestAxisParam(p_camera->GetPosition(), ray_dir, m_DragStartPosition, drag_dir, axis_t)) {
-					const float delta = axis_t - m_DragStartAxisT;
-					p_position->x = m_DragStartPosition.x + drag_dir.x * delta;
-					p_position->y = m_DragStartPosition.y + drag_dir.y * delta;
-					p_position->z = m_DragStartPosition.z + drag_dir.z * delta;
-				}
+			DirectX::XMFLOAT3 ray_dir{};
+			const DirectX::XMFLOAT3 drag_dir{ GizmoAxisDir(m_DragAxis) };
+			float axis_t{};
+			if (BuildMouseRayDirection(mouse, view_proj, viewport, ray_dir) &&
+				ClosestAxisParam(p_camera->GetPosition(), ray_dir, m_DragStartPosition, drag_dir, axis_t)) {
+				const float delta{ axis_t - m_DragStartAxisT };
+				p_position->x = m_DragStartPosition.x + drag_dir.x * delta;
+				p_position->y = m_DragStartPosition.y + drag_dir.y * delta;
+				p_position->z = m_DragStartPosition.z + drag_dir.z * delta;
 			}
 		}
 		m_HoverAxis = m_DragAxis;
