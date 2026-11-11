@@ -2858,47 +2858,22 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath, c
 		const std::string Extension = MyFilePath::GetExtension(TexPath);
 
 #if _DEBUG
-		bool cooked_enabled = false;
-		wchar_t cooked_dir[1024] = {};
-		{
-			char compare_flag[8] = {};
-			const DWORD flag_len = GetEnvironmentVariableA("SENZAN_TEXTURE_COOK_COMPARE", compare_flag, sizeof(compare_flag));
-			if (flag_len == 1 && compare_flag[0] == '1') {
-				const DWORD dir_len = GetEnvironmentVariableW(L"SENZAN_TEXTURE_COOK_DIR", cooked_dir, 1024);
-				if (dir_len > 0 && dir_len < 1024) {
-					bool is_abs = false;
-					if (dir_len >= 3) {
-						const wchar_t c0 = cooked_dir[0];
-						const wchar_t c1 = cooked_dir[1];
-						const wchar_t c2 = cooked_dir[2];
-						if (((c0 >= L'A' && c0 <= L'Z') || (c0 >= L'a' && c0 <= L'z')) && c1 == L':' && (c2 == L'\\' || c2 == L'/')) {
-							is_abs = true;
-						}
-						else if (c0 == L'\\' && c1 == L'\\') {
-							is_abs = true;
-						}
-					}
-					if (is_abs) {
-						cooked_enabled = true;
-					}
-				}
-			}
-		}
-		if (cooked_enabled) {
-			if (CookedTextureCache::TryLoad(wTexPath.c_str(), cooked_dir, decoded_metadata, decoded_image)) {
+		// 保存先の絶対パス判定はキャッシュ側で行う.
+		char compare_flag[8]{};
+		const DWORD flag_len = GetEnvironmentVariableA("SENZAN_TEXTURE_COOK_COMPARE", compare_flag, sizeof(compare_flag));
+		if (flag_len == 1 && compare_flag[0] == '1') {
+			wchar_t cooked_dir[1024]{};
+			const DWORD dir_len = GetEnvironmentVariableW(L"SENZAN_TEXTURE_COOK_DIR", cooked_dir, _countof(cooked_dir));
+			if (dir_len > 0 && dir_len < _countof(cooked_dir) &&
+				CookedTextureCache::TryLoad(wTexPath.c_str(), cooked_dir, decoded_metadata, decoded_image)) {
 				Result = S_OK;
 				cooked_cache_hit = 1;
 			}
-			else {
-				Result = m_LoadLambdaTable[Extension](wTexPath, &decoded_metadata, decoded_image);
-			}
 		}
-		else {
+#endif
+		if (FAILED(Result)) {
 			Result = m_LoadLambdaTable[Extension](wTexPath, &decoded_metadata, decoded_image);
 		}
-#else
-		Result = m_LoadLambdaTable[Extension](wTexPath, &decoded_metadata, decoded_image);
-#endif
 
 		if (FAILED(Result)) {
 			// テクスチャ1枚の欠損でアプリ全体をブロックしないよう、モーダル表示はせず
