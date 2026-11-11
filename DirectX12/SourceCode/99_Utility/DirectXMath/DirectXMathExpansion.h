@@ -5,7 +5,6 @@
 #include <cmath>
 #include <limits>
 #include <span>
-#include <numbers>
 
 namespace MathExpansion
 {

@@ -15,7 +15,7 @@ namespace MyMath {
     T Clamp(const T& Value, const T& Min, const T& Max);
 
     /**********************************************************
-    * @brief     : 値を絶対値の範囲に収める.
+    * @brief     : 符号付き数値を絶対値の範囲に収める.
     * @param[in] : Value  対象の値.
     * @param[in] : MaxAbs 絶対値の上限(0以上).
     * @return    : T      範囲内に収めた値.
@@ -27,7 +27,7 @@ namespace MyMath {
     * @brief        : 値を目標へ近づける.
     * @param[in,out]: Value  更新する値.
     * @param[in]    : Median 目標値.
-    * @param[in]    : Amount 変化量.
+    * @param[in]    : Amount 変化量. 負なら目標から離れる. 更新結果は型の範囲内とする.
     **********************************************************/
     template<typename T>
     void DecreaseToValue(T& Value, T Median, T Amount);

@@ -31,26 +31,27 @@ namespace MyMath {
         if constexpr (std::is_integral_v<T> && std::is_signed_v<T>)
         {
             using UnsignedT = std::make_unsigned_t<T>;
-            // 符号付きの極端な差でもオーバーフローしないよう、符号なしに変換してから減算する.
-            // 小さい型は整数昇格で減算がintに変わるため、結果もUnsignedTへ明示変換して比較する.
-            // 負の変化量は目標から離す旧挙動のまま扱う.
-            const bool bCanSnap = Amount >= static_cast<T>(0);
-            if (Value >= Median)
+            const bool decreasing = Value >= Median;
+            // 非負の変化量が目標に届くか、符号なしの差で調べる.
+            if (Amount >= 0)
             {
-                if (bCanSnap && static_cast<UnsignedT>(static_cast<UnsignedT>(Value) - static_cast<UnsignedT>(Median)) <= static_cast<UnsignedT>(Amount))
+                const auto upper = static_cast<UnsignedT>(decreasing ? Value : Median);
+                const auto lower = static_cast<UnsignedT>(decreasing ? Median : Value);
+                // 小さい整数型は減算時に昇格するので元の幅に戻す.
+                const auto distance = static_cast<UnsignedT>(upper - lower);
+                if (distance <= static_cast<UnsignedT>(Amount))
                 {
                     Value = Median;
                     return;
                 }
+            }
+
+            if (decreasing)
+            {
                 Value -= Amount;
             }
             else
             {
-                if (bCanSnap && static_cast<UnsignedT>(static_cast<UnsignedT>(Median) - static_cast<UnsignedT>(Value)) <= static_cast<UnsignedT>(Amount))
-                {
-                    Value = Median;
-                    return;
-                }
                 Value += Amount;
             }
         }
