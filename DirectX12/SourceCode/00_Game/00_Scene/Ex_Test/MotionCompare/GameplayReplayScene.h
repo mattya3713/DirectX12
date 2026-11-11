@@ -3259,16 +3259,20 @@ private:
 	{
 		DirectX12* p_dx = ServiceLocator::Get<DirectX12>();
 		if (!p_dx) { throw std::runtime_error("DirectX service missing"); }
+		const auto device{ p_dx->GetDevice() };
+		if (!device) { throw std::runtime_error("DirectX device missing"); }
+		ID3D12Resource* p_back_buffer{ p_dx->GetBackBuffer(p_dx->GetFrameIndex()) };
+		if (!p_back_buffer) { throw std::runtime_error("Capture backbuffer missing"); }
 		// 別キューの読み出しは描画完了後に行う.
 		p_dx->WaitForGPU();
 		D3D12_COMMAND_QUEUE_DESC desc{};
 		desc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
 		MyComPtr<ID3D12CommandQueue> queue;
-		if (FAILED(p_dx->GetDevice()->CreateCommandQueue(&desc, IID_PPV_ARGS(queue.ReleaseAndGetAddressOf())))) {
+		if (FAILED(device->CreateCommandQueue(&desc, IID_PPV_ARGS(queue.ReleaseAndGetAddressOf())))) {
 			throw std::runtime_error("Capture queue creation failed");
 		}
 		DirectX::ScratchImage image;
-		if (FAILED(DirectX::CaptureTexture(queue.Get(), p_dx->GetBackBuffer(p_dx->GetFrameIndex()), false,
+		if (FAILED(DirectX::CaptureTexture(queue.Get(), p_back_buffer, false,
 			image, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_PRESENT))) {
 			throw std::runtime_error("Backbuffer capture failed");
 		}
