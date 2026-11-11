@@ -1,6 +1,7 @@
 ﻿#include "DebugGrid.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <d3dcompiler.h>
 #include <vector>
 
@@ -12,6 +13,10 @@
 
 namespace
 {
+constexpr UINT CONSTANT_SLOT_SIZE = D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT;
+constexpr UINT DRAW_PASS_COUNT = 2; // 通常描画とエディター描画.
+static_assert(sizeof(DirectX::XMMATRIX) <= CONSTANT_SLOT_SIZE);
+
 struct GridVertex
 {
 	DirectX::XMFLOAT3 Position;
@@ -34,7 +39,7 @@ DebugGrid::DebugGrid(DirectX12& Dx12)
 	CreatePipeline();
 	CreateGridVertices();
 
-	const UINT constant_buffer_size = (sizeof(DirectX::XMMATRIX) + 255u) & ~255u;
+	const UINT constant_buffer_size = CONSTANT_SLOT_SIZE * DirectX12::FrameBufferCount * DRAW_PASS_COUNT;
 	const D3D12_HEAP_PROPERTIES upload_heap_properties = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_UPLOAD);
 	const D3D12_RESOURCE_DESC constant_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(constant_buffer_size);
 	MyAssert::IsFailed(_T("DebugGridの定数バッファ作成"), &ID3D12Device::CreateCommittedResource,
@@ -44,7 +49,11 @@ DebugGrid::DebugGrid(DirectX12& Dx12)
 	MyAssert::IsFailed(_T("DebugGridの定数バッファをマップ"), &ID3D12Resource::Map,
 		m_pConstantBuffer.Get(), 0, nullptr, reinterpret_cast<void**>(&m_pMappedConstantBuffer));
 	if (m_pMappedConstantBuffer != nullptr) {
-		*m_pMappedConstantBuffer = DirectX::XMMatrixIdentity();
+		for (UINT slot = 0; slot < DirectX12::FrameBufferCount * DRAW_PASS_COUNT; ++slot) {
+			auto* p_matrix = reinterpret_cast<DirectX::XMMATRIX*>(
+				reinterpret_cast<std::byte*>(m_pMappedConstantBuffer) + slot * CONSTANT_SLOT_SIZE);
+			*p_matrix = DirectX::XMMatrixIdentity();
+		}
 	}
 }
 
@@ -65,15 +74,19 @@ void DebugGrid::Draw()
 	if (p_active_camera == nullptr || m_pMappedConstantBuffer == nullptr) {
 		return;
 	}
-	// 単一バッファのため前フレームのGPU参照との同期は未確認.
-	*m_pMappedConstantBuffer = DirectX::XMMatrixTranslation(0.0f, 0.0f, m_OffsetZ) * p_active_camera->GetViewProjMatrix();
+	// BeginDrawで再利用を待ったフレームと描画パスの領域へ書き込む.
+	const UINT slot = m_Dx12.GetFrameIndex() * DRAW_PASS_COUNT + (m_Dx12.IsDrawingEditorPass() ? 1u : 0u);
+	const UINT offset = slot * CONSTANT_SLOT_SIZE;
+	auto* p_matrix = reinterpret_cast<DirectX::XMMATRIX*>(
+		reinterpret_cast<std::byte*>(m_pMappedConstantBuffer) + offset);
+	*p_matrix = DirectX::XMMatrixTranslation(0.0f, 0.0f, m_OffsetZ) * p_active_camera->GetViewProjMatrix();
 
 	ID3D12GraphicsCommandList* p_command_list = m_Dx12.GetCommandList().Get();
 	p_command_list->SetGraphicsRootSignature(m_pRootSignature.Get());
 	p_command_list->SetPipelineState(m_pPipelineState.Get());
 	p_command_list->IASetVertexBuffers(0, 1, &m_VertexBufferView);
 	p_command_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
-	p_command_list->SetGraphicsRootConstantBufferView(0, m_pConstantBuffer->GetGPUVirtualAddress());
+	p_command_list->SetGraphicsRootConstantBufferView(0, m_pConstantBuffer->GetGPUVirtualAddress() + offset);
 	p_command_list->DrawInstanced(m_VertexCount, 1, 0, 0);
 }
 
