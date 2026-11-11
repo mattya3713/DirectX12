@@ -12,6 +12,7 @@
 #include <cstring>
 #include <cstdio>
 #include <limits>
+#include <new>
 #include <windows.h>
 #include <psapi.h>
 
@@ -751,18 +752,28 @@ void Profiler::DrawImGui()
 	ImGui::End();
 }
 
-// ===== ScopedTimer =====
-Profiler::ScopedTimer::ScopedTimer(const char* pLabel)
+// CPU計測を開始.
+Profiler::ScopedTimer::ScopedTimer(const char* pLabel) noexcept
 	: m_pLabel { pLabel }
 	, m_Start  { std::chrono::steady_clock::now() }
 {
 }
 
-Profiler::ScopedTimer::~ScopedTimer()
+// CPU計測の終了時に結果を記録.
+Profiler::ScopedTimer::~ScopedTimer() noexcept
 {
-	const auto end = std::chrono::steady_clock::now();
-	const float milliseconds = std::chrono::duration<float, std::milli>(end - m_Start).count();
-	Instance().RecordCpuMilliseconds(m_pLabel, milliseconds);
+	if (!m_pLabel) { return; }
+
+	const auto end{ std::chrono::steady_clock::now() };
+	const float milliseconds{ std::chrono::duration<float, std::milli>(end - m_Start).count() };
+	try
+	{
+		Instance().RecordCpuMilliseconds(m_pLabel, milliseconds);
+	}
+	catch (const std::bad_alloc&)
+	{
+		// 計測結果を保存できない場合は、このサンプルを欠測とする.
+	}
 }
 
 Profiler::TraceScope::TraceScope(eTraceStage Stage) noexcept

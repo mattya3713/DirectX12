@@ -25,8 +25,9 @@ public:
 	class ScopedTimer final
 	{
 	public:
-		explicit ScopedTimer(const char* pLabel);
-		~ScopedTimer();
+		explicit ScopedTimer(const char* pLabel) noexcept;
+		// 記録に必要なメモリを確保できない場合は欠測とする.
+		~ScopedTimer() noexcept;
 
 		ScopedTimer(const ScopedTimer&)            = delete;
 		ScopedTimer& operator=(const ScopedTimer&) = delete;
