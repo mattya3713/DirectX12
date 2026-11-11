@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstdint>
 #include <d3d12.h>
 #include <vector>
 
@@ -32,6 +33,7 @@ public:
 	// 逆再生中の画を履歴へ混ぜない.
 	void Capture();
 
+	// 保存と再生の位置を初期化する.
 	void ResetHistory() noexcept
 	{
 		m_WriteIndex = 0;
@@ -39,9 +41,9 @@ public:
 		m_PlayIndex = 0;
 		m_FramesShown = 0;
 		m_State = RewindState::Capture;
-		m_Finished = false;
 		m_IsCaptureEnabled = true;
 	}
+	// 保存の有効状態を設定する.
 	void SetCaptureEnabled(bool Enabled) noexcept { m_IsCaptureEnabled = Enabled; }
 
 	// 巻き戻り逆再生を開始する(保存フレームが無い場合はfalseで何もしない).
@@ -51,13 +53,14 @@ public:
 	void DrawPlaybackFrame();
 
 	// 巻き戻り逆再生中か(呼び出し側は通常のシーン描画を止める).
-	bool IsActive() const noexcept { return m_State == RewindState::Playing && !m_Finished; }
+	bool IsActive() const noexcept { return m_State == RewindState::Playing; }
 
 private:
-	enum class RewindState
+	enum class RewindState : uint8_t
 	{
-		Capture, // 毎フレーム保存中(通常プレイ).
-		Playing  // 逆再生中.
+		Capture = 0, // 毎フレーム保存中(通常プレイ).
+		Playing,     // 逆再生中.
+		_MAX
 	};
 
 	// 指定したリング位置のテクスチャを作る.
@@ -85,6 +88,5 @@ private:
 	UINT	m_PlayIndex;	// 逆再生中の再生位置(リングインデックス).
 	UINT	m_FramesShown;	// 再生で消費した保存フレーム数.
 	RewindState m_State; // 保存・再生状態.
-	bool	m_Finished; // 保存範囲を遡り終えたか.
 	bool m_IsCaptureEnabled; // 保存の有効状態.
 };

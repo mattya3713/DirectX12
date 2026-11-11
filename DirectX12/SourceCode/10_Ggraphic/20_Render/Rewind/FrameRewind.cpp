@@ -29,7 +29,6 @@ FrameRewind::FrameRewind(DirectX12& Dx12)
 	, m_PlayIndex         { 0 }
 	, m_FramesShown       { 0 }
 	, m_State             { RewindState::Capture }
-	, m_Finished          { false }
 	, m_IsCaptureEnabled  { true }
 {
 }
@@ -271,7 +270,6 @@ bool FrameRewind::StartPlayback()
 	if (m_ValidCount == 0 || !m_pPipelineState.Get()) { return false; }
 
 	m_State       = RewindState::Playing;
-	m_Finished    = false;
 	m_PlayIndex   = (m_WriteIndex + REWIND_FRAME_COUNT - 1) % REWIND_FRAME_COUNT; // 最新フレームから.
 	m_FramesShown = 0;
 
@@ -296,7 +294,7 @@ void FrameRewind::DrawPlaybackFrame()
 	srv_gpu.ptr += static_cast<UINT64>(DirectX12::FrameBufferCount + m_PlayIndex) * m_SrvDescriptorSize;
 	cmd_list->SetGraphicsRootDescriptorTable(0, srv_gpu);
 
-	// OM/ビューポートはBeginDraw()が設定した現在のレンダーターゲット(バックバッファ)を使う.
+	// BeginDraw()が設定した描画先へ出す(DebugのGame View表示時はシーンカラー).
 	cmd_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	cmd_list->DrawInstanced(3, 1, 0, 0);
 
@@ -307,7 +305,6 @@ void FrameRewind::DrawPlaybackFrame()
 	if (m_FramesShown >= m_ValidCount)
 	{
 		// 保存範囲を遡り終えたら、次フレームから通常フロー(LOSE表示)へ復帰する.
-		m_Finished = true;
-		m_State    = RewindState::Capture;
+		m_State = RewindState::Capture;
 	}
 }
