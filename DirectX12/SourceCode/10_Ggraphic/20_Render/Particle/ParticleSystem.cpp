@@ -547,33 +547,43 @@ void ParticleSystem::SetLegacyFinisherTextures(ID3D12Resource* pLaser, ID3D12Res
 	m_pLegacyFinisherParticle = pParticle;
 }
 
+// 必殺技の素材を確認し、光線、リング、粒子の順に描画する.
 void ParticleSystem::DrawLegacyFinisherEffects(SpriteRenderer& Renderer, const DirectX::XMFLOAT3& CameraRight,
 	const DirectX::XMFLOAT3& CameraUp, bool RingsEnabled)
 {
-	if (!m_LegacyFinisherEffects.IsActive()) { return; }
-	const LegacyFinisherEffects::Texture materials[3] = {
-		LegacyFinisherEffects::Texture::Laser, LegacyFinisherEffects::Texture::Aurora, LegacyFinisherEffects::Texture::Particle
+	using Texture = LegacyFinisherEffects::Texture;
+	struct Batch
+	{
+		Texture Material;
+		ID3D12Resource* pTexture;
+		std::size_t VertexCount;
 	};
-	ID3D12Resource* textures[3] = { m_pLegacyFinisherLaser, m_pLegacyFinisherAurora, m_pLegacyFinisherParticle };
-	for (std::size_t i = 0; i < 3; ++i) {
-		if (!RingsEnabled && materials[i] == LegacyFinisherEffects::Texture::Aurora) { continue; }
-		if (m_LegacyFinisherEffects.CountQuads(materials[i]) != 0 && !textures[i]) {
+	Batch batches[] = {
+		{ Texture::Laser,    m_pLegacyFinisherLaser,    0 },
+		{ Texture::Aurora,   m_pLegacyFinisherAurora,   0 },
+		{ Texture::Particle, m_pLegacyFinisherParticle, 0 }
+	};
+
+	// 描画前に全素材のテクスチャを確認する.
+	for (Batch& batch : batches) {
+		if (!RingsEnabled && batch.Material == Texture::Aurora) { continue; }
+		batch.VertexCount = m_LegacyFinisherEffects.CountQuads(batch.Material) * 4;
+		if (batch.VertexCount != 0 && !batch.pTexture) {
 			throw std::runtime_error("Legacy finisher effect texture is unavailable.");
 		}
 	}
-	for (std::size_t i = 0; i < 3; ++i) {
-		if (!RingsEnabled && materials[i] == LegacyFinisherEffects::Texture::Aurora) { continue; }
-		const std::size_t expected_vertices = m_LegacyFinisherEffects.CountQuads(materials[i]) * 4;
-		const std::size_t vertex_count = m_LegacyFinisherEffects.WriteQuads(materials[i],
+
+	for (const Batch& batch : batches) {
+		if (batch.VertexCount == 0) { continue; }
+		const std::size_t vertex_count = m_LegacyFinisherEffects.WriteQuads(batch.Material,
 			m_LegacyFinisherPositions, m_LegacyFinisherUvs, m_LegacyFinisherColors, CameraRight, CameraUp);
-		if (vertex_count != expected_vertices) {
+		if (vertex_count != batch.VertexCount) {
 			throw std::runtime_error("Legacy finisher effect geometry is incomplete.");
 		}
-		if (vertex_count == 0) { continue; }
 		if (vertex_count > m_LegacyFinisherPositions.size()) {
 			throw std::runtime_error("Legacy finisher effect scratch capacity exceeded.");
 		}
-		if (!Renderer.DrawEffectQuads(textures[i],
+		if (!Renderer.DrawEffectQuads(batch.pTexture,
 			std::span<const DirectX::XMFLOAT3>(m_LegacyFinisherPositions).first(vertex_count),
 			std::span<const DirectX::XMFLOAT2>(m_LegacyFinisherUvs).first(vertex_count),
 			std::span<const DirectX::XMFLOAT4>(m_LegacyFinisherColors).first(vertex_count), true)) {
