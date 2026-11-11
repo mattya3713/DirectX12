@@ -75,12 +75,11 @@ namespace {
 
 // 初期化.
 MotionCompareScene::MotionCompareScene(bool Sequence)
-	: m_pMmdlRenderer                 {}
+	: m_spMmdlRenderer                {}
 	, m_upBaselineActor               {}
 	, m_upCandidateActor              {}
 	, m_upDebugGrid                   {}
-	, m_BaselineOptions               {}
-	, m_CandidateOptions              {}
+	, m_CompareOptions                {}
 	, m_BaselineClip                  { "player_run" }
 	, m_CandidateClip                 { "player_run_speed8_stride_v4" }
 	, m_LoadError                     {}
@@ -91,11 +90,11 @@ MotionCompareScene::MotionCompareScene(bool Sequence)
 	, m_Travel                        { 0.0f }
 	, m_MoveSpeed                     { 8.0f }
 	, m_GaitReferenceSpeed            { 8.0f }
-	, m_LinkGaitSpeed                 { true }
-	, m_MotionMatching                { false }
-	, m_FootIKEnabled                 { false }
-	, m_ShowFootMarkers               { true }
-	, m_Paused                        { false }
+	, m_IsLinkGaitSpeed               { true }
+	, m_IsMotionMatching              { false }
+	, m_IsFootIKEnabled               { false }
+	, m_IsShowFootMarkers             { true }
+	, m_IsPaused                      { false }
 	, m_FootSamples                   { 0 }
 	, m_LockedSamples                 {}
 	, m_MaxAnchorError                {}
@@ -105,24 +104,24 @@ MotionCompareScene::MotionCompareScene(bool Sequence)
 	, m_ProbeCaptureStride            { 1 }
 	, m_ProbeWarmupFrames             { 2 }
 	, m_ProbeStepSeconds              { 1.0f / 30.0f }
-	, m_ProbeRequested                { false }
-	, m_ProbeEnabled                  { false }
-	, m_ProbeFinished                 { false }
-	, m_ProbeMatchingInitialized      { false }
-	, m_ProbeOneShot                  { false }
-	, m_ProbeRendered                 { false }
-	, m_SequenceEnabled               { Sequence }
-	, m_SequenceSamplePoses           { false }
-	, m_SequencePaused                { false }
+	, m_IsProbeRequested              { false }
+	, m_IsProbeEnabled                { false }
+	, m_IsProbeFinished               { false }
+	, m_IsProbeMatchingInitialized    { false }
+	, m_IsProbeOneShot                { false }
+	, m_IsProbeRendered               { false }
+	, m_IsSequenceEnabled             { Sequence }
+	, m_IsSequenceSamplePoses         { false }
+	, m_IsSequencePaused              { false }
 	, m_SequenceIndex                 { 0 }
 	, m_SequenceSeconds               { 0.0f }
-	, m_SequenceAtEnd                 { false }
+	, m_IsSequenceAtEnd               { false }
 	, m_SequenceCycles                { 0 }
 	, m_SequenceClips                 {}
 	, m_ReviewClips                   {}
-	, m_DeadBlendRightEnabled         { false }
-	, m_DeadBlendProbe                { false }
-	, m_DeadBlendBaseline             { false }
+	, m_IsDeadBlendRightEnabled       { false }
+	, m_IsDeadBlendProbe              { false }
+	, m_IsDeadBlendBaseline           { false }
 	, m_DeadBlendBaseSpeed            { 0.0f }
 {
 }
@@ -132,7 +131,7 @@ MotionCompareScene::~MotionCompareScene()
 {
 	// 描画キューがシーンのバッファを参照し終えるまで解放しない.
 	if (DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>()) { p_dx12->WaitForGPU(); }
-	if (m_ProbeEnabled) { GameTime::SetDebugFixedDeltaTime(0.0f); }
+	if (m_IsProbeEnabled) { GameTime::SetDebugFixedDeltaTime(0.0f); }
 }
 
 // 初期化.
@@ -156,20 +155,20 @@ void MotionCompareScene::Create()
 		p_camera_manager->SetActive("MotionCompare");
 	}
 
-	m_pMmdlRenderer = std::make_shared<MmdlRenderer>(*p_dx12);
+	m_spMmdlRenderer = std::make_shared<MmdlRenderer>(*p_dx12);
 	m_upDebugGrid = std::make_unique<DebugGrid>(*p_dx12);
 	try {
 		const std::string probe_path = ReadProbeEnvironment("SENZAN_MOTION_PROBE");
 		if (!probe_path.empty()) {
-			m_ProbeRequested = true;
+			m_IsProbeRequested = true;
 			m_ProbeDirectory = probe_path;
 			std::filesystem::create_directories(m_ProbeDirectory);
-			m_ProbeEnabled = true;
-			m_SequenceSamplePoses = m_SequenceEnabled && ReadProbeEnvironment("SENZAN_SEQUENCE_SAMPLE_POSES") == "1";
+			m_IsProbeEnabled = true;
+			m_IsSequenceSamplePoses = m_IsSequenceEnabled && ReadProbeEnvironment("SENZAN_SEQUENCE_SAMPLE_POSES") == "1";
 			m_MoveSpeed = 0.0f;
-			m_FootIKEnabled = false;
-			m_ShowFootMarkers = false;
-			m_Paused = true;
+			m_IsFootIKEnabled = false;
+			m_IsShowFootMarkers = false;
+			m_IsPaused = true;
 			GameTime::SetDebugFixedDeltaTime(m_ProbeStepSeconds);
 			ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_ViewportsEnable;
 			ImGui::GetIO().IniFilename = nullptr;
@@ -182,8 +181,8 @@ void MotionCompareScene::Create()
 			const std::string foot_ik = ReadProbeEnvironment("SENZAN_MOTION_FOOT_IK");
 			if (!baseline.empty()) { m_BaselineClip = baseline; }
 			if (!candidate.empty()) { m_CandidateClip = candidate; }
-			if (!frame_count.empty()) { m_ProbeFrameCount = std::clamp(std::stoul(frame_count), 1ul, m_SequenceEnabled ? 30000ul : 600ul); }
-			if (m_SequenceEnabled && !capture_stride.empty()) { m_ProbeCaptureStride = std::clamp(std::stoul(capture_stride), 1ul, 300ul); }
+			if (!frame_count.empty()) { m_ProbeFrameCount = std::clamp(std::stoul(frame_count), 1ul, m_IsSequenceEnabled ? 30000ul : 600ul); }
+			if (m_IsSequenceEnabled && !capture_stride.empty()) { m_ProbeCaptureStride = std::clamp(std::stoul(capture_stride), 1ul, 300ul); }
 			if (!view_yaw.empty()) {
 				m_ViewYawDegrees = std::stof(view_yaw);
 				if (!std::isfinite(m_ViewYawDegrees)) { throw std::runtime_error("Invalid probe view angle"); }
@@ -196,28 +195,28 @@ void MotionCompareScene::Create()
 				if (!std::isfinite(m_GaitReferenceSpeed) || m_GaitReferenceSpeed <= 0.0f) {
 					throw std::runtime_error("Invalid probe gait reference");
 				}
-				m_LinkGaitSpeed = m_MoveSpeed > 0.0f;
+				m_IsLinkGaitSpeed = m_MoveSpeed > 0.0f;
 			}
-			m_FootIKEnabled = foot_ik == "1";
-			m_ProbeOneShot = ReadProbeEnvironment("SENZAN_MOTION_ONE_SHOT") == "1";
-			m_Paused = m_MoveSpeed <= 0.0f && !m_ProbeOneShot;
-			m_MotionMatching = ReadProbeEnvironment("SENZAN_MOTION_MATCHING") == "1";
-			m_DeadBlendProbe = ReadProbeEnvironment("SENZAN_DEAD_BLEND_PROBE") == "1";
-			m_DeadBlendBaseline = ReadProbeEnvironment("SENZAN_DEAD_BLEND_BASELINE") == "1";
-			if (m_DeadBlendProbe && m_DeadBlendBaseline) { throw std::runtime_error("Dead blend probe and baseline are exclusive"); }
-			if ((m_DeadBlendProbe || m_DeadBlendBaseline) && (m_SequenceEnabled || m_MotionMatching)) {
+			m_IsFootIKEnabled = foot_ik == "1";
+			m_IsProbeOneShot = ReadProbeEnvironment("SENZAN_MOTION_ONE_SHOT") == "1";
+			m_IsPaused = m_MoveSpeed <= 0.0f && !m_IsProbeOneShot;
+			m_IsMotionMatching = ReadProbeEnvironment("SENZAN_MOTION_MATCHING") == "1";
+			m_IsDeadBlendProbe = ReadProbeEnvironment("SENZAN_DEAD_BLEND_PROBE") == "1";
+			m_IsDeadBlendBaseline = ReadProbeEnvironment("SENZAN_DEAD_BLEND_BASELINE") == "1";
+			if (m_IsDeadBlendProbe && m_IsDeadBlendBaseline) { throw std::runtime_error("Dead blend probe and baseline are exclusive"); }
+			if ((m_IsDeadBlendProbe || m_IsDeadBlendBaseline) && (m_IsSequenceEnabled || m_IsMotionMatching)) {
 				throw std::runtime_error("Dead blend probe requires non-sequence non-motion-matching");
 			}
-			if (m_DeadBlendProbe || m_DeadBlendBaseline) {
+			if (m_IsDeadBlendProbe || m_IsDeadBlendBaseline) {
 				// 比較用に両者を同じRunから始め、右だけ切替対象にする.
 				m_BaselineClip = "player_run_speed8_stride_v4";
 				m_CandidateClip = "player_run_speed8_stride_v4";
-				m_FootIKEnabled = false;
-				m_Paused = false;
+				m_IsFootIKEnabled = false;
+				m_IsPaused = false;
 				m_PlaybackSpeed = 1.0f;
-				m_LinkGaitSpeed = false;
+				m_IsLinkGaitSpeed = false;
 				m_DeadBlendBaseSpeed = m_MoveSpeed;
-				m_DeadBlendRightEnabled = m_DeadBlendProbe;
+				m_IsDeadBlendRightEnabled = m_IsDeadBlendProbe;
 				{
 					std::ofstream output = OpenProbeOutput(m_ProbeDirectory / "dead_blend.csv");
 					output
@@ -233,10 +232,10 @@ void MotionCompareScene::Create()
 			}
 		}
 		const std::filesystem::path player_path{ "Data/Model/mmdl/mskin/player.mskn" };
-		m_upBaselineActor = std::make_unique<MmdlActor>(player_path, *m_pMmdlRenderer);
-		m_upCandidateActor = std::make_unique<MmdlActor>(player_path, *m_pMmdlRenderer);
+		m_upBaselineActor = std::make_unique<MmdlActor>(player_path, *m_spMmdlRenderer);
+		m_upCandidateActor = std::make_unique<MmdlActor>(player_path, *m_spMmdlRenderer);
 		const float local_height = m_upBaselineActor->GetLocalHeight();
-		const float scale = m_ProbeEnabled ? 1.36f
+		const float scale = m_IsProbeEnabled ? 1.36f
 			: (local_height > 0.0001f ? std::clamp(2.0f / local_height, 0.1f, 100.0f) : 1.0f);
 		m_ActorScale = scale;
 		const DirectX::XMMATRIX model_scale = DirectX::XMMatrixScaling(scale, scale, scale);
@@ -277,30 +276,29 @@ void MotionCompareScene::Create()
 				clip.Name == "dual_sword_ue_hit_fk_v1" ||
 				clip.Name == "dual_sword_ue_special_combo5_fk_v1";
 			// 自動比較で明示した試験クリップだけは読めるようにしておく.
-			const bool probe_clip = m_ProbeEnabled &&
+			const bool probe_clip = m_IsProbeEnabled &&
 				(clip.Name == m_BaselineClip || clip.Name == m_CandidateClip);
 			const bool pack_clip = std::find(m_SequenceClips.begin(), m_SequenceClips.end(), clip.Name) != m_SequenceClips.end();
 			if (clip.Name == "player_run" || clip.Name == "player_run_speed8_stride_v4" ||
 				combat_clip || adopted_clip || pack_clip || probe_clip) {
-				m_BaselineOptions.push_back(clip.Name);
-				m_CandidateOptions.push_back(clip.Name);
+				m_CompareOptions.push_back(clip.Name);
 			}
 		}
-		if (m_BaselineOptions.empty() || m_CandidateOptions.empty()) {
+		if (m_CompareOptions.empty()) {
 			throw std::runtime_error("比較用の移動クリップが見つかりません.");
 		}
-		if (std::find(m_BaselineOptions.begin(), m_BaselineOptions.end(), m_BaselineClip) == m_BaselineOptions.end()) {
-			if (m_ProbeEnabled) { throw std::runtime_error("Unknown baseline clip: " + m_BaselineClip); }
-			m_BaselineClip = m_BaselineOptions.front();
+		if (std::find(m_CompareOptions.begin(), m_CompareOptions.end(), m_BaselineClip) == m_CompareOptions.end()) {
+			if (m_IsProbeEnabled) { throw std::runtime_error("Unknown baseline clip: " + m_BaselineClip); }
+			m_BaselineClip = m_CompareOptions.front();
 		}
-		if (std::find(m_CandidateOptions.begin(), m_CandidateOptions.end(), m_CandidateClip) == m_CandidateOptions.end()) {
-			if (m_ProbeEnabled) { throw std::runtime_error("Unknown candidate clip: " + m_CandidateClip); }
-			m_CandidateClip = m_CandidateOptions.front();
+		if (std::find(m_CompareOptions.begin(), m_CompareOptions.end(), m_CandidateClip) == m_CompareOptions.end()) {
+			if (m_IsProbeEnabled) { throw std::runtime_error("Unknown candidate clip: " + m_CandidateClip); }
+			m_CandidateClip = m_CompareOptions.front();
 		}
 		RestartClips();
 		if (m_upBaselineActor) { m_upBaselineActor->SetDeadBlendingEnabled(false); }
-		if (m_upCandidateActor) { m_upCandidateActor->SetDeadBlendingEnabled(m_DeadBlendRightEnabled); }
-		if (m_SequenceEnabled) {
+		if (m_upCandidateActor) { m_upCandidateActor->SetDeadBlendingEnabled(m_IsDeadBlendRightEnabled); }
+		if (m_IsSequenceEnabled) {
 			if (m_SequenceClips.empty()) { m_SequenceClips = {
 				"dual_sword_ue_idle_fk_v1",
 				"dual_sword_ue_run_fk_v1", "dual_sword_ue_run_bw_sync_v1",
@@ -313,16 +311,16 @@ void MotionCompareScene::Create()
 				"dual_sword_ue_special_combo5_fk_v1"
 			}; }
 			for (const std::string& name : m_SequenceClips) {
-				if (std::find(m_CandidateOptions.begin(), m_CandidateOptions.end(), name) == m_CandidateOptions.end()) {
+				if (std::find(m_CompareOptions.begin(), m_CompareOptions.end(), name) == m_CompareOptions.end()) {
 					throw std::runtime_error("Missing sequence clip: " + name);
 				}
 			}
 			m_MoveSpeed = 0.0f;
-			m_ShowFootMarkers = false;
-			m_FootIKEnabled = false;
-			m_LinkGaitSpeed = false;
+			m_IsShowFootMarkers = false;
+			m_IsFootIKEnabled = false;
+			m_IsLinkGaitSpeed = false;
 			m_PlaybackSpeed = 1.0f;
-			if (m_ProbeEnabled) {
+			if (m_IsProbeEnabled) {
 				{
 					std::ofstream output = OpenProbeOutput(m_ProbeDirectory / "sequence.csv");
 					output << "frame,index,clip,time,duration,cycles\n";
@@ -342,13 +340,91 @@ void MotionCompareScene::Create()
 	}
 }
 
+// 更新.
+void MotionCompareScene::Update()
+{
+	try {
+		if (m_IsProbeFinished) { return; }
+		// 描画済みフレームを保存してから、次の姿勢へ進める.
+		CaptureProbeFrame();
+		if (m_IsProbeFinished) { return; }
+		const bool hold_probe_start = m_IsProbeEnabled && m_ProbeFrameIndex == 0;
+		if (!hold_probe_start) { UpdateDeadBlendProbeTransitions(); }
+		if (!m_IsProbeEnabled && Input::IsKeyDown(VK_F1)) {
+			if (SceneManager* p_scene_manager = ServiceLocator::Get<SceneManager>()) {
+				p_scene_manager->LoadScene(SceneManager::eList::MainScene);
+				return;
+			}
+		}
+		DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+		if (!p_dx12) { return; }
+		if (!m_IsProbeEnabled) {
+			if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
+				p_camera_manager->Update();
+			}
+		}
+		if ((!m_IsProbeEnabled && !m_IsSequenceEnabled) || (m_IsSequenceEnabled && !m_LoadError.empty())) { DrawControls(); }
+		// 移動量に合わせてカメラを追従させる.
+		if (m_IsProbeEnabled) {
+			if (hold_probe_start) { m_Travel = 0.0f; }
+			else if (m_IsDeadBlendProbe || m_IsDeadBlendBaseline) { m_Travel += m_MoveSpeed * m_ProbeStepSeconds; }
+			else { m_Travel = m_MoveSpeed * static_cast<float>(m_ProbeFrameIndex) * m_ProbeStepSeconds; }
+		}
+		else { m_Travel += m_MoveSpeed * GameTime::GetDeltaTime(); }
+		UpdateCamera();
+		if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
+			if (CameraBase* p_camera = p_camera_manager->GetActive()) {
+				p_dx12->SetCamera(p_camera->GetViewMatrix(), p_camera->GetProjMatrix(), p_camera->GetPosition());
+			}
+		}
+		p_dx12->Update();
+		const float scale = m_ActorScale;
+		const DirectX::XMMATRIX model_scale = DirectX::XMMatrixScaling(scale, scale, scale);
+		if (m_IsSequenceEnabled && m_upCandidateActor && m_LoadError.empty()) {
+			UpdateSequencePose(model_scale);
+			return;
+		}
+		UpdateComparePoses(model_scale, hold_probe_start);
+	}
+	catch (const std::exception& error) { FailProbe(error.what()); }
+}
+
+// 後更新.
+void MotionCompareScene::LateUpdate()
+{
+}
+
+// 描画.
+void MotionCompareScene::Draw()
+{
+	if (m_IsProbeFinished) { return; }
+	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+	if (!p_dx12 || !m_spMmdlRenderer) { return; }
+	if (m_upDebugGrid) {
+		m_upDebugGrid->SetOffsetZ(-std::round(m_Travel));
+		m_upDebugGrid->Draw();
+	}
+	m_spMmdlRenderer->BindMainPipeline();
+	p_dx12->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	if (m_upBaselineActor && !m_IsSequenceEnabled) { m_upBaselineActor->Draw(); }
+	if (m_upCandidateActor) { m_upCandidateActor->Draw(); }
+	if (m_IsShowFootMarkers) {
+		if (m_upBaselineActor) { m_upBaselineActor->DrawFootIKDebug(); }
+		if (m_upCandidateActor) { m_upCandidateActor->DrawFootIKDebug(); }
+		if (DebugColliderRenderer* p_debug_renderer = ServiceLocator::Get<DebugColliderRenderer>()) {
+			p_debug_renderer->Draw();
+		}
+	}
+	m_IsProbeRendered = true;
+}
+
 // 撮影の失敗を記録する.
 void MotionCompareScene::FailProbe(const char* Message) noexcept
 {
 	try { m_LoadError = Message; }
 	catch (...) {}
-	if (!m_ProbeRequested) { return; }
-	m_ProbeFinished = true;
+	if (!m_IsProbeRequested) { return; }
+	m_IsProbeFinished = true;
 	try { WriteProbeText(m_ProbeDirectory / "result.txt", std::string{ "failed: " } + Message + "\n"); }
 	catch (...) { std::fprintf(stderr, "Motion probe failure result could not be saved\n"); }
 	PostQuitMessage(1);
@@ -357,18 +433,18 @@ void MotionCompareScene::FailProbe(const char* Message) noexcept
 // 撮影結果を保存する.
 void MotionCompareScene::CaptureProbeFrame()
 {
-	if (!m_ProbeEnabled || !m_ProbeRendered || !m_LoadError.empty()) { return; }
+	if (!m_IsProbeEnabled || !m_IsProbeRendered || !m_LoadError.empty()) { return; }
 	// Game Viewの描画先が初期サイズに揃うまで、先頭姿勢を保持する.
 	if (m_ProbeWarmupFrames > 0) {
 		--m_ProbeWarmupFrames;
-		m_ProbeRendered = false;
+		m_IsProbeRendered = false;
 		return;
 	}
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 	if (!p_dx12) { return; }
 	try {
 		const bool save_image = m_ProbeFrameIndex % m_ProbeCaptureStride == 0 ||
-			(m_SequenceEnabled && (m_SequenceAtEnd || m_SequenceSeconds <= m_ProbeStepSeconds || m_SequenceCycles > 0));
+			(m_IsSequenceEnabled && (m_IsSequenceAtEnd || m_SequenceSeconds <= m_ProbeStepSeconds || m_SequenceCycles > 0));
 		if (save_image) {
 			// 描画済みバックバッファを別キューで読む前に、描画キューを完了させる.
 			p_dx12->WaitForGPU();
@@ -391,7 +467,7 @@ void MotionCompareScene::CaptureProbeFrame()
 			if (FAILED(result)) { throw std::runtime_error("PNG save failed: " + std::to_string(result)); }
 		}
 		std::ofstream feet = OpenProbeOutput(m_ProbeDirectory / "feet.csv", std::ios::app);
-		for (int side = 0; side < 2 && !m_SequenceEnabled; ++side) {
+		for (int side = 0; side < 2 && !m_IsSequenceEnabled; ++side) {
 			const std::string bone = side == 0 ? "player_Toe_L" : "player_Toe_R";
 			DirectX::XMFLOAT3 baseline_toe{}, candidate_toe{};
 			if (!m_upBaselineActor->TryGetBoneModelPosition(bone, baseline_toe) ||
@@ -400,7 +476,7 @@ void MotionCompareScene::CaptureProbeFrame()
 			}
 			baseline_toe = { baseline_toe.x * m_ActorScale - 1.35f,
 				baseline_toe.y * m_ActorScale, baseline_toe.z * m_ActorScale - m_Travel };
-			candidate_toe = { candidate_toe.x * m_ActorScale + (m_SequenceEnabled ? 0.0f : 1.35f),
+			candidate_toe = { candidate_toe.x * m_ActorScale + (m_IsSequenceEnabled ? 0.0f : 1.35f),
 				candidate_toe.y * m_ActorScale, candidate_toe.z * m_ActorScale - m_Travel };
 			feet << m_ProbeFrameIndex << ',' << m_ProbeFrameIndex * m_ProbeStepSeconds << ','
 				<< m_upCandidateActor->GetCurrentAnimationSeconds() << ',' << side << ','
@@ -410,7 +486,7 @@ void MotionCompareScene::CaptureProbeFrame()
 		}
 		CloseProbeOutput(feet);
 		AppendDeadBlendProbeFrame();
-		if (m_SequenceEnabled) {
+		if (m_IsSequenceEnabled) {
 			{
 				std::ofstream output = OpenProbeOutput(m_ProbeDirectory / "sequence.csv", std::ios::app);
 				output
@@ -431,28 +507,28 @@ void MotionCompareScene::CaptureProbeFrame()
 			CloseProbeOutput(poses);
 		}
 		++m_ProbeFrameIndex;
-		m_ProbeRendered = false;
-		if (m_ProbeFrameIndex == m_ProbeFrameCount || (m_SequenceEnabled && m_SequenceCycles > 0)) {
+		m_IsProbeRendered = false;
+		if (m_ProbeFrameIndex == m_ProbeFrameCount || (m_IsSequenceEnabled && m_SequenceCycles > 0)) {
 			std::ofstream result = OpenProbeOutput(m_ProbeDirectory / "result.txt");
 			result << "complete\nframes=" << m_ProbeFrameIndex
 				<< "\nbaseline=" << m_BaselineClip << "\ncandidate=" << m_CandidateClip << "\nstep_seconds=" << m_ProbeStepSeconds;
 			result
 				<< "\nmove_speed=" << m_MoveSpeed << "\nactor_scale=" << m_ActorScale
-				<< "\nfoot_ik=" << m_FootIKEnabled << "\nfoot_samples=" << m_FootSamples
+				<< "\nfoot_ik=" << m_IsFootIKEnabled << "\nfoot_samples=" << m_FootSamples
 				<< "\nlocked_left=" << m_LockedSamples[0] << "\nlocked_right=" << m_LockedSamples[1]
 				<< "\nmax_anchor_error_left=" << m_MaxAnchorError[0] << "\nmax_anchor_error_right=" << m_MaxAnchorError[1]
 				<< "\nsequence_cycles=" << m_SequenceCycles;
 			result
-				<< "\nsequence_sample_poses=" << m_SequenceSamplePoses << "\ncapture_stride=" << m_ProbeCaptureStride;
-			if (m_DeadBlendProbe || m_DeadBlendBaseline) {
+				<< "\nsequence_sample_poses=" << m_IsSequenceSamplePoses << "\ncapture_stride=" << m_ProbeCaptureStride;
+			if (m_IsDeadBlendProbe || m_IsDeadBlendBaseline) {
 				result
-					<< "\ndead_blend_probe=" << (m_DeadBlendProbe ? 1 : 0)
-					<< "\ndead_blend_baseline=" << (m_DeadBlendBaseline ? 1 : 0)
-					<< "\ndead_blend_right=" << (m_DeadBlendRightEnabled ? 1 : 0)
+					<< "\ndead_blend_probe=" << (m_IsDeadBlendProbe ? 1 : 0)
+					<< "\ndead_blend_baseline=" << (m_IsDeadBlendBaseline ? 1 : 0)
+					<< "\ndead_blend_right=" << (m_IsDeadBlendRightEnabled ? 1 : 0)
 					<< "\ndead_blend_base_speed=" << m_DeadBlendBaseSpeed;
 			}
 			CloseProbeOutput(result);
-			m_ProbeFinished = true;
+			m_IsProbeFinished = true;
 			PostQuitMessage(0);
 		}
 		m_ScrubSeconds = static_cast<float>(m_ProbeFrameIndex) * m_ProbeStepSeconds;
@@ -474,7 +550,7 @@ void MotionCompareScene::RestartClips()
 		m_upCandidateActor->PlayAnimation(m_CandidateClip);
 		m_upBaselineActor->ClearAnimationCrossFade();
 		m_upCandidateActor->ClearAnimationCrossFade();
-		if (m_ProbeOneShot) {
+		if (m_IsProbeOneShot) {
 			m_upBaselineActor->SetAnimationLooping(false);
 			m_upCandidateActor->SetAnimationLooping(false);
 		}
@@ -485,8 +561,8 @@ void MotionCompareScene::RestartClips()
 void MotionCompareScene::SwitchCompareClips(const std::string& Clip)
 {
 	if (!m_upBaselineActor || !m_upCandidateActor || !m_LoadError.empty()) { return; }
-	if (m_SequenceEnabled || m_MotionMatching) { return; }
-	m_Paused = false;
+	if (m_IsSequenceEnabled || m_IsMotionMatching) { return; }
+	m_IsPaused = false;
 	m_BaselineClip = Clip;
 	m_CandidateClip = Clip;
 	if (Clip == "dual_sword_ue_idle_fk_v1") {
@@ -504,7 +580,7 @@ void MotionCompareScene::SwitchCompareClips(const std::string& Clip)
 // ブレンド比較の切り替えを進める.
 void MotionCompareScene::UpdateDeadBlendProbeTransitions()
 {
-	if (!m_ProbeEnabled || (!m_DeadBlendProbe && !m_DeadBlendBaseline)) { return; }
+	if (!m_IsProbeEnabled || (!m_IsDeadBlendProbe && !m_IsDeadBlendBaseline)) { return; }
 	const char* target = nullptr;
 	if (m_ProbeFrameIndex == 30 || m_ProbeFrameIndex == 90) { target = "dual_sword_ue_idle_fk_v1"; }
 	else if (m_ProbeFrameIndex == 60) { target = "player_run_speed8_stride_v4"; }
@@ -521,7 +597,7 @@ void MotionCompareScene::UpdateDeadBlendProbeTransitions()
 // ブレンド比較の結果を記録する.
 void MotionCompareScene::AppendDeadBlendProbeFrame()
 {
-	if (!m_ProbeEnabled || (!m_DeadBlendProbe && !m_DeadBlendBaseline)) { return; }
+	if (!m_IsProbeEnabled || (!m_IsDeadBlendProbe && !m_IsDeadBlendBaseline)) { return; }
 	if (!m_upBaselineActor || !m_upCandidateActor || !m_LoadError.empty()) { return; }
 	const auto clip_name = [](const MmdlActor& Actor) -> std::string {
 		const int index = Actor.GetCurrentClipIndex();
@@ -554,7 +630,7 @@ void MotionCompareScene::AppendDeadBlendProbeFrame()
 // 比較用の操作画面を描画する.
 void MotionCompareScene::DrawControls()
 {
-	if (m_SequenceEnabled) { DrawSequenceControls(); return; }
+	if (m_IsSequenceEnabled) { DrawSequenceControls(); return; }
 	ImGui::SetNextWindowPos(ImVec2(8.0f, 80.0f), ImGuiCond_Always);
 	ImGui::SetNextWindowSize(ImVec2(360.0f, 510.0f), ImGuiCond_Always);
 	ImGui::Begin("Motion Compare");
@@ -571,7 +647,7 @@ void MotionCompareScene::DrawControls()
 	}
 	bool changed = false;
 	if (ImGui::BeginCombo("Left clip", m_BaselineClip.c_str())) {
-		for (const std::string& name : m_BaselineOptions) {
+		for (const std::string& name : m_CompareOptions) {
 			if (ImGui::Selectable(name.c_str(), name == m_BaselineClip)) {
 				m_BaselineClip = name;
 				changed = true;
@@ -580,7 +656,7 @@ void MotionCompareScene::DrawControls()
 		ImGui::EndCombo();
 	}
 	if (ImGui::BeginCombo("Right clip", m_CandidateClip.c_str())) {
-		for (const std::string& name : m_CandidateOptions) {
+		for (const std::string& name : m_CompareOptions) {
 			if (ImGui::Selectable(name.c_str(), name == m_CandidateClip)) {
 				m_CandidateClip = name;
 				changed = true;
@@ -596,31 +672,31 @@ void MotionCompareScene::DrawControls()
 		m_MaxAnchorError[0] = m_MaxAnchorError[1] = 0.0f;
 	}
 	changed |= ImGui::SliderFloat("Speed", &m_PlaybackSpeed, 0.25f, 3.0f, "%.2fx");
-	if (ImGui::Checkbox(m_MotionMatching ? "Pause / scrub (left)" : "Pause / scrub", &m_Paused)) {
-		if (m_Paused) { m_ScrubSeconds = m_upBaselineActor->GetCurrentAnimationSeconds(); }
+	if (ImGui::Checkbox(m_IsMotionMatching ? "Pause / scrub (left)" : "Pause / scrub", &m_IsPaused)) {
+		if (m_IsPaused) { m_ScrubSeconds = m_upBaselineActor->GetCurrentAnimationSeconds(); }
 		else { changed = true; }
 	}
-	if (m_Paused) { ImGui::DragFloat("Time (s)", &m_ScrubSeconds, 0.01f, 0.0f, 10.0f, "%.2f"); }
+	if (m_IsPaused) { ImGui::DragFloat("Time (s)", &m_ScrubSeconds, 0.01f, 0.0f, 10.0f, "%.2f"); }
 	ImGui::SliderFloat("View yaw", &m_ViewYawDegrees, -90.0f, 90.0f, "%.0f deg");
 	changed |= ImGui::SliderFloat("Move speed", &m_MoveSpeed, 0.0f, 10.0f, "%.1f u/s");
 	changed |= ImGui::SliderFloat("Gait reference", &m_GaitReferenceSpeed, 0.5f, 12.0f, "%.1f u/s");
-	changed |= ImGui::Checkbox("Match gait speed", &m_LinkGaitSpeed);
-	changed |= ImGui::Checkbox("Motion matching (right)", &m_MotionMatching);
-	if (m_MotionMatching && m_upCandidateActor) {
+	changed |= ImGui::Checkbox("Match gait speed", &m_IsLinkGaitSpeed);
+	changed |= ImGui::Checkbox("Motion matching (right)", &m_IsMotionMatching);
+	if (m_IsMotionMatching && m_upCandidateActor) {
 		const int clip_index{ m_upCandidateActor->GetCurrentClipIndex() };
 		const auto& clips{ m_upCandidateActor->GetClips() };
 		if (clip_index >= 0 && static_cast<size_t>(clip_index) < clips.size()) {
 			ImGui::TextWrapped("Selected: %s", clips[static_cast<size_t>(clip_index)].Name.c_str());
 		}
 	}
-	changed |= ImGui::Checkbox("Foot IK", &m_FootIKEnabled);
-	ImGui::Checkbox("Foot markers", &m_ShowFootMarkers);
-	if (m_MotionMatching) {
+	changed |= ImGui::Checkbox("Foot IK", &m_IsFootIKEnabled);
+	ImGui::Checkbox("Foot markers", &m_IsShowFootMarkers);
+	if (m_IsMotionMatching) {
 		ImGui::TextUnformatted("Compare transitions disabled in MM");
 	}
 	else {
-		if (ImGui::Checkbox("Dead blending (right)", &m_DeadBlendRightEnabled)) {
-			if (m_upCandidateActor) { m_upCandidateActor->SetDeadBlendingEnabled(m_DeadBlendRightEnabled); }
+		if (ImGui::Checkbox("Dead blending (right)", &m_IsDeadBlendRightEnabled)) {
+			if (m_upCandidateActor) { m_upCandidateActor->SetDeadBlendingEnabled(m_IsDeadBlendRightEnabled); }
 		}
 		// 両者を同じフレームで切り替え、遷移だけを比べる. リセットはRestartへ.
 		if (ImGui::Button("Compare: Run -> Idle")) { SwitchCompareClips("dual_sword_ue_idle_fk_v1"); }
@@ -628,7 +704,7 @@ void MotionCompareScene::DrawControls()
 		if (ImGui::Button("Compare: Idle -> Run")) { SwitchCompareClips("player_run_speed8_stride_v4"); }
 	}
 	if (changed) { RestartClips(); }
-	if (m_MoveSpeed > 0.0f && m_LinkGaitSpeed) {
+	if (m_MoveSpeed > 0.0f && m_IsLinkGaitSpeed) {
 		ImGui::Text("Effective speed: %.2fx", std::clamp(m_MoveSpeed / m_GaitReferenceSpeed, 0.4f, 3.0f));
 	}
 	if (m_upBaselineActor && m_upCandidateActor) {
@@ -654,7 +730,7 @@ void MotionCompareScene::StartSequenceClip(int Index)
 	m_SequenceIndex = (Index % count + count) % count;
 	m_CandidateClip = m_SequenceClips[m_SequenceIndex];
 	m_SequenceSeconds = 0.0f;
-	m_SequenceAtEnd = false;
+	m_IsSequenceAtEnd = false;
 	m_upCandidateActor->PlayAnimation(m_CandidateClip);
 	m_upCandidateActor->ClearAnimationCrossFade();
 	m_upCandidateActor->SetAnimationLooping(false);
@@ -687,14 +763,14 @@ void MotionCompareScene::DrawSequenceControls()
 	}
 	ImGui::Text("%.2f / %.2f s | 1.00x | Foot IK: OFF", m_SequenceSeconds,
 		m_upCandidateActor->GetCurrentAnimationDurationSeconds());
-	if (m_SequenceSamplePoses) { ImGui::TextUnformatted("Probe: first / middle / last poses"); }
-	ImGui::Checkbox("Pause", &m_SequencePaused);
+	if (m_IsSequenceSamplePoses) { ImGui::TextUnformatted("Probe: first / middle / last poses"); }
+	ImGui::Checkbox("Pause", &m_IsSequencePaused);
 	if (ImGui::Button("Previous")) { StartSequenceClip(m_SequenceIndex - 1); }
 	ImGui::SameLine();
 	if (ImGui::Button("Next")) { StartSequenceClip(m_SequenceIndex + 1); }
 	if (ImGui::Button("Replay")) { StartSequenceClip(m_SequenceIndex); }
 	ImGui::SameLine();
-	if (ImGui::Button("Restart sequence")) { StartSequenceClip(0); m_SequencePaused = false; }
+	if (ImGui::Button("Restart sequence")) { StartSequenceClip(0); m_IsSequencePaused = false; }
 	ImGui::SliderFloat("View yaw", &m_ViewYawDegrees, -90.0f, 90.0f, "%.0f deg");
 	ImGui::TextUnformatted("F1: MainScene");
 	ImGui::End();
@@ -714,166 +790,98 @@ void MotionCompareScene::UpdateCamera()
 	p_camera->UpdateViewProjection();
 }
 
-// 更新.
-void MotionCompareScene::Update()
+// 連続再生のクリップを進めて、選択中の姿勢を反映する.
+void MotionCompareScene::UpdateSequencePose(const DirectX::XMMATRIX& ModelScale)
 {
-	try {
-		if (m_ProbeFinished) { return; }
-		// 描画済みフレームを保存してから、次の姿勢へ進める.
-		CaptureProbeFrame();
-		if (m_ProbeFinished) { return; }
-		const bool hold_probe_start = m_ProbeEnabled && m_ProbeFrameIndex == 0;
-		if (!hold_probe_start) { UpdateDeadBlendProbeTransitions(); }
-		if (!m_ProbeEnabled && Input::IsKeyDown(VK_F1)) {
-			if (SceneManager* p_scene_manager = ServiceLocator::Get<SceneManager>()) {
-				p_scene_manager->LoadScene(SceneManager::eList::MainScene);
-				return;
-			}
+	if (m_IsSequenceSamplePoses) {
+		if (m_ProbeFrameIndex > 0 && m_ProbeFrameIndex % 3 == 0 && !m_IsProbeRendered) {
+			if (m_SequenceIndex + 1 == static_cast<int>(m_SequenceClips.size())) { ++m_SequenceCycles; }
+			StartSequenceClip(m_SequenceIndex + 1);
 		}
-		DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
-		if (!p_dx12) { return; }
-		if (!m_ProbeEnabled) {
-			if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
-				p_camera_manager->Update();
-			}
-		}
-		if ((!m_ProbeEnabled && !m_SequenceEnabled) || (m_SequenceEnabled && !m_LoadError.empty())) { DrawControls(); }
-		// 移動量に合わせてカメラを追従させる.
-		if (m_ProbeEnabled) {
-			if (hold_probe_start) { m_Travel = 0.0f; }
-			else if (m_DeadBlendProbe || m_DeadBlendBaseline) { m_Travel += m_MoveSpeed * m_ProbeStepSeconds; }
-			else { m_Travel = m_MoveSpeed * static_cast<float>(m_ProbeFrameIndex) * m_ProbeStepSeconds; }
-		}
-		else { m_Travel += m_MoveSpeed * GameTime::GetDeltaTime(); }
-		UpdateCamera();
-		if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
-			if (CameraBase* p_camera = p_camera_manager->GetActive()) {
-				p_dx12->SetCamera(p_camera->GetViewMatrix(), p_camera->GetProjMatrix(), p_camera->GetPosition());
-			}
-		}
-		p_dx12->Update();
-		const float scale = m_ActorScale;
-		const DirectX::XMMATRIX model_scale = DirectX::XMMatrixScaling(scale, scale, scale);
-		// 連続再生では選択中のクリップを進める.
-		if (m_SequenceEnabled && m_upCandidateActor && m_LoadError.empty()) {
-			if (m_SequenceSamplePoses) {
-				if (m_ProbeFrameIndex > 0 && m_ProbeFrameIndex % 3 == 0 && !m_ProbeRendered) {
-					if (m_SequenceIndex + 1 == static_cast<int>(m_SequenceClips.size())) { ++m_SequenceCycles; }
-					StartSequenceClip(m_SequenceIndex + 1);
-				}
-				m_SequenceSeconds = m_upCandidateActor->GetCurrentAnimationDurationSeconds()
-					* static_cast<float>(m_ProbeFrameIndex % 3) * 0.5f;
-			}
-			else if (!m_SequencePaused && (!m_ProbeEnabled || m_ProbeFrameIndex > 0)) {
-				if (m_SequenceAtEnd) {
-					if (m_SequenceIndex + 1 == static_cast<int>(m_SequenceClips.size())) { ++m_SequenceCycles; }
-					StartSequenceClip(m_SequenceIndex + 1);
-				}
-				const float duration = m_upCandidateActor->GetCurrentAnimationDurationSeconds();
-				m_SequenceSeconds = std::min(duration, m_SequenceSeconds + GameTime::GetDeltaTime());
-				m_SequenceAtEnd = m_SequenceSeconds >= duration;
-			}
-			DrawControls();
-			m_upCandidateActor->SetWorldMatrix(model_scale);
-			m_upCandidateActor->SetCurrentFrame(m_SequenceSeconds * 30.0f);
-			m_upCandidateActor->Update();
-			return;
-		}
-		// 左右のモデルの移動と再生を更新する.
-		const float playback_speed = m_MoveSpeed > 0.0f && m_LinkGaitSpeed
-			? std::clamp(m_MoveSpeed / m_GaitReferenceSpeed, 0.4f, 3.0f) : m_PlaybackSpeed;
-		if (m_upBaselineActor) {
-			m_upBaselineActor->SetWorldMatrix(model_scale * DirectX::XMMatrixTranslation(-1.35f, 0.0f, -m_Travel));
-			m_upBaselineActor->SetFootIKEnabled(m_ProbeEnabled ? false : m_FootIKEnabled);
-			m_upBaselineActor->SetPlaybackSpeed(playback_speed);
-			if (m_Paused) { m_upBaselineActor->SetCurrentFrame(m_ScrubSeconds * 30.0f * playback_speed); }
-			if (hold_probe_start) { m_upBaselineActor->SkipNextAnimationAdvance(); }
-			m_upBaselineActor->Update();
-		}
-		if (m_upCandidateActor) {
-			const bool initialize_matching_start = hold_probe_start && m_MotionMatching && !m_ProbeMatchingInitialized;
-			m_upCandidateActor->SetWorldMatrix(model_scale * DirectX::XMMatrixTranslation(1.35f, 0.0f, -m_Travel));
-			m_upCandidateActor->SetFootIKEnabled(m_FootIKEnabled);
-			if (!m_MotionMatching) { m_upCandidateActor->SetPlaybackSpeed(playback_speed); }
-			if (m_MotionMatching && (!hold_probe_start || initialize_matching_start)) {
-				DirectX::XMFLOAT3 desired{0, 0, -m_MoveSpeed};
-				if (m_ProbeEnabled && m_MoveSpeed == 0) {
-					const unsigned int stage = (m_ProbeFrameIndex / 30) % 6;
-					if (stage == 0) { desired.z = -4; }
-					if (stage == 2) { desired.x = 4; }
-					if (stage == 3) { desired.x = -4; }
-					if (stage == 4) { desired.z = -8; }
-				}
-				if (!m_upCandidateActor->SetMotionMatchingVelocity(desired)) { throw std::runtime_error("Motion database unavailable"); }
-			}
-			else {
-				m_upCandidateActor->DisableMotionMatching();
-				if (m_Paused) { m_upCandidateActor->SetCurrentFrame(m_ScrubSeconds * 30.0f * playback_speed); }
-			}
-			// 撮影準備中とframe0は初期姿勢のまま描画する.
-			if (hold_probe_start) { m_upCandidateActor->SkipNextAnimationAdvance(); }
-			m_upCandidateActor->Update();
-			if (initialize_matching_start) {
-				// 初回検索のクリップを0秒へ戻し、準備中に姿勢も揃える.
-				m_upCandidateActor->SetCurrentFrame(0.0f);
-				m_upCandidateActor->ClearAnimationCrossFade();
-				m_ProbeMatchingInitialized = true;
-			}
-			if (m_ProbeEnabled && m_MotionMatching && m_ProbeWarmupFrames == 0) {
-				{
-					const int clip_index{ m_upCandidateActor->GetCurrentClipIndex() };
-					const auto& clips{ m_upCandidateActor->GetClips() };
-					if (clip_index < 0 || static_cast<size_t>(clip_index) >= clips.size()) {
-						throw std::runtime_error("Motion matching clip unavailable");
-					}
-					std::ofstream output = OpenProbeOutput(m_ProbeDirectory / "matching.csv", std::ios::app);
-					output
-					<< m_ProbeFrameIndex << ',' << clips[static_cast<size_t>(clip_index)].Name << ','
-					<< m_upCandidateActor->GetCurrentAnimationSeconds() << ',' << m_upCandidateActor->GetPlaybackSpeed() << '\n';
-					CloseProbeOutput(output);
-				}
-			}
-			if (hold_probe_start && m_ProbeWarmupFrames > 0) { return; }
-			++m_FootSamples;
-			for (int side = 0; side < 2; ++side) {
-				if (m_upCandidateActor->IsFootIKLocked(side)) {
-					++m_LockedSamples[side];
-					m_MaxAnchorError[side] = std::max(m_MaxAnchorError[side],
-						m_upCandidateActor->GetFootIKAnchorError(side));
-				}
-			}
-		}
+		m_SequenceSeconds = m_upCandidateActor->GetCurrentAnimationDurationSeconds()
+			* static_cast<float>(m_ProbeFrameIndex % 3) * 0.5f;
 	}
-	catch (const std::exception& error) { FailProbe(error.what()); }
+	else if (!m_IsSequencePaused && (!m_IsProbeEnabled || m_ProbeFrameIndex > 0)) {
+		if (m_IsSequenceAtEnd) {
+			if (m_SequenceIndex + 1 == static_cast<int>(m_SequenceClips.size())) { ++m_SequenceCycles; }
+			StartSequenceClip(m_SequenceIndex + 1);
+		}
+		const float duration = m_upCandidateActor->GetCurrentAnimationDurationSeconds();
+		m_SequenceSeconds = std::min(duration, m_SequenceSeconds + GameTime::GetDeltaTime());
+		m_IsSequenceAtEnd = m_SequenceSeconds >= duration;
+	}
+	DrawControls();
+	m_upCandidateActor->SetWorldMatrix(ModelScale);
+	m_upCandidateActor->SetCurrentFrame(m_SequenceSeconds * 30.0f);
+	m_upCandidateActor->Update();
 }
 
-// 後更新.
-void MotionCompareScene::LateUpdate()
+// 比較中の左右の姿勢を更新し、右側の接地を記録する.
+void MotionCompareScene::UpdateComparePoses(const DirectX::XMMATRIX& ModelScale, bool HoldProbeStart)
 {
-}
-
-// 描画.
-void MotionCompareScene::Draw()
-{
-	if (m_ProbeFinished) { return; }
-	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
-	if (!p_dx12 || !m_pMmdlRenderer) { return; }
-	if (m_upDebugGrid) {
-		m_upDebugGrid->SetOffsetZ(-std::round(m_Travel));
-		m_upDebugGrid->Draw();
+	const float playback_speed = m_MoveSpeed > 0.0f && m_IsLinkGaitSpeed
+		? std::clamp(m_MoveSpeed / m_GaitReferenceSpeed, 0.4f, 3.0f) : m_PlaybackSpeed;
+	if (m_upBaselineActor) {
+		m_upBaselineActor->SetWorldMatrix(ModelScale * DirectX::XMMatrixTranslation(-1.35f, 0.0f, -m_Travel));
+		m_upBaselineActor->SetFootIKEnabled(m_IsProbeEnabled ? false : m_IsFootIKEnabled);
+		m_upBaselineActor->SetPlaybackSpeed(playback_speed);
+		if (m_IsPaused) { m_upBaselineActor->SetCurrentFrame(m_ScrubSeconds * 30.0f * playback_speed); }
+		if (HoldProbeStart) { m_upBaselineActor->SkipNextAnimationAdvance(); }
+		m_upBaselineActor->Update();
 	}
-	m_pMmdlRenderer->BindMainPipeline();
-	p_dx12->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	if (m_upBaselineActor && !m_SequenceEnabled) { m_upBaselineActor->Draw(); }
-	if (m_upCandidateActor) { m_upCandidateActor->Draw(); }
-	if (m_ShowFootMarkers) {
-		if (m_upBaselineActor) { m_upBaselineActor->DrawFootIKDebug(); }
-		if (m_upCandidateActor) { m_upCandidateActor->DrawFootIKDebug(); }
-		if (DebugColliderRenderer* p_debug_renderer = ServiceLocator::Get<DebugColliderRenderer>()) {
-			p_debug_renderer->Draw();
+	if (m_upCandidateActor) {
+		const bool initialize_matching_start = HoldProbeStart && m_IsMotionMatching && !m_IsProbeMatchingInitialized;
+		m_upCandidateActor->SetWorldMatrix(ModelScale * DirectX::XMMatrixTranslation(1.35f, 0.0f, -m_Travel));
+		m_upCandidateActor->SetFootIKEnabled(m_IsFootIKEnabled);
+		if (!m_IsMotionMatching) { m_upCandidateActor->SetPlaybackSpeed(playback_speed); }
+		if (m_IsMotionMatching && (!HoldProbeStart || initialize_matching_start)) {
+			DirectX::XMFLOAT3 desired{0, 0, -m_MoveSpeed};
+			if (m_IsProbeEnabled && m_MoveSpeed == 0) {
+				const unsigned int stage = (m_ProbeFrameIndex / 30) % 6;
+				if (stage == 0) { desired.z = -4; }
+				if (stage == 2) { desired.x = 4; }
+				if (stage == 3) { desired.x = -4; }
+				if (stage == 4) { desired.z = -8; }
+			}
+			if (!m_upCandidateActor->SetMotionMatchingVelocity(desired)) { throw std::runtime_error("Motion database unavailable"); }
+		}
+		else {
+			m_upCandidateActor->DisableMotionMatching();
+			if (m_IsPaused) { m_upCandidateActor->SetCurrentFrame(m_ScrubSeconds * 30.0f * playback_speed); }
+		}
+		// 撮影準備中とframe0は初期姿勢のまま描画する.
+		if (HoldProbeStart) { m_upCandidateActor->SkipNextAnimationAdvance(); }
+		m_upCandidateActor->Update();
+		if (initialize_matching_start) {
+			// 初回検索のクリップを0秒へ戻し、準備中に姿勢も揃える.
+			m_upCandidateActor->SetCurrentFrame(0.0f);
+			m_upCandidateActor->ClearAnimationCrossFade();
+			m_IsProbeMatchingInitialized = true;
+		}
+		if (m_IsProbeEnabled && m_IsMotionMatching && m_ProbeWarmupFrames == 0) {
+			{
+				const int clip_index{ m_upCandidateActor->GetCurrentClipIndex() };
+				const auto& clips{ m_upCandidateActor->GetClips() };
+				if (clip_index < 0 || static_cast<size_t>(clip_index) >= clips.size()) {
+					throw std::runtime_error("Motion matching clip unavailable");
+				}
+				std::ofstream output = OpenProbeOutput(m_ProbeDirectory / "matching.csv", std::ios::app);
+				output
+				<< m_ProbeFrameIndex << ',' << clips[static_cast<size_t>(clip_index)].Name << ','
+				<< m_upCandidateActor->GetCurrentAnimationSeconds() << ',' << m_upCandidateActor->GetPlaybackSpeed() << '\n';
+				CloseProbeOutput(output);
+			}
+		}
+		if (HoldProbeStart && m_ProbeWarmupFrames > 0) { return; }
+		++m_FootSamples;
+		for (int side = 0; side < 2; ++side) {
+			if (m_upCandidateActor->IsFootIKLocked(side)) {
+				++m_LockedSamples[side];
+				m_MaxAnchorError[side] = std::max(m_MaxAnchorError[side],
+					m_upCandidateActor->GetFootIKAnchorError(side));
+			}
 		}
 	}
-	m_ProbeRendered = true;
 }
 
 #endif
