@@ -142,20 +142,55 @@ void PrimitiveMeshRenderer::CreateMeshes()
 	const std::vector<Vertex> plane_vertices = { {{-.5f,0,-.5f}}, {{.5f,0,-.5f}}, {{.5f,0,.5f}}, {{-.5f,0,.5f}} };
 	const std::vector<std::uint16_t> plane_indices = { 0,1,2,0,2,3 };
 
-	std::vector<Vertex> sphere_vertices;
-	std::vector<std::uint16_t> sphere_indices;
-	for (int y = 0; y <= 8; ++y) for (int x = 0; x < 16; ++x) {
-		const float v = DirectX::XM_PI * static_cast<float>(y) / 8.0f;
-		const float u = DirectX::XM_2PI * static_cast<float>(x) / 16.0f;
-		sphere_vertices.push_back({ { 0.5f * std::sinf(v) * std::cosf(u), 0.5f * std::cosf(v), 0.5f * std::sinf(v) * std::sinf(u) } });
-	}
-	for (int y = 0; y < 8; ++y) for (int x = 0; x < 16; ++x) { const int a = y * 16 + x; const int b = y * 16 + (x + 1) % 16; AddQuad(sphere_indices, static_cast<std::uint16_t>(a), static_cast<std::uint16_t>(a + 16), static_cast<std::uint16_t>(b + 16), static_cast<std::uint16_t>(b)); }
+	constexpr int SECTORS = 16;
+	constexpr int SPHERE_BANDS = 8;
 
-	std::vector<Vertex> cylinder_vertices;
-	std::vector<std::uint16_t> cylinder_indices;
-	for (int y = 0; y < 2; ++y) for (int x = 0; x < 16; ++x) { const float u = DirectX::XM_2PI * static_cast<float>(x) / 16.0f; cylinder_vertices.push_back({ { 0.5f * std::cosf(u), y == 0 ? -0.5f : 0.5f, 0.5f * std::sinf(u) } }); }
-	cylinder_vertices.push_back({ { 0,-.5f,0 } }); cylinder_vertices.push_back({ { 0,.5f,0 } });
-	for (int x = 0; x < 16; ++x) { const auto n = static_cast<std::uint16_t>((x + 1) % 16); const auto i = static_cast<std::uint16_t>(x); AddQuad(cylinder_indices, i, static_cast<std::uint16_t>(16 + i), static_cast<std::uint16_t>(16 + n), n); cylinder_indices.insert(cylinder_indices.end(), { 32, n, i, 33, static_cast<std::uint16_t>(16 + i), static_cast<std::uint16_t>(16 + n) }); }
+	// 緯度ごとに頂点を並べ、最後の区画を先頭につなぐ.
+	std::vector<Vertex> sphere_vertices{};
+	std::vector<std::uint16_t> sphere_indices{};
+	for (int band = 0; band <= SPHERE_BANDS; ++band) {
+		const float latitude = DirectX::XM_PI * static_cast<float>(band) / static_cast<float>(SPHERE_BANDS);
+		for (int sector = 0; sector < SECTORS; ++sector) {
+			const float angle = DirectX::XM_2PI * static_cast<float>(sector) / static_cast<float>(SECTORS);
+			sphere_vertices.push_back({ {
+				0.5f * std::sinf(latitude) * std::cosf(angle),
+				0.5f * std::cosf(latitude),
+				0.5f * std::sinf(latitude) * std::sinf(angle)
+			} });
+		}
+	}
+	for (int band = 0; band < SPHERE_BANDS; ++band) {
+		for (int sector = 0; sector < SECTORS; ++sector) {
+			const int current = band * SECTORS + sector;
+			const int next = band * SECTORS + (sector + 1) % SECTORS;
+			AddQuad(sphere_indices, static_cast<std::uint16_t>(current), static_cast<std::uint16_t>(current + SECTORS),
+				static_cast<std::uint16_t>(next + SECTORS), static_cast<std::uint16_t>(next));
+		}
+	}
+
+	// 底と天面の円周を並べ、末尾に両面の中心を追加する.
+	std::vector<Vertex> cylinder_vertices{};
+	std::vector<std::uint16_t> cylinder_indices{};
+	for (const float height : { -0.5f, 0.5f }) {
+		for (int sector = 0; sector < SECTORS; ++sector) {
+			const float angle = DirectX::XM_2PI * static_cast<float>(sector) / static_cast<float>(SECTORS);
+			cylinder_vertices.push_back({ { 0.5f * std::cosf(angle), height, 0.5f * std::sinf(angle) } });
+		}
+	}
+	constexpr std::uint16_t BOTTOM_CENTER = SECTORS * 2;
+	constexpr std::uint16_t TOP_CENTER = BOTTOM_CENTER + 1;
+	cylinder_vertices.push_back({ { 0, -0.5f, 0 } });
+	cylinder_vertices.push_back({ { 0,  0.5f, 0 } });
+
+	// 区画ごとに側面と上下の面を追加する.
+	for (int sector = 0; sector < SECTORS; ++sector) {
+		const auto current = static_cast<std::uint16_t>(sector);
+		const auto next = static_cast<std::uint16_t>((sector + 1) % SECTORS);
+		const auto top_current = static_cast<std::uint16_t>(SECTORS + current);
+		const auto top_next = static_cast<std::uint16_t>(SECTORS + next);
+		AddQuad(cylinder_indices, current, top_current, top_next, next);
+		cylinder_indices.insert(cylinder_indices.end(), { BOTTOM_CENTER, next, current, TOP_CENTER, top_current, top_next });
+	}
 
 	std::vector<DX12BufferUploadRequest> upload_requests;
 	CreateMesh(ePrimitiveShape::Box, box_vertices, box_indices, upload_requests);
