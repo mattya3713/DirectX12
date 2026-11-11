@@ -235,3 +235,9 @@
 
 - 遷移元・遷移先・遷移不可・プール返却に使う補助型の名前と説明を整えた。Update、LateUpdate、Drawの各経路で、切替直後は遷移元が生存し、コールバック終了後に破棄され、Exitが1回呼ばれることを検証する。遷移拒否後のコールバック継続とプール返却の検証も維持。
 - 製品のStateMachineとObjectPoolを使用。実作業ツリーのStateBase.hに未コミットの構文エラーがあるため、そのヘッダーだけHEADと一致するコピーで置き換えた隔離環境を使用した。実作業ツリーでの通しビルドとゲーム実機は未確認。
+
+## Assertの診断メッセージ
+
+- Unicodeを定義しない単体コンパイルで、ErrorBlobがワイド文字列を渡してC2664になることを再現。定型文はビルドの文字セットに合わせ、HRESULTの原因を付ける処理を共通化した。D3DCompileが返した診断はバイト文字列として扱い、Blobの所有参照は従来どおり解放する。
+- IsFailedとErrorBlobのDoxygenが規約の枠幅・引数の形式と食い違っていたため修正した。製品プロジェクトの構成はUnicode。
+- Unicodeの有無それぞれでbool、HRESULT、診断Blobなし、ファイルなし、実際のD3DCompileエラーをDebug相当／Release相当で実行した。既存の未追跡Blob寿命テストはUnicodeの両構成で成功し、PrimitiveMeshRenderer.cppの隔離Debug／Release x64 ClCompileも成功。全体リンク・ゲーム実機は未確認。

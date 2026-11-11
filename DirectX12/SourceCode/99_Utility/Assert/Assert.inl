@@ -35,32 +35,33 @@ namespace MyAssert {
         }
     }
 
-#if UNICODE
+    // エラーの説明とHRESULTの原因を組み合わせる.
+    static inline std::string FormatErrorMessage(std::string_view ErrorMsg, const HRESULT& Result)
+    {
+        std::ostringstream ss;
+        ss << ErrorMsg << " に失敗,\n 原因 : " << HResultToJapanese(Result);
+        return ss.str();
+    }
+
+#ifdef UNICODE
     using RuntimeErrorMsg = std::wstring_view;
 
-    static inline std::string FormatErrorMessage(RuntimeErrorMsg ErrorMsg, const HRESULT& Result) {
-        std::string NarrowErrorMsg = MyString::WStringToString(std::wstring(ErrorMsg));
-        std::string_view HResultMsg = HResultToJapanese(Result);
-        std::ostringstream ss;
-        ss << NarrowErrorMsg << " に失敗,\n 原因 : " << HResultMsg;
-        return ss.str();
+    // ワイド文字列の説明を例外に渡す文字列へ変換する.
+    static inline std::string FormatErrorMessage(RuntimeErrorMsg ErrorMsg, const HRESULT& Result)
+    {
+        return FormatErrorMessage(MyString::WStringToString(std::wstring{ ErrorMsg }), Result);
     }
 #else
     using RuntimeErrorMsg = std::string_view;
-
-    static inline std::string FormatErrorMessage(RuntimeErrorMsg ErrorMsg, HRESULT Result) {
-        std::string_view HResultMsg = HResultToJapanese(Result);
-        std::ostringstream ss;
-        ss << ErrorMsg << " に失敗,\n 原因 : " << HResultMsg;
-        return ss.str();
-    }
 #endif
 
-    /*******************************************
-    * @brief    HRESULT,boolが戻り値の関数エラーをthrow.
-    * @param    実行したい関数ポインタ.
-    * @param    必要な引数.
-    *******************************************/
+    /**********************************************************
+    * @brief     : 関数を実行し、失敗時は例外を送出する.
+    * @param[in] : ErrorMsg 実行する処理の説明.
+    * @param[in] : Func     boolまたはHRESULTを返す関数.
+    * @param[in] : Args     関数へ渡す引数.
+    * @return    : bool     成功時はtrue.
+    **********************************************************/
     template<typename FunctionPtr, typename ...FuncArgs,
         std::enable_if_t<
         std::is_same_v<std::invoke_result_t<FunctionPtr, FuncArgs...>, bool> ||
@@ -74,18 +75,18 @@ namespace MyAssert {
         using ResultType = std::invoke_result_t<FunctionPtr, FuncArgs...>;
 
         // 関数を実行.
-        ResultType Result = std::invoke(std::forward<FunctionPtr>(Func), std::forward<FuncArgs>(Args)...);
+        const ResultType result{ std::invoke(std::forward<FunctionPtr>(Func), std::forward<FuncArgs>(Args)...) };
 
         // エラー判定(HRESULT).
         if constexpr (std::is_same_v<ResultType, HRESULT>) {
-            if (FAILED(Result)) {
-                throw std::runtime_error(FormatErrorMessage(ErrorMsg, Result));
+            if (FAILED(result)) {
+                throw std::runtime_error(FormatErrorMessage(ErrorMsg, result));
             }
         }
         // エラー判定(bool).
         else if constexpr (std::is_same_v<ResultType, bool>) {
-            if (!Result) {
-#if UNICODE
+            if (!result) {
+#ifdef UNICODE
                 throw std::runtime_error(MyString::WStringToString(std::wstring(ErrorMsg)));
 #else
                 throw std::runtime_error(std::string(ErrorMsg));
@@ -96,11 +97,11 @@ namespace MyAssert {
         return true;
     }
 
-    /*******************************************
-    * @brief    ErrorBlobに入ったエラーを出力.
-    * @param    成功かどうか.
-    * @param    ErrorBlobの所有権(成功時も解放する).
-    *******************************************/
+    /**********************************************************
+    * @brief     : シェーダーのコンパイル失敗を例外で通知する.
+    * @param[in] : Result   コンパイル結果.
+    * @param[in] : ErrorMsg 診断を含むBlobの所有参照。成功時も解放する.
+    **********************************************************/
     static inline void ErrorBlob(const HRESULT& Result, ID3DBlob* ErrorMsg)
     {
         // 受け取った参照は成功時も例外発生時も解放する.
@@ -110,22 +111,17 @@ namespace MyAssert {
             return;
         }
 
-        std::wstring ErrStr;
-
         if (Result == HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND)) {
-            ErrStr = L"ファイルが見当たりません";
+            throw std::runtime_error(FormatErrorMessage(TEXT("ファイルが見当たりません"), Result));
         }
-        else if (ErrorMsg) {
-            // シェーダー診断はバイト文字列として返される.
-            std::string message(static_cast<const char*>(ErrorMsg->GetBufferPointer()), ErrorMsg->GetBufferSize());
-            if (!message.empty() && message.back() == '\0') { message.pop_back(); }
-            throw std::runtime_error(message + " に失敗,\n 原因 : " + std::string(HResultToJapanese(Result)));
-        }
-        else {
-            ErrStr = L"ErrorMsg is null";
+        if (!blob) {
+            throw std::runtime_error(FormatErrorMessage(TEXT("ErrorMsg is null"), Result));
         }
 
-        throw std::runtime_error(FormatErrorMessage(ErrStr, Result));
+        // シェーダー診断はバイト文字列として返される.
+        std::string message{ static_cast<const char*>(blob->GetBufferPointer()), blob->GetBufferSize() };
+        if (!message.empty() && message.back() == '\0') { message.pop_back(); }
+        throw std::runtime_error(FormatErrorMessage(message, Result));
     }
 
 } // namespace MyAssert.
