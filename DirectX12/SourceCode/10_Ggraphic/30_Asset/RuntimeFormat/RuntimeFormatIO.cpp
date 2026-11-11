@@ -3,6 +3,7 @@
 #include <cstring>
 #include <fstream>
 #include <limits>
+#include <optional>
 #include <utility>
 
 namespace {
@@ -106,44 +107,45 @@ namespace {
 		return ReadBytes(Buffer, Offset, &Object, sizeof(T));
 	}
 
-	// ヘッダーを読み込み、残りをペイロードとして返す.
+	// 末尾位置からデータ長を確認し、ヘッダーを検証する.
+	template <typename T, typename Validator>
+	std::optional<std::size_t> ReadHeader(std::ifstream& File, T& Header, Validator Validate)
+	{
+		constexpr std::size_t header_size{ sizeof(T) };
+		const std::streampos end_position{ File.tellg() };
+		if (end_position < static_cast<std::streamoff>(header_size)) { return std::nullopt; }
+
+		const std::uint64_t payload_size{ static_cast<std::uint64_t>(end_position) - header_size };
+		if (payload_size > std::numeric_limits<std::size_t>::max() ||
+			payload_size > static_cast<std::uint64_t>(std::numeric_limits<std::streamsize>::max()))
+		{
+			return std::nullopt;
+		}
+
+		File.seekg(0, std::ios::beg);
+		File.read(reinterpret_cast<char*>(&Header), static_cast<std::streamsize>(header_size));
+		if (!File || !Validate(Header, payload_size)) { return std::nullopt; }
+
+		return static_cast<std::size_t>(payload_size);
+	}
+
+	// ヘッダーで確認済みの要素数を使い、格納先へ直接読み込む.
+	template <typename Container>
+	bool ReadElements(std::ifstream& File, Container& OutData, std::size_t Count)
+	{
+		OutData.resize(Count);
+		if (OutData.empty()) { return true; }
+		const std::size_t bytes{ Count * sizeof(typename Container::value_type) };
+		return static_cast<bool>(File.read(reinterpret_cast<char*>(OutData.data()), static_cast<std::streamsize>(bytes)));
+	}
+
+	// データ全体をバッファーに読み込む.
 	template <typename T, typename Validator>
 	bool OpenAndReadPayload(const std::filesystem::path& FilePath, T& Header, std::vector<char>& OutPayload, Validator Validate)
 	{
-		constexpr std::size_t header_size = sizeof(T);
-		std::ifstream file(FilePath, std::ios::binary | std::ios::ate);
-		if (!file.is_open())
-		{
-			return false;
-		}
-
-		const std::streampos end_position = file.tellg();
-		if (end_position < static_cast<std::streamoff>(header_size))
-		{
-			return false;
-		}
-		const std::uint64_t payload_size = static_cast<std::uint64_t>(end_position) - header_size;
-		if (payload_size > static_cast<std::uint64_t>(std::numeric_limits<std::size_t>::max()))
-		{
-			return false;
-		}
-		file.seekg(0, std::ios::beg);
-		file.read(reinterpret_cast<char*>(&Header), static_cast<std::streamsize>(header_size));
-		if (!file || !Validate(Header, payload_size) || payload_size > static_cast<std::uint64_t>(std::numeric_limits<std::streamsize>::max()))
-		{
-			return false;
-		}
-
-		OutPayload.resize(static_cast<std::size_t>(payload_size));
-		if (!OutPayload.empty())
-		{
-			file.read(OutPayload.data(), static_cast<std::streamsize>(OutPayload.size()));
-			if (!file)
-			{
-				return false;
-			}
-		}
-		return true;
+		std::ifstream file{ FilePath, std::ios::binary | std::ios::ate };
+		const auto payload_size = ReadHeader(file, Header, Validate);
+		return payload_size && ReadElements(file, OutPayload, *payload_size);
 	}
 
 	// ヘッダーとペイロードを1つのバイナリファイルとして書き込む.
@@ -416,8 +418,8 @@ bool RuntimeFormatIO::WriteMstc(const std::filesystem::path& FilePath, const Run
 bool RuntimeFormatIO::ReadMstc(const std::filesystem::path& FilePath, RuntimeFormat::MstcData& OutData)
 {
 	RuntimeFormat::MstcHeader header{};
-	std::vector<char> payload;
-	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MstcHeader& Header, std::uint64_t PayloadSize) {
+	std::ifstream file{ FilePath, std::ios::binary | std::ios::ate };
+	if (!ReadHeader(file, header, [](const RuntimeFormat::MstcHeader& Header, std::uint64_t PayloadSize) {
 		std::uint64_t expected = 0;
 		std::uint64_t bytes = 0;
 		return HasMagicAndVersion(Header.Magic, "MSTC", Header.Version) && Header.VertexCount <= MAXIMUM_VERTEX_COUNT &&
@@ -428,19 +430,14 @@ bool RuntimeFormatIO::ReadMstc(const std::filesystem::path& FilePath, RuntimeFor
 	{
 		return false;
 	}
-	RuntimeFormat::MstcData data;
-	data.Vertices.resize(header.VertexCount);
-	data.Indices.resize(header.IndexCount);
-	std::size_t offset = 0;
-	if (!ReadBytes(payload, offset, data.Vertices.data(), data.Vertices.size() * sizeof(RuntimeFormat::StaticVertex)) ||
-		!ReadBytes(payload, offset, data.Indices.data(), data.Indices.size() * sizeof(std::uint16_t)))
+	RuntimeFormat::MstcData data{};
+	if (!ReadElements(file, data.Vertices, header.VertexCount) ||
+		!ReadElements(file, data.Indices, header.IndexCount) ||
+		!ReadElements(file, data.MaterialPath, header.MaterialPathLength))
 	{
 		return false;
 	}
 	if (!AreIndicesValid(data.Indices, data.Vertices.size())) { return false; }
-	if (header.MaterialPathLength != 0) {
-		data.MaterialPath.assign(payload.data() + offset, header.MaterialPathLength);
-	}
 	OutData = std::move(data);
 	return true;
 }
@@ -502,8 +499,8 @@ bool RuntimeFormatIO::WriteMskn(const std::filesystem::path& FilePath, const Run
 bool RuntimeFormatIO::ReadMskn(const std::filesystem::path& FilePath, RuntimeFormat::MsknData& OutData)
 {
 	RuntimeFormat::MsknHeader header{};
-	std::vector<char> payload;
-	if (!OpenAndReadPayload(FilePath, header, payload, [](const RuntimeFormat::MsknHeader& Header, std::uint64_t PayloadSize) {
+	std::ifstream file{ FilePath, std::ios::binary | std::ios::ate };
+	if (!ReadHeader(file, header, [](const RuntimeFormat::MsknHeader& Header, std::uint64_t PayloadSize) {
 		std::uint64_t expected = 0;
 		std::uint64_t bytes = 0;
 		return HasMagicAndVersion(Header.Magic, "MSKN", Header.Version, MSKN_FORMAT_VERSION) &&
@@ -517,18 +514,12 @@ bool RuntimeFormatIO::ReadMskn(const std::filesystem::path& FilePath, RuntimeFor
 	{
 		return false;
 	}
-	RuntimeFormat::MsknData data;
-	data.Vertices.resize(header.VertexCount);
-	data.Indices.resize(header.IndexCount);
-	data.Bones.resize(header.BoneCount);
-	data.SkinSlots.resize(header.SkinSlotCount);
-	data.Submeshes.resize(header.SubmeshCount);
-	std::size_t offset = 0;
-	if (!ReadBytes(payload, offset, data.Vertices.data(), data.Vertices.size() * sizeof(RuntimeFormat::SkinVertex)) ||
-		!ReadBytes(payload, offset, data.Indices.data(), data.Indices.size() * sizeof(std::uint32_t)) ||
-		!ReadBytes(payload, offset, data.Bones.data(), data.Bones.size() * sizeof(RuntimeFormat::SkinBone)) ||
-		!ReadBytes(payload, offset, data.SkinSlots.data(), data.SkinSlots.size() * sizeof(RuntimeFormat::SkinSlot)) ||
-		!ReadBytes(payload, offset, data.Submeshes.data(), data.Submeshes.size() * sizeof(RuntimeFormat::SkinSubmesh)))
+	RuntimeFormat::MsknData data{};
+	if (!ReadElements(file, data.Vertices, header.VertexCount) ||
+		!ReadElements(file, data.Indices, header.IndexCount) ||
+		!ReadElements(file, data.Bones, header.BoneCount) ||
+		!ReadElements(file, data.SkinSlots, header.SkinSlotCount) ||
+		!ReadElements(file, data.Submeshes, header.SubmeshCount))
 	{
 		return false;
 	}

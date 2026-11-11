@@ -119,8 +119,8 @@ struct SkinVertex {
 	DirectX::XMFLOAT3 Position;                     // 頂点位置.
 	DirectX::XMFLOAT3 Normal;                       // 法線ベクトル.
 	DirectX::XMFLOAT2 UV;                           // テクスチャ座標.
-	std::uint16_t BoneIndices[4];                   // 影響するボーンのインデックス.
-	float BoneWeights[4];                            // 各ボーンの影響度.
+	std::uint16_t BoneIndices[4];                   // 参照するSkinSlotsのインデックス.
+	float BoneWeights[4];                            // 各スキンスロットの影響度.
 };
 static_assert(sizeof(SkinVertex) == 56, "SkinVertexのレイアウトが変わった場合はファイル形式のバージョンを上げること");
 static_assert(std::is_trivially_copyable_v<SkinVertex>, "Serialized data must be trivially copyable");

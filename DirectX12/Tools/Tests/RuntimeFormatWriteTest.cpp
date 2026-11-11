@@ -129,8 +129,13 @@ int main()
 		file.write(reinterpret_cast<const char*>(&index), sizeof(index));
 		if (!file) { return 21; }
 	}
+	// インデックスの検証に失敗した場合も、呼び出し元のデータは保持する.
+	read_mesh.MaterialPath = "previous.mmat";
+	read_skin.FrontCompositeOpacity = 0.25f;
 	if (RuntimeFormatIO::ReadMstc("bounds.mstc", read_mesh) ||
-		RuntimeFormatIO::ReadMskn("bounds.mskn", read_skin)) { return 22; }
+		RuntimeFormatIO::ReadMskn("bounds.mskn", read_skin) ||
+		read_mesh.MaterialPath != "previous.mmat" ||
+		read_skin.FrontCompositeOpacity != 0.25f) { return 22; }
 	// 終端のないボーン名を拒否する.
 	RuntimeFormat::MsknData named_skin{};
 	named_skin.Bones.resize(1);
