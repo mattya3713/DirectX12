@@ -5,6 +5,8 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include <system_error>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -64,31 +66,50 @@ namespace {
 		return fallback_model_directory;
 	}
 
-	// 指定した拡張子の入力ファイルを再帰的に列挙する.
-	std::vector<std::filesystem::path> FindFiles(const std::filesystem::path& Directory, const std::string& Extension)
+	/**********************************************************
+	* @brief     : 指定した拡張子の入力ファイルを再帰的に探す.
+	* @param[in] : Directory 探索するディレクトリ.
+	* @param[in] : Extension 対象の拡張子.
+	* @param[out]: Error     探索に失敗した理由.
+	* @return    : std::vector<std::filesystem::path> 見つかったファイル.
+	**********************************************************/
+	std::vector<std::filesystem::path> FindFiles(const std::filesystem::path& Directory,
+		const std::string& Extension, std::error_code& Error)
 	{
-		std::vector<std::filesystem::path> files;
-		std::error_code error;
-		if (!std::filesystem::is_directory(Directory, error))
+		const auto status = std::filesystem::status(Directory, Error);
+		if (status.type() == std::filesystem::file_type::not_found)
 		{
-			return files;
+			// XまたはPMXの入力ディレクトリが無い構成も扱う.
+			Error.clear();
+			return {};
 		}
-		std::string expected_extension{ Extension };
-		std::transform(expected_extension.begin(), expected_extension.end(), expected_extension.begin(), [](unsigned char Character) {
+		if (Error) { return {}; }
+		if (!std::filesystem::is_directory(status))
+		{
+			Error = std::make_error_code(std::errc::not_a_directory);
+			return {};
+		}
+
+		std::vector<std::filesystem::path> files{};
+		const auto lowercase = [](unsigned char Character) {
 			return static_cast<char>(std::tolower(Character));
-		});
-		for (const std::filesystem::directory_entry& entry : std::filesystem::recursive_directory_iterator(
-			Directory, std::filesystem::directory_options::skip_permission_denied, error))
+		};
+		std::string expected_extension{ Extension };
+		std::transform(expected_extension.begin(), expected_extension.end(), expected_extension.begin(), lowercase);
+
+		std::filesystem::recursive_directory_iterator it{ Directory, Error };
+		const std::filesystem::recursive_directory_iterator end{};
+		for (; !Error && it != end; it.increment(Error))
 		{
-			std::string actual_extension = entry.path().extension().string();
-			std::transform(actual_extension.begin(), actual_extension.end(), actual_extension.begin(), [](unsigned char Character) {
-				return static_cast<char>(std::tolower(Character));
-			});
-			if (entry.is_regular_file(error) && actual_extension == expected_extension)
-			{
-				files.push_back(entry.path());
-			}
+			const bool is_file = it->is_regular_file(Error);
+			if (Error) { return {}; }
+			if (!is_file) { continue; }
+
+			std::string actual_extension{ it->path().extension().string() };
+			std::transform(actual_extension.begin(), actual_extension.end(), actual_extension.begin(), lowercase);
+			if (actual_extension == expected_extension) { files.push_back(it->path()); }
 		}
+		if (Error) { return {}; }
 		return files;
 	}
 
@@ -219,6 +240,32 @@ namespace {
 		const std::filesystem::path mstc_directory = mmdl_directory / "mstc";
 		const std::filesystem::path mmat_directory = mmdl_directory / "mmat";
 		std::error_code error;
+		// 入力をすべて確認してから生成済みクリップを削除する.
+		const auto x_files = FindFiles(x_directory, ".x", error);
+		if (error) { return PrintFailure(x_directory.string() + ": " + error.message()); }
+		const auto pmx_files = FindFiles(pmx_directory, ".pmx", error);
+		if (error) { return PrintFailure(pmx_directory.string() + ": " + error.message()); }
+		if (x_files.empty() && pmx_files.empty())
+		{
+			return PrintFailure("No usable X or PMX assets were converted.");
+		}
+
+		struct PmxInput
+		{
+			std::filesystem::path Model;
+			std::vector<std::filesystem::path> Motions;
+		};
+		std::vector<PmxInput> pmx_inputs{};
+		pmx_inputs.reserve(pmx_files.size());
+		for (const auto& input : pmx_files)
+		{
+			const auto directory = input.parent_path();
+			auto motions = FindFiles(directory, ".vmd", error);
+			if (error) { return PrintFailure(directory.string() + ": " + error.message()); }
+			if (motions.empty()) { motions.emplace_back(); }
+			pmx_inputs.push_back({ input, std::move(motions) });
+		}
+
 		for (const auto& directory : { mskin_directory, mstc_directory, mmat_directory })
 		{
 			std::filesystem::create_directories(directory, error);
@@ -232,7 +279,7 @@ namespace {
 		}
 		bool failed = false;
 		std::size_t converted_count = 0;
-		for (const std::filesystem::path& input : FindFiles(x_directory, ".x"))
+		for (const std::filesystem::path& input : x_files)
 		{
 			if (!CopyMaterialsToConversionDirectory(mmat_directory, mskin_directory))
 			{
@@ -256,12 +303,10 @@ namespace {
 			std::cout << "Converted: " << input.string() << '\n';
 			++converted_count;
 		}
-		for (const std::filesystem::path& input : FindFiles(pmx_directory, ".pmx"))
+		for (const PmxInput& pmx : pmx_inputs)
 		{
-			std::vector<std::filesystem::path> vmd_files;
-			for (const std::filesystem::path& vmd : FindFiles(input.parent_path(), ".vmd")) vmd_files.push_back(vmd);
-			if (vmd_files.empty()) vmd_files.push_back({});
-			for (const std::filesystem::path& vmd : vmd_files)
+			const std::filesystem::path& input = pmx.Model;
+			for (const std::filesystem::path& vmd : pmx.Motions)
 			{
 				if (!CopyMaterialsToConversionDirectory(mmat_directory, mskin_directory))
 				{
