@@ -11,6 +11,20 @@
 #include "99_Utility/Transform/Transform.h"
 
 namespace {
+// Yawで回転した箱の水平面に、ワールド座標の点を収める.
+DirectX::XMVECTOR ClosestPointOnBoxXZ(const BoxCollider& Box,
+	const DirectX::XMVECTOR& BoxCenter, const DirectX::XMVECTOR& Point)
+{
+	DirectX::XMVECTOR v_axis_x{}, v_axis_z{};
+	Box.GetLocalAxes(v_axis_x, v_axis_z);
+	const DirectX::XMFLOAT3& size = Box.GetSize();
+	const DirectX::XMVECTOR v_offset = DirectX::XMVectorSubtract(Point, BoxCenter);
+	const float local_x = std::clamp(DirectX::XMVectorGetX(DirectX::XMVector3Dot(v_offset, v_axis_x)), -size.x * 0.5f, size.x * 0.5f);
+	const float local_z = std::clamp(DirectX::XMVectorGetX(DirectX::XMVector3Dot(v_offset, v_axis_z)), -size.z * 0.5f, size.z * 0.5f);
+	const DirectX::XMVECTOR v_on_x = DirectX::XMVectorAdd(BoxCenter, DirectX::XMVectorScale(v_axis_x, local_x));
+	return DirectX::XMVectorAdd(v_on_x, DirectX::XMVectorScale(v_axis_z, local_z));
+}
+
 // トレース線分から一時カプセルと所有Transformへ反映する.
 bool SetTraceSegment(CapsuleCollider& Collider, Transform& Owner,
 	const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, float Radius)
@@ -616,20 +630,11 @@ CollisionInfo TestBoxVsSphere(const BoxCollider& Box, const SphereCollider& Sphe
 	const DirectX::XMFLOAT3 sphere_pos = Sphere.GetPosition();
 	const DirectX::XMVECTOR v_sphere_center = DirectX::XMLoadFloat3(&sphere_pos);
 
-	DirectX::XMVECTOR axis_x{}, axis_z{};
-	Box.GetLocalAxes(axis_x, axis_z);
-	const DirectX::XMFLOAT3& size  = Box.GetSize();
-
-	const DirectX::XMVECTOR to_sphere = DirectX::XMVectorSubtract(v_sphere_center, v_box_center);
-
-	// Yaw回転ではY軸が変わらないため、高さはワールド座標のまま扱う.
-	const float local_x = std::clamp(DirectX::XMVectorGetX(DirectX::XMVector3Dot(to_sphere, axis_x)), -size.x * 0.5f, size.x * 0.5f);
-	const float local_y = std::clamp(DirectX::XMVectorGetY(to_sphere), -size.y * 0.5f, size.y * 0.5f);
-	const float local_z = std::clamp(DirectX::XMVectorGetX(DirectX::XMVector3Dot(to_sphere, axis_z)), -size.z * 0.5f, size.z * 0.5f);
-
-	DirectX::XMVECTOR closest = DirectX::XMVectorAdd(v_box_center, DirectX::XMVectorScale(axis_x, local_x));
-	closest = DirectX::XMVectorAdd(closest, DirectX::XMVectorScale(axis_z, local_z));
-	closest = DirectX::XMVectorAdd(closest, DirectX::XMVectorSet(0.0f, local_y, 0.0f, 0.0f));
+	// Yawでは高さが変わらないので、球の中心を箱の上下端に収める.
+	const float half_y = Box.GetSize().y * 0.5f;
+	const float local_y = std::clamp(DirectX::XMVectorGetY(v_sphere_center) - DirectX::XMVectorGetY(v_box_center), -half_y, half_y);
+	const DirectX::XMVECTOR v_closest_xz = ClosestPointOnBoxXZ(Box, v_box_center, v_sphere_center);
+	const DirectX::XMVECTOR closest = DirectX::XMVectorAdd(v_closest_xz, DirectX::XMVectorSet(0.0f, local_y, 0.0f, 0.0f));
 
 	const DirectX::XMVECTOR v_shortest = DirectX::XMVectorSubtract(v_sphere_center, closest); // Box -> Sphere方向.
 	const float dist_sq = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(v_shortest));
@@ -668,10 +673,7 @@ CollisionInfo TestBoxVsCapsule(const BoxCollider& Box, const CapsuleCollider& Ca
 	const DirectX::XMFLOAT3 box_pos = Box.GetPosition();
 	const DirectX::XMVECTOR v_box_center = DirectX::XMLoadFloat3(&box_pos);
 
-	DirectX::XMVECTOR axis_x{}, axis_z{};
-	Box.GetLocalAxes(axis_x, axis_z);
-	const DirectX::XMFLOAT3& size  = Box.GetSize();
-	const float half_y = size.y * 0.5f;
+	const float half_y = Box.GetSize().y * 0.5f;
 
 	// 箱とカプセル中心線の高さ範囲.
 	const float box_min_y     = DirectX::XMVectorGetY(v_box_center) - half_y;
@@ -680,15 +682,11 @@ CollisionInfo TestBoxVsCapsule(const BoxCollider& Box, const CapsuleCollider& Ca
 	const float capsule_max_y = (std::max)(DirectX::XMVectorGetY(p1), DirectX::XMVectorGetY(p2));
 
 	// 鉛直カプセルなので、水平面の判定は中心線の片端だけでよい.
-	const DirectX::XMVECTOR to_capsule = DirectX::XMVectorSubtract(p1, v_box_center);
-	const float local_x = std::clamp(DirectX::XMVectorGetX(DirectX::XMVector3Dot(to_capsule, axis_x)), -size.x * 0.5f, size.x * 0.5f);
-	const float local_z = std::clamp(DirectX::XMVectorGetX(DirectX::XMVector3Dot(to_capsule, axis_z)), -size.z * 0.5f, size.z * 0.5f);
+	const DirectX::XMVECTOR v_closest_xz = ClosestPointOnBoxXZ(Box, v_box_center, p1);
 	const float capsule_y = std::clamp(DirectX::XMVectorGetY(v_box_center), capsule_min_y, capsule_max_y);
 	const float box_y = std::clamp(capsule_y, box_min_y, box_max_y);
 
-	DirectX::XMVECTOR closest_on_box = DirectX::XMVectorAdd(v_box_center, DirectX::XMVectorScale(axis_x, local_x));
-	closest_on_box = DirectX::XMVectorAdd(closest_on_box, DirectX::XMVectorScale(axis_z, local_z));
-	closest_on_box = DirectX::XMVectorSetY(closest_on_box, box_y);
+	const DirectX::XMVECTOR closest_on_box = DirectX::XMVectorSetY(v_closest_xz, box_y);
 
 	const DirectX::XMVECTOR closest_on_capsule = DirectX::XMVectorSetY(p1, capsule_y);
 

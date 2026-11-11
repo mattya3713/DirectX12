@@ -1,6 +1,7 @@
 ﻿#include "00_Game/40_Collision/00_Box/BoxCollider.h"
 #include "00_Game/40_Collision/00_Capsule/CapsuleCollider.h"
 #include "00_Game/40_Collision/00_Core/CollisionMath.h"
+#include "00_Game/40_Collision/10_Sphere/SphereCollider.h"
 #include "99_Utility/Transform/Transform.h"
 #include <cmath>
 
@@ -40,6 +41,21 @@ int main()
     if (!CollisionMath::TestBoxVsCapsule(box, capsule).IsHit) { return 10; }
     capsule_transform.Position.z = 2.6f;
     if (CollisionMath::TestBoxVsCapsule(box, capsule).IsHit) { return 11; }
+
+    // 球でも回転後の面に接触し、箱の上端より離れれば当たらない.
+    Transform sphere_transform{};
+    SphereCollider sphere{ &sphere_transform };
+    sphere.SetRadius(0.5f);
+    box_transform.Position = { 0.0f, 2.0f, 0.0f };
+    sphere_transform.Position = { 0.0f, 3.0f, 2.25f };
+    const auto sphere_hit{ CollisionMath::TestBoxVsSphere(box, sphere) };
+    if (!sphere_hit.IsHit || sphere_hit.SelfCollider != &box || sphere_hit.OtherCollider != &sphere) { return 12; }
+    if (std::fabs(sphere_hit.ContactPoint.y - 3.0f) > 1e-5f ||
+        std::fabs(sphere_hit.ContactPoint.z - 2.0f) > 1e-5f ||
+        std::fabs(sphere_hit.PenetrationDepth - 0.25f) > 1e-5f || sphere_hit.Normal.z < 0.999f) { return 13; }
+    sphere_transform.Position.y = 3.5f;
+    if (CollisionMath::TestBoxVsSphere(box, sphere).IsHit) { return 14; }
+
     box.SetSize({ 2.0f, 2.0f, 2.0f });
 
     // 外接球半径は箱の半対角線と位置オフセットの長さを含む.
