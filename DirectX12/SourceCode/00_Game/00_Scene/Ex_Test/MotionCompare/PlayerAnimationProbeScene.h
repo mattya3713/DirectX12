@@ -1268,146 +1268,7 @@ private:
 			Boss* p_neutral_boss = (!m_Ready && m_NeutralStart) ? ServiceLocator::Get<Boss>() : nullptr;
 			const bool neutral_ready = !m_NeutralStart || (p_neutral_boss && p_neutral_boss->GetLocalHeight() > 0.0f);
 			if (!m_Ready && p_player && p_player->GetLocalHeight() > 0.0f && neutral_ready) {
-				m_Ready = true;
-				if (m_ComboSpeed != 0.0f) { CombatTuning::Get().AttackBaseSpeed = m_ComboSpeed; }
-				if (m_CombatEntry != eCombatEntry::None) {
-					p_player->SetPosition({ -18.0f, 0.0f, -6.0f });
-					if (Boss* p_boss = ServiceLocator::Get<Boss>()) { p_boss->SetPosition({ -15.0f, 0.0f, 30.0f }); }
-				}
-				else if (m_RushSpeed != 0.0f) {
-					p_player->SetPosition({ -8.0f, 0.0f, -8.0f });
-					if (m_RushContact == eRushContact::None) {
-						if (Boss* p_boss = ServiceLocator::Get<Boss>()) { p_boss->SetPosition({ -8.0f, 0.0f, 30.0f }); }
-					}
-					else {
-						Boss* p_boss = ServiceLocator::Get<Boss>();
-						if (!p_boss) { throw std::runtime_error("Rush contact requires Boss"); }
-						Transform boss_transform = p_boss->GetTransform();
-						if (m_RushContact == eRushContact::Body) { boss_transform.Position = DirectX::XMFLOAT3(-8.0f, 0.0f, -6.8f); }
-						else { boss_transform.Position = DirectX::XMFLOAT3(-8.0f, 0.0f, -4.0f); }
-						boss_transform.Rotation.y = DirectX::XM_PI;
-						p_boss->SetTransform(boss_transform);
-						if (m_RushContact == eRushContact::HitStop) {
-							CombatTuning::Get().HitStopScale = 0.05f;
-							CombatTuning::Get().HitStopDuration = 0.5f;
-						}
-						else if (m_RushContact == eRushContact::Control) {
-							CombatTuning::Get().HitStopScale = 1.0f;
-							CombatTuning::Get().HitStopDuration = 0.5f;
-						}
-						CombatTuning::Get().Boss1Windup = 10.0f;
-						p_boss->ChangeState(BossState::eID::Attack);
-					}
-					CombatTuning::Get().AttackBaseSpeed = m_RushSpeed;
-					CombatTuning::Get().ComboSpeedPerCombo = 0.0f;
-				}
-				else if (IsComboContactProbe()) {
-					p_player->SetPosition({ -8.0f, 0.0f, -8.0f });
-					Boss* p_contact_boss = ServiceLocator::Get<Boss>();
-					if (!p_contact_boss) { throw std::runtime_error("Combo contact requires Boss"); }
-					Transform contact_transform = p_contact_boss->GetTransform();
-					contact_transform.Position = DirectX::XMFLOAT3(-8.0f, 0.0f, -4.0f);
-					contact_transform.Rotation.y = DirectX::XM_PI;
-					p_contact_boss->SetTransform(contact_transform);
-					p_contact_boss->SetHealth(1000.0f, 1000.0f);
-					if (m_RushContact == eRushContact::HitStop) {
-						CombatTuning::Get().HitStopScale = 0.05f;
-						CombatTuning::Get().HitStopDuration = 0.5f;
-					}
-					else if (m_RushContact == eRushContact::Control) {
-						CombatTuning::Get().HitStopScale = 1.0f;
-						CombatTuning::Get().HitStopDuration = 0.5f;
-					}
-					CombatTuning::Get().Boss1Windup = 10.0f;
-					p_contact_boss->ChangeState(BossState::eID::Attack);
-				}
-				else if (m_MovementProbe || m_CombatDodge || m_ComboProbe != eComboProbe::None || m_StopCase != eStopCase::None) {
-					p_player->SetPosition({ -8.0f, 0.0f, -8.0f });
-					if (Boss* p_boss = ServiceLocator::Get<Boss>()) { p_boss->SetPosition({ -15.0f, 0.0f, 30.0f }); }
-					if (m_StopCase != eStopCase::None) {
-						p_player->SetRunMoveSpeed(m_StopSpeed);
-						p_player->SetRunAutoAnimSpeed(true);
-					}
-					if (m_TurnCase != eTurnCase::None) {
-						p_player->SetRunMoveSpeed(m_TurnCase == eTurnCase::Speed4 ? 4.0f : (m_TurnCase == eTurnCase::Speed12 ? 12.0f : 8.0f));
-						p_player->SetRunAutoAnimSpeed(true);
-					}
-				}
-				// 初期位置を置いた直後だけ、比較用の待機状態へ揃える.
-				if (m_NeutralStart) { ApplyNeutralStart(p_player); }
-				if (m_ComboSpeed != 0.0f && m_ComboElapsedClock && m_RushContact == eRushContact::None) {
-					// 時計と入力の比較には、命中によるスローを混ぜない.
-					if (Boss* p_boss = ServiceLocator::Get<Boss>()) { p_boss->SetDamageColliderActive(false); }
-				}
-				if (m_IsMovementLockOn) {
-					CameraManager* p_cameras = ServiceLocator::Get<CameraManager>();
-					if (!p_cameras) { throw std::runtime_error("Movement LockOn requires CameraManager"); }
-					CameraBase* p_camera = p_cameras->Find("LockOn");
-					if (!p_camera) { throw std::runtime_error("Movement LockOn requires registered camera"); }
-					p_cameras->SetActive("LockOn");
-					if (p_cameras->GetActive() != p_camera || std::string(p_cameras->GetActiveName()) != "LockOn") {
-						throw std::runtime_error("Movement LockOn activation failed");
-					}
-					std::ofstream marker = OpenOutput(m_Directory / "movement_camera_setup.json");
-					marker << "{\"requested\":\"LockOn\",\"frame\":" << m_Frame << ",\"framing_request\":";
-					if (m_LockOnFramingCompare.empty()) { marker << "null"; }
-					else { marker << '"' << m_LockOnFramingCompare << '"'; }
-					marker << "}\n";
-					marker.flush();
-					if (!marker) { throw std::runtime_error("Movement camera marker write failed"); }
-					CloseOutput(marker);
-				}
-				if (m_CameraFramingRequested) {
-					CameraManager* p_framing_cameras = ServiceLocator::Get<CameraManager>();
-					if (!p_framing_cameras) { throw std::runtime_error("Camera framing requires CameraManager"); }
-					CameraBase* p_fov_camera = nullptr;
-					ThirdPersonCamera* p_third_camera = nullptr;
-					if (m_CameraFraming == eCameraFraming::LockOn) {
-						CameraBase* p_lockon_camera = p_framing_cameras->Find("LockOn");
-						if (!p_lockon_camera) { throw std::runtime_error("Camera framing requires a registered LockOn camera"); }
-						p_framing_cameras->SetActive("LockOn");
-						if (p_framing_cameras->GetActive() != p_lockon_camera ||
-							std::string(p_framing_cameras->GetActiveName()) != "LockOn") { throw std::runtime_error("Camera framing requires the active LockOn camera"); }
-						p_fov_camera = p_lockon_camera;
-					}
-					else {
-						CameraBase* p_found_camera = p_framing_cameras->GetActive();
-						if (!p_found_camera) { throw std::runtime_error("Camera framing requires an active camera"); }
-						if (std::string(p_framing_cameras->GetActiveName()) != "Third") { throw std::runtime_error("Camera framing requires the active Third camera"); }
-						p_third_camera = dynamic_cast<ThirdPersonCamera*>(p_found_camera);
-						if (!p_third_camera) { throw std::runtime_error("Camera framing requires ThirdPersonCamera"); }
-						if (p_framing_cameras->GetActive() != p_third_camera) { throw std::runtime_error("Camera framing requires the active camera to stay Third"); }
-						if (m_CameraFraming == eCameraFraming::Oblique45) {
-							p_third_camera->SetDistance(9.0f);
-							p_third_camera->SetYaw(-DirectX::XM_PIDIV4);
-							p_third_camera->SetPitch(0.12f);
-						}
-						else if (m_CameraFraming == eCameraFraming::Oblique60) {
-							p_third_camera->SetDistance(9.0f);
-							p_third_camera->SetYaw(-DirectX::XM_PI / 3.0f);
-							p_third_camera->SetPitch(0.12f);
-						}
-						p_fov_camera = p_third_camera;
-					}
-					std::ofstream framing_setup = OpenOutput(m_Directory / "camera_framing_setup.json");
-					framing_setup << std::setprecision(9) << "{\n  \"mode\": \"" << CameraFramingName() << "\",\n"
-						<< "  \"requested\": \"" << CameraFramingToken() << "\",\n  \"requested_distance\": ";
-					if (m_CameraFraming == eCameraFraming::Legacy || m_CameraFraming == eCameraFraming::LockOn) { framing_setup << "null"; }
-					else { framing_setup << 9.0f; }
-					framing_setup << ",\n  \"requested_yaw\": ";
-					if (m_CameraFraming == eCameraFraming::Legacy || m_CameraFraming == eCameraFraming::LockOn) { framing_setup << "null"; }
-					else if (m_CameraFraming == eCameraFraming::Oblique45) { framing_setup << -DirectX::XM_PIDIV4; }
-					else { framing_setup << -DirectX::XM_PI / 3.0f; }
-					framing_setup << ",\n  \"requested_pitch\": ";
-					if (m_CameraFraming == eCameraFraming::Legacy || m_CameraFraming == eCameraFraming::LockOn) { framing_setup << "null"; }
-					else { framing_setup << 0.12f; }
-					framing_setup << ",\n  \"fov_y\": " << p_fov_camera->GetFovY()
-						<< ",\n  \"fov_unchanged\": true,\n"
-						<< "  \"note\": \"eye/look apply on normal camera Update; gameplay_camera.csv is authoritative\"\n}\n";
-					framing_setup.flush();
-					if (!framing_setup) { throw std::runtime_error("Camera framing setup write failed"); }
-					CloseOutput(framing_setup);
-				}
+				SetupProbeStart(p_player);
 			}
 			if (p_player && m_IsolateDamage) { p_player->SetDamageColliderActive(false); }
 			if (m_CombatDodge && m_Ready && m_Frame == 41) {
@@ -2149,6 +2010,151 @@ private:
 		default: return tuning.Boss1Windup;
 		}
 	}
+	// 初回だけ検証条件に合わせて位置・戦闘設定・カメラを揃える.
+	void SetupProbeStart(Player* p_player)
+	{
+		m_Ready = true;
+		if (m_ComboSpeed != 0.0f) { CombatTuning::Get().AttackBaseSpeed = m_ComboSpeed; }
+		if (m_CombatEntry != eCombatEntry::None) {
+			p_player->SetPosition({ -18.0f, 0.0f, -6.0f });
+			if (Boss* p_boss = ServiceLocator::Get<Boss>()) { p_boss->SetPosition({ -15.0f, 0.0f, 30.0f }); }
+		}
+		else if (m_RushSpeed != 0.0f) {
+			p_player->SetPosition({ -8.0f, 0.0f, -8.0f });
+			if (m_RushContact == eRushContact::None) {
+				if (Boss* p_boss = ServiceLocator::Get<Boss>()) { p_boss->SetPosition({ -8.0f, 0.0f, 30.0f }); }
+			}
+			else {
+				Boss* p_boss = ServiceLocator::Get<Boss>();
+				if (!p_boss) { throw std::runtime_error("Rush contact requires Boss"); }
+				Transform boss_transform = p_boss->GetTransform();
+				if (m_RushContact == eRushContact::Body) { boss_transform.Position = DirectX::XMFLOAT3(-8.0f, 0.0f, -6.8f); }
+				else { boss_transform.Position = DirectX::XMFLOAT3(-8.0f, 0.0f, -4.0f); }
+				boss_transform.Rotation.y = DirectX::XM_PI;
+				p_boss->SetTransform(boss_transform);
+				if (m_RushContact == eRushContact::HitStop) {
+					CombatTuning::Get().HitStopScale = 0.05f;
+					CombatTuning::Get().HitStopDuration = 0.5f;
+				}
+				else if (m_RushContact == eRushContact::Control) {
+					CombatTuning::Get().HitStopScale = 1.0f;
+					CombatTuning::Get().HitStopDuration = 0.5f;
+				}
+				CombatTuning::Get().Boss1Windup = 10.0f;
+				p_boss->ChangeState(BossState::eID::Attack);
+			}
+			CombatTuning::Get().AttackBaseSpeed = m_RushSpeed;
+			CombatTuning::Get().ComboSpeedPerCombo = 0.0f;
+		}
+		else if (IsComboContactProbe()) {
+			p_player->SetPosition({ -8.0f, 0.0f, -8.0f });
+			Boss* p_contact_boss = ServiceLocator::Get<Boss>();
+			if (!p_contact_boss) { throw std::runtime_error("Combo contact requires Boss"); }
+			Transform contact_transform = p_contact_boss->GetTransform();
+			contact_transform.Position = DirectX::XMFLOAT3(-8.0f, 0.0f, -4.0f);
+			contact_transform.Rotation.y = DirectX::XM_PI;
+			p_contact_boss->SetTransform(contact_transform);
+			p_contact_boss->SetHealth(1000.0f, 1000.0f);
+			if (m_RushContact == eRushContact::HitStop) {
+				CombatTuning::Get().HitStopScale = 0.05f;
+				CombatTuning::Get().HitStopDuration = 0.5f;
+			}
+			else if (m_RushContact == eRushContact::Control) {
+				CombatTuning::Get().HitStopScale = 1.0f;
+				CombatTuning::Get().HitStopDuration = 0.5f;
+			}
+			CombatTuning::Get().Boss1Windup = 10.0f;
+			p_contact_boss->ChangeState(BossState::eID::Attack);
+		}
+		else if (m_MovementProbe || m_CombatDodge || m_ComboProbe != eComboProbe::None || m_StopCase != eStopCase::None) {
+			p_player->SetPosition({ -8.0f, 0.0f, -8.0f });
+			if (Boss* p_boss = ServiceLocator::Get<Boss>()) { p_boss->SetPosition({ -15.0f, 0.0f, 30.0f }); }
+			if (m_StopCase != eStopCase::None) {
+				p_player->SetRunMoveSpeed(m_StopSpeed);
+				p_player->SetRunAutoAnimSpeed(true);
+			}
+			if (m_TurnCase != eTurnCase::None) {
+				p_player->SetRunMoveSpeed(m_TurnCase == eTurnCase::Speed4 ? 4.0f : (m_TurnCase == eTurnCase::Speed12 ? 12.0f : 8.0f));
+				p_player->SetRunAutoAnimSpeed(true);
+			}
+		}
+		// 初期位置を置いた直後だけ、比較用の待機状態へ揃える.
+		if (m_NeutralStart) { ApplyNeutralStart(p_player); }
+		if (m_ComboSpeed != 0.0f && m_ComboElapsedClock && m_RushContact == eRushContact::None) {
+			// 時計と入力の比較には、命中によるスローを混ぜない.
+			if (Boss* p_boss = ServiceLocator::Get<Boss>()) { p_boss->SetDamageColliderActive(false); }
+		}
+		if (m_IsMovementLockOn) {
+			CameraManager* p_cameras = ServiceLocator::Get<CameraManager>();
+			if (!p_cameras) { throw std::runtime_error("Movement LockOn requires CameraManager"); }
+			CameraBase* p_camera = p_cameras->Find("LockOn");
+			if (!p_camera) { throw std::runtime_error("Movement LockOn requires registered camera"); }
+			p_cameras->SetActive("LockOn");
+			if (p_cameras->GetActive() != p_camera || std::string(p_cameras->GetActiveName()) != "LockOn") {
+				throw std::runtime_error("Movement LockOn activation failed");
+			}
+			std::ofstream marker = OpenOutput(m_Directory / "movement_camera_setup.json");
+			marker << "{\"requested\":\"LockOn\",\"frame\":" << m_Frame << ",\"framing_request\":";
+			if (m_LockOnFramingCompare.empty()) { marker << "null"; }
+			else { marker << '"' << m_LockOnFramingCompare << '"'; }
+			marker << "}\n";
+			marker.flush();
+			if (!marker) { throw std::runtime_error("Movement camera marker write failed"); }
+			CloseOutput(marker);
+		}
+		if (m_CameraFramingRequested) {
+			CameraManager* p_framing_cameras = ServiceLocator::Get<CameraManager>();
+			if (!p_framing_cameras) { throw std::runtime_error("Camera framing requires CameraManager"); }
+			CameraBase* p_fov_camera = nullptr;
+			ThirdPersonCamera* p_third_camera = nullptr;
+			if (m_CameraFraming == eCameraFraming::LockOn) {
+				CameraBase* p_lockon_camera = p_framing_cameras->Find("LockOn");
+				if (!p_lockon_camera) { throw std::runtime_error("Camera framing requires a registered LockOn camera"); }
+				p_framing_cameras->SetActive("LockOn");
+				if (p_framing_cameras->GetActive() != p_lockon_camera ||
+					std::string(p_framing_cameras->GetActiveName()) != "LockOn") { throw std::runtime_error("Camera framing requires the active LockOn camera"); }
+				p_fov_camera = p_lockon_camera;
+			}
+			else {
+				CameraBase* p_found_camera = p_framing_cameras->GetActive();
+				if (!p_found_camera) { throw std::runtime_error("Camera framing requires an active camera"); }
+				if (std::string(p_framing_cameras->GetActiveName()) != "Third") { throw std::runtime_error("Camera framing requires the active Third camera"); }
+				p_third_camera = dynamic_cast<ThirdPersonCamera*>(p_found_camera);
+				if (!p_third_camera) { throw std::runtime_error("Camera framing requires ThirdPersonCamera"); }
+				if (p_framing_cameras->GetActive() != p_third_camera) { throw std::runtime_error("Camera framing requires the active camera to stay Third"); }
+				if (m_CameraFraming == eCameraFraming::Oblique45) {
+					p_third_camera->SetDistance(9.0f);
+					p_third_camera->SetYaw(-DirectX::XM_PIDIV4);
+					p_third_camera->SetPitch(0.12f);
+				}
+				else if (m_CameraFraming == eCameraFraming::Oblique60) {
+					p_third_camera->SetDistance(9.0f);
+					p_third_camera->SetYaw(-DirectX::XM_PI / 3.0f);
+					p_third_camera->SetPitch(0.12f);
+				}
+				p_fov_camera = p_third_camera;
+			}
+			std::ofstream framing_setup = OpenOutput(m_Directory / "camera_framing_setup.json");
+			framing_setup << std::setprecision(9) << "{\n  \"mode\": \"" << CameraFramingName() << "\",\n"
+				<< "  \"requested\": \"" << CameraFramingToken() << "\",\n  \"requested_distance\": ";
+			if (m_CameraFraming == eCameraFraming::Legacy || m_CameraFraming == eCameraFraming::LockOn) { framing_setup << "null"; }
+			else { framing_setup << 9.0f; }
+			framing_setup << ",\n  \"requested_yaw\": ";
+			if (m_CameraFraming == eCameraFraming::Legacy || m_CameraFraming == eCameraFraming::LockOn) { framing_setup << "null"; }
+			else if (m_CameraFraming == eCameraFraming::Oblique45) { framing_setup << -DirectX::XM_PIDIV4; }
+			else { framing_setup << -DirectX::XM_PI / 3.0f; }
+			framing_setup << ",\n  \"requested_pitch\": ";
+			if (m_CameraFraming == eCameraFraming::Legacy || m_CameraFraming == eCameraFraming::LockOn) { framing_setup << "null"; }
+			else { framing_setup << 0.12f; }
+			framing_setup << ",\n  \"fov_y\": " << p_fov_camera->GetFovY()
+				<< ",\n  \"fov_unchanged\": true,\n"
+				<< "  \"note\": \"eye/look apply on normal camera Update; gameplay_camera.csv is authoritative\"\n}\n";
+			framing_setup.flush();
+			if (!framing_setup) { throw std::runtime_error("Camera framing setup write failed"); }
+			CloseOutput(framing_setup);
+		}
+	}
+
 	void ApplyNeutralStart(Player* p_player)
 	{
 		if (m_Frame != 0) { throw std::runtime_error("Neutral start requires scene frame0"); }
