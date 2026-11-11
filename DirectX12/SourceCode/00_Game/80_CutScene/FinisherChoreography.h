@@ -465,8 +465,9 @@ namespace FinisherChoreography
 
 		OutEvent.Name = "BuiltinFinisher";
 		OutEvent.TotalDuration = total_duration;
-		OutEvent.Tracks.push_back(player_track);
-		OutEvent.Tracks.push_back(camera_track);
+		OutEvent.Tracks.reserve(2 + static_cast<std::size_t>(In.BurstCount));
+		OutEvent.Tracks.push_back(std::move(player_track));
+		OutEvent.Tracks.push_back(std::move(camera_track));
 
 		// バーストごとに1本ずつ. 既存のSoundトラック処理に任せ、戦闘イベントは出さない.
 		for (int i = 0; i < In.BurstCount; ++i) {
@@ -480,13 +481,13 @@ namespace FinisherChoreography
 			sound_key.Time = In.BurstTimes[i];
 			sound_key.Easing = MyEasing::Type::Liner;
 			sound_track.Keyframes.push_back(sound_key);
-			OutEvent.Tracks.push_back(sound_track);
+			OutEvent.Tracks.push_back(std::move(sound_track));
 		}
 
 		for (const CutSceneTrack& track : OutEvent.Tracks) {
+			const bool allows_cut = track.Type == eCutSceneTrackType::Camera || track.Type == eCutSceneTrackType::SkinMesh;
 			float previous_time = -1.0f;
 			for (const CutSceneKeyframe& key : track.Keyframes) {
-				const bool allows_cut = track.Type == eCutSceneTrackType::Camera || track.Type == eCutSceneTrackType::SkinMesh;
 				const bool invalid_time = allows_cut ? key.Time < previous_time : key.Time <= previous_time;
 				if (!std::isfinite(key.Time) || invalid_time || !IsFinite(key.Position) ||
 					!IsFinite(key.RotationDeg) || !IsFinite(key.LookAt) || !std::isfinite(key.Scale)) {
