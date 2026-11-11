@@ -829,7 +829,8 @@ void MmdlActor::PrepareAfterimages()
 			if (FAILED(cell.BoneBuffer[frame]->Map(0, nullptr, reinterpret_cast<void**>(&cell.MappedBones[frame])))) { return; }
 			std::copy(cell.Palette.begin(), cell.Palette.end(), cell.MappedBones[frame]);
 			D3D12_CPU_DESCRIPTOR_HANDLE handle = m_cpCbvSrvUavHeap->GetCPUDescriptorHandleForHeapStart();
-			handle.ptr += static_cast<SIZE_T>(m_AfterimageDescriptorBase + (g * kFrameBufferCount + frame) * 2) * m_CbvSrvUavDescriptorSize;
+			handle.ptr += static_cast<SIZE_T>(m_AfterimageDescriptorBase +
+				(g * kFrameBufferCount + frame) * kAfterimageDescriptorCount) * m_CbvSrvUavDescriptorSize;
 			D3D12_CONSTANT_BUFFER_VIEW_DESC cbv{};
 			cbv.BufferLocation = cell.TransformBuffer[frame]->GetGPUVirtualAddress();
 			cbv.SizeInBytes = cb_size;
@@ -3935,18 +3936,17 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 	transform_cbv_handle.ptr += static_cast<UINT64>(kSceneDescriptorCount + frame_slot) * descriptor_size; // Scene CBV分 + フレームスロット分.
 	command_list->SetGraphicsRootDescriptorTable(RP_TRANSFORM_CBV, transform_cbv_handle);
 
-	D3D12_GPU_DESCRIPTOR_HANDLE bone_srv_handle = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
-	bone_srv_handle.ptr += static_cast<UINT64>(kSceneDescriptorCount) * descriptor_size;                                                          // Scene CBV分.
-	bone_srv_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size;                 // Transform CBV全スロット分.
-	bone_srv_handle.ptr += static_cast<UINT64>(m_ModelData.Materials.size()) * 4 * descriptor_size; // 全マテリアルセット分.
-	bone_srv_handle.ptr += static_cast<UINT64>(frame_slot) * descriptor_size;                        // Bone SRVのフレームスロット分.
+	// 材質テーブルの後ろに、フレームごとのボーンSRVと共通のシャドウSRVが並ぶ.
+	D3D12_GPU_DESCRIPTOR_HANDLE material_base = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
+	material_base.ptr += static_cast<UINT64>(kSceneDescriptorCount + kFrameBufferCount) * descriptor_size;
+	D3D12_GPU_DESCRIPTOR_HANDLE bone_base = material_base;
+	bone_base.ptr += static_cast<UINT64>(m_ModelData.Materials.size()) * kMaterialDescriptorCount * descriptor_size;
+	D3D12_GPU_DESCRIPTOR_HANDLE bone_srv_handle = bone_base;
+	bone_srv_handle.ptr += static_cast<UINT64>(frame_slot) * descriptor_size;
 	command_list->SetGraphicsRootDescriptorTable(RP_BONE_SRV, bone_srv_handle);
 
-	D3D12_GPU_DESCRIPTOR_HANDLE shadow_srv_handle = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
-	shadow_srv_handle.ptr += static_cast<UINT64>(kSceneDescriptorCount) * descriptor_size;                                                        // Scene CBV分.
-	shadow_srv_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size;               // Transform CBV全スロット分.
-	shadow_srv_handle.ptr += static_cast<UINT64>(m_ModelData.Materials.size()) * 4 * descriptor_size; // 全マテリアルセット分.
-	shadow_srv_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size;               // Bone SRV全スロット分.
+	D3D12_GPU_DESCRIPTOR_HANDLE shadow_srv_handle = bone_base;
+	shadow_srv_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size;
 	command_list->SetGraphicsRootDescriptorTable(RP_SHADOW_SRV, shadow_srv_handle);
 
 	auto draw_materials = [&]() {
@@ -3955,10 +3955,8 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 		{
 			const unsigned int num_face_indices = m_ModelData.Materials[i].NumFaceCount;
 
-			D3D12_GPU_DESCRIPTOR_HANDLE material_table_handle = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
-			material_table_handle.ptr += static_cast<UINT64>(kSceneDescriptorCount) * descriptor_size; // Scene CBV分.
-			material_table_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size; // Transform CBV全スロット分.
-			material_table_handle.ptr += static_cast<UINT64>(i) * 4 * descriptor_size;
+			D3D12_GPU_DESCRIPTOR_HANDLE material_table_handle = material_base;
+			material_table_handle.ptr += static_cast<UINT64>(i) * kMaterialDescriptorCount * descriptor_size;
 			command_list->SetGraphicsRootDescriptorTable(RP_MATERIAL_TABLE_CBV_SRV, material_table_handle);
 
 			command_list->DrawIndexedInstanced(num_face_indices, 1, index_offset, 0, 0);
@@ -3997,7 +3995,8 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 			cell.MappedTransform[frame_slot]->World = cell.World;
 			cell.MappedTransform[frame_slot]->Padding = { -alpha, 0.0f, 0.0f };
 			D3D12_GPU_DESCRIPTOR_HANDLE ghost_transform = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
-			ghost_transform.ptr += static_cast<UINT64>(m_AfterimageDescriptorBase + (g * kFrameBufferCount + frame_slot) * 2) * descriptor_size;
+			ghost_transform.ptr += static_cast<UINT64>(m_AfterimageDescriptorBase +
+				(g * kFrameBufferCount + frame_slot) * kAfterimageDescriptorCount) * descriptor_size;
 			D3D12_GPU_DESCRIPTOR_HANDLE ghost_bone = ghost_transform;
 			ghost_bone.ptr += descriptor_size;
 			command_list->SetPipelineState(m_Renderer.GetTransparentPipelineState());
@@ -4193,11 +4192,11 @@ void MmdlActor::CreateResources()
 	UINT total_descriptors = 0;
 	total_descriptors += kSceneDescriptorCount; // RP_SCENE_CBV (b0). フレーム・描画パスごとに分ける.
 	total_descriptors += kFrameBufferCount; // RP_TRANSFORM_CBV (b1). フレームごとに実体を分けるため複数持つ.
-	total_descriptors += (1 + 3) * static_cast<UINT>(m_ModelData.Materials.size()); // マテリアルごとの (CBV + BaseTex + ToonTex + SphTex)
+	total_descriptors += kMaterialDescriptorCount * static_cast<UINT>(m_ModelData.Materials.size());
 	total_descriptors += kFrameBufferCount; // RP_BONE_SRV (t3). 同上.
 	total_descriptors += 1; // RP_SHADOW_SRV (ピクセルシェーダーt3. MmdlRenderer共有のシャドウマップ).
 	m_AfterimageDescriptorBase = total_descriptors;
-	total_descriptors += kAfterimageCount * kFrameBufferCount * 2;
+	total_descriptors += kAfterimageCount * kFrameBufferCount * kAfterimageDescriptorCount;
 
 	D3D12_DESCRIPTOR_HEAP_DESC heap_desc = {};
 	heap_desc.NumDescriptors = total_descriptors;
@@ -4210,7 +4209,6 @@ void MmdlActor::CreateResources()
 	m_CbvSrvUavDescriptorSize = m_Dx12.GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
 	D3D12_CPU_DESCRIPTOR_HANDLE current_cpu_handle = m_cpCbvSrvUavHeap->GetCPUDescriptorHandleForHeapStart();
-	D3D12_GPU_DESCRIPTOR_HANDLE current_gpu_handle = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 
 	// Scene CBVはGPUが使い終えるまで書き換えない.
 	for (UINT pass = 0; pass < 2; ++pass)
@@ -4224,7 +4222,6 @@ void MmdlActor::CreateResources()
 				m_Dx12.GetDevice()->CreateConstantBufferView(&scene_cbv_desc, current_cpu_handle);
 			}
 			current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
-			current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 		}
 	}
 
@@ -4237,7 +4234,6 @@ void MmdlActor::CreateResources()
 		transform_cbv_desc.SizeInBytes    = transform_cbv_size_aligned;
 		m_Dx12.GetDevice()->CreateConstantBufferView(&transform_cbv_desc, current_cpu_handle);
 		current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
-		current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 	}
 #if _DEBUG
 	if (resource_attach_enabled) { resource_attach_descriptor_end = std::chrono::steady_clock::now(); }
@@ -4355,7 +4351,6 @@ void MmdlActor::CreateResources()
 		material_cbv_desc.SizeInBytes    = material_buffer_size_aligned;
 		m_Dx12.GetDevice()->CreateConstantBufferView(&material_cbv_desc, current_cpu_handle);
 		current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
-		current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 
 		D3D12_SHADER_RESOURCE_VIEW_DESC srv_desc = {};
 		srv_desc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
@@ -4370,7 +4365,6 @@ void MmdlActor::CreateResources()
 			m_Dx12.GetDevice()->CreateShaderResourceView(p_base_tex, &srv_desc, current_cpu_handle);
 		}
 		current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
-		current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 
 		// --- トゥーンテクスチャSRV (t1) ---
 		if (ID3D12Resource* p_toon_tex = m_ToonResources[i].Get())
@@ -4380,7 +4374,6 @@ void MmdlActor::CreateResources()
 			m_Dx12.GetDevice()->CreateShaderResourceView(p_toon_tex, &srv_desc, current_cpu_handle);
 		}
 		current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
-		current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 
 		// --- スフィアテクスチャSRV (t2) ---
 		if (ID3D12Resource* p_sph_tex = m_SphereResources[i].Get())
@@ -4390,7 +4383,6 @@ void MmdlActor::CreateResources()
 			m_Dx12.GetDevice()->CreateShaderResourceView(p_sph_tex, &srv_desc, current_cpu_handle);
 		}
 		current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
-		current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 	}
 #if _DEBUG
 	if (resource_attach_enabled) { resource_attach_material_loop_end = std::chrono::steady_clock::now(); }
@@ -4410,7 +4402,6 @@ void MmdlActor::CreateResources()
 		bone_srv_desc.Buffer.Flags               = D3D12_BUFFER_SRV_FLAG_NONE;
 		m_Dx12.GetDevice()->CreateShaderResourceView(m_cpBoneTransformBuffers[i].Get(), &bone_srv_desc, current_cpu_handle);
 		current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
-		current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 	}
 
 	// --- RP_SHADOW_SRV (ピクセルシェーダーt3. MmdlRenderer共有のシャドウ深度バッファを参照するだけ) ---

@@ -332,6 +332,8 @@ private:
 	// (他クラスもSpriteRenderer等と同様、シンボルではなく直値2で持つのがこのプロジェクトの慣例).
 	static constexpr UINT kFrameBufferCount = 2;
 	static constexpr UINT kSceneDescriptorCount = kFrameBufferCount * 2;
+	static constexpr UINT kMaterialDescriptorCount = 4;   // 材質CBVと3種類のテクスチャSRV.
+	static constexpr UINT kAfterimageDescriptorCount = 2; // 残像の変換CBVとボーンSRV.
 	static constexpr UINT kAfterimageCount = 12;
 	static constexpr UINT kJustDodgeAfterimageCount = 4;
 	struct AfterimageCell
