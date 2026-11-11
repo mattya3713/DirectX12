@@ -4,14 +4,13 @@
 #include <cmath>
 #include <d3dcompiler.h>
 #include <tchar.h>
-#include <stdexcept>
 
 #include "d3dx12.h"
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
 
 namespace
 {
-	constexpr UINT kPrimitivePassCount = 2;
+	constexpr UINT PRIMITIVE_PASS_COUNT = 2;
 	int MeshIndex(ePrimitiveShape Shape) noexcept { return static_cast<int>(Shape); }
 	/**********************************************************
 	* @brief        : 四角形を2つの三角形として追加する.
@@ -36,16 +35,10 @@ PrimitiveMeshRenderer::PrimitiveMeshRenderer(DirectX12& Dx12)
 	, m_Pending               {}
 	, m_pConstantBuffer       {}
 	, m_pMappedConstantBuffer { nullptr }
-	, m_ConstantStride        { 0 }
 {
 	CreatePipeline();
 	CreateMeshes();
-	m_ConstantStride = (sizeof(ConstantData) + 255u) & ~255u;
-	DXGI_SWAP_CHAIN_DESC1 swap_chain_desc{};
-	if (FAILED(m_Dx12.GetSwapChain()->GetDesc1(&swap_chain_desc)) || swap_chain_desc.BufferCount == 0) {
-		throw std::runtime_error("Primitive constant buffer: swapchain description unavailable");
-	}
-	const UINT buffer_size = m_ConstantStride * kMaxInstances * swap_chain_desc.BufferCount * kPrimitivePassCount;
+	const UINT buffer_size = DirectX12::FrameBufferCount * PRIMITIVE_PASS_COUNT * CONSTANT_BYTES_PER_PASS;
 	const D3D12_HEAP_PROPERTIES heap = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_UPLOAD);
 	const D3D12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Buffer(buffer_size);
 	MyAssert::IsFailed(_T("PrimitiveMeshRendererの定数バッファ作成"), &ID3D12Device::CreateCommittedResource,
@@ -223,7 +216,7 @@ void PrimitiveMeshRenderer::Draw(const DirectX::XMMATRIX& ViewProj)
 	const D3D12_GPU_VIRTUAL_ADDRESS base_address = m_pConstantBuffer->GetGPUVirtualAddress();
 	// フレーム×パスごとに書き込み先を分ける(別フレーム/パスが同じスロットを上書きしないため).
 	const UINT bank_offset =
-		(m_Dx12.GetFrameIndex() * kPrimitivePassCount + (m_Dx12.IsDrawingEditorPass() ? 1u : 0u)) * kMaxInstances * m_ConstantStride;
+		(m_Dx12.GetFrameIndex() * PRIMITIVE_PASS_COUNT + (m_Dx12.IsDrawingEditorPass() ? 1u : 0u)) * CONSTANT_BYTES_PER_PASS;
 
 	ID3D12GraphicsCommandList* p_command_list = m_Dx12.GetCommandList().Get();
 	p_command_list->SetGraphicsRootSignature(m_pRootSignature.Get());
@@ -233,11 +226,12 @@ void PrimitiveMeshRenderer::Draw(const DirectX::XMMATRIX& ViewProj)
 	p_command_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	for (size_t i = 0; i < m_Pending.size(); ++i) {
 		const Request& request = m_Pending[i];
-		ConstantData* p_slot = reinterpret_cast<ConstantData*>(m_pMappedConstantBuffer + bank_offset + i * m_ConstantStride);
+		const std::size_t byte_offset = bank_offset + i * CONSTANT_STRIDE;
+		ConstantData* p_slot = reinterpret_cast<ConstantData*>(m_pMappedConstantBuffer + byte_offset);
 		DirectX::XMStoreFloat4x4(&p_slot->WorldViewProj, DirectX::XMMatrixTranspose(request.World * view_proj));
 		p_slot->Color = request.Color;
 
-		p_command_list->SetGraphicsRootConstantBufferView(0, base_address + bank_offset + i * m_ConstantStride);
+		p_command_list->SetGraphicsRootConstantBufferView(0, base_address + byte_offset);
 		const Mesh& mesh = m_Meshes[MeshIndex(request.Shape)];
 		p_command_list->IASetVertexBuffers(0, 1, &mesh.VertexView);
 		p_command_list->IASetIndexBuffer(&mesh.IndexView);

@@ -70,6 +70,9 @@ private:
 		std::vector<DX12BufferUploadRequest>& UploadRequests);
 
 	static constexpr UINT kMaxInstances = 256; // 同時描画数の上限.
+	static constexpr UINT CONSTANT_ALIGNMENT = D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT;
+	static constexpr UINT CONSTANT_STRIDE = (sizeof(ConstantData) + CONSTANT_ALIGNMENT - 1) / CONSTANT_ALIGNMENT * CONSTANT_ALIGNMENT;
+	static constexpr UINT CONSTANT_BYTES_PER_PASS = kMaxInstances * CONSTANT_STRIDE;
 
 private:
 	DirectX12& m_Dx12; // 描画デバイス(非所有).
@@ -82,5 +85,4 @@ private:
 	// GPU実行中の値を上書きしないよう、定数バッファはインスタンスごとに分ける.
 	MyComPtr<ID3D12Resource> m_pConstantBuffer; // 形状ごとの定数バッファ.
 	std::uint8_t* m_pMappedConstantBuffer;      // マップ済みアドレス(非所有).
-	UINT m_ConstantStride;                      // 1インスタンス分のサイズ(256バイト境界).
 };
