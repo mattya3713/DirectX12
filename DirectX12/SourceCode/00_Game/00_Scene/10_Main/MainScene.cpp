@@ -616,62 +616,7 @@ void MainScene::Update()
 	}
 #endif
 
-	// 勝敗判定: Player/Bossのどちらかが死亡した時点で確定させる(Character.h等は変更せずMainScene側でポーリング).
-	const bool was_game_over = m_IsGameOver;
-	if (!m_IsGameOver && m_upPlayer && m_upBoss) {
-		const bool is_player_alive = m_upPlayer->GetHealth().IsAlive();
-		const bool is_boss_alive = m_upBoss->GetHealth().IsAlive();
-		if (!is_player_alive || !is_boss_alive) {
-			m_IsGameOver = true;
-			m_WinnerIsPlayer = is_player_alive;
-			m_upBoss->CancelSnowballs();
-			m_upPlayer->ClearJustDodgeAfterimages();
-			m_upPlayer->ClearJustDodgeCounterEffect();
-		}
-	}
-
-	if (m_IsGameOver) {
-		if (p_dx12) { p_dx12->SetRewindCaptureEnabled(false); }
-		if (m_FinisherPhase != FinisherPhase::Playing) {
-			const float time_scale = GameTime::GetTimeScale();
-			if (std::isfinite(time_scale) && time_scale > 0.0f) {
-				const double delta = static_cast<double>(GameTime::GetDeltaTime()) / time_scale;
-				if (std::isfinite(delta) && delta > 0.0 && std::isfinite(m_ResultElapsed + delta)) {
-					m_ResultElapsed += delta;
-				}
-			}
-		}
-		if (was_game_over && IsVictoryResultVisible()) {
-			if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>()) {
-				if (p_pad->IsActionDown(VirtualPad::eGameAction::Cancel)) {
-					if (SceneManager* p_scene_manager = ServiceLocator::Get<SceneManager>()) {
-						p_scene_manager->LoadScene(SceneManager::eList::Title);
-						m_IsTitleSceneQueued = true;
-						return;
-					}
-				}
-			}
-		}
-		if (!m_WinnerIsPlayer && m_FinisherPhase != FinisherPhase::Playing) {
-			if (was_game_over && !m_IsRetryPending) {
-				if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>()) {
-					if (p_pad->IsActionDown(VirtualPad::eGameAction::Cancel)) {
-						m_IsRetryPending = true;
-						GameTime::SetPaused(false);
-						GameTime::SetTimeScale(1.0f, 0.0f);
-						if (p_dx12) { p_dx12->StartRewindPlayback(); }
-					}
-				}
-			}
-			if (m_IsRetryPending && (!p_dx12 || !p_dx12->IsRewindActive())) {
-				if (SceneManager* p_scene_manager = ServiceLocator::Get<SceneManager>()) {
-					p_scene_manager->RetryMainScene();
-					m_IsRetrySceneQueued = true;
-					return;
-				}
-			}
-		}
-	}
+	if (UpdateBattleResult(p_dx12)) { return; }
 
 	AttachReadyModels();
 
@@ -728,6 +673,68 @@ void MainScene::Update()
 	if (m_upScreenText && !is_paused) {
 		m_upScreenText->Update(GameTime::GetDeltaTime());
 	}
+}
+
+// 勝敗を確定し、結果画面からの遷移を処理する.
+bool MainScene::UpdateBattleResult(DirectX12* pDx12)
+{
+	// どちらかが倒れたら勝敗を確定する.
+	const bool was_game_over = m_IsGameOver;
+	if (!m_IsGameOver && m_upPlayer && m_upBoss) {
+		const bool is_player_alive = m_upPlayer->GetHealth().IsAlive();
+		const bool is_boss_alive = m_upBoss->GetHealth().IsAlive();
+		if (!is_player_alive || !is_boss_alive) {
+			m_IsGameOver = true;
+			m_WinnerIsPlayer = is_player_alive;
+			m_upBoss->CancelSnowballs();
+			m_upPlayer->ClearJustDodgeAfterimages();
+			m_upPlayer->ClearJustDodgeCounterEffect();
+		}
+	}
+
+	if (m_IsGameOver) {
+		if (pDx12) { pDx12->SetRewindCaptureEnabled(false); }
+		if (m_FinisherPhase != FinisherPhase::Playing) {
+			const float time_scale = GameTime::GetTimeScale();
+			if (std::isfinite(time_scale) && time_scale > 0.0f) {
+				const double delta = static_cast<double>(GameTime::GetDeltaTime()) / time_scale;
+				if (std::isfinite(delta) && delta > 0.0 && std::isfinite(m_ResultElapsed + delta)) {
+					m_ResultElapsed += delta;
+				}
+			}
+		}
+		if (was_game_over && IsVictoryResultVisible()) {
+			if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>()) {
+				if (p_pad->IsActionDown(VirtualPad::eGameAction::Cancel)) {
+					if (SceneManager* p_scene_manager = ServiceLocator::Get<SceneManager>()) {
+						p_scene_manager->LoadScene(SceneManager::eList::Title);
+						m_IsTitleSceneQueued = true;
+						return true;
+					}
+				}
+			}
+		}
+		if (!m_WinnerIsPlayer && m_FinisherPhase != FinisherPhase::Playing) {
+			if (was_game_over && !m_IsRetryPending) {
+				if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>()) {
+					if (p_pad->IsActionDown(VirtualPad::eGameAction::Cancel)) {
+						m_IsRetryPending = true;
+						GameTime::SetPaused(false);
+						GameTime::SetTimeScale(1.0f, 0.0f);
+						if (pDx12) { pDx12->StartRewindPlayback(); }
+					}
+				}
+			}
+			if (m_IsRetryPending && (!pDx12 || !pDx12->IsRewindActive())) {
+				if (SceneManager* p_scene_manager = ServiceLocator::Get<SceneManager>()) {
+					p_scene_manager->RetryMainScene();
+					m_IsRetrySceneQueued = true;
+					return true;
+				}
+			}
+		}
+	}
+	return false;
 }
 
 void MainScene::UpdateSceneCamera(DirectX12* pDx12)

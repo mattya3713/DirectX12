@@ -175,6 +175,8 @@ private:
 	void LoadLevelFromJson(const std::filesystem::path& Path); // レベルJSONから静的オブジェクト・スポーンを再構築する.
 	void SpawnEnemiesFromLevel(const struct LevelDesc& Level); // 敵スポーン計画をPool経由でEnemy実体へ変換する(容量枯渇等の失敗個体はログしてスキップ).
 
+	// 勝敗を確定し、シーン遷移を予約した場合はtrueを返す.
+	bool UpdateBattleResult(DirectX12* pDx12);
 	void UpdateSceneCamera(DirectX12* pDx12);
 	void UpdateSceneLight(DirectX12* pDx12);
 	void UpdateStagePresentation();
