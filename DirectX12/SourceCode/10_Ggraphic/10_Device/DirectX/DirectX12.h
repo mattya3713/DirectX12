@@ -32,7 +32,7 @@ class CpuTextureData;
 
 // DirectX12::UploadBuffersSync()へまとめて渡す1件分(詳細は同メソッドの宣言コメント参照).
 // PrimitiveMeshRenderer等、DirectX12.hをフルインクルードせず前方宣言だけで使う側があるため
-// クラス外(フリー関数スコープ)に置く.
+// 名前空間スコープに置く.
 struct DX12BufferUploadRequest
 {
 	ID3D12Resource*       DestResource = nullptr;
@@ -111,16 +111,20 @@ public:
 		{}
 	};
 
-	// TODO : 仮シーンデータ.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2024/11/19.
+	* @brief     : カメラと平行光源のシェーダ定数データ.
+	**********************************************************************************/
 	struct SceneData {
-		DirectX::XMMATRIX view;//ビュー行列
-		DirectX::XMMATRIX proj;//プロジェクション行列
-		DirectX::XMFLOAT3 eye;//視点座標
-		float padding;//パディング(eyeとのアラインメント維持)
-		DirectX::XMMATRIX lightView;//光源視点ビュー行列(シャドウマッピング用)
-		DirectX::XMMATRIX lightProj;//光源視点正射影行列(シャドウマッピング用)
-		DirectX::XMFLOAT4 lightDirection;//ライト方向(xyz:正規化済み進行方向, w:シャドウバイアス)
-		DirectX::XMFLOAT4 lightColor;//ライト色(rgb:色, a:影適用フラグ(1.0で有効))
+		DirectX::XMMATRIX view;           // ビュー行列.
+		DirectX::XMMATRIX proj;           // 射影行列.
+		DirectX::XMFLOAT3 eye;            // 視点座標.
+		float             padding;       // 視点座標の定数バッファ詰め物.
+		DirectX::XMMATRIX lightView;      // シャドウ用の光源ビュー行列.
+		DirectX::XMMATRIX lightProj;      // シャドウ用の光源正射影行列.
+		DirectX::XMFLOAT4 lightDirection; // xyzは光の進行方向、wはシャドウバイアス.
+		DirectX::XMFLOAT4 lightColor;     // rgbはライト色、aはシャドウの有効フラグ.
 	};
 
 public:
@@ -174,10 +178,18 @@ public:
 	// Main::Createから続けて呼ぶ. SRV先は2枚目のスロット).
 	void CreateEditorSceneColorTarget(ImGuiManager& ImGuiMgr);
 
-	// Scene Viewパネルの現在サイズをリクエストする. 実際のリサイズはBeginDraw()の先頭で行う.
+	/**********************************************************
+	* @brief     : ゲームビューの描画サイズを予約する。BeginDrawの先頭で反映.
+	* @param[in] : Width  描画幅(px).
+	* @param[in] : Height 描画高さ(px).
+	**********************************************************/
 	void RequestSceneColorResize(UINT Width, UINT Height) noexcept;
 
-	// エディターScene Viewパネルの現在サイズをリクエストする. 実際のリサイズはBeginEditorScenePass()の先頭で行う.
+	/**********************************************************
+	* @brief     : 編集ビューの描画サイズを予約する。BeginEditorScenePassの先頭で反映.
+	* @param[in] : Width  描画幅(px).
+	* @param[in] : Height 描画高さ(px).
+	**********************************************************/
 	void RequestEditorSceneColorResize(UINT Width, UINT Height) noexcept;
 
 	// 2系統目の定数バッファへDebugCameraの行列を書き込む(SetCameraとは独立. ゲーム側のカメラ状態を汚さない).
@@ -190,7 +202,11 @@ public:
 	// エディター用オフスクリーンをImGui表示可能な状態へ戻す.
 	void EndEditorScenePass();
 
-	// 実ウィンドウのリサイズ時にスワップチェーンと関連する描画資源を作り直す.
+	/**********************************************************
+	* @brief     : スワップチェーンと関連する描画資源を作り直す.
+	* @param[in] : Width  ウィンドウのクライアント領域の幅(px).
+	* @param[in] : Height ウィンドウのクライアント領域の高さ(px).
+	**********************************************************/
 	void OnWindowResize(UINT Width, UINT Height);
 
 	// ===== 敗北時巻き戻り演出(FrameRewindへ委譲. 詳細はFrameRewind.h参照) =====
@@ -376,10 +392,18 @@ private:// 作っていくんだよねぇ~.
 	// フェンスの作成.
 	void CreateFance(MyComPtr<ID3D12Fence>& Fence);
 
-	// 指定サイズでシーンカラーバッファとビューを再作成する.
+	/**********************************************************
+	* @brief     : ゲームビューのカラーバッファとビューを作り直す.
+	* @param[in] : Width  描画幅(px).
+	* @param[in] : Height 描画高さ(px).
+	**********************************************************/
 	void ResizeSceneColorTarget(UINT Width, UINT Height);
 
-	// 指定サイズでエディター用カラーバッファ・深度バッファとビューを再作成する.
+	/**********************************************************
+	* @brief     : 編集ビューのカラーバッファ、深度バッファとビューを作り直す.
+	* @param[in] : Width  描画幅(px).
+	* @param[in] : Height 描画高さ(px).
+	**********************************************************/
 	void ResizeEditorSceneColorTarget(UINT Width, UINT Height);
 
 	/**********************************************************
@@ -390,7 +414,11 @@ private:// 作っていくんだよねぇ~.
 	**********************************************************/
 	void CreateSceneColorResources(UINT Width, UINT Height, bool IsEditor);
 
-	// 指定サイズでエディター用深度バッファとDSVを再作成する(カラーと常に同サイズで使う).
+	/**********************************************************
+	* @brief     : 編集ビューの深度バッファとDSVをカラーと同じサイズに作り直す.
+	* @param[in] : Width  描画幅(px).
+	* @param[in] : Height 描画高さ(px).
+	**********************************************************/
 	void ResizeEditorDepthTarget(UINT Width, UINT Height);
 
 
