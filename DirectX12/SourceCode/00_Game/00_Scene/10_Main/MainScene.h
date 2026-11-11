@@ -65,7 +65,8 @@ public:
 	void BeginTitlePresentation();
 	void UpdateTitlePresentation(float ConfirmMs, bool IsConfirming, bool IsHitStop = false);
 	void EndTitlePresentation();
-	bool AreTitleModelsReady() const noexcept;
+	// 主人公とボスのモデルが両方とも描画できるか.
+	bool AreBattleModelsReady() const noexcept;
 
 #if _DEBUG
 	// 撃破シーケンスのデバッグ用強制発動(演出確認用. 正式な発動経路はゲージMAX+ヒット).
@@ -187,6 +188,8 @@ private:
 	// 1パス分のシーン描画内容(UseParallelRecordingがfalseの間は並列スロットを使わずメインリストへ直列記録する.
 	// 並列スロットは1パス目で使用済みのため、2パス目(Scene View向け)は直列で記録する必要がある).
 	void DrawSceneContents(bool UseParallelRecording);
+	// 不透明物を描いた後に、残像と半透明のエフェクトを重ねる.
+	void DrawSceneEffects(DirectX12& Dx12);
 	void DrawScreenText(DirectX12& Dx12);
 	void DrawCombatHud(DirectX12& Dx12);
 	void DrawComboHud(DirectX12& Dx12);

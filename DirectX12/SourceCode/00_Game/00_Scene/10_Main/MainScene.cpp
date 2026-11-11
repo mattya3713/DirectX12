@@ -550,7 +550,8 @@ void MainScene::BeginTitlePresentation()
 	}
 }
 
-bool MainScene::AreTitleModelsReady() const noexcept
+// 両モデルのGPU資源が接続済みか確認する.
+bool MainScene::AreBattleModelsReady() const noexcept
 {
 	return m_PlayerModelRequest && m_BossModelRequest &&
 		m_PlayerModelRequest->GetState() == eModelLoadState::Ready &&
@@ -562,7 +563,7 @@ void MainScene::UpdateTitlePresentation(float ConfirmMs, bool IsConfirming, bool
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 	if (!p_dx12 || !m_upPlayer || !m_upBoss || !m_pTitleCamera || !m_pLockOnCamera) { return; }
 	AttachReadyModels();
-	if (!m_IsTitlePoseReady && AreTitleModelsReady()) {
+	if (!m_IsTitlePoseReady && AreBattleModelsReady()) {
 		m_upPlayer->PlayNamedClip("player_parry");
 		m_upPlayer->ClearAnimationCrossFade();
 		m_upPlayer->SetAnimationLooping(false);
@@ -678,9 +679,7 @@ void MainScene::Update()
 	AttachReadyModels();
 
 	// 片方だけ描画可能になっても戦闘は始めない.
-	const bool are_models_ready = m_PlayerModelRequest && m_BossModelRequest &&
-		m_PlayerModelRequest->GetState() == eModelLoadState::Ready &&
-		m_BossModelRequest->GetState() == eModelLoadState::Ready;
+	const bool are_models_ready = AreBattleModelsReady();
 
 	// 一時停止中・勝敗確定後はPlayer/Bossの更新をスキップする(カメラ・ImGui・描画は止めない).
 	const bool is_paused = GameTime::IsPaused();
@@ -2305,10 +2304,32 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 		}
 	}
 
+	DrawSceneEffects(*p_dx12);
+
+#if _DEBUG
+	// シーンをSRVとして合成する前に線を描く.
+	if (UseParallelRecording) {
+		if (DebugColliderRenderer* p_collider_renderer = ServiceLocator::Get<DebugColliderRenderer>()) {
+			p_dx12->RestoreMainRenderTargets();
+			p_collider_renderer->Draw();
+		}
+	}
+#endif
+
+	// HUD(画面空間テキスト・UIレイアウト)はワールドより手前に見せるため、最後に描く.
+	if (!m_IsTitlePresentation) { DrawScreenText(*p_dx12); }
+	if (!m_IsTitlePresentation || m_IsTitleHudVisible) { DrawCombatHud(*p_dx12); }
+	if (!m_IsTitlePresentation || m_TitleComboAlpha > 0.0f) { DrawComboHud(*p_dx12); }
+	if (!m_IsTitlePresentation) { DrawResultOverlay(*p_dx12); }
+}
+
+// 不透明物を描いた後に、残像と半透明のエフェクトを重ねる.
+void MainScene::DrawSceneEffects(DirectX12& Dx12)
+{
 	// 深度を書かない残像は、床の描画が終わってから重ねる.
 	if (m_upPlayer) {
 		m_spMmdlRenderer->BindMainPipeline();
-		p_dx12->RestoreMainRenderTargets();
+		Dx12.RestoreMainRenderTargets();
 		m_upPlayer->DrawJustDodgeAfterimages();
 	}
 
@@ -2317,7 +2338,7 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 		m_upParticleSystem->Draw();
 		if (m_upSpriteRenderer) {
 			CameraBase* p_camera = nullptr;
-			if (p_dx12->IsDrawingEditorPass()) { p_camera = m_pDebugCamera; }
+			if (Dx12.IsDrawingEditorPass()) { p_camera = m_pDebugCamera; }
 			else if (CameraManager* p_cameras = ServiceLocator::Get<CameraManager>()) { p_camera = p_cameras->GetActive(); }
 			if (p_camera) {
 				const DirectX::XMMATRIX inverse_view = DirectX::XMMatrixInverse(nullptr, p_camera->GetViewMatrix());
@@ -2350,22 +2371,6 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 			}
 		}
 	}
-
-#if _DEBUG
-	// シーンをSRVとして合成する前に線を描く.
-	if (UseParallelRecording) {
-		if (DebugColliderRenderer* p_collider_renderer = ServiceLocator::Get<DebugColliderRenderer>()) {
-			p_dx12->RestoreMainRenderTargets();
-			p_collider_renderer->Draw();
-		}
-	}
-#endif
-
-	// HUD(画面空間テキスト・UIレイアウト)はワールドより手前に見せるため、最後に描く.
-	if (!m_IsTitlePresentation) { DrawScreenText(*p_dx12); }
-	if (!m_IsTitlePresentation || m_IsTitleHudVisible) { DrawCombatHud(*p_dx12); }
-	if (!m_IsTitlePresentation || m_TitleComboAlpha > 0.0f) { DrawComboHud(*p_dx12); }
-	if (!m_IsTitlePresentation) { DrawResultOverlay(*p_dx12); }
 }
 
 void MainScene::DrawScreenText(DirectX12& Dx12)

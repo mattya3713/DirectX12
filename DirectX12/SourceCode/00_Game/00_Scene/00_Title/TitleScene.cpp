@@ -115,7 +115,7 @@ void TitleScene::Update()
 	// 勝利画面の決定入力を持ち越さない.
 	if (!p_pad->IsActionPress(VirtualPad::eGameAction::Cancel)) { m_IsConfirmReleased = true; }
 	if (m_IsConfirmReleased && p_pad->IsActionDown(VirtualPad::eGameAction::Cancel) &&
-		(m_Selected == 2 || m_Selected == 3 || (m_Selected == 0 && m_upMainScene && m_upMainScene->AreTitleModelsReady()))) {
+		(m_Selected == 2 || m_Selected == 3 || (m_Selected == 0 && m_upMainScene && m_upMainScene->AreBattleModelsReady()))) {
 		m_IsConfirming = true;
 		m_ConfirmMs = 0.0f;
 		StartMotion("confirm_" + std::to_string(m_Selected));
