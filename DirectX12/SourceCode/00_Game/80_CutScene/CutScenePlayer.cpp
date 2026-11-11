@@ -131,6 +131,9 @@ void CutScenePlayer::BeginTrack(const CutSceneTrack& Track)
 	switch (Track.Type) {
 	case eCutSceneTrackType::Camera:
 	{
+		CameraManager* p_camera_manager{ ServiceLocator::Get<CameraManager>() };
+		if (!p_camera_manager) { break; }
+
 		// キーフレームをKeyframeCameraへ変換し、OneShotとして再生する
 		// (ParryReaction演出カメラと同じ仕組み. 再生後に自動で元カメラへ戻る).
 		std::vector<CameraKeyframe> frames{};
@@ -144,9 +147,7 @@ void CutScenePlayer::BeginTrack(const CutSceneTrack& Track)
 			previous_time = frame.Time;
 		}
 
-		if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
-			p_camera_manager->PlayOneShot("CutScene_" + m_EventName, std::move(frames));
-		}
+		p_camera_manager->PlayOneShot("CutScene_" + m_EventName, std::move(frames));
 		break;
 	}
 
