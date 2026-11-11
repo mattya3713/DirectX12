@@ -1,8 +1,10 @@
 ﻿#include "stdafx.h"
 #include "ParticleSystemEditor.h"
 
+#include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <utility>
 
 #include "ImGuiManager.h"
@@ -12,6 +14,8 @@
 
 namespace {
 	constexpr const char* JSON_DIRECTORY = "Data/Json/Particle"; // プリセットの保存先.
+	constexpr int MIN_EMITTER_COUNT = 1;
+	constexpr int MAX_EMITTER_COUNT = 64;
 
 	// ファイル名だけを受け付け、プリセットフォルダ内のパスを作る.
 	std::filesystem::path PresetPath(const std::string& Name)
@@ -35,23 +39,53 @@ namespace {
 		};
 	}
 
+	/**********************************************************
+	* @brief     : JSONの数値がfloatで表せる場合に読み込む.
+	* @param[in] : Value JSONの数値.
+	* @param[out]: Out   読み込んだ値.
+	* @return    : bool  読み込みに成功した場合はtrue.
+	**********************************************************/
+	bool ReadFiniteFloat(const nlohmann::json& Value, float& Out)
+	{
+		if (!Value.is_number()) { return false; }
+		const double number{ Value.get<double>() };
+		constexpr double limit{ (std::numeric_limits<float>::max)() };
+		if (!std::isfinite(number) || number < -limit || number > limit) { return false; }
+
+		Out = static_cast<float>(number);
+		return true;
+	}
+
+	/**********************************************************
+	* @brief     : 有効なプリセットの値だけを編集設定へ反映する.
+	* @param[in] : JsonData   プリセットのJSON.
+	* @param[out]: OutParams 更新する設定. 項目が省略された数値は維持する.
+	* @return    : bool      すべての読み込みに成功した場合はtrue.
+	**********************************************************/
 	bool ParamsFromJson(const nlohmann::json& JsonData, ParticleSystem::EmitterParams& OutParams)
 	{
-		ParticleSystem::EmitterParams params = OutParams;
+		ParticleSystem::EmitterParams params{ OutParams };
 		try {
-			params.Count        = JsonData.value("Count", params.Count);
-			params.SpeedMin     = JsonData.value("SpeedMin", params.SpeedMin);
-			params.SpeedMax     = JsonData.value("SpeedMax", params.SpeedMax);
-			params.LifeTimeMin  = JsonData.value("LifeTimeMin", params.LifeTimeMin);
-			params.LifeTimeMax  = JsonData.value("LifeTimeMax", params.LifeTimeMax);
-			params.Size         = JsonData.value("Size", params.Size);
-			params.GravityScale = JsonData.value("GravityScale", params.GravityScale);
+			const auto count{ JsonData.find("Count") };
+			if (count != JsonData.end()) {
+				if (!count->is_number_integer()) { return false; }
+				const double value{ count->get<double>() };
+				if (value < MIN_EMITTER_COUNT || value > MAX_EMITTER_COUNT) { return false; }
+				params.Count = static_cast<int>(value);
+			}
 
-			if (JsonData.contains("Color") && JsonData["Color"].is_array() && JsonData["Color"].size() >= 4) {
-				params.Color.x = JsonData["Color"][0].get<float>();
-				params.Color.y = JsonData["Color"][1].get<float>();
-				params.Color.z = JsonData["Color"][2].get<float>();
-				params.Color.w = JsonData["Color"][3].get<float>();
+			const auto read_field = [&JsonData](const char* pName, float& Out) {
+				const auto value{ JsonData.find(pName) };
+				return value == JsonData.end() || ReadFiniteFloat(*value, Out);
+			};
+			if (!read_field("SpeedMin", params.SpeedMin) || !read_field("SpeedMax", params.SpeedMax) ||
+				!read_field("LifeTimeMin", params.LifeTimeMin) || !read_field("LifeTimeMax", params.LifeTimeMax) ||
+				!read_field("Size", params.Size) || !read_field("GravityScale", params.GravityScale)) { return false; }
+
+			const auto color{ JsonData.find("Color") };
+			if (color != JsonData.end() && color->is_array() && color->size() >= 4) {
+				if (!ReadFiniteFloat((*color)[0], params.Color.x) || !ReadFiniteFloat((*color)[1], params.Color.y) ||
+					!ReadFiniteFloat((*color)[2], params.Color.z) || !ReadFiniteFloat((*color)[3], params.Color.w)) { return false; }
 			}
 			params.TextureName = JsonData.value("TextureName", "");
 		}
@@ -120,7 +154,7 @@ void ParticleSystemEditor::Draw()
 	ParticleSystem::EmitterParams params = m_Params;
 
 	// 発生パラメータ.
-	ImGui::SliderInt(IMGUI_JP("発生数"), &params.Count, 1, 64);
+	ImGui::SliderInt(IMGUI_JP("発生数"), &params.Count, MIN_EMITTER_COUNT, MAX_EMITTER_COUNT, "%d", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::DragFloat(IMGUI_JP("速度(最小)"), &params.SpeedMin, 0.05f, 0.0f, 20.0f, "%.2f");
 	ImGui::DragFloat(IMGUI_JP("速度(最大)"), &params.SpeedMax, 0.05f, 0.0f, 30.0f, "%.2f");
 	if (params.SpeedMax < params.SpeedMin) { params.SpeedMax = params.SpeedMin; }
