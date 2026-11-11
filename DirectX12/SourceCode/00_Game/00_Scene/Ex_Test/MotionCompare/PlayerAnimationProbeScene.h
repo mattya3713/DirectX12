@@ -1294,252 +1294,7 @@ private:
 				}
 			}
 			if (!m_Ready && ++m_TotalFrames > 900) { throw std::runtime_error("Player model readiness timeout"); }
-			const bool attack = m_Ready && m_StopCase == eStopCase::None && (m_Frame < 2 || (m_Frame >= 90 && m_Frame < 180));
-			const bool run = m_Ready && m_Frame >= 55 && m_Frame < 80;
-			m_Held = attack ? VirtualPad::eGameAction::Attack : VirtualPad::eGameAction::None;
-			m_Move = { 0.0f, run ? 1.0f : 0.0f };
-			if (m_MovementProbe) {
-				m_Held = VirtualPad::eGameAction::None;
-				m_Move = {};
-				if (m_Frame >= 10 && m_Frame < 40u + m_TurnDelay) { m_Move = { 0.0f, 1.0f }; }
-				else if (m_Frame >= 40u + m_TurnDelay && m_Frame < 70u + m_TurnDelay) { m_Move = { 1.0f, 0.0f }; }
-				else if (m_Frame >= 70u + m_TurnDelay && m_Frame < 100u + m_TurnDelay) { m_Move = { 0.0f, -1.0f }; }
-				else if (m_Frame >= 100u + m_TurnDelay && m_Frame < 130u + m_TurnDelay) { m_Move = { -1.0f, 0.0f }; }
-				else if (m_Frame >= 130u + m_TurnDelay && m_Frame < 150u + m_TurnDelay) { m_Move = { 0.7071068f, 0.7071068f }; }
-				if (m_Frame == 160u + m_TurnDelay || m_Frame == 200u + m_TurnDelay || m_Frame == 240u + m_TurnDelay) {
-					m_Held = VirtualPad::eGameAction::Dodge;
-					m_Move = m_Frame == 160u + m_TurnDelay ? DirectX::XMFLOAT2{ 1.0f, 0.0f } :
-						(m_Frame == 200u + m_TurnDelay ? DirectX::XMFLOAT2{ 0.0f, -1.0f } : DirectX::XMFLOAT2{});
-				}
-			}
-			if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>()) {
-				if (m_FootInspection) {
-					m_Held = VirtualPad::eGameAction::None;
-					m_Move = {};
-					if (m_Frame >= 10 && m_Frame < 30) { m_Move = { 0.0f, 1.0f }; }
-					else if (m_Frame >= 30 && m_Frame < 50) { m_Move = { 0.0f, -1.0f }; }
-					else if (m_Frame >= 50 && m_Frame < 70) { m_Move = { 1.0f, 0.0f }; }
-					else if (m_Frame >= 70 && m_Frame < 90) { m_Move = { -1.0f, 0.0f }; }
-				}
-				if (m_CombatDodge) {
-					m_Move = {};
-					// 固定接触試験には、準備中や接触前の攻撃を混ぜない.
-					m_Held = m_Ready && !m_FixedContactSeed && m_Frame < 2 ? VirtualPad::eGameAction::Attack : VirtualPad::eGameAction::None;
-					if (!m_DodgeContact && (m_Frame == 10 || m_Frame == 42)) {
-						m_Held = VirtualPad::eGameAction::Dodge;
-						m_Move = { 1.0f, 0.0f };
-					}
-					if (m_DodgeContact && !m_ContactControl && !m_ContactInputSent && m_Frame > 41 &&
-						static_cast<float>(m_Frame - 41) / 30.0f >= BossAttackWindup() - 0.1f) {
-						m_Held = m_ContactParry ? VirtualPad::eGameAction::Parry : VirtualPad::eGameAction::Dodge;
-						if (m_DodgeDirectionSet) { m_Move = DodgeDirectionMove(); }
-						m_ContactInputSent = true;
-					}
-					if (m_ParryCounterAttack && m_Ready && p_player) {
-						if (p_player->HasParryReactionTarget()) { m_ParryCounterReacted = true; }
-						if (m_ParryCounterReacted && !m_ParryCounterAttackSent && p_player->GetCurrentStateID() == PlayerState::eID::Idle) {
-							Boss* p_boss = ServiceLocator::Get<Boss>();
-							if (p_boss && p_boss->GetCurrentStateID() == BossState::eID::ParryReaction) {
-								m_Held = VirtualPad::eGameAction::Attack;
-								m_ParryCounterAttackSent = true;
-							}
-						}
-					}
-				}
-				if (m_DodgeInspection) {
-					m_Move = {};
-					m_Held = VirtualPad::eGameAction::None;
-					if (m_Frame == 10 || m_Frame == 50) {
-						m_Held = VirtualPad::eGameAction::Dodge;
-						m_Move = m_Frame == 10 ? DirectX::XMFLOAT2{ 1.0f, 0.0f } : DirectX::XMFLOAT2{ 0.0f, -1.0f };
-					}
-				}
-				if (m_ParryInspection) {
-					m_Move = {};
-					m_Held = !m_HitInspection && (m_Frame == 10 || m_Frame == 65 || m_Frame == 120)
-						? VirtualPad::eGameAction::Parry : VirtualPad::eGameAction::None;
-					if (m_Ready && m_Frame == 60) {
-						if (Boss* p_boss = ServiceLocator::Get<Boss>()) {
-							Transform transform = p_boss->GetTransform();
-							transform.Position = p_player->GetPosition();
-							transform.Position.z += 2.0f;
-							transform.Rotation.y = DirectX::XM_PI;
-							p_boss->SetTransform(transform);
-						}
-					}
-				}
-				if (m_SpecialInspection) {
-					m_Move = {};
-					m_Held = m_SpecialContact && m_Frame < 2
-						? VirtualPad::eGameAction::Attack : VirtualPad::eGameAction::None;
-					if (m_Ready && m_Frame == (m_SpecialContact ? 60u : 10u)) {
-						if (m_SpecialContact) {
-							if (Boss* p_boss = ServiceLocator::Get<Boss>()) {
-								p_boss->SetPosition({ p_player->GetPosition().x, 0.0f, p_player->GetPosition().z + 2.0f });
-							}
-						}
-						p_player->ChargeUltByRatio(1.0f);
-						m_Held = VirtualPad::eGameAction::SpecialAttack;
-					}
-				}
-				if (m_FinisherPause) {
-					// 撃破演出の進行中だけ、既存のPauseアクションで時計を止めて再開する.
-					if (m_Frame == 80u) {
-						if (!m_Main.IsFinisherPlaying()) { throw std::runtime_error("Finisher pause requires a playing finisher"); }
-						m_Held = VirtualPad::eGameAction::Pause;
-					}
-					else if (m_Frame == 86u) {
-						if (!GameTime::IsPaused()) { throw std::runtime_error("Finisher resume requires a paused clock"); }
-						m_Held = VirtualPad::eGameAction::Pause;
-					}
-				}
-				if (m_ComboProbe != eComboProbe::None) {
-					m_Move = {};
-					m_Held = VirtualPad::eGameAction::None;
-					m_ExtraHeld = VirtualPad::eGameAction::None;
-					if (IsPriorityProbe()) {
-						if ((m_ComboProbe == eComboProbe::PriorityRunDodge || m_ComboProbe == eComboProbe::PriorityRunParry) && m_Frame >= 2 && m_Frame <= 8) {
-							m_Move = { 0.0f, 1.0f };
-						}
-						if (m_Frame == 8) {
-							const bool parry = m_ComboProbe == eComboProbe::PriorityIdleParry || m_ComboProbe == eComboProbe::PriorityRunParry;
-							if (m_PriorityCompetingAttack) {
-								m_Held = VirtualPad::eGameAction::Attack;
-								m_ExtraHeld = parry ? VirtualPad::eGameAction::Parry : VirtualPad::eGameAction::Dodge;
-							}
-							else {
-								m_Held = parry ? VirtualPad::eGameAction::Parry : VirtualPad::eGameAction::Dodge;
-							}
-						}
-					}
-					else if (m_Ready && m_Frame < 2) { m_Held = VirtualPad::eGameAction::Attack; }
-					else if (m_ComboProbe == eComboProbe::Early && m_Frame == ComboTempoFrame(24u)) { m_Held = VirtualPad::eGameAction::Attack; }
-					else if (m_ComboProbe == eComboProbe::Expired && m_Frame == ComboTempoFrame(19u)) { m_Held = VirtualPad::eGameAction::Attack; }
-					else if (m_ComboProbe == eComboProbe::Direct && m_Frame == ComboTempoFrame(28u)) { m_Held = VirtualPad::eGameAction::Attack; }
-					else if (m_ComboProbe == eComboProbe::Chain && p_player &&
-						(p_player->GetCurrentStateID() == PlayerState::eID::AttackCombo_0 ||
-							p_player->GetCurrentStateID() == PlayerState::eID::AttackCombo_1)) {
-						m_Held = VirtualPad::eGameAction::Attack;
-					}
-					else if (m_ComboProbe == eComboProbe::Defense) {
-						if (m_DodgeDirectionSet) {
-							if (m_Ready && m_Frame < ScaledProbeFrame(2u)) { m_Held = VirtualPad::eGameAction::Attack; }
-							else if (m_Frame == ScaledProbeFrame(24u)) { m_Held = VirtualPad::eGameAction::Attack; }
-							else if (m_Frame == ScaledProbeFrame(26u)) {
-								m_Held = VirtualPad::eGameAction::Dodge;
-								m_ExtraHeld = VirtualPad::eGameAction::Parry;
-								m_Move = DodgeDirectionMove();
-							}
-						}
-						else if (m_Frame == ComboTempoFrame(24u)) { m_Held = VirtualPad::eGameAction::Attack; }
-						else if (m_Frame == ComboTempoFrame(26u)) {
-							m_Held = VirtualPad::eGameAction::Dodge;
-							m_ExtraHeld = VirtualPad::eGameAction::Parry;
-							m_Move = { 1.0f, 0.0f };
-						}
-					}
-				}
-					if (m_StopCase != eStopCase::None) {
-					m_Held = VirtualPad::eGameAction::None;
-					m_ExtraHeld = VirtualPad::eGameAction::None;
-					m_Move = {};
-					if (m_Frame >= m_StopStartFrame && m_Frame < m_StopFrame) { m_Move = { 0.0f, 1.0f }; }
-					else if (m_Frame >= m_StopFrame + m_StopInterruptOffset) {
-						if (m_StopCase == eStopCase::Restart) { m_Move = { 1.0f, 0.0f }; }
-					}
-					if (m_Frame == m_StopFrame + m_StopInterruptOffset) {
-						if (m_StopCase == eStopCase::Attack) { m_Held = VirtualPad::eGameAction::Attack; }
-						else if (m_StopCase == eStopCase::Dodge) {
-							m_Held = VirtualPad::eGameAction::Dodge;
-							m_Move = { 1.0f, 0.0f };
-						}
-						else if (m_StopCase == eStopCase::Parry) { m_Held = VirtualPad::eGameAction::Parry; }
-					}
-				}
-				if (m_TurnCase != eTurnCase::None) {
-					m_Held = VirtualPad::eGameAction::None;
-					m_ExtraHeld = VirtualPad::eGameAction::None;
-					m_Move = {};
-					if (m_TurnElapsed >= 1.0 / 3.0 && p_player) {
-						if (!m_TurnStarted) {
-							const float clip = p_player->GetCurrentAnimationSeconds();
-							if (p_player->GetCurrentStateID() == PlayerState::eID::Run && clip >= 0.49f && clip <= 0.56f) {
-								m_TurnStarted = true;
-								m_TurnStartTime = m_TurnElapsed;
-							}
-						}
-						if (!m_TurnStarted) { m_Move = { 0.0f, 1.0f }; }
-						else if (m_TurnCase == eTurnCase::Stop || m_TurnCase == eTurnCase::Attack || m_TurnCase == eTurnCase::Dodge) {
-							const double since_turn = m_TurnElapsed - m_TurnStartTime;
-							if (since_turn < 1.0 / 30.0) { m_Move = { 1.0f, 0.0f }; }
-							else if (!m_TurnInterruptSent) {
-								m_TurnInterruptSent = true;
-								if (m_TurnCase == eTurnCase::Attack) { m_Held = VirtualPad::eGameAction::Attack; }
-								else if (m_TurnCase == eTurnCase::Dodge) {
-									m_Held = VirtualPad::eGameAction::Dodge;
-									m_ExtraHeld = VirtualPad::eGameAction::Parry;
-									m_Move = { 1.0f, 0.0f };
-								}
-							}
-						}
-						else { m_Move = { 1.0f, 0.0f }; }
-					}
-				}
-				if (m_RushSpeed != 0.0f) {
-					m_Held = (m_Ready && m_Frame < 2) ? VirtualPad::eGameAction::Attack : VirtualPad::eGameAction::None;
-					m_Move = {};
-					m_ExtraHeld = VirtualPad::eGameAction::None;
-				}
-				if (m_CombatEntry != eCombatEntry::None) {
-					m_Held = (m_Ready && m_Frame == m_CombatEntryFrame) ? VirtualPad::eGameAction::Attack : VirtualPad::eGameAction::None;
-					m_Move = (m_Ready && m_Frame < m_CombatEntryFrame && m_CombatEntry == eCombatEntry::Run) ? DirectX::XMFLOAT2{ 0.0f, 1.0f } : DirectX::XMFLOAT2{};
-					m_ExtraHeld = VirtualPad::eGameAction::None;
-					if (m_CombatEntryInterrupt != eCombatEntryInterrupt::None && m_Ready && m_Frame == m_CombatEntryFrame + 2u) {
-						if (m_CombatEntryInterrupt == eCombatEntryInterrupt::Dodge) {
-							m_Held = VirtualPad::eGameAction::Dodge;
-							m_Move = { 1.0f, 0.0f };
-						}
-						else {
-							m_Held = VirtualPad::eGameAction::Parry;
-							m_Move = { 0.0f, 0.0f };
-						}
-					}
-				}
-				if (m_DodgeExitProbe && m_Ready && m_DodgeExitAction != eDodgeExitAction::Control &&
-					m_Frame >= m_DodgeExitFrame && m_Frame < m_DodgeExitFrame + m_DodgeExitHold) {
-					m_ExtraHeld = VirtualPad::eGameAction::None;
-					m_Move = {};
-					if (m_DodgeExitAction == eDodgeExitAction::Parry) { m_Held = VirtualPad::eGameAction::Parry; }
-					else if (m_DodgeExitAction == eDodgeExitAction::Dodge) { m_Held = VirtualPad::eGameAction::Dodge; m_Move = { 1.0f, 0.0f }; }
-					else if (m_DodgeExitAction == eDodgeExitAction::Attack) { m_Held = VirtualPad::eGameAction::Attack; }
-					else { m_Held = VirtualPad::eGameAction::Dodge; m_ExtraHeld = VirtualPad::eGameAction::Parry; m_Move = { 1.0f, 0.0f }; }
-				}
-				if (m_RecoveryCase != eRecoveryCase::None && m_Ready && m_Frame >= 88u) {
-					m_Held = VirtualPad::eGameAction::None;
-					m_ExtraHeld = VirtualPad::eGameAction::None;
-					m_Move = {};
-					const unsigned int pulse_frame = RecoveryPulseFrame();
-					if (m_RecoveryCase == eRecoveryCase::RunEarly) {
-						if (m_Frame == pulse_frame) { m_Move = { 1.0f, 0.0f }; }
-					}
-					else if (m_RecoveryCase == eRecoveryCase::RunAfter) {
-						if (m_Frame >= pulse_frame && m_Frame <= pulse_frame + 9u) { m_Move = { 1.0f, 0.0f }; }
-					}
-					else if (m_Frame == pulse_frame) {
-						if (m_RecoveryCase == eRecoveryCase::DodgeEarly || m_RecoveryCase == eRecoveryCase::DodgeAfter) {
-							m_Held = VirtualPad::eGameAction::Dodge;
-							m_Move = { 1.0f, 0.0f };
-						}
-						else if (m_RecoveryCase == eRecoveryCase::ParryEarly || m_RecoveryCase == eRecoveryCase::ParryAfter) {
-							m_Held = VirtualPad::eGameAction::Parry;
-						}
-						else {
-							m_Held = VirtualPad::eGameAction::Attack;
-						}
-					}
-				}
-				p_pad->SetDebugProbeInput(m_Held, m_Move, m_ExtraHeld);
-			}
+			UpdateProbeInput(p_player);
 			const bool timing_probe = m_Ready && m_RushContact != eRushContact::None;
 			const float timing_pre_dt = timing_probe ? GameTime::GetDeltaTime() : 0.0f;
 			const float timing_pre_scale = timing_probe ? GameTime::GetTimeScale() : 0.0f;
@@ -1887,6 +1642,259 @@ private:
 		output.flush();
 		if (!output) { throw std::runtime_error("Finisher camera row write failed"); }
 		CloseOutput(output);
+	}
+
+	// 検証モードに応じた入力を組み立てる.
+	void UpdateProbeInput(Player* p_player)
+	{
+		// 通常の攻撃・走行入力を設定する.
+		const bool attack = m_Ready && m_StopCase == eStopCase::None && (m_Frame < 2 || (m_Frame >= 90 && m_Frame < 180));
+		const bool run = m_Ready && m_Frame >= 55 && m_Frame < 80;
+		m_Held = attack ? VirtualPad::eGameAction::Attack : VirtualPad::eGameAction::None;
+		m_Move = { 0.0f, run ? 1.0f : 0.0f };
+		if (m_MovementProbe) {
+			m_Held = VirtualPad::eGameAction::None;
+			m_Move = {};
+			if (m_Frame >= 10 && m_Frame < 40u + m_TurnDelay) { m_Move = { 0.0f, 1.0f }; }
+			else if (m_Frame >= 40u + m_TurnDelay && m_Frame < 70u + m_TurnDelay) { m_Move = { 1.0f, 0.0f }; }
+			else if (m_Frame >= 70u + m_TurnDelay && m_Frame < 100u + m_TurnDelay) { m_Move = { 0.0f, -1.0f }; }
+			else if (m_Frame >= 100u + m_TurnDelay && m_Frame < 130u + m_TurnDelay) { m_Move = { -1.0f, 0.0f }; }
+			else if (m_Frame >= 130u + m_TurnDelay && m_Frame < 150u + m_TurnDelay) { m_Move = { 0.7071068f, 0.7071068f }; }
+			if (m_Frame == 160u + m_TurnDelay || m_Frame == 200u + m_TurnDelay || m_Frame == 240u + m_TurnDelay) {
+				m_Held = VirtualPad::eGameAction::Dodge;
+				m_Move = m_Frame == 160u + m_TurnDelay ? DirectX::XMFLOAT2{ 1.0f, 0.0f } :
+					(m_Frame == 200u + m_TurnDelay ? DirectX::XMFLOAT2{ 0.0f, -1.0f } : DirectX::XMFLOAT2{});
+			}
+		}
+		// 試験ごとの入力を順に上書きして、パッドへ渡す.
+		if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>()) {
+			if (m_FootInspection) {
+				m_Held = VirtualPad::eGameAction::None;
+				m_Move = {};
+				if (m_Frame >= 10 && m_Frame < 30) { m_Move = { 0.0f, 1.0f }; }
+				else if (m_Frame >= 30 && m_Frame < 50) { m_Move = { 0.0f, -1.0f }; }
+				else if (m_Frame >= 50 && m_Frame < 70) { m_Move = { 1.0f, 0.0f }; }
+				else if (m_Frame >= 70 && m_Frame < 90) { m_Move = { -1.0f, 0.0f }; }
+			}
+			if (m_CombatDodge) {
+				m_Move = {};
+				// 固定接触試験には、準備中や接触前の攻撃を混ぜない.
+				m_Held = m_Ready && !m_FixedContactSeed && m_Frame < 2 ? VirtualPad::eGameAction::Attack : VirtualPad::eGameAction::None;
+				if (!m_DodgeContact && (m_Frame == 10 || m_Frame == 42)) {
+					m_Held = VirtualPad::eGameAction::Dodge;
+					m_Move = { 1.0f, 0.0f };
+				}
+				if (m_DodgeContact && !m_ContactControl && !m_ContactInputSent && m_Frame > 41 &&
+					static_cast<float>(m_Frame - 41) / 30.0f >= BossAttackWindup() - 0.1f) {
+					m_Held = m_ContactParry ? VirtualPad::eGameAction::Parry : VirtualPad::eGameAction::Dodge;
+					if (m_DodgeDirectionSet) { m_Move = DodgeDirectionMove(); }
+					m_ContactInputSent = true;
+				}
+				if (m_ParryCounterAttack && m_Ready && p_player) {
+					if (p_player->HasParryReactionTarget()) { m_ParryCounterReacted = true; }
+					if (m_ParryCounterReacted && !m_ParryCounterAttackSent && p_player->GetCurrentStateID() == PlayerState::eID::Idle) {
+						Boss* p_boss = ServiceLocator::Get<Boss>();
+						if (p_boss && p_boss->GetCurrentStateID() == BossState::eID::ParryReaction) {
+							m_Held = VirtualPad::eGameAction::Attack;
+							m_ParryCounterAttackSent = true;
+						}
+					}
+				}
+			}
+			if (m_DodgeInspection) {
+				m_Move = {};
+				m_Held = VirtualPad::eGameAction::None;
+				if (m_Frame == 10 || m_Frame == 50) {
+					m_Held = VirtualPad::eGameAction::Dodge;
+					m_Move = m_Frame == 10 ? DirectX::XMFLOAT2{ 1.0f, 0.0f } : DirectX::XMFLOAT2{ 0.0f, -1.0f };
+				}
+			}
+			if (m_ParryInspection) {
+				m_Move = {};
+				m_Held = !m_HitInspection && (m_Frame == 10 || m_Frame == 65 || m_Frame == 120)
+					? VirtualPad::eGameAction::Parry : VirtualPad::eGameAction::None;
+				if (m_Ready && m_Frame == 60) {
+					if (Boss* p_boss = ServiceLocator::Get<Boss>()) {
+						Transform transform = p_boss->GetTransform();
+						transform.Position = p_player->GetPosition();
+						transform.Position.z += 2.0f;
+						transform.Rotation.y = DirectX::XM_PI;
+						p_boss->SetTransform(transform);
+					}
+				}
+			}
+			if (m_SpecialInspection) {
+				m_Move = {};
+				m_Held = m_SpecialContact && m_Frame < 2
+					? VirtualPad::eGameAction::Attack : VirtualPad::eGameAction::None;
+				if (m_Ready && m_Frame == (m_SpecialContact ? 60u : 10u)) {
+					if (m_SpecialContact) {
+						if (Boss* p_boss = ServiceLocator::Get<Boss>()) {
+							p_boss->SetPosition({ p_player->GetPosition().x, 0.0f, p_player->GetPosition().z + 2.0f });
+						}
+					}
+					p_player->ChargeUltByRatio(1.0f);
+					m_Held = VirtualPad::eGameAction::SpecialAttack;
+				}
+			}
+			if (m_FinisherPause) {
+				// 撃破演出の進行中だけ、既存のPauseアクションで時計を止めて再開する.
+				if (m_Frame == 80u) {
+					if (!m_Main.IsFinisherPlaying()) { throw std::runtime_error("Finisher pause requires a playing finisher"); }
+					m_Held = VirtualPad::eGameAction::Pause;
+				}
+				else if (m_Frame == 86u) {
+					if (!GameTime::IsPaused()) { throw std::runtime_error("Finisher resume requires a paused clock"); }
+					m_Held = VirtualPad::eGameAction::Pause;
+				}
+			}
+			if (m_ComboProbe != eComboProbe::None) {
+				m_Move = {};
+				m_Held = VirtualPad::eGameAction::None;
+				m_ExtraHeld = VirtualPad::eGameAction::None;
+				if (IsPriorityProbe()) {
+					if ((m_ComboProbe == eComboProbe::PriorityRunDodge || m_ComboProbe == eComboProbe::PriorityRunParry) && m_Frame >= 2 && m_Frame <= 8) {
+						m_Move = { 0.0f, 1.0f };
+					}
+					if (m_Frame == 8) {
+						const bool parry = m_ComboProbe == eComboProbe::PriorityIdleParry || m_ComboProbe == eComboProbe::PriorityRunParry;
+						if (m_PriorityCompetingAttack) {
+							m_Held = VirtualPad::eGameAction::Attack;
+							m_ExtraHeld = parry ? VirtualPad::eGameAction::Parry : VirtualPad::eGameAction::Dodge;
+						}
+						else {
+							m_Held = parry ? VirtualPad::eGameAction::Parry : VirtualPad::eGameAction::Dodge;
+						}
+					}
+				}
+				else if (m_Ready && m_Frame < 2) { m_Held = VirtualPad::eGameAction::Attack; }
+				else if (m_ComboProbe == eComboProbe::Early && m_Frame == ComboTempoFrame(24u)) { m_Held = VirtualPad::eGameAction::Attack; }
+				else if (m_ComboProbe == eComboProbe::Expired && m_Frame == ComboTempoFrame(19u)) { m_Held = VirtualPad::eGameAction::Attack; }
+				else if (m_ComboProbe == eComboProbe::Direct && m_Frame == ComboTempoFrame(28u)) { m_Held = VirtualPad::eGameAction::Attack; }
+				else if (m_ComboProbe == eComboProbe::Chain && p_player &&
+					(p_player->GetCurrentStateID() == PlayerState::eID::AttackCombo_0 ||
+						p_player->GetCurrentStateID() == PlayerState::eID::AttackCombo_1)) {
+					m_Held = VirtualPad::eGameAction::Attack;
+				}
+				else if (m_ComboProbe == eComboProbe::Defense) {
+					if (m_DodgeDirectionSet) {
+						if (m_Ready && m_Frame < ScaledProbeFrame(2u)) { m_Held = VirtualPad::eGameAction::Attack; }
+						else if (m_Frame == ScaledProbeFrame(24u)) { m_Held = VirtualPad::eGameAction::Attack; }
+						else if (m_Frame == ScaledProbeFrame(26u)) {
+							m_Held = VirtualPad::eGameAction::Dodge;
+							m_ExtraHeld = VirtualPad::eGameAction::Parry;
+							m_Move = DodgeDirectionMove();
+						}
+					}
+					else if (m_Frame == ComboTempoFrame(24u)) { m_Held = VirtualPad::eGameAction::Attack; }
+					else if (m_Frame == ComboTempoFrame(26u)) {
+						m_Held = VirtualPad::eGameAction::Dodge;
+						m_ExtraHeld = VirtualPad::eGameAction::Parry;
+						m_Move = { 1.0f, 0.0f };
+					}
+				}
+			}
+			if (m_StopCase != eStopCase::None) {
+				m_Held = VirtualPad::eGameAction::None;
+				m_ExtraHeld = VirtualPad::eGameAction::None;
+				m_Move = {};
+				if (m_Frame >= m_StopStartFrame && m_Frame < m_StopFrame) { m_Move = { 0.0f, 1.0f }; }
+				else if (m_Frame >= m_StopFrame + m_StopInterruptOffset) {
+					if (m_StopCase == eStopCase::Restart) { m_Move = { 1.0f, 0.0f }; }
+				}
+				if (m_Frame == m_StopFrame + m_StopInterruptOffset) {
+					if (m_StopCase == eStopCase::Attack) { m_Held = VirtualPad::eGameAction::Attack; }
+					else if (m_StopCase == eStopCase::Dodge) {
+						m_Held = VirtualPad::eGameAction::Dodge;
+						m_Move = { 1.0f, 0.0f };
+					}
+					else if (m_StopCase == eStopCase::Parry) { m_Held = VirtualPad::eGameAction::Parry; }
+				}
+			}
+			if (m_TurnCase != eTurnCase::None) {
+				m_Held = VirtualPad::eGameAction::None;
+				m_ExtraHeld = VirtualPad::eGameAction::None;
+				m_Move = {};
+				if (m_TurnElapsed >= 1.0 / 3.0 && p_player) {
+					if (!m_TurnStarted) {
+						const float clip = p_player->GetCurrentAnimationSeconds();
+						if (p_player->GetCurrentStateID() == PlayerState::eID::Run && clip >= 0.49f && clip <= 0.56f) {
+							m_TurnStarted = true;
+							m_TurnStartTime = m_TurnElapsed;
+						}
+					}
+					if (!m_TurnStarted) { m_Move = { 0.0f, 1.0f }; }
+					else if (m_TurnCase == eTurnCase::Stop || m_TurnCase == eTurnCase::Attack || m_TurnCase == eTurnCase::Dodge) {
+						const double since_turn = m_TurnElapsed - m_TurnStartTime;
+						if (since_turn < 1.0 / 30.0) { m_Move = { 1.0f, 0.0f }; }
+						else if (!m_TurnInterruptSent) {
+							m_TurnInterruptSent = true;
+							if (m_TurnCase == eTurnCase::Attack) { m_Held = VirtualPad::eGameAction::Attack; }
+							else if (m_TurnCase == eTurnCase::Dodge) {
+								m_Held = VirtualPad::eGameAction::Dodge;
+								m_ExtraHeld = VirtualPad::eGameAction::Parry;
+								m_Move = { 1.0f, 0.0f };
+							}
+						}
+					}
+					else { m_Move = { 1.0f, 0.0f }; }
+				}
+			}
+			if (m_RushSpeed != 0.0f) {
+				m_Held = (m_Ready && m_Frame < 2) ? VirtualPad::eGameAction::Attack : VirtualPad::eGameAction::None;
+				m_Move = {};
+				m_ExtraHeld = VirtualPad::eGameAction::None;
+			}
+			if (m_CombatEntry != eCombatEntry::None) {
+				m_Held = (m_Ready && m_Frame == m_CombatEntryFrame) ? VirtualPad::eGameAction::Attack : VirtualPad::eGameAction::None;
+				m_Move = (m_Ready && m_Frame < m_CombatEntryFrame && m_CombatEntry == eCombatEntry::Run) ? DirectX::XMFLOAT2{ 0.0f, 1.0f } : DirectX::XMFLOAT2{};
+				m_ExtraHeld = VirtualPad::eGameAction::None;
+				if (m_CombatEntryInterrupt != eCombatEntryInterrupt::None && m_Ready && m_Frame == m_CombatEntryFrame + 2u) {
+					if (m_CombatEntryInterrupt == eCombatEntryInterrupt::Dodge) {
+						m_Held = VirtualPad::eGameAction::Dodge;
+						m_Move = { 1.0f, 0.0f };
+					}
+					else {
+						m_Held = VirtualPad::eGameAction::Parry;
+						m_Move = { 0.0f, 0.0f };
+					}
+				}
+			}
+			if (m_DodgeExitProbe && m_Ready && m_DodgeExitAction != eDodgeExitAction::Control &&
+				m_Frame >= m_DodgeExitFrame && m_Frame < m_DodgeExitFrame + m_DodgeExitHold) {
+				m_ExtraHeld = VirtualPad::eGameAction::None;
+				m_Move = {};
+				if (m_DodgeExitAction == eDodgeExitAction::Parry) { m_Held = VirtualPad::eGameAction::Parry; }
+				else if (m_DodgeExitAction == eDodgeExitAction::Dodge) { m_Held = VirtualPad::eGameAction::Dodge; m_Move = { 1.0f, 0.0f }; }
+				else if (m_DodgeExitAction == eDodgeExitAction::Attack) { m_Held = VirtualPad::eGameAction::Attack; }
+				else { m_Held = VirtualPad::eGameAction::Dodge; m_ExtraHeld = VirtualPad::eGameAction::Parry; m_Move = { 1.0f, 0.0f }; }
+			}
+			if (m_RecoveryCase != eRecoveryCase::None && m_Ready && m_Frame >= 88u) {
+				m_Held = VirtualPad::eGameAction::None;
+				m_ExtraHeld = VirtualPad::eGameAction::None;
+				m_Move = {};
+				const unsigned int pulse_frame = RecoveryPulseFrame();
+				if (m_RecoveryCase == eRecoveryCase::RunEarly) {
+					if (m_Frame == pulse_frame) { m_Move = { 1.0f, 0.0f }; }
+				}
+				else if (m_RecoveryCase == eRecoveryCase::RunAfter) {
+					if (m_Frame >= pulse_frame && m_Frame <= pulse_frame + 9u) { m_Move = { 1.0f, 0.0f }; }
+				}
+				else if (m_Frame == pulse_frame) {
+					if (m_RecoveryCase == eRecoveryCase::DodgeEarly || m_RecoveryCase == eRecoveryCase::DodgeAfter) {
+						m_Held = VirtualPad::eGameAction::Dodge;
+						m_Move = { 1.0f, 0.0f };
+					}
+					else if (m_RecoveryCase == eRecoveryCase::ParryEarly || m_RecoveryCase == eRecoveryCase::ParryAfter) {
+						m_Held = VirtualPad::eGameAction::Parry;
+					}
+					else {
+						m_Held = VirtualPad::eGameAction::Attack;
+					}
+				}
+			}
+			p_pad->SetDebugProbeInput(m_Held, m_Move, m_ExtraHeld);
+		}
 	}
 
 	std::ostream& AppendLogStream(BufferedProbeLogs::eTarget Target, std::ofstream& Legacy)
