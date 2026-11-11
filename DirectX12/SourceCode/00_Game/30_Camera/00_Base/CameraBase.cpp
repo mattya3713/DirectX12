@@ -23,7 +23,7 @@ CameraBase::CameraBase()
 	, m_View		{}
 	, m_Proj		{}
 	, m_FovY		{ DEFAULT_FOVY }
-	, m_Aspect		{ WND_WF / WND_HF }
+	, m_Aspect		{ static_cast<float>(WND_W) / static_cast<float>(WND_H) }
 	, m_NearClip	{ DEFAULT_NEAR }
 	, m_FarClip		{ DEFAULT_FAR }
 	, m_ShakeIntensity     { 0.0f }
