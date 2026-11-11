@@ -368,24 +368,25 @@ void MmdlResource::PrepareTextures()
 	// 先読みできなくても、メイン側の通常ロードは残す.
 	if (!apartment.IsReady()) { return; }
 
-	std::vector<std::string> attempted;
+	std::vector<std::string> attempted{};
 	const auto prepare = [this, &attempted](const std::filesystem::path& TexturePath)
 	{
-		const std::string key = TexturePath.string();
-		if (key.empty()) { return; }
-		if (std::find(attempted.begin(), attempted.end(), key) != attempted.end()) { return; }
-		attempted.push_back(key);
-
 		try
 		{
+			// 失敗した画像も、この先読み中は同じパスを試さない.
+			const std::string key = TexturePath.string();
+			if (key.empty() || std::find(attempted.begin(), attempted.end(), key) != attempted.end()) { return; }
+			attempted.push_back(key);
+
 			const std::string extension = GetLowerExtension(key);
-			if (!IsWicExtension(extension) && extension != "tga" && extension != "dds") { return; }
+			const bool is_wic = IsWicExtension(extension);
+			if (!is_wic && extension != "tga" && extension != "dds") { return; }
 
 			const std::wstring w_path = TexturePath.wstring();
 			DirectX::TexMetadata metadata{};
 			DirectX::ScratchImage image{};
 			HRESULT result = E_FAIL;
-			if (IsWicExtension(extension))
+			if (is_wic)
 			{
 				result = DirectX::LoadFromWICFile(w_path.c_str(), DirectX::WIC_FLAGS_NONE, &metadata, image);
 			}
