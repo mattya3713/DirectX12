@@ -7,7 +7,6 @@ $updateEnd = $source.IndexOf('void XInput::EndProc()', $updateBegin)
 if ($begin -lt 0 -or $updateBegin -lt 0 -or $updateEnd -le $updateBegin) { throw 'Stick input or update method not found' }
 $prefix = @'
 #include <DirectXMath.h>
-constexpr float STICK_THRESHOLD = 0.15f;
 class XInput {
 public:
     enum class StickState { None = -1, Up, Down, Left, Right };
@@ -35,6 +34,11 @@ int main() {
     if (!input.Update() || input.m_LStickState != XInput::StickState::Right || input.m_PastLStickState != XInput::StickState::Left) return 5;
     input.connected = false;
     if (input.Update() || input.m_LStickState != XInput::StickState::None || input.m_PastLStickState != XInput::StickState::Right) return 6;
+    if (input.IsStickInput({0.707f, -0.707f}, state) || state != XInput::StickState::None) return 7;
+    if (!input.IsStickInput({0.707f, 0.708f}, state) || state != XInput::StickState::Up) return 8;
+    if (!input.IsStickInput({-0.707f, -0.708f}, state) || state != XInput::StickState::Down) return 9;
+    if (!input.IsStickInput({0.708f, 1.0f}, state) || state != XInput::StickState::Right) return 10;
+    if (!input.IsStickInput({-0.708f, -1.0f}, state) || state != XInput::StickState::Left) return 11;
     return 0;
 }
 '@

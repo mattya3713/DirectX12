@@ -25,7 +25,6 @@ namespace {
 	static constexpr float DEADZONE = 7849.0f;
 	static constexpr float MAX_VALUE = 32767.0f;
 	static constexpr float INVERSE_RANGE = 1.0f / (MAX_VALUE - DEADZONE);
-	static constexpr float STICK_THRESHOLD = 0.15f; // スティック入力ありと見なす閾値.
 
 	// 軸ごとにデッドゾーンを差し引く.
 	float NormalizeStickAxis(float Value) noexcept
@@ -351,40 +350,18 @@ bool XInput::IsOutsideDeadZone(float DeadZone, const DirectX::XMFLOAT2& StickSlo
 
 bool XInput::IsStickInput(const DirectX::XMFLOAT2& UseStickDir, StickState& OutState)
 {
-	const DirectX::XMVECTOR v_stick_direction = DirectX::XMLoadFloat2(&UseStickDir);
-
-	// デッドゾーン判定.
-	const float length_sq = DirectX::XMVectorGetX(DirectX::XMVector2LengthSq(v_stick_direction));
-	if (length_sq < STICK_THRESHOLD)
-	{
-		OutState = StickState::None;
-		return false;
-	}
-
-	const DirectX::XMVECTOR v_right = DirectX::XMVectorSet(1.0f, 0.0f, 0.0f, 0.0f);
-	const DirectX::XMVECTOR v_up = DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
-	const DirectX::XMVECTOR v_left = DirectX::XMVectorSet(-1.0f, 0.0f, 0.0f, 0.0f);
-	const DirectX::XMVECTOR v_down = DirectX::XMVectorSet(0.0f, -1.0f, 0.0f, 0.0f);
-
-	// 各方向の入力値がこの閾値を超えたとき、方向入力として扱う.
+	// 斜め入力で両軸が閾値を超えた場合は左右を優先する.
 	constexpr float THRESHOLD = 0.707f;
-
-	const float dot_right = DirectX::XMVectorGetX(DirectX::XMVector2Dot(v_stick_direction, v_right));
-	const float dot_up = DirectX::XMVectorGetX(DirectX::XMVector2Dot(v_stick_direction, v_up));
-	const float dot_left = DirectX::XMVectorGetX(DirectX::XMVector2Dot(v_stick_direction, v_left));
-	const float dot_down = DirectX::XMVectorGetX(DirectX::XMVector2Dot(v_stick_direction, v_down));
-
-	// 入力方向を決定.
-	if (dot_right > THRESHOLD) {
+	if (UseStickDir.x > THRESHOLD) {
 		OutState = StickState::Right;
 	}
-	else if (dot_left > THRESHOLD) {
+	else if (UseStickDir.x < -THRESHOLD) {
 		OutState = StickState::Left;
 	}
-	else if (dot_up > THRESHOLD) {
+	else if (UseStickDir.y > THRESHOLD) {
 		OutState = StickState::Up;
 	}
-	else if (dot_down > THRESHOLD) {
+	else if (UseStickDir.y < -THRESHOLD) {
 		OutState = StickState::Down;
 	}
 	else {
