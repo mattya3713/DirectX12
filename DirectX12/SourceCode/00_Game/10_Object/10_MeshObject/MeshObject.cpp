@@ -122,10 +122,10 @@ bool MeshObject::TryGetBoneWorldPosition(const std::string& BoneName, DirectX::X
 {
 	MmdlActor* p_actor{ GetMmdlActor() };
 	if (!p_actor) { return false; }
-	DirectX::XMFLOAT3 local{};
-	if (!p_actor->TryGetBoneModelPosition(BoneName, local)) { return false; }
+	DirectX::XMFLOAT3 model_position{};
+	if (!p_actor->TryGetBoneModelPosition(BoneName, model_position)) { return false; }
 	const DirectX::XMMATRIX world{ GetMeshWorldTransform().GetMatrix() };
-	DirectX::XMVECTOR point{ DirectX::XMLoadFloat3(&local) };
+	DirectX::XMVECTOR point{ DirectX::XMLoadFloat3(&model_position) };
 	point = DirectX::XMVector3TransformCoord(point, world);
 	DirectX::XMStoreFloat3(&Out, point);
 	return true;
@@ -135,10 +135,10 @@ bool MeshObject::TryGetBoneWorldPosition(const std::string& BoneName, DirectX::X
 bool MeshObject::TryGetBoneWorldPoint(const std::string& BoneName, const DirectX::XMFLOAT3& LocalPoint, DirectX::XMFLOAT3& Out) const
 {
 	MmdlActor* p_actor{ GetMmdlActor() };
-	DirectX::XMFLOAT3 point{};
-	if (!p_actor || !p_actor->TryGetBoneModelPoint(BoneName, LocalPoint, point)) { return false; }
+	DirectX::XMFLOAT3 model_point{};
+	if (!p_actor || !p_actor->TryGetBoneModelPoint(BoneName, LocalPoint, model_point)) { return false; }
 	DirectX::XMStoreFloat3(&Out, DirectX::XMVector3TransformCoord(
-		DirectX::XMLoadFloat3(&point), GetMeshWorldTransform().GetMatrix()));
+		DirectX::XMLoadFloat3(&model_point), GetMeshWorldTransform().GetMatrix()));
 	return true;
 }
 
