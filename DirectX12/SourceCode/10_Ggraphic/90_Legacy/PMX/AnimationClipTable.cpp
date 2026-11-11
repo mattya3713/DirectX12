@@ -22,12 +22,18 @@ bool AnimationClipTable::Load(const std::string& FilePath)
 	std::ifstream file(FilePath);
 	if (!file.is_open()) { return false; }
 
-	m_Clips.clear();
+	// 全クリップを読み込めた場合だけ一覧を更新する.
+	decltype(m_Clips) clips{};
 	std::string clip_name{};
 	AnimationClipData data{};
-	while (file >> clip_name >> data.StartFrame >> data.EndFrame >> data.Speed) {
-		m_Clips[clip_name] = data;
+	while (file >> std::ws && !file.eof())
+	{
+		if (!(file >> clip_name >> data.StartFrame >> data.EndFrame >> data.Speed)) { return false; }
+		clips[clip_name] = data;
 	}
+	if (file.bad() || !file.eof()) { return false; }
+
+	m_Clips.swap(clips);
 	return true;
 }
 

@@ -20,7 +20,7 @@ struct AnimationClipData
 class AnimationClipTable final
 {
 public:
-	// 既定の保存先(実行時の作業ディレクトリ基準. AnimationEditor・Character双方から参照する).
+	// 既定の保存先(実行時の作業ディレクトリ基準. AnimationEditorから参照する).
 	static constexpr const char* DEFAULT_FILE_PATH = "Data\\Config\\AnimationClips.txt";
 
 public:
@@ -37,7 +37,7 @@ public:
 	// クリップを取得する(未登録ならnullptr).
 	const AnimationClipData* Find(const std::string& ClipName) const;
 
-	// テキストファイルから読み込む(1行1クリップ、"名前 開始フレーム 終了フレーム 速度").
+	// 空白区切りのクリップを読み込む。失敗時は一覧を保持する.
 	bool Load(const std::string& FilePath);
 
 	// テキストファイルへ書き出す.
