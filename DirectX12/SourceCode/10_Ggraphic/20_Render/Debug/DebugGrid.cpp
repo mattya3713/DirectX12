@@ -65,6 +65,7 @@ void DebugGrid::Draw()
 	if (p_active_camera == nullptr || m_pMappedConstantBuffer == nullptr) {
 		return;
 	}
+	// 単一バッファのため前フレームのGPU参照との同期は未確認.
 	*m_pMappedConstantBuffer = DirectX::XMMatrixTranslation(0.0f, 0.0f, m_OffsetZ) * p_active_camera->GetViewProjMatrix();
 
 	ID3D12GraphicsCommandList* p_command_list = m_Dx12.GetCommandList().Get();
