@@ -1,17 +1,24 @@
 ﻿#include "99_Utility/Debug/Imgui/EditorFramework/EditorCommandStack.h"
 
-#include <cstdlib>
 #include "ImGui/imgui.h"
+
+#include <cstdlib>
+#include <memory>
 #include <new>
-#include <stdexcept>
+#include <utility>
 
 namespace {
-	bool g_FailAllocation = false;
+	bool g_FailAllocation{ false };
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/10.
+	* @brief     : 履歴の確保失敗時に実行対象が変わらないことを確認するコマンド.
+	**********************************************************************************/
 	class TestCommand final : public IEditorCommand
 	{
 	public:
-		explicit TestCommand(int& Value) : m_Value{ Value } {}
+		explicit TestCommand(int& Value) noexcept : m_Value{ Value } {}
 		void Execute() override { ++m_Value; }
 		void Undo() override { --m_Value; }
 		const char* GetLabel() const override { return "test"; }
@@ -23,7 +30,7 @@ namespace {
 void* operator new(std::size_t Size)
 {
 	if (g_FailAllocation) { throw std::bad_alloc{}; }
-	if (void* p_memory = std::malloc(Size)) { return p_memory; }
+	if (void* p_memory{ std::malloc(Size) }) { return p_memory; }
 	throw std::bad_alloc{};
 }
 
@@ -37,6 +44,7 @@ namespace ImGui {
 	ImGuiKey GetKeyIndex(ImGuiKey) { std::abort(); }
 }
 
+// 履歴確保に失敗しても操作と履歴が変わらないことを確認する.
 int main()
 {
 	int value{};
