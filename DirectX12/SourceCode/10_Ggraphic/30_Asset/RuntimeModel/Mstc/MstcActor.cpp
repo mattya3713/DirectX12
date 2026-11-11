@@ -87,14 +87,7 @@ void MstcActor::CreateResources()
 	{
 		throw std::runtime_error("MSTCのインデックス数が3の倍数ではありません: " + m_FilePath.string());
 	}
-	for (const std::uint16_t index : mstc.Indices)
-	{
-		if (static_cast<std::size_t>(index) >= mstc.Vertices.size())
-		{
-			throw std::runtime_error("MSTCのインデックスが頂点数を超えています: " + m_FilePath.string());
-		}
-	}
-
+	// 頂点番号はReadMstcで検証済み.
 	m_LocalTriangles.clear();
 	m_LocalTriangles.reserve(mstc.Indices.size() / 3);
 	for (std::size_t i = 0; i < mstc.Indices.size(); i += 3)
