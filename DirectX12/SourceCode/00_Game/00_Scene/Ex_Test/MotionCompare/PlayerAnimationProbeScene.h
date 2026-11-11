@@ -1374,8 +1374,7 @@ public:
 							<< game_eye.x << ',' << game_eye.y << ',' << game_eye.z << ','
 							<< game_look.x << ',' << game_look.y << ',' << game_look.z << ','
 							<< p_game_camera->GetYaw() << ',' << p_game_camera->GetPitch() << ',' << p_game_camera->GetFovY() << '\n';
-						if (m_BufferedLogs) { m_BufferedLogs->Check(BufferedProbeLogs::eTarget::GameplayCamera); }
-						if (legacy_camera.is_open()) { CloseOutput(legacy_camera); }
+						FinishLogRow(BufferedProbeLogs::eTarget::GameplayCamera, legacy_camera);
 					}
 				}
 			}
@@ -1439,8 +1438,7 @@ public:
 					<< ',' << static_cast<int>(m_ExtraHeld) << ',' << p_player->GetCurrentAnimationDurationSeconds()
 					<< ',' << p_player->GetAnimPlaybackSpeed() << ',' << p_player->GetCombo()
 					<< ',' << p_player->GetCurrentUltValue() << '\n';
-				if (m_BufferedLogs) { m_BufferedLogs->Check(BufferedProbeLogs::eTarget::States); }
-				if (legacy_states.is_open()) { CloseOutput(legacy_states); }
+				FinishLogRow(BufferedProbeLogs::eTarget::States, legacy_states);
 			}
 			if (m_SpecialInspection) {
 				std::ofstream finisher = OpenOutput(m_Directory / "finisher.csv", std::ios::app);
@@ -1515,8 +1513,7 @@ public:
 				std::ostream& realtime_log = AppendLogStream(BufferedProbeLogs::eTarget::Realtime, legacy_realtime);
 				realtime_log
 					<< std::setprecision(9) << m_Frame << ',' << GetTickCount64() << ',' << GameTime::GetDeltaTime() << ',' << GameTime::GetTimeScale() << '\n';
-				if (m_BufferedLogs) { m_BufferedLogs->Check(BufferedProbeLogs::eTarget::Realtime); }
-				if (legacy_realtime.is_open()) { CloseOutput(legacy_realtime); }
+				FinishLogRow(BufferedProbeLogs::eTarget::Realtime, legacy_realtime);
 			}
 			if (m_FootMetrics) {
 				DirectX::XMFLOAT3 toeL{};
@@ -1537,8 +1534,7 @@ public:
 				feet << std::setprecision(9) << m_Frame << ',' << state << ',' << clipTime << ",R,"
 					<< toeR.x << ',' << toeR.y << ',' << toeR.z << ',' << pos.x << ',' << pos.y << ',' << pos.z << ',' << speed << ','
 					<< stop_mask << ',' << stop_time << ',' << simulation_dt << '\n';
-				if (m_BufferedLogs) { m_BufferedLogs->Check(BufferedProbeLogs::eTarget::FeetWorld); }
-				if (legacy_feet.is_open()) { CloseOutput(legacy_feet); }
+				FinishLogRow(BufferedProbeLogs::eTarget::FeetWorld, legacy_feet);
 			}
 			if (m_CombatEntry != eCombatEntry::None) {
 				DirectX::XMFLOAT3 hand_l{};
@@ -1904,6 +1900,18 @@ private:
 		Legacy.open(m_Directory / BufferedProbeLogs::FileName(Target), std::ios::app);
 		return Legacy;
 	}
+
+	/**********************************************************
+	* @brief         : CSV追記の結果を確認する.
+	* @param[in]     : Target 追記したログ.
+	* @param[in,out] : Legacy 行ごとに開く出力ストリーム.
+	**********************************************************/
+	void FinishLogRow(BufferedProbeLogs::eTarget Target, std::ofstream& Legacy)
+	{
+		if (m_BufferedLogs) { m_BufferedLogs->Check(Target); }
+		if (Legacy.is_open()) { CloseOutput(Legacy); }
+	}
+
 	bool IsPriorityProbe() const noexcept
 	{
 		return m_ComboProbe == eComboProbe::PriorityIdleDodge || m_ComboProbe == eComboProbe::PriorityIdleParry ||
