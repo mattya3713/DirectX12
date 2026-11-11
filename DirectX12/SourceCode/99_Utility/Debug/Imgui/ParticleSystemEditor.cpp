@@ -2,6 +2,7 @@
 #include "ParticleSystemEditor.h"
 
 #include <filesystem>
+#include <fstream>
 #include <utility>
 
 #include "ImGuiManager.h"
@@ -58,6 +59,22 @@ namespace {
 		}
 		OutParams = std::move(params);
 		return true;
+	}
+
+	/**********************************************************
+	* @brief     : プリセットの読み込みに成功した場合だけ設定を反映する.
+	* @param[in] : Path      プリセットのJSONファイル.
+	* @param[out]: OutParams 読み込んだ設定.
+	* @return    : bool      読み込みに成功した場合はtrue.
+	**********************************************************/
+	bool LoadPreset(const std::filesystem::path& Path, ParticleSystem::EmitterParams& OutParams)
+	{
+		std::ifstream file{ Path };
+		if (!file) { return false; }
+
+		// 構文エラーも画面上の読み込み失敗として扱う.
+		const nlohmann::json data = nlohmann::json::parse(file, nullptr, false);
+		return data.is_object() && ParamsFromJson(data, OutParams);
 	}
 }
 
@@ -138,8 +155,7 @@ void ParticleSystemEditor::Draw()
 	}
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("プリセット読込")) && !m_PresetName.empty()) {
-		const nlohmann::json data = FileManager::JsonLoad(PresetPath(m_PresetName));
-		const bool is_loaded = !data.is_null() && ParamsFromJson(data, m_Params);
+		const bool is_loaded{ LoadPreset(PresetPath(m_PresetName), m_Params) };
 		m_IsLoadFailed = !is_loaded;
 		if (is_loaded) {
 			if (ParticleSystem* p_particle_system = ServiceLocator::Get<ParticleSystem>()) {
