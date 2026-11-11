@@ -62,8 +62,12 @@ public:
 		CaptureAt(Directory, Frame, Elapsed);
 	}
 #endif
-	explicit GameplayReplayScene(const std::filesystem::path& Directory, bool CaptureFrames)
-		: m_Directory{ Directory }, m_CaptureFrames{ CaptureFrames } {}
+	/**********************************************************
+	* @brief     : 入力再生と記録に使うシーンを初期化する.
+	* @param[in] : Directory     記録の出力先.
+	* @param[in] : CaptureFrames 画像を保存するか.
+	**********************************************************/
+	explicit GameplayReplayScene(const std::filesystem::path& Directory, bool CaptureFrames);
 
 	~GameplayReplayScene() override
 	{
@@ -3283,83 +3287,92 @@ private:
 
 	MainScene m_Main;
 	std::filesystem::path m_Directory;
-	std::chrono::steady_clock::time_point m_WaitStart{};
-	std::chrono::steady_clock::time_point m_ReadyTime{};
-	double m_RecordElapsed = 0.0;
-	float m_RecordSimDt = 0.0f;
-	unsigned int m_Frame = 0;
-	int m_CaptureIndex = 0;
-	bool m_CaptureFrames = false;
-	bool m_Closeup = false;
-	bool m_ChainContact = false;
-	bool m_IdleTail = false;
-	bool m_ParryAfterIdle = false;
-	eParryContact m_ParryContact = eParryContact::None;
-	bool m_CameraTrace = false;
-	bool m_UpdateSplit = false;
-	bool m_CpuSplit = false;
+	std::chrono::steady_clock::time_point m_WaitStart;
+	std::chrono::steady_clock::time_point m_ReadyTime;
+	double m_RecordElapsed;
+	float m_RecordSimDt;
+	unsigned int m_Frame;
+	int m_CaptureIndex;
+	bool m_CaptureFrames;
+	bool m_Closeup;
+	bool m_ChainContact;
+	bool m_IdleTail;
+	bool m_ParryAfterIdle;
+	eParryContact m_ParryContact;
+	bool m_CameraTrace;
+	bool m_UpdateSplit;
+	bool m_CpuSplit;
 	std::vector<UpdateSample> m_UpdateSamples;
-	eContactAttack m_ContactAttack = eContactAttack::Attack;
-	bool m_ContactForced = false;
-	bool m_ContactSawShot = false;
-	bool m_JumpParryProcessed = false;
-	bool m_JdPhaseSeen = false, m_JdReturned = false;
-	float m_JdPreUlt = 0.0f, m_JdPreHp = 0.0f, m_JdPreBossHp = 0.0f, m_JdSimElapsed = 0.0f;
-	float m_ContactElapsed = 0.0f;
-	unsigned int m_ContactCaptureCount = 0;
-	unsigned int m_ContactReturnFrames = 0;
-	std::array<int, Boss::SnowballCapacity> m_SnowballCapturePhases{};
-	bool m_HasSubmittedCamera = false;
-	unsigned int m_SubmittedFrame = 0;
-	unsigned int m_SubmittedSlot = 0;
-	DirectX::XMFLOAT3 m_SubmittedEye{};
-	DirectX::XMFLOAT4X4 m_SubmittedView{};
-	DirectX::XMFLOAT4X4 m_SubmittedProj{};
-	bool m_OutcomeApplied = false;
-	bool m_OutcomeContinue = false;
-	bool m_OutcomeNoHistory = false;
-	bool m_OutcomeVerifyReload = false;
-	bool m_OutcomeNaturalDefeat = false;
-	bool m_VictoryReturn = false, m_VictoryReturnSent = false, m_VictoryMenuSeen = false;
-	bool m_VictoryTitleEnd = false;
-	bool m_VictoryRepeatDefeat = false;
-	std::chrono::steady_clock::time_point m_VictoryMenuTime{};
-	RetrySnapshot m_NaturalSnapshot{};
-	float m_NaturalBossYaw = 0.0f;
-	float m_NaturalPreviousHp = 0.0f;
-	double m_NaturalDeathElapsed = 0.0;
-	bool m_NaturalSawHpDrop = false, m_NaturalDeathObserved = false;
-	bool m_NaturalPlayerAttack = false, m_NaturalPlayerDamage = false;
-	bool m_NaturalBossAttack = false, m_NaturalBossDamage = false;
-	bool m_OutcomeContinueSent = false;
-	bool m_RenderedRewind = false;
-	bool m_SawOutcomeRewind = false;
-	unsigned int m_OutcomeRewindCaptureIndex = 0;
-	bool m_Ready = false;
-	bool m_Rendered = false;
-	bool m_Finished = false;
-	bool m_AttackSent = false;
-	bool m_DodgeSent = false;
-	bool m_ParrySent = false;
-	bool m_Chain = false;
-	bool m_ChainFirstSent = false;
-	bool m_ChainSawThird = false;
-	bool m_ChainReturnedIdle = false;
-	eFinisher m_Finisher = eFinisher::None;
-	bool m_FinisherFloor = false;
-	bool m_FinisherReadyHold = false;
-	bool m_FinisherVfxTwoView = false;
+	eContactAttack m_ContactAttack;
+	bool m_ContactForced;
+	bool m_ContactSawShot;
+	bool m_JumpParryProcessed;
+	bool m_JdPhaseSeen;
+	bool m_JdReturned;
+	float m_JdPreUlt;
+	float m_JdPreHp;
+	float m_JdPreBossHp;
+	float m_JdSimElapsed;
+	float m_ContactElapsed;
+	unsigned int m_ContactCaptureCount;
+	unsigned int m_ContactReturnFrames;
+	std::array<int, Boss::SnowballCapacity> m_SnowballCapturePhases;
+	bool m_HasSubmittedCamera;
+	unsigned int m_SubmittedFrame;
+	unsigned int m_SubmittedSlot;
+	DirectX::XMFLOAT3 m_SubmittedEye;
+	DirectX::XMFLOAT4X4 m_SubmittedView;
+	DirectX::XMFLOAT4X4 m_SubmittedProj;
+	bool m_OutcomeApplied;
+	bool m_OutcomeContinue;
+	bool m_OutcomeNoHistory;
+	bool m_OutcomeVerifyReload;
+	bool m_OutcomeNaturalDefeat;
+	bool m_VictoryReturn;
+	bool m_VictoryReturnSent;
+	bool m_VictoryMenuSeen;
+	bool m_VictoryTitleEnd;
+	bool m_VictoryRepeatDefeat;
+	std::chrono::steady_clock::time_point m_VictoryMenuTime;
+	RetrySnapshot m_NaturalSnapshot;
+	float m_NaturalBossYaw;
+	float m_NaturalPreviousHp;
+	double m_NaturalDeathElapsed;
+	bool m_NaturalSawHpDrop;
+	bool m_NaturalDeathObserved;
+	bool m_NaturalPlayerAttack;
+	bool m_NaturalPlayerDamage;
+	bool m_NaturalBossAttack;
+	bool m_NaturalBossDamage;
+	bool m_OutcomeContinueSent;
+	bool m_RenderedRewind;
+	bool m_SawOutcomeRewind;
+	unsigned int m_OutcomeRewindCaptureIndex;
+	bool m_Ready;
+	bool m_Rendered;
+	bool m_Finished;
+	bool m_AttackSent;
+	bool m_DodgeSent;
+	bool m_ParrySent;
+	bool m_Chain;
+	bool m_ChainFirstSent;
+	bool m_ChainSawThird;
+	bool m_ChainReturnedIdle;
+	eFinisher m_Finisher;
+	bool m_FinisherFloor;
+	bool m_FinisherReadyHold;
+	bool m_FinisherVfxTwoView;
 	std::string m_FinisherClear;
-	bool m_FinisherClearApplied = false;
-	bool m_NaturalDefenseChain = false;
-	unsigned int m_StartupTick = 0;
-	int m_DefenseStage = 0; // 0=Parry待ち, 1=JD待ち, 2=観測, 3=元の自然戦闘.
-	bool m_DefenseDodgeSent = false;
-	bool m_DefenseDodgeAwaitInactive = false;
-	bool m_DefenseCounterHit = false;
-	float m_DefenseDodgeUlt = -1.0f;
-	float m_DefenseObserveElapsed = -1.0f;
-	int m_DefenseResumeCombo = 0;
+	bool m_FinisherClearApplied;
+	bool m_NaturalDefenseChain;
+	unsigned int m_StartupTick;
+	int m_DefenseStage; // 0=Parry待ち, 1=JD待ち, 2=観測, 3=元の自然戦闘.
+	bool m_DefenseDodgeSent;
+	bool m_DefenseDodgeAwaitInactive;
+	bool m_DefenseCounterHit;
+	float m_DefenseDodgeUlt;
+	float m_DefenseObserveElapsed;
+	int m_DefenseResumeCombo;
 #if _DEBUG
 	bool m_FixedQaMode = false;
 	bool m_FixedQaObserveCollision = false;
@@ -3384,24 +3397,134 @@ private:
 	bool m_WasEditorSceneViewOpen = false;
 #endif
 	std::string m_InitialCamera;
-	bool m_Crossing = false;
-	BossState::eID m_NaturalBossState = BossState::eID::None;
-	float m_NaturalBossElapsed = 0.0f;
-	bool m_FinisherSetup = false;
-	unsigned int m_FinisherSetupFrame = 0;
-	double m_FinisherSetupElapsed = 0.0;
-	bool m_FinisherInputSent = false;
-	float m_FinisherSimElapsed = 0.0f;
-	float m_FinisherSetupBossHp = 0.0f;
-	bool m_FinisherSawSpecialMove = false;
-	bool m_FinisherSawInterrupted = false;
-	bool m_FinisherSawPlaying = false;
-	bool m_FinisherSawCompleted = false;
-	bool m_FinisherReturnedIdle = false;
-	unsigned int m_FinisherCompletedFrames = 0;
-	unsigned int m_FinisherIdleFrames = 0;
-	unsigned int m_FinisherCaptureIndex = 0;
-	VirtualPad::eGameAction m_Held = VirtualPad::eGameAction::None;
-	DirectX::XMFLOAT2 m_Move{};
-	eReplayOutcome m_Outcome = eReplayOutcome::None;
+	bool m_Crossing;
+	BossState::eID m_NaturalBossState;
+	float m_NaturalBossElapsed;
+	bool m_FinisherSetup;
+	unsigned int m_FinisherSetupFrame;
+	double m_FinisherSetupElapsed;
+	bool m_FinisherInputSent;
+	float m_FinisherSimElapsed;
+	float m_FinisherSetupBossHp;
+	bool m_FinisherSawSpecialMove;
+	bool m_FinisherSawInterrupted;
+	bool m_FinisherSawPlaying;
+	bool m_FinisherSawCompleted;
+	bool m_FinisherReturnedIdle;
+	unsigned int m_FinisherCompletedFrames;
+	unsigned int m_FinisherIdleFrames;
+	unsigned int m_FinisherCaptureIndex;
+	VirtualPad::eGameAction m_Held;
+	DirectX::XMFLOAT2 m_Move;
+	eReplayOutcome m_Outcome;
 };
+
+// 出力先と各リプレイの開始状態を設定する.
+inline GameplayReplayScene::GameplayReplayScene(const std::filesystem::path& Directory, bool CaptureFrames)
+	: m_Directory                   { Directory }
+	, m_WaitStart                   {}
+	, m_ReadyTime                   {}
+	, m_RecordElapsed               { 0.0 }
+	, m_RecordSimDt                 { 0.0f }
+	, m_Frame                       { 0 }
+	, m_CaptureIndex                { 0 }
+	, m_CaptureFrames               { CaptureFrames }
+	, m_Closeup                     { false }
+	, m_ChainContact                { false }
+	, m_IdleTail                    { false }
+	, m_ParryAfterIdle              { false }
+	, m_ParryContact                { eParryContact::None }
+	, m_CameraTrace                 { false }
+	, m_UpdateSplit                 { false }
+	, m_CpuSplit                    { false }
+	, m_ContactAttack               { eContactAttack::Attack }
+	, m_ContactForced               { false }
+	, m_ContactSawShot              { false }
+	, m_JumpParryProcessed          { false }
+	, m_JdPhaseSeen                 { false }
+	, m_JdReturned                  { false }
+	, m_JdPreUlt                    { 0.0f }
+	, m_JdPreHp                     { 0.0f }
+	, m_JdPreBossHp                 { 0.0f }
+	, m_JdSimElapsed                { 0.0f }
+	, m_ContactElapsed              { 0.0f }
+	, m_ContactCaptureCount         { 0 }
+	, m_ContactReturnFrames         { 0 }
+	, m_SnowballCapturePhases       {}
+	, m_HasSubmittedCamera          { false }
+	, m_SubmittedFrame              { 0 }
+	, m_SubmittedSlot               { 0 }
+	, m_SubmittedEye                {}
+	, m_SubmittedView               {}
+	, m_SubmittedProj               {}
+	, m_OutcomeApplied              { false }
+	, m_OutcomeContinue             { false }
+	, m_OutcomeNoHistory            { false }
+	, m_OutcomeVerifyReload         { false }
+	, m_OutcomeNaturalDefeat        { false }
+	, m_VictoryReturn               { false }
+	, m_VictoryReturnSent           { false }
+	, m_VictoryMenuSeen             { false }
+	, m_VictoryTitleEnd             { false }
+	, m_VictoryRepeatDefeat         { false }
+	, m_VictoryMenuTime             {}
+	, m_NaturalSnapshot             {}
+	, m_NaturalBossYaw              { 0.0f }
+	, m_NaturalPreviousHp           { 0.0f }
+	, m_NaturalDeathElapsed         { 0.0 }
+	, m_NaturalSawHpDrop            { false }
+	, m_NaturalDeathObserved        { false }
+	, m_NaturalPlayerAttack         { false }
+	, m_NaturalPlayerDamage         { false }
+	, m_NaturalBossAttack           { false }
+	, m_NaturalBossDamage           { false }
+	, m_OutcomeContinueSent         { false }
+	, m_RenderedRewind              { false }
+	, m_SawOutcomeRewind            { false }
+	, m_OutcomeRewindCaptureIndex   { 0 }
+	, m_Ready                       { false }
+	, m_Rendered                    { false }
+	, m_Finished                    { false }
+	, m_AttackSent                  { false }
+	, m_DodgeSent                   { false }
+	, m_ParrySent                   { false }
+	, m_Chain                       { false }
+	, m_ChainFirstSent              { false }
+	, m_ChainSawThird               { false }
+	, m_ChainReturnedIdle           { false }
+	, m_Finisher                    { eFinisher::None }
+	, m_FinisherFloor               { false }
+	, m_FinisherReadyHold           { false }
+	, m_FinisherVfxTwoView          { false }
+	, m_FinisherClearApplied        { false }
+	, m_NaturalDefenseChain         { false }
+	, m_StartupTick                 { 0 }
+	, m_DefenseStage                { 0 }
+	, m_DefenseDodgeSent            { false }
+	, m_DefenseDodgeAwaitInactive   { false }
+	, m_DefenseCounterHit           { false }
+	, m_DefenseDodgeUlt             { -1.0f }
+	, m_DefenseObserveElapsed       { -1.0f }
+	, m_DefenseResumeCombo          { 0 }
+	, m_Crossing                    { false }
+	, m_NaturalBossState            { BossState::eID::None }
+	, m_NaturalBossElapsed          { 0.0f }
+	, m_FinisherSetup               { false }
+	, m_FinisherSetupFrame          { 0 }
+	, m_FinisherSetupElapsed        { 0.0 }
+	, m_FinisherInputSent           { false }
+	, m_FinisherSimElapsed          { 0.0f }
+	, m_FinisherSetupBossHp         { 0.0f }
+	, m_FinisherSawSpecialMove      { false }
+	, m_FinisherSawInterrupted      { false }
+	, m_FinisherSawPlaying          { false }
+	, m_FinisherSawCompleted        { false }
+	, m_FinisherReturnedIdle        { false }
+	, m_FinisherCompletedFrames     { 0 }
+	, m_FinisherIdleFrames          { 0 }
+	, m_FinisherCaptureIndex        { 0 }
+	, m_Held                        { VirtualPad::eGameAction::None }
+	, m_Move                        {}
+	, m_Outcome                     { eReplayOutcome::None }
+{
+}
