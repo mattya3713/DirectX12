@@ -3535,27 +3535,27 @@ private:
 	float m_DefenseObserveElapsed;
 	int m_DefenseResumeCombo;
 #if _DEBUG
-	bool m_FixedQaMode = false;
-	bool m_FixedQaObserveCollision = false;
-	bool m_FixedQaSideView = false;
-	bool m_FixedQaReverseView = false;
-	bool m_FixedQaFeetView = false;
-	bool m_FixedQaPending = false;
-	bool m_FixedQaInitialConditionsApplied = false;
-	nlohmann::json m_FixedQaInitialConditions = nlohmann::json::object();
-	bool m_FixedQaExecuted = false;
-	unsigned int m_FixedQaHz = 0;
-	unsigned int m_FixedQaWarmupSteps = 0;
-	unsigned int m_FixedQaDownMask = 0;
-	unsigned int m_FixedQaPressMask = 0;
-	unsigned int m_FixedQaUpMask = 0;
-	VirtualPad::eGameAction m_FixedQaHeld = VirtualPad::eGameAction::None;
-	VirtualPad::eGameAction m_FixedQaExtraHeld = VirtualPad::eGameAction::None;
-	DirectX::XMFLOAT2 m_FixedQaMove{};
+	bool m_FixedQaMode;
+	bool m_FixedQaObserveCollision;
+	bool m_FixedQaSideView;
+	bool m_FixedQaReverseView;
+	bool m_FixedQaFeetView;
+	bool m_FixedQaPending;
+	bool m_FixedQaInitialConditionsApplied;
+	nlohmann::json m_FixedQaInitialConditions;
+	bool m_FixedQaExecuted;
+	unsigned int m_FixedQaHz;
+	unsigned int m_FixedQaWarmupSteps;
+	unsigned int m_FixedQaDownMask;
+	unsigned int m_FixedQaPressMask;
+	unsigned int m_FixedQaUpMask;
+	VirtualPad::eGameAction m_FixedQaHeld;
+	VirtualPad::eGameAction m_FixedQaExtraHeld;
+	DirectX::XMFLOAT2 m_FixedQaMove;
 	std::string m_FixedQaRunId;
 	std::string m_FixedQaError;
-	bool m_HasEditorSceneViewSnapshot = false;
-	bool m_WasEditorSceneViewOpen = false;
+	bool m_HasEditorSceneViewSnapshot;
+	bool m_WasEditorSceneViewOpen;
 #endif
 	std::string m_InitialCamera;
 	bool m_Crossing;
@@ -3667,6 +3667,29 @@ inline GameplayReplayScene::GameplayReplayScene(const std::filesystem::path& Dir
 	, m_DefenseDodgeUlt             { -1.0f }
 	, m_DefenseObserveElapsed       { -1.0f }
 	, m_DefenseResumeCombo          { 0 }
+#if _DEBUG
+	, m_FixedQaMode                      { false }
+	, m_FixedQaObserveCollision          { false }
+	, m_FixedQaSideView                  { false }
+	, m_FixedQaReverseView               { false }
+	, m_FixedQaFeetView                  { false }
+	, m_FixedQaPending                   { false }
+	, m_FixedQaInitialConditionsApplied  { false }
+	, m_FixedQaInitialConditions         ( nlohmann::json::object() )
+	, m_FixedQaExecuted                  { false }
+	, m_FixedQaHz                        { 0 }
+	, m_FixedQaWarmupSteps               { 0 }
+	, m_FixedQaDownMask                  { 0 }
+	, m_FixedQaPressMask                 { 0 }
+	, m_FixedQaUpMask                    { 0 }
+	, m_FixedQaHeld                      { VirtualPad::eGameAction::None }
+	, m_FixedQaExtraHeld                 { VirtualPad::eGameAction::None }
+	, m_FixedQaMove                      {}
+	, m_FixedQaRunId                     {}
+	, m_FixedQaError                     {}
+	, m_HasEditorSceneViewSnapshot       { false }
+	, m_WasEditorSceneViewOpen           { false }
+#endif
 	, m_Crossing                    { false }
 	, m_NaturalBossState            { BossState::eID::None }
 	, m_NaturalBossElapsed          { 0.0f }
