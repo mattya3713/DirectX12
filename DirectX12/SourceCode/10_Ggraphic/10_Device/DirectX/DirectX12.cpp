@@ -1536,149 +1536,99 @@ void DirectX12::OnWindowResize(UINT Width, UINT Height)
 	if (m_upFrameRewind) { m_upFrameRewind->RefreshBackBufferSRVs(); }
 }
 
+// ゲームビューのカラーを作り直す.
 void DirectX12::ResizeSceneColorTarget(UINT Width, UINT Height)
 {
-	m_pSceneColorBuffer.Reset();
-
-
-	D3D12_RESOURCE_DESC ColorResourceDesc = CD3DX12_RESOURCE_DESC::Tex2D(
-		DXGI_FORMAT_R8G8B8A8_UNORM, Width, Height, 1, 1, 1, 0,
-		D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
-
-	D3D12_CLEAR_VALUE ColorClearValue = {};
-	ColorClearValue.Format    = DXGI_FORMAT_R8G8B8A8_UNORM;
-	ColorClearValue.Color[0]  = 0.0f;
-	ColorClearValue.Color[1]  = 0.0f;
-	ColorClearValue.Color[2]  = 0.0f;
-	ColorClearValue.Color[3]  = 1.0f;
-
-	D3D12_HEAP_PROPERTIES ColorHeapProperty = {};
-	ColorHeapProperty.Type                  = D3D12_HEAP_TYPE_DEFAULT;
-	ColorHeapProperty.CPUPageProperty       = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
-	ColorHeapProperty.MemoryPoolPreference  = D3D12_MEMORY_POOL_UNKNOWN;
-
-	MyAssert::IsFailed(
-		_T("シーンカラーバッファリソースを作成"),
-		&ID3D12Device::CreateCommittedResource, m_pDevice12.Get(),
-		&ColorHeapProperty,
-		D3D12_HEAP_FLAG_NONE,
-		&ColorResourceDesc,
-		// 毎フレームBeginDraw()の遷移元と一致させるため、PIXEL_SHADER_RESOURCEを初期状態にする
-		// (最初のBeginDraw()も含め、常に同じ遷移で扱えるようにするため).
-		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
-		&ColorClearValue,
-		IID_PPV_ARGS(m_pSceneColorBuffer.ReleaseAndGetAddressOf()));
-
-	D3D12_DESCRIPTOR_HEAP_DESC RtvHeapDesc = {};
-	RtvHeapDesc.NumDescriptors = 1;
-	RtvHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
-	RtvHeapDesc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-
-	MyAssert::IsFailed(
-		_T("シーンカラーバッファ用RTVヒープを作成"),
-		&ID3D12Device::CreateDescriptorHeap, m_pDevice12.Get(),
-		&RtvHeapDesc,
-		IID_PPV_ARGS(m_pSceneColorRTVHeap.ReleaseAndGetAddressOf()));
-
-	D3D12_RENDER_TARGET_VIEW_DESC ColorRtvDesc = {};
-	ColorRtvDesc.Format        = DXGI_FORMAT_R8G8B8A8_UNORM;
-	ColorRtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
-
-	m_pDevice12->CreateRenderTargetView(
-		m_pSceneColorBuffer.Get(),
-		&ColorRtvDesc,
-		m_pSceneColorRTVHeap->GetCPUDescriptorHandleForHeapStart());
-
-	m_pSceneColorViewport.reset(new CD3DX12_VIEWPORT(m_pSceneColorBuffer.Get()));
-	m_pSceneColorScissorRect.reset(new CD3DX12_RECT(0, 0, static_cast<LONG>(Width), static_cast<LONG>(Height)));
-
-	// ImGuiのSRVヒープ(スロット1)へ直接SRVを作成する(ImGui::Image()から参照できるようにするため).
-	D3D12_SHADER_RESOURCE_VIEW_DESC ColorSrvDesc = {};
-	ColorSrvDesc.Format                    = DXGI_FORMAT_R8G8B8A8_UNORM;
-	ColorSrvDesc.ViewDimension              = D3D12_SRV_DIMENSION_TEXTURE2D;
-	ColorSrvDesc.Texture2D.MipLevels        = 1;
-	ColorSrvDesc.Shader4ComponentMapping    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-
-	m_pDevice12->CreateShaderResourceView(
-		m_pSceneColorBuffer.Get(),
-		&ColorSrvDesc,
-		m_pImGuiManagerForSceneSrv->GetSceneTextureCpuHandle());
-
+	CreateSceneColorResources(Width, Height, false);
 	m_SceneColorWidth = Width;
 	m_SceneColorHeight = Height;
 }
 
+// 編集ビューのカラーと深度を同じサイズで作り直す.
 void DirectX12::ResizeEditorSceneColorTarget(UINT Width, UINT Height)
 {
-	m_pEditorSceneColorBuffer.Reset();
-
-	D3D12_RESOURCE_DESC ColorResourceDesc = CD3DX12_RESOURCE_DESC::Tex2D(
-		DXGI_FORMAT_R8G8B8A8_UNORM, Width, Height, 1, 1, 1, 0,
-		D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
-
-	D3D12_CLEAR_VALUE ColorClearValue = {};
-	ColorClearValue.Format    = DXGI_FORMAT_R8G8B8A8_UNORM;
-	ColorClearValue.Color[0]  = 0.0f;
-	ColorClearValue.Color[1]  = 0.0f;
-	ColorClearValue.Color[2]  = 0.0f;
-	ColorClearValue.Color[3]  = 1.0f;
-
-	D3D12_HEAP_PROPERTIES ColorHeapProperty = {};
-	ColorHeapProperty.Type                  = D3D12_HEAP_TYPE_DEFAULT;
-	ColorHeapProperty.CPUPageProperty       = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
-	ColorHeapProperty.MemoryPoolPreference  = D3D12_MEMORY_POOL_UNKNOWN;
-
-	MyAssert::IsFailed(
-		_T("エディターシーンカラーバッファリソースを作成"),
-		&ID3D12Device::CreateCommittedResource, m_pDevice12.Get(),
-		&ColorHeapProperty,
-		D3D12_HEAP_FLAG_NONE,
-		&ColorResourceDesc,
-		// 毎フレームBeginEditorScenePass()の遷移元と一致させるため、PIXEL_SHADER_RESOURCEを初期状態にする.
-		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
-		&ColorClearValue,
-		IID_PPV_ARGS(m_pEditorSceneColorBuffer.ReleaseAndGetAddressOf()));
-
-	D3D12_DESCRIPTOR_HEAP_DESC RtvHeapDesc = {};
-	RtvHeapDesc.NumDescriptors = 1;
-	RtvHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
-	RtvHeapDesc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-
-	MyAssert::IsFailed(
-		_T("エディターシーンカラーバッファ用RTVヒープを作成"),
-		&ID3D12Device::CreateDescriptorHeap, m_pDevice12.Get(),
-		&RtvHeapDesc,
-		IID_PPV_ARGS(m_pEditorSceneColorRTVHeap.ReleaseAndGetAddressOf()));
-
-	D3D12_RENDER_TARGET_VIEW_DESC ColorRtvDesc = {};
-	ColorRtvDesc.Format        = DXGI_FORMAT_R8G8B8A8_UNORM;
-	ColorRtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
-
-	m_pDevice12->CreateRenderTargetView(
-		m_pEditorSceneColorBuffer.Get(),
-		&ColorRtvDesc,
-		m_pEditorSceneColorRTVHeap->GetCPUDescriptorHandleForHeapStart());
-
-	m_pEditorSceneColorViewport.reset(new CD3DX12_VIEWPORT(m_pEditorSceneColorBuffer.Get()));
-	m_pEditorSceneColorScissorRect.reset(new CD3DX12_RECT(0, 0, static_cast<LONG>(Width), static_cast<LONG>(Height)));
-
-	// ImGuiのSRVヒープ(スロット2)へ直接SRVを作成する(ImGui::Image()から参照できるようにするため).
-	D3D12_SHADER_RESOURCE_VIEW_DESC ColorSrvDesc = {};
-	ColorSrvDesc.Format                    = DXGI_FORMAT_R8G8B8A8_UNORM;
-	ColorSrvDesc.ViewDimension              = D3D12_SRV_DIMENSION_TEXTURE2D;
-	ColorSrvDesc.Texture2D.MipLevels        = 1;
-	ColorSrvDesc.Shader4ComponentMapping    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-
-	m_pDevice12->CreateShaderResourceView(
-		m_pEditorSceneColorBuffer.Get(),
-		&ColorSrvDesc,
-		m_pImGuiManagerForEditorSrv->GetEditorSceneTextureCpuHandle());
+	CreateSceneColorResources(Width, Height, true);
 
 	// 深度バッファはカラーと常に同サイズで使う(カメラの違う2パスで使い回さない).
 	ResizeEditorDepthTarget(Width, Height);
 
 	m_EditorSceneColorWidth = Width;
 	m_EditorSceneColorHeight = Height;
+}
+
+// カラーの描画資源とImGuiから参照するSRVを作り直す.
+void DirectX12::CreateSceneColorResources(UINT Width, UINT Height, bool IsEditor)
+{
+	auto& buffer   = IsEditor ? m_pEditorSceneColorBuffer : m_pSceneColorBuffer;
+	auto& rtv_heap = IsEditor ? m_pEditorSceneColorRTVHeap : m_pSceneColorRTVHeap;
+	auto& viewport = IsEditor ? m_pEditorSceneColorViewport : m_pSceneColorViewport;
+	auto& scissor  = IsEditor ? m_pEditorSceneColorScissorRect : m_pSceneColorScissorRect;
+
+	buffer.Reset();
+
+	D3D12_RESOURCE_DESC ColorResourceDesc = CD3DX12_RESOURCE_DESC::Tex2D(
+		DXGI_FORMAT_R8G8B8A8_UNORM, Width, Height, 1, 1, 1, 0,
+		D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
+
+	D3D12_CLEAR_VALUE ColorClearValue = {};
+	ColorClearValue.Format    = DXGI_FORMAT_R8G8B8A8_UNORM;
+	ColorClearValue.Color[0]  = 0.0f;
+	ColorClearValue.Color[1]  = 0.0f;
+	ColorClearValue.Color[2]  = 0.0f;
+	ColorClearValue.Color[3]  = 1.0f;
+
+	D3D12_HEAP_PROPERTIES ColorHeapProperty = {};
+	ColorHeapProperty.Type                  = D3D12_HEAP_TYPE_DEFAULT;
+	ColorHeapProperty.CPUPageProperty       = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
+	ColorHeapProperty.MemoryPoolPreference  = D3D12_MEMORY_POOL_UNKNOWN;
+
+	MyAssert::IsFailed(
+		IsEditor ? _T("エディターシーンカラーバッファリソースを作成") : _T("シーンカラーバッファリソースを作成"),
+		&ID3D12Device::CreateCommittedResource, m_pDevice12.Get(),
+		&ColorHeapProperty,
+		D3D12_HEAP_FLAG_NONE,
+		&ColorResourceDesc,
+
+		// 各ビューの描画開始時の遷移元に合わせる.
+		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+		&ColorClearValue,
+		IID_PPV_ARGS(buffer.ReleaseAndGetAddressOf()));
+
+	D3D12_DESCRIPTOR_HEAP_DESC RtvHeapDesc = {};
+	RtvHeapDesc.NumDescriptors = 1;
+	RtvHeapDesc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+	RtvHeapDesc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+
+	MyAssert::IsFailed(
+		IsEditor ? _T("エディターシーンカラーバッファ用RTVヒープを作成") : _T("シーンカラーバッファ用RTVヒープを作成"),
+		&ID3D12Device::CreateDescriptorHeap, m_pDevice12.Get(),
+		&RtvHeapDesc,
+		IID_PPV_ARGS(rtv_heap.ReleaseAndGetAddressOf()));
+
+	D3D12_RENDER_TARGET_VIEW_DESC ColorRtvDesc = {};
+	ColorRtvDesc.Format        = DXGI_FORMAT_R8G8B8A8_UNORM;
+	ColorRtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
+
+	m_pDevice12->CreateRenderTargetView(
+		buffer.Get(),
+		&ColorRtvDesc,
+		rtv_heap->GetCPUDescriptorHandleForHeapStart());
+
+	viewport.reset(new CD3DX12_VIEWPORT(buffer.Get()));
+	scissor.reset(new CD3DX12_RECT(0, 0, static_cast<LONG>(Width), static_cast<LONG>(Height)));
+
+	// ImGuiが参照する各ビュー専用のSRVを更新する.
+	D3D12_SHADER_RESOURCE_VIEW_DESC ColorSrvDesc = {};
+	ColorSrvDesc.Format                    = DXGI_FORMAT_R8G8B8A8_UNORM;
+	ColorSrvDesc.ViewDimension              = D3D12_SRV_DIMENSION_TEXTURE2D;
+	ColorSrvDesc.Texture2D.MipLevels        = 1;
+	ColorSrvDesc.Shader4ComponentMapping    = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+
+	m_pDevice12->CreateShaderResourceView(
+		buffer.Get(),
+		&ColorSrvDesc,
+		IsEditor ? m_pImGuiManagerForEditorSrv->GetEditorSceneTextureCpuHandle() :
+			m_pImGuiManagerForSceneSrv->GetSceneTextureCpuHandle());
 }
 
 void DirectX12::ResizeEditorDepthTarget(UINT Width, UINT Height)

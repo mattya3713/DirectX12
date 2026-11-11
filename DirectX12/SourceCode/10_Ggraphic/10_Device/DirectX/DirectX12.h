@@ -382,6 +382,14 @@ private:// 作っていくんだよねぇ~.
 	// 指定サイズでエディター用カラーバッファ・深度バッファとビューを再作成する.
 	void ResizeEditorSceneColorTarget(UINT Width, UINT Height);
 
+	/**********************************************************
+	* @brief     : カラーバッファと各ビュー専用のSRVを作成.
+	* @param[in] : Width    描画幅.
+	* @param[in] : Height   描画高さ.
+	* @param[in] : IsEditor 編集ビューを作成する場合はtrue.
+	**********************************************************/
+	void CreateSceneColorResources(UINT Width, UINT Height, bool IsEditor);
+
 	// 指定サイズでエディター用深度バッファとDSVを再作成する(カラーと常に同サイズで使う).
 	void ResizeEditorDepthTarget(UINT Width, UINT Height);
 
