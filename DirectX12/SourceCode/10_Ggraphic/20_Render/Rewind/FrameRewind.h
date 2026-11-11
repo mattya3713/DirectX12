@@ -3,7 +3,7 @@
 #include <d3d12.h>
 #include <vector>
 
-#include "..\\..\\..\\Data\\Library\\DirectXTex\\Common\\d3dx12.h"
+#include "99_Utility/ComPtr/ComPtr.h"
 
 // 前方宣言.
 class DirectX12;
@@ -75,7 +75,7 @@ private:
 
 	std::vector<MyComPtr<ID3D12Resource>>	m_Ring;				// リングバッファ(縮小コピー先テクスチャ配列).
 	MyComPtr<ID3D12DescriptorHeap>			m_pRtvHeap;			// リング用RTVヒープ(REWIND_FRAME_COUNT個).
-	MyComPtr<ID3D12DescriptorHeap>			m_pSrvHeap;			// SRVヒープ(先頭2個=バックバッファ, 続くN個=リング).
+	MyComPtr<ID3D12DescriptorHeap>			m_pSrvHeap;			// SRVヒープ(バックバッファ用SRVに続けて保存画像を配置).
 	UINT	m_SrvDescriptorSize; // SRVの記述子サイズ.
 	MyComPtr<ID3D12PipelineState>			m_pPipelineState;
 	MyComPtr<ID3D12RootSignature>			m_pRootSignature;

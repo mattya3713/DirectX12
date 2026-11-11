@@ -2,6 +2,8 @@
 
 #include <d3dcompiler.h>
 
+#include "..\\..\\..\\Data\\Library\\DirectXTex\\Common\\d3dx12.h"
+
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
 
 // 巻き戻り演出用シェーダー(キャプチャ縮小コピーと逆再生表示で共用).
@@ -61,7 +63,7 @@ void FrameRewind::Create()
 	}
 
 	D3D12_DESCRIPTOR_HEAP_DESC srv_heap_desc = {};
-	srv_heap_desc.NumDescriptors = 2 + REWIND_FRAME_COUNT; // バックバッファ数はスワップチェーンと同一.
+	srv_heap_desc.NumDescriptors = DirectX12::FrameBufferCount + REWIND_FRAME_COUNT;
 	srv_heap_desc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
 	srv_heap_desc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 	MyAssert::IsFailed(
@@ -72,7 +74,7 @@ void FrameRewind::Create()
 	m_SrvDescriptorSize = m_Dx12.GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
 	auto srv_cpu = m_pSrvHeap->GetCPUDescriptorHandleForHeapStart();
-	srv_cpu.ptr += static_cast<UINT64>(m_SrvDescriptorSize) * 2; // リング領域の先頭(バックバッファ2枚分の後ろ)へ.
+	srv_cpu.ptr += static_cast<UINT64>(m_SrvDescriptorSize) * DirectX12::FrameBufferCount;
 
 	for (UINT i = 0; i < REWIND_FRAME_COUNT; ++i)
 	{
@@ -186,7 +188,7 @@ void FrameRewind::RefreshBackBufferSRVs()
 	srv_desc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 	srv_desc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;
 
-	for (UINT i = 0; i < 2; ++i)
+	for (UINT i = 0; i < DirectX12::FrameBufferCount; ++i)
 	{
 		ID3D12Resource* p_backbuffer = m_Dx12.GetBackBuffer(i);
 		if (!p_backbuffer) { continue; }
@@ -289,9 +291,9 @@ void FrameRewind::DrawPlaybackFrame()
 	ID3D12DescriptorHeap* pp_heaps[] = { m_pSrvHeap.Get() };
 	cmd_list->SetDescriptorHeaps(_countof(pp_heaps), pp_heaps);
 
-	// SRVスロット = 先頭2枚(バックバッファ)の後ろにあるリング領域.
+	// バックバッファ用SRVの後ろに保存画像を並べる.
 	D3D12_GPU_DESCRIPTOR_HANDLE srv_gpu = m_pSrvHeap->GetGPUDescriptorHandleForHeapStart();
-	srv_gpu.ptr += static_cast<UINT64>(2 + m_PlayIndex) * m_SrvDescriptorSize;
+	srv_gpu.ptr += static_cast<UINT64>(DirectX12::FrameBufferCount + m_PlayIndex) * m_SrvDescriptorSize;
 	cmd_list->SetGraphicsRootDescriptorTable(0, srv_gpu);
 
 	// OM/ビューポートはBeginDraw()が設定した現在のレンダーターゲット(バックバッファ)を使う.

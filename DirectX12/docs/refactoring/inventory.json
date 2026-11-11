@@ -4055,10 +4055,11 @@
       ],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "in_progress",
-      "reviewed_classes": [],
-      "verification": ["SRV refresh is called after creation or GPU-waited resize and successful CreateRenderTarget; failed GetBuffer throws before refresh. Missing-buffer slot shift is a defensive-path concern, not reproduced in normal operation.", "Reviewed capture barriers and refresh call sites; method order/comments aligned, Debug/Release ClCompile passed.", "Constructor initialization and class comment updated; Debug/Release ClCompile passed; BOM checked."],
-      "commits": ["subject: 巻き戻し画像登録の呼び出し順を記録", "subject: 巻き戻し処理の宣言とコメントを整理", "subject: 巻き戻しの初期化を整理"],
-      "exceptions": ["RefreshBackBufferSRVs skips descriptor increment for a missing backbuffer; no normal successful creation path to this state identified. Defensive-path behavior remains untested.", "GPU lifetime and rendering path need full review; no runtime or full link verification."]
+      "reviewed_classes": ["FrameRewind"],
+      "verification": ["SRV refresh is called after creation or GPU-waited resize and successful CreateRenderTarget; failed GetBuffer throws before refresh. Missing-buffer slot shift is a defensive-path concern, not reproduced in normal operation.", "Reviewed capture barriers and refresh call sites; method order/comments aligned, Debug/Release ClCompile passed.", "Constructor initialization and class comment updated; Debug/Release ClCompile passed; BOM checked.",
+      "8ba1f851: moved static constants ahead of instance members and documented graphics reference; isolated Debug/Release ClCompile passed; GPU execution and full link untested.", "Frame buffer SRV count, refresh loop, ring descriptor start and playback offset now use DirectX12::FrameBufferCount. Moved D3D helper dependency into cpp and included ComPtr directly in the header. Current constant remains 2, so descriptor indices and allocation sizes are unchanged. Isolated Debug/Release x64 ClCompile passed for FrameRewind and DirectX12. Runtime GPU capture, playback and resize unverified."],
+      "commits": ["subject: 巻き戻し画像登録の呼び出し順を記録", "subject: 巻き戻し処理の宣言とコメントを整理", "subject: 巻き戻しの初期化を整理", "4b595546", "8ba1f851", "subject: refactor: 巻き戻しのバッファ数を描画基盤へ揃える"],
+      "exceptions": ["Stale missing-buffer slot-shift concern was fixed by 4b595546; current source uses base plus index times descriptor size. Missing buffers still skip registration; no normal path identified and GPU runtime unverified.", "GPU lifetime and rendering path need full review; no runtime or full link verification."]
     },
     {
       "id": "DirectX12/SourceCode/10_Ggraphic/20_Render/Sprite/SpriteRenderer.h",
