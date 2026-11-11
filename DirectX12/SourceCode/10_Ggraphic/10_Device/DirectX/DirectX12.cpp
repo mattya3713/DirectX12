@@ -428,7 +428,8 @@ FenceWaitDetailTrace& GetFenceWaitDetailTrace() {
 class GpuClockCorrelationTrace final {
 public:
 	static constexpr unsigned long long kRowLimit = 12000;
-	static constexpr unsigned int kSlotCount = 2; // FrameBufferCountと同じ.
+	static constexpr UINT kSlotCount = DirectX12::FrameBufferCount;
+	static constexpr UINT kTimestampCount = DirectX12::GetGpuTimestampPairCapacity() * 2u;
 
 	GpuClockCorrelationTrace() noexcept
 		: m_File{ INVALID_HANDLE_VALUE }
@@ -475,7 +476,12 @@ public:
 		try {
 			if (!m_Enabled) { return; }
 			if (m_RowCount >= kRowLimit) { Close(); return; }
-			if (p_queue == nullptr || gpu_frequency == 0 || slot >= kSlotCount || start_index >= 16 || end_index >= 16 || start_index == end_index) { WarnOnce("GPU clock correlation invalid sample.\n"); Close(); return; }
+			if (p_queue == nullptr || gpu_frequency == 0 || slot >= kSlotCount ||
+				start_index >= kTimestampCount || end_index >= kTimestampCount || start_index == end_index) {
+				WarnOnce("GPU clock correlation invalid sample.\n");
+				Close();
+				return;
+			}
 			SlotState& slot_state = m_Slots[slot];
 			if (slot_state.Fence != frame_fence) {
 				slot_state = SlotState{};
@@ -529,7 +535,7 @@ public:
 private:
 	struct SlotState {
 		unsigned long long Fence = 0;
-		bool EmittedPairs[16][16] {};
+		bool EmittedPairs[kTimestampCount][kTimestampCount] {};
 		unsigned int Calibrated = 0;
 		unsigned int Valid = 0;
 		long Hr = 0;
@@ -553,7 +559,7 @@ private:
 
 	HANDLE m_File;
 	LARGE_INTEGER m_QpcFrequency;
-	SlotState m_Slots[2];
+	SlotState m_Slots[kSlotCount];
 	unsigned long long m_NextIndex;
 	unsigned long long m_RowCount;
 	bool m_Enabled;
@@ -2459,7 +2465,7 @@ void DirectX12::CreateRenderTarget(
 	// ディスクリプタヒープ構造体の作成.
 	D3D12_DESCRIPTOR_HEAP_DESC HeapDesc = {};
 	HeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;		// RTV用ヒープ.
-	HeapDesc.NumDescriptors = 2;						// 2つのディスクリプタ.
+	HeapDesc.NumDescriptors = FrameBufferCount;		// バックバッファごとに1つ.
 	HeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;	// ヒープのオプション(特になしを設定).
 	HeapDesc.NodeMask = 0;								// 単一アダプタ.					
 
