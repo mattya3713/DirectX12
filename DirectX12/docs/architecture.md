@@ -91,7 +91,7 @@ what was/wasn't ported from Senzan and why.
   the top of the *next* `SceneManager::Update()`, so a scene can never destroy itself
   mid-`Update()`).
 - `SourceCode/00_Game/00_Scene/10_Main/MainScene.*` — the main gameplay scene.
-- `SourceCode/00_Game/00_Scene/00_Title/TitleScene.h` — title menu and its UI motion.
+- `SourceCode/00_Game/00_Scene/00_Title/TitleScene.h` and `TitleScene.cpp` — title menu and its UI motion.
   Its layout and motion data live in `Data/Json/UI/title_menu_layout.json` and
   `Data/Json/UI/title_menu_motion.json`.
 - `SourceCode/00_Game/00_Scene/Ex_Test/AnimationTuning/AnimationTuningScene.*` —

@@ -529,6 +529,7 @@ exit /b %errorlevel%</Command>
     <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\AnimationEditor.cpp" />
     <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\ModelPreviewPanel.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\SceneManager.cpp" />
+    <ClCompile Include="SourceCode\00_Game\00_Scene\00_Title\TitleScene.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\10_Main\MainScene.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\Ex_Test\AnimationTuning\AnimationTuningScene.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\MotionCompareScene.cpp" />
