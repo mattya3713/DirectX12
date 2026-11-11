@@ -28,7 +28,8 @@ namespace {
 		DirectX::XMFLOAT4 Color;
 	};
 
-	constexpr std::size_t VERTICES_PER_QUAD      = 6;    // 四角形を作る2三角形分.
+	constexpr std::array<std::size_t, 6> QUAD_VERTEX_ORDER{ 0, 1, 2, 0, 2, 3 }; // 四角形を作る2三角形の頂点順.
+	constexpr std::size_t VERTICES_PER_QUAD      = QUAD_VERTEX_ORDER.size();
 	constexpr std::size_t MAX_BILLBOARD_QUADS    = 1024; // リボンと粒子で共有する描画上限.
 	constexpr std::size_t MAX_VERTEX_COUNT       = MAX_BILLBOARD_QUADS * VERTICES_PER_QUAD;
 	constexpr float FADE_START_RATIO             = 0.5f; // 寿命の後半でフェード開始.
@@ -234,8 +235,7 @@ void ParticleSystem::Update(float DeltaTime)
 		}
 	});
 
-	for (Particle* p_dead : m_ParticlesToRelease) { m_Pool.Release(p_dead); }
-	m_ParticlesToRelease.clear();
+	ReleaseQueuedParticles();
 
 	if (std::isfinite(DeltaTime) && DeltaTime > 0.0f)
 	{
@@ -281,15 +281,10 @@ void ParticleSystem::Draw()
 			DirectX::XMFLOAT4 colors[4]{};
 			if (!ribbon.WriteSegment(segment, positions, colors)) { continue; }
 
-			const size_t base = vertex_count;
-			p_vertices[base + 0] = { positions[0], colors[0] };
-			p_vertices[base + 1] = { positions[1], colors[1] };
-			p_vertices[base + 2] = { positions[2], colors[2] };
-			p_vertices[base + 3] = { positions[0], colors[0] };
-			p_vertices[base + 4] = { positions[2], colors[2] };
-			p_vertices[base + 5] = { positions[3], colors[3] };
-
-			vertex_count += VERTICES_PER_QUAD;
+			for (const std::size_t corner : QUAD_VERTEX_ORDER)
+			{
+				p_vertices[vertex_count++] = { positions[corner], colors[corner] };
+			}
 		}
 
 		if (is_capacity_full) { break; }
@@ -317,15 +312,10 @@ void ParticleSystem::Draw()
 		DirectX::XMFLOAT4 color = particle.Color;
 		color.w *= alpha;
 
-		const size_t base = vertex_count;
-		p_vertices[base + 0] = { corners[0], color };
-		p_vertices[base + 1] = { corners[1], color };
-		p_vertices[base + 2] = { corners[2], color };
-		p_vertices[base + 3] = { corners[0], color };
-		p_vertices[base + 4] = { corners[2], color };
-		p_vertices[base + 5] = { corners[3], color };
-
-		vertex_count += VERTICES_PER_QUAD;
+		for (const std::size_t corner : QUAD_VERTEX_ORDER)
+		{
+			p_vertices[vertex_count++] = { corners[corner], color };
+		}
 	});
 
 	if (vertex_count == 0) { return; }
@@ -619,8 +609,7 @@ void ParticleSystem::ClearParticles()
 {
 	m_ParticlesToRelease.clear();
 	m_Pool.ForEachActive([&](Particle& particle) { m_ParticlesToRelease.push_back(&particle); });
-	for (Particle* p_particle : m_ParticlesToRelease) { m_Pool.Release(p_particle); }
-	m_ParticlesToRelease.clear();
+	ReleaseQueuedParticles();
 
 	for (SlashRibbon& ribbon : m_SlashRibbons) { ribbon = SlashRibbon{}; }
 	for (LegacyHitInstance& instance : m_LegacyHits) { instance = LegacyHitInstance{}; }
@@ -658,6 +647,13 @@ bool ParticleSystem::TryGetMovingSlashDebugSample(size_t Index, DirectX::XMFLOAT
 	return m_SlashRibbons[Index].TryGetMotionSample(Center, Remaining);
 }
 #endif
+
+// 走査を終えてから、返却対象をプールに戻す.
+void ParticleSystem::ReleaseQueuedParticles()
+{
+	for (Particle* p_particle : m_ParticlesToRelease) { m_Pool.Release(p_particle); }
+	m_ParticlesToRelease.clear();
+}
 
 // パーティクルを再利用し、空きがなければプールに追加する.
 void ParticleSystem::Emit(const DirectX::XMFLOAT3& Position, const EmitterParams& Params)

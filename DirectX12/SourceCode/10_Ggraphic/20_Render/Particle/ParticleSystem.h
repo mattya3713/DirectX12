@@ -283,6 +283,8 @@ private:
 	};
 
 private:
+	// 走査後にキュー内のパーティクルを返却する.
+	void ReleaseQueuedParticles();
 	void Emit(const DirectX::XMFLOAT3& Position, const EmitterParams& Params);
 
 	// スラッシュリボンは寿命管理だけをここで持つ(頂点は既存の動的頂点バッファへ直接書く).
