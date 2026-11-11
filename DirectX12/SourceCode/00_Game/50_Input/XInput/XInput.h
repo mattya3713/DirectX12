@@ -73,11 +73,11 @@ public:
 	void EndProc();
 
 	// ボタンを押下した瞬間か判定.
-	bool IsDown(const Key TargetKey);
+	bool IsDown(Key TargetKey) const noexcept;
 	// ボタンを離した瞬間か判定.
-	bool IsUp(const Key TargetKey);
+	bool IsUp(Key TargetKey) const noexcept;
 	// 前回と今回の両方でボタンが押されているか判定(初回押下は含まない).
-	bool IsRepeat(const Key TargetKey);
+	bool IsRepeat(Key TargetKey) const noexcept;
 
 	/**********************************************************
 	* @brief     : 左スティックの方向入力を判定する.
@@ -168,9 +168,9 @@ private:
 	* @param[in] : State   判定する入力状態.
 	* @return    : bool    入力されていればtrue.
 	**********************************************************/
-	bool IsKeyCore(WORD GamePad, const XINPUT_STATE& State);
+	static bool IsKeyCore(WORD GamePad, const XINPUT_STATE& State) noexcept;
 	// ボタン入力をWORD型に変換.
-	WORD GenerateGamePadValue(const Key TargetKey);
+	static WORD GenerateGamePadValue(Key TargetKey) noexcept;
 	/**********************************************************
 	* @brief     : スティック入力がデッドゾーンを超えているか判定.
 	* @param[in] : DeadZone   入力の長さの2乗と比較する閾値.

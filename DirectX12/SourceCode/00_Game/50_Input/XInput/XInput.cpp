@@ -1,6 +1,5 @@
 ﻿#include "XInput.h"
 #include <algorithm>
-#include <cassert>
 #include <cmath>
 
 namespace {
@@ -64,6 +63,7 @@ XInput::XInput(DWORD PadId)
 {
 }
 
+// 入力を読み取り、前回の状態を残す.
 bool XInput::Update()
 {
 	m_PastState = m_State;
@@ -79,6 +79,7 @@ bool XInput::Update()
 	return true;
 }
 
+// 振動の継続時間を更新する.
 void XInput::EndProc()
 {
 	if (m_IsVibration) {
@@ -93,7 +94,8 @@ void XInput::EndProc()
 	}
 }
 
-bool XInput::IsDown(const Key TargetKey)
+// ボタンの押下開始を判定する.
+bool XInput::IsDown(Key TargetKey) const noexcept
 {
 	const WORD game_pad{ GenerateGamePadValue(TargetKey) };
 
@@ -101,7 +103,8 @@ bool XInput::IsDown(const Key TargetKey)
 	return IsKeyCore(game_pad, m_State) && !IsKeyCore(game_pad, m_PastState);
 }
 
-bool XInput::IsUp(const Key TargetKey)
+// ボタンの解放を判定する.
+bool XInput::IsUp(Key TargetKey) const noexcept
 {
 	const WORD game_pad{ GenerateGamePadValue(TargetKey) };
 
@@ -109,7 +112,8 @@ bool XInput::IsUp(const Key TargetKey)
 	return !IsKeyCore(game_pad, m_State) && IsKeyCore(game_pad, m_PastState);
 }
 
-bool XInput::IsRepeat(const Key TargetKey)
+// ボタンの押下継続を判定する.
+bool XInput::IsRepeat(Key TargetKey) const noexcept
 {
 	const WORD game_pad{ GenerateGamePadValue(TargetKey) };
 
@@ -117,6 +121,7 @@ bool XInput::IsRepeat(const Key TargetKey)
 	return IsKeyCore(game_pad, m_State) && IsKeyCore(game_pad, m_PastState);
 }
 
+// 左スティックが指定方向に入ったか判定する.
 bool XInput::IsLStickDirectionDown(StickState Dir, const bool IsFirstPress)
 {
 	// 初回入力の判定.
@@ -129,6 +134,7 @@ bool XInput::IsLStickDirectionDown(StickState Dir, const bool IsFirstPress)
 	return (m_LStickState == Dir) && (m_PastLStickState != Dir);
 }
 
+// 右スティックが指定方向に入ったか判定する.
 bool XInput::IsRStickDirectionDown(StickState Dir, const bool IsFirstPress)
 {
 	// 初回入力の判定.
@@ -141,76 +147,90 @@ bool XInput::IsRStickDirectionDown(StickState Dir, const bool IsFirstPress)
 	return (m_RStickState == Dir) && (m_PastRStickState != Dir);
 }
 
+// 左スティックが未入力に戻ったか判定する.
 bool XInput::IsLStickDirectionUp()
 {
 	// 今回未入力、前回入力なら未入力になった瞬間.
 	return (m_LStickState == StickState::None) && (m_PastLStickState != StickState::None);
 }
 
+// 右スティックが未入力に戻ったか判定する.
 bool XInput::IsRStickDirectionUp()
 {
 	// 今回未入力、前回入力なら未入力になった瞬間.
 	return (m_RStickState == StickState::None) && (m_PastRStickState != StickState::None);
 }
 
+// 左スティックの方向入力が続いているか判定する.
 bool XInput::IsLStickDirectionRepeat(StickState Dir)
 {
 	// 今回と前回の入力が同じなら入力し続けている.
 	return (m_LStickState == Dir) && (m_PastLStickState == Dir);
 }
 
+// 右スティックの方向入力が続いているか判定する.
 bool XInput::IsRStickDirectionRepeat(StickState Dir)
 {
 	// 今回と前回の入力が同じなら入力し続けている.
 	return (m_RStickState == Dir) && (m_PastRStickState == Dir);
 }
 
+// 左スティックの入力の強さを判定する.
 bool XInput::IsLStickActive(const float DeadZone)
 {
 	return IsOutsideDeadZone(DeadZone, GetLThumb_Clamp());
 }
 
+// 右スティックの入力の強さを判定する.
 bool XInput::IsRStickActive(const float DeadZone)
 {
 	return IsOutsideDeadZone(DeadZone, GetRThumb_Clamp());
 }
 
+// 左トリガーの生の値を取得する.
 const BYTE XInput::GetLTriggerRaw() const noexcept
 {
 	return m_State.Gamepad.bLeftTrigger;
 }
 
+// 右トリガーの生の値を取得する.
 const BYTE XInput::GetRTriggerRaw() const noexcept
 {
 	return m_State.Gamepad.bRightTrigger;
 }
 
+// 左トリガーの入力を0～1で取得する.
 const float XInput::GetLeftTrigger() const noexcept
 {
 	return static_cast<float>(m_State.Gamepad.bLeftTrigger) / 255.0f;
 }
 
+// 右トリガーの入力を0～1で取得する.
 const float XInput::GetRightTrigger() const noexcept
 {
 	return static_cast<float>(m_State.Gamepad.bRightTrigger) / 255.0f;
 }
 
+// 前回の左トリガー入力を0～1で取得する.
 const float XInput::GetPastLeftTrigger() const noexcept
 {
 	return static_cast<float>(m_PastState.Gamepad.bLeftTrigger) / 255.0f;
 }
 
+// 前回の右トリガー入力を0～1で取得する.
 const float XInput::GetPastRightTrigger() const noexcept
 {
 	return static_cast<float>(m_PastState.Gamepad.bRightTrigger) / 255.0f;
 }
 
+// 左スティックの入力から軸ごとのデッドゾーンを差し引く.
 const DirectX::XMFLOAT2 XInput::GetLStickDirection() const noexcept
 {
 	const DirectX::XMFLOAT2 raw_thumb = GetLThumb();
 	return { NormalizeStickAxis(raw_thumb.x), NormalizeStickAxis(raw_thumb.y) };
 }
 
+// 右スティックの入力から軸ごとのデッドゾーンを差し引く.
 const DirectX::XMFLOAT2 XInput::GetRStickDirection() const noexcept
 {
 	const DirectX::XMFLOAT2 raw_thumb = GetRThumb();
@@ -289,16 +309,19 @@ const float XInput::GetRThumbY_Clamp() const noexcept
 	return GetRThumb_Clamp().y;
 }
 
+// パッド番号を取得する.
 const DWORD XInput::GetPadID() const noexcept
 {
 	return m_PadID;
 }
 
+// 接続状態を取得する.
 const bool XInput::IsConnect() const noexcept
 {
 	return m_IsConnect;
 }
 
+// 左右のモーターに振動の強さを設定する.
 bool XInput::SetVibration(WORD LeftMotorSpd, WORD RightMotorSpd)
 {
 	m_Vibration.wLeftMotorSpeed  = LeftMotorSpd;
@@ -313,6 +336,7 @@ bool XInput::SetVibration(WORD LeftMotorSpd, WORD RightMotorSpd)
 	return XInputSetState(m_PadID, &m_Vibration) == ERROR_SUCCESS;
 }
 
+// コントローラーの入力状態を取得する.
 bool XInput::UpdateStatus()
 {
 	m_IsConnect = false;
@@ -330,17 +354,20 @@ bool XInput::UpdateStatus()
 	return false;
 }
 
-bool XInput::IsKeyCore(WORD GamePad, const XINPUT_STATE& State)
+// 入力状態から指定ボタンのビットを確認する.
+bool XInput::IsKeyCore(WORD GamePad, const XINPUT_STATE& State) noexcept
 {
 	return (State.Gamepad.wButtons & GamePad) != 0;
 }
 
-WORD XInput::GenerateGamePadValue(const Key TargetKey)
+// ボタン番号をXInputのビットに変換する.
+WORD XInput::GenerateGamePadValue(Key TargetKey) noexcept
 {
 	if (TargetKey < Key::First || Key::Last < TargetKey) { return 0; }
 	return KEY_TABLE[static_cast<int>(TargetKey)];
 }
 
+// 入力の長さの2乗を閾値と比較する.
 bool XInput::IsOutsideDeadZone(float DeadZone, const DirectX::XMFLOAT2& StickSlope) noexcept
 {
 	const DirectX::XMVECTOR v_direction = DirectX::XMLoadFloat2(&StickSlope);
@@ -348,6 +375,7 @@ bool XInput::IsOutsideDeadZone(float DeadZone, const DirectX::XMFLOAT2& StickSlo
 	return DirectX::XMVectorGetX(v_length_sq) > DeadZone;
 }
 
+// 入力の強さからスティックの方向を判定する.
 bool XInput::IsStickInput(const DirectX::XMFLOAT2& UseStickDir, StickState& OutState)
 {
 	// 斜め入力で両軸が閾値を超えた場合は左右を優先する.
