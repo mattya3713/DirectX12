@@ -256,6 +256,12 @@ private:
 	XSkeleton::SkeletalData        m_OwnedSkeleton;
 	const XSkeleton::SkeletalData& m_Skeleton;
 
+	// ボーン姿勢の計算中に使うCPU作業領域.
+	std::vector<const XSkeleton::BoneAnimation*> m_AnimationByBone;   // 再生クリップの索引.
+	std::vector<const XSkeleton::BoneAnimation*> m_BlendFirstByBone;  // ブレンド元クリップの索引.
+	std::vector<const XSkeleton::BoneAnimation*> m_BlendSecondByBone; // ブレンド先クリップの索引.
+	std::vector<DirectX::XMMATRIX> m_PoseWorldTransforms; // 階層を反映したモデル座標の行列.
+
 	float m_LocalHeight = 0.0f; // バインドポーズでの高さ(Y方向 max-min. モデルサイズ検知用).
 
 	std::vector<MyComPtr<ID3D12Resource>> m_pTextureResource; // ベーステクスチャ(MaterialIndexに対応).

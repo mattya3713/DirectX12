@@ -628,10 +628,14 @@ MmdlActor::MmdlActor(const char* FilePath, MmdlRenderer& Renderer)
 }
 
 MmdlActor::MmdlActor(const std::filesystem::path& FilePath, MmdlRenderer& Renderer)
-	: m_Renderer { Renderer }
-	, m_Dx12     { Renderer.GetDirectX12() }
-	, m_spResource { AcquireResource(FilePath) }
-	, m_Skeleton { SelectSkeletonForCompare(m_spResource.get(), m_OwnedSkeleton) }
+	: m_Renderer            { Renderer }
+	, m_Dx12                { Renderer.GetDirectX12() }
+	, m_spResource          { AcquireResource(FilePath) }
+	, m_Skeleton            { SelectSkeletonForCompare(m_spResource.get(), m_OwnedSkeleton) }
+	, m_AnimationByBone     {}
+	, m_BlendFirstByBone    {}
+	, m_BlendSecondByBone   {}
+	, m_PoseWorldTransforms {}
 {
 	if (!m_spResource->HasCpuData())
 	{
@@ -694,10 +698,14 @@ MmdlActor::MmdlActor(const std::filesystem::path& FilePath, MmdlRenderer& Render
 }
 
 MmdlActor::MmdlActor(std::shared_ptr<MmdlResource> Resource, MmdlRenderer& Renderer)
-	: m_Renderer { Renderer }
-	, m_Dx12     { Renderer.GetDirectX12() }
-	, m_spResource { std::move(Resource) }
-	, m_Skeleton { SelectSkeletonForCompare(m_spResource.get(), m_OwnedSkeleton) }
+	: m_Renderer            { Renderer }
+	, m_Dx12                { Renderer.GetDirectX12() }
+	, m_spResource          { std::move(Resource) }
+	, m_Skeleton            { SelectSkeletonForCompare(m_spResource.get(), m_OwnedSkeleton) }
+	, m_AnimationByBone     {}
+	, m_BlendFirstByBone    {}
+	, m_BlendSecondByBone   {}
+	, m_PoseWorldTransforms {}
 {
 	if (!m_spResource) { throw std::invalid_argument("MmdlResourceがnullです"); }
 	if (!m_spResource->HasCpuData())
@@ -3273,43 +3281,29 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 		(m_CurrentClipIndex >= 0 && static_cast<size_t>(m_CurrentClipIndex) < m_Skeleton.Clips.size())
 		? &m_Skeleton.Clips[m_CurrentClipIndex] : nullptr;
 
-	// ボーンIndex→そのボーンを動かすBoneAnimationへの索引(再生中クリップがそのボーンに
-	// キーを持たない場合はnullptrのまま=バインドポーズを使う).
-	std::vector<const XSkeleton::BoneAnimation*> anim_by_bone(m_Skeleton.Bones.size(), nullptr);
-	if (p_clip)
-	{
-		for (const XSkeleton::BoneAnimation& anim : p_clip->BoneAnimations)
-		{
-			if (anim.BoneIndex >= 0 && static_cast<size_t>(anim.BoneIndex) < anim_by_bone.size())
-			{
-				anim_by_bone[anim.BoneIndex] = &anim;
-			}
-		}
-	}
+	// クリップのトラック索引と階層変換の作業領域をフレーム間で再利用する.
+	const std::size_t bone_count{ m_Skeleton.Bones.size() };
+	m_AnimationByBone.resize(bone_count);
+	MmdlPlayback::FillBoneAnimationIndex(p_clip, m_AnimationByBone);
 
-	std::vector<const XSkeleton::BoneAnimation*> blend_first, blend_second;
-	float first_time = 0.0f, second_time = 0.0f;
+	float first_time{}, second_time{};
 	const bool directional_blend = p_clip && p_clip->MaxTime > 0 && m_AnimationBlendFirst >= 0 && m_AnimationBlendSecond >= 0;
-	if (directional_blend) {
-		blend_first.resize(m_Skeleton.Bones.size(), nullptr);
-		blend_second.resize(m_Skeleton.Bones.size(), nullptr);
-		const auto index_animations = [](const XSkeleton::AnimationClip& Clip, std::vector<const XSkeleton::BoneAnimation*>& Index) {
-			for (const XSkeleton::BoneAnimation& anim : Clip.BoneAnimations) {
-				if (anim.BoneIndex >= 0 && static_cast<size_t>(anim.BoneIndex) < Index.size()) { Index[anim.BoneIndex] = &anim; }
-			}
-		};
+	if (directional_blend)
+	{
 		const XSkeleton::AnimationClip& first = m_Skeleton.Clips[m_AnimationBlendFirst];
 		const XSkeleton::AnimationClip& second = m_Skeleton.Clips[m_AnimationBlendSecond];
-		index_animations(first, blend_first);
-		index_animations(second, blend_second);
+		m_BlendFirstByBone.resize(bone_count);
+		m_BlendSecondByBone.resize(bone_count);
+		MmdlPlayback::FillBoneAnimationIndex(&first, m_BlendFirstByBone);
+		MmdlPlayback::FillBoneAnimationIndex(&second, m_BlendSecondByBone);
 		const float phase = m_CurrentTime / static_cast<float>(p_clip->MaxTime);
 		first_time = phase * static_cast<float>(first.MaxTime);
 		second_time = phase * static_cast<float>(second.MaxTime);
 	}
 
-	// ボーンは親が必ず自分より前のIndexになるように構築されている(Frame階層を親から子へ
-	// 辿りながらpush_backしているため)ので、前から1回なめるだけでワールド変換を計算できる.
-	std::vector<DirectX::XMMATRIX> world_transforms(m_Skeleton.Bones.size());
+	// 親ボーンを先に計算するため、前フレームの行列を読み取らず全要素を上書きできる.
+	auto& world_transforms = m_PoseWorldTransforms;
+	world_transforms.resize(bone_count);
 
 	// クロスフェード用の補間率(ブレンド中は旧ポーズ→新ポーズへ線形に近づく).
 	const bool is_blending = m_IsBlending && m_BlendSourceLocals.size() == m_Skeleton.Bones.size();
@@ -3380,17 +3374,17 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 	{
 		const XSkeleton::Bone& bone = m_Skeleton.Bones[i];
 
-		DirectX::XMMATRIX local = MmdlPlayback::SampleBoneLocalTransform(bone, anim_by_bone[i], m_CurrentTime);
+		DirectX::XMMATRIX local = MmdlPlayback::SampleBoneLocalTransform(bone, m_AnimationByBone[i], m_CurrentTime);
 
 		if (directional_blend) {
 			local = DirectX::XMLoadFloat4x4(&bone.LocalBindMatrix);
-			if (blend_first[i] || blend_second[i]) {
+			if (m_BlendFirstByBone[i] || m_BlendSecondByBone[i]) {
 				DirectX::XMVECTOR first_scale{}, first_rotation{}, first_translation{};
 				DirectX::XMVECTOR second_scale{}, second_rotation{}, second_translation{};
 				DirectX::XMMatrixDecompose(&first_scale, &first_rotation, &first_translation,
-					MmdlPlayback::SampleBoneLocalTransform(bone, blend_first[i], first_time));
+					MmdlPlayback::SampleBoneLocalTransform(bone, m_BlendFirstByBone[i], first_time));
 				DirectX::XMMatrixDecompose(&second_scale, &second_rotation, &second_translation,
-					MmdlPlayback::SampleBoneLocalTransform(bone, blend_second[i], second_time));
+					MmdlPlayback::SampleBoneLocalTransform(bone, m_BlendSecondByBone[i], second_time));
 				local = DirectX::XMMatrixAffineTransformation(DirectX::XMVectorLerp(first_scale, second_scale, m_AnimationBlendWeight),
 					DirectX::XMVectorZero(), DirectX::XMQuaternionSlerp(first_rotation, second_rotation, m_AnimationBlendWeight),
 					DirectX::XMVectorLerp(first_translation, second_translation, m_AnimationBlendWeight));

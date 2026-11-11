@@ -85,5 +85,21 @@ int main()
 	skeleton.Bones[1].ParentIndex = 1;
 	if (MmdlPlayback::TrySampleUnblendedBoneSegment(skeleton, clip, 1, 5.0f,
 		{}, {}, start, end) || start.x != 7.0f || end.x != 10.0f) { return 5; }
+	// クリップを切り替えても、前のトラックや欠落ボーンの索引を残さない.
+	XSkeleton::AnimationClip indexed_clip{};
+	indexed_clip.BoneAnimations.resize(4);
+	indexed_clip.BoneAnimations[0].BoneIndex = 1;
+	indexed_clip.BoneAnimations[1].BoneIndex = -1;
+	indexed_clip.BoneAnimations[2].BoneIndex = 2;
+	indexed_clip.BoneAnimations[3].BoneIndex = 1;
+	const XSkeleton::BoneAnimation* animation_index[2]{};
+	MmdlPlayback::FillBoneAnimationIndex(&indexed_clip, animation_index);
+	if (animation_index[0] || animation_index[1] != &indexed_clip.BoneAnimations[3]) { return 13; }
+	indexed_clip.BoneAnimations.resize(1);
+	indexed_clip.BoneAnimations[0].BoneIndex = 0;
+	MmdlPlayback::FillBoneAnimationIndex(&indexed_clip, animation_index);
+	if (animation_index[0] != &indexed_clip.BoneAnimations[0] || animation_index[1]) { return 14; }
+	MmdlPlayback::FillBoneAnimationIndex(nullptr, animation_index);
+	if (animation_index[0] || animation_index[1]) { return 15; }
 	return 0;
 }

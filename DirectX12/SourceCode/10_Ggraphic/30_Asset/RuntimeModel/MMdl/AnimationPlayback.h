@@ -8,6 +8,27 @@
 
 namespace MmdlPlayback {
 /**********************************************************
+* @brief     : クリップのトラックをボーン番号で引けるようにする.
+* @param[in] : pClip    再生クリップ(nullなら全てバインド姿勢).
+* @param[out]: OutIndex ボーン数分の索引. キーのないボーンはnullptr.
+**********************************************************/
+inline void FillBoneAnimationIndex(const XSkeleton::AnimationClip* pClip,
+	std::span<const XSkeleton::BoneAnimation*> OutIndex) noexcept
+{
+	std::fill(OutIndex.begin(), OutIndex.end(), nullptr);
+	if (!pClip) { return; }
+
+	for (const XSkeleton::BoneAnimation& animation : pClip->BoneAnimations)
+	{
+		const int bone_index{ animation.BoneIndex };
+		if (bone_index >= 0 && static_cast<std::size_t>(bone_index) < OutIndex.size())
+		{
+			OutIndex[bone_index] = &animation;
+		}
+	}
+}
+
+/**********************************************************
 * @brief     : 再生時間を進め、終端で停止またはループする.
 * @param[in] : Current  現在の再生時間.
 * @param[in] : Duration クリップの長さ.
