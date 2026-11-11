@@ -11,10 +11,28 @@
 #include <objbase.h>
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <new>
+#include <optional>
 #include <stdexcept>
 #include <type_traits>
 #include <DirectXMath.h>
+
+namespace {
+	constexpr std::uint32_t MCLP_TICKS_PER_SECOND = 4800;
+
+	// 秒を従来と同じ精度でティックに変換する.
+	std::optional<std::uint32_t> TryConvertMclpTime(float Seconds) noexcept
+	{
+		const float ticks = Seconds * static_cast<float>(MCLP_TICKS_PER_SECOND);
+		if (!std::isfinite(ticks) || ticks < 0.0f ||
+			static_cast<double>(ticks) > (std::numeric_limits<std::uint32_t>::max)()) {
+			return std::nullopt;
+		}
+		return static_cast<std::uint32_t>(ticks);
+	}
+}
 
 // 初期化.
 MmdlResource::MmdlResource(const std::filesystem::path& FilePath)
@@ -244,35 +262,40 @@ void MmdlResource::LoadCpuDataFromFiles()
 			{
 				throw std::runtime_error("MCLPの読み込みに失敗しました: " + entry.path().string());
 			}
-		XSkeleton::AnimationClip clip{};
-		clip.Name = runtime_clip.ClipName;
-		if (runtime_clip.Duration < 0.0f) { continue; }
-		clip.MaxTime = static_cast<std::uint32_t>(runtime_clip.Duration * 4800.0f);
-		bool is_compatible = true;
-		for (const RuntimeFormat::MclpBoneTrack& source : runtime_clip.Tracks)
-		{
-			if (source.BoneIndex >= mskn.Bones.size())
+			const auto duration = TryConvertMclpTime(runtime_clip.Duration);
+			if (!duration) { continue; }
+
+			XSkeleton::AnimationClip clip{};
+			clip.Name = runtime_clip.ClipName;
+			clip.MaxTime = *duration;
+			bool is_compatible = true;
+			for (const RuntimeFormat::MclpBoneTrack& source : runtime_clip.Tracks)
 			{
-				is_compatible = false;
-				break;
-			}
+				if (source.BoneIndex >= mskn.Bones.size()) {
+					is_compatible = false;
+					break;
+				}
 				XSkeleton::BoneAnimation animation{};
 				animation.BoneIndex = static_cast<std::int32_t>(source.BoneIndex);
 				for (const RuntimeFormat::Keyframe& key : source.Keyframes)
 				{
-					const std::uint32_t time = static_cast<std::uint32_t>(key.Time * 4800.0f);
-					animation.PositionKeys.push_back({ time, key.Position });
-					animation.RotationKeys.push_back({ time, key.Rotation });
-					animation.ScaleKeys.push_back({ time, key.Scale });
+					const auto time = TryConvertMclpTime(key.Time);
+					if (!time) {
+						is_compatible = false;
+						break;
+					}
+					animation.PositionKeys.push_back({ *time, key.Position });
+					animation.RotationKeys.push_back({ *time, key.Rotation });
+					animation.ScaleKeys.push_back({ *time, key.Scale });
 				}
+				if (!is_compatible) { break; }
 				clip.BoneAnimations.push_back(std::move(animation));
 			}
-			m_Skeleton.Clips.push_back(std::move(clip));
-			if (!is_compatible) { m_Skeleton.Clips.pop_back(); }
+			if (is_compatible) { m_Skeleton.Clips.push_back(std::move(clip)); }
 		}
 	}
 	// クリップが無いモデルはバインドポーズで描画する(VMDなしPMXを許可する).
-	m_Skeleton.TicksPerSecond = 4800;
+	m_Skeleton.TicksPerSecond = MCLP_TICKS_PER_SECOND;
 	PrepareMotionDatabase();
 }
 
