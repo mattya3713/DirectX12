@@ -66,8 +66,8 @@ private:
 
 	// プリセットをData/Json/SoundEventへ保存する.
 	bool SavePresets() const;
-	// 指定したプリセットを読み込む.
-	bool LoadPresets(const std::string& Name);
+	// 入力欄の名前でプリセットを読み込む.
+	bool LoadPresets();
 
 private:
 	std::vector<SoundEventData> m_Events; // 定義済みイベント.

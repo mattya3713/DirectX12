@@ -2,6 +2,7 @@
 #include "SoundEventEditor.h"
 
 #include <filesystem>
+#include <fstream>
 #include <utility>
 
 #include "ImGuiManager.h"
@@ -13,6 +14,13 @@
 namespace {
 
 	constexpr const char* JSON_DIRECTORY = "Data/Json/SoundEvent"; // プリセットの保存先.
+
+	// ファイル名だけを受け付け、プリセットフォルダ内のパスを作る.
+	std::filesystem::path PresetPath(const std::string& Name)
+	{
+		if (Name.empty() || Name.find_first_of("/\\:") != std::string::npos) { return {}; }
+		return std::filesystem::path{ JSON_DIRECTORY } / (Name + ".json");
+	}
 
 	// イベントの設定をJSONに変換する.
 	nlohmann::json EventToJson(const SoundEventEditor::SoundEventData& Event)
@@ -148,7 +156,7 @@ void SoundEventEditor::Draw()
 	}
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("プリセット読込"))) {
-		m_IsLoadFailed = !LoadPresets(m_PresetName);
+		m_IsLoadFailed = !LoadPresets();
 	}
 
 	if (m_IsSaveFailed) {
@@ -236,8 +244,12 @@ void SoundEventEditor::PlayEvent(const SoundEventData& Event)
 // プリセットを保存する.
 bool SoundEventEditor::SavePresets() const
 {
-	std::error_code ec{};
-	std::filesystem::create_directories(JSON_DIRECTORY, ec);
+	const auto path{ PresetPath(m_PresetName) };
+	if (path.empty()) { return false; }
+
+	std::error_code error{};
+	std::filesystem::create_directories(path.parent_path(), error);
+	if (error) { return false; }
 
 	nlohmann::json events = nlohmann::json::array();
 	for (const SoundEventData& event : m_Events) {
@@ -245,18 +257,26 @@ bool SoundEventEditor::SavePresets() const
 	}
 
 	const nlohmann::json data = { { "Events", std::move(events) } };
-	return FileManager::JsonSave(std::filesystem::path{ JSON_DIRECTORY } / (m_PresetName + ".json"), data);
+	return FileManager::JsonSave(path, data);
 }
 
 // プリセットを読み込む.
-bool SoundEventEditor::LoadPresets(const std::string& Name)
+bool SoundEventEditor::LoadPresets()
 {
-	const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ JSON_DIRECTORY } / (Name + ".json"));
-	if (data.is_null() || !data.contains("Events") || !data["Events"].is_array()) { return false; }
+	const auto path{ PresetPath(m_PresetName) };
+	if (path.empty()) { return false; }
+
+	std::ifstream file{ path };
+	if (!file) { return false; }
+
+	// 構文エラーも画面上の読み込み失敗として扱う.
+	const nlohmann::json data = nlohmann::json::parse(file, nullptr, false);
+	const auto entries{ data.find("Events") };
+	if (entries == data.end() || !entries->is_array()) { return false; }
 
 	std::vector<SoundEventData> events{};
 	try {
-		for (const nlohmann::json& event_json : data["Events"]) {
+		for (const nlohmann::json& event_json : *entries) {
 			events.push_back(EventFromJson(event_json));
 		}
 	}
@@ -265,7 +285,6 @@ bool SoundEventEditor::LoadPresets(const std::string& Name)
 	}
 	m_Events = std::move(events);
 	m_Selected = -1;
-	m_PresetName = Name;
 
 	return true;
 }
