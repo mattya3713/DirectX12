@@ -294,36 +294,7 @@ void Player::Update()
 	m_StateMachine.Update();
 	const PlayerState::eID pre_late_state = m_CurrentStateID;
 	m_StateMachine.LateUpdate();
-	if (IMesh* p_mesh{ GetAttachedMesh() }) {
-		bool foot_ik_enabled = false;
-#if _DEBUG
-		foot_ik_enabled = m_FootIKDebugEnabled &&
-			(m_CurrentStateID == PlayerState::eID::Run || m_CurrentStateID == PlayerState::eID::Idle);
-#endif
-		p_mesh->SetFootIKEnabled(foot_ik_enabled);
-
-		// 接地中のステート遷移だけ足沈みを補正する.
-		const float position_y = GetPosition().y;
-		const bool on_ground = position_y == 0.0f;
-		const bool combat_foot_clearance =
-			m_IsCombatFootClearanceCompare &&
-			m_IsRunAttackFootClearance &&
-			m_CurrentStateID == PlayerState::eID::AttackCombo_0 &&
-			on_ground;
-		// 走り始めの足沈み.
-		const bool run_entry_clearance =
-			m_IsRunEntryClearanceCompare &&
-			m_IsIdleRunFootClearance &&
-			m_CurrentStateID == PlayerState::eID::Run &&
-			on_ground;
-		// 止まり際の足沈み.
-		const bool run_stop_clearance =
-			m_IsRunStopClearanceCompare &&
-			m_IsRunIdleFootClearance &&
-			m_CurrentStateID == PlayerState::eID::Idle &&
-			on_ground;
-		SetBlendFootClearance(combat_foot_clearance || run_entry_clearance || run_stop_clearance, position_y);
-	}
+	UpdateFootAnimationSettings();
 
 	// 回避終端では、新しい攻撃の移動tickまで時計を進めない.
 	if (pre_late_state == PlayerState::eID::DodgeExecute && m_CurrentStateID == PlayerState::eID::AttackCombo_0)
@@ -346,6 +317,42 @@ void Player::Update()
 	else {
 		UpdateJustDodgeCounterEffect();
 	}
+}
+
+// 足IKと足沈み補正を現在のステートに合わせる.
+void Player::UpdateFootAnimationSettings()
+{
+	IMesh* p_mesh{ GetAttachedMesh() };
+	if (!p_mesh) { return; }
+
+	bool foot_ik_enabled{ false };
+#if _DEBUG
+	foot_ik_enabled = m_FootIKDebugEnabled &&
+		(m_CurrentStateID == PlayerState::eID::Run || m_CurrentStateID == PlayerState::eID::Idle);
+#endif
+	p_mesh->SetFootIKEnabled(foot_ik_enabled);
+
+	// 接地中のステート遷移だけ足沈みを補正する.
+	const float position_y = GetPosition().y;
+	const bool on_ground = position_y == 0.0f;
+	const bool combat_foot_clearance =
+		m_IsCombatFootClearanceCompare &&
+		m_IsRunAttackFootClearance &&
+		m_CurrentStateID == PlayerState::eID::AttackCombo_0 &&
+		on_ground;
+	// 走り始めの足沈み.
+	const bool run_entry_clearance =
+		m_IsRunEntryClearanceCompare &&
+		m_IsIdleRunFootClearance &&
+		m_CurrentStateID == PlayerState::eID::Run &&
+		on_ground;
+	// 止まり際の足沈み.
+	const bool run_stop_clearance =
+		m_IsRunStopClearanceCompare &&
+		m_IsRunIdleFootClearance &&
+		m_CurrentStateID == PlayerState::eID::Idle &&
+		on_ground;
+	SetBlendFootClearance(combat_foot_clearance || run_entry_clearance || run_stop_clearance, position_y);
 }
 
 // 被弾とパリィの判定位置を更新.

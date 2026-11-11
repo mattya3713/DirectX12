@@ -195,6 +195,9 @@ private:
 	// 自分の攻撃が相手にヒットした瞬間を処理する(コンボ加算・必殺ゲージ獲得・画面揺れ. コンボフロー用).
 	void ProcessAttackHits();
 	void UpdateJustDodgeCounterEffect();
+	// 足IKと足沈み補正を現在のステートに合わせる.
+	void UpdateFootAnimationSettings();
+
 	void UpdateDamageColliderPose();
 
 	void UpdateDodgeYawCompare();
