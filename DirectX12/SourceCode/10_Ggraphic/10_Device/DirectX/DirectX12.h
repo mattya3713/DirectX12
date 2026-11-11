@@ -136,7 +136,12 @@ public:
 	void Update();
 	void UpdateSceneBuffer();
 
-	// カメラ行列を設定する(呼び出し側でCameraBase派生クラスから取得して渡す).
+	/**********************************************************
+	* @brief     : ゲームビューのカメラ定数を設定.
+	* @param[in] : View ビュー行列.
+	* @param[in] : Proj 射影行列.
+	* @param[in] : Eye  ワールド座標での視点位置.
+	**********************************************************/
 	void SetCamera(const DirectX::XMMATRIX& View, const DirectX::XMMATRIX& Proj, const DirectX::XMFLOAT3& Eye);
 
 	// 非同期コンピュートキュー関連(Async Compute).
@@ -145,7 +150,13 @@ public:
 	UINT64 SignalComputeFence();                    // コンピュートの完了フェンス値を発行する(発行できなければ終了).
 	void   GraphicsWaitComputeFence(UINT64 Value);  // グラフィックスキューへコンピュート完了待ちを挿入する(失敗時は終了).
 
-	// 平行光源を設定する(呼び出し側でDirectionLightから取得して渡す. ShadowEnableは影サンプリングのON/OFF).
+	/**********************************************************
+	* @brief     : 平行光源のシェーダ定数を設定.
+	* @param[in] : LightView 光源ビュー行列.
+	* @param[in] : LightProj 光源の正射影行列.
+	* @param[in] : Direction xyzは光の進行方向、wはシャドウバイアス.
+	* @param[in] : Color     xyzはライト色、wは影サンプリングの有効フラグ.
+	**********************************************************/
 	void SetLight(
 		const DirectX::XMMATRIX& LightView,
 		const DirectX::XMMATRIX& LightProj,
@@ -192,7 +203,12 @@ public:
 	**********************************************************/
 	void RequestEditorSceneColorResize(UINT Width, UINT Height) noexcept;
 
-	// 2系統目の定数バッファへDebugCameraの行列を書き込む(SetCameraとは独立. ゲーム側のカメラ状態を汚さない).
+	/**********************************************************
+	* @brief     : 編集ビューの定数バッファにカメラと光源を書き込む.
+	* @param[in] : View 編集カメラのビュー行列.
+	* @param[in] : Proj 編集カメラの射影行列.
+	* @param[in] : Eye  ワールド座標での編集カメラの視点位置.
+	**********************************************************/
 	void UpdateEditorSceneBuffer(const DirectX::XMMATRIX& View, const DirectX::XMMATRIX& Proj, const DirectX::XMFLOAT3& Eye);
 
 	// 2パス目の描画先をエディター用オフスクリーンへ切り替える(深度クリアと定数バッファの張り替えも行う.
@@ -385,6 +401,16 @@ private:// 作っていくんだよねぇ~.
 		MyComPtr<ID3D12Resource>&		DepthBuffer,
 		MyComPtr<ID3D12DescriptorHeap>&	DepthHeap,
 		MyComPtr<ID3D12DescriptorHeap>&	DepthSRVHeap);
+
+	/**********************************************************
+	* @brief     : 指定されたビューのカメラと共通の光源を書き込む.
+	* @param[out]: Data 描画に使う定数バッファ.
+	* @param[in] : View ビュー行列.
+	* @param[in] : Proj 射影行列.
+	* @param[in] : Eye  ワールド座標での視点位置.
+	**********************************************************/
+	void WriteSceneConstants(SceneData& Data, const DirectX::XMMATRIX& View,
+		const DirectX::XMMATRIX& Proj, const DirectX::XMFLOAT3& Eye) const noexcept;
 
 	// シーンビューの作成.
 	void CreateSceneDesc();

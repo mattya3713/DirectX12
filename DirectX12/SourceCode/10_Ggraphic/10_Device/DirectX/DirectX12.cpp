@@ -1038,16 +1038,7 @@ void DirectX12::UpdateSceneBuffer()
 
 	if (p_scene_data)
 	{
-		// カメラ行列はSetCamera()で設定済みのものをそのまま使う.
-		p_scene_data->view = m_ViewMatrix;
-		p_scene_data->proj = m_ProjMatrix;
-		p_scene_data->eye  = m_EyePosition;
-
-		// 平行光源はSetLight()で設定済みのものをそのまま使う(SetLight()未呼び出し時は影無しで動かす).
-		p_scene_data->lightView      = m_LightViewMatrix;
-		p_scene_data->lightProj      = m_LightProjMatrix;
-		p_scene_data->lightDirection = m_LightDirection;
-		p_scene_data->lightColor     = m_LightColor;
+		WriteSceneConstants(*p_scene_data, m_ViewMatrix, m_ProjMatrix, m_EyePosition);
 	}
 	else
 	{
@@ -1065,20 +1056,26 @@ void DirectX12::UpdateEditorSceneBuffer(const DirectX::XMMATRIX& View, const Dir
 
 	if (p_scene_data)
 	{
-		p_scene_data->view = View;
-		p_scene_data->proj = Proj;
-		p_scene_data->eye  = Eye;
-
-		// 太陽光は視点に依存しないため1系統目と同値を写す(別管理はしない).
-		p_scene_data->lightView      = m_LightViewMatrix;
-		p_scene_data->lightProj      = m_LightProjMatrix;
-		p_scene_data->lightDirection = m_LightDirection;
-		p_scene_data->lightColor     = m_LightColor;
+		WriteSceneConstants(*p_scene_data, View, Proj, Eye);
 	}
 	else
 	{
 		std::cerr << "Warning: m_pEditorMappedSceneData[" << frame_index << "] is null in UpdateEditorSceneBuffer()." << std::endl;
 	}
+}
+
+// ビューごとのカメラと両ビューで共通の光源を書き込む.
+void DirectX12::WriteSceneConstants(SceneData& Data, const DirectX::XMMATRIX& View,
+	const DirectX::XMMATRIX& Proj, const DirectX::XMFLOAT3& Eye) const noexcept
+{
+	Data.view = View;
+	Data.proj = Proj;
+	Data.eye  = Eye;
+
+	Data.lightView      = m_LightViewMatrix;
+	Data.lightProj      = m_LightProjMatrix;
+	Data.lightDirection = m_LightDirection;
+	Data.lightColor     = m_LightColor;
 }
 
 // 比較用スワップチェーンの準備完了待ち. タイムアウトは描画失敗ではなく「まだ描かない」の合図.
