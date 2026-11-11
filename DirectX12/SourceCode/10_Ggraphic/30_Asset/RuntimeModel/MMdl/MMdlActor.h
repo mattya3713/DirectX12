@@ -207,6 +207,9 @@ private:
 	// テクスチャがなければレンダラーの白テクスチャを返す.
 	MyComPtr<ID3D12Resource> LoadTexture(const std::string& Path);
 
+	// 残像の寿命と発生予約を更新する.
+	void UpdateAfterimages() noexcept;
+
 	// FinalMatrixを全ボーン分、指定フレームスロットのBone Bufferへ書き込む.
 	void UpdateBoneMatrices(UINT FrameSlot);
 	void InitializeMotionMatching();

@@ -3147,32 +3147,35 @@ void MmdlActor::Update()
 	const UINT slot = m_Dx12.GetCurrentBackBufferIndex() % kFrameBufferCount;
 	if (m_pMappedTransformCB[slot]) { m_pMappedTransformCB[slot]->World = m_WorldMatrix; }
 	UpdateBoneMatrices(slot);
-	if (m_AfterimagesPrepared && m_AfterimageEmitterRemaining > 0.0f) {
-		const float dt = GameTime::GetDeltaTime();
-		if (std::isfinite(dt) && dt > 0.0f) {
-			m_AfterimageUpdateDelta = dt;
-			m_AfterimageEmitterRemaining = std::max(0.0f, m_AfterimageEmitterRemaining - dt);
-			if (m_AfterimageEmitterRemaining <= 0.0f) { ClearAfterimages(); }
-			else {
-				for (AfterimageCell& cell : m_Afterimages) { cell.Remaining = std::max(0.0f, cell.Remaining - dt); }
-				if (m_IsFinisherAfterimage) {
-					if (m_IsFinisherAfterimageEmissionEnabled) {
-						m_AfterimageSpawnElapsed += dt;
-						if (m_AfterimageSpawnElapsed >= 0.05f) {
-							m_AfterimageSpawnElapsed = 0.0f;
-							m_AfterimagePending = true;
-						}
-					}
-				}
-				else {
-					m_AfterimageSpawnElapsed += dt;
-					if (m_AfterimageSpawnElapsed >= 0.1f) {
-						m_AfterimageSpawnElapsed = 0.0f;
-						m_AfterimagePending = true;
-					}
-				}
-			}
-		}
+	UpdateAfterimages();
+}
+
+// 残像の寿命を進め、次の描画で生成する残像を予約する.
+void MmdlActor::UpdateAfterimages() noexcept
+{
+	if (!m_AfterimagesPrepared || !(m_AfterimageEmitterRemaining > 0.0f)) { return; }
+
+	const float dt{ GameTime::GetDeltaTime() };
+	if (!std::isfinite(dt) || dt <= 0.0f) { return; }
+
+	m_AfterimageUpdateDelta = dt;
+	m_AfterimageEmitterRemaining = std::max(0.0f, m_AfterimageEmitterRemaining - dt);
+	if (m_AfterimageEmitterRemaining <= 0.0f) {
+		ClearAfterimages();
+		return;
+	}
+
+	// 発生を止めている間も、表示済みの残像は寿命で消す.
+	for (AfterimageCell& cell : m_Afterimages) { cell.Remaining = std::max(0.0f, cell.Remaining - dt); }
+	if (m_IsFinisherAfterimage && !m_IsFinisherAfterimageEmissionEnabled) { return; }
+
+	constexpr float DEFAULT_INTERVAL{ 0.1f };
+	constexpr float FINISHER_INTERVAL{ 0.05f };
+	const float interval{ m_IsFinisherAfterimage ? FINISHER_INTERVAL : DEFAULT_INTERVAL };
+	m_AfterimageSpawnElapsed += dt;
+	if (m_AfterimageSpawnElapsed >= interval) {
+		m_AfterimageSpawnElapsed = 0.0f;
+		m_AfterimagePending = true;
 	}
 }
 
