@@ -141,6 +141,13 @@ private:
 	* @param[in] : IsProjectile   飛び道具によるパリィか.
 	**********************************************************/
 	void EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration, bool IsProjectile = false);
+	/**********************************************************
+	* @brief     : ステートと本体の判定を更新する.
+	* @param[in] : IsSlowing ジャスト回避のスロー中か.
+	* @param[in] : SavedYaw ステート更新前の向き(ラジアン).
+	**********************************************************/
+	void UpdateCombatAndPose(bool IsSlowing, float SavedYaw);
+	// 腰の姿勢に合わせて被弾判定を移す.
 	void UpdateDamageColliderPose();
 
 private:

@@ -301,6 +301,7 @@ void Boss::ForceKill()
 	m_Health.SetHP(0.0f);
 }
 
+// ジャスト回避の残り時間に合わせて、本体を更新する.
 void Boss::Update()
 {
 	const float world_delta_time = GameTime::GetDeltaTime();
@@ -314,57 +315,12 @@ void Boss::Update()
 	const bool is_just_dodge_ending = is_slowing && m_JustDodgeSlowRemaining == 0.0f;
 	const float saved_yaw = GetTransform().Rotation.y;
 
-	auto update_boss = [this, is_slowing, saved_yaw]() {
-		m_StateMachine.Update();
-		m_StateMachine.LateUpdate();
-
-		const bool is_cancelled_state = m_IsJustDodgeAttackCancelled && m_CurrentStateID == m_JustDodgeCancelledState;
-		if (m_IsJustDodgeAttackCancelled && !is_cancelled_state) {
-			m_IsJustDodgeAttackCancelled = false;
-		}
-		else if (is_cancelled_state) {
-			SetAttackColliderActive(false);
-			if (is_slowing) {
-				Transform transform = GetTransform();
-				transform.Rotation.y = saved_yaw;
-				SetTransform(transform);
-			}
-		}
-
-		AttackProfile profile = AttackProfile::Default;
-		switch (m_CurrentStateID)
-		{
-		case BossState::eID::Attack:
-		case BossState::eID::Attack2:
-			profile = AttackProfile::BossSword;
-			break;
-		case BossState::eID::SpinAttack:
-			profile = AttackProfile::BossSpin;
-			break;
-		case BossState::eID::JumpAttack:
-			profile = AttackProfile::BossLanding;
-			break;
-		default: break;
-		}
-		SetAttackProfile(profile);
-		// 旧Parry_Faiも被弾を防ぎ、成功報酬を得る.
-		m_AttackCollider.SetTargetMask(m_CurrentStateID == BossState::eID::SpinAttack ? LegacyBossSpin::Targets :
-			eCollisionGroup::PlayerDamage | eCollisionGroup::PlayerParry);
-		Character::Update(); // Enemy::Update()は使わない(Enemy側の未使用StateMachineを動かさない).
-		UpdateDamageColliderPose();
-
-		// 死亡時ラグドールの物理ステップ(Active中のみ進行する).
-		if (m_Ragdoll.IsActive()) {
-			m_Ragdoll.Update(GameTime::GetDeltaTime());
-		}
-	};
-
 	if (is_slowing) {
 		GameTime::ScopedDeltaScale delta_scale_scope{ delta_scale };
-		update_boss();
+		UpdateCombatAndPose(is_slowing, saved_yaw);
 	}
 	else {
-		update_boss();
+		UpdateCombatAndPose(is_slowing, saved_yaw);
 	}
 	if (is_just_dodge_ending && m_Health.IsAlive()) {
 		// 旧Bossの最大HP比を使う.
@@ -373,6 +329,54 @@ void Boss::Update()
 	for (auto& snowball : m_Snowballs) { if (snowball) { snowball->Update(); } }
 }
 
+// ステートと本体の判定を更新する.
+void Boss::UpdateCombatAndPose(bool IsSlowing, float SavedYaw)
+{
+	m_StateMachine.Update();
+	m_StateMachine.LateUpdate();
+
+	const bool is_cancelled_state = m_IsJustDodgeAttackCancelled && m_CurrentStateID == m_JustDodgeCancelledState;
+	if (m_IsJustDodgeAttackCancelled && !is_cancelled_state) {
+		m_IsJustDodgeAttackCancelled = false;
+	}
+	else if (is_cancelled_state) {
+		SetAttackColliderActive(false);
+		if (IsSlowing) {
+			Transform transform = GetTransform();
+			transform.Rotation.y = SavedYaw;
+			SetTransform(transform);
+		}
+	}
+
+	AttackProfile profile = AttackProfile::Default;
+	switch (m_CurrentStateID)
+	{
+	case BossState::eID::Attack:
+	case BossState::eID::Attack2:
+		profile = AttackProfile::BossSword;
+		break;
+	case BossState::eID::SpinAttack:
+		profile = AttackProfile::BossSpin;
+		break;
+	case BossState::eID::JumpAttack:
+		profile = AttackProfile::BossLanding;
+		break;
+	default: break;
+	}
+	SetAttackProfile(profile);
+	// 旧Parry_Faiも被弾を防ぎ、成功報酬を得る.
+	m_AttackCollider.SetTargetMask(m_CurrentStateID == BossState::eID::SpinAttack ? LegacyBossSpin::Targets :
+		eCollisionGroup::PlayerDamage | eCollisionGroup::PlayerParry);
+	Character::Update(); // Enemy::Update()は使わない(Enemy側の未使用StateMachineを動かさない).
+	UpdateDamageColliderPose();
+
+	// 死亡時ラグドールの物理ステップ(Active中のみ進行する).
+	if (m_Ragdoll.IsActive()) {
+		m_Ragdoll.Update(GameTime::GetDeltaTime());
+	}
+}
+
+// 腰の姿勢に合わせて被弾判定を移す.
 void Boss::UpdateDamageColliderPose()
 {
 	DirectX::XMFLOAT3 offset{ 0.0f, 2.5f, 0.0f };
