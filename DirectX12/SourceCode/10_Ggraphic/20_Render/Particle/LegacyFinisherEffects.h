@@ -245,20 +245,33 @@ public:
 				startup ? Rgba(0,21,119,255) : (red ? Rgba(255,0,0,19) : Rgba(0,226,255,117)) };
 			const DirectX::XMMATRIX rotation = Rotation(ring.Rotation);
 			const DirectX::XMFLOAT3 center{ position.x, position.y + 0.2f*effect_scale, position.z };
-			const auto point = [&](float radius, std::size_t sector) {
+			const auto sector_points = [&](std::size_t sector) {
 				const float angle = DirectX::XM_PIDIV2 + DirectX::XM_2PI * static_cast<float>(sector % 100) / 100.0f;
-				DirectX::XMFLOAT3 transformed{};
-				DirectX::XMStoreFloat3(&transformed, DirectX::XMVector3TransformNormal(
-					DirectX::XMVectorSet(std::cos(angle)*radius*scale, std::sin(angle)*radius*scale, 0.0f, 0.0f), rotation));
-				return DirectX::XMFLOAT3{ center.x+transformed.x, center.y+transformed.y, center.z+transformed.z };
+				const float cosine = std::cos(angle);
+				const float sine = std::sin(angle);
+				std::array<DirectX::XMFLOAT3, 3> points{};
+				for (std::size_t row = 0; row < points.size(); ++row) {
+					DirectX::XMFLOAT3 transformed{};
+					DirectX::XMStoreFloat3(&transformed, DirectX::XMVector3TransformNormal(
+						DirectX::XMVectorSet(cosine*radii[row]*scale, sine*radii[row]*scale, 0.0f, 0.0f), rotation));
+					points[row] = { center.x+transformed.x, center.y+transformed.y, center.z+transformed.z };
+				}
+				return points;
 			};
+
+			// 隣の区画と輪の継ぎ目で頂点座標を使い回す.
+			const auto first_points = sector_points(0);
+			auto current_points = first_points;
 			for (std::size_t sector = 0; sector < 100; ++sector) {
+				const auto next_points = sector + 1 == 100 ? first_points : sector_points(sector + 1);
 				for (std::size_t row = 0; row < 2; ++row) {
-					const DirectX::XMFLOAT3 points[4] = { point(radii[row],sector), point(radii[row],sector+1), point(radii[row+1],sector+1), point(radii[row+1],sector) };
+					const DirectX::XMFLOAT3 points[4] = {
+						current_points[row], next_points[row], next_points[row+1], current_points[row+1] };
 					const DirectX::XMFLOAT4 row_colors[4] = { colors[row],colors[row],colors[row+1],colors[row+1] };
 					quad(points,row_colors,static_cast<float>(sector)/100.0f,static_cast<float>(sector+1)/100.0f,
 						static_cast<float>(row)*0.5f,static_cast<float>(row+1)*0.5f);
 				}
+				current_points = next_points;
 			}
 		};
 		if (Material == Texture::Laser) {
