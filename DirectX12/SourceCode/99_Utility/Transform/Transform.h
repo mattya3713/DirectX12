@@ -1,7 +1,8 @@
 ﻿#pragma once
 
-#include <DirectXMath.h>
 #include <span>
+#include <DirectXMath.h>
+
 #include "99_Utility\DirectXMath\DirectXMathExpansion.h"
 
 /**********************************************************************************
@@ -11,10 +12,9 @@
 **********************************************************************************/
 struct Transform final
 {
+    // 原点・回転なし・等倍で初期化する.
     constexpr Transform() noexcept
-        : Position{ 0.0f, 0.0f, 0.0f }
-        , Rotation{ 0.0f, 0.0f, 0.0f }
-        , Scale{ 1.0f, 1.0f, 1.0f }
+        : Transform{ DirectX::XMFLOAT3{ 0.0f, 0.0f, 0.0f } }
     {
     }
 
@@ -28,9 +28,9 @@ struct Transform final
         const DirectX::XMFLOAT3& InPosition,
         const DirectX::XMFLOAT3& InRotation = { 0.0f, 0.0f, 0.0f },
         const DirectX::XMFLOAT3& InScale = { 1.0f, 1.0f, 1.0f }) noexcept
-        : Position{ InPosition }
-        , Rotation{ InRotation }
-        , Scale{ InScale }
+        : Position { InPosition }
+        , Rotation { InRotation }
+        , Scale    { InScale }
     {
     }
 
@@ -44,22 +44,24 @@ struct Transform final
         std::span<const float, 3> InPosition,
         std::span<const float, 3> InRotation,
         std::span<const float, 3> InScale) noexcept
-        : Position{ InPosition[0], InPosition[1], InPosition[2] }
-        , Rotation{ InRotation[0], InRotation[1], InRotation[2] }
-        , Scale{ InScale[0], InScale[1], InScale[2] }
+        : Transform{
+            DirectX::XMFLOAT3{ InPosition[0], InPosition[1], InPosition[2] },
+            DirectX::XMFLOAT3{ InRotation[0], InRotation[1], InRotation[2] },
+            DirectX::XMFLOAT3{ InScale[0], InScale[1], InScale[2] }
+        }
     {
     }
 
     // 行ベクトルに対し拡大・回転(Pitch/Yaw/Roll)・移動の順で行列を合成する.
     [[nodiscard]] DirectX::XMMATRIX GetMatrix() const noexcept
     {
-        const DirectX::XMVECTOR position{ DirectX::XMLoadFloat3(&Position) };
-        const DirectX::XMVECTOR rotation{ DirectX::XMLoadFloat3(&Rotation) };
-        const DirectX::XMVECTOR scale{ DirectX::XMLoadFloat3(&Scale) };
+        const DirectX::XMVECTOR v_position{ DirectX::XMLoadFloat3(&Position) };
+        const DirectX::XMVECTOR v_rotation{ DirectX::XMLoadFloat3(&Rotation) };
+        const DirectX::XMVECTOR v_scale   { DirectX::XMLoadFloat3(&Scale) };
 
-        return DirectX::XMMatrixScalingFromVector(scale) *
-            DirectX::XMMatrixRotationRollPitchYawFromVector(rotation) *
-            DirectX::XMMatrixTranslationFromVector(position);
+        return DirectX::XMMatrixScalingFromVector(v_scale) *
+            DirectX::XMMatrixRotationRollPitchYawFromVector(v_rotation) *
+            DirectX::XMMatrixTranslationFromVector(v_position);
     }
 
     // 位置・回転・拡大率を成分ごとに加算する.
