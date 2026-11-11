@@ -1166,28 +1166,25 @@ bool DirectX12::WaitForPresentReady()
 
 void DirectX12::WaitForFrameResources()
 {
+	const UINT frame_index = GetCurrentBackBufferIndex();
+	const UINT64 target = m_FrameFenceValues[frame_index];
 #if _DEBUG
-	// 関数全体の経過(純粋な待ち時間とは限らない). 高速時は待たずに戻る.
 	const bool trace_on = GetPresentWaitTrace().IsEnabled();
 	std::chrono::steady_clock::time_point begin{};
-	unsigned long long completed_before = 0;
-	if (trace_on) { begin = std::chrono::steady_clock::now(); }
-	const UINT frame_index = GetCurrentBackBufferIndex();
-	const unsigned long long target = static_cast<unsigned long long>(m_FrameFenceValues[frame_index]);
-	if (trace_on && m_pFence.Get() != nullptr) { completed_before = m_pFence->GetCompletedValue(); }
-	if (m_pFence->GetCompletedValue() < m_FrameFenceValues[frame_index]) {
-		WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FrameFenceValues[frame_index]);
-	}
+	UINT64 completed_before = 0;
 	if (trace_on) {
-		unsigned long long completed_after = 0;
-		if (m_pFence.Get() != nullptr) { completed_after = m_pFence->GetCompletedValue(); }
-		const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count();
-		GetPresentWaitTrace().Append("frame_resources", static_cast<unsigned long long>(frame_index), ms, target, completed_before, completed_after, -1, -1);
+		begin = std::chrono::steady_clock::now();
+		if (m_pFence.Get() != nullptr) { completed_before = m_pFence->GetCompletedValue(); }
 	}
-#else
-	const UINT frame_index = GetCurrentBackBufferIndex();
-	if (m_pFence->GetCompletedValue() < m_FrameFenceValues[frame_index]) {
-		WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FrameFenceValues[frame_index]);
+#endif
+
+	WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, target);
+
+#if _DEBUG
+	if (trace_on) {
+		const UINT64 completed_after = m_pFence->GetCompletedValue();
+		const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count();
+		GetPresentWaitTrace().Append("frame_resources", frame_index, ms, target, completed_before, completed_after, -1, -1);
 	}
 #endif
 }
@@ -2128,27 +2125,30 @@ void DirectX12::WaitForGPU()
 	const bool trace_on = GetPresentWaitTrace().IsEnabled();
 	const unsigned int trace_slot = m_FrameIndex;
 	std::chrono::steady_clock::time_point begin{};
-	unsigned long long completed_before = 0;
+	UINT64 completed_before = 0;
 	if (trace_on) {
 		begin = std::chrono::steady_clock::now();
 		if (m_pFence.Get() != nullptr) { completed_before = m_pFence->GetCompletedValue(); }
 	}
-	HRESULT signal_hr_value = m_pCmdQueue->Signal(m_pFence.Get(), ++m_FenceValue);
-	if (m_pFence->GetCompletedValue() < m_FenceValue) {
-		WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FenceValue);
-	}
-	if (trace_on) {
-		unsigned long long completed_after = 0;
-		if (m_pFence.Get() != nullptr) { completed_after = m_pFence->GetCompletedValue(); }
-		const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count();
-		GetPresentWaitTrace().Append("explicit_gpu", static_cast<unsigned long long>(trace_slot), ms,
-			static_cast<unsigned long long>(m_FenceValue), completed_before, completed_after, -1, static_cast<long long>(signal_hr_value));
-	}
-#else
-	m_pCmdQueue->Signal(m_pFence.Get(), ++m_FenceValue);
+#endif
 
-	if (m_pFence->GetCompletedValue() < m_FenceValue) {
-		WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FenceValue);
+	const HRESULT signal_hr = m_pCmdQueue->Signal(m_pFence.Get(), ++m_FenceValue);
+	if (FAILED(signal_hr)) {
+		char message[256]{};
+		sprintf_s(message, "DirectX12::WaitForGPU: Signal failed. Target=%llu HRESULT=0x%08lX\n",
+			static_cast<unsigned long long>(m_FenceValue), static_cast<unsigned long>(signal_hr));
+		OutputDebugStringA(message);
+		std::terminate();
+	}
+
+	WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FenceValue);
+
+#if _DEBUG
+	if (trace_on) {
+		const UINT64 completed_after = m_pFence->GetCompletedValue();
+		const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count();
+		GetPresentWaitTrace().Append("explicit_gpu", trace_slot, ms, m_FenceValue, completed_before, completed_after,
+			-1, static_cast<long long>(signal_hr));
 	}
 #endif
 }
@@ -2164,6 +2164,21 @@ void DirectX12::WaitFenceOrTerminateOnDeviceLoss(ID3D12Fence* Fence, HANDLE Even
 		OutputDebugStringA(message);
 		std::terminate();
 	}
+
+	// デバイスロスト時の値を完了として扱わない.
+	const auto read_completed_value = [this, Fence]() {
+		const UINT64 completed = Fence->GetCompletedValue();
+		if (completed == UINT64_MAX) {
+			const HRESULT reason = m_pDevice12->GetDeviceRemovedReason();
+			char message[256]{};
+			sprintf_s(message, "WaitFenceOrTerminateOnDeviceLoss: GPU device removed. DeviceRemovedReason=0x%08lX\n",
+				static_cast<unsigned long>(reason));
+			OutputDebugStringA(message);
+			std::terminate();
+		}
+		return completed;
+	};
+	if (read_completed_value() >= TargetValue) { return; }
 
 #if _DEBUG
 	// 関数全体の時間だけでは登録API/イベント待機/CPU復帰遅延を分離できないため、その区間も残す.
@@ -2203,7 +2218,13 @@ void DirectX12::WaitFenceOrTerminateOnDeviceLoss(ID3D12Fence* Fence, HANDLE Even
 		++fence_wait_calls;
 #endif
 		fence_wait_result = WaitForSingleObject(Event, kFenceWaitTimeoutMs);
-		if (fence_wait_result == WAIT_OBJECT_0) { break; }
+		if (fence_wait_result == WAIT_OBJECT_0) {
+			if (read_completed_value() < TargetValue) {
+				OutputDebugStringA("WaitFenceOrTerminateOnDeviceLoss: event signaled before the target fence value.\n");
+				std::terminate();
+			}
+			break;
+		}
 
 		if (fence_wait_result == WAIT_TIMEOUT)
 		{
@@ -2778,9 +2799,7 @@ void DirectX12::UploadBufferSync(ID3D12Resource* DestResource, const void* SrcDa
 	// 送信前に待機手段を用意し、完了まで中間バッファを保持する.
 	const UploadCompletion completion{ *m_pDevice12.Get() };
 	completion.Submit(*m_pCmdQueue.Get(), *temp_cmd_list.Get());
-	if (completion.GetFence()->GetCompletedValue() < UploadCompletion::TARGET_VALUE) {
-		WaitFenceOrTerminateOnDeviceLoss(completion.GetFence(), completion.GetEvent(), UploadCompletion::TARGET_VALUE);
-	}
+	WaitFenceOrTerminateOnDeviceLoss(completion.GetFence(), completion.GetEvent(), UploadCompletion::TARGET_VALUE);
 }
 
 // UploadBufferSync()の複数件まとめ版(詳細はヘッダのコメント参照). 中間アップロードバッファは
@@ -2839,9 +2858,7 @@ void DirectX12::UploadBuffersSync(const std::vector<DX12BufferUploadRequest>& Re
 	// 送信前に待機手段を用意し、完了まで中間バッファを保持する.
 	const UploadCompletion completion{ *m_pDevice12.Get() };
 	completion.Submit(*m_pCmdQueue.Get(), *temp_cmd_list.Get());
-	if (completion.GetFence()->GetCompletedValue() < UploadCompletion::TARGET_VALUE) {
-		WaitFenceOrTerminateOnDeviceLoss(completion.GetFence(), completion.GetEvent(), UploadCompletion::TARGET_VALUE);
-	}
+	WaitFenceOrTerminateOnDeviceLoss(completion.GetFence(), completion.GetEvent(), UploadCompletion::TARGET_VALUE);
 }
 
 // テクスチャ名からテクスチャバッファ作成、中身をコピーする.
@@ -3073,9 +3090,7 @@ MyComPtr<ID3D12Resource> DirectX12::CreateTextureFromFile(const char* Texpath, c
 #endif
 		// イベントがシグナルされるまで待つ(INFINITEはGPUデバイスロスト時に無応答のまま
 		// 永久ハングするため使わない. BeginDraw/WaitForGPUと同じ理由).
-		if (completion.GetFence()->GetCompletedValue() < UploadCompletion::TARGET_VALUE) {
-			WaitFenceOrTerminateOnDeviceLoss(completion.GetFence(), completion.GetEvent(), UploadCompletion::TARGET_VALUE);
-		}
+		WaitFenceOrTerminateOnDeviceLoss(completion.GetFence(), completion.GetEvent(), UploadCompletion::TARGET_VALUE);
 #if _DEBUG
 		if (trace_enabled) {
 			trace_wait_end = std::chrono::steady_clock::now();
