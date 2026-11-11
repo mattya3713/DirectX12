@@ -1,4 +1,4 @@
-﻿#include "MmdlActor.h"
+﻿#include "MMdlActor.h"
 
 #include <algorithm>
 #include <cmath>
@@ -622,11 +622,13 @@ namespace {
 
 }
 
+// ファイル名から初期化する.
 MmdlActor::MmdlActor(const char* FilePath, MmdlRenderer& Renderer)
 	: MmdlActor(std::filesystem::path{ FilePath }, Renderer)
 {
 }
 
+// ファイルを読み込み、キャッシュへ登録する.
 MmdlActor::MmdlActor(const std::filesystem::path& FilePath, MmdlRenderer& Renderer)
 	: m_Renderer            { Renderer }
 	, m_Dx12                { Renderer.GetDirectX12() }
@@ -644,59 +646,10 @@ MmdlActor::MmdlActor(const std::filesystem::path& FilePath, MmdlRenderer& Render
 		// ロードが完了したリソースをキャッシュへ登録する(参照切れで自然解放される).
 		GetResourceCache().Register(FilePath, m_spResource);
 	}
-#if _DEBUG
-	char cpu_copy_path[1024]{};
-	const DWORD cpu_copy_len = GetEnvironmentVariableA("SENZAN_CPU_COPY_TRACE", cpu_copy_path, sizeof(cpu_copy_path));
-	const bool cpu_copy_on = (cpu_copy_len != 0 && cpu_copy_len < sizeof(cpu_copy_path) && cpu_copy_path[0] != '\0');
-	if (cpu_copy_len >= sizeof(cpu_copy_path))
-	{
-		if (DebugLog* p_log = ServiceLocator::Get<DebugLog>()) { p_log->LogWarning(std::string("SENZAN_CPU_COPY_TRACEが長すぎる.")); }
-	}
-	std::chrono::steady_clock::time_point cpu_t0{};
-	std::chrono::steady_clock::time_point cpu_t1{};
-	std::chrono::steady_clock::time_point cpu_t2{};
-	std::chrono::steady_clock::time_point cpu_t3{};
-#endif
-	{
-		Profiler::TraceScope trace(Profiler::eTraceStage::AttachCpuCopy);
-#if _DEBUG
-		if (cpu_copy_on) { cpu_t0 = std::chrono::steady_clock::now(); }
-#endif
-		m_ModelData = m_spResource->GetModelData();
-#if _DEBUG
-		if (cpu_copy_on) { cpu_t1 = std::chrono::steady_clock::now(); }
-#endif
-		if (&m_Skeleton == &m_OwnedSkeleton) { m_OwnedSkeleton = m_spResource->GetSkeleton(); }
-#if _DEBUG
-		if (cpu_copy_on) { cpu_t2 = std::chrono::steady_clock::now(); }
-#endif
-		m_LocalHeight = m_spResource->GetLocalHeight();
-		m_SkinSubmeshRoles = m_spResource->GetSubmeshRoles();
-		m_FrontCompositeOpacity = m_spResource->GetFrontCompositeOpacity();
-		m_FrontCompositeMaxDistance = m_spResource->GetFrontCompositeMaxDistance();
-#if _DEBUG
-		if (cpu_copy_on) { cpu_t3 = std::chrono::steady_clock::now(); }
-#endif
-	}
-#if _DEBUG
-	if (cpu_copy_on)
-	{
-		const double cpu_model_ms = std::chrono::duration<double, std::milli>(cpu_t1 - cpu_t0).count();
-		const double cpu_skeleton_ms = std::chrono::duration<double, std::milli>(cpu_t2 - cpu_t1).count();
-		const double cpu_metadata_ms = std::chrono::duration<double, std::milli>(cpu_t3 - cpu_t2).count();
-		AppendCpuCopyTrace(cpu_copy_path, cpu_model_ms, cpu_skeleton_ms, cpu_metadata_ms, m_ModelData, m_Skeleton);
-	}
-#endif
-	{
-		Profiler::TraceScope trace(Profiler::eTraceStage::AttachMotionInit);
-		InitializeMotionMatching();
-	}
-	{
-		Profiler::TraceScope trace(Profiler::eTraceStage::AttachResources);
-		CreateResources();
-	}
+	InitializeLoadedResource();
 }
 
+// 共有リソースから初期化する.
 MmdlActor::MmdlActor(std::shared_ptr<MmdlResource> Resource, MmdlRenderer& Renderer)
 	: m_Renderer            { Renderer }
 	, m_Dx12                { Renderer.GetDirectX12() }
@@ -712,57 +665,7 @@ MmdlActor::MmdlActor(std::shared_ptr<MmdlResource> Resource, MmdlRenderer& Rende
 	{
 		m_spResource->LoadFromFiles();
 	}
-#if _DEBUG
-	char cpu_copy_path[1024]{};
-	const DWORD cpu_copy_len = GetEnvironmentVariableA("SENZAN_CPU_COPY_TRACE", cpu_copy_path, sizeof(cpu_copy_path));
-	const bool cpu_copy_on = (cpu_copy_len != 0 && cpu_copy_len < sizeof(cpu_copy_path) && cpu_copy_path[0] != '\0');
-	if (cpu_copy_len >= sizeof(cpu_copy_path))
-	{
-		if (DebugLog* p_log = ServiceLocator::Get<DebugLog>()) { p_log->LogWarning(std::string("SENZAN_CPU_COPY_TRACEが長すぎる.")); }
-	}
-	std::chrono::steady_clock::time_point cpu_t0{};
-	std::chrono::steady_clock::time_point cpu_t1{};
-	std::chrono::steady_clock::time_point cpu_t2{};
-	std::chrono::steady_clock::time_point cpu_t3{};
-#endif
-	{
-		Profiler::TraceScope trace(Profiler::eTraceStage::AttachCpuCopy);
-#if _DEBUG
-		if (cpu_copy_on) { cpu_t0 = std::chrono::steady_clock::now(); }
-#endif
-		m_ModelData = m_spResource->GetModelData();
-#if _DEBUG
-		if (cpu_copy_on) { cpu_t1 = std::chrono::steady_clock::now(); }
-#endif
-		if (&m_Skeleton == &m_OwnedSkeleton) { m_OwnedSkeleton = m_spResource->GetSkeleton(); }
-#if _DEBUG
-		if (cpu_copy_on) { cpu_t2 = std::chrono::steady_clock::now(); }
-#endif
-		m_LocalHeight = m_spResource->GetLocalHeight();
-		m_SkinSubmeshRoles = m_spResource->GetSubmeshRoles();
-		m_FrontCompositeOpacity = m_spResource->GetFrontCompositeOpacity();
-		m_FrontCompositeMaxDistance = m_spResource->GetFrontCompositeMaxDistance();
-#if _DEBUG
-		if (cpu_copy_on) { cpu_t3 = std::chrono::steady_clock::now(); }
-#endif
-	}
-#if _DEBUG
-	if (cpu_copy_on)
-	{
-		const double cpu_model_ms = std::chrono::duration<double, std::milli>(cpu_t1 - cpu_t0).count();
-		const double cpu_skeleton_ms = std::chrono::duration<double, std::milli>(cpu_t2 - cpu_t1).count();
-		const double cpu_metadata_ms = std::chrono::duration<double, std::milli>(cpu_t3 - cpu_t2).count();
-		AppendCpuCopyTrace(cpu_copy_path, cpu_model_ms, cpu_skeleton_ms, cpu_metadata_ms, m_ModelData, m_Skeleton);
-	}
-#endif
-	{
-		Profiler::TraceScope trace(Profiler::eTraceStage::AttachMotionInit);
-		InitializeMotionMatching();
-	}
-	{
-		Profiler::TraceScope trace(Profiler::eTraceStage::AttachResources);
-		CreateResources();
-	}
+	InitializeLoadedResource();
 }
 
 
@@ -4013,6 +3916,62 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 			command_list->SetGraphicsRootDescriptorTable(RP_TRANSFORM_CBV, transform_cbv_handle);
 			command_list->SetGraphicsRootDescriptorTable(RP_BONE_SRV, bone_srv_handle);
 		}
+	}
+}
+
+// 読み込み済みモデルから再生と描画の初期状態を作る.
+void MmdlActor::InitializeLoadedResource()
+{
+#if _DEBUG
+	char cpu_copy_path[1024]{};
+	const DWORD cpu_copy_len = GetEnvironmentVariableA("SENZAN_CPU_COPY_TRACE", cpu_copy_path, sizeof(cpu_copy_path));
+	const bool cpu_copy_on = (cpu_copy_len != 0 && cpu_copy_len < sizeof(cpu_copy_path) && cpu_copy_path[0] != '\0');
+	if (cpu_copy_len >= sizeof(cpu_copy_path))
+	{
+		if (DebugLog* p_log = ServiceLocator::Get<DebugLog>()) { p_log->LogWarning(std::string("SENZAN_CPU_COPY_TRACEが長すぎる.")); }
+	}
+	std::chrono::steady_clock::time_point cpu_t0{};
+	std::chrono::steady_clock::time_point cpu_t1{};
+	std::chrono::steady_clock::time_point cpu_t2{};
+	std::chrono::steady_clock::time_point cpu_t3{};
+#endif
+	{
+		Profiler::TraceScope trace(Profiler::eTraceStage::AttachCpuCopy);
+#if _DEBUG
+		if (cpu_copy_on) { cpu_t0 = std::chrono::steady_clock::now(); }
+#endif
+		m_ModelData = m_spResource->GetModelData();
+#if _DEBUG
+		if (cpu_copy_on) { cpu_t1 = std::chrono::steady_clock::now(); }
+#endif
+		if (&m_Skeleton == &m_OwnedSkeleton) { m_OwnedSkeleton = m_spResource->GetSkeleton(); }
+#if _DEBUG
+		if (cpu_copy_on) { cpu_t2 = std::chrono::steady_clock::now(); }
+#endif
+		m_LocalHeight = m_spResource->GetLocalHeight();
+		m_SkinSubmeshRoles = m_spResource->GetSubmeshRoles();
+		m_FrontCompositeOpacity = m_spResource->GetFrontCompositeOpacity();
+		m_FrontCompositeMaxDistance = m_spResource->GetFrontCompositeMaxDistance();
+#if _DEBUG
+		if (cpu_copy_on) { cpu_t3 = std::chrono::steady_clock::now(); }
+#endif
+	}
+#if _DEBUG
+	if (cpu_copy_on)
+	{
+		const double cpu_model_ms = std::chrono::duration<double, std::milli>(cpu_t1 - cpu_t0).count();
+		const double cpu_skeleton_ms = std::chrono::duration<double, std::milli>(cpu_t2 - cpu_t1).count();
+		const double cpu_metadata_ms = std::chrono::duration<double, std::milli>(cpu_t3 - cpu_t2).count();
+		AppendCpuCopyTrace(cpu_copy_path, cpu_model_ms, cpu_skeleton_ms, cpu_metadata_ms, m_ModelData, m_Skeleton);
+	}
+#endif
+	{
+		Profiler::TraceScope trace(Profiler::eTraceStage::AttachMotionInit);
+		InitializeMotionMatching();
+	}
+	{
+		Profiler::TraceScope trace(Profiler::eTraceStage::AttachResources);
+		CreateResources();
 	}
 }
 

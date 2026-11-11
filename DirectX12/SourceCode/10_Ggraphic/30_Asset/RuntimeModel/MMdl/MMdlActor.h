@@ -1,21 +1,23 @@
 ﻿#pragma once
 
-#include<d3d12.h>
-#include<cfloat>
-#include<cmath>
-#include<DirectXMath.h>
-#include<filesystem>
-#include<vector>
-#include<array>
-#include<cstdint>
-#include<string>
-#include<string_view>
-#include<memory>
-#include"90_Legacy/PMX/PMXStructHeader.h"	// TransformConstantBuffer(b1)を共用する.
-#include"30_Asset/Parser/ModelData.h"		// フォーマットを問わないモデルデータ.
-#include"MMdlSkeletonData.h"		// ボーン階層・アニメーションクリップ.
-#include"10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormat.h"
-#include"10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlResource.h"
+#include <cfloat>
+#include <cmath>
+#include <filesystem>
+#include <vector>
+#include <array>
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <memory>
+
+#include <d3d12.h>
+#include <DirectXMath.h>
+
+#include "90_Legacy/PMX/PMXStructHeader.h"	// TransformConstantBuffer(b1)を共用する.
+#include "30_Asset/Parser/ModelData.h"		// フォーマットを問わないモデルデータ.
+#include "MMdlSkeletonData.h"		// ボーン階層・アニメーションクリップ.
+#include "10_Ggraphic/30_Asset/RuntimeFormat/RuntimeFormat.h"
+#include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlResource.h"
 
 // 前方宣言.
 class DirectX12;
@@ -28,7 +30,7 @@ class MotionDatabase;
 * @brief     : mmdlランタイム形式をMmdlRendererの既存パイプラインで描画するクラス.
 **********************************************************************************/
 
-class MmdlActor
+class MmdlActor final
 {
 public:
 	MmdlActor(const char* FilePath, MmdlRenderer& Renderer);
@@ -195,6 +197,9 @@ private:
 
 private:
 	void DrawInternal(bool AfterimagesOnly);
+
+	// 読み込み済みモデルから再生と描画の初期状態を作る.
+	void InitializeLoadedResource();
 
 	// GPUリソースの作成と初期データ転送を担当.
 	void CreateResources();
