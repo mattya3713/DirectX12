@@ -1,8 +1,8 @@
 ﻿#include "stdafx.h"
 #include "LockOnCamera.h"
 
-#include <cmath>
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 
@@ -115,10 +115,7 @@ namespace {
 	bool TryMakeViewProjection(
 		const DirectX::XMFLOAT3& Eye,
 		const DirectX::XMFLOAT3& Look,
-		float FovY,
-		float Aspect,
-		float NearClip,
-		float FarClip,
+		const DirectX::XMMATRIX& Projection,
 		DirectX::XMMATRIX& OutViewProjection) noexcept
 	{
 		if (!IsFinitePosition(Eye) || !IsFinitePosition(Look)) { return false; }
@@ -138,8 +135,7 @@ namespace {
 		const DirectX::XMVECTOR v_up   = DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
 
 		const DirectX::XMMATRIX view = DirectX::XMMatrixLookAtLH(v_eye, v_look, v_up);
-		const DirectX::XMMATRIX projection = DirectX::XMMatrixPerspectiveFovLH(FovY, Aspect, NearClip, FarClip);
-		OutViewProjection = view * projection;
+		OutViewProjection = view * Projection;
 		return true;
 	}
 
@@ -168,16 +164,13 @@ namespace {
 		float Distance,
 		float Height,
 		float Angle,
-		float FovY,
-		float Aspect,
-		float NearClip,
-		float FarClip,
+		const DirectX::XMMATRIX& Projection,
 		float& OutGap) noexcept
 	{
 		const DirectX::XMFLOAT3 eye = OrbitEye(Player, DirX, DirZ, Distance, Height, Angle);
 		if (!IsFinitePosition(Player)) { return false; }
 		DirectX::XMMATRIX view_projection{};
-		if (!TryMakeViewProjection(eye, Look, FovY, Aspect, NearClip, FarClip, view_projection)) { return false; }
+		if (!TryMakeViewProjection(eye, Look, Projection, view_projection)) { return false; }
 
 		float player_x = 0.0f;
 		float boss_x   = 0.0f;
@@ -222,59 +215,6 @@ LockOnCamera::LockOnCamera()
 	const errno_t result = getenv_s(&required_size, compare, sizeof(compare), "SENZAN_LOCKON_FRAMING_COMPARE");
 	m_IsFramingCompareEnabled = (result == 0 && required_size == 2 && compare[0] == '1');
 #endif
-}
-
-// 有効化.
-void LockOnCamera::OnActivated()
-{
-	if (m_IsFramingCompareEnabled == false) { return; }
-
-	m_CompareAngle       = 0.0f;
-	m_CompareTargetAngle = 0.0f;
-	m_IsInitialized      = false;
-}
-
-// 追従対象(Player)の座標を設定.
-void LockOnCamera::SetPlayerPosition(const DirectX::XMFLOAT3& Position) noexcept
-{
-	m_PlayerPosition = Position;
-}
-
-// 注視対象(Boss)の座標を設定.
-void LockOnCamera::SetBossPosition(const DirectX::XMFLOAT3& Position) noexcept
-{
-	m_BossPosition = Position;
-}
-
-// 被写体の高さを設定.
-void LockOnCamera::SetSubjectHeights(float PlayerHeight, float BossHeight) noexcept
-{
-	m_PlayerHeight = std::isfinite(PlayerHeight) && PlayerHeight > 0.0f ? PlayerHeight : 0.0f;
-	m_BossHeight = std::isfinite(BossHeight) && BossHeight > 0.0f ? BossHeight : 0.0f;
-}
-
-// Boss注視点の高さオフセットを設定.
-void LockOnCamera::SetLookOffset(const DirectX::XMFLOAT3& Offset) noexcept
-{
-	m_LookOffset = Offset;
-}
-
-// Playerからの追従距離を設定.
-void LockOnCamera::SetDistance(float Distance) noexcept
-{
-	m_Distance = Distance;
-}
-
-// カメラの高さオフセットを設定.
-void LockOnCamera::SetHeight(float Height) noexcept
-{
-	m_Height = Height;
-}
-
-// 追従補間速度を設定.
-void LockOnCamera::SetFollowSpeed(float Speed) noexcept
-{
-	m_FollowSpeed = Speed;
 }
 
 // 更新.
@@ -369,6 +309,59 @@ void LockOnCamera::Update()
 	UpdateViewProjection();
 }
 
+// 有効化.
+void LockOnCamera::OnActivated()
+{
+	if (m_IsFramingCompareEnabled == false) { return; }
+
+	m_CompareAngle       = 0.0f;
+	m_CompareTargetAngle = 0.0f;
+	m_IsInitialized      = false;
+}
+
+// 追従対象(Player)の座標を設定.
+void LockOnCamera::SetPlayerPosition(const DirectX::XMFLOAT3& Position) noexcept
+{
+	m_PlayerPosition = Position;
+}
+
+// 注視対象(Boss)の座標を設定.
+void LockOnCamera::SetBossPosition(const DirectX::XMFLOAT3& Position) noexcept
+{
+	m_BossPosition = Position;
+}
+
+// 被写体の高さを設定.
+void LockOnCamera::SetSubjectHeights(float PlayerHeight, float BossHeight) noexcept
+{
+	m_PlayerHeight = std::isfinite(PlayerHeight) && PlayerHeight > 0.0f ? PlayerHeight : 0.0f;
+	m_BossHeight = std::isfinite(BossHeight) && BossHeight > 0.0f ? BossHeight : 0.0f;
+}
+
+// Boss注視点の高さオフセットを設定.
+void LockOnCamera::SetLookOffset(const DirectX::XMFLOAT3& Offset) noexcept
+{
+	m_LookOffset = Offset;
+}
+
+// Playerからの追従距離を設定.
+void LockOnCamera::SetDistance(float Distance) noexcept
+{
+	m_Distance = Distance;
+}
+
+// カメラの高さオフセットを設定.
+void LockOnCamera::SetHeight(float Height) noexcept
+{
+	m_Height = Height;
+}
+
+// 追従補間速度を設定.
+void LockOnCamera::SetFollowSpeed(float Speed) noexcept
+{
+	m_FollowSpeed = Speed;
+}
+
 // 比較用の構図を更新.
 void LockOnCamera::UpdateFramingCompare()
 {
@@ -390,7 +383,7 @@ void LockOnCamera::UpdateFramingCompare()
 		std::isfinite(m_NearClip) && m_NearClip > 0.0f &&
 		std::isfinite(m_FarClip) && m_FarClip - m_NearClip > 0.00001f;
 	if (valid_input == false) { return; }
-	// DirectXMathの事前条件に加え、生成後のオーバーフローも除く.
+	// 射影行列を先に検証し、全候補で使う.
 	const DirectX::XMMATRIX projection = DirectX::XMMatrixPerspectiveFovLH(m_FovY, m_Aspect, m_NearClip, m_FarClip);
 	if (DirectX::XMMatrixIsNaN(projection) || DirectX::XMMatrixIsInfinite(projection)) { return; }
 
@@ -413,8 +406,7 @@ void LockOnCamera::UpdateFramingCompare()
 	const auto measure_gap = [&](float Angle, float& Gap) noexcept {
 		return ComputeRootGap(
 			m_PlayerPosition, m_BossPosition, look_pos,
-			dir_x, dir_z, m_Distance, m_Height, Angle,
-			m_FovY, m_Aspect, m_NearClip, m_FarClip, Gap);
+			dir_x, dir_z, m_Distance, m_Height, Angle, projection, Gap);
 	};
 
 	// 目標角は今の座標で測る. 帯の外なら0〜80度を昇順で探す.
