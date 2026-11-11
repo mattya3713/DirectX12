@@ -7,7 +7,7 @@ struct Transform;
 class XActor;
 class PMXRenderer;
 
-#include "10_Ggraphic/Model/IMesh.h"
+#include "10_Ggraphic/30_Asset/Parser/IMesh.h"
 
 class XMesh final : public IMesh
 {
@@ -27,9 +27,7 @@ public:
 	void SetCurrentFrame(float ActionFrame) override;
 	float GetCurrentAnimationSeconds() const override;
 
-#if _DEBUG
 	float GetLocalHeight() const override;
-#endif
 
 private:
 	std::unique_ptr<XActor> m_upActor;

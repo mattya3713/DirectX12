@@ -4,12 +4,12 @@
 #include <cmath>
 #include <cfloat>
 
-#include "PMX/PMXRenderer.h"
-#include "DirectX/DirectX12.h"
-#include "Model/XParser.h"
+#include "10_Ggraphic/90_Legacy/PMX/PMXRenderer.h"
+#include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
+#include "10_Ggraphic/30_Asset/Parser/XParser.h"
 #include "10_Ggraphic/30_Asset/Parser/MaterialUpload.h"
 #include "00_Game/00_GameLoop/Time/GameTime.h"
-#include "..\\..\\..\\Data\\Library\\DirectXTex\\Common\\d3dx12.h"
+#include "d3dx12.h"
 
 namespace {
 
@@ -56,14 +56,14 @@ namespace {
 } // namespace
 
 XActor::XActor(const char* FilePath, PMXRenderer& Renderer)
-	: m_Renderer { Renderer }
-	, m_Dx12     { Renderer.m_pDx12 }
+	: m_Renderer    { Renderer }
+	, m_Dx12        { Renderer.m_pDx12 }
+	, m_LocalHeight { 0.0f }
 {
 	try {
 		XParser parser;
 		parser.LoadSkeletal(FilePath, m_ModelData, m_Skeleton);
 
-#if _DEBUG
 		{
 			float min_y = FLT_MAX;
 			float max_y = -FLT_MAX;
@@ -74,7 +74,6 @@ XActor::XActor(const char* FilePath, PMXRenderer& Renderer)
 			}
 			m_LocalHeight = (max_y > min_y) ? (max_y - min_y) : 0.0f;
 		}
-#endif
 
 		CreateResources();
 	}

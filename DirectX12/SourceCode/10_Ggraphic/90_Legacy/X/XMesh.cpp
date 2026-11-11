@@ -1,7 +1,7 @@
 ﻿#include "XMesh.h"
 
-#include "10_Ggraphic/X/XActor.h"
-#include "10_Ggraphic/PMX/PMXRenderer.h"
+#include "XActor.h"
+#include "10_Ggraphic/90_Legacy/PMX/PMXRenderer.h"
 #include "99_Utility/Transform/Transform.h"
 
 XMesh::XMesh(const std::string& FilePath, PMXRenderer& Renderer)
@@ -50,9 +50,7 @@ float XMesh::GetCurrentAnimationSeconds() const
 	return m_upActor->GetCurrentAnimationSeconds();
 }
 
-#if _DEBUG
 float XMesh::GetLocalHeight() const
 {
 	return m_upActor->GetLocalHeight();
 }
-#endif

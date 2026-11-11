@@ -430,3 +430,9 @@
 
 - 初期カメラ比率をWinMain・DirectX12の初期寸法と同じWND_W／WND_Hから求める。旧カメラ専用の浮動小数点定数2件と参照のないFPS定数を削除した。GameTimeの目標値は別用途。
 - 初期寸法1280×720と比率のビット一致をDebug／Release相当のコンパイル時チェックで確認。隔離Debug／Release x64でPCHを再作成し、全体リンクまで警告・エラー0。C4005の抑制と共通includeの依存はPCH全体に及ぶため維持。ゲーム実機とWin32は未確認。
+
+## ビルド対象外の旧X・PMX描画
+
+- XActor、XMesh、PMXRendererを単体で調べ、3本とも再編前のincludeパスでC1083を再現。現行パスへ修正した。パスだけ直した旧XMeshはReleaseで抽象型のままだったため、現行IMeshが要求するGetLocalHeightを両構成で実装し、従来の高さ計算を共用した。
+- 変更後は3本のオブジェクト生成とXMeshの構築可能性の型検査が、Debug／Release x64の/W3 /WXで合格。既存の旧・現行スケルトン定義の共存テストと材質転送のガードページテストも両構成で合格。PMXRendererのAddActor、既定テクスチャのCOM寿命、実際のリンクとGPU描画は未検証。
+- DESIGN.mdの旧パスとXActorによるMainScene描画は当時の記録。現在の.vcxprojではXActor、XMesh、PMXRendererの実装を除外し、現行ゲームはMmdl系で描画する。今回もビルド対象の設定を維持した。

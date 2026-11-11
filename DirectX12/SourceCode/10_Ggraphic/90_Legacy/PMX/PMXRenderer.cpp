@@ -4,8 +4,8 @@
 #include <string>
 #include <algorithm>
 #include "d3dx12.h"
-#include "DirectX/DirectX12.h"
-#include "10_Ggraphic/PMX/PMXActor.h"
+#include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
+#include "PMXActor.h"
 
 constexpr size_t PMDTexWide = 4;
 

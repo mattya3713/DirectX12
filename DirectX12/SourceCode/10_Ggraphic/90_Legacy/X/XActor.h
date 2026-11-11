@@ -4,8 +4,8 @@
 #include<DirectXMath.h>
 #include<vector>
 #include<string>
-#include"PMX/PMXStructHeader.h"	// TransformConstantBuffer(b1)を共用する.
-#include"Model/ModelData.h"		// フォーマットを問わないモデルデータ.
+#include"10_Ggraphic/90_Legacy/PMX/PMXStructHeader.h"	// TransformConstantBuffer(b1)を共用する.
+#include"10_Ggraphic/30_Asset/Parser/ModelData.h"		// フォーマットを問わないモデルデータ.
 #include"XSkeletonData.h"		// ボーン階層・アニメーションクリップ.
 
 // 前方宣言.
@@ -47,10 +47,8 @@ public:
 
 	void StopAnimation() noexcept { m_CurrentClipIndex = -1; }
 
-#if _DEBUG
 	// バインドポーズでのY軸方向の高さ(Scaleを掛ける前. モデルサイズ検知用).
 	float GetLocalHeight() const noexcept { return m_LocalHeight; }
-#endif
 
 	// 読み込まれているクリップ名の一覧(ImGui等での一覧表示用).
 	const std::vector<XSkeleton::AnimationClip>& GetClips() const noexcept { return m_Skeleton.Clips; }
@@ -105,9 +103,7 @@ private:
 	Model::ModelData        m_ModelData;
 	XSkeleton::SkeletalData m_Skeleton;
 
-#if _DEBUG
-	float m_LocalHeight = 0.0f; // バインドポーズでの高さ(Y方向 max-min. モデルサイズ検知用).
-#endif
+	float m_LocalHeight; // バインドポーズでの高さ(Y方向 max-min. モデルサイズ検知用).
 
 	std::vector<MyComPtr<ID3D12Resource>> m_pTextureResource; // ベーステクスチャ(MaterialIndexに対応).
 
