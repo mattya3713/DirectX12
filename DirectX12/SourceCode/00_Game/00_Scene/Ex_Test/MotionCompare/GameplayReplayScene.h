@@ -689,7 +689,7 @@ public:
 				}
 				else if (m_Outcome != eReplayOutcome::None) {
 					const double apply_time = m_OutcomeContinue ? 2.5 : kOutcomeApplyTime;
-					if (!m_OutcomeApplied && elapsed >= apply_time) { ApplyOutcome(); }
+					if (!m_OutcomeApplied && elapsed >= apply_time) { ApplyOutcome(p_player, p_boss); }
 					if (m_OutcomeContinue) {
 						if (elapsed >= 0.25 && elapsed < 2.0) { move = { 0.0f, 1.0f }; }
 						if (!m_OutcomeContinueSent && elapsed >= 4.0) {
@@ -2714,18 +2714,25 @@ private:
 #endif
 	}
 
-	void ApplyOutcome()
+	/**********************************************************
+	* @brief     : リプレイ検証用の勝敗状態を適用する.
+	* @param[in] : pPlayer プレイヤーが敗北する場合に必要.
+	* @param[in] : pBoss   ボスが敗北する場合に必要.
+	**********************************************************/
+	void ApplyOutcome(Player* pPlayer, Boss* pBoss)
 	{
-		if (m_Outcome == eReplayOutcome::BossDefeat || m_Outcome == eReplayOutcome::BothDefeat) {
-			Boss* p_boss = ServiceLocator::Get<Boss>();
-			if (!p_boss) { throw std::runtime_error("Replay outcome requires Boss service"); }
-			p_boss->SetHealth(p_boss->GetHealth().GetMaxHP(), 0.0f);
+		// 両者が敗北する場合も、必要なキャラクターを先に確認する.
+		const bool is_boss_defeat{ m_Outcome == eReplayOutcome::BossDefeat || m_Outcome == eReplayOutcome::BothDefeat };
+		const bool is_player_defeat{ m_Outcome == eReplayOutcome::PlayerDefeat || m_Outcome == eReplayOutcome::BothDefeat };
+		if (is_boss_defeat && !pBoss) { throw std::runtime_error("Replay outcome requires Boss service"); }
+		if (is_player_defeat && !pPlayer) { throw std::runtime_error("Replay outcome requires Player service"); }
+
+		if (is_boss_defeat) {
+			pBoss->SetHealth(pBoss->GetHealth().GetMaxHP(), 0.0f);
 		}
-		if (m_Outcome == eReplayOutcome::PlayerDefeat || m_Outcome == eReplayOutcome::BothDefeat) {
-			Player* p_player = ServiceLocator::Get<Player>();
-			if (!p_player) { throw std::runtime_error("Replay outcome requires Player service"); }
-			if (m_OutcomeVerifyReload) { p_player->ChargeUltByRatio(0.25f); }
-			p_player->SetHealth(p_player->GetHealth().GetMaxHP(), 0.0f);
+		if (is_player_defeat) {
+			if (m_OutcomeVerifyReload) { pPlayer->ChargeUltByRatio(0.25f); }
+			pPlayer->SetHealth(pPlayer->GetHealth().GetMaxHP(), 0.0f);
 		}
 		if (m_OutcomeVerifyReload) {
 			RetryObserver fixture;
