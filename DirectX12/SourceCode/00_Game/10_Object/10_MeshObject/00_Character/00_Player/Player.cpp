@@ -294,13 +294,13 @@ void Player::Update()
 	m_StateMachine.Update();
 	const PlayerState::eID pre_late_state = m_CurrentStateID;
 	m_StateMachine.LateUpdate();
-	if (m_spMesh) {
+	if (IMesh* p_mesh{ GetAttachedMesh() }) {
 		bool foot_ik_enabled = false;
 #if _DEBUG
 		foot_ik_enabled = m_FootIKDebugEnabled &&
 			(m_CurrentStateID == PlayerState::eID::Run || m_CurrentStateID == PlayerState::eID::Idle);
 #endif
-		m_spMesh->SetFootIKEnabled(foot_ik_enabled);
+		p_mesh->SetFootIKEnabled(foot_ik_enabled);
 
 		// 接地中のステート遷移だけ足沈みを補正する.
 		const float position_y = GetPosition().y;
@@ -409,7 +409,7 @@ Transform Player::GetMeshWorldTransform() const
 void Player::DrawDebugColliders() const
 {
 	Character::DrawDebugColliders();
-	if (m_spMesh) { m_spMesh->DrawFootIKDebug(); }
+	if (IMesh* p_mesh{ GetAttachedMesh() }) { p_mesh->DrawFootIKDebug(); }
 	DrawColliderDebug(m_ParryCollider, { 0.1f, 1.0f, 0.2f }); // パリィ判定=緑.
 }
 #endif

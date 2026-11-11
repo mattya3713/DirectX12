@@ -69,7 +69,7 @@ public:
 	void SetAnimPlaybackSpeed(float Speed) { m_AnimationSpeed = Speed; if (m_spMesh) { m_spMesh->SetPlaybackSpeed(Speed); } }
 
 	// アニメーションのループ設定.
-	void SetAnimationLooping(bool Loop) { m_AnimationLooping = Loop; if (m_spMesh) { m_spMesh->SetAnimationLooping(Loop); } }
+	void SetAnimationLooping(bool Loop) { m_IsAnimationLooping = Loop; if (m_spMesh) { m_spMesh->SetAnimationLooping(Loop); } }
 	/**********************************************************
 	* @brief     : ２つのアニメーションの合成を設定する.
 	* @param[in] : First    １つ目のクリップ名.
@@ -146,6 +146,10 @@ public:
 #endif
 
 protected:
+	// メッシュがあれば描画姿勢を同期する. 再生時刻は進めない.
+	bool TrySyncMeshWorldTransform();
+	// 接続中のメッシュを参照する. 差し替え後へ持ち越さない.
+	IMesh* GetAttachedMesh() const noexcept { return m_spMesh.get(); }
 	// アタッチ中のActorへの非所有参照. メッシュ差し替え後へ持ち越さない.
 	MmdlActor* GetMmdlActor() const noexcept;
 	virtual Transform GetMeshWorldTransform() const { return GetTransform(); }
@@ -161,9 +165,6 @@ protected:
 	bool TryGetBoneWorldSegment(std::string_view BoneName, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
 		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
 
-protected:
-	std::shared_ptr<IMesh> m_spMesh; // アタッチ中のメッシュ.
-
 private:
 	/**********************************************************
 	* @brief     : ボーン上の線分を指定した姿勢のワールド座標へ変換する.
@@ -178,9 +179,11 @@ private:
 		const DirectX::XMFLOAT3& End, DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
 
 private:
+	std::shared_ptr<IMesh> m_spMesh; // アタッチ中のメッシュ.
+
 	// 非同期ロード前に入ったStateの再生要求を保持する.
-	std::string m_AnimationClip;   // 予約中のクリップ名.
-	float m_AnimationSpeed;        // 再生速度の倍率.
-	bool m_AnimationLooping;       // 再生を繰り返すか.
-	bool m_FootMatchedStopEnabled; // 接地に合わせた停止補間を使うか.
+	std::string m_AnimationClip; // 予約中のクリップ名.
+	float m_AnimationSpeed;      // 再生速度の倍率.
+	bool m_IsAnimationLooping;         // 再生を繰り返すか.
+	bool m_IsFootMatchedStopEnabled;   // 接地に合わせた停止補間を使うか.
 };

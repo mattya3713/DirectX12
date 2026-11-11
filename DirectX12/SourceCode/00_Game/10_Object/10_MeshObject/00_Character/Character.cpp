@@ -124,7 +124,7 @@ void Character::Update()
 	ProcessHits();
 	ProcessBodyCollisions();
 	// 押し出し・被弾反応後の位置へ描画も揃える. アニメーションは進めない.
-	if (m_spMesh) { m_spMesh->SetWorldTransform(GetMeshWorldTransform()); }
+	TrySyncMeshWorldTransform();
 	UpdateWeaponColliders();
 }
 

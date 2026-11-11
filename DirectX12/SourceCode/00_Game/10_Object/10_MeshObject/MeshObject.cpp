@@ -18,21 +18,18 @@ namespace {
 
 // 初期化.
 MeshObject::MeshObject()
-	: m_spMesh                 {}
-	, m_AnimationClip          {}
-	, m_AnimationSpeed         { 1.0f }
-	, m_AnimationLooping       { true }
-	, m_FootMatchedStopEnabled { false }
+	: m_spMesh                     {}
+	, m_AnimationClip              {}
+	, m_AnimationSpeed             { 1.0f }
+	, m_IsAnimationLooping         { true }
+	, m_IsFootMatchedStopEnabled   { false }
 {
 }
 
 // 更新.
 void MeshObject::Update()
 {
-	if (!m_spMesh) { return; }
-
-	m_spMesh->SetWorldTransform(GetMeshWorldTransform());
-	m_spMesh->Update();
+	if (TrySyncMeshWorldTransform()) { m_spMesh->Update(); }
 }
 
 // 描画.
@@ -50,14 +47,14 @@ void MeshObject::AttachMesh(std::shared_ptr<IMesh> pMesh)
 	{
 		if (MmdlActor* p_actor{ FindMmdlActor(pMesh.get()) })
 		{
-			p_actor->SetFootMatchedStopEnabled(m_FootMatchedStopEnabled);
+			p_actor->SetFootMatchedStopEnabled(m_IsFootMatchedStopEnabled);
 		}
 
 		if (!m_AnimationClip.empty())
 		{
 			pMesh->PlayNamedClip(m_AnimationClip);
 			pMesh->SetPlaybackSpeed(m_AnimationSpeed);
-			pMesh->SetAnimationLooping(m_AnimationLooping);
+			pMesh->SetAnimationLooping(m_IsAnimationLooping);
 		}
 	}
 
@@ -69,7 +66,7 @@ void MeshObject::AttachMesh(std::shared_ptr<IMesh> pMesh)
 void MeshObject::PlayNamedClip(const std::string& ClipName)
 {
 	m_AnimationClip = ClipName;
-	m_AnimationLooping = true;
+	m_IsAnimationLooping = true;
 	if (!m_spMesh) { return; }
 
 	m_spMesh->PlayNamedClip(ClipName);
@@ -94,7 +91,7 @@ void MeshObject::SetCurrentFrame(float ActionFrame)
 // 接地停止補間の設定.
 void MeshObject::SetFootMatchedStopEnabled(bool Enabled)
 {
-	m_FootMatchedStopEnabled = Enabled;
+	m_IsFootMatchedStopEnabled = Enabled;
 	if (MmdlActor* p_actor{ GetMmdlActor() }) { p_actor->SetFootMatchedStopEnabled(Enabled); }
 }
 
@@ -219,6 +216,14 @@ bool MeshObject::ResetDebugAnimationStart(const std::string& ClipName)
 	return p_actor->GetCurrentAnimationSeconds() == 0.0f;
 }
 #endif
+
+// 描画に使う姿勢だけを同期する.
+bool MeshObject::TrySyncMeshWorldTransform()
+{
+	if (!m_spMesh) { return false; }
+	m_spMesh->SetWorldTransform(GetMeshWorldTransform());
+	return true;
+}
 
 // 接続中のアクターを取得.
 MmdlActor* MeshObject::GetMmdlActor() const noexcept
