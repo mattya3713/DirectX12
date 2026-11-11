@@ -321,8 +321,11 @@ public:
 	const D3D12_VIEWPORT* GetMainViewport() const noexcept { return m_pViewport.get(); }
 	const D3D12_RECT* GetMainScissorRect() const noexcept { return m_pScissorRect.get(); }
 
-	// GPUの完了待ち(全キューをflushする. 終了処理など、確実に同期したい箇所専用).
+	// 描画キューへフェンスを追加し、そこまでの完了を待つ.
 	void WaitForGPU();
+
+	// 提出済みの描画が終わるまで待つ. 描画スレッドから呼ぶ.
+	void WaitForSubmittedGraphics();
 
 private:// 作っていくんだよねぇ~.
 

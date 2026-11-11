@@ -244,7 +244,7 @@ MyComPtr<ID3D12Resource> MmdlRenderer::CreateAlphaTexture()
 	MyAssert::IsFailed(
 		_T("テクスチャリソースを透明白で塗りつぶし"),
 		&WriteCpuTexture2D, TransparentBuff.Get(), data.data(),
-		static_cast<UINT>(PMDTexWide) * 4, static_cast<UINT>(data.size()));
+		static_cast<UINT>(PMDTexWide) * 4, static_cast<UINT>(data.size()), nullptr);
 
 	return TransparentBuff;
 }
@@ -262,7 +262,7 @@ MyComPtr<ID3D12Resource> MmdlRenderer::CreateWhiteTexture()
 	MyAssert::IsFailed(
 		_T("テクスチャリソースを白で塗りつぶし"),
 		&WriteCpuTexture2D, WhiteBuff.Get(), data.data(),
-		static_cast<UINT>(PMDTexWide) * 4, static_cast<UINT>(data.size()));
+		static_cast<UINT>(PMDTexWide) * 4, static_cast<UINT>(data.size()), nullptr);
 
 	return WhiteBuff;
 }
@@ -280,7 +280,7 @@ MyComPtr<ID3D12Resource> MmdlRenderer::CreateBlackTexture()
 	MyAssert::IsFailed(
 		_T("テクスチャリソースを黒で塗りつぶし"),
 		&WriteCpuTexture2D, BlackBuff.Get(), data.data(),
-		static_cast<UINT>(PMDTexWide) * 4, static_cast<UINT>(data.size()));
+		static_cast<UINT>(PMDTexWide) * 4, static_cast<UINT>(data.size()), nullptr);
 
 	return BlackBuff;
 }
@@ -303,7 +303,7 @@ MyComPtr<ID3D12Resource> MmdlRenderer::CreateGrayGradationTexture()
 	MyAssert::IsFailed(
 		_T("テクスチャリソースに白<->黒グラデーションを書き込む"),
 		&WriteCpuTexture2D, GradBuff.Get(), data.data(),
-		4 * 4, static_cast<UINT>(data.size() * sizeof(data[0])));
+		4 * 4, static_cast<UINT>(data.size() * sizeof(data[0])), nullptr);
 
 	return GradBuff;
 }

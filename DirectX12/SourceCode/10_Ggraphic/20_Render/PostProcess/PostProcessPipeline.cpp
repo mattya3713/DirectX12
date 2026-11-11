@@ -116,7 +116,7 @@ MyComPtr<ID3D12Resource> PostProcessPipeline::CreateWhiteTexture()
 	// CPUで書き込み、最初のシェーダー参照でCOMMONから暗黙に遷移する.
 	MyAssert::IsFailed(_T("PostProcess: テクスチャを白で塗りつぶし"),
 		&WriteCpuTexture2D, buffer.Get(), data.data(), tex_size * 4,
-		static_cast<UINT>(data.size()));
+		static_cast<UINT>(data.size()), nullptr);
 
 	return buffer;
 }

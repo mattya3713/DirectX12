@@ -34,6 +34,7 @@ constexpr int DXGI_FORMAT_R8G8B8A8_UNORM=1, D3D12_CPU_PAGE_PROPERTY_WRITE_BACK=2
 constexpr int D3D12_MEMORY_POOL_L0=3, D3D12_HEAP_FLAG_NONE=0, D3D12_RESOURCE_STATE_COMMON=0;
 struct CD3DX12_RESOURCE_DESC { static CD3DX12_RESOURCE_DESC Tex2D(int, UINT, UINT) { return {}; } };
 struct CD3DX12_HEAP_PROPERTIES { CD3DX12_HEAP_PROPERTIES(int, int) {} };
+struct D3D12_BOX;
 struct D3D12_RANGE { std::size_t Begin, End; };
 int live = 0;
 int activeMaps = 0;
@@ -66,7 +67,7 @@ struct ID3D12Resource {
         mapped = false;
         --activeMaps;
     }
-    HRESULT WriteToSubresource(int, void*, const void* data, UINT rowPitch, UINT depthPitch) {
+    HRESULT WriteToSubresource(int, const D3D12_BOX*, const void* data, UINT rowPitch, UINT depthPitch) {
         if (!mapped || rowPitch != 16 || depthPitch != 64) return -1;
         const auto* bytes = static_cast<const unsigned char*>(data);
         if (!std::all_of(bytes, bytes + depthPitch, [](unsigned char value) { return value == 0xff; })) return -1;

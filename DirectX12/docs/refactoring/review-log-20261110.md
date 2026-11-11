@@ -197,3 +197,8 @@
 
 - MyComPtrで、ムーブはDetach、出力アドレスの準備はResetを使うようにした。参照数テストでムーブ元、上書きされた参照、出力ポインタからの所有権移譲を確認した。ポストプロセスのテクスチャテストと対象ソースのコンパイルもDebug／Releaseで成功した。実際のGPU資源の寿命と全体リンクは未確認。
 - MyPairの要素取得は内部のstd::pairのgetを使うようにした。MSVCのC++17 DebugとC++20 Releaseで既存の値・参照の取得に加え、構造化束縛を確認した。製品コード内の利用箇所は見つからなかった。互換用std::getの他処理系での挙動は未確認。
+
+## フォントアトラスの書き込み
+
+- アトラスをCOMMONで作成し、提出済み描画が残る場合だけ完了を待ってからMap、矩形書き込み、Unmapを行う。従来はGENERIC_READで作成し、Mapを経由せずに書き込んでいた。既存の描画フェンスを待つため、新規シグナルは送らない。書き込みに失敗したグリフはUVを確定せず、キャッシュにも入れない。WaitForGPUの説明も、実装どおり描画キューのみを待つ表記へ修正した。 [WriteToSubresource](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nf-d3d12-id3d12resource-writetosubresource) [D3D12の暗黙の状態遷移](https://learn.microsoft.com/en-us/windows/win32/direct3d12/using-resource-barriers-to-synchronize-resource-states-in-direct3d-12#implicit-state-transitions)
+- 既存6テストをDebug／Releaseで実行。完了済みの場合に待機しないこと、Map・書き込み失敗の戻りと後始末、WARPで矩形だけが更新されることを確認した。ゲーム内でのフォント描画、待機時間、デバイス再初期化は未検証。

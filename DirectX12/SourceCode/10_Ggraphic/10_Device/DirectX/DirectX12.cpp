@@ -2153,6 +2153,13 @@ void DirectX12::WaitForGPU()
 #endif
 }
 
+// 提出済みの描画を待つ.
+void DirectX12::WaitForSubmittedGraphics()
+{
+	if (m_FenceValue == 0) { return; }
+	WaitFenceOrTerminateOnDeviceLoss(m_pFence.Get(), m_hFenceEvent, m_FenceValue);
+}
+
 // FenceがTargetValueへ到達するまで待つ(BeginDraw/WaitForGPU/UploadBufferSync共通. 詳細はヘッダのコメント参照).
 void DirectX12::WaitFenceOrTerminateOnDeviceLoss(ID3D12Fence* Fence, HANDLE Event, UINT64 TargetValue)
 {

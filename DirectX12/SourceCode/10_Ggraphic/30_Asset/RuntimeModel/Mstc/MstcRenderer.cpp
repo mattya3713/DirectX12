@@ -59,7 +59,7 @@ MyComPtr<ID3D12Resource> MstcRenderer::CreateWhiteTexture()
 	MyAssert::IsFailed(
 		_T("MstcRenderer: テクスチャリソースを白で塗りつぶし"),
 		&WriteCpuTexture2D, buffer.Get(), data.data(), ROW_PITCH,
-		static_cast<UINT>(data.size()));
+		static_cast<UINT>(data.size()), nullptr);
 
 	return buffer;
 }

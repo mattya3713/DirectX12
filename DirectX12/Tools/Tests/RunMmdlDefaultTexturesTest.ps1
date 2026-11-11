@@ -36,6 +36,7 @@ constexpr int D3D12_MEMORY_POOL_L0=3, D3D12_HEAP_FLAG_NONE=0, D3D12_RESOURCE_STA
 constexpr size_t PMDTexWide = 4;
 struct CD3DX12_RESOURCE_DESC { UINT width, height; static CD3DX12_RESOURCE_DESC Tex2D(int, UINT w, UINT h) { return {w, h}; } };
 struct CD3DX12_HEAP_PROPERTIES { CD3DX12_HEAP_PROPERTIES(int, int) {} };
+struct D3D12_BOX;
 struct D3D12_RANGE { std::size_t Begin, End; };
 int live = 0;
 int activeMaps = 0;
@@ -68,7 +69,7 @@ struct ID3D12Resource {
         mapped = false;
         --activeMaps;
     }
-    HRESULT WriteToSubresource(int, void*, const void* data, UINT pitch, UINT size) {
+    HRESULT WriteToSubresource(int, const D3D12_BOX*, const void* data, UINT pitch, UINT size) {
         if (failWrite) return -1;
         if (!mapped || pitch != width * 4 || size != pitch * height) return -1;
         const auto* bytes = static_cast<const unsigned char*>(data); pixels.assign(bytes, bytes + pitch * height); return 0;

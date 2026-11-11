@@ -7,6 +7,7 @@
 #include "d3dx12.h"
 
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
+#include "10_Ggraphic/30_Asset/Texture/CpuTextureWrite.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace {
@@ -41,9 +42,8 @@ namespace {
 	{
 		D3D12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Tex2D(
 			DXGI_FORMAT_R8G8B8A8_UNORM, ATLAS_W, ATLAS_H, 1, 1);
-		// D3D12はUPLOADヒープにテクスチャを置けない(バッファのみ)ため、CPUから直接
-		// WriteToSubresource()できるCUSTOMヒープ(WRITE_BACK/L0)で作る
-		// (グリフを随時書き足す用途のため、ステージング経由ではなく常時CPU書き込み可能にしておく).
+		// グリフをCPUから書き足せるようにCOMMONで作る.
+		// 描画時は読み取り状態へ暗黙に移り、実行が終わるとCOMMONに戻る.
 		D3D12_HEAP_PROPERTIES heap = CD3DX12_HEAP_PROPERTIES(
 			D3D12_CPU_PAGE_PROPERTY_WRITE_BACK, D3D12_MEMORY_POOL_L0);
 		MyComPtr<ID3D12Resource> page{};
@@ -51,9 +51,27 @@ namespace {
 			_T("フォントアトラステクスチャの作成"),
 			&ID3D12Device::CreateCommittedResource, pDx12->GetDevice(),
 			&heap, D3D12_HEAP_FLAG_NONE, &desc,
-			D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+			D3D12_RESOURCE_STATE_COMMON, nullptr,
 			IID_PPV_ARGS(page.ReleaseAndGetAddressOf()));
 		return page;
+	}
+
+	/**********************************************************
+	* @brief     : 描画済みフレームの参照が終わってからグリフを書き込む.
+	* @param[in] : Dx12   描画基盤.
+	* @param[out]: Page   書き込み先のアトラス.
+	* @param[in] : Region グリフの配置範囲.
+	* @param[in] : Pixels グリフのRGBA画素.
+	* @return    : bool 書き込めたか.
+	**********************************************************/
+	bool WriteAtlasGlyph(DirectX12& Dx12, ID3D12Resource& Page, const D3D12_BOX& Region,
+		const std::vector<UINT32>& Pixels)
+	{
+		// 直前の描画が完了済みなら、続けて書き込むグリフでは待たない.
+		Dx12.WaitForSubmittedGraphics();
+		const UINT row_pitch = (Region.right - Region.left) * static_cast<UINT>(sizeof(UINT32));
+		const UINT slice_pitch = static_cast<UINT>(Pixels.size() * sizeof(UINT32));
+		return SUCCEEDED(WriteCpuTexture2D(&Page, Pixels.data(), row_pitch, slice_pitch, &Region));
 	}
 
 	std::map<int, FontLoader::FontCache>& Caches()
@@ -153,6 +171,8 @@ const FontLoader::Glyph* FontLoader::GetGlyph(int FontId, wchar_t Char)
 		return &found->second;
 	}
 
+	if (!p_dx12 || !p_dx12->GetDevice()) { return nullptr; }
+
 	// フォントのグリフ情報を取得する.
 	HDC dc = CreateCompatibleDC(nullptr);
 	if (!dc) { return nullptr; }
@@ -223,8 +243,11 @@ const FontLoader::Glyph* FontLoader::GetGlyph(int FontId, wchar_t Char)
 
 				D3D12_BOX dst_box{ p_cache->CursorX, p_cache->CursorY, 0,
 					p_cache->CursorX + w, p_cache->CursorY + h, 1 };
-				p_cache->AtlasPages[static_cast<size_t>(page_index)]->WriteToSubresource(0, &dst_box,
-					rgba.data(), w * sizeof(UINT32), static_cast<UINT>(rgba.size() * sizeof(UINT32)));
+				ID3D12Resource& page = *p_cache->AtlasPages[static_cast<size_t>(page_index)];
+				if (!WriteAtlasGlyph(*p_dx12, page, dst_box, rgba))
+				{
+					return nullptr;
+				}
 
 				glyph.U0 = static_cast<float>(p_cache->CursorX) / ATLAS_W;
 				glyph.V0 = static_cast<float>(p_cache->CursorY) / ATLAS_H;
