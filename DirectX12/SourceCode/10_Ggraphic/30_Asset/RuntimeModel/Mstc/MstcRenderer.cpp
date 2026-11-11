@@ -5,6 +5,7 @@
 
 #include "d3dx12.h"
 #include "10_Device/DirectX/DirectX12.h"
+#include "10_Ggraphic/30_Asset/Texture/CpuTextureWrite.h"
 
 // 初期化.
 MstcRenderer::MstcRenderer(DirectX12& Dx12)
@@ -49,7 +50,7 @@ MyComPtr<ID3D12Resource> MstcRenderer::CreateWhiteTexture()
 		_T("MstcRenderer: 白テクスチャの作成"),
 		&ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(),
 		&heap_prop, D3D12_HEAP_FLAG_NONE, &resource_desc,
-		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, nullptr,
+		D3D12_RESOURCE_STATE_COMMON, nullptr,
 		IID_PPV_ARGS(buffer.ReleaseAndGetAddressOf()));
 
 	std::array<unsigned char, ROW_PITCH * TEXTURE_SIZE> data{};
@@ -57,10 +58,7 @@ MyComPtr<ID3D12Resource> MstcRenderer::CreateWhiteTexture()
 
 	MyAssert::IsFailed(
 		_T("MstcRenderer: テクスチャリソースを白で塗りつぶし"),
-		&ID3D12Resource::WriteToSubresource, buffer.Get(),
-		0, nullptr,
-		static_cast<void*>(data.data()),
-		ROW_PITCH,
+		&WriteCpuTexture2D, buffer.Get(), data.data(), ROW_PITCH,
 		static_cast<UINT>(data.size()));
 
 	return buffer;

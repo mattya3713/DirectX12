@@ -7,6 +7,7 @@
 
 #include "d3dx12.h"
 #include "10_Device/DirectX/DirectX12.h"
+#include "10_Ggraphic/30_Asset/Texture/CpuTextureWrite.h"
 
 namespace {
 	// 中間ターゲットの解像度倍率(バックバッファの半分. Bloomは低解像度で十分).
@@ -113,17 +114,9 @@ MyComPtr<ID3D12Resource> PostProcessPipeline::CreateWhiteTexture()
 	data.fill(0xff);
 
 	// CPUで書き込み、最初のシェーダー参照でCOMMONから暗黙に遷移する.
-	const D3D12_RANGE read_range{ 0, 0 };
-	MyAssert::IsFailed(_T("PostProcess: 白テクスチャのマップ"),
-		&ID3D12Resource::Map, buffer.Get(), 0, &read_range, nullptr);
-
-	const HRESULT write_result = buffer->WriteToSubresource(0, nullptr, data.data(),
-		tex_size * 4, static_cast<UINT>(data.size()));
-	buffer->Unmap(0, nullptr);
-	if (FAILED(write_result)) {
-		throw std::runtime_error(MyAssert::FormatErrorMessage(
-			_T("PostProcess: テクスチャを白で塗りつぶし"), write_result));
-	}
+	MyAssert::IsFailed(_T("PostProcess: テクスチャを白で塗りつぶし"),
+		&WriteCpuTexture2D, buffer.Get(), data.data(), tex_size * 4,
+		static_cast<UINT>(data.size()));
 
 	return buffer;
 }

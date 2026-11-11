@@ -5,6 +5,7 @@
 #include <algorithm>
 #include "d3dx12.h"
 #include "10_Device/DirectX/DirectX12.h"
+#include "10_Ggraphic/30_Asset/Texture/CpuTextureWrite.h"
 
 constexpr size_t PMDTexWide = 4;
 
@@ -216,7 +217,7 @@ MyComPtr<ID3D12Resource> MmdlRenderer::CreateDefaultTexture(size_t Width, size_t
 		&TexHeapProp,
 		D3D12_HEAP_FLAG_NONE,
 		&ResourceDesc,
-		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+		D3D12_RESOURCE_STATE_COMMON,
 		nullptr,
 		IID_PPV_ARGS(Buffer.ReleaseAndGetAddressOf())
 	);
@@ -242,11 +243,8 @@ MyComPtr<ID3D12Resource> MmdlRenderer::CreateAlphaTexture()
 
 	MyAssert::IsFailed(
 		_T("テクスチャリソースを透明白で塗りつぶし"),
-		&ID3D12Resource::WriteToSubresource, TransparentBuff.Get(),
-		0, nullptr,
-		static_cast<void*>(data.data()),
-		static_cast<UINT>(PMDTexWide) * 4,
-		static_cast<UINT>(data.size()));
+		&WriteCpuTexture2D, TransparentBuff.Get(), data.data(),
+		static_cast<UINT>(PMDTexWide) * 4, static_cast<UINT>(data.size()));
 
 	return TransparentBuff;
 }
@@ -263,11 +261,8 @@ MyComPtr<ID3D12Resource> MmdlRenderer::CreateWhiteTexture()
 
 	MyAssert::IsFailed(
 		_T("テクスチャリソースを白で塗りつぶし"),
-		&ID3D12Resource::WriteToSubresource, WhiteBuff.Get(),
-		0, nullptr,
-		static_cast<void*>(data.data()),
-		4 * 4,
-		static_cast<UINT>(data.size()));
+		&WriteCpuTexture2D, WhiteBuff.Get(), data.data(),
+		static_cast<UINT>(PMDTexWide) * 4, static_cast<UINT>(data.size()));
 
 	return WhiteBuff;
 }
@@ -284,11 +279,8 @@ MyComPtr<ID3D12Resource> MmdlRenderer::CreateBlackTexture()
 
 	MyAssert::IsFailed(
 		_T("テクスチャリソースを黒で塗りつぶし"),
-		&ID3D12Resource::WriteToSubresource, BlackBuff.Get(),
-		0, nullptr,
-		static_cast<void*>(data.data()), 
-		4 * 4, 
-		static_cast<UINT>(data.size()));
+		&WriteCpuTexture2D, BlackBuff.Get(), data.data(),
+		static_cast<UINT>(PMDTexWide) * 4, static_cast<UINT>(data.size()));
 
 	return BlackBuff;
 }
@@ -310,11 +302,8 @@ MyComPtr<ID3D12Resource> MmdlRenderer::CreateGrayGradationTexture()
 
 	MyAssert::IsFailed(
 		_T("テクスチャリソースに白<->黒グラデーションを書き込む"),
-		&ID3D12Resource::WriteToSubresource, GradBuff.Get(),
-		0, nullptr,
-		static_cast<void*>(data.data()),
-		4 * 4,
-		static_cast<UINT>(data.size()));
+		&WriteCpuTexture2D, GradBuff.Get(), data.data(),
+		4 * 4, static_cast<UINT>(data.size() * sizeof(data[0])));
 
 	return GradBuff;
 }

@@ -7,11 +7,16 @@ if ($begin -lt 0 -or $end -le $begin) { throw 'White texture function not found'
 $shaderBegin = $source.IndexOf('HRESULT MstcRenderer::CompileShaderFromFile(')
 $shaderEnd = $source.IndexOf('HRESULT MstcRenderer::LoadCompiledShader(', $shaderBegin)
 if ($shaderBegin -lt 0 -or $shaderEnd -le $shaderBegin) { throw 'Shader compile function not found' }
+$uploadHeader = Get-Content -Raw (Join-Path $project 'SourceCode\10_Ggraphic\30_Asset\Texture\CpuTextureWrite.h')
+$uploadStart = $uploadHeader.IndexOf('inline HRESULT WriteCpuTexture2D(')
+if ($uploadStart -lt 0) { throw 'CPU texture write function not found' }
+$upload = $uploadHeader.Substring($uploadStart)
 $comPtr = (Join-Path $project 'SourceCode\99_Utility\ComPtr\ComPtr.h').Replace('\', '/')
 $prefix = @'
 #include <algorithm>
 #include <array>
 #include <stdexcept>
+#include <functional>
 #include <cstddef>
 #include <string>
 using UINT = unsigned int;
@@ -26,10 +31,12 @@ using LPCSTR = const char*;
 #define D3DCOMPILE_SKIP_OPTIMIZATION 2
 #include "COM_PTR_PATH"
 constexpr int DXGI_FORMAT_R8G8B8A8_UNORM=1, D3D12_CPU_PAGE_PROPERTY_WRITE_BACK=2;
-constexpr int D3D12_MEMORY_POOL_L0=3, D3D12_HEAP_FLAG_NONE=0, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE=4;
+constexpr int D3D12_MEMORY_POOL_L0=3, D3D12_HEAP_FLAG_NONE=0, D3D12_RESOURCE_STATE_COMMON=0;
 struct CD3DX12_RESOURCE_DESC { static CD3DX12_RESOURCE_DESC Tex2D(int, UINT, UINT) { return {}; } };
 struct CD3DX12_HEAP_PROPERTIES { CD3DX12_HEAP_PROPERTIES(int, int) {} };
+struct D3D12_RANGE { std::size_t Begin, End; };
 int live = 0;
+int activeMaps = 0;
 bool failWrite = false;
 int liveBlobs = 0;
 bool failShader = false;
@@ -48,15 +55,27 @@ struct ID3D12Resource {
     ID3D12Resource() { ++live; }
     void AddRef() { ++refs; }
     void Release() { if (--refs == 0) { --live; delete this; } }
+    bool mapped = false;
+    HRESULT Map(UINT, const D3D12_RANGE*, void**) {
+        mapped = true;
+        ++activeMaps;
+        return 0;
+    }
+    void Unmap(UINT, const D3D12_RANGE*) {
+        if (!mapped) throw std::logic_error("invalid Unmap");
+        mapped = false;
+        --activeMaps;
+    }
     HRESULT WriteToSubresource(int, void*, const void* data, UINT rowPitch, UINT depthPitch) {
-        if (rowPitch != 16 || depthPitch != 64) return -1;
+        if (!mapped || rowPitch != 16 || depthPitch != 64) return -1;
         const auto* bytes = static_cast<const unsigned char*>(data);
         if (!std::all_of(bytes, bytes + depthPitch, [](unsigned char value) { return value == 0xff; })) return -1;
         return failWrite ? -1 : 0;
     }
 };
 struct ID3D12Device {
-    HRESULT CreateCommittedResource(const CD3DX12_HEAP_PROPERTIES*, int, const CD3DX12_RESOURCE_DESC*, int, void*, ID3D12Resource** out) {
+    HRESULT CreateCommittedResource(const CD3DX12_HEAP_PROPERTIES*, int, const CD3DX12_RESOURCE_DESC*, int state, void*, ID3D12Resource** out) {
+        if (state != D3D12_RESOURCE_STATE_COMMON) return -1;
         *out = new ID3D12Resource(); return 0;
     }
 };
@@ -69,7 +88,7 @@ struct MyAssert {
     }
     template<class Method, class Object, class... Args>
     static void IsFailed(const char*, Method method, Object* object, Args... args) {
-        if ((object->*method)(args...) != 0) throw std::runtime_error("failed");
+        if (std::invoke(method, object, args...) != 0) throw std::runtime_error("failed");
     }
 };
 class MstcRenderer { public: DX m_Dx12; MyComPtr<ID3D12Resource> CreateWhiteTexture(); HRESULT CompileShaderFromFile(const std::wstring&, LPCSTR, LPCSTR, ID3DBlob**); };
@@ -78,10 +97,10 @@ $test = @'
 int main() {
     MstcRenderer renderer;
     { auto texture = renderer.CreateWhiteTexture(); if (live != 1 || texture->refs != 1) return 1; }
-    if (live != 0) return 2;
+    if (live != 0 || activeMaps != 0) return 2;
     failWrite = true;
     try { auto texture = renderer.CreateWhiteTexture(); return 3; } catch (const std::runtime_error&) {}
-    if (live != 0) return 4;
+    if (live != 0 || activeMaps != 0) return 4;
     ID3DBlob* compiled = nullptr;
     renderer.CompileShaderFromFile(L"test", "VS", "vs_5_0", &compiled);
     if (liveBlobs != 0) return 5;
@@ -92,7 +111,7 @@ int main() {
 '@
 $temp = Join-Path $env:TEMP ('senzan-mstc-white-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp | Out-Null
-[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $source.Substring($shaderBegin, $shaderEnd - $shaderBegin) + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
+[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $upload + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $source.Substring($shaderBegin, $shaderEnd - $shaderBegin) + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vcvars = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC\Auxiliary\Build\vcvars64.bat' | Select-Object -First 1
 if (!$vcvars) { throw 'Visual C++ tools not found' }

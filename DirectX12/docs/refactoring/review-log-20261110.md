@@ -162,3 +162,8 @@
 
 - 白テクスチャをCOMMONで作成し、Mapして全画素を書いた後にUnmapする。従来はシェーダー読み取り状態でMapを経由せずに書いており、D3D12のCPU書き込み手順と食い違っていた。最初のシェーダー参照にはCOMMONからの暗黙の遷移を使う。 [WriteToSubresource](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nf-d3d12-id3d12resource-writetosubresource) [状態の暗黙遷移](https://learn.microsoft.com/en-us/windows/win32/direct3d12/using-resource-barriers-to-synchronize-resource-states-in-direct3d-12#implicit-state-transitions)
 - Debug／Releaseで白テクスチャのマップ失敗、書き込み失敗、SRVのフレーム別配置を既存テストで確認。WARPの実際のD3D12デバイスから全画素を読み戻し、デバッグレイヤーの出力は0件。隔離先ではPostBuildEventを外したDebug／Releaseのリンクが成功。ゲームの描画と実機GPUでの見た目は未検証。
+
+## モデル描画の代替テクスチャ
+
+- MMdlとMstcの代替テクスチャも、COMMON状態で作成し、ポストプロセスと同じ処理でMap、書き込み、Unmapする。MMdlのグラデーションでは画像全体のバイト数を渡す。テクスチャの寸法・画素・ヒープ種別は従来どおり。
+- 既存の3つのテクスチャテストがDebug／Releaseで成功。WARPの実際のD3D12デバイスでモデル用5枚の全画素を読み戻し、デバッグレイヤーのメッセージは0件。実機GPUでのサンプリングとゲーム画面は未確認。

@@ -154,6 +154,7 @@
 	<ClInclude Include="SourceCode\10_Ggraphic\30_Asset\RuntimeModel\MMdl\MMdlMesh.h" />
 	<ClInclude Include="SourceCode\10_Ggraphic\30_Asset\RuntimeModel\MMdl\MMdlResource.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\Texture\CpuTextureData.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\Texture\CpuTextureWrite.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\RuntimeModel\MMdl\MMdlSkeletonData.h" />
     <ClInclude Include="SourceCode\99_Utility\DirectXMath\DirectXMathExpansion.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\30_Asset\Parser\ModelData.h" />

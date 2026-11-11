@@ -7,11 +7,16 @@ if ($begin -lt 0 -or $end -le $begin) { throw 'Default texture methods not found
 $shaderBegin = $source.IndexOf('HRESULT PostProcessPipeline::CompileShaderFromFile(')
 $shaderEnd = $source.IndexOf('HRESULT PostProcessPipeline::LoadCompiledShader(', $shaderBegin)
 if ($shaderBegin -lt 0 -or $shaderEnd -le $shaderBegin) { throw 'Shader compilation method not found' }
+$uploadHeader = Get-Content -Raw (Join-Path $project 'SourceCode\10_Ggraphic\30_Asset\Texture\CpuTextureWrite.h')
+$uploadStart = $uploadHeader.IndexOf('inline HRESULT WriteCpuTexture2D(')
+if ($uploadStart -lt 0) { throw 'CPU texture write function not found' }
+$upload = $uploadHeader.Substring($uploadStart)
 $comPtr = (Join-Path $project 'SourceCode\99_Utility\ComPtr\ComPtr.h').Replace('\', '/')
 $prefix = @'
 #include <array>
 #include <vector>
 #include <stdexcept>
+#include <functional>
 #include <cstddef>
 #include <string>
 using UINT = unsigned int;
@@ -79,7 +84,6 @@ struct ID3D12Device {
 struct DeviceRef { ID3D12Device* ptr; ID3D12Device* Get() const { return ptr; } };
 struct DX { ID3D12Device device; DeviceRef GetDevice() { return { &device }; } };
 struct MyAssert {
-    static std::string FormatErrorMessage(const char* message, HRESULT) { return message; }
     static void ErrorBlob(HRESULT result, ID3DBlob* errors) {
         if (!FAILED(result)) return;
         if (errors) errors->Release();
@@ -87,7 +91,7 @@ struct MyAssert {
     }
     template<class Method, class Object, class... Args>
     static void IsFailed(const char*, Method method, Object* object, Args... args) {
-        if ((object->*method)(args...) != 0) throw std::runtime_error("failed");
+        if (std::invoke(method, object, args...) != 0) throw std::runtime_error("failed");
     }
 };
 class PostProcessPipeline { public: DX* m_pDx12; MyComPtr<ID3D12Resource> CreateWhiteTexture(); HRESULT CompileShaderFromFile(const std::wstring&, LPCSTR, LPCSTR, ID3DBlob**); };
@@ -119,7 +123,7 @@ int main() {
 '@
 $temp = Join-Path $env:TEMP ('senzan-postprocess-textures-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp | Out-Null
-[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $source.Substring($shaderBegin, $shaderEnd - $shaderBegin) + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
+[IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), ($prefix + "`r`n" + $upload + "`r`n" + $source.Substring($begin, $end - $begin) + "`r`n" + $source.Substring($shaderBegin, $shaderEnd - $shaderBegin) + "`r`n" + $test), [Text.UTF8Encoding]::new($true))
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vcvars = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC\Auxiliary\Build\vcvars64.bat' | Select-Object -First 1
 if (!$vcvars) { throw 'Visual C++ tools not found' }
