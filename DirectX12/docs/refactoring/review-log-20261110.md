@@ -326,3 +326,8 @@
 
 - 書き込みに失敗すると完成ファイルと同じ名前で部分CSVが残ることを再現。書き込みまたはクローズに失敗した場合は閉じた出力を削除し、削除も失敗した場合はログで区別する。記録本体は再保存に使えるよう保持する。
 - 実ファイルで書き込みとクローズの失敗をそれぞれ注入し、部分CSVの削除、記録保持、再試行時の完全なCSVを確認した。既存PlaytestRecorderCsvTestと隔離コンパイルもDebug／Release相当で成功。実ディスクでの障害、削除失敗、ゲーム内の録画操作、全体リンクは未確認。
+
+## デバッグブリッジの接続待ち終了
+
+- 接続待ち中の停止ではCancelIoExの直後にOVERLAPPEDとイベントを解放していた。キャンセルを要求した後、GetOverlappedResultで完了を待ってから解放する。イベント作成に失敗した場合もパイプを閉じ、停止状態を公開する。 [CancelIoEx](https://learn.microsoft.com/windows/win32/api/ioapiset/nf-ioapiset-cancelioex) [GetOverlappedResult](https://learn.microsoft.com/windows/win32/api/ioapiset/nf-ioapiset-getoverlappedresult)
+- 接続待ちまで進めてからクライアントなしで停止する回帰条件を追加。実Named PipeのDebugテストで停止・再起動と既存のpingを確認。Debug／Releaseの隔離コンパイルに成功。Releaseでは通信処理はビルド対象外。クライアントが接続したまま応答を読まない場合の終了、イベント生成失敗の実測、ゲーム全体のリンクは未確認。

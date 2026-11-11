@@ -281,39 +281,49 @@ void DebugBridgeServer::ThreadMain(std::wstring PipeName)
 		return;
 	}
 
-	OVERLAPPED connect_overlapped{};
-	connect_overlapped.hEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+	const HANDLE connect_event{ CreateEventW(nullptr, TRUE, FALSE, nullptr) };
+	if (!connect_event)
+	{
+		CloseHandle(pipe);
+		m_Running = false;
+		return;
+	}
 
 	while (!m_Shutdown)
 	{
-		BOOL connected{ ConnectNamedPipe(pipe, &connect_overlapped) };
-		if (!connected)
+		OVERLAPPED connect_overlapped{};
+		connect_overlapped.hEvent = connect_event;
+		ResetEvent(connect_event);
+		if (!ConnectNamedPipe(pipe, &connect_overlapped))
 		{
 			const DWORD error{ GetLastError() };
-			if (error == ERROR_PIPE_CONNECTED)
+			if (error == ERROR_IO_PENDING)
 			{
-				// 接続待ち開始前にClientが繋がっていた場合もそのまま処理へ進む.
-			}
-			else if (error == ERROR_IO_PENDING)
-			{
-				bool signalled{ false };
-				while (!m_Shutdown)
+				DWORD wait_result{ WAIT_TIMEOUT };
+				while (!m_Shutdown && wait_result == WAIT_TIMEOUT)
 				{
-					if (WaitForSingleObject(connect_overlapped.hEvent, 100) == WAIT_OBJECT_0) { signalled = true; break; }
+					wait_result = WaitForSingleObject(connect_event, 100);
 				}
-				if (m_Shutdown) { CancelIoEx(pipe, &connect_overlapped); break; }
-				DWORD bytes{ 0 };
-				if (!signalled || !GetOverlappedResult(pipe, &connect_overlapped, &bytes, FALSE)) { continue; }
-				connected = TRUE;
+
+				DWORD bytes{};
+				if (m_Shutdown || wait_result != WAIT_OBJECT_0)
+				{
+					// キャンセル要求の後も、接続処理が完了するまでOVERLAPPEDを保持する.
+					CancelIoEx(pipe, &connect_overlapped);
+					GetOverlappedResult(pipe, &connect_overlapped, &bytes, TRUE);
+					break;
+				}
+				if (!GetOverlappedResult(pipe, &connect_overlapped, &bytes, FALSE)) { continue; }
 			}
-			else
+			else if (error != ERROR_PIPE_CONNECTED)
 			{
 				Sleep(50);
 				continue;
 			}
+			// 接続待ちより先にClientが繋がった場合も処理へ進む.
 		}
 
-		if (m_Shutdown) { CancelIoEx(pipe, &connect_overlapped); break; }
+		if (m_Shutdown) { break; }
 
 		// 行単位で要求を受け取り、応答を返す.
 		std::string buffer{};
@@ -382,8 +392,9 @@ void DebugBridgeServer::ThreadMain(std::wstring PipeName)
 		m_ForceDisconnect = false;
 	}
 
-	CloseHandle(connect_overlapped.hEvent);
+	CloseHandle(connect_event);
 	CloseHandle(pipe);
+	m_Running = false;
 }
 
 #endif // _DEBUG

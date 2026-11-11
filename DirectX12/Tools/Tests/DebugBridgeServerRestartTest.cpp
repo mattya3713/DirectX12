@@ -21,6 +21,15 @@ int main()
         });
         const std::wstring pipe{ L"\\\\.\\pipe\\senzan_restart_test_" + std::to_wstring(GetCurrentProcessId()) };
         if (!server.Start(pipe)) { return 1; }
+
+        // 接続待ちが始まったパイプを、クライアントなしで停止する.
+        bool listening{};
+        for (int wait{ 0 }; wait < 200 && !listening; ++wait)
+        {
+            listening = WaitNamedPipeW(pipe.c_str(), NMPWAIT_NOWAIT) != FALSE;
+            if (!listening) { std::this_thread::sleep_for(std::chrono::milliseconds{ 10 }); }
+        }
+        if (!listening) { return 6; }
         server.Stop();
         if (!server.Start(pipe)) { return 2; }
         if (!server.GetRegistry().Contains("custom")) { return 5; }
