@@ -145,7 +145,6 @@ void MstcActor::CreateResources()
 
 	// マテリアルがない場合は初期値を使う.
 	RuntimeFormat::MmatData material{};
-	bool use_normal_map = false;
 	if (!mstc.MaterialPath.empty())
 	{
 		// 共有mmatを優先し、なければMSTCと同じフォルダを探す.
@@ -157,8 +156,8 @@ void MstcActor::CreateResources()
 		{
 			RuntimeFormatIO::ReadMmat(local_material_path, material);
 		}
-		use_normal_map = !material.NormalMapTexturePath.empty();
 	}
+	const bool use_normal_map = !material.NormalMapTexturePath.empty();
 
 	// フレームごとに変換行列の書き込み先を分ける.
 	{
@@ -255,7 +254,7 @@ void MstcActor::CreateResources()
 		p_device->CreateShaderResourceView(m_pBaseTexture.Get(), &srv_desc, current_cpu_handle);
 		current_cpu_handle.Offset(m_CbvSrvUavDescriptorSize);
 
-		m_pNormalMapTexture = LoadTexture(use_normal_map ? material.NormalMapTexturePath : std::string());
+		m_pNormalMapTexture = LoadTexture(material.NormalMapTexturePath);
 		srv_desc.Format              = m_pNormalMapTexture->GetDesc().Format;
 		srv_desc.Texture2D.MipLevels = m_pNormalMapTexture->GetDesc().MipLevels;
 		p_device->CreateShaderResourceView(m_pNormalMapTexture.Get(), &srv_desc, current_cpu_handle);
@@ -268,8 +267,10 @@ MyComPtr<ID3D12Resource> MstcActor::LoadTexture(const std::string& Path)
 	if (Path.empty()) { return m_Renderer.GetWhiteTex(); }
 
 	MyComPtr<ID3D12Resource> texture = m_Dx12.GetTextureByPath(Path.c_str());
+	if (texture) { return texture; }
+
 	// 読み込み失敗時(ファイル欠損等)も白テクスチャへフォールバックする.
-	return texture ? texture : m_Renderer.GetWhiteTex();
+	return m_Renderer.GetWhiteTex();
 }
 
 // ワールド座標の三角形を追加する.
