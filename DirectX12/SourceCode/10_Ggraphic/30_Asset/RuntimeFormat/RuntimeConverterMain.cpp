@@ -130,7 +130,8 @@ namespace {
 		* @param[out]: Error     作成に失敗した理由.
 		**********************************************************/
 		ConversionWorkspace(const std::filesystem::path& Directory, std::error_code& Error)
-			: m_Path{}
+			: m_Path         {}
+			, m_RemoveOnExit { true }
 		{
 			const auto time = std::chrono::steady_clock::now().time_since_epoch().count();
 			auto candidate = Directory / (".runtime-converter-" + std::to_string(GetCurrentProcessId()) +
@@ -147,7 +148,7 @@ namespace {
 
 		~ConversionWorkspace() noexcept
 		{
-			if (m_Path.empty()) { return; }
+			if (!m_RemoveOnExit || m_Path.empty()) { return; }
 			std::error_code error{};
 			std::filesystem::remove_all(m_Path, error);
 		}
@@ -155,49 +156,52 @@ namespace {
 		ConversionWorkspace(const ConversionWorkspace&) = delete;
 		ConversionWorkspace& operator=(const ConversionWorkspace&) = delete;
 
+		// 復元できなかった出力を作業先に残す.
+		void KeepFiles() noexcept { m_RemoveOnExit = false; }
+
 		// 変換の作業先を取得する.
 		const std::filesystem::path& GetPath() const noexcept { return m_Path; }
 
 	private:
-		std::filesystem::path m_Path; // この変換だけが使う作業ディレクトリ.
+		std::filesystem::path m_Path;         // この変換だけが使う作業ディレクトリ.
+		bool                  m_RemoveOnExit; // 終了時に作業ディレクトリを削除するか.
 	};
 
-	// 変換結果をランタイム形式ごとの出力先へ移動する.
-	bool MoveFilesWithExtension(const std::filesystem::path& SourceDirectory,
-		const std::filesystem::path& DestinationDirectory, const std::string& Extension)
+	// 出力先の変更と、失敗時に戻すための退避先.
+	struct OutputChange
 	{
-		std::error_code error;
-		std::filesystem::create_directories(DestinationDirectory, error);
-		if (error)
-		{
-			return false;
-		}
-		std::filesystem::directory_iterator it{ SourceDirectory, error };
-		if (error) { return false; }
+		std::filesystem::path Source;      // 新しいファイル. 空なら旧ファイルの削除.
+		std::filesystem::path Destination; // 出力先.
+		std::filesystem::path Backup;      // 置き換える既存ファイルの退避先.
+		bool BackedUp;                     // 既存ファイルを退避したか.
+		bool Published;                    // 新しいファイルを配置したか.
+	};
+
+	// 今回生成したファイルと、その出力先を集める.
+	bool CollectGeneratedFiles(const std::filesystem::path& Workspace,
+		const std::filesystem::path& MaterialDirectory, const std::filesystem::path& SkinDirectory,
+		const std::filesystem::path& ClipDirectory, std::vector<OutputChange>& OutChanges)
+	{
+		std::error_code error{};
+		std::filesystem::directory_iterator it{ Workspace, error };
 		const std::filesystem::directory_iterator end{};
-		for (; it != end; it.increment(error))
+		for (; !error && it != end; it.increment(error))
 		{
-			const auto& entry = *it;
-			const bool is_file = entry.is_regular_file(error);
+			if (!it->is_regular_file(error)) { continue; }
+
+			const auto extension{ it->path().extension() };
+			const std::filesystem::path* p_directory{};
+			if (extension == ".mmat") { p_directory = &MaterialDirectory; }
+			else if (extension == ".mskn") { p_directory = &SkinDirectory; }
+			else if (extension == ".mclp") { p_directory = &ClipDirectory; }
+			else { continue; }
+
+			auto destination = *p_directory / it->path().filename();
+			if (extension == ".mmat" && std::filesystem::is_regular_file(destination, error)) { continue; }
+			if (error == std::errc::no_such_file_or_directory) { error.clear(); }
 			if (error) { return false; }
-			if (!is_file || entry.path().extension().string() != Extension)
-			{
-				continue;
-			}
-			const std::filesystem::path destination = DestinationDirectory / entry.path().filename();
-			const bool destination_exists = std::filesystem::exists(destination, error);
-			if (error) { return false; }
-			if (destination_exists && Extension == ".mmat")
-			{
-				std::filesystem::remove(entry.path(), error);
-				if (error) { return false; }
-				continue;
-			}
-			std::filesystem::rename(entry.path(), destination, error);
-			if (error)
-			{
-				return false;
-			}
+
+			OutChanges.push_back({ it->path(), std::move(destination), {}, false, false });
 		}
 		return !error;
 	}
@@ -230,35 +234,75 @@ namespace {
 		return !error;
 	}
 
-	/**********************************************************
-	* @brief     : 今回生成したものを除き、出力先のクリップを削除する.
-	* @param[in] : Directory     削除対象の出力ディレクトリ.
-	* @param[in] : GeneratedClips 今回生成したクリップのパス.
-	* @return    : bool 削除できたか.
-	**********************************************************/
-	bool RemoveGeneratedClips(const std::filesystem::path& Directory,
-		const std::vector<std::filesystem::path>& GeneratedClips)
+	// 今回生成しなかった旧クリップを削除対象に加える.
+	bool CollectObsoleteClips(const std::filesystem::path& Directory, std::vector<OutputChange>& OutChanges)
 	{
-		std::error_code error;
-		if (!std::filesystem::is_directory(Directory, error)) { return !error; }
+		std::error_code error{};
 		std::filesystem::directory_iterator it{ Directory, error };
-		if (error) { return false; }
 		const std::filesystem::directory_iterator end{};
-		for (; it != end; it.increment(error))
+		for (; !error && it != end; it.increment(error))
 		{
-			const auto& entry = *it;
-			const bool is_file = entry.is_regular_file(error);
-			if (error) { return false; }
-			if (!is_file || entry.path().extension() != ".mclp") { continue; }
-			const auto filename = entry.path().filename();
-			const bool generated = std::any_of(GeneratedClips.begin(), GeneratedClips.end(),
-				[&filename](const auto& Path) { return Path.filename() == filename; });
-			if (generated) { continue; }
+			if (!it->is_regular_file(error) || it->path().extension() != ".mclp") { continue; }
 
-			std::filesystem::remove(entry.path(), error);
-			if (error) { return false; }
+			const auto& path = it->path();
+			const bool generated = std::any_of(OutChanges.begin(), OutChanges.end(),
+				[&path](const OutputChange& Change) { return Change.Destination == path; });
+			if (!generated) { OutChanges.push_back({ {}, path, {}, false, false }); }
 		}
 		return !error;
+	}
+
+	// 既存ファイルを退避し、出力の更新に失敗したら逆順に戻す.
+	bool PublishOutputChanges(ConversionWorkspace& Workspace, std::vector<OutputChange>& Changes)
+	{
+		std::error_code error{};
+		const auto backup_directory = Workspace.GetPath() / "backup";
+		if (!std::filesystem::create_directory(backup_directory, error)) { return false; }
+
+		// 出力の変更前に、退避が必要なパスを確定する.
+		for (auto& change : Changes)
+		{
+			const bool exists = std::filesystem::exists(change.Destination, error);
+			if (error) { return false; }
+			if (!exists) { continue; }
+			if (!std::filesystem::is_regular_file(change.Destination, error)) { return false; }
+
+			const auto backup_group = backup_directory / change.Destination.parent_path().filename();
+			std::filesystem::create_directories(backup_group, error);
+			if (error) { return false; }
+			change.Backup = backup_group / change.Destination.filename();
+		}
+
+		// 作業先も出力先も同じボリュームにある. 移動先の既存ファイルは上書きしない.
+		bool failed{ false };
+		for (auto& change : Changes)
+		{
+			if (!change.Backup.empty())
+			{
+				if (!MoveFileW(change.Destination.c_str(), change.Backup.c_str())) { failed = true; break; }
+				change.BackedUp = true;
+			}
+			if (!change.Source.empty())
+			{
+				if (!MoveFileW(change.Source.c_str(), change.Destination.c_str())) { failed = true; break; }
+				change.Published = true;
+			}
+		}
+		if (!failed) { return true; }
+
+		bool restored{ true };
+		for (auto it = Changes.rbegin(); it != Changes.rend(); ++it)
+		{
+			if (it->Published && !MoveFileW(it->Destination.c_str(), it->Source.c_str())) { restored = false; }
+			if (it->BackedUp && !MoveFileW(it->Backup.c_str(), it->Destination.c_str())) { restored = false; }
+		}
+		if (!restored)
+		{
+			// 復元できなかった退避ファイルをデストラクタで削除しない.
+			Workspace.KeepFiles();
+			std::wcerr << L"Error: some output files could not be restored. Backup: " << Workspace.GetPath().native() << L'\n';
+		}
+		return false;
 	}
 
 	// 指定した出力階層に存在する生成ファイルを標準出力へ列挙する.
@@ -326,54 +370,51 @@ namespace {
 				return PrintFailure("runtime output directories could not be created.");
 			}
 		}
-		const ConversionWorkspace workspace{ mmdl_directory, error };
-		if (error) { return PrintFailure("conversion workspace could not be created: " + error.message()); }
-
-		const std::filesystem::path& work_directory = workspace.GetPath();
-		// 既存の共有マテリアルを候補にし、変換結果は作業先へ書く.
-		if (!CopyMaterialsToConversionDirectory(mmat_directory, work_directory))
 		{
-			return PrintFailure("existing material candidates could not be prepared.");
-		}
+			ConversionWorkspace workspace{ mmdl_directory, error };
+			if (error) { return PrintFailure("conversion workspace could not be created: " + error.message()); }
 
-		bool failed = false;
-		const auto report_conversion = [&failed](const std::string& Input, const RuntimeConverter::ConversionResult& Result) {
-			for (const std::string& warning : Result.Warnings) { std::cerr << "Warning: " << warning << '\n'; }
-			if (!Result.Success)
+			const std::filesystem::path& work_directory = workspace.GetPath();
+			// 既存の共有マテリアルを候補にし、変換結果は作業先へ書く.
+			if (!CopyMaterialsToConversionDirectory(mmat_directory, work_directory))
 			{
-				std::cerr << "Error: " << Input << ": " << Result.Error << '\n';
-				failed = true;
-				return;
+				return PrintFailure("existing material candidates could not be prepared.");
 			}
-			std::cout << "Converted: " << Input << '\n';
-		};
 
-		for (const std::filesystem::path& input : x_files)
-		{
-			report_conversion(input.string(), RuntimeConverter::ConvertX(input, work_directory));
-		}
-		for (const PmxInput& pmx : pmx_inputs)
-		{
-			for (const std::filesystem::path& vmd : pmx.Motions)
+			bool failed = false;
+			const auto report_conversion = [&failed](const std::string& Input, const RuntimeConverter::ConversionResult& Result) {
+				for (const std::string& warning : Result.Warnings) { std::cerr << "Warning: " << warning << '\n'; }
+				if (!Result.Success)
+				{
+					std::cerr << "Error: " << Input << ": " << Result.Error << '\n';
+					failed = true;
+					return;
+				}
+				std::cout << "Converted: " << Input << '\n';
+			};
+
+			for (const std::filesystem::path& input : x_files)
 			{
-				report_conversion(pmx.Model.string() + " + " + vmd.string(),
-					RuntimeConverter::ConvertPmx(pmx.Model, vmd, work_directory));
+				report_conversion(input.string(), RuntimeConverter::ConvertX(input, work_directory));
 			}
-		}
-		if (failed) { return 1; }
+			for (const PmxInput& pmx : pmx_inputs)
+			{
+				for (const std::filesystem::path& vmd : pmx.Motions)
+				{
+					report_conversion(pmx.Model.string() + " + " + vmd.string(),
+						RuntimeConverter::ConvertPmx(pmx.Model, vmd, work_directory));
+				}
+			}
+			if (failed) { return 1; }
 
-		// 全入力の変換が済んでから既存の出力を更新する.
-		const auto generated_clips = FindFiles(work_directory, ".mclp", error);
-		if (error) { return PrintFailure(work_directory.string() + ": " + error.message()); }
-		if (!MoveFilesWithExtension(work_directory, mmat_directory, ".mmat") ||
-			!MoveFilesWithExtension(work_directory, mskin_directory, ".mskn") ||
-			!MoveFilesWithExtension(work_directory, mstc_directory, ".mclp"))
-		{
-			return PrintFailure("generated files could not be placed in mmdl.");
-		}
-		if (!RemoveGeneratedClips(mskin_directory, {}) || !RemoveGeneratedClips(mstc_directory, generated_clips))
-		{
-			return PrintFailure("old generated animation clips could not be removed.");
+			// 全入力の変換が済んでから、差し替えと旧クリップの削除をまとめて適用する.
+			std::vector<OutputChange> changes{};
+			if (!CollectGeneratedFiles(work_directory, mmat_directory, mskin_directory, mstc_directory, changes) ||
+				!CollectObsoleteClips(mskin_directory, changes) || !CollectObsoleteClips(mstc_directory, changes) ||
+				!PublishOutputChanges(workspace, changes))
+			{
+				return PrintFailure("generated files could not be placed in mmdl.");
+			}
 		}
 
 		std::cout << "Generated files:\n";

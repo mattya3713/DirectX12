@@ -30,7 +30,7 @@ AnimationSet motion { Animation { { root } AnimationKey { 2; 1; 0; 3; 1,2,3;; } 
     [IO.File]::WriteAllText((Join-Path $nested 'test.X'), $modelSource, $encoding)
 }
 
-foreach ($case in 'no-inputs', 'scan-error', 'invalid-x', 'valid-x') {
+foreach ($case in 'no-inputs', 'scan-error', 'invalid-x', 'locked-clip', 'locked-obsolete', 'valid-x') {
     $root = New-ConversionFixture $case
     $model = Join-Path $root 'Data\Model'
     $oldClip = Join-Path $model 'mmdl\mstc\old.mclp'
@@ -41,7 +41,7 @@ foreach ($case in 'no-inputs', 'scan-error', 'invalid-x', 'valid-x') {
 
     $modelOutput = Join-Path $model 'mmdl\mskin\test.mskn'
     $clipOutput = Join-Path $model 'mmdl\mstc\test__motion.mclp'
-    if ($case -in 'invalid-x', 'valid-x') {
+    if ($case -in 'invalid-x', 'locked-clip', 'locked-obsolete', 'valid-x') {
         [IO.Directory]::CreateDirectory((Split-Path $modelOutput)) | Out-Null
         [IO.File]::WriteAllText($modelOutput, 'previous model', $encoding)
         [IO.File]::WriteAllText($clipOutput, 'previous motion', $encoding)
@@ -50,13 +50,35 @@ foreach ($case in 'no-inputs', 'scan-error', 'invalid-x', 'valid-x') {
         [IO.File]::WriteAllText((Join-Path $model 'X\broken.x'), 'not an X model', $encoding)
     }
 
-    $output = & (Join-Path $root 'RuntimeConverter.exe') 2>&1 | Out-String
-    $exitCode = $LASTEXITCODE
+    if ($case -eq 'locked-obsolete') {
+        Copy-Item -LiteralPath (Join-Path $model 'X\nested\test.X') -Destination (Join-Path $model 'X\fresh.X')
+    }
+
+    $lock = if ($case -eq 'locked-clip') {
+        [IO.File]::Open($clipOutput, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    } elseif ($case -eq 'locked-obsolete') {
+        [IO.File]::Open($oldClip, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    }
+    try {
+        $output = & (Join-Path $root 'RuntimeConverter.exe') 2>&1 | Out-String
+        $exitCode = $LASTEXITCODE
+    } finally {
+        if ($lock) { $lock.Dispose() }
+    }
     if ($case -eq 'valid-x') {
         if ($exitCode -ne 0 -or (Test-Path -LiteralPath $oldClip) -or
             [IO.File]::ReadAllText($modelOutput, $encoding) -eq 'previous model' -or
             [IO.File]::ReadAllText($clipOutput, $encoding) -eq 'previous motion') {
             throw "Valid X conversion failed ($exitCode). $output"
+        }
+    } elseif ($case -in 'locked-clip', 'locked-obsolete') {
+        if ($exitCode -ne 1 -or $output -notmatch 'could not be placed' -or
+            (Test-Path -LiteralPath (Join-Path $model 'mmdl\mskin\fresh.mskn')) -or
+            (Test-Path -LiteralPath (Join-Path $model 'mmdl\mstc\fresh__motion.mclp')) -or
+            [IO.File]::ReadAllText($modelOutput, $encoding) -ne 'previous model' -or
+            [IO.File]::ReadAllText($clipOutput, $encoding) -ne 'previous motion' -or
+            [IO.File]::ReadAllText($oldClip, $encoding) -ne 'previous clip') {
+            throw "Publication failure changed existing assets ($exitCode). $output"
         }
     } elseif ($case -eq 'invalid-x') {
         if ($exitCode -ne 1 -or $output -notmatch 'broken\.x' -or
