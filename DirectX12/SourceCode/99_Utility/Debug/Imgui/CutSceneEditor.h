@@ -37,7 +37,7 @@ private:
 	// 現在のイベントをData/Json/CutScene/<名前>.jsonへ保存する.
 	bool SaveToFile() const;
 
-	// 指定名のJSONを読み込む.
+	// 指定名のJSONを読み込む. 失敗時は編集内容を保持する.
 	bool LoadFromFile(const std::string& Name);
 
 private:
@@ -45,5 +45,6 @@ private:
 	int           m_SelectedTrack; // 選択中トラック(-1=なし).
 	int           m_SelectedFrame; // 選択中キーフレーム(-1=なし).
 	std::string   m_LoadName;      // 読込用ファイル名入力.
+	const char*   m_pFileError;    // ファイル操作のエラーメッセージ.
 	bool          m_bOpen;         // 表示中か.
 };

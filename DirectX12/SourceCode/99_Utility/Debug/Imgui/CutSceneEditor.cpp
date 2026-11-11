@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
 #include <utility>
 
 #include "ImGuiManager.h"
@@ -42,6 +43,7 @@ CutSceneEditor::CutSceneEditor()
 	, m_SelectedTrack { -1 }
 	, m_SelectedFrame { -1 }
 	, m_LoadName      {}
+	, m_pFileError    { nullptr }
 	, m_bOpen         { false }
 {
 }
@@ -112,7 +114,7 @@ void CutSceneEditor::Draw()
 	// 保存/読込/プレビュー.
 	ImGui::Separator();
 	if (ImGui::Button(IMGUI_JP("保存"))) {
-		SaveToFile();
+		m_pFileError = SaveToFile() ? nullptr : IMGUI_JP("保存に失敗しました");
 	}
 	ImGui::SameLine();
 
@@ -124,7 +126,7 @@ void CutSceneEditor::Draw()
 	}
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("読込")) && !m_LoadName.empty()) {
-		LoadFromFile(m_LoadName);
+		m_pFileError = LoadFromFile(m_LoadName) ? nullptr : IMGUI_JP("読み込みに失敗しました");
 	}
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("プレビュー再生")) && !m_Event.Tracks.empty()) {
@@ -138,6 +140,9 @@ void CutSceneEditor::Draw()
 			p_player->Stop();
 		}
 	}
+
+	// ファイル操作の失敗を表示する.
+	if (m_pFileError) { ImGui::TextUnformatted(m_pFileError); }
 
 	ImGui::End();
 }
@@ -234,8 +239,9 @@ bool CutSceneEditor::SaveToFile() const
 {
 	if (m_Event.Name.empty()) { return false; }
 
-	std::error_code ec{};
-	std::filesystem::create_directories(JSON_DIR, ec);
+	std::error_code error{};
+	std::filesystem::create_directories(JSON_DIR, error);
+	if (error) { return false; }
 
 	const std::filesystem::path path = std::filesystem::path{ JSON_DIR } / (m_Event.Name + ".json");
 	return FileManager::JsonSave(path, CutSceneEventToJson(m_Event));
@@ -244,13 +250,17 @@ bool CutSceneEditor::SaveToFile() const
 // カットシーンを読み込む.
 bool CutSceneEditor::LoadFromFile(const std::string& Name)
 {
-	const nlohmann::json data = FileManager::JsonLoad(std::filesystem::path{ JSON_DIR } / (Name + ".json"));
-	CutSceneEvent event{};
-	if (!CutSceneEventFromJson(data, event)) { return false; }
+	std::ifstream file{ std::filesystem::path{ JSON_DIR } / (Name + ".json") };
+	if (!file) { return false; }
 
+	// 構文エラーは編集画面で扱い、読込に失敗した場合は編集内容を保持する.
+	const nlohmann::json data = nlohmann::json::parse(file, nullptr, false);
+	CutSceneEvent event{};
+	if (!data.is_object() || !CutSceneEventFromJson(data, event)) { return false; }
+
+	if (event.Name.empty()) { event.Name = Name; }
 	event.RecalculateDuration();
 	m_Event         = std::move(event);
-	if (m_Event.Name.empty()) { m_Event.Name = Name; }
 	m_SelectedTrack = -1;
 	m_SelectedFrame = -1;
 
