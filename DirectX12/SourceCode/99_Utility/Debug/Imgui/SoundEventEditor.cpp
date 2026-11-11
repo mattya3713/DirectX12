@@ -205,14 +205,13 @@ void SoundEventEditor::StopCombatEvent(const char* Name)
 	}
 }
 
-// 試聴/Combatからの再生(Cooldown・同時再生数上限判定込み).
+// 戦闘イベントを再生し、再生要求の間隔と同時再生数を制限する.
 void SoundEventEditor::PlayEvent(const SoundEventData& Event)
 {
-	const auto now = std::chrono::steady_clock::now();
-	const std::string cooldown_key = "cooldown_" + Event.Name;
+	const auto now{ std::chrono::steady_clock::now() };
 
 	// クールダウン判定(経過不十分ならスキップ).
-	const auto it = m_LastPlayed.find(cooldown_key);
+	const auto it = m_LastPlayed.find(Event.Name);
 	if (it != m_LastPlayed.end())
 	{
 		const float elapsed = std::chrono::duration<float>(now - it->second).count();
@@ -231,14 +230,15 @@ void SoundEventEditor::PlayEvent(const SoundEventData& Event)
 		if (p_sound_manager->GetActiveVoiceCount(Event.FileName) >= Event.MaxVoices)
 		{
 			LogToConsole("SoundEvent: max voices reached: " + Event.Name);
-			m_LastPlayed[cooldown_key] = now;
-			return;
 		}
-
-		p_sound_manager->PlayEx(Event.FileName, Event.Volume, Event.Pitch, Event.IsLoop);
+		else
+		{
+			p_sound_manager->PlayEx(Event.FileName, Event.Volume, Event.Pitch, Event.IsLoop);
+		}
 	}
 
-	m_LastPlayed[cooldown_key] = now;
+	// 再生できなかった場合も、次の要求まで間隔を空ける.
+	m_LastPlayed.insert_or_assign(Event.Name, now);
 }
 
 // プリセットを保存する.

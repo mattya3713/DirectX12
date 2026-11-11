@@ -61,7 +61,7 @@ public:
 	bool& OpenRef() noexcept { return m_bOpen; }
 
 private:
-	// 試聴/Combatからの再生(Cooldown判定込み).
+	// 戦闘イベントを再生する(クールダウンと同時再生数の判定込み).
 	void PlayEvent(const SoundEventData& Event);
 
 	// プリセットをData/Json/SoundEventへ保存する.
@@ -73,7 +73,7 @@ private:
 	std::vector<SoundEventData> m_Events; // 定義済みイベント.
 	int m_Selected;                       // 選択中イベント(-1は未選択).
 	std::string m_PresetName;             // プリセット名.
-	std::unordered_map<std::string, std::chrono::steady_clock::time_point> m_LastPlayed; // 最終再生時刻.
+	std::unordered_map<std::string, std::chrono::steady_clock::time_point> m_LastPlayed; // イベント名ごとの直近の再生要求時刻(クールダウン中の要求を除く).
 	bool m_bOpen;                         // 表示中か.
 	bool m_IsSaveFailed;                 // 保存失敗したか.
 	bool m_IsLoadFailed;                 // 読込失敗したか.
