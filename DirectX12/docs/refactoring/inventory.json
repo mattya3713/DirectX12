@@ -7050,8 +7050,8 @@
       ],
       "declarations": [],
       "discovery": "Candidate declarations; manual completeness review required",
-      "status": "in_progress",
-      "reviewed_classes": [],
+      "status": "committed",
+      "reviewed_classes": ["MyString functions and templates"],
       "verification": [
         "UILayoutRuntimeLoadTest linked real FileManager and String.cpp without forced Windows.h and passed",
         "Debug/Release x64 ClCompile exit 0 with no warnings reported",
@@ -7065,7 +7065,11 @@
         "StringExtractTest /MDd /W4 /WX passed and Debug/Release x64 ClCompile completed after shared header change",
         "Separate test translation unit invoked ToString and FromString<int> and linked successfully; invalid integer returns zero; Debug/Release x64 ClCompile passed",
         "Conversion locals and comments cleaned without changing CP_THREAD_ACP or control flow; normalized code comparison, Debug/optimized assert-enabled tests and isolated Debug/Release ClCompile passed. Runtime unverified.",
-        "変換方式を維持し変数名を整理。StringEncodingTest成功、分離環境でDebug/Release ClCompile成功（リンク・実行未確認）。"
+        "変換方式を維持し変数名を整理。StringEncodingTest成功、分離環境でDebug/Release ClCompile成功（リンク・実行未確認）。",
+        "cea468c6: ExtractAmountの入力形式を宣言と定義に明記。コメントのみ、BOMと差分を確認。",
+        "569cb582: String.hの不要include除去と実装用include移動。StringExtractTest・StringEncodingTest Debug成功、隔離Debug/Release ClCompile成功。実ゲーム未確認。",
+        "2d20eaa9: 引数名を統一。文字列抽出テストと隔離Debug/Release ClCompile成功。フルリンク・実ゲーム未確認。",
+        "682c5de7: ACP変換のサイズ・エラー値とバッファアクセスを整理。StringEncodingTest、StringExtractTestはDebug/Release成功、隔離Debug ClCompile成功。Windows変換失敗・実ゲームは未確認。", "Reviewed all String declarations, template definitions and implementation with current device, font, file and PMX callers. Existing code remains unchanged after history review through 682c5de7. ToString/FromString and extraction have no production call sites found. Existing recorded Debug/Release extract and encoding tests apply to unchanged sources; tests were not rerun for this review. Actual ACP failure, non-ASCII rendering and PMX asset paths remain unverified."
       ],
       "commits": [
         "cb5946b",
@@ -7077,10 +7081,11 @@
         "3600514",
         "04e2201",
         "subject: fix: 文字列変換テンプレートを外部から利用可能にする",
-        "a33430f5"
+        "a33430f5", "569cb582",
+        "2d20eaa9", "682c5de7"
       ],
       "exceptions": [
-        "Other String functions and header conventions remain to review",
+        "Source review complete. UTF conversion names differ from the documented CP_THREAD_ACP implementation; compatibility retained. Compiler-specific typeid names in generic serialization retained.",
         "UTF16ToUTF8 uses thread code page but PMX UTF8 strings pass through unconverted; PMX texture loading decodes with thread code page, so changing only conversion can break path compatibility",
         "Windows conversion failure paths and actual PMX runtime paths not verified"
       ]
