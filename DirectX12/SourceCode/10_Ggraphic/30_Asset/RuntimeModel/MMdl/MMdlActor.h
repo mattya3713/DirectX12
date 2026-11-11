@@ -33,8 +33,23 @@ class MotionDatabase;
 class MmdlActor final
 {
 public:
+	/**********************************************************
+	* @brief     : ファイル名からモデルを読み込む.
+	* @param[in] : FilePath モデルファイルのパス.
+	* @param[in] : Renderer 描画に使うモデルレンダラー.
+	**********************************************************/
 	MmdlActor(const char* FilePath, MmdlRenderer& Renderer);
+	/**********************************************************
+	* @brief     : パスからモデルを読み込み、リソースを共有する.
+	* @param[in] : FilePath モデルファイルのパス.
+	* @param[in] : Renderer 描画に使うモデルレンダラー.
+	**********************************************************/
 	MmdlActor(const std::filesystem::path& FilePath, MmdlRenderer& Renderer);
+	/**********************************************************
+	* @brief     : 共有リソースからActorを作る.
+	* @param[in] : Resource 描画する共有モデルリソース.
+	* @param[in] : Renderer 描画に使うモデルレンダラー.
+	**********************************************************/
 	MmdlActor(std::shared_ptr<MmdlResource> Resource, MmdlRenderer& Renderer);
 	~MmdlActor();
 
@@ -53,6 +68,16 @@ public:
 	void SetFinisherAfterimageEmission(bool Enabled) noexcept;
 	void ClearAfterimages() noexcept;
 #if _DEBUG
+	/**********************************************************
+	* @brief     : 表示中の残像と現在の描画スロットの転送内容を取得する.
+	* @param[in] : Slot           残像セルの番号.
+	* @param[out]: Serial         残像の採取順.
+	* @param[out]: Position       ワールド座標の残像位置.
+	* @param[out]: Alpha          描画バッファの不透明度.
+	* @param[out]: CpuPoseHash    CPUが保持するボーン姿勢のハッシュ.
+	* @param[out]: UploadPoseHash 描画バッファへ転送したボーン姿勢のハッシュ.
+	* @return    : bool 取得できた場合はtrue。失敗時は出力を更新しない.
+	**********************************************************/
 	bool TryGetAfterimageDebugSample(size_t Slot, unsigned int& Serial, DirectX::XMFLOAT3& Position,
 		float& Alpha, std::uint64_t& CpuPoseHash, std::uint64_t& UploadPoseHash) const noexcept;
 #endif
@@ -78,6 +103,13 @@ public:
 	float GetPlaybackSpeed() const noexcept { return m_PlaybackSpeed; }
 	void SetPlaybackSpeed(float Speed) noexcept { m_PlaybackSpeed = (std::isfinite(Speed) && Speed >= 0.0f) ? Speed : 1.0f; }
 
+	/**********************************************************
+	* @brief     : 2つのクリップの補間を設定する.
+	* @param[in] : First  補間元のクリップ名.
+	* @param[in] : Second 補間先のクリップ名.
+	* @param[in] : Weight 補間先の比率。有限値は0～1に収める.
+	* @return    : bool 設定できた場合はtrue.
+	**********************************************************/
 	bool SetAnimationBlend(const std::string& First, const std::string& Second, float Weight);
 	bool SetMotionMatchingVelocity(const DirectX::XMFLOAT3& WorldVelocity) noexcept;
 	void DisableMotionMatching() noexcept
@@ -119,7 +151,11 @@ public:
 	}
 	void SetFootIKEnabled(bool Enabled) noexcept;
 	void SetFootMatchedStopEnabled(bool Enabled);
-	// 補間元と補間先の両方より沈む足先を補正する.
+	/**********************************************************
+	* @brief     : 補間元と補間先の両方より沈む足先の補正を設定する.
+	* @param[in] : Enabled 補正を有効にするか.
+	* @param[in] : GroundY ワールド座標の床の高さ。非有限なら補正を無効にする.
+	**********************************************************/
 	void SetBlendFootClearance(bool Enabled, float GroundY) noexcept;
 
 	// 遷移先の移動tickと再生時計を合わせる.
@@ -153,8 +189,20 @@ public:
 	// バインドポーズでのY軸方向の高さ(Scaleを掛ける前. モデルサイズ検知用).
 	float GetLocalHeight() const noexcept { return m_LocalHeight; }
 
-	// ボーン名からモデル座標の位置を取得する(未更新・不明時はfalse).
+	/**********************************************************
+	* @brief     : 現在の姿勢からボーンの位置を取得する.
+	* @param[in] : BoneName ボーン名.
+	* @param[out]: Out      モデル座標のボーン位置.
+	* @return    : bool 取得できた場合はtrue。失敗時は出力を更新しない.
+	**********************************************************/
 	bool TryGetBoneModelPosition(const std::string& BoneName, DirectX::XMFLOAT3& Out) const;
+	/**********************************************************
+	* @brief     : 現在のボーン姿勢で点をモデル座標に変換する.
+	* @param[in] : BoneName   ボーン名.
+	* @param[in] : LocalPoint ボーン座標の点.
+	* @param[out]: Out        モデル座標の点.
+	* @return    : bool 取得できた場合はtrue。失敗時は出力を更新しない.
+	**********************************************************/
 	bool TryGetBoneModelPoint(const std::string& BoneName, const DirectX::XMFLOAT3& LocalPoint, DirectX::XMFLOAT3& Out) const;
 	/**********************************************************
 	* @brief     : 現在のボーン姿勢で線分をモデル座標に変換する.
@@ -167,14 +215,37 @@ public:
 	**********************************************************/
 	bool TryGetBoneModelSegment(std::string_view BoneName, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
 		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const noexcept;
+	/**********************************************************
+	* @brief     : 指定クリップを単独でサンプリングし、線分をモデル座標に変換する.
+	* @param[in] : ClipName サンプリングするクリップ名.
+	* @param[in] : BoneName 線分が属するボーン名.
+	* @param[in] : Seconds  クリップ内の時刻(秒).
+	* @param[in] : Start    ボーン座標の始点.
+	* @param[in] : End      ボーン座標の終点.
+	* @param[out]: OutStart モデル座標の始点.
+	* @param[out]: OutEnd   モデル座標の終点.
+	* @return    : bool 両端を取得できた場合はtrue。失敗時は出力を更新しない.
+	**********************************************************/
 	bool TrySampleUnblendedBoneSegment(const std::string& ClipName, const std::string& BoneName, float Seconds,
 		const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
 		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const noexcept;
+	/**********************************************************
+	* @brief     : 再生中のクリップとクロスフェードを使い、線分をモデル座標に変換する.
+	* @param[in] : ClipName           現在再生中のクリップ名.
+	* @param[in] : BoneName           線分が属するボーン名.
+	* @param[in] : Seconds            クリップ内の時刻(秒).
+	* @param[in] : BlendOffsetSeconds 現在の補間経過時間に足す時間(秒).
+	* @param[in] : Start              ボーン座標の始点.
+	* @param[in] : End                ボーン座標の終点.
+	* @param[out]: OutStart           モデル座標の始点.
+	* @param[out]: OutEnd             モデル座標の終点.
+	* @return    : bool 両端を取得できた場合はtrue。補正などで再現できない場合はfalseで出力を更新しない.
+	**********************************************************/
 	bool TrySampleCrossFadedBoneSegment(const std::string& ClipName, const std::string& BoneName,
 		float Seconds, float BlendOffsetSeconds, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
 		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const noexcept;
 
-	// 読み込まれているクリップ名の一覧(ImGui等での一覧表示用).
+	// 読み込み済みのクリップ一覧を参照する.
 	const std::vector<XSkeleton::AnimationClip>& GetClips() const noexcept { return m_Skeleton.Clips; }
 	int GetCurrentClipIndex() const noexcept { return m_CurrentClipIndex; }
 	// 現在のアニメーション内再生位置を秒で取得する(クリップ未再生なら0).
@@ -229,6 +300,11 @@ private:
 	void UpdateBoneMatrices(UINT FrameSlot);
 	void InitializeMotionMatching();
 	void UpdateMotionMatching();
+	/**********************************************************
+	* @brief     : 接地目標に合わせて足の姿勢を補正する.
+	* @param[in,out]: Locals 各ボーンのローカル変換.
+	* @param[in,out]: Worlds 階層を反映した各ボーンのモデル座標変換.
+	**********************************************************/
 	void ApplyFootIK(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
 
 	// 現在のボーンからモデルへの変換を参照する.
@@ -408,6 +484,11 @@ private:
 	std::vector<DirectX::XMMATRIX> m_BlendFootClearanceSource;
 	std::vector<DirectX::XMMATRIX> m_BlendFootClearanceTarget;
 	void ResolveBlendFootClearance();
+	/**********************************************************
+	* @brief     : 補間で沈んだ足先を補正する.
+	* @param[in,out]: Locals 各ボーンのローカル変換.
+	* @param[in,out]: Worlds 階層を反映した各ボーンのモデル座標変換.
+	**********************************************************/
 	void ApplyBlendFootClearance(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
 	const MotionDatabase* m_pMotionDatabase;
 	std::shared_ptr<const MotionDatabase> m_spMotionDatabase;
@@ -479,6 +560,11 @@ private:
 	int m_StopPlantLower[2];
 	int m_StopPlantAnkle[2];
 	void ClearStopPlantCompare() noexcept;
+	/**********************************************************
+	* @brief     : 停止時の支持足と踏み替えの姿勢を補正する.
+	* @param[in,out]: Locals 各ボーンのローカル変換.
+	* @param[in,out]: Worlds 階層を反映した各ボーンのモデル座標変換.
+	**********************************************************/
 	void ApplyStopPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
 	// 旋回中の接地ずれを抑える.
 	struct TurnPlantLeg
@@ -500,6 +586,11 @@ private:
 		{}
 	};
 	void ClearTurnPlantCompare() noexcept;
+	/**********************************************************
+	* @brief     : 旋回中の接地ずれを抑える.
+	* @param[in,out]: Locals 各ボーンのローカル変換.
+	* @param[in,out]: Worlds 階層を反映した各ボーンのモデル座標変換.
+	**********************************************************/
 	void ApplyTurnPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
 	int m_TurnPlantUpper[2];
 	int m_TurnPlantLower[2];
@@ -523,7 +614,19 @@ private:
 	std::vector<int> m_StopSoleVertices[2];
 	std::vector<DirectX::XMMATRIX> m_StopSolePalette;
 	void InitializeStopSoleCompare();
+	/**********************************************************
+	* @brief     : スキニングした靴底の最低位置を測る.
+	* @param[in] : Side      足の番号(0か1).
+	* @param[in] : Worlds    階層を反映した各ボーンのモデル座標変換.
+	* @param[out]: OutWorldY ワールド座標の最低Y。計測できなければ0.
+	* @return    : bool 計測できた場合はtrue.
+	**********************************************************/
 	bool MeasureStopSoleHeight(int Side, const std::vector<DirectX::XMMATRIX>& Worlds, float& OutWorldY);
+	/**********************************************************
+	* @brief     : 停止アイドルの靴底の高さを補正する.
+	* @param[in,out]: Locals 各ボーンのローカル変換.
+	* @param[in,out]: Worlds 階層を反映した各ボーンのモデル座標変換.
+	**********************************************************/
 	void ApplyStopSoleCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
 	bool m_IsIdleFootPlantArmed;
 	bool m_IsIdleFootPlantWorldAvailable;
@@ -531,6 +634,11 @@ private:
 	DirectX::XMFLOAT3 m_IdleFootPlantAnchor[2];
 	DirectX::XMMATRIX m_IdleFootPlantActorWorld;
 	void ClearIdleFootPlant() noexcept;
+	/**********************************************************
+	* @brief     : 待機姿勢の足を接地位置に保つ.
+	* @param[in,out]: Locals 各ボーンのローカル変換.
+	* @param[in,out]: Worlds 階層を反映した各ボーンのモデル座標変換.
+	**********************************************************/
 	void ApplyIdleFootPlant(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
 	// 接地候補が無い停止で、支持足を残したまま二足を順に踏み替える比較.
 	static constexpr float kUnplantedStopStepTime = kStopPlantStepTime;
@@ -567,7 +675,18 @@ private:
 	std::vector<DirectX::XMMATRIX> m_UnplantedStopTargetLocals;
 	std::vector<DirectX::XMMATRIX> m_UnplantedStopTargetWorlds;
 	void ClearUnplantedStopCompare() noexcept;
+	/**********************************************************
+	* @brief     : 停止時の踏み替えに使う開始姿勢と目標姿勢を用意する.
+	* @param[in] : Locals 現在の各ボーンのローカル変換.
+	* @param[in] : Worlds 階層を反映した各ボーンのモデル座標変換.
+	* @return    : bool 踏み替えの準備ができた場合はtrue.
+	**********************************************************/
 	bool InitializeUnplantedStopCompare(const std::vector<DirectX::XMMATRIX>& Locals, const std::vector<DirectX::XMMATRIX>& Worlds);
+	/**********************************************************
+	* @brief     : 停止時に支持足を残し、左右の踏み替えを順に適用する.
+	* @param[in,out]: Locals 各ボーンのローカル変換.
+	* @param[in,out]: Worlds 階層を反映した各ボーンのモデル座標変換.
+	**********************************************************/
 	void ApplyUnplantedStopCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
 
 };
