@@ -9,13 +9,23 @@ $prefix = @'
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <stdexcept>
+#include <utility>
 #include <string>
 #include <vector>
 #undef _ASSERT_EXPR
 #define _ASSERT_EXPR(condition, message) ((void)0)
 class DirectX12 {};
 class PMDRenderer {};
-class PMDActor { public: PMDActor(const char*, PMDRenderer&) {} };
+class PMDActor {
+public:
+ static inline int attempts = 0;
+ static inline bool fail = false;
+ PMDActor(const char*, PMDRenderer&) : Serial(++attempts) {
+    if (fail) throw std::runtime_error("mesh load failed");
+ }
+ const int Serial;
+};
 #include "HEADER_PATH"
 class ServiceLocator {
 public:
@@ -36,13 +46,21 @@ int main() {
  if (!MeshManager::GetPMDMeshList().empty()) return 3;
  MeshManager manager;
  ServiceLocator::manager = &manager;
- std::filesystem::create_directory("In");
+ std::filesystem::create_directories("In/folder.pmd");
  std::ofstream("In/test.pmd").put('x');
  std::ofstream("In/ignore.txt").put('x');
  if (!MeshManager::LoadPMDMesh(dx, renderer)) return 4;
  if (!MeshManager::GetPMDMesh("test")) return 5;
  const auto names = MeshManager::GetPMDMeshList();
  if (names.size() != 1 || names[0] != "test") return 6;
+ if (PMDActor::attempts != 1) return 8;
+ const int first_serial = MeshManager::GetPMDMesh("test")->Serial;
+ if (!MeshManager::LoadPMDMesh(dx, renderer) || PMDActor::attempts != 2) return 9;
+ PMDActor* const reloaded = MeshManager::GetPMDMesh("test");
+ if (!reloaded || reloaded->Serial == first_serial || MeshManager::GetPMDMeshList() != names) return 10;
+ PMDActor::fail = true;
+ if (MeshManager::LoadPMDMesh(dx, renderer) || PMDActor::attempts != 3 ||
+     MeshManager::GetPMDMesh("test") != reloaded || MeshManager::GetPMDMeshList() != names) return 11;
  ServiceLocator::manager = nullptr;
  if (MeshManager::GetPMDMesh("test") != nullptr || !MeshManager::GetPMDMeshList().empty()) return 7;
  return 0;

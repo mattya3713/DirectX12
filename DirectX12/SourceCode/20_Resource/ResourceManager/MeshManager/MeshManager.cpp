@@ -3,8 +3,8 @@
 #include "10_Ggraphic\\90_Legacy\\PMD\\PMDRenderer.h"
 #include "99_Utility\\String\\String.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
-#include <algorithm>
 #include <filesystem>
+#include <utility>
 
 namespace {
 	constexpr char SOURCE_DIRECTORY[]{ "In" };
@@ -26,25 +26,37 @@ bool MeshManager::LoadPMDMesh(DirectX12&, PMDRenderer& Renderer)
 	MeshManager* p_manager{ ServiceLocator::Get<MeshManager>() };
 	if (!p_manager) { return false; }
 
-	auto load_mesh = [&](const std::filesystem::directory_entry& Entry)
-		{
-			const std::string extension{ Entry.path().extension().string() };
-			const std::string file_name{ Entry.path().stem().string() };
-			const std::wstring file_path{ Entry.path().wstring() };
-
-			if (extension != ".pmd" && extension != ".PMD") { return; }
-
-			const std::string file_path_a{ MyString::WStringToString(file_path) };
-
-			p_manager->m_PMDMesh[file_name] = std::make_unique<PMDActor>(file_path_a.c_str(), Renderer);
-	
-			p_manager->m_PMDMeshList.emplace_back(file_name);
-		};
-
 	try
 	{
-		std::filesystem::recursive_directory_iterator dir_it(SOURCE_DIRECTORY), end_it;
-		std::for_each(dir_it, end_it, load_mesh);
+		for (const auto& entry : std::filesystem::recursive_directory_iterator{ SOURCE_DIRECTORY })
+		{
+			if (!entry.is_regular_file()) { continue; }
+
+			const auto extension = entry.path().extension();
+			if (extension != ".pmd" && extension != ".PMD") { continue; }
+
+			const std::string file_name{ entry.path().stem().string() };
+			const std::string file_path{ MyString::WStringToString(entry.path().wstring()) };
+			auto mesh = std::make_unique<PMDActor>(file_path.c_str(), Renderer);
+
+			auto [entry_it, inserted] = p_manager->m_PMDMesh.try_emplace(file_name, std::move(mesh));
+			if (!inserted)
+			{
+				entry_it->second = std::move(mesh);
+				continue;
+			}
+
+			// 一覧に追加できなかった場合は、今回の登録を取り消す.
+			try
+			{
+				p_manager->m_PMDMeshList.emplace_back(file_name);
+			}
+			catch (...)
+			{
+				p_manager->m_PMDMesh.erase(entry_it);
+				throw;
+			}
+		}
 	}
 	catch (const std::exception& e)
 	{

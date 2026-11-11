@@ -25,14 +25,14 @@ public:
 	MeshManager& operator=(const MeshManager&) = delete;
 
 	/**********************************************************
-	* @brief     : PMDメッシュを読み込む.
-	* @param[in] : pDx12    DirectXの描画基盤.
+	* @brief     : PMDメッシュを読み込む. 同名は差し替える.
+	* @param[in] : Dx12     互換用の引数. 描画基盤はRendererが保持する.
 	* @param[in] : Renderer PMD描画処理.
 	* @return    : bool     読み込みを完了した場合はtrue.
 	**********************************************************/
-	static bool LoadPMDMesh(DirectX12& pDx12, PMDRenderer& Renderer);
+	static bool LoadPMDMesh(DirectX12& Dx12, PMDRenderer& Renderer);
 
-	// PMDメッシュの取得. 未登録の場合はnullptr.
+	// PMDメッシュの取得. 再読込で同名を差し替えるまで有効. 未登録はデバッグ診断後にnullptr.
 	static PMDActor* GetPMDMesh(const std::string& Name);
 
 	// PMDメッシュ名の一覧を取得. 管理サービスが無い場合は空.
