@@ -62,5 +62,36 @@ int main()
     if (std::fabs(box.GetBoundRadius() - std::sqrt(3.0f)) > 1e-5f) { return 8; }
     box.SetPositionOffset({ 3.0f, 0.0f, 4.0f });
     if (std::fabs(box.GetBoundRadius() - (std::sqrt(3.0f) + 5.0f)) > 1e-5f) { return 9; }
+
+    // 球状の武器軌跡は、受け手が通過した場合だけ当たる.
+    Transform weapon_transform{}, receiver_transform{};
+    CapsuleCollider weapon{ &weapon_transform }, receiver{ &receiver_transform };
+    receiver_transform.Position.x = -5.0f;
+    const auto before = receiver.GetPose();
+    receiver.RecordPreviousPose();
+    receiver_transform.Position.x = 5.0f;
+    const auto after = receiver.GetPose();
+    weapon.SetActive(false);
+    weapon.SetActive(true);
+    const auto activation_id = weapon.GetActivationId();
+    const DirectX::XMFLOAT3 origin{};
+    const CapsuleCollider::SegmentSample samples[]{
+        { origin, origin, 0.25f, 0.0f, activation_id, false },
+        { origin, origin, 0.25f, 1.0f, activation_id, true },
+    };
+    if (!weapon.SetSampledTrace(samples)) { return 15; }
+    const auto linear_hit = CollisionMath::TestCapsuleVsCapsule(weapon, receiver);
+    if (!linear_hit.IsHit || linear_hit.SelfCollider != &weapon ||
+        linear_hit.OtherCollider != &receiver || linear_hit.SelfActivationId != activation_id) { return 16; }
+
+    // 瞬間移動の前後をまたぐ区間には攻撃が当たらない.
+    if (!receiver.SetMotionBreak(before, after, 0.5f) ||
+        CollisionMath::TestCapsuleVsCapsule(weapon, receiver).IsHit) { return 17; }
+
+    // 次フレームには消費済みの武器軌跡を再送しない.
+    weapon.RecordPreviousPose();
+    if (weapon.IsSampledTracePending() ||
+        CollisionMath::TestCapsuleVsCapsule(weapon, receiver).IsHit) { return 18; }
+
     return 0;
 }
