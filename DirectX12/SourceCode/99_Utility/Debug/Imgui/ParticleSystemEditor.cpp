@@ -13,9 +13,10 @@
 namespace {
 	constexpr const char* JSON_DIRECTORY = "Data/Json/Particle"; // プリセットの保存先.
 
-	// プリセット名から保存・読込先を作る.
+	// ファイル名だけを受け付け、プリセットフォルダ内のパスを作る.
 	std::filesystem::path PresetPath(const std::string& Name)
 	{
+		if (Name.empty() || Name.find_first_of("/\\:") != std::string::npos) { return {}; }
 		return std::filesystem::path{ JSON_DIRECTORY } / (Name + ".json");
 	}
 
@@ -62,14 +63,33 @@ namespace {
 	}
 
 	/**********************************************************
+	* @brief     : パーティクル設定をプリセットへ保存する.
+	* @param[in] : Name   拡張子を付ける前のプリセット名.
+	* @param[in] : Params 保存する設定.
+	* @return    : bool   保存に成功した場合はtrue.
+	**********************************************************/
+	bool SavePreset(const std::string& Name, const ParticleSystem::EmitterParams& Params)
+	{
+		const auto path{ PresetPath(Name) };
+		if (path.empty()) { return false; }
+
+		std::error_code error{};
+		std::filesystem::create_directories(path.parent_path(), error);
+		return !error && FileManager::JsonSave(path, ParamsToJson(Params));
+	}
+
+	/**********************************************************
 	* @brief     : プリセットの読み込みに成功した場合だけ設定を反映する.
-	* @param[in] : Path      プリセットのJSONファイル.
+	* @param[in] : Name      拡張子を付ける前のプリセット名.
 	* @param[out]: OutParams 読み込んだ設定.
 	* @return    : bool      読み込みに成功した場合はtrue.
 	**********************************************************/
-	bool LoadPreset(const std::filesystem::path& Path, ParticleSystem::EmitterParams& OutParams)
+	bool LoadPreset(const std::string& Name, ParticleSystem::EmitterParams& OutParams)
 	{
-		std::ifstream file{ Path };
+		const auto path{ PresetPath(Name) };
+		if (path.empty()) { return false; }
+
+		std::ifstream file{ path };
 		if (!file) { return false; }
 
 		// 構文エラーも画面上の読み込み失敗として扱う.
@@ -148,14 +168,11 @@ void ParticleSystemEditor::Draw()
 	}
 
 	if (ImGui::Button(IMGUI_JP("プリセット保存")) && !m_PresetName.empty()) {
-		std::error_code ec{};
-		std::filesystem::create_directories(JSON_DIRECTORY, ec);
-		const bool is_saved = !ec && FileManager::JsonSave(PresetPath(m_PresetName), ParamsToJson(m_Params));
-		m_IsSaveFailed = !is_saved;
+		m_IsSaveFailed = !SavePreset(m_PresetName, m_Params);
 	}
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("プリセット読込")) && !m_PresetName.empty()) {
-		const bool is_loaded{ LoadPreset(PresetPath(m_PresetName), m_Params) };
+		const bool is_loaded{ LoadPreset(m_PresetName, m_Params) };
 		m_IsLoadFailed = !is_loaded;
 		if (is_loaded) {
 			if (ParticleSystem* p_particle_system = ServiceLocator::Get<ParticleSystem>()) {
