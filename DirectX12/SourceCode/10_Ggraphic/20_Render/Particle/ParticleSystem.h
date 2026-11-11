@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <vector>
 #include <DirectXMath.h>
 
 #include "10_Ggraphic/20_Render/Particle/SlashRibbon.h"
@@ -287,7 +288,8 @@ private:
 	// スラッシュリボンは寿命管理だけをここで持つ(頂点は既存の動的頂点バッファへ直接書く).
 	static constexpr int kSlashRibbonCapacity = 16;
 
-	ObjectPool<Particle> m_Pool;   // パーティクル実体のプール.
+	ObjectPool<Particle> m_Pool; // パーティクル実体のプール.
+	std::vector<Particle*> m_ParticlesToRelease; // 走査後に返すパーティクル.
 	EmitterParams        m_Params; // 現在の発生パラメータ(Editorから変更される).
 	std::array<SlashRibbon, kSlashRibbonCapacity> m_SlashRibbons;
 	std::array<LegacyHitInstance, 24> m_LegacyHits;

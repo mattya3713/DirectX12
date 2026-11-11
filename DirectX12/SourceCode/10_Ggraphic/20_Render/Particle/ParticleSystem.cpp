@@ -78,6 +78,7 @@ namespace {
 // 初期化.
 ParticleSystem::ParticleSystem()
 	: m_Pool                    {}
+	, m_ParticlesToRelease      {}
 	, m_Params                  {}
 	, m_SlashRibbons            {}
 	, m_LegacyHits              {}
@@ -210,13 +211,14 @@ bool ParticleSystem::Initialize(ID3D12Device* pDevice)
 	return true;
 }
 
+// パーティクルの寿命と位置、演出の経過時間を更新する.
 void ParticleSystem::Update(float DeltaTime)
 {
-	std::vector<Particle*> dead_particles;
+	m_ParticlesToRelease.clear();
 
 	// 走査中のAcquire/Releaseは禁止(ObjectPoolの規約)のため、死んだものは後から解放する.
 	m_Pool.ForEachActive([&](Particle& particle) {
-		if (particle.LifeTime <= 0.0f) { dead_particles.push_back(&particle); return; }
+		if (particle.LifeTime <= 0.0f) { m_ParticlesToRelease.push_back(&particle); return; }
 
 		particle.LifeTime -= DeltaTime;
 		particle.Velocity.y -= 9.8f * particle.GravityScale * DeltaTime;
@@ -227,11 +229,12 @@ void ParticleSystem::Update(float DeltaTime)
 		if (particle.LifeTime <= 0.0f)
 		{
 			particle.LifeTime = 0.0f;
-			dead_particles.push_back(&particle);
+			m_ParticlesToRelease.push_back(&particle);
 		}
 	});
 
-	for (Particle* p_dead : dead_particles) { m_Pool.Release(p_dead); }
+	for (Particle* p_dead : m_ParticlesToRelease) { m_Pool.Release(p_dead); }
+	m_ParticlesToRelease.clear();
 
 	if (std::isfinite(DeltaTime) && DeltaTime > 0.0f)
 	{
@@ -595,9 +598,10 @@ void ParticleSystem::DrawLegacyFinisherEffects(SpriteRenderer& Renderer, const D
 // 全パーティクルとスラッシュリボンを消す(EditorのStop/Reset用).
 void ParticleSystem::ClearParticles()
 {
-	std::vector<Particle*> all_particles;
-	m_Pool.ForEachActive([&](Particle& particle) { all_particles.push_back(&particle); });
-	for (Particle* p_particle : all_particles) { m_Pool.Release(p_particle); }
+	m_ParticlesToRelease.clear();
+	m_Pool.ForEachActive([&](Particle& particle) { m_ParticlesToRelease.push_back(&particle); });
+	for (Particle* p_particle : m_ParticlesToRelease) { m_Pool.Release(p_particle); }
+	m_ParticlesToRelease.clear();
 
 	for (SlashRibbon& ribbon : m_SlashRibbons) { ribbon = SlashRibbon{}; }
 	for (LegacyHitInstance& instance : m_LegacyHits) { instance = LegacyHitInstance{}; }
@@ -636,7 +640,7 @@ bool ParticleSystem::TryGetMovingSlashDebugSample(size_t Index, DirectX::XMFLOAT
 }
 #endif
 
-// 指定位置へ指定パラメータでパーティクルを発生させる(ObjectPool経由. new/deleteなし).
+// パーティクルを再利用し、空きがなければプールに追加する.
 void ParticleSystem::Emit(const DirectX::XMFLOAT3& Position, const EmitterParams& Params)
 {
 	for (int i = 0; i < Params.Count; ++i)
