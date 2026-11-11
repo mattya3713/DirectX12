@@ -111,18 +111,17 @@ namespace {
 		return eye;
 	}
 
-	// 一時行列でルート点をNDCへ射影する. 検索中は既存のView/Projを触らない.
-	bool ProjectRootNdcX(
+	// 検索用のView-Projectionを作る. 既存のView/Projは触らない.
+	bool TryMakeViewProjection(
 		const DirectX::XMFLOAT3& Eye,
 		const DirectX::XMFLOAT3& Look,
-		const DirectX::XMFLOAT3& Root,
 		float FovY,
 		float Aspect,
 		float NearClip,
 		float FarClip,
-		float& OutNdcX) noexcept
+		DirectX::XMMATRIX& OutViewProjection) noexcept
 	{
-		if (!IsFinitePosition(Eye) || !IsFinitePosition(Look) || !IsFinitePosition(Root)) { return false; }
+		if (!IsFinitePosition(Eye) || !IsFinitePosition(Look)) { return false; }
 
 		const float dir_x = Look.x - Eye.x;
 		const float dir_y = Look.y - Eye.y;
@@ -140,10 +139,16 @@ namespace {
 
 		const DirectX::XMMATRIX view = DirectX::XMMatrixLookAtLH(v_eye, v_look, v_up);
 		const DirectX::XMMATRIX projection = DirectX::XMMatrixPerspectiveFovLH(FovY, Aspect, NearClip, FarClip);
-		const DirectX::XMMATRIX view_projection = view * projection;
+		OutViewProjection = view * projection;
+		return true;
+	}
 
+	// 一時行列でルート点をNDCへ射影する.
+	bool ProjectRootNdcX(const DirectX::XMFLOAT3& Root, const DirectX::XMMATRIX& ViewProjection, float& OutNdcX) noexcept
+	{
+		if (!IsFinitePosition(Root)) { return false; }
 		const DirectX::XMVECTOR v_root = DirectX::XMVectorSet(Root.x, Root.y, Root.z, 1.0f);
-		const DirectX::XMVECTOR v_clip = DirectX::XMVector4Transform(v_root, view_projection);
+		const DirectX::XMVECTOR v_clip = DirectX::XMVector4Transform(v_root, ViewProjection);
 		const float w = DirectX::XMVectorGetW(v_clip);
 		if (!std::isfinite(w) || w <= 0.0f) { return false; }
 
@@ -170,11 +175,14 @@ namespace {
 		float& OutGap) noexcept
 	{
 		const DirectX::XMFLOAT3 eye = OrbitEye(Player, DirX, DirZ, Distance, Height, Angle);
+		if (!IsFinitePosition(Player)) { return false; }
+		DirectX::XMMATRIX view_projection{};
+		if (!TryMakeViewProjection(eye, Look, FovY, Aspect, NearClip, FarClip, view_projection)) { return false; }
 
 		float player_x = 0.0f;
 		float boss_x   = 0.0f;
-		if (!ProjectRootNdcX(eye, Look, Player, FovY, Aspect, NearClip, FarClip, player_x)) { return false; }
-		if (!ProjectRootNdcX(eye, Look, Boss, FovY, Aspect, NearClip, FarClip, boss_x)) { return false; }
+		if (!ProjectRootNdcX(Player, view_projection, player_x)) { return false; }
+		if (!ProjectRootNdcX(Boss, view_projection, boss_x)) { return false; }
 
 		OutGap = std::fabs(boss_x - player_x);
 		return std::isfinite(OutGap);
