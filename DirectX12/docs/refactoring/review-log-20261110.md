@@ -157,3 +157,8 @@
 - 巻き戻しの再生状態を1つに統合。Debug／Releaseのコンパイルと、描画を置き換えたテストで空の履歴、1～90枚の代表値、リングの折り返し、再生終了、再開、初期化を確認した。バックバッファのリサイズ時はGPU待機後にSRVを更新する。通常の終了も破棄前にGPUを待機する。Game Viewで逆再生するとシーンカラーに出力されるため、バックバッファ固定と読めるコメントを修正した。
 - デバッググリッドは2つの診断シーンで利用。既存テストを再実行し、通常描画とエディター描画で別の定数領域を使うことをDebug／Releaseで確認した。同一フレーム・同一パスの同一グリッドは現行経路で1回描画する。
 - 全体リンクとGPU実機での見た目、異常終了時の資源寿命は未検証。
+
+## ポストプロセス
+
+- 白テクスチャをCOMMONで作成し、Mapして全画素を書いた後にUnmapする。従来はシェーダー読み取り状態でMapを経由せずに書いており、D3D12のCPU書き込み手順と食い違っていた。最初のシェーダー参照にはCOMMONからの暗黙の遷移を使う。 [WriteToSubresource](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nf-d3d12-id3d12resource-writetosubresource) [状態の暗黙遷移](https://learn.microsoft.com/en-us/windows/win32/direct3d12/using-resource-barriers-to-synchronize-resource-states-in-direct3d-12#implicit-state-transitions)
+- Debug／Releaseで白テクスチャのマップ失敗、書き込み失敗、SRVのフレーム別配置を既存テストで確認。WARPの実際のD3D12デバイスから全画素を読み戻し、デバッグレイヤーの出力は0件。隔離先ではPostBuildEventを外したDebug／Releaseのリンクが成功。ゲームの描画と実機GPUでの見た目は未検証。

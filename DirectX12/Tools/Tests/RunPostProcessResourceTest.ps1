@@ -27,11 +27,14 @@ using LPCSTR = const char*;
 #define D3DCOMPILE_SKIP_OPTIMIZATION 2
 #include "COM_PTR_PATH"
 constexpr int DXGI_FORMAT_R8G8B8A8_UNORM=1, D3D12_CPU_PAGE_PROPERTY_WRITE_BACK=2;
-constexpr int D3D12_MEMORY_POOL_L0=3, D3D12_HEAP_FLAG_NONE=0, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE=4;
+constexpr int D3D12_MEMORY_POOL_L0=3, D3D12_HEAP_FLAG_NONE=0, D3D12_RESOURCE_STATE_COMMON=0;
 constexpr size_t PMDTexWide = 4;
 struct CD3DX12_RESOURCE_DESC { UINT width, height; static CD3DX12_RESOURCE_DESC Tex2D(int, UINT w, UINT h) { return {w, h}; } };
 struct CD3DX12_HEAP_PROPERTIES { CD3DX12_HEAP_PROPERTIES(int, int) {} };
+struct D3D12_RANGE { std::size_t Begin, End; };
 int live = 0;
+int activeMaps = 0;
+bool failMap = false;
 bool failWrite = false;
 int liveBlobs = 0;
 bool failShader = false;
@@ -46,25 +49,37 @@ HRESULT D3DCompileFromFile(const wchar_t*, void*, void*, LPCSTR, LPCSTR, int, in
     return failShader ? -1 : 0;
 }
 struct ID3D12Resource {
-    int refs = 1; UINT width, height; std::vector<unsigned char> pixels;
+    int refs = 1; UINT width, height; std::vector<unsigned char> pixels; bool mapped = false;
     ID3D12Resource(UINT w, UINT h) : width(w), height(h) { ++live; }
     void AddRef() { ++refs; }
     void Release() { if (--refs == 0) { --live; delete this; } }
+    HRESULT Map(UINT subresource, const D3D12_RANGE* readRange, void** address) {
+        if (failMap || mapped || subresource != 0 || !readRange || readRange->Begin != readRange->End || address) return -1;
+        mapped = true;
+        ++activeMaps;
+        return 0;
+    }
+    void Unmap(UINT subresource, const D3D12_RANGE*) {
+        if (!mapped || subresource != 0) throw std::logic_error("invalid Unmap");
+        mapped = false;
+        --activeMaps;
+    }
     HRESULT WriteToSubresource(int, void*, const void* data, UINT pitch, UINT size) {
-        (void)size;
-        if (failWrite) return -1;
+        if (failWrite || !mapped || size != pitch * height) return -1;
         if (pitch != width * 4) return -1;
         const auto* bytes = static_cast<const unsigned char*>(data); pixels.assign(bytes, bytes + pitch * height); return 0;
     }
 };
 struct ID3D12Device {
-    HRESULT CreateCommittedResource(const CD3DX12_HEAP_PROPERTIES*, int, const CD3DX12_RESOURCE_DESC* desc, int, void*, ID3D12Resource** out) {
+    HRESULT CreateCommittedResource(const CD3DX12_HEAP_PROPERTIES*, int, const CD3DX12_RESOURCE_DESC* desc, int state, void*, ID3D12Resource** out) {
+        if (state != D3D12_RESOURCE_STATE_COMMON) return -1;
         *out = new ID3D12Resource(desc->width, desc->height); return 0;
     }
 };
 struct DeviceRef { ID3D12Device* ptr; ID3D12Device* Get() const { return ptr; } };
 struct DX { ID3D12Device device; DeviceRef GetDevice() { return { &device }; } };
 struct MyAssert {
+    static std::string FormatErrorMessage(const char* message, HRESULT) { return message; }
     static void ErrorBlob(HRESULT result, ID3DBlob* errors) {
         if (!FAILED(result)) return;
         if (errors) errors->Release();
@@ -86,10 +101,14 @@ int main() {
         if (live != 1 || white->refs != 1 || white->width != 4 || white->height != 4) return 1;
         for (auto byte : white->pixels) if (byte != 255) return 2;
     }
-    if (live != 0) return 3;
+    if (live != 0 || activeMaps != 0) return 3;
     failWrite = true;
     try { auto texture = renderer.CreateWhiteTexture(); return 4; } catch (const std::runtime_error&) {}
-    if (live != 0) return 5;
+    if (live != 0 || activeMaps != 0) return 5;
+    failWrite = false;
+    failMap = true;
+    try { auto texture = renderer.CreateWhiteTexture(); return 6; } catch (const std::runtime_error&) {}
+    if (live != 0 || activeMaps != 0) return 7;
     ID3DBlob* shader = nullptr;
     renderer.CompileShaderFromFile(L"shader", "VS", "vs_5_0", &shader);
     if (liveBlobs != 0) return 9;
