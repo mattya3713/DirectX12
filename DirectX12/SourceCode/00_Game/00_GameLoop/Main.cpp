@@ -332,7 +332,7 @@ void Main::Release()
 
     ServiceLocator::Provide<PostProcessPipeline>(nullptr);
 
-    // シーンが所有するGPUバッファの使用完了を待つ.
+    // シーンとポストプロセスが所有するGPU資源の使用完了を待つ.
     if (m_pDx12 && m_IsGraphicsReady) {
         m_pDx12->WaitForGPU();
     }
@@ -342,6 +342,7 @@ void Main::Release()
         ServiceLocator::Provide<SceneManager>(nullptr);
         m_upSceneManager.reset();
     }
+    m_upPostProcess.reset();
 
     if (m_upCollisionDetector) {
         ServiceLocator::Provide<CollisionDetector>(nullptr);
@@ -398,12 +399,10 @@ void Main::Release()
     FontLoader::Clear();
 
 #if _DEBUG
-    // オブジェクトの解放ミスを検出.
-    MyComPtr<ID3D12DebugDevice> debugDevice{};
-    if (m_pDx12 && m_pDx12->GetDevice() &&
-        SUCCEEDED(m_pDx12->GetDevice()->QueryInterface(IID_PPV_ARGS(debugDevice.GetAddressOf())))) {
-        debugDevice->ReportLiveDeviceObjects(D3D12_RLDO_DETAIL);
-    }
+    // DirectX12の資源を解放する間、診断用の参照を保持する.
+    MyComPtr<ID3D12DebugDevice> debug_device{};
+    const bool can_report_live_objects = m_pDx12 && m_pDx12->GetDevice() &&
+        SUCCEEDED(m_pDx12->GetDevice()->QueryInterface(IID_PPV_ARGS(debug_device.GetAddressOf())));
 #endif  // _DEBUG
 
     if (m_pDx12) {
@@ -411,6 +410,13 @@ void Main::Release()
         m_pDx12.reset();
     }
     m_IsGraphicsReady = false;
+
+#if _DEBUG
+    if (can_report_live_objects) {
+        debug_device->ReportLiveDeviceObjects(D3D12_RLDO_DETAIL);
+        debug_device.Reset();
+    }
+#endif
 
     if (m_upVirtualPad) {
         ServiceLocator::Provide<VirtualPad>(nullptr);
