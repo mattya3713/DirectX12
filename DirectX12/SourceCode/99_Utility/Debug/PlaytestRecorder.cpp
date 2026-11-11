@@ -278,9 +278,14 @@ bool PlaytestRecorder::SaveToCsv()
 
 	const bool written = PlaytestRecorderCsv::WriteLines(p_file, m_CsvLines);
 	const bool closed = std::fclose(p_file) == 0;
-	// 失敗時は部分CSVが残り得る. 記録は保持し、次回開始時に別名で再保存する.
 	if (!written || !closed) {
-		m_Events.emplace_back("SAVE FAILED: " + path);
+		// 不完全なCSVを片付け、記録は再保存できるよう保持する.
+		if (std::remove(path.c_str()) != 0) {
+			m_Events.emplace_back("SAVE FAILED (CSV CLEANUP FAILED): " + path);
+		}
+		else {
+			m_Events.emplace_back("SAVE FAILED: " + path);
+		}
 		return false;
 	}
 
