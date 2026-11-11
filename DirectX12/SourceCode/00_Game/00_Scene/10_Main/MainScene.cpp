@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <new>
 #include <stdexcept>
 #include <system_error>
 #include <thread>
@@ -2195,23 +2196,25 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 			},
 		};
 
-		// 全ワーカーの記録完了を待ち合わせる(生成に失敗したぶんはメインスレッドが同じ専用リストへ記録する).
-		std::vector<std::thread> record_threads;
-		UINT spawned_count = 0;
+		// 起動済みのワーカーを待ち、未起動のスロットはメインスレッドで記録する.
+		std::array<std::jthread, RecorderCount> record_threads{};
+		UINT spawned_count{ 0 };
 		try {
 			for (; spawned_count < RecorderCount; ++spawned_count) {
-				record_threads.emplace_back(record_tasks[spawned_count]);
+				record_threads[spawned_count] = std::jthread(std::cref(record_tasks[spawned_count]));
 			}
 		}
 		catch (const std::system_error&) {
-			// スレッド生成失敗時のフォールバック(機能は維持され、記録だけ直列化される).
+			// スレッドを起動できなかったスロットは下で記録する.
 		}
-		for (std::thread& th : record_threads) { th.join(); }
+		catch (const std::bad_alloc&) {
+			// ワーカー起動用の確保に失敗した場合も下で記録する.
+		}
+		for (UINT slot{ 0 }; slot < spawned_count; ++slot) { record_threads[slot].join(); }
 
 		for (; spawned_count < RecorderCount; ++spawned_count) {
 			record_tasks[spawned_count]();
 		}
-		record_threads.clear();
 	}
 
 	for (Enemy* p_enemy : m_pEnemies) {
