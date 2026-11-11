@@ -16,6 +16,22 @@
 
 namespace
 {
+	/**********************************************************
+	* @brief     : 描画コマンドの記録に失敗したら終了する.
+	* @param[in] : Result    記録準備または終了処理の結果.
+	* @param[in] : Operation 失敗時に出力する処理名.
+	**********************************************************/
+	void CheckGraphicsRecording(HRESULT Result, const char* Operation) noexcept
+	{
+		if (SUCCEEDED(Result)) { return; }
+
+		char message[160]{};
+		sprintf_s(message, "DirectX12 graphics recording: %s failed. HRESULT=0x%08lX\n",
+			Operation, static_cast<unsigned long>(Result));
+		OutputDebugStringA(message);
+		std::terminate();
+	}
+
 	/**********************************************************************************
 	* @author    : mattya3713.
 	* @date      : 2026/11/11.
@@ -1229,13 +1245,13 @@ void DirectX12::BeginDraw(bool UseOffscreenScene)
 
 	// メインリスト(前半/後半/終端)と並列記録スロットをフレーム先頭でまとめて初期化する.
 	for (UINT i = 0; i < MainListCount; ++i) {
-		m_pCmdAllocators[m_FrameIndex][i]->Reset();
-		m_pCmdLists[i]->Reset(m_pCmdAllocators[m_FrameIndex][i].Get(), nullptr);
+		CheckGraphicsRecording(m_pCmdAllocators[m_FrameIndex][i]->Reset(), "main allocator Reset");
+		CheckGraphicsRecording(m_pCmdLists[i]->Reset(m_pCmdAllocators[m_FrameIndex][i].Get(), nullptr), "main list Reset");
 		m_bMainListClosed[i] = false;
 	}
 	for (UINT Slot = 0; Slot < ParallelRecordSlotCount; ++Slot) {
-		m_pParallelCmdAllocators[m_FrameIndex][Slot]->Reset();
-		m_pParallelCmdLists[Slot]->Reset(m_pParallelCmdAllocators[m_FrameIndex][Slot].Get(), nullptr);
+		CheckGraphicsRecording(m_pParallelCmdAllocators[m_FrameIndex][Slot]->Reset(), "parallel allocator Reset");
+		CheckGraphicsRecording(m_pParallelCmdLists[Slot]->Reset(m_pParallelCmdAllocators[m_FrameIndex][Slot].Get(), nullptr), "parallel list Reset");
 		m_bParallelSlotClosed[Slot] = false;
 	}
 	tls_pRecordingParallelCmdList = nullptr;
@@ -1702,7 +1718,7 @@ void DirectX12::EndParallelRecording()
 	{
 		if (m_pParallelCmdLists[Slot].Get() == tls_pRecordingParallelCmdList)
 		{
-			tls_pRecordingParallelCmdList->Close();
+			CheckGraphicsRecording(tls_pRecordingParallelCmdList->Close(), "recorded parallel list Close");
 			m_bParallelSlotClosed[Slot] = true;
 			break;
 		}
@@ -1718,7 +1734,8 @@ void DirectX12::SwitchToDeferredMainList()
 	// 前半(インデックス0)以外から呼ばれた場合は何もしない(二重切替防止).
 	if (m_ActiveMainListIndex != RenderBatchOrder::MainFirst) { return; }
 
-	m_bMainListClosed[m_ActiveMainListIndex] = m_pCmdLists[m_ActiveMainListIndex]->Close() == S_OK;
+	CheckGraphicsRecording(m_pCmdLists[m_ActiveMainListIndex]->Close(), "first main list Close");
+	m_bMainListClosed[m_ActiveMainListIndex] = true;
 	m_ActiveMainListIndex = DeferredIndex;
 	// コマンドリストは独立しているため、後半リストにも描画先を設定する.
 	RestoreMainRenderTargets();
@@ -1750,7 +1767,7 @@ void DirectX12::EndDraw()
 	// 記録されたタイムスタンプクエリを読み取りバッファへ解決する(Close前に行う).
 	ResolveGpuQueries();
 
-	p_final_list->Close();
+	CheckGraphicsRecording(p_final_list->Close(), "final main list Close");
 	m_bMainListClosed[RenderBatchOrder::MainFinal] = true;
 
 	// 未Closeのメインリストを閉じる(並列記録へ切り替えなかったフレームでは前半/後半がここで閉じる).
@@ -1758,7 +1775,7 @@ void DirectX12::EndDraw()
 	{
 		if (!m_bMainListClosed[i])
 		{
-			m_pCmdLists[i]->Close();
+			CheckGraphicsRecording(m_pCmdLists[i]->Close(), "remaining main list Close");
 			m_bMainListClosed[i] = true;
 		}
 	}
@@ -1766,8 +1783,7 @@ void DirectX12::EndDraw()
 	// 記録しなかったリストも、次フレームのReset前に閉じる.
 	for (UINT slot = 0; slot < ParallelRecordSlotCount; ++slot) {
 		if (!m_bParallelSlotClosed[slot]) {
-			MyAssert::IsFailed(_T("未使用の並列コマンドリストを閉じる"),
-				&ID3D12GraphicsCommandList::Close, m_pParallelCmdLists[slot].Get());
+			CheckGraphicsRecording(m_pParallelCmdLists[slot]->Close(), "unused parallel list Close");
 		}
 	}
 
