@@ -75,21 +75,21 @@ private:
 
 	std::filesystem::path m_FilePath; // 読み込むMSTCのパス.
 
-	MyComPtr<ID3D12Resource> m_pVertexBuffer;    // 頂点バッファ.
+	MyComPtr<ID3D12Resource> m_cpVertexBuffer;    // 頂点バッファ.
 	D3D12_VERTEX_BUFFER_VIEW m_VertexBufferView; // 頂点バッファのビュー.
-	MyComPtr<ID3D12Resource> m_pIndexBuffer;     // インデックスバッファ.
+	MyComPtr<ID3D12Resource> m_cpIndexBuffer;     // インデックスバッファ.
 	D3D12_INDEX_BUFFER_VIEW  m_IndexBufferView;  // インデックスバッファのビュー.
 
-	MyComPtr<ID3D12Resource>      m_pTransformConstantBuffer; // フレーム別の変換定数バッファ.
+	MyComPtr<ID3D12Resource>      m_cpTransformConstantBuffer; // フレーム別の変換定数バッファ.
 	MstcTransformConstantBuffer*  m_pMappedTransformCB; // フレーム別バッファのマップ先(非所有).
-	MyComPtr<ID3D12Resource>      m_pMaterialConstantBuffer; // マテリアル定数バッファ.
+	MyComPtr<ID3D12Resource>      m_cpMaterialConstantBuffer; // マテリアル定数バッファ.
 	D3D12_CONSTANT_BUFFER_VIEW_DESC m_MaterialCBVDesc; // マテリアル定数のビュー設定.
 
-	MyComPtr<ID3D12DescriptorHeap> m_pCbvSrvUavHeap; // 定数・テクスチャのディスクリプタ.
+	MyComPtr<ID3D12DescriptorHeap> m_cpCbvSrvUavHeap; // 定数・テクスチャのディスクリプタ.
 	UINT m_CbvSrvUavDescriptorSize; // ディスクリプタ1つのサイズ.
 
-	MyComPtr<ID3D12Resource> m_pBaseTexture;       // ベースカラー.
-	MyComPtr<ID3D12Resource> m_pNormalMapTexture;  // オブジェクト空間法線マップ(無ければ白).
+	MyComPtr<ID3D12Resource> m_cpBaseTexture;       // ベースカラー.
+	MyComPtr<ID3D12Resource> m_cpNormalMapTexture;  // オブジェクト空間法線マップ(無ければ白).
 
 	std::uint32_t m_IndexCount; // 描画インデックス数.
 

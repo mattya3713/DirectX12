@@ -3,10 +3,10 @@ $project = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $header = [IO.File]::ReadAllText((Join-Path $project 'SourceCode\10_Ggraphic\30_Asset\RuntimeModel\Mstc\MstcActor.h'), [Text.Encoding]::UTF8)
 $source = [IO.File]::ReadAllText((Join-Path $project 'SourceCode\10_Ggraphic\30_Asset\RuntimeModel\Mstc\MstcActor.cpp'), [Text.Encoding]::UTF8)
 $setter = [regex]::Match($header, 'void SetWorldMatrix\(const DirectX::XMMATRIX& World\) noexcept\s*\{[^}]*\}')
-$begin = $source.IndexOf('void MstcActor::Draw()')
+$draw = [regex]::Match($source, '(?ms)^void MstcActor::Draw\(\)\r?\n\{.*?^\}')
 $descBegin = $source.IndexOf('D3D12_CONSTANT_BUFFER_VIEW_DESC transform_cbv_desc = {};')
 $descEnd = $source.IndexOf('// --- b2(Material CBV) ---', $descBegin)
-if (!$setter.Success -or $begin -lt 0 -or $descBegin -lt 0 -or $descEnd -le $descBegin) { throw 'Mstc frame definitions not found' }
+if (!$setter.Success -or !$draw.Success -or $descBegin -lt 0 -or $descEnd -le $descBegin) { throw 'Mstc frame definitions not found' }
 $prefix = @'
 #include <cstdint>
 #include <cstddef>
@@ -54,8 +54,8 @@ alignas(256) std::uint8_t testStorage[512]{};
 class MstcActor {
 public:
     DirectX12& m_Dx12; int m_VertexBufferView{}, m_IndexBufferView{};
-    ID3D12DescriptorHeap heap{}; Ptr<ID3D12DescriptorHeap> m_pCbvSrvUavHeap{&heap};
-    ID3D12Resource transform{8000}; Ptr<ID3D12Resource> m_pTransformConstantBuffer{&transform};
+    ID3D12DescriptorHeap heap{}; Ptr<ID3D12DescriptorHeap> m_cpCbvSrvUavHeap{&heap};
+    ID3D12Resource transform{8000}; Ptr<ID3D12Resource> m_cpTransformConstantBuffer{&transform};
     UINT m_CbvSrvUavDescriptorSize = 32, m_IndexCount = 3;
     std::uint8_t* storage = testStorage;
     MstcTransformConstantBuffer* m_pMappedTransformCB = reinterpret_cast<MstcTransformConstantBuffer*>(storage);
@@ -97,7 +97,7 @@ int main() {
 '@
 $temp = Join-Path $env:TEMP ('senzan-mstc-frames-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp | Out-Null
-$code = $prefix + "`r`n" + $setter.Value + "`r`n" + $suffix + "`r`n" + $source.Substring($descBegin, $descEnd - $descBegin) + "`r`n" + $afterDescriptors + "`r`n" + $source.Substring($begin) + "`r`n" + $test
+$code = $prefix + "`r`n" + $setter.Value + "`r`n" + $suffix + "`r`n" + $source.Substring($descBegin, $descEnd - $descBegin) + "`r`n" + $afterDescriptors + "`r`n" + $draw.Value + "`r`n" + $test
 [IO.File]::WriteAllText((Join-Path $temp 'test.cpp'), $code, [Text.UTF8Encoding]::new($true))
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vcvars = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC\Auxiliary\Build\vcvars64.bat' | Select-Object -First 1

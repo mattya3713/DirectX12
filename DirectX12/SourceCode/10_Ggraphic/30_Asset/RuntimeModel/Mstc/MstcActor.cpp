@@ -43,18 +43,18 @@ MstcActor::MstcActor(const std::filesystem::path& FilePath, MstcRenderer& Render
 	: m_Dx12                      { Renderer.m_Dx12 }
 	, m_Renderer                  { Renderer }
 	, m_FilePath                  { FilePath }
-	, m_pVertexBuffer             {}
+	, m_cpVertexBuffer             {}
 	, m_VertexBufferView          {}
-	, m_pIndexBuffer              {}
+	, m_cpIndexBuffer              {}
 	, m_IndexBufferView           {}
-	, m_pTransformConstantBuffer  {}
+	, m_cpTransformConstantBuffer  {}
 	, m_pMappedTransformCB        { nullptr }
-	, m_pMaterialConstantBuffer   {}
+	, m_cpMaterialConstantBuffer   {}
 	, m_MaterialCBVDesc           {}
-	, m_pCbvSrvUavHeap            {}
+	, m_cpCbvSrvUavHeap            {}
 	, m_CbvSrvUavDescriptorSize   { 0 }
-	, m_pBaseTexture              {}
-	, m_pNormalMapTexture         {}
+	, m_cpBaseTexture              {}
+	, m_cpNormalMapTexture         {}
 	, m_IndexCount                { 0 }
 	, m_LocalTriangles            {}
 	, m_WorldMatrix               { DirectX::XMMatrixIdentity() }
@@ -65,9 +65,62 @@ MstcActor::MstcActor(const std::filesystem::path& FilePath, MstcRenderer& Render
 // 解放.
 MstcActor::~MstcActor()
 {
-	if (m_pMappedTransformCB && m_pTransformConstantBuffer) {
-		m_pTransformConstantBuffer->Unmap(0, nullptr);
+	if (m_pMappedTransformCB && m_cpTransformConstantBuffer) {
+		m_cpTransformConstantBuffer->Unmap(0, nullptr);
 		m_pMappedTransformCB = nullptr;
+	}
+}
+
+// 描画する.
+void MstcActor::Draw()
+{
+	auto command_list = m_Dx12.GetCommandList();
+
+	command_list->IASetVertexBuffers(0, 1, &m_VertexBufferView);
+	command_list->IASetIndexBuffer(&m_IndexBufferView);
+	command_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	ID3D12DescriptorHeap* pp_heaps[] = { m_cpCbvSrvUavHeap.Get() };
+	command_list->SetDescriptorHeaps(_countof(pp_heaps), pp_heaps);
+
+	const D3D12_GPU_DESCRIPTOR_HANDLE heap_start = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
+
+	// Scene CBは現在のframe/viewから選ぶ.
+	ID3D12Resource* const p_scene_cb = m_Dx12.GetSceneConstantBuffer();
+	if (!p_scene_cb) { throw std::runtime_error("MstcActor: Scene constant buffer is unavailable at draw."); }
+	command_list->SetGraphicsRootConstantBufferView(0, p_scene_cb->GetGPUVirtualAddress()); // b0(Scene).
+
+	const UINT frame = m_Dx12.GetFrameIndex();
+	if (frame >= DirectX12::FrameBufferCount) { throw std::runtime_error("MstcActor: invalid frame index."); }
+	// BeginDrawでこのフレームのGPU完了を待った後に書き込む.
+	auto* p_slot = reinterpret_cast<MstcTransformConstantBuffer*>(
+		reinterpret_cast<std::uint8_t*>(m_pMappedTransformCB) + frame * TRANSFORM_CB_ALIGNED_SIZE);
+	p_slot->World = m_WorldMatrix;
+
+	D3D12_GPU_DESCRIPTOR_HANDLE transform_handle = heap_start;
+	transform_handle.ptr += static_cast<UINT64>(1 + frame) * m_CbvSrvUavDescriptorSize;
+	command_list->SetGraphicsRootDescriptorTable(1, transform_handle); // b1(Transform).
+
+	D3D12_GPU_DESCRIPTOR_HANDLE material_handle = heap_start;
+	material_handle.ptr += static_cast<UINT64>(1 + DirectX12::FrameBufferCount) * m_CbvSrvUavDescriptorSize;
+	command_list->SetGraphicsRootDescriptorTable(2, material_handle); // b2+t0/t1(Material).
+
+	command_list->DrawIndexedInstanced(m_IndexCount, 1, 0, 0, 0);
+}
+
+// ワールド座標の三角形を追加する.
+void MstcActor::AppendWorldTriangles(std::vector<std::array<DirectX::XMFLOAT3, 3>>& Out) const
+{
+	const DirectX::XMMATRIX world = m_WorldMatrix;
+	for (const std::array<DirectX::XMFLOAT3, 3>& triangle : m_LocalTriangles)
+	{
+		std::array<DirectX::XMFLOAT3, 3> world_triangle{};
+		for (int i = 0; i < 3; ++i)
+		{
+			DirectX::XMStoreFloat3(&world_triangle[i],
+				DirectX::XMVector3Transform(DirectX::XMLoadFloat3(&triangle[i]), world));
+		}
+		Out.push_back(world_triangle);
 	}
 }
 
@@ -114,9 +167,9 @@ void MstcActor::CreateResources()
 			&ID3D12Device::CreateCommittedResource, p_device,
 			&default_heap_prop, D3D12_HEAP_FLAG_NONE, &buffer_desc,
 			D3D12_RESOURCE_STATE_COMMON, nullptr,
-			IID_PPV_ARGS(m_pVertexBuffer.ReleaseAndGetAddressOf()));
+			IID_PPV_ARGS(m_cpVertexBuffer.ReleaseAndGetAddressOf()));
 
-		m_Dx12.UploadBufferSync(m_pVertexBuffer.Get(), mstc.Vertices.data(), vertex_buffer_size,
+		m_Dx12.UploadBufferSync(m_cpVertexBuffer.Get(), mstc.Vertices.data(), vertex_buffer_size,
 			D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
 	}
 
@@ -127,19 +180,19 @@ void MstcActor::CreateResources()
 			&ID3D12Device::CreateCommittedResource, p_device,
 			&default_heap_prop, D3D12_HEAP_FLAG_NONE, &buffer_desc,
 			D3D12_RESOURCE_STATE_COMMON, nullptr,
-			IID_PPV_ARGS(m_pIndexBuffer.ReleaseAndGetAddressOf()));
+			IID_PPV_ARGS(m_cpIndexBuffer.ReleaseAndGetAddressOf()));
 
-		m_Dx12.UploadBufferSync(m_pIndexBuffer.Get(), mstc.Indices.data(), index_buffer_size,
+		m_Dx12.UploadBufferSync(m_cpIndexBuffer.Get(), mstc.Indices.data(), index_buffer_size,
 			D3D12_RESOURCE_STATE_INDEX_BUFFER);
 	}
 
 	m_IndexCount = static_cast<std::uint32_t>(mstc.Indices.size());
 
-	m_VertexBufferView.BufferLocation = m_pVertexBuffer->GetGPUVirtualAddress();
+	m_VertexBufferView.BufferLocation = m_cpVertexBuffer->GetGPUVirtualAddress();
 	m_VertexBufferView.SizeInBytes    = vertex_buffer_size;
 	m_VertexBufferView.StrideInBytes  = sizeof(RuntimeFormat::StaticVertex);
 
-	m_IndexBufferView.BufferLocation = m_pIndexBuffer->GetGPUVirtualAddress();
+	m_IndexBufferView.BufferLocation = m_cpIndexBuffer->GetGPUVirtualAddress();
 	m_IndexBufferView.SizeInBytes    = index_buffer_size;
 	m_IndexBufferView.Format         = DXGI_FORMAT_R16_UINT;
 
@@ -168,9 +221,9 @@ void MstcActor::CreateResources()
 			&ID3D12Device::CreateCommittedResource, p_device,
 			&heap_prop, D3D12_HEAP_FLAG_NONE, &desc,
 			D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-			IID_PPV_ARGS(m_pTransformConstantBuffer.ReleaseAndGetAddressOf()));
+			IID_PPV_ARGS(m_cpTransformConstantBuffer.ReleaseAndGetAddressOf()));
 		MyAssert::IsFailed(_T("MstcActor: Transform Constant Bufferをマップ"),
-			&ID3D12Resource::Map, m_pTransformConstantBuffer.Get(),
+			&ID3D12Resource::Map, m_cpTransformConstantBuffer.Get(),
 			0, nullptr, reinterpret_cast<void**>(&m_pMappedTransformCB));
 
 		for (UINT frame = 0; frame < DirectX12::FrameBufferCount; ++frame) {
@@ -189,18 +242,18 @@ void MstcActor::CreateResources()
 			&ID3D12Device::CreateCommittedResource, p_device,
 			&heap_prop, D3D12_HEAP_FLAG_NONE, &desc,
 			D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-			IID_PPV_ARGS(m_pMaterialConstantBuffer.ReleaseAndGetAddressOf()));
+			IID_PPV_ARGS(m_cpMaterialConstantBuffer.ReleaseAndGetAddressOf()));
 
 		MstcMaterialConstantBuffer* p_mapped_material{ nullptr };
 		MyAssert::IsFailed(_T("MstcActor: Material Constant Bufferをマップ"),
-			&ID3D12Resource::Map, m_pMaterialConstantBuffer.Get(),
+			&ID3D12Resource::Map, m_cpMaterialConstantBuffer.Get(),
 			0, nullptr, reinterpret_cast<void**>(&p_mapped_material));
 		p_mapped_material->Diffuse             = material.Diffuse;
 		p_mapped_material->SpecularAmount      = DirectX::XMFLOAT4{ material.Specular.x, material.Specular.y, material.Specular.z, material.SpecularPower };
 		p_mapped_material->AmbientUseNormalMap = DirectX::XMFLOAT4{ material.Ambient.x, material.Ambient.y, material.Ambient.z, use_normal_map ? 1.0f : 0.0f };
-		m_pMaterialConstantBuffer->Unmap(0, nullptr);
+		m_cpMaterialConstantBuffer->Unmap(0, nullptr);
 
-		m_MaterialCBVDesc.BufferLocation = m_pMaterialConstantBuffer->GetGPUVirtualAddress();
+		m_MaterialCBVDesc.BufferLocation = m_cpMaterialConstantBuffer->GetGPUVirtualAddress();
 		m_MaterialCBVDesc.SizeInBytes    = MATERIAL_CB_ALIGNED_SIZE;
 	}
 
@@ -213,11 +266,11 @@ void MstcActor::CreateResources()
 		heap_desc.NodeMask       = 0;
 		MyAssert::IsFailed(_T("MstcActor: CBV/SRV/UAVディスクリプタヒープの作成"),
 			&ID3D12Device::CreateDescriptorHeap, p_device,
-			&heap_desc, IID_PPV_ARGS(m_pCbvSrvUavHeap.ReleaseAndGetAddressOf()));
+			&heap_desc, IID_PPV_ARGS(m_cpCbvSrvUavHeap.ReleaseAndGetAddressOf()));
 
 		m_CbvSrvUavDescriptorSize = p_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
-		CD3DX12_CPU_DESCRIPTOR_HANDLE current_cpu_handle(m_pCbvSrvUavHeap->GetCPUDescriptorHandleForHeapStart());
+		CD3DX12_CPU_DESCRIPTOR_HANDLE current_cpu_handle(m_cpCbvSrvUavHeap->GetCPUDescriptorHandleForHeapStart());
 
 		// b0は共通のシーン定数を参照する.
 		if (ID3D12Resource* p_scene_cb = m_Dx12.GetSceneConstantBuffer())
@@ -233,7 +286,7 @@ void MstcActor::CreateResources()
 		D3D12_CONSTANT_BUFFER_VIEW_DESC transform_cbv_desc = {};
 		transform_cbv_desc.SizeInBytes = TRANSFORM_CB_ALIGNED_SIZE;
 		for (UINT frame = 0; frame < DirectX12::FrameBufferCount; ++frame) {
-			transform_cbv_desc.BufferLocation = m_pTransformConstantBuffer->GetGPUVirtualAddress() + frame * TRANSFORM_CB_ALIGNED_SIZE;
+			transform_cbv_desc.BufferLocation = m_cpTransformConstantBuffer->GetGPUVirtualAddress() + frame * TRANSFORM_CB_ALIGNED_SIZE;
 			p_device->CreateConstantBufferView(&transform_cbv_desc, current_cpu_handle);
 			current_cpu_handle.Offset(m_CbvSrvUavDescriptorSize);
 		}
@@ -248,16 +301,16 @@ void MstcActor::CreateResources()
 		srv_desc.ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D;
 		srv_desc.Texture2D.MipLevels     = 1;
 
-		m_pBaseTexture = LoadTexture(material.BaseColorTexturePath);
-		srv_desc.Format              = m_pBaseTexture->GetDesc().Format;
-		srv_desc.Texture2D.MipLevels = m_pBaseTexture->GetDesc().MipLevels;
-		p_device->CreateShaderResourceView(m_pBaseTexture.Get(), &srv_desc, current_cpu_handle);
+		m_cpBaseTexture = LoadTexture(material.BaseColorTexturePath);
+		srv_desc.Format              = m_cpBaseTexture->GetDesc().Format;
+		srv_desc.Texture2D.MipLevels = m_cpBaseTexture->GetDesc().MipLevels;
+		p_device->CreateShaderResourceView(m_cpBaseTexture.Get(), &srv_desc, current_cpu_handle);
 		current_cpu_handle.Offset(m_CbvSrvUavDescriptorSize);
 
-		m_pNormalMapTexture = LoadTexture(material.NormalMapTexturePath);
-		srv_desc.Format              = m_pNormalMapTexture->GetDesc().Format;
-		srv_desc.Texture2D.MipLevels = m_pNormalMapTexture->GetDesc().MipLevels;
-		p_device->CreateShaderResourceView(m_pNormalMapTexture.Get(), &srv_desc, current_cpu_handle);
+		m_cpNormalMapTexture = LoadTexture(material.NormalMapTexturePath);
+		srv_desc.Format              = m_cpNormalMapTexture->GetDesc().Format;
+		srv_desc.Texture2D.MipLevels = m_cpNormalMapTexture->GetDesc().MipLevels;
+		p_device->CreateShaderResourceView(m_cpNormalMapTexture.Get(), &srv_desc, current_cpu_handle);
 	}
 }
 
@@ -271,57 +324,4 @@ MyComPtr<ID3D12Resource> MstcActor::LoadTexture(const std::string& Path)
 
 	// 読み込み失敗時(ファイル欠損等)も白テクスチャへフォールバックする.
 	return m_Renderer.GetWhiteTex();
-}
-
-// ワールド座標の三角形を追加する.
-void MstcActor::AppendWorldTriangles(std::vector<std::array<DirectX::XMFLOAT3, 3>>& Out) const
-{
-	const DirectX::XMMATRIX world = m_WorldMatrix;
-	for (const std::array<DirectX::XMFLOAT3, 3>& triangle : m_LocalTriangles)
-	{
-		std::array<DirectX::XMFLOAT3, 3> world_triangle{};
-		for (int i = 0; i < 3; ++i)
-		{
-			DirectX::XMStoreFloat3(&world_triangle[i],
-				DirectX::XMVector3Transform(DirectX::XMLoadFloat3(&triangle[i]), world));
-		}
-		Out.push_back(world_triangle);
-	}
-}
-
-// 描画する.
-void MstcActor::Draw()
-{
-	auto command_list = m_Dx12.GetCommandList();
-
-	command_list->IASetVertexBuffers(0, 1, &m_VertexBufferView);
-	command_list->IASetIndexBuffer(&m_IndexBufferView);
-	command_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-	ID3D12DescriptorHeap* pp_heaps[] = { m_pCbvSrvUavHeap.Get() };
-	command_list->SetDescriptorHeaps(_countof(pp_heaps), pp_heaps);
-
-	const D3D12_GPU_DESCRIPTOR_HANDLE heap_start = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
-
-	// Scene CBは現在のframe/viewから選ぶ.
-	ID3D12Resource* const p_scene_cb = m_Dx12.GetSceneConstantBuffer();
-	if (!p_scene_cb) { throw std::runtime_error("MstcActor: Scene constant buffer is unavailable at draw."); }
-	command_list->SetGraphicsRootConstantBufferView(0, p_scene_cb->GetGPUVirtualAddress()); // b0(Scene).
-
-	const UINT frame = m_Dx12.GetFrameIndex();
-	if (frame >= DirectX12::FrameBufferCount) { throw std::runtime_error("MstcActor: invalid frame index."); }
-	// BeginDrawでこのフレームのGPU完了を待った後に書き込む.
-	auto* p_slot = reinterpret_cast<MstcTransformConstantBuffer*>(
-		reinterpret_cast<std::uint8_t*>(m_pMappedTransformCB) + frame * TRANSFORM_CB_ALIGNED_SIZE);
-	p_slot->World = m_WorldMatrix;
-
-	D3D12_GPU_DESCRIPTOR_HANDLE transform_handle = heap_start;
-	transform_handle.ptr += static_cast<UINT64>(1 + frame) * m_CbvSrvUavDescriptorSize;
-	command_list->SetGraphicsRootDescriptorTable(1, transform_handle); // b1(Transform).
-
-	D3D12_GPU_DESCRIPTOR_HANDLE material_handle = heap_start;
-	material_handle.ptr += static_cast<UINT64>(1 + DirectX12::FrameBufferCount) * m_CbvSrvUavDescriptorSize;
-	command_list->SetGraphicsRootDescriptorTable(2, material_handle); // b2+t0/t1(Material).
-
-	command_list->DrawIndexedInstanced(m_IndexCount, 1, 0, 0, 0);
 }

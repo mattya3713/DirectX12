@@ -28,7 +28,7 @@ public:
 	void BeforDraw();
 
 	// 白テクスチャの取得.
-	const MyComPtr<ID3D12Resource>& GetWhiteTex() const noexcept { return m_pWhiteTex; }
+	const MyComPtr<ID3D12Resource>& GetWhiteTex() const noexcept { return m_cpWhiteTex; }
 
 private:
 	// テクスチャがない場合に使う白テクスチャを作成する.
@@ -60,7 +60,7 @@ private:
 private:
 	DirectX12& m_Dx12; // 描画デバイス(非所有).
 
-	MyComPtr<ID3D12PipelineState> m_pPipelineState; // 描画パイプライン.
-	MyComPtr<ID3D12RootSignature> m_pRootSignature; // ルートシグネチャ.
-	MyComPtr<ID3D12Resource>      m_pWhiteTex;      // 代替用白テクスチャ.
+	MyComPtr<ID3D12PipelineState> m_cpPipelineState; // 描画パイプライン.
+	MyComPtr<ID3D12RootSignature> m_cpRootSignature; // ルートシグネチャ.
+	MyComPtr<ID3D12Resource>      m_cpWhiteTex;      // 代替用白テクスチャ.
 };

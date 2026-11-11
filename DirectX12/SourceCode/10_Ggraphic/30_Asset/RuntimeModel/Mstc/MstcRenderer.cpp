@@ -9,14 +9,14 @@
 // 初期化.
 MstcRenderer::MstcRenderer(DirectX12& Dx12)
 	: m_Dx12           { Dx12 }
-	, m_pPipelineState {}
-	, m_pRootSignature {}
-	, m_pWhiteTex      {}
+	, m_cpPipelineState {}
+	, m_cpRootSignature {}
+	, m_cpWhiteTex      {}
 {
 	CreateRootSignature();
 	CreateGraphicsPipeline();
 
-	m_pWhiteTex = CreateWhiteTexture();
+	m_cpWhiteTex = CreateWhiteTexture();
 }
 
 // 解放.
@@ -26,8 +26,8 @@ MstcRenderer::~MstcRenderer() = default;
 void MstcRenderer::BeforDraw()
 {
 	auto command_list = m_Dx12.GetCommandList();
-	command_list->SetPipelineState(m_pPipelineState.Get());
-	command_list->SetGraphicsRootSignature(m_pRootSignature.Get());
+	command_list->SetPipelineState(m_cpPipelineState.Get());
+	command_list->SetGraphicsRootSignature(m_cpRootSignature.Get());
 }
 
 // 代替用の白テクスチャを作成する.
@@ -98,7 +98,7 @@ void MstcRenderer::CreateGraphicsPipeline()
 	};
 
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC pipeline = {};
-	pipeline.pRootSignature = m_pRootSignature.Get();
+	pipeline.pRootSignature = m_cpRootSignature.Get();
 	pipeline.VS = CD3DX12_SHADER_BYTECODE(vs_blob.Get());
 	pipeline.PS = CD3DX12_SHADER_BYTECODE(ps_blob.Get());
 
@@ -128,7 +128,7 @@ void MstcRenderer::CreateGraphicsPipeline()
 		_T("MstcRenderer: グラフィックパイプラインの作成"),
 		&ID3D12Device::CreateGraphicsPipelineState, m_Dx12.GetDevice(),
 		&pipeline,
-		IID_PPV_ARGS(m_pPipelineState.ReleaseAndGetAddressOf()));
+		IID_PPV_ARGS(m_cpPipelineState.ReleaseAndGetAddressOf()));
 }
 
 // ルートシグネチャを作成する.
@@ -199,7 +199,7 @@ void MstcRenderer::CreateRootSignature()
 		0,
 		root_sig_blob->GetBufferPointer(),
 		root_sig_blob->GetBufferSize(),
-		IID_PPV_ARGS(m_pRootSignature.ReleaseAndGetAddressOf()));
+		IID_PPV_ARGS(m_cpRootSignature.ReleaseAndGetAddressOf()));
 }
 
 // シェーダーをコンパイルする.
