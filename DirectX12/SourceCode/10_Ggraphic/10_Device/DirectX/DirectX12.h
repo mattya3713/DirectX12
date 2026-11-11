@@ -5,6 +5,7 @@
 
 //ヘッダ読込.
 #include <cstdint>
+#include <memory>
 #include <d3d12.h>
 #include "d3dx12.h" // /IのData\Library\DirectXTex\Commonを参照(worktree等どんなチェックアウトでも解決する形式).
 #include <dxgi1_6.h>
@@ -25,6 +26,7 @@
 // モデルの頂点サイズ.
 constexpr size_t PmdVertexSize = 38;
 
+class AsyncComputeDemo;
 class ImGuiManager;
 class CpuTextureData;
 
@@ -421,6 +423,7 @@ private:
 	MyComPtr<ID3D12CommandQueue>			m_cpComputeQueue;		// 非同期コンピュートキュー(Async Compute).
 	MyComPtr<ID3D12Fence>					m_pComputeFence;		// グラフィックス⇔コンピュート同期フェンス.
 	UINT64									m_ComputeFenceValue; // コンピュートフェンスの現在値.
+	std::unique_ptr<AsyncComputeDemo> m_upAsyncComputeDemo; // このデバイスで作成した計算デモ.
 	UINT									m_FrameIndex;			// 現在描画中のバックバッファのインデックス(BeginDraw()で設定).
 	bool									m_bUseOffscreenScene; // BeginDraw()に渡された描画先モード(RestoreMainRenderTargets()用).
 

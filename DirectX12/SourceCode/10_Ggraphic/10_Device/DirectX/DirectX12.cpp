@@ -817,6 +817,7 @@ DirectX12::DirectX12()
 	, m_cpComputeQueue                  { nullptr }
 	, m_pComputeFence                   { nullptr }
 	, m_ComputeFenceValue               { 0 }
+	, m_upAsyncComputeDemo              { }
 	, m_FrameIndex                      { 0 }
 	, m_bUseOffscreenScene              { false }
 	, m_pRenderTargetViewHeap           { nullptr }
@@ -885,6 +886,12 @@ DirectX12::DirectX12()
 
 DirectX12::~DirectX12()
 {
+	// 計算デモの資源は最後の送信が完了してから解放する.
+	if (m_upAsyncComputeDemo && m_ComputeFenceValue != 0) {
+		WaitFenceOrTerminateOnDeviceLoss(m_pComputeFence.Get(), m_hFenceEvent, m_ComputeFenceValue);
+	}
+	m_upAsyncComputeDemo.reset();
+
 	if (m_hFenceEvent != nullptr)
 	{
 		CloseHandle(m_hFenceEvent);
@@ -997,30 +1004,25 @@ void DirectX12::Update()
 		UpdateSceneBuffer(); // 更新
 	}
 
-	// Async Computeデモ(180フレームごとにコンピュートキューで検証計算を実行し、
-	// フェンス同期後にCPUで結果を読み戻して検証する).
-	static AsyncComputeDemo s_async_compute_demo;
-	static bool s_demo_initialized = false;
-	if (!s_demo_initialized)
-	{
-		{
-#if _DEBUG
-			ComputeCpuTrace::Scope init_scope(trace, "compute.initialize", s_trace_frame);
-#endif
-			const bool demo_ok = s_async_compute_demo.Initialize(m_pDevice12.Get(), *this);
-#if _DEBUG
-			init_scope.SetResult(demo_ok ? 1 : 0);
-#endif
-			s_demo_initialized = demo_ok;
-		}
-	}
-	if (s_demo_initialized)
+	// デバイスごとに計算デモを初期化し、成功後に実行する.
+	if (!m_upAsyncComputeDemo)
 	{
 #if _DEBUG
-		ComputeCpuTrace::Scope tick_scope(trace, "compute.tick", s_trace_frame);
+		ComputeCpuTrace::Scope init_scope(trace, "compute.initialize", s_trace_frame);
 #endif
-		s_async_compute_demo.Tick(*this);
+		auto up_demo = std::make_unique<AsyncComputeDemo>();
+		const bool demo_ok = up_demo->Initialize(m_pDevice12.Get(), *this);
+#if _DEBUG
+		init_scope.SetResult(demo_ok ? 1 : 0);
+#endif
+		if (!demo_ok) { return; }
+		m_upAsyncComputeDemo = std::move(up_demo);
 	}
+
+#if _DEBUG
+	ComputeCpuTrace::Scope tick_scope(trace, "compute.tick", s_trace_frame);
+#endif
+	m_upAsyncComputeDemo->Tick(*this);
 }
 
 void DirectX12::UpdateSceneBuffer()
