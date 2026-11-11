@@ -1,5 +1,6 @@
 ﻿#include "PMXParser.h"
 #include "99_Utility/String/FilePath/FilePath.h"
+#include "99_Utility/String/String.h"
 
 #include <iterator>
 #include <limits>
