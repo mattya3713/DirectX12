@@ -520,7 +520,7 @@ void LevelEditor::DrawHierarchyPanel()
 
 	ImGui::SameLine();
 	if (m_SelectedFile.empty()) { ImGui::BeginDisabled(); }
-	if (ImGui::Button(IMGUI_JP("上書き保存")) && SaveSelected() && m_OnLevelChanged) {
+	if (ImGui::Button(IMGUI_JP("上書き保存")) && SaveLevel(m_SelectedFile) && m_OnLevelChanged) {
 		const std::shared_ptr<std::function<void(const std::filesystem::path&)>> level_callback = m_OnLevelChanged;
 		(*level_callback)(m_SelectedPath);
 	}
@@ -533,15 +533,12 @@ void LevelEditor::DrawHierarchyPanel()
 		if (new_name.find(".json") == std::string::npos) { new_name += ".json"; }
 		const bool name_is_invalid = new_name.find("..") != std::string::npos ||
 			new_name.find('/') != std::string::npos || new_name.find('\\') != std::string::npos;
-		if (!name_is_invalid) {
-			m_SelectedFile = new_name;
-			if (SaveSelected()) {
-				ScanFiles();
-				std::memset(m_NewFileName, 0, sizeof(m_NewFileName));
-				if (m_OnLevelChanged) {
-					const std::shared_ptr<std::function<void(const std::filesystem::path&)>> level_callback = m_OnLevelChanged;
-					(*level_callback)(m_SelectedPath);
-				}
+		if (!name_is_invalid && SaveLevel(std::move(new_name))) {
+			ScanFiles();
+			std::memset(m_NewFileName, 0, sizeof(m_NewFileName));
+			if (m_OnLevelChanged) {
+				const std::shared_ptr<std::function<void(const std::filesystem::path&)>> level_callback = m_OnLevelChanged;
+				(*level_callback)(m_SelectedPath);
 			}
 		}
 	}
@@ -835,11 +832,11 @@ void LevelEditor::LoadSelected()
 }
 
 // 編集中のレベルを保存する.
-bool LevelEditor::SaveSelected()
+bool LevelEditor::SaveLevel(std::string FileName)
 {
-	if (m_SelectedFile.empty()) { return false; }
+	if (FileName.empty()) { return false; }
 
-	m_SelectedPath = std::filesystem::path(JSON_DIR) / m_SelectedFile;
+	std::filesystem::path path{ std::filesystem::path{ JSON_DIR } / FileName };
 
 	// 未知の敵IDは警告の上そのまま保存する(Editor単体では判定を潰さないため.
 	// 読込側はカタログと照合して安全に扱う).
@@ -857,10 +854,15 @@ bool LevelEditor::SaveSelected()
 	desc.PlayerSpawn = m_PlayerSpawn;
 	desc.BossSpawn   = m_BossSpawn;
 
-	const bool saved = LevelData::WriteToFile(m_SelectedPath, desc);
+	const bool saved{ LevelData::WriteToFile(path, desc) };
 	m_IsSaveFailed = !saved;
-	if (saved) { RunLint(); }
-	return saved;
+	if (!saved) { return false; }
+
+	// 保存に成功したファイルを選択し、その内容を検証する.
+	m_SelectedFile = std::move(FileName);
+	m_SelectedPath = std::move(path);
+	RunLint();
+	return true;
 }
 
 // レベルJSONを読み込む.

@@ -71,8 +71,8 @@ private:
 	// 選択中のJSONを読み込み、編集データへ反映する.
 	void LoadSelected();
 
-	// 編集内容を選択中(または新規名)のJSONへ書き戻す.
-	bool SaveSelected();
+	// 編集内容をJSONへ書き出し、保存できたファイルを選択する.
+	bool SaveLevel(std::string FileName);
 
 	// Data\Model\mmdl\mstc配下の*.mstcを走査して選択肢を作る.
 	void ScanMstcFiles();
