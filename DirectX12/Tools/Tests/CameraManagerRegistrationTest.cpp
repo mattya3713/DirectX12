@@ -45,6 +45,23 @@ int main()
 	manager.Register("main", std::move(camera));
 	manager.SetActive("main");
 	const std::string long_name(200, 'x');
+	const std::string wrapped_name = long_name + "suffix";
+	auto long_camera = std::make_unique<TestCamera>();
+	CameraBase* long_camera_ptr = long_camera.get();
+	manager.Register(long_name, std::move(long_camera));
+	g_FailAllocationAfter = 0;
+	CameraBase* found{};
+	CameraBase* missing{};
+	try {
+		found = manager.Find(std::string_view{ wrapped_name.data(), long_name.size() });
+		missing = manager.Find(wrapped_name);
+	}
+	catch (const std::bad_alloc&) {
+		g_FailAllocationAfter = -1;
+		return 16;
+	}
+	g_FailAllocationAfter = -1;
+	if (found != long_camera_ptr || missing) { return 17; }
 	int allocation_failures{};
 	for (int i = 0; i < 5; ++i) {
 		CameraManager probe{};

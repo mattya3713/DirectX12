@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <cstddef>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -56,7 +58,26 @@ public:
 	void PlayOneShot(std::string_view Name, std::vector<CameraKeyframe> Keyframes, bool IsRelativeToFirst = false);
 
 private:
-	std::unordered_map<std::string, std::unique_ptr<CameraBase>> m_Cameras;	// 登録済みカメラ.
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/11.
+	* @brief     : 所有文字列と文字列ビューを同じ方法でハッシュ化する.
+	**********************************************************************************/
+	struct CameraNameHash final
+	{
+		using is_transparent = void;
+
+		// カメラ名のハッシュを求める.
+		std::size_t operator()(std::string_view Name) const noexcept
+		{
+			return std::hash<std::string_view>{}(Name);
+		}
+	};
+
+	using CameraMap = std::unordered_map<std::string, std::unique_ptr<CameraBase>, CameraNameHash, std::equal_to<>>;
+
+private:
+	CameraMap m_Cameras;			// 登録済みカメラ.
 	CameraBase* m_pActiveCamera;	// アクティブカメラ(非所有).
 	std::unordered_map<std::string, std::optional<std::string>> m_OneShotReturns; // 演出ごとの戻り先.
 	std::string m_ActiveName;		// アクティブカメラの登録名(PlayOneShotの戻り先解決用).

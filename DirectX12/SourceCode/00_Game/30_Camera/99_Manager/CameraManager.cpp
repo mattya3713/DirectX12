@@ -60,7 +60,7 @@ CameraBase* CameraManager::GetActive() const noexcept
 // 登録名からカメラを取得.
 CameraBase* CameraManager::Find(std::string_view Name) const
 {
-	const auto it{ m_Cameras.find(std::string(Name)) };
+	const auto it{ m_Cameras.find(Name) };
 	return it != m_Cameras.end() ? it->second.get() : nullptr;
 }
 
