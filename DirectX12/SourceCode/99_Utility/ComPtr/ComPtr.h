@@ -13,7 +13,7 @@ template <typename T>
 class MyComPtr final {
 public:
     // デフォルトコンストラクタ.
-    MyComPtr() : m_ptr(nullptr) {}
+    MyComPtr() noexcept : m_ptr{ nullptr } {}
 
     // ポインタを受け取るコンストラクタ.
     explicit MyComPtr(T* ptr) : m_ptr(ptr) {
@@ -26,9 +26,7 @@ public:
     }
 
     // ムーブコンストラクタ.
-    MyComPtr(MyComPtr&& other) noexcept : m_ptr(other.m_ptr) {
-        other.m_ptr = nullptr; // 移動元を無効にする.
-    }
+    MyComPtr(MyComPtr&& other) noexcept : m_ptr{ other.Detach() } {}
 
     // コピー代入演算子.
     MyComPtr& operator=(const MyComPtr& other) {
@@ -43,9 +41,8 @@ public:
     // ムーブ代入演算子.
     MyComPtr& operator=(MyComPtr&& other) noexcept {
         if (this != &other) {
-            if (m_ptr) { m_ptr->Release(); }
-            m_ptr = other.m_ptr;
-            other.m_ptr = nullptr; // 移動元を無効にする.
+            Reset();
+            m_ptr = other.Detach();
         }
         return *this;
     }
@@ -77,10 +74,10 @@ public:
     T* Get() const noexcept { return m_ptr; }
 
     // ポインタのデリファレンス.
-    T& operator*() const { return *m_ptr; }
+    T& operator*() const noexcept { return *m_ptr; }
 
     // ポインタへのアクセス.
-    T* operator->() const { return m_ptr; }
+    T* operator->() const noexcept { return m_ptr; }
 
 	// ポインタの比較演算子.
     bool operator!() const noexcept { return m_ptr == nullptr; }
@@ -136,18 +133,15 @@ public:
     }
 
     // 現在のポインタを解放し、そのアドレスを返す.
-    T** ReleaseAndGetAddressOf() {
-        if (m_ptr) { m_ptr->Release(); }
-        m_ptr = nullptr; // nullptr に設定
+    T** ReleaseAndGetAddressOf() noexcept {
+        Reset();
         return &m_ptr;
     }
 
     // Releaseせずに内部ポインタを空にし、参照の所有権を呼び出し側へ渡す.
     T* Detach() noexcept
     {
-        T* ptr = m_ptr;
-        m_ptr = nullptr;
-        return ptr;
+        return std::exchange(m_ptr, nullptr);
     }
 private:
     // COM オブジェクトの参照カウントを増加させる.
