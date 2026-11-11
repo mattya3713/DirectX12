@@ -239,7 +239,7 @@ void PMXParser::ReadTextures(FILE* fp, const PMX::Header& Header, std::vector<st
 
 // 材質のテクスチャパスを解決.
 void PMXParser::ResolveMaterialTextures(
-	uint32_t TextureIndex, uint8_t SphereMode,
+	uint32_t TextureIndex, uint32_t SphereTextureIndex, uint8_t SphereMode,
 	const std::vector<std::string>& TexturePaths,
 	std::string& OutBasePath, std::string& OutSpherePath)
 {
@@ -248,6 +248,12 @@ void PMXParser::ResolveMaterialTextures(
 
 	if (TextureIndex < TexturePaths.size()) {
 		OutBasePath = TexturePaths[TextureIndex];
+	}
+
+	// 乗算用の番号があれば、ベースと別に解決する.
+	if (SphereMode == 1 && SphereTextureIndex < TexturePaths.size()) {
+		OutSpherePath = TexturePaths[SphereTextureIndex];
+		return;
 	}
 
 	if (SphereMode > 0) {
@@ -333,11 +339,11 @@ void PMXParser::ReadMaterials(FILE* fp, const PMX::Header& Header, const std::ve
 
 		// ベーステクスチャ/スフィアテクスチャのパス解決.
 		std::string base_texture_path, sphere_texture_path;
-		ResolveMaterialTextures(texture_index, sphere_mode, TexturePaths,
+		ResolveMaterialTextures(texture_index, sphere_texture_index, sphere_mode, TexturePaths,
 			base_texture_path, sphere_texture_path);
 		material.Textures.BaseTexture = base_texture_path;
 		material.Textures.SphereTexture = sphere_texture_path;
-		material.Textures.UseSphereMap = (sphere_mode == 0);
+		material.Textures.UseSphereMap = !sphere_texture_path.empty() && (sphere_mode == 0 || sphere_mode == 1);
 
 		// トゥーンテクスチャのパス解決.
 		if (toon_flag) { // 共通トゥーン.

@@ -62,14 +62,15 @@ private:
 	void ReadTextures(FILE* fp, const PMX::Header& Header, std::vector<std::string>& OutTexturePaths);
 	/**********************************************************
 	* @brief      : 材質のテクスチャパスを解決する.
-	* @param[in]  : TextureIndex   ベーステクスチャの番号.
-	* @param[in]  : SphereMode     スフィアマップの種類.
-	* @param[in]  : TexturePaths   テクスチャのパス一覧.
-	* @param[out] : OutBasePath    ベーステクスチャのパス.
-	* @param[out] : OutSpherePath  スフィアテクスチャのパス.
+	* @param[in]  : TextureIndex       ベーステクスチャの番号.
+	* @param[in]  : SphereTextureIndex スフィアテクスチャの番号.
+	* @param[in]  : SphereMode         スフィアマップの種類.
+	* @param[in]  : TexturePaths       テクスチャのパス一覧.
+	* @param[out] : OutBasePath        ベーステクスチャのパス.
+	* @param[out] : OutSpherePath      スフィアテクスチャのパス.
 	**********************************************************/
 	void ResolveMaterialTextures(
-		uint32_t TextureIndex, uint8_t SphereMode,
+		uint32_t TextureIndex, uint32_t SphereTextureIndex, uint8_t SphereMode,
 		const std::vector<std::string>& TexturePaths,
 		std::string& OutBasePath, std::string& OutSpherePath);
 	/**********************************************************

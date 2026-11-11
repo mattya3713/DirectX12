@@ -327,5 +327,47 @@ int main(int argc, char** argv)
 		}
 		catch (const std::runtime_error&) { if (variant != 2) { return 58; } }
 	}
+
+	// ベースと乗算スフィアを別のテクスチャ番号で指定する.
+	file = nullptr;
+	if (fopen_s(&file, argv[1], "wb") != 0 || !file) { return 59; }
+	header.Encoding = PMX::TextEncodingType::UTF8;
+	const uint32_t empty_sections[6]{};
+	const uint32_t zero{}, two{ 2 }, four{ 4 };
+	bool ok = fwrite(&header, PMX::HEADER_SIZE, 1, file) == 1 &&
+		fwrite(empty_sections, sizeof(empty_sections), 1, file) == 1 &&
+		fwrite(&two, sizeof(two), 1, file) == 1;
+	for (const std::string path : { std::string{ "base.png" }, std::string{ "sphere.png" } }) {
+		const uint32_t length{ static_cast<uint32_t>(path.size()) };
+		ok = ok && fwrite(&length, sizeof(length), 1, file) == 1 &&
+			fwrite(path.data(), length, 1, file) == 1;
+	}
+	ok = ok && fwrite(&four, sizeof(four), 1, file) == 1;
+	const uint32_t empty_names[2]{};
+	const uint8_t material_properties[65]{};
+	const uint8_t material_textures[][5]{
+		{ 0, 1, 1, 0, 255 },
+		{ 0, 1, 0, 0, 255 },
+		{ 0, 255, 1, 0, 255 },
+		{ 0, 1, 2, 0, 255 }
+	};
+	for (const auto& textures : material_textures) {
+		ok = ok && fwrite(empty_names, sizeof(empty_names), 1, file) == 1 &&
+			fwrite(material_properties, sizeof(material_properties), 1, file) == 1 &&
+			fwrite(textures, sizeof(textures), 1, file) == 1 &&
+			fwrite(&zero, sizeof(zero), 1, file) == 1 && fwrite(&zero, sizeof(zero), 1, file) == 1;
+	}
+	ok = ok && fwrite(&zero, sizeof(zero), 1, file) == 1;
+	const int material_close = fclose(file);
+	if (!ok || material_close != 0) { return 60; }
+	if (!parser.Load(argv[1], model) || model.Materials.size() != four) { return 61; }
+	for (size_t i{}; i < model.Materials.size(); ++i) {
+		const auto& textures = model.Materials[i].Textures;
+		if (textures.BaseTexture.filename() != "base.png") { return 62; }
+		if (i == 0) {
+			if (textures.SphereTexture.filename() != "sphere.png" || !textures.UseSphereMap) { return 63; }
+		}
+		else if (!textures.SphereTexture.empty() || textures.UseSphereMap) { return 64; }
+	}
 	return 0;
 }
