@@ -27,10 +27,10 @@ namespace {
 		DirectX::XMFLOAT4 Color;
 	};
 
-	constexpr size_t kVertsPerParticle = 6;                          // 2三角形(インデックスバッファ無し).
-	constexpr size_t kMaxParticles     = 1024;                       // 同時存在上限(ヘッダ側と一致).
-	constexpr size_t kMaxVertexCount   = kMaxParticles * kVertsPerParticle;
-	constexpr float  kFadeStartRatio   = 0.5f; // 寿命の後半でフェード開始.
+	constexpr std::size_t VERTICES_PER_QUAD      = 6;    // 四角形を作る2三角形分.
+	constexpr std::size_t MAX_BILLBOARD_QUADS    = 1024; // リボンと粒子で共有する描画上限.
+	constexpr std::size_t MAX_VERTEX_COUNT       = MAX_BILLBOARD_QUADS * VERTICES_PER_QUAD;
+	constexpr float FADE_START_RATIO             = 0.5f; // 寿命の後半でフェード開始.
 
 	// 描画パイプライン(プロセス単位で1つ. ParticleSystemが複数生成されても共有).
 	MyComPtr<ID3D12RootSignature>& GetRootSignature()
@@ -45,16 +45,16 @@ namespace {
 		return s_pPipelineState;
 	}
 
-	// 動的頂点バッファ(FrameBufferCount分スロット. SceneBufferと同じ二重バッファ規約).
+	// 動的頂点バッファ(フレームスロットごとに保持する).
 	MyComPtr<ID3D12Resource>& GetDynamicVertexBuffer(UINT FrameIndex)
 	{
-		static MyComPtr<ID3D12Resource> s_pBuffers[2];
+		static MyComPtr<ID3D12Resource> s_pBuffers[DirectX12::FrameBufferCount];
 		return s_pBuffers[FrameIndex];
 	}
 
 	ParticleVertex** GetMappedVertices(UINT FrameIndex)
 	{
-		static ParticleVertex* s_pMapped[2] = {};
+		static ParticleVertex* s_pMapped[DirectX12::FrameBufferCount] = {};
 		return &s_pMapped[FrameIndex];
 	}
 
@@ -108,8 +108,8 @@ bool ParticleSystem::Initialize(ID3D12Device* pDevice)
 	// 完成するまで共有状態を更新しない.
 	MyComPtr<ID3D12RootSignature> root_signature{};
 	MyComPtr<ID3D12PipelineState> pipeline_state{};
-	MyComPtr<ID3D12Resource> vertex_buffers[2]{};
-	ParticleVertex* mapped_vertices[2]{};
+	MyComPtr<ID3D12Resource> vertex_buffers[DirectX12::FrameBufferCount]{};
+	ParticleVertex* mapped_vertices[DirectX12::FrameBufferCount]{};
 
 	// ルートシグネチャ: SceneBuffer(b0)のルートCBVのみ(DirectX12が毎フレーム更新する共有バッファを指す).
 	CD3DX12_ROOT_PARAMETER root_param{};
@@ -182,10 +182,10 @@ bool ParticleSystem::Initialize(ID3D12Device* pDevice)
 	}
 
 	// 動的頂点バッファ(FrameBufferCount分. Mapしっぱなしで毎フレームCPU書き込み).
-	for (UINT i = 0; i < 2; ++i) // DirectX12::FrameBufferCount(2)と同じスロット数.
+	for (UINT i = 0; i < DirectX12::FrameBufferCount; ++i)
 	{
 		const auto heap_props = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_UPLOAD);
-		const auto res_desc   = CD3DX12_RESOURCE_DESC::Buffer(kMaxVertexCount * sizeof(ParticleVertex));
+		const auto res_desc   = CD3DX12_RESOURCE_DESC::Buffer(MAX_VERTEX_COUNT * sizeof(ParticleVertex));
 
 		if (FAILED(pDevice->CreateCommittedResource(&heap_props, D3D12_HEAP_FLAG_NONE,
 			&res_desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
@@ -201,7 +201,7 @@ bool ParticleSystem::Initialize(ID3D12Device* pDevice)
 	}
 
 	// 描画側へは全スロットを揃えてから公開する.
-	for (UINT i = 0; i < 2; ++i)
+	for (UINT i = 0; i < DirectX12::FrameBufferCount; ++i)
 	{
 		GetDynamicVertexBuffer(i) = std::move(vertex_buffers[i]);
 		*GetMappedVertices(i) = mapped_vertices[i];
@@ -274,7 +274,7 @@ void ParticleSystem::Draw()
 
 		for (int segment = 0; segment < SlashRibbon::kSegmentCount; ++segment)
 		{
-			if (vertex_count + kVertsPerParticle > kMaxVertexCount) { is_capacity_full = true; break; }
+			if (vertex_count + VERTICES_PER_QUAD > MAX_VERTEX_COUNT) { is_capacity_full = true; break; }
 
 			DirectX::XMFLOAT3 positions[4]{};
 			DirectX::XMFLOAT4 colors[4]{};
@@ -288,18 +288,18 @@ void ParticleSystem::Draw()
 			p_vertices[base + 4] = { positions[2], colors[2] };
 			p_vertices[base + 5] = { positions[3], colors[3] };
 
-			vertex_count += kVertsPerParticle;
+			vertex_count += VERTICES_PER_QUAD;
 		}
 
 		if (is_capacity_full) { break; }
 	}
 
 	m_Pool.ForEachActive([&](const Particle& particle) {
-		if (particle.LifeTime <= 0.0f || vertex_count + kVertsPerParticle > kMaxVertexCount) { return; }
+		if (particle.LifeTime <= 0.0f || vertex_count + VERTICES_PER_QUAD > MAX_VERTEX_COUNT) { return; }
 
 		// 寿命の後半でフェードさせる.
 		const float life_ratio = (particle.MaxLifeTime > 0.0f) ? (particle.LifeTime / particle.MaxLifeTime) : 0.0f;
-		const float alpha = std::min(1.0f, life_ratio / kFadeStartRatio);
+		const float alpha = std::min(1.0f, life_ratio / FADE_START_RATIO);
 		const float half_size = particle.Size * 0.5f;
 
 		const DirectX::XMFLOAT3 right = { camera_right.x * half_size, camera_right.y * half_size, camera_right.z * half_size };
@@ -324,7 +324,7 @@ void ParticleSystem::Draw()
 		p_vertices[base + 4] = { corners[2], color };
 		p_vertices[base + 5] = { corners[3], color };
 
-		vertex_count += kVertsPerParticle;
+		vertex_count += VERTICES_PER_QUAD;
 	});
 
 	if (vertex_count == 0) { return; }
@@ -340,7 +340,7 @@ void ParticleSystem::Draw()
 
 	const D3D12_VERTEX_BUFFER_VIEW vb_view{
 		GetDynamicVertexBuffer(frame_index)->GetGPUVirtualAddress(),
-		kMaxVertexCount * sizeof(ParticleVertex),
+		MAX_VERTEX_COUNT * sizeof(ParticleVertex),
 		sizeof(ParticleVertex),
 	};
 	p_cmd_list->IASetVertexBuffers(0, 1, &vb_view);

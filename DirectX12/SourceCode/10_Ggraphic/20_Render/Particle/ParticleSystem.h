@@ -259,31 +259,31 @@ private:
 	// プール管理されるパーティクル実体.
 	struct Particle
 	{
-		DirectX::XMFLOAT3 Position{ 0.0f, 0.0f, 0.0f };
-		DirectX::XMFLOAT3 Velocity{ 0.0f, 0.0f, 0.0f };
-		DirectX::XMFLOAT4 Color{ 1.0f, 1.0f, 1.0f, 1.0f };
-		float             LifeTime     = 0.0f; // 残り寿命(0以下=死んでいる).
-		float             MaxLifeTime  = 1.0f; // 初期寿命(フェード計算用).
-		float             Size         = 0.1f;
-		float             GravityScale = 0.0f;
-
-		// ObjectPoolのAcquire時に自動呼び出しされる初期化(ObjectPool側の規約).
-		void Reset()
+		Particle() noexcept
+			: Position     { 0.0f, 0.0f, 0.0f }
+			, Velocity     { 0.0f, 0.0f, 0.0f }
+			, Color        { 1.0f, 1.0f, 1.0f, 1.0f }
+			, LifeTime     { 0.0f }
+			, MaxLifeTime  { 1.0f }
+			, Size         { 0.1f }
+			, GravityScale { 0.0f }
 		{
-			Position     = { 0.0f, 0.0f, 0.0f };
-			Velocity     = { 0.0f, 0.0f, 0.0f };
-			Color        = { 1.0f, 1.0f, 1.0f, 1.0f };
-			LifeTime     = 0.0f;
-			MaxLifeTime  = 1.0f;
-			Size         = 0.1f;
-			GravityScale = 0.0f;
 		}
+
+		// プールから取得するときに初期値へ戻す.
+		void Reset() noexcept { *this = Particle{}; }
+
+		DirectX::XMFLOAT3 Position; // 位置.
+		DirectX::XMFLOAT3 Velocity; // 速度.
+		DirectX::XMFLOAT4 Color;    // 色.
+		float LifeTime;     // 残り寿命(0以下で消滅).
+		float MaxLifeTime;  // 初期寿命(フェード計算用).
+		float Size;         // 大きさ.
+		float GravityScale; // 重力の倍率.
 	};
 
 private:
 	void Emit(const DirectX::XMFLOAT3& Position, const EmitterParams& Params);
-
-	static constexpr size_t kMaxParticles = 1024; // 同時存在上限.
 
 	// スラッシュリボンは寿命管理だけをここで持つ(頂点は既存の動的頂点バッファへ直接書く).
 	static constexpr int kSlashRibbonCapacity = 16;
