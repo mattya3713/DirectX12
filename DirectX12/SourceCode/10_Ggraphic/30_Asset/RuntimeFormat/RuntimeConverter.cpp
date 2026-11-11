@@ -12,8 +12,9 @@
 #include <cstring>
 #include <fstream>
 #include <functional>
-#include <map>
+#include <iterator>
 #include <sstream>
+#include <utility>
 
 namespace {
 
@@ -428,59 +429,119 @@ RuntimeConverter::ConversionResult RuntimeConverter::ConvertPmx(const std::files
 	catch (const std::exception& exception) { result.Error = exception.what(); return result; }
 }
 
+// Xモデルとアニメーションを変換する.
 RuntimeConverter::ConversionResult RuntimeConverter::ConvertX(const std::filesystem::path& XPath, const std::filesystem::path& OutputDirectory)
 {
 	ConversionResult result{};
-	try {
-		std::filesystem::create_directories(OutputDirectory); Model::ModelData model{}; XSkeleton::SkeletalData skeleton{}; XParser parser{}; parser.LoadSkeletal(XPath.string(), model, skeleton);
+	try
+	{
+		std::filesystem::create_directories(OutputDirectory);
+		Model::ModelData model{};
+		XSkeleton::SkeletalData skeleton{};
+		XParser parser{};
+		parser.LoadSkeletal(XPath.string(), model, skeleton);
+
 		FrontCompositeConfig composite{};
 		if (!ReadFrontCompositeConfig(XPath, composite, result.Error)) { return result; }
-		std::vector<RuntimeFormat::SkinBone> bones;
-		for (std::size_t bone_index = 0; bone_index < skeleton.Bones.size(); ++bone_index)
+
+		// 親の参照を確認し、ローカル行列をランタイムの姿勢へ変換する.
+		std::vector<RuntimeFormat::SkinBone> bones{};
+		bones.reserve(skeleton.Bones.size());
+		for (std::size_t bone_index{ 0 }; bone_index < skeleton.Bones.size(); ++bone_index)
 		{
 			const XSkeleton::Bone& source = skeleton.Bones[bone_index];
 			RuntimeFormat::SkinBone bone{};
-			if (!WriteFixedString(bone.Name, sizeof(bone.Name), source.Name)) { result.Error = "Xのボーン名が固定長上限を超えています。"; return result; }
+			if (!WriteFixedString(bone.Name, sizeof(bone.Name), source.Name))
+			{
+				result.Error = "Xのボーン名が固定長上限を超えています。";
+				return result;
+			}
 			const bool invalid_parent = source.ParentIndex < -1 ||
-				(source.ParentIndex >= 0 && (static_cast<std::size_t>(source.ParentIndex) >= skeleton.Bones.size() ||
-					static_cast<std::size_t>(source.ParentIndex) >= bone_index));
+				(source.ParentIndex >= 0 && static_cast<std::size_t>(source.ParentIndex) >= bone_index);
 			bone.ParentIndex = invalid_parent ? -1 : source.ParentIndex;
-			if (invalid_parent) { result.Warnings.push_back("Xの不正な親ボーンをルートとして近似変換しました: " + source.Name); }
+			if (invalid_parent)
+			{
+				result.Warnings.push_back("Xの不正な親ボーンをルートとして近似変換しました: " + source.Name);
+			}
 			DirectX::XMVECTOR scale{}, rotation{}, translation{};
-			if (!DirectX::XMMatrixDecompose(&scale, &rotation, &translation, DirectX::XMLoadFloat4x4(&source.LocalBindMatrix))) { result.Error = "Xのボーン行列を分解できません。"; return result; }
-			DirectX::XMStoreFloat3(&bone.BindScale, scale); DirectX::XMStoreFloat4(&bone.BindRotation, DirectX::XMQuaternionNormalize(rotation)); DirectX::XMStoreFloat3(&bone.BindPosition, translation);
+			if (!DirectX::XMMatrixDecompose(&scale, &rotation, &translation, DirectX::XMLoadFloat4x4(&source.LocalBindMatrix)))
+			{
+				result.Error = "Xのボーン行列を分解できません。";
+				return result;
+			}
+			DirectX::XMStoreFloat3(&bone.BindScale, scale);
+			DirectX::XMStoreFloat4(&bone.BindRotation, DirectX::XMQuaternionNormalize(rotation));
+			DirectX::XMStoreFloat3(&bone.BindPosition, translation);
 			bones.push_back(bone);
 		}
-		std::vector<RuntimeFormat::SkinSlot> slots = MakeXSkinSlots(skeleton, result); if (!result.Error.empty() && slots.empty() && !skeleton.SkinSlots.empty()) { return result; }
-		RuntimeFormat::MsknData data{}; const std::filesystem::path mskn_path = OutputDirectory / (XPath.stem().string() + ".mskn"); if (!BuildMskn(model, bones, slots, OutputDirectory, data, &skeleton.VertexTransforms, &skeleton.SkinSlots, &composite) || !RuntimeFormatIO::WriteMskn(mskn_path, data) || !ValidateMskn(mskn_path, data)) { result.Error = "XのMSKN書き出しまたは検証に失敗しました。"; return result; }
+
+		std::vector<RuntimeFormat::SkinSlot> slots = MakeXSkinSlots(skeleton, result);
+		if (!result.Error.empty() && slots.empty() && !skeleton.SkinSlots.empty()) { return result; }
+
+		RuntimeFormat::MsknData data{};
+		const auto mskn_path = OutputDirectory / (XPath.stem().string() + ".mskn");
+		if (!BuildMskn(model, bones, slots, OutputDirectory, data, &skeleton.VertexTransforms, &skeleton.SkinSlots, &composite) ||
+			!RuntimeFormatIO::WriteMskn(mskn_path, data) || !ValidateMskn(mskn_path, data))
+		{
+			result.Error = "XのMSKN書き出しまたは検証に失敗しました。";
+			return result;
+		}
+
+		const std::uint32_t ticks_per_second{ std::max(skeleton.TicksPerSecond, 1U) };
 		for (const XSkeleton::AnimationClip& source_clip : skeleton.Clips)
 		{
-			RuntimeFormat::MclpData clip{}; clip.ClipName = source_clip.Name; clip.Duration = static_cast<float>(source_clip.MaxTime) / std::max(skeleton.TicksPerSecond, 1U);
+			RuntimeFormat::MclpData clip{};
+			clip.ClipName = source_clip.Name;
+			clip.Duration = static_cast<float>(source_clip.MaxTime) / ticks_per_second;
+			clip.Tracks.reserve(source_clip.BoneAnimations.size());
 			for (const XSkeleton::BoneAnimation& source : source_clip.BoneAnimations)
 			{
-				if (source.BoneIndex < 0 || static_cast<std::size_t>(source.BoneIndex) >= skeleton.Bones.size()) { result.Error = "Xのアニメーションが不正なボーンを参照しています。"; return result; }
-				const RuntimeFormat::SkinBone& bind = bones[source.BoneIndex];
-				std::map<std::uint32_t, bool> times;
-				for (const auto& key : source.PositionKeys) { times[key.Time] = true; }
-				for (const auto& key : source.RotationKeys) { times[key.Time] = true; }
-				for (const auto& key : source.ScaleKeys) { times[key.Time] = true; }
-				RuntimeFormat::MclpBoneTrack track{}; track.BoneIndex = static_cast<std::uint32_t>(source.BoneIndex);
-				for (const auto& time : times)
+				if (source.BoneIndex < 0 || static_cast<std::size_t>(source.BoneIndex) >= bones.size())
 				{
-					RuntimeFormat::Keyframe key{}; key.Time = static_cast<float>(time.first) / std::max(skeleton.TicksPerSecond, 1U);
-					DirectX::XMStoreFloat3(&key.Position, InterpolateXVector(source.PositionKeys, time.first, DirectX::XMLoadFloat3(&bind.BindPosition)));
-					DirectX::XMStoreFloat3(&key.Scale, InterpolateXVector(source.ScaleKeys, time.first, DirectX::XMLoadFloat3(&bind.BindScale)));
-					DirectX::XMStoreFloat4(&key.Rotation, DirectX::XMQuaternionNormalize(InterpolateXQuaternion(source.RotationKeys, time.first, DirectX::XMLoadFloat4(&bind.BindRotation))));
+					result.Error = "Xのアニメーションが不正なボーンを参照しています。";
+					return result;
+				}
+				const RuntimeFormat::SkinBone& bind = bones[source.BoneIndex];
+
+				// 位置・回転・スケールが変わる時刻を集め、重複を除いてから姿勢を作る.
+				std::vector<std::uint32_t> times{};
+				times.reserve(source.PositionKeys.size() + source.RotationKeys.size() + source.ScaleKeys.size());
+				for (const auto& key : source.PositionKeys) { times.push_back(key.Time); }
+				for (const auto& key : source.RotationKeys) { times.push_back(key.Time); }
+				for (const auto& key : source.ScaleKeys) { times.push_back(key.Time); }
+				std::sort(times.begin(), times.end());
+				times.erase(std::unique(times.begin(), times.end()), times.end());
+
+				RuntimeFormat::MclpBoneTrack track{};
+				track.BoneIndex = static_cast<std::uint32_t>(source.BoneIndex);
+				track.Keyframes.reserve(times.size());
+				for (std::uint32_t time : times)
+				{
+					RuntimeFormat::Keyframe key{};
+					key.Time = static_cast<float>(time) / ticks_per_second;
+					DirectX::XMStoreFloat3(&key.Position, InterpolateXVector(source.PositionKeys, time, DirectX::XMLoadFloat3(&bind.BindPosition)));
+					DirectX::XMStoreFloat3(&key.Scale, InterpolateXVector(source.ScaleKeys, time, DirectX::XMLoadFloat3(&bind.BindScale)));
+					DirectX::XMStoreFloat4(&key.Rotation, DirectX::XMQuaternionNormalize(
+						InterpolateXQuaternion(source.RotationKeys, time, DirectX::XMLoadFloat4(&bind.BindRotation))));
 					track.Keyframes.push_back(key);
 				}
 				clip.Tracks.push_back(std::move(track));
 			}
-			const std::filesystem::path mclp_path = OutputDirectory / (XPath.stem().string() + "__" + clip.ClipName + ".mclp");
-			if (!RuntimeFormatIO::WriteMclp(mclp_path, clip) || !ValidateMclp(mclp_path, clip)) { result.Error = "XのMCLP書き出しまたは検証に失敗しました。"; return result; }
+			const auto mclp_path = OutputDirectory / (XPath.stem().string() + "__" + clip.ClipName + ".mclp");
+			if (!RuntimeFormatIO::WriteMclp(mclp_path, clip) || !ValidateMclp(mclp_path, clip))
+			{
+				result.Error = "XのMCLP書き出しまたは検証に失敗しました。";
+				return result;
+			}
 		}
-		result.Success = true; return result;
+		result.Success = true;
+		return result;
 	}
-	catch (const std::exception& exception) { result.Error = exception.what(); return result; }
+	catch (const std::exception& exception)
+	{
+		result.Error = exception.what();
+		return result;
+	}
 }
 
 RuntimeConverter::ConversionResult RuntimeConverter::ConvertXStatic(const std::filesystem::path& XPath,

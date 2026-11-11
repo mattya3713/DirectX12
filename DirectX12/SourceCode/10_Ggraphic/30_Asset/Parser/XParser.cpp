@@ -702,6 +702,13 @@ namespace {
 				}
 			}
 
+			// 同じ頂点を使う面で、上位4つのウェイトを共用する.
+			for (auto& influences : per_vertex)
+			{
+				std::sort(influences.begin(), influences.end(),
+					[](const auto& Left, const auto& Right) { return Left.second > Right.second; });
+				if (influences.size() > 4) { influences.resize(4); }
+			}
 			mesh.ResolvedInfluences = std::move(per_vertex);
 		}
 	}
@@ -790,10 +797,7 @@ namespace {
 
 						if (is_skinned && position_index < raw_mesh.ResolvedInfluences.size())
 						{
-							std::vector<std::pair<int32_t, float>> influences = raw_mesh.ResolvedInfluences[position_index];
-							std::sort(influences.begin(), influences.end(),
-								[](const auto& a, const auto& b) { return a.second > b.second; });
-							if (influences.size() > 4) { influences.resize(4); }
+							const auto& influences = raw_mesh.ResolvedInfluences[position_index];
 
 							float total_weight = 0.0f;
 							for (const auto& influence : influences) { total_weight += influence.second; }

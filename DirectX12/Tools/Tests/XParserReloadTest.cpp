@@ -1,5 +1,6 @@
 ﻿#include "10_Ggraphic/30_Asset/Parser/XParser.h"
 
+#include <cmath>
 #include <fstream>
 #include <initializer_list>
 #include <stdexcept>
@@ -192,6 +193,33 @@ int main(int argc, char** argv)
 		}
 		catch (const std::runtime_error&) {
 			if (model.Vertices.size() != 3 || skeleton.Clips.size() != 1) { return 43; }
+		}
+	}
+	// 同じ位置を使う2面で、上位4つの重みが同じ順序と比率になる.
+	{
+		std::ofstream file{ path };
+		file << "xof 0303txt 0032\n"
+			"Frame root { Mesh { 3; 0;0;0;, 1;0;0;, 0;1;0;; 2; 3;0,1,2;, 3;0,2,1;; ";
+		for (float weight : { 0.1f, 0.4f, 0.2f, 0.5f, 0.3f })
+		{
+			file << "SkinWeights { \"root\"; 1; 0; " << weight
+				<< "; 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1;; } ";
+		}
+		file << "} }\n";
+		file.close();
+		if (file.fail()) { return 44; }
+	}
+	if (!parser.LoadSkeletal(path, model, skeleton) || model.Vertices.size() != 6 ||
+		skeleton.SkinSlots.size() != 5) { return 45; }
+	const std::uint32_t expected_slots[]{ 3, 1, 4, 2 };
+	const float expected_weights[]{ 0.5f, 0.4f, 0.3f, 0.2f };
+	for (std::size_t corner : { 0U, 3U })
+	{
+		const Model::Vertex& vertex = model.Vertices[corner];
+		for (std::size_t index{ 0 }; index < 4; ++index)
+		{
+			if (vertex.BoneIndices[index] != expected_slots[index] ||
+				std::abs(vertex.BoneWeights[index] - expected_weights[index] / 1.4f) > 0.00001f) { return 46; }
 		}
 	}
 	return 0;

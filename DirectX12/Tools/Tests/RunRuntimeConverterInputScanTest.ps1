@@ -25,7 +25,14 @@ function Write-SyntheticX([string]$Model) {
 xof 0303txt 0032
 Frame root { Mesh { 3; 0;0;0;, 1;0;0;, 0;1;0;; 1; 3;0,1,2;;
 SkinWeights { "root"; 3; 0,1,2; 1,1,1; 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1;; } } }
-AnimationSet motion { Animation { { root } AnimationKey { 2; 1; 0; 3; 1,2,3;; } } }
+AnimTicksPerSecond { 10; }
+AnimationSet motion {
+ Animation { { root }
+  AnimationKey { 2; 3; 0; 3; 0,2,3;;, 10; 3; 10,2,3;;, 20; 3; 20,2,3;; }
+  AnimationKey { 1; 3; 5; 3; 1,1,1;;, 10; 3; 2,2,2;;, 15; 3; 3,3,3;; }
+  AnimationKey { 0; 2; 0; 4; 1,0,0,0;;, 20; 4; 1,0,0,0;; }
+ }
+}
 "@
     [IO.File]::WriteAllText((Join-Path $nested 'test.X'), $modelSource, $encoding)
 }
@@ -70,6 +77,19 @@ foreach ($case in 'no-inputs', 'scan-error', 'invalid-x', 'locked-clip', 'locked
             [IO.File]::ReadAllText($modelOutput, $encoding) -eq 'previous model' -or
             [IO.File]::ReadAllText($clipOutput, $encoding) -eq 'previous motion') {
             throw "Valid X conversion failed ($exitCode). $output"
+        }
+        $bytes = [IO.File]::ReadAllBytes($clipOutput)
+        # MCLP v2 header (20 bytes), bone track header (8 bytes), then 44 bytes per key.
+        if ([BitConverter]::ToUInt32($bytes, 8) -ne 1 -or [BitConverter]::ToUInt32($bytes, 24) -ne 5) {
+            throw "Unexpected MCLP track or key count."
+        }
+        for ($index = 0; $index -lt 5; ++$index) {
+            $offset = 28 + 44 * $index
+            $time = [BitConverter]::ToSingle($bytes, $offset)
+            $x = [BitConverter]::ToSingle($bytes, ($offset + 4))
+            if ($time -ne $index * 0.5 -or $x -ne $index * 5) {
+                throw "Unexpected MCLP key at index $index."
+            }
         }
     } elseif ($case -in 'locked-clip', 'locked-obsolete') {
         if ($exitCode -ne 1 -or $output -notmatch 'could not be placed' -or
