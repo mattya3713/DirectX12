@@ -477,6 +477,9 @@ private:
 	static constexpr UINT MaxGpuTimestamps = 16; // 1フレームあたりのタイムスタンプ数(開始/終了の組8個分).
 
 public:
+	// 1フレームで使えるタイムスタンプの開始・終了の組数.
+	static constexpr UINT GetGpuTimestampPairCapacity() noexcept { return MaxGpuTimestamps / 2u; }
+
 	// GPUタイムスタンプ計測が利用可能か(初期化成功後はtrue).
 	bool IsGpuProfilingAvailable() const noexcept { return m_pMappedGpuQueries != nullptr && m_GpuTimestampFrequency != 0; }
 

@@ -28,19 +28,20 @@ namespace {
 		UINT        EndIndex   = 0; // 終了タイムスタンプのインデックス.
 	};
 
-	std::map<std::string, UINT>& GpuSlotTable()
-	{
-		static std::map<std::string, UINT> table;
-		return table;
-	}
-
 	std::vector<GpuScope>& GpuScopes()
 	{
 		static std::vector<GpuScope> scopes;
 		return scopes;
 	}
 
-	constexpr UINT kMaxGpuPairs = 8; // DirectX12::MaxGpuTimestamps / 2.
+	// 登録済みラベルの開始・終了クエリを取得する.
+	const GpuScope* FindGpuScope(const char* pLabel)
+	{
+		const auto& scopes = GpuScopes();
+		const auto it = std::find_if(scopes.begin(), scopes.end(),
+			[pLabel](const GpuScope& Scope) { return Scope.Label == pLabel; });
+		return it == scopes.end() ? nullptr : &*it;
+	}
 
 	constexpr unsigned int kTraceMaxRows = 1200;
 	constexpr double kTraceRowIntervalSec = 0.5;
@@ -629,30 +630,26 @@ void Profiler::GpuBegin(const char* pLabel)
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 	if (!pLabel || !p_dx12 || !p_dx12->IsGpuProfilingAvailable()) { return; }
 
-	auto& table = GpuSlotTable();
-	const auto it = table.find(pLabel);
-	UINT start_index = 0;
-	if (it != table.end())
-	{
-		start_index = it->second * 2u;
-	}
-	else
+	const GpuScope* p_scope{ FindGpuScope(pLabel) };
+	if (!p_scope)
 	{
 		auto& scopes = GpuScopes();
-		if (scopes.size() >= kMaxGpuPairs) { return; } // スロット使い切り.
-		// 開始・終了の2つを1組として割り当てる.
-		start_index = static_cast<UINT>(scopes.size()) * 2u;
-		table.emplace(pLabel, static_cast<UINT>(scopes.size()));
-		scopes.push_back({ pLabel, start_index, start_index + 1 });
+		constexpr UINT capacity{ DirectX12::GetGpuTimestampPairCapacity() };
+		if (scopes.size() >= capacity) { return; }
+		if (scopes.empty()) { scopes.reserve(capacity); }
+
+		// 開始・終了を一組として、登録順に割り当てる.
+		const UINT start_index{ static_cast<UINT>(scopes.size()) * 2u };
+		p_scope = &scopes.emplace_back(pLabel, start_index, start_index + 1u);
 	}
 
 	// EndDraw後は投入直後のフェンスを指すため、上書き前に完了済みの枠を読む.
 	if (GetPerfTrace().Enabled && std::strcmp(pLabel, "GPU:Frame") == 0)
 	{
-		m_TraceGpuMilliseconds = p_dx12->ReadGpuMilliseconds(start_index, start_index + 1u);
+		m_TraceGpuMilliseconds = p_dx12->ReadGpuMilliseconds(p_scope->StartIndex, p_scope->EndIndex);
 		m_HasTraceGpuSample = true;
 	}
-	p_dx12->WriteGpuTimestamp(start_index);
+	p_dx12->WriteGpuTimestamp(p_scope->StartIndex);
 }
 
 // GPU区間の終了時刻を記録.
@@ -661,11 +658,10 @@ void Profiler::GpuEnd(const char* pLabel)
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 	if (!pLabel || !p_dx12 || !p_dx12->IsGpuProfilingAvailable()) { return; }
 
-	const auto& table = GpuSlotTable();
-	const auto it = table.find(pLabel);
-	if (it == table.end()) { return; }
+	const GpuScope* p_scope{ FindGpuScope(pLabel) };
+	if (!p_scope) { return; }
 
-	p_dx12->WriteGpuTimestamp(it->second * 2u + 1u);
+	p_dx12->WriteGpuTimestamp(p_scope->EndIndex);
 }
 
 // 計測結果を表示.
