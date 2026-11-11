@@ -2987,6 +2987,119 @@ bool MmdlActor::ResolveUpperBodyBlendMask()
 	return true;
 }
 
+// 走りから待機へ切り替える前に、支持脚と踏み替えの状態を準備する.
+void MmdlActor::PrepareFootMatchedStopBlend(const std::string& ClipName)
+{
+	// 走り止めだけ支持脚を残す. 二重補正を避けるためDead側がONなら何もしない.
+	if (m_IsFootMatchedStopEnabled && m_IsFootStopValid &&
+		m_FootStopMask.size() == m_Skeleton.Bones.size() &&
+		ClipName == "dual_sword_ue_idle_fk_v1"
+#if _DEBUG
+		&& !m_IsDeadBlendingEnabled
+#endif
+		)
+	{
+		bool is_run = m_CurrentClipIndex >= 0 &&
+			static_cast<size_t>(m_CurrentClipIndex) < m_Skeleton.Clips.size() &&
+			m_Skeleton.Clips[static_cast<size_t>(m_CurrentClipIndex)].Name == "player_run_speed8_stride_v4";
+		if (is_run && std::isfinite(m_LocalHeight) && m_LocalHeight > 0.000001f)
+		{
+			m_IsIdleFootPlantArmed = true;
+			const float height_tol = m_LocalHeight * 0.02f;
+			const float speed_tol = m_LocalHeight * 0.25f;
+			bool candidate[2] = {false, false};
+			for (int side = 0; side < 2; ++side)
+			{
+				if (!m_IsFootStopPreviousSampleAvailable[side] || !m_IsFootStopVelocityAvailable[side]) { continue; }
+				const float toe_y = m_FootStopToeY[side];
+				const float velocity = m_FootStopVelocity[side];
+				if (!std::isfinite(toe_y) || !std::isfinite(velocity) ||
+					!std::isfinite(m_FootStopBindY[side])) { continue; }
+				if (std::fabs(toe_y - m_FootStopBindY[side]) <= height_tol &&
+					std::fabs(velocity) <= speed_tol) { candidate[side] = true; }
+			}
+#if _DEBUG
+			// 履歴を消す前に、この遷移時点の入力をそのまま残す.
+			if (GetBlendFootTrace().IsStopContactEnabled())
+			{
+				for (int side = 0; side < 2; ++side)
+				{
+					GetBlendFootTrace().WriteStopGateRow(this, m_CurrentClipIndex, m_CurrentTime,
+						side == 0 ? 'L' : 'R', m_IsFootStopValid, m_IsFootStopPreviousSampleAvailable[side], m_IsFootStopVelocityAvailable[side],
+						m_FootStopToeY[side], m_FootStopBindY[side], m_FootStopVelocity[side], height_tol, speed_tol, candidate[side]);
+				}
+			}
+#endif
+			if (candidate[0] || candidate[1])
+			{
+				m_IsFootStopActive = true;
+				m_IsFootStopTarget[0] = candidate[0];
+				m_IsFootStopTarget[1] = candidate[1];
+				// 振り出し脚を固定しない.
+				if (IsStopPlantCompareEnabled() &&
+					m_BoneModelPositions.size() == m_Skeleton.Bones.size())
+				{
+					int plant_side = -1;
+					if (candidate[0] && !candidate[1]) { plant_side = 0; }
+					else if (!candidate[0] && candidate[1]) { plant_side = 1; }
+					else
+					{
+						const int toe_l = m_FootStopToe[0];
+						const int toe_r = m_FootStopToe[1];
+						if (toe_l >= 0 && toe_r >= 0 &&
+							static_cast<size_t>(toe_l) < m_BoneModelPositions.size() &&
+							static_cast<size_t>(toe_r) < m_BoneModelPositions.size() &&
+							std::isfinite(m_BoneModelPositions[static_cast<size_t>(toe_l)].y) &&
+							std::isfinite(m_BoneModelPositions[static_cast<size_t>(toe_r)].y))
+						{
+							plant_side = m_BoneModelPositions[static_cast<size_t>(toe_l)].y <=
+								m_BoneModelPositions[static_cast<size_t>(toe_r)].y ? 0 : 1;
+						}
+					}
+					if (plant_side == 0 || plant_side == 1)
+					{
+						const int toe = m_FootStopToe[plant_side];
+						const int upper = m_StopPlantUpper[plant_side];
+						const int lower = m_StopPlantLower[plant_side];
+						const int ankle = m_StopPlantAnkle[plant_side];
+						if (toe >= 0 && upper >= 0 && lower >= 0 && ankle >= 0 &&
+							static_cast<size_t>(toe) < m_BoneModelPositions.size() &&
+							static_cast<size_t>(toe) < m_Skeleton.Bones.size() &&
+							m_Skeleton.Bones[static_cast<size_t>(lower)].ParentIndex == upper &&
+							m_Skeleton.Bones[static_cast<size_t>(ankle)].ParentIndex == lower &&
+							m_Skeleton.Bones[static_cast<size_t>(toe)].ParentIndex == ankle)
+						{
+							const DirectX::XMFLOAT3& anchor = m_BoneModelPositions[static_cast<size_t>(toe)];
+							if (std::isfinite(anchor.x) && std::isfinite(anchor.y) && std::isfinite(anchor.z))
+							{
+								m_StopPlantAnchor = anchor;
+								m_StopPlantSide = plant_side;
+								m_StopPlantElapsed = 0.0f;
+								m_IsStopPlantActive = true;
+							}
+						}
+					}
+				}
+			}
+			// 既存候補が無い時だけ、二足踏み替えの準備に入る.
+			if (!candidate[0] && !candidate[1] && IsUnplantedStopCompareEnabled())
+			{
+				const size_t bone_count = m_Skeleton.Bones.size();
+				if (bone_count != 0 && m_IsStopSoleCompareValid &&
+					m_UnplantedStopSourceWorlds.size() == bone_count &&
+					m_UnplantedStopTargetLocals.size() == bone_count &&
+					m_UnplantedStopTargetWorlds.size() == bone_count)
+				{
+					m_IsUnplantedStopPending = true;
+					m_IsUnplantedStopActive = false;
+					m_UnplantedStopElapsed = 0.0f;
+					m_UnplantedStopSupportSide = -1;
+				}
+			}
+		}
+	}
+}
+
 void MmdlActor::PlayAnimation(const std::string& ClipName)
 {
 	for (size_t i = 0; i < m_Skeleton.Clips.size(); ++i)
@@ -3047,114 +3160,7 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 				m_IsDeadBlendVelocityAvailable = false;
 				m_DeadVelocityClip = static_cast<int>(i);
 #endif
-				// 走り止めだけ支持脚を残す. 二重補正を避けるためDead側がONなら何もしない.
-				if (m_IsFootMatchedStopEnabled && m_IsFootStopValid &&
-					m_FootStopMask.size() == m_Skeleton.Bones.size() &&
-					ClipName == "dual_sword_ue_idle_fk_v1"
-#if _DEBUG
-					&& !m_IsDeadBlendingEnabled
-#endif
-					)
-				{
-					bool is_run = m_CurrentClipIndex >= 0 &&
-						static_cast<size_t>(m_CurrentClipIndex) < m_Skeleton.Clips.size() &&
-						m_Skeleton.Clips[static_cast<size_t>(m_CurrentClipIndex)].Name == "player_run_speed8_stride_v4";
-					if (is_run && std::isfinite(m_LocalHeight) && m_LocalHeight > 0.000001f)
-					{
-						m_IsIdleFootPlantArmed = true;
-						const float height_tol = m_LocalHeight * 0.02f;
-						const float speed_tol = m_LocalHeight * 0.25f;
-						bool candidate[2] = {false, false};
-						for (int side = 0; side < 2; ++side)
-						{
-							if (!m_IsFootStopPreviousSampleAvailable[side] || !m_IsFootStopVelocityAvailable[side]) { continue; }
-							const float toe_y = m_FootStopToeY[side];
-							const float velocity = m_FootStopVelocity[side];
-							if (!std::isfinite(toe_y) || !std::isfinite(velocity) ||
-								!std::isfinite(m_FootStopBindY[side])) { continue; }
-							if (std::fabs(toe_y - m_FootStopBindY[side]) <= height_tol &&
-								std::fabs(velocity) <= speed_tol) { candidate[side] = true; }
-						}
-#if _DEBUG
-						// 履歴を消す前に、この遷移時点の入力をそのまま残す.
-						if (GetBlendFootTrace().IsStopContactEnabled())
-						{
-							for (int side = 0; side < 2; ++side)
-							{
-								GetBlendFootTrace().WriteStopGateRow(this, m_CurrentClipIndex, m_CurrentTime,
-									side == 0 ? 'L' : 'R', m_IsFootStopValid, m_IsFootStopPreviousSampleAvailable[side], m_IsFootStopVelocityAvailable[side],
-									m_FootStopToeY[side], m_FootStopBindY[side], m_FootStopVelocity[side], height_tol, speed_tol, candidate[side]);
-							}
-						}
-#endif
-						if (candidate[0] || candidate[1])
-						{
-							m_IsFootStopActive = true;
-							m_IsFootStopTarget[0] = candidate[0];
-							m_IsFootStopTarget[1] = candidate[1];
-							// 振り出し脚を固定しない.
-							if (IsStopPlantCompareEnabled() &&
-								m_BoneModelPositions.size() == m_Skeleton.Bones.size())
-							{
-								int plant_side = -1;
-								if (candidate[0] && !candidate[1]) { plant_side = 0; }
-								else if (!candidate[0] && candidate[1]) { plant_side = 1; }
-								else
-								{
-									const int toe_l = m_FootStopToe[0];
-									const int toe_r = m_FootStopToe[1];
-									if (toe_l >= 0 && toe_r >= 0 &&
-										static_cast<size_t>(toe_l) < m_BoneModelPositions.size() &&
-										static_cast<size_t>(toe_r) < m_BoneModelPositions.size() &&
-										std::isfinite(m_BoneModelPositions[static_cast<size_t>(toe_l)].y) &&
-										std::isfinite(m_BoneModelPositions[static_cast<size_t>(toe_r)].y))
-									{
-										plant_side = m_BoneModelPositions[static_cast<size_t>(toe_l)].y <=
-											m_BoneModelPositions[static_cast<size_t>(toe_r)].y ? 0 : 1;
-									}
-								}
-								if (plant_side == 0 || plant_side == 1)
-								{
-									const int toe = m_FootStopToe[plant_side];
-									const int upper = m_StopPlantUpper[plant_side];
-									const int lower = m_StopPlantLower[plant_side];
-									const int ankle = m_StopPlantAnkle[plant_side];
-									if (toe >= 0 && upper >= 0 && lower >= 0 && ankle >= 0 &&
-										static_cast<size_t>(toe) < m_BoneModelPositions.size() &&
-										static_cast<size_t>(toe) < m_Skeleton.Bones.size() &&
-										m_Skeleton.Bones[static_cast<size_t>(lower)].ParentIndex == upper &&
-										m_Skeleton.Bones[static_cast<size_t>(ankle)].ParentIndex == lower &&
-										m_Skeleton.Bones[static_cast<size_t>(toe)].ParentIndex == ankle)
-									{
-										const DirectX::XMFLOAT3& anchor = m_BoneModelPositions[static_cast<size_t>(toe)];
-										if (std::isfinite(anchor.x) && std::isfinite(anchor.y) && std::isfinite(anchor.z))
-										{
-											m_StopPlantAnchor = anchor;
-											m_StopPlantSide = plant_side;
-											m_StopPlantElapsed = 0.0f;
-											m_IsStopPlantActive = true;
-										}
-									}
-								}
-							}
-						}
-						// 既存候補が無い時だけ、二足踏み替えの準備に入る.
-						if (!candidate[0] && !candidate[1] && IsUnplantedStopCompareEnabled())
-						{
-							const size_t bone_count = m_Skeleton.Bones.size();
-							if (bone_count != 0 && m_IsStopSoleCompareValid &&
-								m_UnplantedStopSourceWorlds.size() == bone_count &&
-								m_UnplantedStopTargetLocals.size() == bone_count &&
-								m_UnplantedStopTargetWorlds.size() == bone_count)
-							{
-								m_IsUnplantedStopPending = true;
-								m_IsUnplantedStopActive = false;
-								m_UnplantedStopElapsed = 0.0f;
-								m_UnplantedStopSupportSide = -1;
-							}
-						}
-					}
-				}
+				PrepareFootMatchedStopBlend(ClipName);
 			}
 
 			// 比較は採用済みのアイドル→走り遷移だけに限る.

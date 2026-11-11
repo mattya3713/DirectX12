@@ -300,6 +300,10 @@ private:
 	void UpdateBoneMatrices(UINT FrameSlot);
 	void InitializeMotionMatching();
 	void UpdateMotionMatching();
+
+	// 走りから待機へ切り替える前に、支持脚と踏み替えの状態を準備する.
+	void PrepareFootMatchedStopBlend(const std::string& ClipName);
+
 	/**********************************************************
 	* @brief     : 接地目標に合わせて足の姿勢を補正する.
 	* @param[in,out]: Locals 各ボーンのローカル変換.
