@@ -340,13 +340,13 @@ void SpriteRenderer::PrepareTexture(ID3D12Resource* pTexture)
 D3D12_GPU_DESCRIPTOR_HANDLE SpriteRenderer::RegisterTexture(ID3D12Resource* pTexture)
 {
 	const auto it = m_TextureTable.find(pTexture);
-	if (it != m_TextureTable.end()) { return GetTextureHandle(it->second.Slot); }
+	if (it != m_TextureTable.end()) { return GetDescriptorHandle(it->second.Slot); }
 	EnsureSrvCapacity(m_NextSrvSlot + 1);
 	const UINT slot = m_NextSrvSlot;
 	WriteTextureSrv(m_pSrvHeap.Get(), slot, pTexture);
 	m_TextureTable.emplace(pTexture, TextureEntry{ MyComPtr<ID3D12Resource>(pTexture), slot });
 	++m_NextSrvSlot;
-	return GetTextureHandle(slot);
+	return GetDescriptorHandle(slot);
 }
 
 // テクスチャのSRVを作成.
@@ -362,8 +362,8 @@ void SpriteRenderer::WriteTextureSrv(ID3D12DescriptorHeap* pHeap, UINT Slot, ID3
 	m_Dx12.GetDevice()->CreateShaderResourceView(pTexture, &srv_desc, cpu_handle);
 }
 
-// テクスチャのGPUハンドルを取得.
-D3D12_GPU_DESCRIPTOR_HANDLE SpriteRenderer::GetTextureHandle(UINT Slot) const noexcept
+// 現在のヒープからスロットのGPUハンドルを取得.
+D3D12_GPU_DESCRIPTOR_HANDLE SpriteRenderer::GetDescriptorHandle(UINT Slot) const noexcept
 {
 	D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle = m_pSrvHeap->GetGPUDescriptorHandleForHeapStart();
 	gpu_handle.ptr += static_cast<UINT64>(Slot) * m_SrvDescriptorSize;
@@ -396,7 +396,8 @@ void SpriteRenderer::DrawQuad(bool Is3D, const void* pVertices, UINT VertexSize,
 	if (count >= (Is3D ? MAX_SPRITES_3D : MAX_SPRITES)) { return; } // 上限を超えた分は描かない.
 	const D3D12_GPU_DESCRIPTOR_HANDLE srv_gpu = RegisterTexture(pTexture);
 
-	BYTE* p_dst = static_cast<BYTE*>(buffer.pMapped) + static_cast<UINT64>(count) * 4 * VertexSize;
+	const UINT64 vertex_offset = static_cast<UINT64>(count) * 4 * VertexSize;
+	BYTE* p_dst = static_cast<BYTE*>(buffer.pMapped) + vertex_offset;
 	std::memcpy(p_dst, pVertices, 4 * VertexSize);
 
 	ID3D12GraphicsCommandList* cmd_list = m_Dx12.GetCommandList().Get();
@@ -412,12 +413,10 @@ void SpriteRenderer::DrawQuad(bool Is3D, const void* pVertices, UINT VertexSize,
 	// b0(SceneBuffer)はフレーム×パスごとに用意したCBV.
 	const UINT cbv_slot = frame * SCENE_PASS_COUNT +
 		(m_Dx12.IsDrawingEditorPass() ? 1u : 0u);
-	D3D12_GPU_DESCRIPTOR_HANDLE cbv_gpu = m_pSrvHeap->GetGPUDescriptorHandleForHeapStart();
-	cbv_gpu.ptr += static_cast<UINT64>(cbv_slot) * m_SrvDescriptorSize;
-	cmd_list->SetGraphicsRootDescriptorTable(1, cbv_gpu);
+	cmd_list->SetGraphicsRootDescriptorTable(1, GetDescriptorHandle(cbv_slot));
 
 	D3D12_VERTEX_BUFFER_VIEW vb_view = buffer.View;
-	vb_view.BufferLocation += static_cast<UINT64>(count) * 4 * VertexSize;
+	vb_view.BufferLocation += vertex_offset;
 	vb_view.SizeInBytes     = 4 * VertexSize;
 	cmd_list->IASetVertexBuffers(0, 1, &vb_view);
 	cmd_list->IASetIndexBuffer(&m_IndexBufferView);
@@ -589,11 +588,9 @@ bool SpriteRenderer::DrawEffectQuads(ID3D12Resource* pTexture,
 	p_cmd_list->SetGraphicsRootSignature(m_pRootSignature.Get());
 	ID3D12DescriptorHeap* pp_heaps[] = { m_pSrvHeap.Get() };
 	p_cmd_list->SetDescriptorHeaps(_countof(pp_heaps), pp_heaps);
-	p_cmd_list->SetGraphicsRootDescriptorTable(0, GetTextureHandle(texture->second.Slot));
+	p_cmd_list->SetGraphicsRootDescriptorTable(0, GetDescriptorHandle(texture->second.Slot));
 	const UINT cbv_slot = frame * SCENE_PASS_COUNT + (m_Dx12.IsDrawingEditorPass() ? 1u : 0u);
-	D3D12_GPU_DESCRIPTOR_HANDLE cbv_gpu = m_pSrvHeap->GetGPUDescriptorHandleForHeapStart();
-	cbv_gpu.ptr += static_cast<UINT64>(cbv_slot) * m_SrvDescriptorSize;
-	p_cmd_list->SetGraphicsRootDescriptorTable(1, cbv_gpu);
+	p_cmd_list->SetGraphicsRootDescriptorTable(1, GetDescriptorHandle(cbv_slot));
 	D3D12_VERTEX_BUFFER_VIEW vb_view = buffer.View;
 	vb_view.BufferLocation += offset;
 	vb_view.SizeInBytes = vertex_bytes;

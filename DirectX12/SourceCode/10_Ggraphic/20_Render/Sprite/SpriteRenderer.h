@@ -128,7 +128,8 @@ private:
 	* @param[in] : pTexture 登録する画像.
 	**********************************************************/
 	void WriteTextureSrv(ID3D12DescriptorHeap* pHeap, UINT Slot, ID3D12Resource* pTexture);
-	D3D12_GPU_DESCRIPTOR_HANDLE GetTextureHandle(UINT Slot) const noexcept;
+	// 現在のヒープからスロットのGPUハンドルを取得する.
+	D3D12_GPU_DESCRIPTOR_HANDLE GetDescriptorHandle(UINT Slot) const noexcept;
 
 	// テクスチャをSRVヒープへ登録し、GPUハンドルを返す(未登録のもののみ新規作成).
 	D3D12_GPU_DESCRIPTOR_HANDLE RegisterTexture(ID3D12Resource* pTexture);
