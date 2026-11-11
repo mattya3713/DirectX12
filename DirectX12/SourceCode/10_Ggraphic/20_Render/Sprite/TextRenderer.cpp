@@ -92,14 +92,11 @@ void TextRenderer::DrawText2D(int FontId, const std::string& Utf8Text,
 			continue;
 		}
 
-		if (p_glyph->Width <= 0.0f || p_glyph->AtlasIndex < 0)
-		{
-			// 空白・アトラス満杯等は描画せず送りだけ進める.
-			cursor_x += (p_glyph->AdvanceX > 0.0f) ? p_glyph->AdvanceX * Scale : Scale;
-			continue;
+		// 空白やアトラスに載らない文字も、描画の有無に関わらず送り幅を使う.
+		ID3D12Resource* p_atlas{ nullptr };
+		if (p_glyph->Width > 0.0f && p_glyph->AtlasIndex >= 0) {
+			p_atlas = FontLoader::GetAtlasPage(FontId, p_glyph->AtlasIndex);
 		}
-
-		ID3D12Resource* p_atlas = FontLoader::GetAtlasPage(FontId, p_glyph->AtlasIndex);
 		if (p_atlas)
 		{
 			m_Sprites.DrawSprite2DUV(p_atlas,
