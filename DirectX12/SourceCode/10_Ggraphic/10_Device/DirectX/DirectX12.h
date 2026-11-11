@@ -274,9 +274,11 @@ public:
 		return (Index < m_pBackBuffer.size()) ? m_pBackBuffer[Index].Get() : nullptr;
 	}
 	UINT GetFrameIndex() const noexcept { return m_FrameIndex; }
-#if _DEBUG
+
+	// フレームスロットの最新の送信値と、グラフィックスキューの完了値を取得する.
 	UINT64 GetUploadRequiredFence(UINT Slot) const noexcept { return Slot < FrameBufferCount ? m_FrameFenceValues[Slot] : 0; }
 	UINT64 GetUploadCompletedFence() const noexcept { return m_pFence ? m_pFence->GetCompletedValue() : 0; }
+#if _DEBUG
 	UINT64 GetSubmittedFrameFence() const noexcept { return m_FenceValue; }
 
 	// 入力ポーリング終了時点の時刻をPresent待機トレースへ1行残す(入力内容は書かない).

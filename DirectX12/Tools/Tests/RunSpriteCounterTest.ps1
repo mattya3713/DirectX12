@@ -7,13 +7,35 @@ if ($begin -lt 0 -or $end -le $begin) { throw 'Sprite counter logic not found' }
 $frameBegin = $source.IndexOf('void SpriteRenderer::BeginFrame()')
 $frameEnd = $source.IndexOf('void SpriteRenderer::DrawQuad(', $frameBegin)
 if ($frameBegin -lt 0 -or $frameEnd -le $frameBegin) { throw 'Sprite frame reset not found' }
-$frameMethod = $source.Substring($frameBegin, $frameEnd - $frameBegin).Replace('SpriteRenderer::BeginFrame', 'Counters::BeginFrame')
+$collectBegin = $source.IndexOf('void SpriteRenderer::CollectRetiredSrvHeaps()')
+if ($collectBegin -lt 0 -or $collectBegin -ge $frameBegin) { throw 'Sprite heap collection not found' }
+$frameMethod = $source.Substring($collectBegin, $frameEnd - $collectBegin).Replace('SpriteRenderer::', 'Counters::')
 $prefix = @'
 #include <climits>
+#include <memory>
+#include <vector>
+
 using UINT = unsigned int;
-struct Device { UINT frame{}; UINT GetFrameIndex() const { return frame; } };
+using UINT64 = unsigned long long;
+
+struct Device {
+    UINT frame{};
+    UINT64 submitted[2]{};
+    UINT64 completed{};
+    UINT GetFrameIndex() const { return frame; }
+    UINT64 GetUploadRequiredFence(UINT Slot) const { return submitted[Slot]; }
+    UINT64 GetUploadCompletedFence() const { return completed; }
+};
+
 struct Counters {
+    struct RetiredSrvHeap {
+        std::shared_ptr<int> Heap;
+        UINT FrameSlot;
+        UINT64 PreviousFence;
+    };
     Device m_Dx12{};
+    std::vector<RetiredSrvHeap> m_RetiredSrvHeaps;
+    void CollectRetiredSrvHeaps();
     UINT m_Count2D[2]{};
     UINT m_LastFrame2D{ UINT_MAX };
     UINT m_Count3D[2]{};
@@ -35,6 +57,26 @@ int main() {
     first.BeginFrame();
     if (first.Draw(false, 0) != 0 || first.Draw(true, 0) != 0) return 5;
     if (second.Draw(false, 0) != 2) return 6;
+
+    // A recorded frame can still reference the old heap before its submission.
+    auto old_heap = std::make_shared<int>(1);
+    const std::weak_ptr<int> old_reference = old_heap;
+    first.m_RetiredSrvHeaps.push_back({ std::move(old_heap), 0, 4 });
+    first.m_Dx12.submitted[0] = 4;
+    first.m_Dx12.submitted[1] = 5;
+    first.m_Dx12.completed = 5;
+    first.BeginFrame();
+    if (old_reference.expired()) return 7;
+
+    // Submission alone is not GPU completion.
+    first.m_Dx12.submitted[0] = 6;
+    first.m_Dx12.frame = 1;
+    first.BeginFrame();
+    if (old_reference.expired()) return 8;
+
+    first.m_Dx12.completed = 6;
+    first.BeginFrame();
+    if (!old_reference.expired() || !first.m_RetiredSrvHeaps.empty()) return 9;
     return 0;
 }
 '@

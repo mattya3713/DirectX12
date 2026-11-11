@@ -121,6 +121,9 @@ private:
 	void CreatePipeline(bool Is3D);
 	MyComPtr<ID3D12DescriptorHeap> CreateSrvHeap(UINT Capacity);
 	void EnsureSrvCapacity(UINT Required);
+
+	// GPUが参照し終えた旧ヒープを解放する.
+	void CollectRetiredSrvHeaps();
 	/**********************************************************
 	* @brief     : テクスチャのSRVを書き込む.
 	* @param[in] : pHeap 書き込み先のヒープ.
@@ -160,6 +163,14 @@ private:
 		UINT Slot;                        // SRVの番号.
 	};
 
+	// ヒープを差し替えた時点でのフレームと、その直前の送信値.
+	struct RetiredSrvHeap
+	{
+		MyComPtr<ID3D12DescriptorHeap> Heap; // 記録済みの描画が参照するヒープ.
+		UINT   FrameSlot;                   // ヒープを交換したフレームスロット.
+		UINT64 PreviousFence;               // 交換前にそのスロットで送信済みの値.
+	};
+
 private:
 	static constexpr UINT MAX_SPRITES       = 256; // 1フレームあたりの最大2Dスプライト数.
 	static constexpr UINT MAX_SPRITES_3D    = 40000; // ビルボードとエフェクトで共有する.
@@ -190,6 +201,5 @@ private:
 	UINT								m_NextSrvSlot;       // 次に登録する番号.
 
 	std::map<ID3D12Resource*, TextureEntry> m_TextureTable; // 登録済み画像.
-	// 記録済みの描画が参照するため、交換前のヒープもシーン終了まで保持する.
-	std::vector<MyComPtr<ID3D12DescriptorHeap>> m_RetiredSrvHeaps;
+	std::vector<RetiredSrvHeap> m_RetiredSrvHeaps; // GPUがまだ参照し得る旧ヒープ.
 };

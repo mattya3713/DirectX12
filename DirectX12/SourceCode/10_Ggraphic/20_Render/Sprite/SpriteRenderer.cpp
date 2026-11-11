@@ -232,7 +232,8 @@ void SpriteRenderer::EnsureSrvCapacity(UINT Required)
 	for (const auto& entry : m_TextureTable) {
 		WriteTextureSrv(next_heap.Get(), entry.second.Slot, entry.second.Resource.Get());
 	}
-	m_RetiredSrvHeaps.push_back(m_pSrvHeap);
+	const UINT frame{ m_Dx12.GetFrameIndex() };
+	m_RetiredSrvHeaps.push_back({ m_pSrvHeap, frame, m_Dx12.GetUploadRequiredFence(frame) });
 	m_pSrvHeap = std::move(next_heap);
 }
 
@@ -370,9 +371,22 @@ D3D12_GPU_DESCRIPTOR_HANDLE SpriteRenderer::GetDescriptorHandle(UINT Slot) const
 	return gpu_handle;
 }
 
+// 交換したフレームの送信と、そのGPU完了を確認する.
+void SpriteRenderer::CollectRetiredSrvHeaps()
+{
+	if (m_RetiredSrvHeaps.empty()) { return; }
+
+	const UINT64 completed_fence{ m_Dx12.GetUploadCompletedFence() };
+	std::erase_if(m_RetiredSrvHeaps, [&](const RetiredSrvHeap& Retired) {
+		const UINT64 frame_fence{ m_Dx12.GetUploadRequiredFence(Retired.FrameSlot) };
+		return frame_fence > Retired.PreviousFence && completed_fence >= frame_fence;
+	});
+}
+
 // 描画数の初期化.
 void SpriteRenderer::BeginFrame()
 {
+	CollectRetiredSrvHeaps();
 	const UINT frame = m_Dx12.GetFrameIndex();
 	m_Count2D[frame] = 0;
 	m_LastFrame2D = frame;
