@@ -1,10 +1,10 @@
 # 関数コメント形式の再確認
 
 本人指定により、関数Doxygenを枠付き・入出力方向付きの形式へ揃える。
-下記は旧形式の@paramを含む自作ファイルの検索結果。引数の方向は処理を読み、対応後に一覧から除く。
-検索では全ての形式違いを検出できないため、完了時に再検索・目視確認する。
+コミット済みソースを再検索した結果、方向指定のない旧形式の `@param` は `PMXActor.h` の5行に残る。本人の方針に沿い、旧PMXの書式だけを変える作業は見送った。
+この検索は旧形式の `@param` が残る場所を調べるもので、枠の幅や説明の内容は個別のレビュー記録を参照する。
 
-対象ファイル:
+初回調査で挙がったファイル。
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossLaser.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossRootMotion.h`
 - `DirectX12/SourceCode/00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossShout.h`
