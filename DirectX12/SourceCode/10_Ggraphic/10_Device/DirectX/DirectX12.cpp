@@ -1475,6 +1475,8 @@ void DirectX12::RequestSceneColorResize(UINT Width, UINT Height) noexcept
 
 	if (Width == m_SceneColorWidth && Height == m_SceneColorHeight)
 	{
+		// 適用前に元のサイズへ戻った場合は、前の要求を取り消す.
+		m_SceneColorResizeRequested = false;
 		return;
 	}
 
@@ -1492,6 +1494,8 @@ void DirectX12::RequestEditorSceneColorResize(UINT Width, UINT Height) noexcept
 
 	if (Width == m_EditorSceneColorWidth && Height == m_EditorSceneColorHeight)
 	{
+		// 適用前に元のサイズへ戻った場合は、前の要求を取り消す.
+		m_EditorSceneColorResizeRequested = false;
 		return;
 	}
 
