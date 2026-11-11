@@ -44,9 +44,12 @@ int main()
 	if (!event.Tracks[0].SortKeyframes()) { return 5; }
 	const auto& frames{ event.Tracks[0].Keyframes };
 	if (frames[0].Time != 0.0f || frames[1].Time != 2.0f || frames[2].Scale != 2.0f || frames[3].Time != 5.0f) { return 6; }
+	if (!event.Tracks[0].SortKeyframes() || frames[1].Scale != 1.0f || frames[2].Scale != 2.0f) { return 17; }
 
-	event.Tracks[0].Keyframes[0].Time = std::numeric_limits<float>::quiet_NaN();
+	event.Tracks[0].Keyframes[0].Time = 4.0f;
+	event.Tracks[0].Keyframes.back().Time = std::numeric_limits<float>::quiet_NaN();
 	if (event.Tracks[0].SortKeyframes()) { return 7; }
+	if (frames.front().Time != 4.0f || frames[1].Time != 2.0f) { return 18; }
 
 	event.Tracks.clear();
 	event.RecalculateDuration();
