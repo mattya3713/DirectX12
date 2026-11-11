@@ -14,7 +14,7 @@ class DirectX12;
 class AsyncComputeDemo final
 {
 public:
-	AsyncComputeDemo() = default;
+	AsyncComputeDemo();
 	~AsyncComputeDemo();
 
 	AsyncComputeDemo(const AsyncComputeDemo&)            = delete;
@@ -33,5 +33,5 @@ public:
 
 private:
 	class Impl;
-	std::shared_ptr<Impl> m_Impl; // コンピュート処理の実体.
+	std::unique_ptr<Impl> m_upImpl; // コンピュート処理の実体.
 };

@@ -3,6 +3,7 @@
 
 
 #include <d3dcompiler.h>
+#include <exception>
 
 #include "10_Device/DirectX/DirectX12.h"
 #include "99_Utility/ComPtr/ComPtr.h"
@@ -240,7 +241,6 @@ class AsyncComputeDemo::Impl
 {
 public:
 	Impl();
-	~Impl();
 	bool Initialize(ID3D12Device* pDevice);
 	void Tick(DirectX12& Dx12);
 	void Verify();
@@ -268,10 +268,8 @@ private:
 	std::uint64_t* m_pMappedTimestamps; // 計測結果のアドレス(非所有).
 	UINT64 m_TimestampFrequency;        // コンピュートキューのタイムスタンプ周波数.
 
-	HANDLE m_FenceEvent; // フェンス待機用イベント.
 
 	UINT   m_FrameCounter;      // 経過フレーム数.
-	bool   m_InFlight;          // 計算実行中.
 	UINT64 m_PendingFenceValue; // 完了待ちのフェンス値.
 	int    m_RunCount;          // 実行回数.
 };
@@ -288,18 +286,10 @@ AsyncComputeDemo::Impl::Impl()
 	, m_pTimestampReadback     {}
 	, m_pMappedTimestamps      { nullptr }
 	, m_TimestampFrequency     { 0 }
-	, m_FenceEvent             { nullptr }
 	, m_FrameCounter           { 0 }
-	, m_InFlight               { false }
 	, m_PendingFenceValue      { 0 }
 	, m_RunCount               { 0 }
 {
-}
-
-// 同期イベントを解放する.
-AsyncComputeDemo::Impl::~Impl()
-{
-	if (m_FenceEvent) { CloseHandle(m_FenceEvent); }
 }
 
 bool AsyncComputeDemo::Impl::Initialize(ID3D12Device* pDevice)
@@ -339,16 +329,7 @@ bool AsyncComputeDemo::Impl::Initialize(ID3D12Device* pDevice)
 		CreateTimestampResources(pDevice);
 	}
 
-	{
-#if _DEBUG
-		ComputeCpuTrace::Scope stage{ trace, "create_event", TraceFrame() };
-#endif
-		m_FenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
-#if _DEBUG
-		stage.SetResult(m_FenceEvent != nullptr ? 1 : 0);
-#endif
-	}
-	return m_FenceEvent != nullptr;
+	return true;
 }
 
 // 空ルートシグネチャ(UAV1つ)+コンピュートPSOを作成する.
@@ -487,30 +468,6 @@ bool AsyncComputeDemo::Impl::Execute(DirectX12& Dx12)
 #else
 		p_compute_queue->GetTimestampFrequency(&m_TimestampFrequency);
 #endif
-	}
-
-	// 前回実行の完了を待ってからアロケータを再利用する(単一アロケータ運用のため).
-	const UINT64 completed = p_fence->GetCompletedValue();
-	if (m_PendingFenceValue > 0 && completed < m_PendingFenceValue && m_FenceEvent)
-	{
-		{
-#if _DEBUG
-			ComputeCpuTrace::Scope stage{ trace, "fence.set_event", TraceFrame() };
-			const HRESULT hr = p_fence->SetEventOnCompletion(m_PendingFenceValue, m_FenceEvent);
-			stage.SetHr(hr);
-#else
-			p_fence->SetEventOnCompletion(m_PendingFenceValue, m_FenceEvent);
-#endif
-		}
-		{
-#if _DEBUG
-			ComputeCpuTrace::Scope stage{ trace, "fence.wait", TraceFrame() };
-			const DWORD result = WaitForSingleObject(m_FenceEvent, INFINITE);
-			stage.SetResult(result);
-#else
-			WaitForSingleObject(m_FenceEvent, INFINITE);
-#endif
-		}
 	}
 
 	HRESULT reset_hr = S_OK;
@@ -664,6 +621,7 @@ void AsyncComputeDemo::Impl::Verify()
 	}
 }
 
+AsyncComputeDemo::AsyncComputeDemo() = default;
 AsyncComputeDemo::~AsyncComputeDemo() = default;
 
 void AsyncComputeDemo::Impl::Tick(DirectX12& Dx12)
@@ -673,32 +631,41 @@ void AsyncComputeDemo::Impl::Tick(DirectX12& Dx12)
 	ComputeCpuTrace::Scope total{ GetComputeCpuTrace(), "tick.total", TraceFrame() };
 #endif
 
-	if (m_InFlight)
+	// 完了後にだけ読み戻しとアロケータの再利用を許す.
+	if (m_PendingFenceValue != 0)
 	{
-		// コンピュート完了(フェンス到達)後に読み戻して検証する.
 		ID3D12Fence* p_fence = Dx12.GetComputeFence();
-		if (!p_fence || m_PendingFenceValue == 0 || p_fence->GetCompletedValue() < m_PendingFenceValue) { return; }
+		if (!p_fence) { return; }
+		const UINT64 completed = p_fence->GetCompletedValue();
+		if (completed == UINT64_MAX) {
+			OutputDebugStringA("AsyncComputeDemo: GPU device removed.\n");
+			std::terminate();
+		}
+		if (completed < m_PendingFenceValue) { return; }
 
 		Verify();
-		m_InFlight = false;
+		m_PendingFenceValue = 0;
 		return;
 	}
 
-	if (m_FrameCounter % kIntervalFrames != 0) { return; }
-	if (!Execute(Dx12)) { return; }
-
-	m_InFlight = true;
+	if (m_FrameCounter % kIntervalFrames == 0) { Execute(Dx12); }
 }
 
 // ----- 外部インターフェース -----
 
-bool AsyncComputeDemo::Initialize(struct ID3D12Device* pDevice, class DirectX12& Dx12)
+bool AsyncComputeDemo::Initialize(ID3D12Device* pDevice, DirectX12&)
 {
-	if (!m_Impl) { m_Impl = std::make_unique<Impl>(); }
-	return m_Impl->Initialize(pDevice);
+	if (m_upImpl) { return true; }
+	if (!pDevice) { return false; }
+
+	// 初期化が完了した実体だけを公開する.
+	auto up_impl = std::make_unique<Impl>();
+	if (!up_impl->Initialize(pDevice)) { return false; }
+	m_upImpl = std::move(up_impl);
+	return true;
 }
 
 void AsyncComputeDemo::Tick(class DirectX12& Dx12)
 {
-	if (m_Impl) { m_Impl->Tick(Dx12); }
+	if (m_upImpl) { m_upImpl->Tick(Dx12); }
 }

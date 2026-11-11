@@ -2096,26 +2096,24 @@ void DirectX12::ClearTextureCacheAfterGpuIdle() noexcept
 // コンピュートキューからフェンスをシグナルする(Async Compute).
 UINT64 DirectX12::SignalComputeFence()
 {
-	++m_ComputeFenceValue;
-
-	// NOTE: MyAssert::IsFailedのテンプレート制約がメンバ関数ポインタ+複数引数の
-	//       組み合わせで解決しないため、ここでは直接HRESULTを判定する.
-	if (FAILED(m_cpComputeQueue->Signal(m_pComputeFence.Get(), m_ComputeFenceValue)))
-	{
-		// 失敗した値を返すと待ち側(キュー間Wait/CPUイベント待ち)が永久に完了せず
-		// 全キューが停止するため、0(=今回の完了待ち対象なし)を返す.
-		--m_ComputeFenceValue;
-		return 0;
+	const UINT64 target = m_ComputeFenceValue + 1;
+	if (FAILED(m_cpComputeQueue->Signal(m_pComputeFence.Get(), target))) {
+		// 完了を追跡できない送信済み資源を解放せずに終了する.
+		OutputDebugStringA("DirectX12::SignalComputeFence: Signal failed.\n");
+		std::terminate();
 	}
-
-	return m_ComputeFenceValue;
+	m_ComputeFenceValue = target;
+	return target;
 }
 
 // グラフィックスキューへコンピュート完了待ちを挿入する(キュー間同期).
 void DirectX12::GraphicsWaitComputeFence(UINT64 Value)
 {
 	if (Value == 0) { return; }
-	m_pCmdQueue->Wait(m_pComputeFence.Get(), Value);
+	if (FAILED(m_pCmdQueue->Wait(m_pComputeFence.Get(), Value))) {
+		OutputDebugStringA("DirectX12::GraphicsWaitComputeFence: Wait failed.\n");
+		std::terminate();
+	}
 }
 // GPUの完了待ち.
 void DirectX12::WaitForGPU()
