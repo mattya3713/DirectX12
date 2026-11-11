@@ -1418,53 +1418,155 @@ private:
 #endif
 	struct TitleSnapshot
 	{
-		int Selected = 0;
-		bool TransitionPending = false;
-		VirtualPad::eGameAction Held = VirtualPad::eGameAction::None;
-		float AxisY = 0.0f;
-		bool HasPlayer = false, HasBoss = false;
+		int                     Selected;
+		bool                    TransitionPending;
+		VirtualPad::eGameAction Held;
+		float                   AxisY;
+		bool                    HasPlayer;
+		bool                    HasBoss;
+
+		TitleSnapshot() noexcept
+			: Selected          { 0 }
+			, TransitionPending { false }
+			, Held              { VirtualPad::eGameAction::None }
+			, AxisY             { 0.0f }
+			, HasPlayer         { false }
+			, HasBoss           { false }
+		{}
 	};
 	struct RetrySnapshot
 	{
-		unsigned int Frame = 0;
-		double Elapsed = 0.0;
-		bool Ready = false;
-		int PlayerState = 0, BossState = 0, Combo = 0;
-		float PlayerClip = 0.0f, BossClip = 0.0f;
-		float PlayerHp = 0.0f, PlayerMaxHp = 0.0f, BossHp = 0.0f, BossMaxHp = 0.0f;
-		float Ult = 0.0f, MaxUlt = 0.0f, SimDt = 0.0f, TimeScale = 0.0f;
-		bool Paused = false, Rewind = false;
-		DirectX::XMFLOAT3 PlayerPosition{}, BossPosition{};
-		DirectX::XMFLOAT2 Move{};
-		VirtualPad::eGameAction Held = VirtualPad::eGameAction::None;
+		unsigned int            Frame;
+		double                  Elapsed;
+		bool                    Ready;
+		int                     PlayerState;
+		int                     BossState;
+		int                     Combo;
+		float                   PlayerClip;
+		float                   BossClip;
+		float                   PlayerHp;
+		float                   PlayerMaxHp;
+		float                   BossHp;
+		float                   BossMaxHp;
+		float                   Ult;
+		float                   MaxUlt;
+		float                   SimDt;
+		float                   TimeScale;
+		bool                    Paused;
+		bool                    Rewind;
+		DirectX::XMFLOAT3       PlayerPosition;
+		DirectX::XMFLOAT3       BossPosition;
+		DirectX::XMFLOAT2       Move;
+		VirtualPad::eGameAction Held;
+
+		RetrySnapshot() noexcept
+			: Frame          { 0 }
+			, Elapsed        { 0.0 }
+			, Ready          { false }
+			, PlayerState    { 0 }
+			, BossState      { 0 }
+			, Combo          { 0 }
+			, PlayerClip     { 0.0f }
+			, BossClip       { 0.0f }
+			, PlayerHp       { 0.0f }
+			, PlayerMaxHp    { 0.0f }
+			, BossHp         { 0.0f }
+			, BossMaxHp      { 0.0f }
+			, Ult            { 0.0f }
+			, MaxUlt         { 0.0f }
+			, SimDt          { 0.0f }
+			, TimeScale      { 0.0f }
+			, Paused         { false }
+			, Rewind         { false }
+			, PlayerPosition {}
+			, BossPosition   {}
+			, Move           {}
+			, Held           { VirtualPad::eGameAction::None }
+		{}
 	};
 	struct RetryObserver
 	{
-		std::filesystem::path Directory;
-		std::filesystem::path RootDirectory;
-		std::chrono::steady_clock::time_point Start{};
-		RetrySnapshot Snapshot{};
-		DirectX::XMFLOAT2 Move{};
-		unsigned int Frames = 0, ReadyFrames = 0;
-		bool Pending = false, Active = false, Finished = false, Rendered = false;
-		bool NoHistory = false, BothDefeat = false;
-		bool NaturalDefeat = false;
-		bool VictoryReturn = false, AwaitTitle = false, TitleActive = false, TitleRendered = false;
-		bool VictoryTitleEnd = false, VictoryNaturalHit = false;
-		bool RepeatDefeat = false, RepeatCombat = false, RepeatSecondPost = false;
-		bool RepeatDamageObserved = false, RepeatContinueSent = false;
-		bool RepeatApproachComplete = false;
-		bool RepeatPreviousAfterActive = false, RepeatRenderedRewind = false;
-		float RepeatPreviousHp = 0.0f;
-		unsigned int RepeatRewindFrames = 0;
-		std::chrono::steady_clock::time_point RepeatDeathTime{}, RepeatContinueTime{};
-		std::chrono::steady_clock::time_point TitleStart{};
-		TitleSnapshot TitleSample{};
-		unsigned int TitleFrames = 0;
-		unsigned int TitleDrawFrames = 0;
-		double TitleElapsed = 0.0;
-		VirtualPad::eGameAction TitleHeld = VirtualPad::eGameAction::None;
-		float TitleAxisY = 0.0f;
+		std::filesystem::path                 Directory;
+		std::filesystem::path                 RootDirectory;
+		std::chrono::steady_clock::time_point Start;
+		RetrySnapshot                         Snapshot;
+		DirectX::XMFLOAT2                     Move;
+		unsigned int                          Frames;
+		unsigned int                          ReadyFrames;
+		bool                                  Pending;
+		bool                                  Active;
+		bool                                  Finished;
+		bool                                  Rendered;
+		bool                                  NoHistory;
+		bool                                  BothDefeat;
+		bool                                  NaturalDefeat;
+		bool                                  VictoryReturn;
+		bool                                  AwaitTitle;
+		bool                                  TitleActive;
+		bool                                  TitleRendered;
+		bool                                  VictoryTitleEnd;
+		bool                                  VictoryNaturalHit;
+		bool                                  RepeatDefeat;
+		bool                                  RepeatCombat;
+		bool                                  RepeatSecondPost;
+		bool                                  RepeatDamageObserved;
+		bool                                  RepeatContinueSent;
+		bool                                  RepeatApproachComplete;
+		bool                                  RepeatPreviousAfterActive;
+		bool                                  RepeatRenderedRewind;
+		float                                 RepeatPreviousHp;
+		unsigned int                          RepeatRewindFrames;
+		std::chrono::steady_clock::time_point RepeatDeathTime;
+		std::chrono::steady_clock::time_point RepeatContinueTime;
+		std::chrono::steady_clock::time_point TitleStart;
+		TitleSnapshot                         TitleSample;
+		unsigned int                          TitleFrames;
+		unsigned int                          TitleDrawFrames;
+		double                                TitleElapsed;
+		VirtualPad::eGameAction               TitleHeld;
+		float                                 TitleAxisY;
+
+		RetryObserver() noexcept
+			: Directory                 {}
+			, RootDirectory             {}
+			, Start                     {}
+			, Snapshot                  {}
+			, Move                      {}
+			, Frames                    { 0 }
+			, ReadyFrames               { 0 }
+			, Pending                   { false }
+			, Active                    { false }
+			, Finished                  { false }
+			, Rendered                  { false }
+			, NoHistory                 { false }
+			, BothDefeat                { false }
+			, NaturalDefeat             { false }
+			, VictoryReturn             { false }
+			, AwaitTitle                { false }
+			, TitleActive               { false }
+			, TitleRendered             { false }
+			, VictoryTitleEnd           { false }
+			, VictoryNaturalHit         { false }
+			, RepeatDefeat              { false }
+			, RepeatCombat              { false }
+			, RepeatSecondPost          { false }
+			, RepeatDamageObserved      { false }
+			, RepeatContinueSent        { false }
+			, RepeatApproachComplete    { false }
+			, RepeatPreviousAfterActive { false }
+			, RepeatRenderedRewind      { false }
+			, RepeatPreviousHp          { 0.0f }
+			, RepeatRewindFrames        { 0 }
+			, RepeatDeathTime           {}
+			, RepeatContinueTime        {}
+			, TitleStart                {}
+			, TitleSample               {}
+			, TitleFrames               { 0 }
+			, TitleDrawFrames           { 0 }
+			, TitleElapsed              { 0.0 }
+			, TitleHeld                 { VirtualPad::eGameAction::None }
+			, TitleAxisY                { 0.0f }
+		{}
 	};
 	static void WriteTitleSnapshot(const RetryObserver& Observer)
 	{
@@ -1799,26 +1901,81 @@ private:
 
 	struct UpdateSample
 	{
-		std::chrono::steady_clock::time_point Start{};
-		unsigned int ReplayFrame = 0;
-		int RecordedFrame = -1;
-		bool Ready = false;
-		double RecordMs = -1.0;
-		double MainMs = -1.0;
-		double LateMs = -1.0;
-		double UpdateMs = -1.0;
-		double SceneMs = -1.0;
-		double RecordCpuMs = -1.0, RecordCycles = -1.0, RecordFaults = -1.0, RecordReadOps = -1.0, RecordWriteOps = -1.0, RecordReadBytes = -1.0, RecordWriteBytes = -1.0, RecordSamplerMs = -1.0;
-		double MainCpuMs = -1.0, MainCycles = -1.0, MainFaults = -1.0, MainReadOps = -1.0, MainWriteOps = -1.0, MainReadBytes = -1.0, MainWriteBytes = -1.0, MainSamplerMs = -1.0;
-		unsigned int RecordValid = 0, MainValid = 0;
+		std::chrono::steady_clock::time_point Start;
+		unsigned int                          ReplayFrame;
+		int                                   RecordedFrame;
+		bool                                  Ready;
+		double                                RecordMs;
+		double                                MainMs;
+		double                                LateMs;
+		double                                UpdateMs;
+		double                                SceneMs;
+		double                                RecordCpuMs;
+		double                                RecordCycles;
+		double                                RecordFaults;
+		double                                RecordReadOps;
+		double                                RecordWriteOps;
+		double                                RecordReadBytes;
+		double                                RecordWriteBytes;
+		double                                RecordSamplerMs;
+		double                                MainCpuMs;
+		double                                MainCycles;
+		double                                MainFaults;
+		double                                MainReadOps;
+		double                                MainWriteOps;
+		double                                MainReadBytes;
+		double                                MainWriteBytes;
+		double                                MainSamplerMs;
+		unsigned int                          RecordValid;
+		unsigned int                          MainValid;
+
+		UpdateSample() noexcept
+			: Start            {}
+			, ReplayFrame      { 0 }
+			, RecordedFrame    { -1 }
+			, Ready            { false }
+			, RecordMs         { -1.0 }
+			, MainMs           { -1.0 }
+			, LateMs           { -1.0 }
+			, UpdateMs         { -1.0 }
+			, SceneMs          { -1.0 }
+			, RecordCpuMs      { -1.0 }
+			, RecordCycles     { -1.0 }
+			, RecordFaults     { -1.0 }
+			, RecordReadOps    { -1.0 }
+			, RecordWriteOps   { -1.0 }
+			, RecordReadBytes  { -1.0 }
+			, RecordWriteBytes { -1.0 }
+			, RecordSamplerMs  { -1.0 }
+			, MainCpuMs        { -1.0 }
+			, MainCycles       { -1.0 }
+			, MainFaults       { -1.0 }
+			, MainReadOps      { -1.0 }
+			, MainWriteOps     { -1.0 }
+			, MainReadBytes    { -1.0 }
+			, MainWriteBytes   { -1.0 }
+			, MainSamplerMs    { -1.0 }
+			, RecordValid      { 0 }
+			, MainValid        { 0 }
+		{}
 	};
 	struct CounterSnapshot
 	{
-		FILETIME Kernel{}, User{};
-		ULONG64 Cycles = 0;
-		DWORD Faults = 0;
-		IO_COUNTERS Io{};
-		unsigned int Valid = 0;
+		FILETIME     Kernel;
+		FILETIME     User;
+		ULONG64      Cycles;
+		DWORD        Faults;
+		IO_COUNTERS  Io;
+		unsigned int Valid;
+
+		CounterSnapshot() noexcept
+			: Kernel {}
+			, User   {}
+			, Cycles { 0 }
+			, Faults { 0 }
+			, Io     {}
+			, Valid  { 0 }
+		{}
 	};
 	static constexpr std::size_t kUpdateSampleLimit = 8192;
 
