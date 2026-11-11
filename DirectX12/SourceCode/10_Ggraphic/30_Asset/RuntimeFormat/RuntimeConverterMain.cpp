@@ -40,12 +40,12 @@ namespace {
 			std::filesystem::path directory = start;
 			while (!directory.empty())
 			{
-				if (std::filesystem::is_regular_file(directory / "RuntimeConverter.vcxproj", error) &&
-					std::filesystem::is_directory(directory / "Data" / "Model", error))
-				{
-					return directory / "Data" / "Model";
-				}
 				const std::filesystem::path model_directory = directory / "Data" / "Model";
+				if (std::filesystem::is_regular_file(directory / "RuntimeConverter.vcxproj", error) &&
+					std::filesystem::is_directory(model_directory, error))
+				{
+					return model_directory;
+				}
 				if (std::filesystem::is_directory(model_directory, error))
 				{
 					if (fallback_model_directory.empty())
