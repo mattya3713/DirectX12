@@ -13,7 +13,7 @@
 **********************************************************************************/
 struct CombatTuningIssue
 {
-	bool        IsError = false; // true=保存禁止 / false=警告(保存は可).
+	bool        IsError = false; // true=エラー / false=警告.
 	std::string Path;            // 対象項目(例: "Boss1Windup" / 攻撃区間名).
 	std::string Message;
 };

@@ -109,11 +109,12 @@ void CombatTuningEditor::Draw()
 		m_FeelTrialName.clear();
 	}
 
+	const bool is_preset_name_valid{ IsPresetNameValid(m_PresetName) };
 	ImGui::SameLine();
-	if (ImGui::Button(IMGUI_JP("保存")) && m_PresetName[0] != '\0' && IsPresetNameValid(m_PresetName)) {
+	if (ImGui::Button(IMGUI_JP("保存")) && is_preset_name_valid) {
 		const std::filesystem::path path{ MakePresetPath(m_PresetName) };
 
-		// 書き出す直前にもう一度全項目を検証する. 不正値が残っているなら保存しない.
+		// 書き出す直前に全項目を再検証し、エラーや警告が残っている場合は保存しない.
 		if (CombatTuningRules::Validate(CombatTuning::Get()).IsClean()) {
 			std::error_code error{};
 			std::filesystem::create_directories(path.parent_path(), error);
@@ -128,7 +129,7 @@ void CombatTuningEditor::Draw()
 	}
 
 	ImGui::SameLine();
-	if (ImGui::Button(IMGUI_JP("読込")) && m_PresetName[0] != '\0' && IsPresetNameValid(m_PresetName)) {
+	if (ImGui::Button(IMGUI_JP("読込")) && is_preset_name_valid) {
 		m_WasLoadFailed = !CombatTuning::Load(MakePresetPath(m_PresetName));
 		if (!m_WasLoadFailed) {
 			// 読み込んだ値の検査は次フレームの先頭で行われる.
@@ -151,7 +152,7 @@ void CombatTuningEditor::Draw()
 	}
 
 	// プリセット名に使用できない文字があれば表示する.
-	if (m_PresetName[0] != '\0' && !IsPresetNameValid(m_PresetName)) {
+	if (m_PresetName[0] != '\0' && !is_preset_name_valid) {
 		ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.3f, 1.0f), IMGUI_JP("プリセット名に使えない文字があります(\\ / : ..)"));
 	}
 
