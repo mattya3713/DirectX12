@@ -7,6 +7,7 @@
 #include <cwchar>
 #include <cstring>
 #include <string>
+#include <utility>
 #include <vector>
 
 #pragma comment(lib, "bcrypt.lib")
@@ -251,6 +252,28 @@ private:
 	}
 
 	/**********************************************************
+	* @brief      : 現在のファイル位置から指定サイズを読み取る.
+	* @param[in]  : File  読み取り元のハンドル.
+	* @param[out] : Out   Sizeバイト以上の出力先.
+	* @param[in]  : Size  読み取りサイズ(バイト).
+	* @return     : bool  指定サイズを読み取れた場合はtrue.
+	**********************************************************/
+	static bool ReadBytes(HANDLE File, unsigned char* Out, std::size_t Size) noexcept
+	{
+		std::size_t done{ 0 };
+		while (done < Size) {
+			const std::size_t rest{ Size - done };
+			const DWORD want{ rest > 1048576 ? 1048576UL : static_cast<DWORD>(rest) };
+			DWORD got{ 0 };
+			if (::ReadFile(File, Out + done, want, &got, nullptr) == 0 || got == 0 || got > want) {
+				return false;
+			}
+			done += got;
+		}
+		return true;
+	}
+
+	/**********************************************************
 	* @brief      : サイズを制限してファイルの内容を読み取る.
 	* @param[in]  : Path     読み取り元のパス.
 	* @param[out] : Out      読み取ったデータ.
@@ -284,20 +307,7 @@ private:
 			return false;
 		}
 		Out.resize(total);
-		std::size_t done{ 0 };
-		while (done < total) {
-			const std::size_t rest{ total - done };
-			const unsigned long want{ rest > 1048576 ? 1048576UL : static_cast<unsigned long>(rest) };
-			unsigned long got{ 0 };
-			if (::ReadFile(guard.h, Out.data() + done, want, &got, nullptr) == 0) {
-				return false;
-			}
-			if (got == 0 || static_cast<std::size_t>(got) > rest) {
-				return false;
-			}
-			done += static_cast<std::size_t>(got);
-		}
-		return done == total;
+		return ReadBytes(guard.h, Out.data(), total);
 	}
 
 	/**********************************************************
@@ -722,16 +732,14 @@ private:
 		if (!ExtensionKind(Source, kind)) {
 			return false;
 		}
-		std::vector<unsigned char> src_bytes{};
-		if (!ReadSnapshot(Source, src_bytes, kMaxSourceBytes)) {
-			return false;
-		}
-		if (src_bytes.empty()) {
-			return false;
-		}
 		unsigned char src_hash[32]{};
-		if (!Sha256Buffer(src_bytes.data(), src_bytes.size(), src_hash)) {
-			return false;
+		{
+			// DDSの読み込み前に元画像の読み取りバッファを解放する.
+			std::vector<unsigned char> src_bytes{};
+			if (!ReadSnapshot(Source, src_bytes, kMaxSourceBytes) ||
+				!Sha256Buffer(src_bytes.data(), src_bytes.size(), src_hash)) {
+				return false;
+			}
 		}
 		std::wstring final_path{};
 		if (!BuildFinalPath(CacheRoot, src_hash, kind, final_path)) {
@@ -780,20 +788,7 @@ private:
 		}
 		const std::size_t payload{ static_cast<std::size_t>(dds_bytes) };
 		std::vector<unsigned char> dds_buf(payload);
-		std::size_t done{ 0 };
-		while (done < payload) {
-			const std::size_t rest{ payload - done };
-			const unsigned long want{ rest > 1048576 ? 1048576UL : static_cast<unsigned long>(rest) };
-			unsigned long chunk{ 0 };
-			if (::ReadFile(guard.h, dds_buf.data() + done, want, &chunk, nullptr) == 0) {
-				return false;
-			}
-			if (chunk == 0 || static_cast<std::size_t>(chunk) > rest) {
-				return false;
-			}
-			done += static_cast<std::size_t>(chunk);
-		}
-		if (done != payload) {
+		if (!ReadBytes(guard.h, dds_buf.data(), payload)) {
 			return false;
 		}
 		unsigned char dds_hash[32]{};
