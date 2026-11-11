@@ -30,7 +30,7 @@ AnimationSet motion { Animation { { root } AnimationKey { 2; 1; 0; 3; 1,2,3;; } 
     [IO.File]::WriteAllText((Join-Path $nested 'test.X'), $modelSource, $encoding)
 }
 
-foreach ($case in 'no-inputs', 'scan-error', 'valid-x') {
+foreach ($case in 'no-inputs', 'scan-error', 'invalid-x', 'valid-x') {
     $root = New-ConversionFixture $case
     $model = Join-Path $root 'Data\Model'
     $oldClip = Join-Path $model 'mmdl\mstc\old.mclp'
@@ -39,13 +39,31 @@ foreach ($case in 'no-inputs', 'scan-error', 'valid-x') {
         [IO.File]::WriteAllText((Join-Path $model 'PMX'), 'not a directory', $encoding)
     }
 
+    $modelOutput = Join-Path $model 'mmdl\mskin\test.mskn'
+    $clipOutput = Join-Path $model 'mmdl\mstc\test__motion.mclp'
+    if ($case -in 'invalid-x', 'valid-x') {
+        [IO.Directory]::CreateDirectory((Split-Path $modelOutput)) | Out-Null
+        [IO.File]::WriteAllText($modelOutput, 'previous model', $encoding)
+        [IO.File]::WriteAllText($clipOutput, 'previous motion', $encoding)
+    }
+    if ($case -eq 'invalid-x') {
+        [IO.File]::WriteAllText((Join-Path $model 'X\broken.x'), 'not an X model', $encoding)
+    }
+
     $output = & (Join-Path $root 'RuntimeConverter.exe') 2>&1 | Out-String
     $exitCode = $LASTEXITCODE
     if ($case -eq 'valid-x') {
         if ($exitCode -ne 0 -or (Test-Path -LiteralPath $oldClip) -or
-            !(Test-Path -LiteralPath (Join-Path $model 'mmdl\mskin\test.mskn')) -or
-            !(Test-Path -LiteralPath (Join-Path $model 'mmdl\mstc\test__motion.mclp'))) {
+            [IO.File]::ReadAllText($modelOutput, $encoding) -eq 'previous model' -or
+            [IO.File]::ReadAllText($clipOutput, $encoding) -eq 'previous motion') {
             throw "Valid X conversion failed ($exitCode). $output"
+        }
+    } elseif ($case -eq 'invalid-x') {
+        if ($exitCode -ne 1 -or $output -notmatch 'broken\.x' -or
+            [IO.File]::ReadAllText($modelOutput) -ne 'previous model' -or
+            [IO.File]::ReadAllText($clipOutput) -ne 'previous motion' -or
+            [IO.File]::ReadAllText($oldClip) -ne 'previous clip') {
+            throw "Conversion failure changed existing assets ($exitCode). $output"
         }
     } else {
         $expected = if ($case -eq 'no-inputs') { 'No usable X or PMX assets' } else { 'PMX:' }
@@ -54,6 +72,9 @@ foreach ($case in 'no-inputs', 'scan-error', 'valid-x') {
             (Test-Path -LiteralPath (Join-Path $model 'mmdl\mskin'))) {
             throw "Input preflight failed for $case ($exitCode). $output"
         }
+    }
+    if (Get-ChildItem -LiteralPath (Join-Path $model 'mmdl') -Directory -Filter '.runtime-converter-*') {
+        throw "Workspace left behind after $case."
     }
     Write-Output "$case passed"
 }

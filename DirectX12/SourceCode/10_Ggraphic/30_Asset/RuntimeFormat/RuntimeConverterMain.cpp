@@ -1,7 +1,10 @@
 ﻿#include "RuntimeConverter.h"
 
+#include <Windows.h>
+
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <filesystem>
 #include <iostream>
 #include <string>
@@ -113,6 +116,52 @@ namespace {
 		return files;
 	}
 
+	/**********************************************************************************
+	* @author    : mattya3713.
+	* @date      : 2026/11/11.
+	* @brief     : 一括変換の作業ディレクトリを管理する.
+	**********************************************************************************/
+	class ConversionWorkspace final
+	{
+	public:
+		/**********************************************************
+		* @brief     : 出力先と同じボリュームに作業ディレクトリを作る.
+		* @param[in] : Directory 出力先の親ディレクトリ.
+		* @param[out]: Error     作成に失敗した理由.
+		**********************************************************/
+		ConversionWorkspace(const std::filesystem::path& Directory, std::error_code& Error)
+			: m_Path{}
+		{
+			const auto time = std::chrono::steady_clock::now().time_since_epoch().count();
+			auto candidate = Directory / (".runtime-converter-" + std::to_string(GetCurrentProcessId()) +
+				"-" + std::to_string(time));
+			if (std::filesystem::create_directory(candidate, Error))
+			{
+				m_Path = std::move(candidate);
+			}
+			else if (!Error)
+			{
+				Error = std::make_error_code(std::errc::file_exists);
+			}
+		}
+
+		~ConversionWorkspace() noexcept
+		{
+			if (m_Path.empty()) { return; }
+			std::error_code error{};
+			std::filesystem::remove_all(m_Path, error);
+		}
+
+		ConversionWorkspace(const ConversionWorkspace&) = delete;
+		ConversionWorkspace& operator=(const ConversionWorkspace&) = delete;
+
+		// 変換の作業先を取得する.
+		const std::filesystem::path& GetPath() const noexcept { return m_Path; }
+
+	private:
+		std::filesystem::path m_Path; // この変換だけが使う作業ディレクトリ.
+	};
+
 	// 変換結果をランタイム形式ごとの出力先へ移動する.
 	bool MoveFilesWithExtension(const std::filesystem::path& SourceDirectory,
 		const std::filesystem::path& DestinationDirectory, const std::string& Extension)
@@ -138,16 +187,11 @@ namespace {
 			const std::filesystem::path destination = DestinationDirectory / entry.path().filename();
 			const bool destination_exists = std::filesystem::exists(destination, error);
 			if (error) { return false; }
-			if (destination_exists)
+			if (destination_exists && Extension == ".mmat")
 			{
-				if (Extension == ".mmat")
-				{
-					std::filesystem::remove(entry.path(), error);
-					if (error) { return false; }
-					continue;
-				}
-				std::filesystem::remove(destination, error);
+				std::filesystem::remove(entry.path(), error);
 				if (error) { return false; }
+				continue;
 			}
 			std::filesystem::rename(entry.path(), destination, error);
 			if (error)
@@ -186,8 +230,14 @@ namespace {
 		return !error;
 	}
 
-	// 変換先に残った旧命名のクリップを生成前に除去する.
-	bool RemoveGeneratedClips(const std::filesystem::path& Directory)
+	/**********************************************************
+	* @brief     : 今回生成したものを除き、出力先のクリップを削除する.
+	* @param[in] : Directory     削除対象の出力ディレクトリ.
+	* @param[in] : GeneratedClips 今回生成したクリップのパス.
+	* @return    : bool 削除できたか.
+	**********************************************************/
+	bool RemoveGeneratedClips(const std::filesystem::path& Directory,
+		const std::vector<std::filesystem::path>& GeneratedClips)
 	{
 		std::error_code error;
 		if (!std::filesystem::is_directory(Directory, error)) { return !error; }
@@ -199,11 +249,14 @@ namespace {
 			const auto& entry = *it;
 			const bool is_file = entry.is_regular_file(error);
 			if (error) { return false; }
-			if (is_file && entry.path().extension() == ".mclp")
-			{
-				std::filesystem::remove(entry.path(), error);
-				if (error) { return false; }
-			}
+			if (!is_file || entry.path().extension() != ".mclp") { continue; }
+			const auto filename = entry.path().filename();
+			const bool generated = std::any_of(GeneratedClips.begin(), GeneratedClips.end(),
+				[&filename](const auto& Path) { return Path.filename() == filename; });
+			if (generated) { continue; }
+
+			std::filesystem::remove(entry.path(), error);
+			if (error) { return false; }
 		}
 		return !error;
 	}
@@ -273,71 +326,59 @@ namespace {
 				return PrintFailure("runtime output directories could not be created.");
 			}
 		}
-		if (!RemoveGeneratedClips(mskin_directory) || !RemoveGeneratedClips(mstc_directory))
+		const ConversionWorkspace workspace{ mmdl_directory, error };
+		if (error) { return PrintFailure("conversion workspace could not be created: " + error.message()); }
+
+		const std::filesystem::path& work_directory = workspace.GetPath();
+		// 既存の共有マテリアルを候補にし、変換結果は作業先へ書く.
+		if (!CopyMaterialsToConversionDirectory(mmat_directory, work_directory))
 		{
-			return PrintFailure("old generated animation clips could not be removed.");
+			return PrintFailure("existing material candidates could not be prepared.");
 		}
+
 		bool failed = false;
-		std::size_t converted_count = 0;
+		const auto report_conversion = [&failed](const std::string& Input, const RuntimeConverter::ConversionResult& Result) {
+			for (const std::string& warning : Result.Warnings) { std::cerr << "Warning: " << warning << '\n'; }
+			if (!Result.Success)
+			{
+				std::cerr << "Error: " << Input << ": " << Result.Error << '\n';
+				failed = true;
+				return;
+			}
+			std::cout << "Converted: " << Input << '\n';
+		};
+
 		for (const std::filesystem::path& input : x_files)
 		{
-			if (!CopyMaterialsToConversionDirectory(mmat_directory, mskin_directory))
-			{
-				return PrintFailure("existing material candidates could not be prepared.");
-			}
-			const RuntimeConverter::ConversionResult result = RuntimeConverter::ConvertX(input, mskin_directory);
-			for (const std::string& warning : result.Warnings) std::cerr << "Warning: " << warning << '\n';
-			if (!result.Success)
-			{
-				std::cerr << "Error: " << input.string() << ": " << result.Error << '\n';
-				failed = true;
-				continue;
-			}
-			if (!MoveFilesWithExtension(mskin_directory, mstc_directory, ".mclp") ||
-				!MoveFilesWithExtension(mskin_directory, mmat_directory, ".mmat"))
-			{
-				std::cerr << "Error: generated X assets could not be placed in mmdl.\n";
-				failed = true;
-				continue;
-			}
-			std::cout << "Converted: " << input.string() << '\n';
-			++converted_count;
+			report_conversion(input.string(), RuntimeConverter::ConvertX(input, work_directory));
 		}
 		for (const PmxInput& pmx : pmx_inputs)
 		{
-			const std::filesystem::path& input = pmx.Model;
 			for (const std::filesystem::path& vmd : pmx.Motions)
 			{
-				if (!CopyMaterialsToConversionDirectory(mmat_directory, mskin_directory))
-				{
-					return PrintFailure("existing material candidates could not be prepared.");
-				}
-				const RuntimeConverter::ConversionResult result = RuntimeConverter::ConvertPmx(input, vmd, mskin_directory);
-				for (const std::string& warning : result.Warnings) std::cerr << "Warning: " << warning << '\n';
-				if (!result.Success)
-				{
-					std::cerr << "Error: " << input.string() << " + " << vmd.string() << ": " << result.Error << '\n';
-					failed = true;
-					continue;
-				}
-				if (!MoveFilesWithExtension(mskin_directory, mstc_directory, ".mclp") ||
-					!MoveFilesWithExtension(mskin_directory, mmat_directory, ".mmat"))
-				{
-					std::cerr << "Error: generated PMX assets could not be placed in mmdl.\n";
-					failed = true;
-					continue;
-				}
-				std::cout << "Converted: " << input.string() << " + " << vmd.string() << '\n';
-				++converted_count;
+				report_conversion(pmx.Model.string() + " + " + vmd.string(),
+					RuntimeConverter::ConvertPmx(pmx.Model, vmd, work_directory));
 			}
 		}
-		if (!failed && converted_count > 0)
+		if (failed) { return 1; }
+
+		// 全入力の変換が済んでから既存の出力を更新する.
+		const auto generated_clips = FindFiles(work_directory, ".mclp", error);
+		if (error) { return PrintFailure(work_directory.string() + ": " + error.message()); }
+		if (!MoveFilesWithExtension(work_directory, mmat_directory, ".mmat") ||
+			!MoveFilesWithExtension(work_directory, mskin_directory, ".mskn") ||
+			!MoveFilesWithExtension(work_directory, mstc_directory, ".mclp"))
 		{
-			std::cout << "Generated files:\n";
-			PrintGeneratedFiles(mmdl_directory);
+			return PrintFailure("generated files could not be placed in mmdl.");
 		}
-		if (converted_count == 0) return PrintFailure("No usable X or PMX assets were converted.");
-		return failed ? 1 : 0;
+		if (!RemoveGeneratedClips(mskin_directory, {}) || !RemoveGeneratedClips(mstc_directory, generated_clips))
+		{
+			return PrintFailure("old generated animation clips could not be removed.");
+		}
+
+		std::cout << "Generated files:\n";
+		PrintGeneratedFiles(mmdl_directory);
+		return 0;
 	}
 
 }
