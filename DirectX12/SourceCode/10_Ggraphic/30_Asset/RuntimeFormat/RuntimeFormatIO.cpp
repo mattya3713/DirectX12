@@ -23,7 +23,7 @@ namespace {
 	};
 
 	// size_tの値がuint32_tで表現可能か確認する.
-	bool CanRepresentAsUint32(std::size_t Value)
+	bool CanRepresentAsUint32(std::size_t Value) noexcept
 	{
 		return Value <= static_cast<std::size_t>(std::numeric_limits<std::uint32_t>::max());
 	}
@@ -40,7 +40,7 @@ namespace {
 	}
 
 	// 2つの値の加算結果がuint64_tの範囲内か確認する.
-	bool CanAdd(std::uint64_t Left, std::uint64_t Right, std::uint64_t& OutValue)
+	bool CanAdd(std::uint64_t Left, std::uint64_t Right, std::uint64_t& OutValue) noexcept
 	{
 		if (Right > std::numeric_limits<std::uint64_t>::max() - Left)
 		{
@@ -51,7 +51,7 @@ namespace {
 	}
 
 	// 2つの値の乗算結果がuint64_tの範囲内か確認する.
-	bool CanMultiply(std::uint64_t Left, std::uint64_t Right, std::uint64_t& OutValue)
+	bool CanMultiply(std::uint64_t Left, std::uint64_t Right, std::uint64_t& OutValue) noexcept
 	{
 		if (Left != 0 && Right > std::numeric_limits<std::uint64_t>::max() / Left)
 		{
@@ -225,12 +225,12 @@ namespace {
 	**********************************************************/
 	bool AreSkinVertexSlotsValid(const std::vector<RuntimeFormat::SkinVertex>& Vertices, std::size_t SlotCount)
 	{
-		constexpr float WeightEpsilon{ 0.00001f };
+		constexpr float WEIGHT_EPSILON{ 0.00001f };
 		for (const RuntimeFormat::SkinVertex& vertex : Vertices)
 		{
 			for (std::size_t i{ 0 }; i < 4; ++i)
 			{
-				if (vertex.BoneWeights[i] > WeightEpsilon && static_cast<std::size_t>(vertex.BoneIndices[i]) >= SlotCount)
+				if (vertex.BoneWeights[i] > WEIGHT_EPSILON && static_cast<std::size_t>(vertex.BoneIndices[i]) >= SlotCount)
 				{
 					return false;
 				}
