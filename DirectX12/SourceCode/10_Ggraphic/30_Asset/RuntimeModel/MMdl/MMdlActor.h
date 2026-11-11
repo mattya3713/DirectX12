@@ -241,28 +241,42 @@ private:
 	static constexpr UINT kJustDodgeAfterimageCount = 4;
 	struct AfterimageCell
 	{
-		DirectX::XMMATRIX World = DirectX::XMMatrixIdentity();
-		float Remaining = 0.0f;
-		unsigned int Serial = 0;
-		std::vector<DirectX::XMMATRIX> Palette;
+		DirectX::XMMATRIX World;             // 採取時のワールド行列.
+		float             Remaining;         // 残り表示時間(秒).
+		unsigned int      Serial;            // 残像の採取順.
+		std::vector<DirectX::XMMATRIX> Palette; // 採取時のボーン行列.
+
 		MyComPtr<ID3D12Resource> TransformBuffer[kFrameBufferCount];
 		MyComPtr<ID3D12Resource> BoneBuffer[kFrameBufferCount];
-		PMX::TransformConstantBuffer* MappedTransform[kFrameBufferCount]{};
-		DirectX::XMMATRIX* MappedBones[kFrameBufferCount]{};
+
+		// バッファを所有する配列と同じフレーム番号で参照する.
+		PMX::TransformConstantBuffer* MappedTransform[kFrameBufferCount];
+		DirectX::XMMATRIX*            MappedBones[kFrameBufferCount];
+
+		AfterimageCell() noexcept
+			: World           { DirectX::XMMatrixIdentity() }
+			, Remaining       { 0.0f }
+			, Serial          { 0 }
+			, Palette         {}
+			, TransformBuffer {}
+			, BoneBuffer      {}
+			, MappedTransform {}
+			, MappedBones     {}
+		{}
 	};
 	std::array<AfterimageCell, kAfterimageCount> m_Afterimages;
 	std::vector<DirectX::XMMATRIX> m_AfterimageCurrentPalette;
-	bool m_AfterimagesPrepareAttempted = false;
-	bool m_AfterimagesPrepared = false;
-	bool m_AfterimagePending = false;
-	bool m_IsFinisherAfterimage = false;
-	bool m_IsFinisherAfterimageEmissionEnabled = true;
-	float m_AfterimageEmitterRemaining = 0.0f;
-	float m_AfterimageSpawnElapsed = 0.0f;
-	float m_AfterimageUpdateDelta = 0.0f;
-	UINT m_AfterimageNextCell = 0;
-	UINT m_AfterimageDescriptorBase = 0;
-	unsigned int m_AfterimageSerial = 0;
+	bool m_AfterimagesPrepareAttempted;
+	bool m_AfterimagesPrepared;
+	bool m_AfterimagePending;
+	bool m_IsFinisherAfterimage;
+	bool m_IsFinisherAfterimageEmissionEnabled;
+	float m_AfterimageEmitterRemaining;
+	float m_AfterimageSpawnElapsed;
+	float m_AfterimageUpdateDelta;
+	UINT m_AfterimageNextCell;
+	UINT m_AfterimageDescriptorBase;
+	unsigned int m_AfterimageSerial;
 
 	DirectX::XMMATRIX             m_WorldMatrix = DirectX::XMMatrixIdentity(); // 最後にSetWorldMatrix()された値(毎フレーム今回のスロットへ書き戻す).
 	float m_Opacity = 1.0f;

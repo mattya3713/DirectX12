@@ -630,14 +630,27 @@ MmdlActor::MmdlActor(const char* FilePath, MmdlRenderer& Renderer)
 
 // ファイルを読み込み、キャッシュへ登録する.
 MmdlActor::MmdlActor(const std::filesystem::path& FilePath, MmdlRenderer& Renderer)
-	: m_Renderer            { Renderer }
-	, m_Dx12                { Renderer.GetDirectX12() }
-	, m_spResource          { AcquireResource(FilePath) }
-	, m_Skeleton            { SelectSkeletonForCompare(m_spResource.get(), m_OwnedSkeleton) }
-	, m_AnimationByBone     {}
-	, m_BlendFirstByBone    {}
-	, m_BlendSecondByBone   {}
-	, m_PoseWorldTransforms {}
+	: m_Renderer                            { Renderer }
+	, m_Dx12                                { Renderer.GetDirectX12() }
+	, m_spResource                          { AcquireResource(FilePath) }
+	, m_Afterimages                         {}
+	, m_AfterimageCurrentPalette            {}
+	, m_AfterimagesPrepareAttempted         { false }
+	, m_AfterimagesPrepared                 { false }
+	, m_AfterimagePending                   { false }
+	, m_IsFinisherAfterimage                { false }
+	, m_IsFinisherAfterimageEmissionEnabled { true }
+	, m_AfterimageEmitterRemaining          { 0.0f }
+	, m_AfterimageSpawnElapsed              { 0.0f }
+	, m_AfterimageUpdateDelta               { 0.0f }
+	, m_AfterimageNextCell                  { 0 }
+	, m_AfterimageDescriptorBase            { 0 }
+	, m_AfterimageSerial                    { 0 }
+	, m_Skeleton                            { SelectSkeletonForCompare(m_spResource.get(), m_OwnedSkeleton) }
+	, m_AnimationByBone                     {}
+	, m_BlendFirstByBone                    {}
+	, m_BlendSecondByBone                   {}
+	, m_PoseWorldTransforms                 {}
 {
 	if (!m_spResource->HasCpuData())
 	{
@@ -651,14 +664,27 @@ MmdlActor::MmdlActor(const std::filesystem::path& FilePath, MmdlRenderer& Render
 
 // 共有リソースから初期化する.
 MmdlActor::MmdlActor(std::shared_ptr<MmdlResource> Resource, MmdlRenderer& Renderer)
-	: m_Renderer            { Renderer }
-	, m_Dx12                { Renderer.GetDirectX12() }
-	, m_spResource          { std::move(Resource) }
-	, m_Skeleton            { SelectSkeletonForCompare(m_spResource.get(), m_OwnedSkeleton) }
-	, m_AnimationByBone     {}
-	, m_BlendFirstByBone    {}
-	, m_BlendSecondByBone   {}
-	, m_PoseWorldTransforms {}
+	: m_Renderer                            { Renderer }
+	, m_Dx12                                { Renderer.GetDirectX12() }
+	, m_spResource                          { std::move(Resource) }
+	, m_Afterimages                         {}
+	, m_AfterimageCurrentPalette            {}
+	, m_AfterimagesPrepareAttempted         { false }
+	, m_AfterimagesPrepared                 { false }
+	, m_AfterimagePending                   { false }
+	, m_IsFinisherAfterimage                { false }
+	, m_IsFinisherAfterimageEmissionEnabled { true }
+	, m_AfterimageEmitterRemaining          { 0.0f }
+	, m_AfterimageSpawnElapsed              { 0.0f }
+	, m_AfterimageUpdateDelta               { 0.0f }
+	, m_AfterimageNextCell                  { 0 }
+	, m_AfterimageDescriptorBase            { 0 }
+	, m_AfterimageSerial                    { 0 }
+	, m_Skeleton                            { SelectSkeletonForCompare(m_spResource.get(), m_OwnedSkeleton) }
+	, m_AnimationByBone                     {}
+	, m_BlendFirstByBone                    {}
+	, m_BlendSecondByBone                   {}
+	, m_PoseWorldTransforms                 {}
 {
 	if (!m_spResource) { throw std::invalid_argument("MmdlResourceがnullです"); }
 	if (!m_spResource->HasCpuData())
@@ -3980,6 +4006,8 @@ void MmdlActor::InitializeLoadedResource()
 
 void MmdlActor::CreateResources()
 {
+	static_assert(kFrameBufferCount == DirectX12::FrameBufferCount);
+
 #if _DEBUG
 	char resource_attach_path[1024]{};
 	DWORD resource_attach_len = GetEnvironmentVariableA("SENZAN_RESOURCE_ATTACH_TRACE", resource_attach_path, sizeof(resource_attach_path));
