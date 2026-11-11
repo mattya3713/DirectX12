@@ -647,9 +647,9 @@ MmdlActor::MmdlActor(MmdlRenderer& Renderer, const std::filesystem::path* FilePa
 	, m_spResource                          { FilePath ? AcquireResource(*FilePath) : std::move(Resource) }
 	, m_Afterimages                         {}
 	, m_AfterimageCurrentPalette            {}
-	, m_AfterimagesPrepareAttempted         { false }
-	, m_AfterimagesPrepared                 { false }
-	, m_AfterimagePending                   { false }
+	, m_IsAfterimagePreparationAttempted    { false }
+	, m_IsAfterimagePrepared                { false }
+	, m_IsAfterimagePending                 { false }
 	, m_IsFinisherAfterimage                { false }
 	, m_IsFinisherAfterimageEmissionEnabled { true }
 	, m_AfterimageEmitterRemaining          { 0.0f }
@@ -672,30 +672,30 @@ MmdlActor::MmdlActor(MmdlRenderer& Renderer, const std::filesystem::path* FilePa
 	, m_FrontCompositeOpacity               { 1.0f }
 	, m_FrontCompositeMaxDistance           { 0.0f }
 	, m_CurrentClipIndex                    { -1 }
-	, m_LoopAnimation                       { true }
+	, m_IsAnimationLooping                  { true }
 	, m_AnimationBlendFirst                 { -1 }
 	, m_AnimationBlendSecond                { -1 }
 	, m_AnimationBlendWeight                { 0.0f }
 	, m_CurrentTime                         { 0.0f }
 	, m_IsExternallyDriven                  { false }
 	, m_PlaybackSpeed                       { 1.0f }
-	, m_SkipNextAnimationAdvance            { false }
-	, m_FootIKEnabled                       { false }
-	, m_FootIKInitialized                   { false }
-	, m_FootMatchedStopEnabled              { false }
-	, m_FootStopResolved                    { false }
-	, m_FootStopValid                       { false }
+	, m_IsAnimationAdvanceSkipped           { false }
+	, m_IsFootIKEnabled                     { false }
+	, m_IsFootIKInitialized                 { false }
+	, m_IsFootMatchedStopEnabled            { false }
+	, m_IsFootStopResolved                  { false }
+	, m_IsFootStopValid                     { false }
 	, m_FootStopToe                         {-1, -1}
 	, m_FootStopBindY                       {0.0f, 0.0f}
 	, m_FootStopToeY                        {0.0f, 0.0f}
 	, m_FootStopVelocity                    {0.0f, 0.0f}
-	, m_FootStopHasPrevious                 {false, false}
-	, m_FootStopHasVelocity                 {false, false}
-	, m_FootStopActive                      { false }
-	, m_FootStopTarget                      {false, false}
-	, m_BlendFootClearanceEnabled           { false }
+	, m_IsFootStopPreviousSampleAvailable   {false, false}
+	, m_IsFootStopVelocityAvailable         {false, false}
+	, m_IsFootStopActive                    { false }
+	, m_IsFootStopTarget                    {false, false}
+	, m_IsBlendFootClearanceEnabled         { false }
 	, m_BlendFootClearanceGroundY           { 0.0f }
-	, m_BlendFootClearanceValid             { false }
+	, m_IsBlendFootClearanceValid           { false }
 	, m_pMotionDatabase                     { nullptr }
 	, m_MotionJoints                        {-1, -1, -1}
 	, m_MotionPose                          {}
@@ -705,34 +705,34 @@ MmdlActor::MmdlActor(MmdlRenderer& Renderer, const std::filesystem::path* FilePa
 	, m_MotionClip                          { -1 }
 	, m_UpperBodyClip                       { -1 }
 	, m_MotionSearchElapsed                 { 0.0f }
-	, m_MotionMatchingEnabled               { false }
-	, m_HasMotionPose                       { false }
-	, m_HasMotionVelocity                   { false }
+	, m_IsMotionMatchingEnabled             { false }
+	, m_IsMotionPoseAvailable               { false }
+	, m_IsMotionVelocityAvailable           { false }
 	, m_IsBlending                          { false }
 	, m_BlendElapsed                        { 0.0f }
 	, m_BlendDuration                       { kBlendDuration }
 	, m_NextAnimationBlendDuration          { -1.0f }
 	, m_NextUpperBodyBlendDuration          { -1.0f }
 	, m_UpperBodyBlendDuration              { -1.0f }
-	, m_UpperBodyBlendMaskResolved          { false }
-	, m_UpperBodyBlendMaskValid             { false }
+	, m_IsUpperBodyBlendMaskResolved        { false }
+	, m_IsUpperBodyBlendMaskValid           { false }
 	, m_IsRunEntryEffectorCompare           { false }
 #if _DEBUG
-	, m_DeadBlendingEnabled                 { false }
-	, m_DeadBlendDiagnostics                { false }
-	, m_DeadBlendingActive                  { false }
-	, m_DeadHasPrevious                     { false }
-	, m_DeadHasVelocity                     { false }
+	, m_IsDeadBlendingEnabled               { false }
+	, m_IsDeadBlendDiagnosticsEnabled       { false }
+	, m_IsDeadBlendingActive                { false }
+	, m_IsDeadBlendPreviousPoseAvailable    { false }
+	, m_IsDeadBlendVelocityAvailable        { false }
 	, m_DeadVelocityClip                    { -1 }
 	, m_LastMaxLocalAngleChange             { 0.0f }
 	, m_LastMaxLocalPositionChange          { 0.0f }
 #endif
-	, m_StopPlantActive                     { false }
+	, m_IsStopPlantActive                   { false }
 	, m_StopPlantSide                       { -1 }
 	, m_StopPlantElapsed                    { 0.0f }
 	, m_StopPlantAnchor                     {}
 	, m_StopPlantLanding                    {}
-	, m_StopPlantHasLanding                 { false }
+	, m_IsStopPlantLandingAvailable         { false }
 	, m_StopPlantUpper                      {-1, -1}
 	, m_StopPlantLower                      {-1, -1}
 	, m_StopPlantAnkle                      {-1, -1}
@@ -740,26 +740,26 @@ MmdlActor::MmdlActor(MmdlRenderer& Renderer, const std::filesystem::path* FilePa
 	, m_TurnPlantLower                      {-1, -1}
 	, m_TurnPlantAnkle                      {-1, -1}
 	, m_TurnPlantToe                        {-1, -1}
-	, m_TurnPlantResolved                   { false }
-	, m_TurnPlantValid                      { false }
-	, m_TurnPlantHasPrevious                { false }
+	, m_IsTurnPlantResolved                 { false }
+	, m_IsTurnPlantValid                    { false }
+	, m_IsTurnPlantPreviousSampleAvailable  { false }
 	, m_TurnPlantPrevClip                   { -1 }
 	, m_TurnPlantPrevYaw                    { 0.0f }
 	, m_TurnPlantPrevSec                    { 0.0f }
 	, m_TurnPlantPrevRawToe                 {}
 	, m_TurnPlantLeg                        {}
-	, m_StopSoleCompareValid                { false }
+	, m_IsStopSoleCompareValid              { false }
 	, m_StopSoleUpper                       {-1, -1}
 	, m_StopSoleLower                       {-1, -1}
 	, m_StopSoleAnkle                       {-1, -1}
 	, m_StopSoleToe                         {-1, -1}
-	, m_IdleFootPlantArmed                  { false }
-	, m_IdleFootPlantHasWorld               { false }
-	, m_IdleFootPlantAnchored               { false, false }
+	, m_IsIdleFootPlantArmed                { false }
+	, m_IsIdleFootPlantWorldAvailable       { false }
+	, m_IsIdleFootPlantAnchored             { false, false }
 	, m_IdleFootPlantAnchor                 {}
 	, m_IdleFootPlantActorWorld             { DirectX::XMMatrixIdentity() }
-	, m_UnplantedStopPending                { false }
-	, m_UnplantedStopActive                 { false }
+	, m_IsUnplantedStopPending              { false }
+	, m_IsUnplantedStopActive               { false }
 	, m_UnplantedStopElapsed                { 0.0f }
 	, m_UnplantedStopSupportSide            { -1 }
 	, m_UnplantedStopActorWorld             { DirectX::XMMatrixIdentity() }
@@ -790,12 +790,12 @@ MmdlActor::~MmdlActor()
 	}
 	for (UINT i = 0; i < kFrameBufferCount; ++i)
 	{
-		if (m_pMappedTransformCB[i] && m_pTransformConstantBuffer[i]) {
-			m_pTransformConstantBuffer[i]->Unmap(0, nullptr);
+		if (m_pMappedTransformCB[i] && m_cpTransformConstantBuffers[i]) {
+			m_cpTransformConstantBuffers[i]->Unmap(0, nullptr);
 			m_pMappedTransformCB[i] = nullptr;
 		}
-		if (m_pMappedBoneTransforms[i] && m_pBoneTransformBuffer[i]) {
-			m_pBoneTransformBuffer[i]->Unmap(0, nullptr);
+		if (m_pMappedBoneTransforms[i] && m_cpBoneTransformBuffers[i]) {
+			m_cpBoneTransformBuffers[i]->Unmap(0, nullptr);
 			m_pMappedBoneTransforms[i] = nullptr;
 		}
 	}
@@ -803,9 +803,9 @@ MmdlActor::~MmdlActor()
 
 void MmdlActor::PrepareAfterimages()
 {
-	if (m_AfterimagesPrepareAttempted) { return; }
-	m_AfterimagesPrepareAttempted = true;
-	if (!m_pCbvSrvUavHeap) { return; }
+	if (m_IsAfterimagePreparationAttempted) { return; }
+	m_IsAfterimagePreparationAttempted = true;
+	if (!m_cpCbvSrvUavHeap) { return; }
 	const UINT bone_count = static_cast<UINT>(std::max<size_t>(m_Skeleton.SkinSlots.size(), 1));
 	m_AfterimageCurrentPalette.resize(bone_count, DirectX::XMMatrixIdentity());
 	const auto heap = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_UPLOAD);
@@ -828,7 +828,7 @@ void MmdlActor::PrepareAfterimages()
 				D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(cell.BoneBuffer[frame].ReleaseAndGetAddressOf())))) { return; }
 			if (FAILED(cell.BoneBuffer[frame]->Map(0, nullptr, reinterpret_cast<void**>(&cell.MappedBones[frame])))) { return; }
 			std::copy(cell.Palette.begin(), cell.Palette.end(), cell.MappedBones[frame]);
-			D3D12_CPU_DESCRIPTOR_HANDLE handle = m_pCbvSrvUavHeap->GetCPUDescriptorHandleForHeapStart();
+			D3D12_CPU_DESCRIPTOR_HANDLE handle = m_cpCbvSrvUavHeap->GetCPUDescriptorHandleForHeapStart();
 			handle.ptr += static_cast<SIZE_T>(m_AfterimageDescriptorBase + (g * kFrameBufferCount + frame) * 2) * m_CbvSrvUavDescriptorSize;
 			D3D12_CONSTANT_BUFFER_VIEW_DESC cbv{};
 			cbv.BufferLocation = cell.TransformBuffer[frame]->GetGPUVirtualAddress();
@@ -844,12 +844,12 @@ void MmdlActor::PrepareAfterimages()
 			p_device->CreateShaderResourceView(cell.BoneBuffer[frame].Get(), &srv, handle);
 		}
 	}
-	m_AfterimagesPrepared = true;
+	m_IsAfterimagePrepared = true;
 }
 
 void MmdlActor::StartAfterimages(float Duration) noexcept
 {
-	if (!m_AfterimagesPrepared) { return; }
+	if (!m_IsAfterimagePrepared) { return; }
 	ClearAfterimages();
 	if (std::isfinite(Duration) && Duration > 0.0f) { m_AfterimageEmitterRemaining = Duration; }
 }
@@ -857,7 +857,7 @@ void MmdlActor::StartAfterimages(float Duration) noexcept
 void MmdlActor::StartFinisherAfterimages(float Duration) noexcept
 {
 	ClearAfterimages();
-	if (!m_AfterimagesPrepared || !std::isfinite(Duration) || Duration <= 0.0f) { return; }
+	if (!m_IsAfterimagePrepared || !std::isfinite(Duration) || Duration <= 0.0f) { return; }
 	m_IsFinisherAfterimage = true;
 	m_AfterimageEmitterRemaining = Duration;
 }
@@ -867,7 +867,7 @@ void MmdlActor::SetFinisherAfterimageEmission(bool Enabled) noexcept
 	if (!m_IsFinisherAfterimage) { return; }
 	m_IsFinisherAfterimageEmissionEnabled = Enabled;
 	// 未描画の接近姿勢を、後の決めポーズで生成しない.
-	if (!Enabled) { m_AfterimagePending = false; }
+	if (!Enabled) { m_IsAfterimagePending = false; }
 }
 
 void MmdlActor::ClearAfterimages() noexcept
@@ -876,7 +876,7 @@ void MmdlActor::ClearAfterimages() noexcept
 	m_AfterimageEmitterRemaining = 0.0f;
 	m_AfterimageSpawnElapsed = 0.0f;
 	m_AfterimageUpdateDelta = 0.0f;
-	m_AfterimagePending = false;
+	m_IsAfterimagePending = false;
 	m_IsFinisherAfterimage = false;
 	m_IsFinisherAfterimageEmissionEnabled = true;
 	m_AfterimageNextCell = 0;
@@ -886,7 +886,7 @@ void MmdlActor::ClearAfterimages() noexcept
 bool MmdlActor::TryGetAfterimageDebugSample(size_t Slot, unsigned int& Serial, DirectX::XMFLOAT3& Position,
 	float& Alpha, std::uint64_t& CpuPoseHash, std::uint64_t& UploadPoseHash) const noexcept
 {
-	if (!m_AfterimagesPrepared || Slot >= m_Afterimages.size()) { return false; }
+	if (!m_IsAfterimagePrepared || Slot >= m_Afterimages.size()) { return false; }
 	const AfterimageCell& cell = m_Afterimages[Slot];
 	if (cell.Remaining <= 0.0f) { return false; }
 	const UINT frame = m_Dx12.GetFrameIndex() % kFrameBufferCount;
@@ -929,8 +929,8 @@ void MmdlActor::SetWorldMatrix(const DirectX::XMMATRIX& World) noexcept
 
 void MmdlActor::SetFootIKEnabled(bool Enabled) noexcept
 {
-	if (m_FootIKEnabled == Enabled) { return; }
-	m_FootIKEnabled = Enabled;
+	if (m_IsFootIKEnabled == Enabled) { return; }
+	m_IsFootIKEnabled = Enabled;
 	for (FootIKState& foot : m_FootIK)
 	{
 		foot.Locked = false;
@@ -946,22 +946,22 @@ void MmdlActor::SetBlendFootClearance(bool Enabled, float GroundY) noexcept
 {
 	if (!Enabled || !std::isfinite(GroundY))
 	{
-		m_BlendFootClearanceEnabled = false;
+		m_IsBlendFootClearanceEnabled = false;
 		return;
 	}
-	m_BlendFootClearanceEnabled = true;
+	m_IsBlendFootClearanceEnabled = true;
 	m_BlendFootClearanceGroundY = GroundY;
 }
 
 void MmdlActor::InvalidateFootMatchedStop() noexcept
 {
-	m_FootStopActive = false;
-	m_FootStopTarget[0] = false;
-	m_FootStopTarget[1] = false;
-	m_FootStopHasPrevious[0] = false;
-	m_FootStopHasPrevious[1] = false;
-	m_FootStopHasVelocity[0] = false;
-	m_FootStopHasVelocity[1] = false;
+	m_IsFootStopActive = false;
+	m_IsFootStopTarget[0] = false;
+	m_IsFootStopTarget[1] = false;
+	m_IsFootStopPreviousSampleAvailable[0] = false;
+	m_IsFootStopPreviousSampleAvailable[1] = false;
+	m_IsFootStopVelocityAvailable[0] = false;
+	m_IsFootStopVelocityAvailable[1] = false;
 	ClearStopPlantCompare();
 	ClearTurnPlantCompare();
 	ClearUnplantedStopCompare();
@@ -970,9 +970,9 @@ void MmdlActor::InvalidateFootMatchedStop() noexcept
 
 void MmdlActor::DiscardFootMatchedStopBlend() noexcept
 {
-	m_FootStopActive = false;
-	m_FootStopTarget[0] = false;
-	m_FootStopTarget[1] = false;
+	m_IsFootStopActive = false;
+	m_IsFootStopTarget[0] = false;
+	m_IsFootStopTarget[1] = false;
 	// 停止ブレンドが終わっても踏み替えは続く.
 }
 
@@ -1043,19 +1043,19 @@ namespace {
 
 void MmdlActor::SetFootMatchedStopEnabled(bool Enabled)
 {
-	m_FootMatchedStopEnabled = Enabled;
+	m_IsFootMatchedStopEnabled = Enabled;
 	if (!Enabled)
 	{
 		InvalidateFootMatchedStop();
 		return;
 	}
-	if (m_FootStopResolved)
+	if (m_IsFootStopResolved)
 	{
 		InvalidateFootMatchedStop();
 		return;
 	}
-	m_FootStopResolved = true;
-	m_FootStopValid = false;
+	m_IsFootStopResolved = true;
+	m_IsFootStopValid = false;
 	InvalidateFootMatchedStop();
 	const size_t bone_count = m_Skeleton.Bones.size();
 	if (bone_count == 0) { return; }
@@ -1117,13 +1117,13 @@ void MmdlActor::SetFootMatchedStopEnabled(bool Enabled)
 			m_StopPlantAnkle[side] = ankle[side];
 		}
 	}
-	m_FootStopValid = true;
+	m_IsFootStopValid = true;
 	if (IsStopSoleCompareEnabled()) { InitializeStopSoleCompare(); }
 }
 
 void MmdlActor::InitializeStopSoleCompare()
 {
-	m_StopSoleCompareValid = false;
+	m_IsStopSoleCompareValid = false;
 	m_StopSoleVertices[0].clear();
 	m_StopSoleVertices[1].clear();
 	m_StopSolePalette.clear();
@@ -1139,7 +1139,7 @@ void MmdlActor::InitializeStopSoleCompare()
 		m_StopSoleToe[side] = m_FootStopToe[side];
 	}
 	if (!IsStopSoleCompareEnabled()) { return; }
-	if (!m_FootMatchedStopEnabled || !m_FootStopValid) { return; }
+	if (!m_IsFootMatchedStopEnabled || !m_IsFootStopValid) { return; }
 	const size_t bone_count = m_Skeleton.Bones.size();
 	const size_t slot_count = m_Skeleton.SkinSlots.size();
 	if (bone_count == 0 || slot_count == 0) { return; }
@@ -1175,7 +1175,7 @@ void MmdlActor::InitializeStopSoleCompare()
 	m_StopSoleVertices[0] = std::move(vertices[0]);
 	m_StopSoleVertices[1] = std::move(vertices[1]);
 	m_StopSolePalette.assign(slot_count, DirectX::XMMatrixIdentity());
-	m_StopSoleCompareValid = true;
+	m_IsStopSoleCompareValid = true;
 	// 踏み替え比較用の作業領域. 毎フレームは確保しない.
 	if (IsUnplantedStopCompareEnabled())
 	{
@@ -1188,7 +1188,7 @@ void MmdlActor::InitializeStopSoleCompare()
 bool MmdlActor::MeasureStopSoleHeight(int Side, const std::vector<DirectX::XMMATRIX>& Worlds, float& OutWorldY)
 {
 	OutWorldY = 0.0f;
-	if (!m_StopSoleCompareValid || Side < 0 || Side > 1 || !m_spResource) { return false; }
+	if (!m_IsStopSoleCompareValid || Side < 0 || Side > 1 || !m_spResource) { return false; }
 	const size_t bone_count = m_Skeleton.Bones.size();
 	const size_t slot_count = m_Skeleton.SkinSlots.size();
 	if (Worlds.size() != bone_count || m_StopSolePalette.size() != slot_count) { return false; }
@@ -1237,12 +1237,12 @@ bool MmdlActor::MeasureStopSoleHeight(int Side, const std::vector<DirectX::XMMAT
 void MmdlActor::ApplyStopSoleCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds)
 {
 	if (!IsStopSoleCompareEnabled()) { return; }
-	if (!m_StopSoleCompareValid || !m_FootMatchedStopEnabled || !m_FootStopValid) { return; }
-	if (m_FootIKEnabled) { return; }
+	if (!m_IsStopSoleCompareValid || !m_IsFootMatchedStopEnabled || !m_IsFootStopValid) { return; }
+	if (m_IsFootIKEnabled) { return; }
 #if _DEBUG
-	if (m_DeadBlendingEnabled || m_DeadBlendingActive) { return; }
+	if (m_IsDeadBlendingEnabled || m_IsDeadBlendingActive) { return; }
 #endif
-	if (m_MotionMatchingEnabled || m_IsExternallyDriven) { return; }
+	if (m_IsMotionMatchingEnabled || m_IsExternallyDriven) { return; }
 	const size_t bone_count = m_Skeleton.Bones.size();
 	if (bone_count == 0 || Locals.size() != bone_count || Worlds.size() != bone_count) { return; }
 	if (m_CurrentClipIndex < 0 || static_cast<size_t>(m_CurrentClipIndex) >= m_Skeleton.Clips.size()) { return; }
@@ -1517,8 +1517,8 @@ namespace {
 
 void MmdlActor::ClearUnplantedStopCompare() noexcept
 {
-	m_UnplantedStopPending = false;
-	m_UnplantedStopActive = false;
+	m_IsUnplantedStopPending = false;
+	m_IsUnplantedStopActive = false;
 	m_UnplantedStopElapsed = 0.0f;
 	m_UnplantedStopSupportSide = -1;
 	m_UnplantedStopActorWorld = DirectX::XMMatrixIdentity();
@@ -1580,7 +1580,7 @@ bool MmdlActor::InitializeUnplantedStopCompare(const std::vector<DirectX::XMMATR
 
 	const float duration = kUnplantedStopTotalTime;
 	const float future = MmdlPlayback::AdvanceTime(m_CurrentTime, static_cast<float>(clip.MaxTime),
-		duration * ticks * m_PlaybackSpeed, m_LoopAnimation);
+		duration * ticks * m_PlaybackSpeed, m_IsAnimationLooping);
 	if (!std::isfinite(future)) { return false; }
 	if (!EvaluateUnplantedStopClipLocals(m_Skeleton, clip, future, m_UnplantedStopTargetLocals)) { return false; }
 	if (!BuildUnplantedStopWorlds(m_Skeleton, m_UnplantedStopTargetLocals, m_UnplantedStopTargetWorlds)) { return false; }
@@ -1618,32 +1618,32 @@ bool MmdlActor::InitializeUnplantedStopCompare(const std::vector<DirectX::XMMATR
 	m_UnplantedStopSupportSide = support;
 	m_UnplantedStopElapsed = 0.0f;
 	m_UnplantedStopActorWorld = m_WorldMatrix;
-	m_UnplantedStopPending = false;
-	m_UnplantedStopActive = true;
+	m_IsUnplantedStopPending = false;
+	m_IsUnplantedStopActive = true;
 	return true;
 }
 
 void MmdlActor::ClearIdleFootPlant() noexcept
 {
-	m_IdleFootPlantArmed = false;
-	m_IdleFootPlantHasWorld = false;
-	m_IdleFootPlantAnchored[0] = m_IdleFootPlantAnchored[1] = false;
+	m_IsIdleFootPlantArmed = false;
+	m_IsIdleFootPlantWorldAvailable = false;
+	m_IsIdleFootPlantAnchored[0] = m_IsIdleFootPlantAnchored[1] = false;
 }
 
 void MmdlActor::ApplyIdleFootPlant(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds)
 {
-	if (!m_IdleFootPlantArmed) { return; }
-	if (!m_FootMatchedStopEnabled || !m_StopSoleCompareValid || m_FootIKEnabled ||
-		m_MotionMatchingEnabled || m_IsExternallyDriven || !IsStopSoleCompareEnabled() ||
+	if (!m_IsIdleFootPlantArmed) { return; }
+	if (!m_IsFootMatchedStopEnabled || !m_IsStopSoleCompareValid || m_IsFootIKEnabled ||
+		m_IsMotionMatchingEnabled || m_IsExternallyDriven || !IsStopSoleCompareEnabled() ||
 		m_CurrentClipIndex < 0 || static_cast<size_t>(m_CurrentClipIndex) >= m_Skeleton.Clips.size() ||
 		m_Skeleton.Clips[static_cast<size_t>(m_CurrentClipIndex)].Name != "dual_sword_ue_idle_fk_v1") {
 		ClearIdleFootPlant(); return;
 	}
 #if _DEBUG
-	if (m_DeadBlendingEnabled || m_DeadBlendingActive) { ClearIdleFootPlant(); return; }
+	if (m_IsDeadBlendingEnabled || m_IsDeadBlendingActive) { ClearIdleFootPlant(); return; }
 #endif
 	// 踏み替えが終わるまでは、既存の停止軌道を優先する.
-	if (m_IsBlending || m_FootStopActive || m_StopPlantActive || m_UnplantedStopPending || m_UnplantedStopActive) { return; }
+	if (m_IsBlending || m_IsFootStopActive || m_IsStopPlantActive || m_IsUnplantedStopPending || m_IsUnplantedStopActive) { return; }
 	if (Locals.size() != m_Skeleton.Bones.size() || Worlds.size() != Locals.size() ||
 		!AreUnplantedStopChainsValid(m_Skeleton, m_StopSoleUpper, m_StopSoleLower, m_StopSoleAnkle, m_StopSoleToe)) {
 		ClearIdleFootPlant(); return;
@@ -1652,31 +1652,31 @@ void MmdlActor::ApplyIdleFootPlant(std::vector<DirectX::XMMATRIX>& Locals, std::
 	DirectX::XMVECTOR actor_rotation{};
 	float actor_scale = 0.0f;
 	if (!ValidateUnplantedStopActorWorld(m_WorldMatrix, inverse_world, actor_rotation, actor_scale)) { ClearIdleFootPlant(); return; }
-	if (!m_IdleFootPlantHasWorld) {
+	if (!m_IsIdleFootPlantWorldAvailable) {
 		m_IdleFootPlantActorWorld = m_WorldMatrix;
-		m_IdleFootPlantHasWorld = true;
+		m_IsIdleFootPlantWorldAvailable = true;
 	}
 	if (!IsSameUnplantedStopActorWorld(m_IdleFootPlantActorWorld, m_WorldMatrix)) { ClearIdleFootPlant(); return; }
 	for (int side = 0; side < 2; ++side) {
 		float sole_y = 0.0f;
 		if (!MeasureStopSoleHeight(side, Worlds, sole_y) || std::fabs(sole_y) > kStopSoleClearanceMargin * 4.0f) {
-			m_IdleFootPlantAnchored[side] = false;
+			m_IsIdleFootPlantAnchored[side] = false;
 			continue;
 		}
 		const int upper = m_StopSoleUpper[side], lower = m_StopSoleLower[side], ankle = m_StopSoleAnkle[side];
 		DirectX::XMFLOAT3 ankle_world{};
 		DirectX::XMStoreFloat3(&ankle_world, DirectX::XMVector3TransformCoord(Worlds[static_cast<size_t>(ankle)].r[3], m_WorldMatrix));
 		if (!std::isfinite(ankle_world.x) || !std::isfinite(ankle_world.y) || !std::isfinite(ankle_world.z)) { ClearIdleFootPlant(); return; }
-		if (!m_IdleFootPlantAnchored[side]) {
+		if (!m_IsIdleFootPlantAnchored[side]) {
 			m_IdleFootPlantAnchor[side] = ankle_world;
-			m_IdleFootPlantAnchored[side] = true;
+			m_IsIdleFootPlantAnchored[side] = true;
 			continue;
 		}
 		// 待機の呼吸で足を横滑りさせない. 高さと足首の向きは元の姿勢を残す.
 		const DirectX::XMFLOAT3 target_world{ m_IdleFootPlantAnchor[side].x, ankle_world.y, m_IdleFootPlantAnchor[side].z };
 		const DirectX::XMVECTOR target = DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&target_world), inverse_world);
 		if (!CheckUnplantedStopReach(Worlds[static_cast<size_t>(upper)], Worlds[static_cast<size_t>(lower)], Worlds[static_cast<size_t>(ankle)], target)) {
-			m_IdleFootPlantAnchored[side] = false;
+			m_IsIdleFootPlantAnchored[side] = false;
 			continue;
 		}
 		DirectX::XMVECTOR scale{}, rotation{}, translation{};
@@ -1697,7 +1697,7 @@ void MmdlActor::ApplyIdleFootPlant(std::vector<DirectX::XMMATRIX>& Locals, std::
 			Locals[static_cast<size_t>(lower)] = saved[1];
 			Locals[static_cast<size_t>(ankle)] = saved[2];
 			RebuildLegWorlds(m_Skeleton, Locals, Worlds, upper);
-			m_IdleFootPlantAnchored[side] = false;
+			m_IsIdleFootPlantAnchored[side] = false;
 		}
 	}
 }
@@ -1705,13 +1705,13 @@ void MmdlActor::ApplyIdleFootPlant(std::vector<DirectX::XMMATRIX>& Locals, std::
 void MmdlActor::ApplyUnplantedStopCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds)
 {
 	if (!IsUnplantedStopCompareEnabled()) { return; }
-	if (!m_UnplantedStopPending && !m_UnplantedStopActive) { return; }
-	if (!m_FootMatchedStopEnabled || !m_FootStopValid || !m_StopSoleCompareValid) { ClearUnplantedStopCompare(); return; }
-	if (m_FootStopActive || m_StopPlantActive) { ClearUnplantedStopCompare(); return; }
-	if (m_FootIKEnabled) { ClearUnplantedStopCompare(); return; }
-	if (m_MotionMatchingEnabled || m_IsExternallyDriven) { ClearUnplantedStopCompare(); return; }
+	if (!m_IsUnplantedStopPending && !m_IsUnplantedStopActive) { return; }
+	if (!m_IsFootMatchedStopEnabled || !m_IsFootStopValid || !m_IsStopSoleCompareValid) { ClearUnplantedStopCompare(); return; }
+	if (m_IsFootStopActive || m_IsStopPlantActive) { ClearUnplantedStopCompare(); return; }
+	if (m_IsFootIKEnabled) { ClearUnplantedStopCompare(); return; }
+	if (m_IsMotionMatchingEnabled || m_IsExternallyDriven) { ClearUnplantedStopCompare(); return; }
 #if _DEBUG
-	if (m_DeadBlendingEnabled || m_DeadBlendingActive) { ClearUnplantedStopCompare(); return; }
+	if (m_IsDeadBlendingEnabled || m_IsDeadBlendingActive) { ClearUnplantedStopCompare(); return; }
 #endif
 	const size_t bone_count = m_Skeleton.Bones.size();
 	if (bone_count == 0 || Locals.size() != bone_count || Worlds.size() != bone_count ||
@@ -1731,7 +1731,7 @@ void MmdlActor::ApplyUnplantedStopCompare(std::vector<DirectX::XMMATRIX>& Locals
 	const float dt = GameTime::GetDeltaTime();
 	if (!std::isfinite(dt) || dt < 0.0f || dt > 0.25f) { ClearUnplantedStopCompare(); return; }
 
-	if (m_UnplantedStopPending)
+	if (m_IsUnplantedStopPending)
 	{
 		if (!InitializeUnplantedStopCompare(Locals, Worlds)) { ClearUnplantedStopCompare(); }
 		return;
@@ -1871,7 +1871,7 @@ void MmdlActor::ApplyUnplantedStopCompare(std::vector<DirectX::XMMATRIX>& Locals
 
 void MmdlActor::ResolveBlendFootClearance()
 {
-	m_BlendFootClearanceValid = false;
+	m_IsBlendFootClearanceValid = false;
 	for (BlendFootClearanceLeg& leg : m_BlendFootClearanceLeg) { leg = BlendFootClearanceLeg{}; }
 	const size_t bone_count = m_Skeleton.Bones.size();
 	if (bone_count == 0) { return; }
@@ -1901,7 +1901,7 @@ void MmdlActor::ResolveBlendFootClearance()
 	// 毎フレーム作り直さないよう、ここで一度だけ確保する.
 	m_BlendFootClearanceSource.assign(bone_count, DirectX::XMMatrixIdentity());
 	m_BlendFootClearanceTarget.assign(bone_count, DirectX::XMMatrixIdentity());
-	m_BlendFootClearanceValid = true;
+	m_IsBlendFootClearanceValid = true;
 }
 
 #if _DEBUG
@@ -1917,24 +1917,24 @@ void MmdlActor::EnsureDeadBlendingCapacity()
 		m_DeadSourceLocals.reserve(count);
 		m_DeadSourceLinear.reserve(count);
 		m_DeadSourceAngular.reserve(count);
-		m_DeadHasPrevious = false;
-		m_DeadHasVelocity = false;
+		m_IsDeadBlendPreviousPoseAvailable = false;
+		m_IsDeadBlendVelocityAvailable = false;
 	}
 }
 
 void MmdlActor::ResetDeadBlendingHistory() noexcept
 {
-	m_DeadHasPrevious = false;
-	m_DeadHasVelocity = false;
-	m_DeadBlendingActive = false;
+	m_IsDeadBlendPreviousPoseAvailable = false;
+	m_IsDeadBlendVelocityAvailable = false;
+	m_IsDeadBlendingActive = false;
 	m_DeadVelocityClip = -1;
 }
 
 void MmdlActor::SetDeadBlendingEnabled(bool Enabled)
 {
-	m_DeadBlendDiagnostics = true;
-	if (m_DeadBlendingEnabled == Enabled && m_DeadPreviousLocals.size() == m_Skeleton.Bones.size()) { return; }
-	m_DeadBlendingEnabled = Enabled;
+	m_IsDeadBlendDiagnosticsEnabled = true;
+	if (m_IsDeadBlendingEnabled == Enabled && m_DeadPreviousLocals.size() == m_Skeleton.Bones.size()) { return; }
+	m_IsDeadBlendingEnabled = Enabled;
 	EnsureDeadBlendingCapacity();
 	ResetDeadBlendingHistory();
 }
@@ -1942,12 +1942,12 @@ void MmdlActor::SetDeadBlendingEnabled(bool Enabled)
 
 void MmdlActor::ClearStopPlantCompare() noexcept
 {
-	m_StopPlantActive = false;
+	m_IsStopPlantActive = false;
 	m_StopPlantSide = -1;
 	m_StopPlantElapsed = 0.0f;
 	m_StopPlantAnchor = DirectX::XMFLOAT3{};
 	m_StopPlantLanding = DirectX::XMFLOAT3{};
-	m_StopPlantHasLanding = false;
+	m_IsStopPlantLandingAvailable = false;
 }
 
 namespace {
@@ -2062,7 +2062,7 @@ namespace {
 
 void MmdlActor::ClearTurnPlantCompare() noexcept
 {
-	m_TurnPlantHasPrevious = false;
+	m_IsTurnPlantPreviousSampleAvailable = false;
 	m_TurnPlantPrevClip = -1;
 	m_TurnPlantPrevYaw = 0.0f;
 	m_TurnPlantPrevSec = 0.0f;
@@ -2074,17 +2074,17 @@ void MmdlActor::ClearTurnPlantCompare() noexcept
 void MmdlActor::ApplyTurnPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds)
 {
 	if (!IsTurnPlantCompareEnabled()) { ClearTurnPlantCompare(); return; }
-	if (!m_FootMatchedStopEnabled) { ClearTurnPlantCompare(); return; }
+	if (!m_IsFootMatchedStopEnabled) { ClearTurnPlantCompare(); return; }
 	if (m_IsBlending) { ClearTurnPlantCompare(); return; }
 	if (m_AnimationBlendFirst >= 0 || m_AnimationBlendSecond >= 0) { ClearTurnPlantCompare(); return; }
-	if (m_FootIKEnabled) { ClearTurnPlantCompare(); return; }
-	if (m_StopPlantActive) { ClearTurnPlantCompare(); return; }
+	if (m_IsFootIKEnabled) { ClearTurnPlantCompare(); return; }
+	if (m_IsStopPlantActive) { ClearTurnPlantCompare(); return; }
 #if _DEBUG
-	if (m_DeadBlendingEnabled || m_DeadBlendingActive) { ClearTurnPlantCompare(); return; }
+	if (m_IsDeadBlendingEnabled || m_IsDeadBlendingActive) { ClearTurnPlantCompare(); return; }
 #endif
-	if (m_MotionMatchingEnabled) { ClearTurnPlantCompare(); return; }
+	if (m_IsMotionMatchingEnabled) { ClearTurnPlantCompare(); return; }
 	if (m_IsExternallyDriven) { ClearTurnPlantCompare(); return; }
-	if (!m_LoopAnimation) { ClearTurnPlantCompare(); return; }
+	if (!m_IsAnimationLooping) { ClearTurnPlantCompare(); return; }
 	const float dt = GameTime::GetDeltaTime();
 	if (!std::isfinite(dt) || dt <= 0.0f || dt > 0.25f) { ClearTurnPlantCompare(); return; }
 	if (m_CurrentClipIndex < 0 || static_cast<size_t>(m_CurrentClipIndex) >= m_Skeleton.Clips.size()) { ClearTurnPlantCompare(); return; }
@@ -2106,10 +2106,10 @@ void MmdlActor::ApplyTurnPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, st
 	if (!std::isfinite(DirectX::XMVectorGetX(det)) || std::fabs(DirectX::XMVectorGetX(det)) < 1e-8f) { ClearTurnPlantCompare(); return; }
 	const float curr_yaw = std::atan2(DirectX::XMVectorGetX(m_WorldMatrix.r[2]), DirectX::XMVectorGetZ(m_WorldMatrix.r[2]));
 	if (!std::isfinite(curr_yaw)) { ClearTurnPlantCompare(); return; }
-	if (!m_TurnPlantResolved)
+	if (!m_IsTurnPlantResolved)
 	{
-		m_TurnPlantResolved = true;
-		m_TurnPlantValid = false;
+		m_IsTurnPlantResolved = true;
+		m_IsTurnPlantValid = false;
 		m_TurnPlantUpper[0] = m_TurnPlantUpper[1] = -1;
 		m_TurnPlantLower[0] = m_TurnPlantLower[1] = -1;
 		m_TurnPlantAnkle[0] = m_TurnPlantAnkle[1] = -1;
@@ -2135,10 +2135,10 @@ void MmdlActor::ApplyTurnPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, st
 				m_TurnPlantAnkle[side] = ankle[side];
 				m_TurnPlantToe[side] = toe[side];
 			}
-			m_TurnPlantValid = true;
+			m_IsTurnPlantValid = true;
 		}
 	}
-	if (!m_TurnPlantValid) { ClearTurnPlantCompare(); return; }
+	if (!m_IsTurnPlantValid) { ClearTurnPlantCompare(); return; }
 	const size_t bone_count = m_Skeleton.Bones.size();
 	if (bone_count == 0 || Locals.size() != bone_count || Worlds.size() != bone_count) { ClearTurnPlantCompare(); return; }
 	for (int side = 0; side < 2; ++side)
@@ -2171,14 +2171,14 @@ void MmdlActor::ApplyTurnPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, st
 		if (!std::isfinite(toe_world.x) || !std::isfinite(toe_world.y) || !std::isfinite(toe_world.z)) { ClearTurnPlantCompare(); return; }
 		raw_toe_world[side] = toe_world;
 	}
-	if (!m_TurnPlantHasPrevious)
+	if (!m_IsTurnPlantPreviousSampleAvailable)
 	{
 		m_TurnPlantPrevYaw = curr_yaw;
 		m_TurnPlantPrevSec = curr_sec;
 		m_TurnPlantPrevClip = m_CurrentClipIndex;
 		m_TurnPlantPrevRawToe[0] = raw_toe_world[0];
 		m_TurnPlantPrevRawToe[1] = raw_toe_world[1];
-		m_TurnPlantHasPrevious = true;
+		m_IsTurnPlantPreviousSampleAvailable = true;
 		return;
 	}
 	const float duration = static_cast<float>(clip.MaxTime) / ticks;
@@ -2196,7 +2196,7 @@ void MmdlActor::ApplyTurnPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, st
 		m_TurnPlantPrevClip = m_CurrentClipIndex;
 		m_TurnPlantPrevRawToe[0] = raw_toe_world[0];
 		m_TurnPlantPrevRawToe[1] = raw_toe_world[1];
-		m_TurnPlantHasPrevious = true;
+		m_IsTurnPlantPreviousSampleAvailable = true;
 		return;
 	}
 	const float yaw_delta = curr_yaw - m_TurnPlantPrevYaw;
@@ -2346,12 +2346,12 @@ void MmdlActor::ApplyTurnPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, st
 	m_TurnPlantPrevClip = m_CurrentClipIndex;
 	m_TurnPlantPrevRawToe[0] = raw_toe_world[0];
 	m_TurnPlantPrevRawToe[1] = raw_toe_world[1];
-	m_TurnPlantHasPrevious = true;
+	m_IsTurnPlantPreviousSampleAvailable = true;
 }
 
 void MmdlActor::ApplyBlendFootClearance(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds)
 {
-	if (!m_BlendFootClearanceEnabled || !m_BlendFootClearanceValid) { return; }
+	if (!m_IsBlendFootClearanceEnabled || !m_IsBlendFootClearanceValid) { return; }
 	if (!std::isfinite(m_BlendFootClearanceGroundY)) { return; }
 	const size_t bone_count = m_Skeleton.Bones.size();
 	if (bone_count == 0 || Locals.size() != bone_count || Worlds.size() != bone_count ||
@@ -2369,11 +2369,11 @@ void MmdlActor::ApplyBlendFootClearance(std::vector<DirectX::XMMATRIX>& Locals, 
 	const bool run_entry_compare = m_IsRunEntryEffectorCompare && m_IsBlending &&
 		m_CurrentClipIndex >= 0 && static_cast<size_t>(m_CurrentClipIndex) < m_Skeleton.Clips.size() &&
 		m_Skeleton.Clips[static_cast<size_t>(m_CurrentClipIndex)].Name == "player_run_speed8_stride_v4" &&
-		!m_FootIKEnabled &&
+		!m_IsFootIKEnabled &&
 #if _DEBUG
-		!m_DeadBlendingEnabled && !m_DeadBlendingActive &&
+		!m_IsDeadBlendingEnabled && !m_IsDeadBlendingActive &&
 #endif
-		!m_IsExternallyDriven && !m_MotionMatchingEnabled && std::isfinite(m_BlendElapsed);
+		!m_IsExternallyDriven && !m_IsMotionMatchingEnabled && std::isfinite(m_BlendElapsed);
 	for (int side = 0; side < 2; ++side)
 	{
 		const int upper = m_BlendFootClearanceLeg[side].Upper;
@@ -2476,42 +2476,42 @@ void MmdlActor::ApplyBlendFootClearance(std::vector<DirectX::XMMATRIX>& Locals, 
 #if _DEBUG
 int MmdlActor::GetDebugStopSupportMask() const noexcept
 {
-	if (m_UnplantedStopActive)
+	if (m_IsUnplantedStopActive)
 	{
 		if (m_UnplantedStopSupportSide == 0) { return 1; }
 		if (m_UnplantedStopSupportSide == 1) { return 2; }
 		return 0;
 	}
-	if (m_StopPlantActive)
+	if (m_IsStopPlantActive)
 	{
 		if (m_StopPlantSide == 0) { return 1; }
 		if (m_StopPlantSide == 1) { return 2; }
 		return 0;
 	}
-	if (!m_FootStopActive) { return 0; }
+	if (!m_IsFootStopActive) { return 0; }
 	int mask = 0;
-	if (m_FootStopTarget[0]) { mask |= 1; }
-	if (m_FootStopTarget[1]) { mask |= 2; }
+	if (m_IsFootStopTarget[0]) { mask |= 1; }
+	if (m_IsFootStopTarget[1]) { mask |= 2; }
 	return mask;
 }
 
 float MmdlActor::GetDebugStopPlacementTime() const noexcept
 {
-	if (m_UnplantedStopActive) { return m_UnplantedStopElapsed; }
-	return m_StopPlantActive ? m_StopPlantElapsed : -1.0f;
+	if (m_IsUnplantedStopActive) { return m_UnplantedStopElapsed; }
+	return m_IsStopPlantActive ? m_StopPlantElapsed : -1.0f;
 }
 #endif
 
 void MmdlActor::ApplyStopPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds)
 {
-	if (!m_StopPlantActive) { return; }
-	if (!m_FootMatchedStopEnabled) { ClearStopPlantCompare(); return; }
+	if (!m_IsStopPlantActive) { return; }
+	if (!m_IsFootMatchedStopEnabled) { ClearStopPlantCompare(); return; }
 	if (!IsStopPlantCompareEnabled()) { ClearStopPlantCompare(); return; }
-	if (m_FootIKEnabled) { ClearStopPlantCompare(); return; }
+	if (m_IsFootIKEnabled) { ClearStopPlantCompare(); return; }
 #if _DEBUG
-	if (m_DeadBlendingEnabled) { ClearStopPlantCompare(); return; }
+	if (m_IsDeadBlendingEnabled) { ClearStopPlantCompare(); return; }
 #endif
-	if (m_MotionMatchingEnabled) { ClearStopPlantCompare(); return; }
+	if (m_IsMotionMatchingEnabled) { ClearStopPlantCompare(); return; }
 	if (m_IsExternallyDriven) { ClearStopPlantCompare(); return; }
 	const int side = m_StopPlantSide;
 	if (side < 0 || side > 1) { ClearStopPlantCompare(); return; }
@@ -2540,7 +2540,7 @@ void MmdlActor::ApplyStopPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, st
 		return;
 	}
 	// 動く終点を止める. 補正終了時のIdle側つま先を固定して使う.
-	if (!m_StopPlantHasLanding)
+	if (!m_IsStopPlantLandingAvailable)
 	{
 		if (m_CurrentClipIndex < 0 || static_cast<size_t>(m_CurrentClipIndex) >= m_Skeleton.Clips.size()) { ClearStopPlantCompare(); return; }
 		const float ticks = static_cast<float>(m_Skeleton.TicksPerSecond);
@@ -2552,7 +2552,7 @@ void MmdlActor::ApplyStopPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, st
 		if (!std::isfinite(remain)) { ClearStopPlantCompare(); return; }
 		if (remain < 0.0f) { remain = 0.0f; }
 		const float future = MmdlPlayback::AdvanceTime(m_CurrentTime, dest_max,
-			remain * ticks * m_PlaybackSpeed, m_LoopAnimation);
+			remain * ticks * m_PlaybackSpeed, m_IsAnimationLooping);
 		if (!std::isfinite(future)) { ClearStopPlantCompare(); return; }
 		const XSkeleton::AnimationClip& dest_clip = m_Skeleton.Clips[static_cast<size_t>(m_CurrentClipIndex)];
 		DirectX::XMMATRIX landing_world = DirectX::XMMatrixIdentity();
@@ -2586,7 +2586,7 @@ void MmdlActor::ApplyStopPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, st
 		DirectX::XMStoreFloat3(&landing, landing_world.r[3]);
 		if (!std::isfinite(landing.x) || !std::isfinite(landing.y) || !std::isfinite(landing.z)) { ClearStopPlantCompare(); return; }
 		m_StopPlantLanding = landing;
-		m_StopPlantHasLanding = true;
+		m_IsStopPlantLandingAvailable = true;
 	}
 	DirectX::XMFLOAT3 target = m_StopPlantAnchor;
 	if (m_StopPlantElapsed >= kStopPlantHoldTime)
@@ -2595,7 +2595,7 @@ void MmdlActor::ApplyStopPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, st
 		u = std::clamp(u, 0.0f, 1.0f);
 		const float s = u * u * (3.0f - 2.0f * u);
 		DirectX::XMFLOAT3 endpoint = current;
-		if (m_StopPlantHasLanding)
+		if (m_IsStopPlantLandingAvailable)
 		{
 			if (!std::isfinite(m_StopPlantLanding.x) || !std::isfinite(m_StopPlantLanding.y) || !std::isfinite(m_StopPlantLanding.z)) { ClearStopPlantCompare(); return; }
 			endpoint = m_StopPlantLanding;
@@ -2677,7 +2677,7 @@ float MmdlActor::GetFootIKAnchorError(int Side) const noexcept
 
 void MmdlActor::DrawFootIKDebug() const
 {
-	if (!m_FootIKEnabled) { return; }
+	if (!m_IsFootIKEnabled) { return; }
 	DebugColliderRenderer* p_renderer = ServiceLocator::Get<DebugColliderRenderer>();
 	if (!p_renderer) { return; }
 	for (const FootIKState& foot : m_FootIK)
@@ -2696,8 +2696,8 @@ void MmdlActor::DrawFootIKDebug() const
 
 void MmdlActor::ApplyFootIK(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds)
 {
-	if (!m_FootIKEnabled) { return; }
-	if (!m_FootIKInitialized)
+	if (!m_IsFootIKEnabled) { return; }
+	if (!m_IsFootIKInitialized)
 	{
 		m_FootIK[0].Upper = m_Skeleton.FindBoneIndex("player_UpperLeg_L");
 		m_FootIK[0].Lower = m_Skeleton.FindBoneIndex("player_Foreleg_L");
@@ -2707,7 +2707,7 @@ void MmdlActor::ApplyFootIK(std::vector<DirectX::XMMATRIX>& Locals, std::vector<
 		m_FootIK[1].Lower = m_Skeleton.FindBoneIndex("player_Foreleg_R");
 		m_FootIK[1].Ankle = m_Skeleton.FindBoneIndex("player_Foot_R");
 		m_FootIK[1].Toe = m_Skeleton.FindBoneIndex("player_Toe_R");
-		m_FootIKInitialized = true;
+		m_IsFootIKInitialized = true;
 	}
 	for (const FootIKState& foot : m_FootIK)
 	{
@@ -2862,16 +2862,16 @@ bool MmdlActor::SetMotionMatchingVelocity(const DirectX::XMFLOAT3& WorldVelocity
 {
 	ClearUpperBodyBlend();
 	if (!m_pMotionDatabase || !std::isfinite(WorldVelocity.x) || !std::isfinite(WorldVelocity.z)) { return false; }
-	if (!m_MotionMatchingEnabled)
+	if (!m_IsMotionMatchingEnabled)
 	{
-		m_MotionSearchElapsed = 1.0f; m_MotionClip = -1; m_HasMotionVelocity = false;
+		m_MotionSearchElapsed = 1.0f; m_MotionClip = -1; m_IsMotionVelocityAvailable = false;
 #if _DEBUG
 		ResetDeadBlendingHistory();
 #endif
 	}
 	InvalidateFootMatchedStop();
 	m_MotionWorldVelocity = {WorldVelocity.x, 0, WorldVelocity.z};
-	m_MotionMatchingEnabled = true;
+	m_IsMotionMatchingEnabled = true;
 	m_IsExternallyDriven = false;
 	return true;
 }
@@ -2893,11 +2893,11 @@ void MmdlActor::UpdateMotionMatching()
 	m_MotionSearchElapsed = 0;
 	m_LastSearchVelocity = {x, 0, z};
 	std::array<float, 32> query = m_pMotionDatabase->GetSamples().front().Values;
-	if (m_HasMotionPose) {
+	if (m_IsMotionPoseAvailable) {
 		for (size_t joint = 0; joint < 3; ++joint) {
 			const DirectX::XMFLOAT3& p = m_MotionPose[joint];
 			query[joint * 3] = p.x; query[joint * 3 + 1] = p.y; query[joint * 3 + 2] = p.z;
-			if (m_HasMotionVelocity) {
+			if (m_IsMotionVelocityAvailable) {
 				const DirectX::XMFLOAT3& previous = m_PreviousMotionPose[joint];
 				query[9 + joint * 3] = (p.x - previous.x) / dt + x;
 				query[10 + joint * 3] = (p.y - previous.y) / dt;
@@ -2915,9 +2915,9 @@ void MmdlActor::UpdateMotionMatching()
 	const int clip = p_best->Clip;
 	PlayAnimation(m_pMotionDatabase->GetClips()[clip].Name);
 	m_MotionClip = clip;
-	m_MotionMatchingEnabled = true;
+	m_IsMotionMatchingEnabled = true;
 	m_CurrentTime = p_best->Time * static_cast<float>(m_Skeleton.TicksPerSecond);
-	m_LoopAnimation = idle;
+	m_IsAnimationLooping = idle;
 	const float source_speed = std::hypot(p_best->Values[18], p_best->Values[19]);
 	m_PlaybackSpeed = idle || source_speed < 0.1f ? 1.0f : std::clamp(std::hypot(x, z) / source_speed, 0.4f, 3.0f);
 }
@@ -2927,7 +2927,7 @@ bool MmdlActor::SetAnimationBlend(const std::string& First, const std::string& S
 	ClearUpperBodyBlend();
 	if (!std::isfinite(Weight)) { return false; }
 #if _DEBUG
-	if (m_DeadBlendingEnabled) { ResetDeadBlendingHistory(); }
+	if (m_IsDeadBlendingEnabled) { ResetDeadBlendingHistory(); }
 #endif
 	const auto find_clip = [this](const std::string& Name, int Cached) {
 		if (Cached >= 0 && m_Skeleton.Clips[Cached].Name == Name) { return Cached; }
@@ -2962,9 +2962,9 @@ void MmdlActor::SetNextUpperBodyBlendDuration(float Seconds) noexcept
 bool MmdlActor::ResolveUpperBodyBlendMask()
 {
 	const size_t count = m_Skeleton.Bones.size();
-	if (m_UpperBodyBlendMaskResolved && m_UpperBodyBlendMask.size() == count) { return m_UpperBodyBlendMaskValid; }
-	m_UpperBodyBlendMaskResolved = true;
-	m_UpperBodyBlendMaskValid = false;
+	if (m_IsUpperBodyBlendMaskResolved && m_UpperBodyBlendMask.size() == count) { return m_IsUpperBodyBlendMaskValid; }
+	m_IsUpperBodyBlendMaskResolved = true;
+	m_IsUpperBodyBlendMaskValid = false;
 	m_UpperBodyBlendMask.assign(count, 0);
 	const int root = m_Skeleton.FindBoneIndex("player_Spine");
 	if (root < 0 || static_cast<size_t>(root) >= count) { return false; }
@@ -2983,7 +2983,7 @@ bool MmdlActor::ResolveUpperBodyBlendMask()
 		const int index = m_Skeleton.FindBoneIndex(name);
 		if (index < 0 || static_cast<size_t>(index) >= count || m_UpperBodyBlendMask[static_cast<size_t>(index)]) { return false; }
 	}
-	m_UpperBodyBlendMaskValid = true;
+	m_IsUpperBodyBlendMaskValid = true;
 	return true;
 }
 
@@ -2997,7 +2997,7 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 			m_NextAnimationBlendDuration = -1.0f;
 			const float upper_duration = m_NextUpperBodyBlendDuration;
 			ClearUpperBodyBlend();
-			m_MotionMatchingEnabled = false;
+			m_IsMotionMatchingEnabled = false;
 			m_MotionClip = -1;
 			m_IsRunEntryEffectorCompare = false;
 			DiscardFootMatchedStopBlend();
@@ -3015,8 +3015,8 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 				m_BlendElapsed = 0.0f;
 #if _DEBUG
 				// 遷移源の姿勢と速度を残し、次クリップの速度と混ぜない.
-				m_DeadBlendingActive = false;
-				if (m_DeadBlendingEnabled && m_DeadHasVelocity && m_DeadHasPrevious &&
+				m_IsDeadBlendingActive = false;
+				if (m_IsDeadBlendingEnabled && m_IsDeadBlendVelocityAvailable && m_IsDeadBlendPreviousPoseAvailable &&
 					m_DeadPreviousLocals.size() == m_Skeleton.Bones.size() &&
 					m_DeadLinearVelocities.size() == m_Skeleton.Bones.size() &&
 					m_DeadAngularVelocities.size() == m_Skeleton.Bones.size())
@@ -3039,20 +3039,20 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 						m_DeadSourceLocals = m_LastLocalTransforms;
 						m_DeadSourceLinear.assign(m_DeadLinearVelocities.begin(), m_DeadLinearVelocities.end());
 						m_DeadSourceAngular.assign(m_DeadAngularVelocities.begin(), m_DeadAngularVelocities.end());
-						m_DeadBlendingActive = true;
+						m_IsDeadBlendingActive = true;
 					}
 				}
 				// 新クリップの速度は次回から測り直す.
-				m_DeadHasPrevious = false;
-				m_DeadHasVelocity = false;
+				m_IsDeadBlendPreviousPoseAvailable = false;
+				m_IsDeadBlendVelocityAvailable = false;
 				m_DeadVelocityClip = static_cast<int>(i);
 #endif
 				// 走り止めだけ支持脚を残す. 二重補正を避けるためDead側がONなら何もしない.
-				if (m_FootMatchedStopEnabled && m_FootStopValid &&
+				if (m_IsFootMatchedStopEnabled && m_IsFootStopValid &&
 					m_FootStopMask.size() == m_Skeleton.Bones.size() &&
 					ClipName == "dual_sword_ue_idle_fk_v1"
 #if _DEBUG
-					&& !m_DeadBlendingEnabled
+					&& !m_IsDeadBlendingEnabled
 #endif
 					)
 				{
@@ -3061,13 +3061,13 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 						m_Skeleton.Clips[static_cast<size_t>(m_CurrentClipIndex)].Name == "player_run_speed8_stride_v4";
 					if (is_run && std::isfinite(m_LocalHeight) && m_LocalHeight > 0.000001f)
 					{
-						m_IdleFootPlantArmed = true;
+						m_IsIdleFootPlantArmed = true;
 						const float height_tol = m_LocalHeight * 0.02f;
 						const float speed_tol = m_LocalHeight * 0.25f;
 						bool candidate[2] = {false, false};
 						for (int side = 0; side < 2; ++side)
 						{
-							if (!m_FootStopHasPrevious[side] || !m_FootStopHasVelocity[side]) { continue; }
+							if (!m_IsFootStopPreviousSampleAvailable[side] || !m_IsFootStopVelocityAvailable[side]) { continue; }
 							const float toe_y = m_FootStopToeY[side];
 							const float velocity = m_FootStopVelocity[side];
 							if (!std::isfinite(toe_y) || !std::isfinite(velocity) ||
@@ -3082,16 +3082,16 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 							for (int side = 0; side < 2; ++side)
 							{
 								GetBlendFootTrace().WriteStopGateRow(this, m_CurrentClipIndex, m_CurrentTime,
-									side == 0 ? 'L' : 'R', m_FootStopValid, m_FootStopHasPrevious[side], m_FootStopHasVelocity[side],
+									side == 0 ? 'L' : 'R', m_IsFootStopValid, m_IsFootStopPreviousSampleAvailable[side], m_IsFootStopVelocityAvailable[side],
 									m_FootStopToeY[side], m_FootStopBindY[side], m_FootStopVelocity[side], height_tol, speed_tol, candidate[side]);
 							}
 						}
 #endif
 						if (candidate[0] || candidate[1])
 						{
-							m_FootStopActive = true;
-							m_FootStopTarget[0] = candidate[0];
-							m_FootStopTarget[1] = candidate[1];
+							m_IsFootStopActive = true;
+							m_IsFootStopTarget[0] = candidate[0];
+							m_IsFootStopTarget[1] = candidate[1];
 							// 振り出し脚を固定しない.
 							if (IsStopPlantCompareEnabled() &&
 								m_BoneModelPositions.size() == m_Skeleton.Bones.size())
@@ -3132,7 +3132,7 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 											m_StopPlantAnchor = anchor;
 											m_StopPlantSide = plant_side;
 											m_StopPlantElapsed = 0.0f;
-											m_StopPlantActive = true;
+											m_IsStopPlantActive = true;
 										}
 									}
 								}
@@ -3142,13 +3142,13 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 						if (!candidate[0] && !candidate[1] && IsUnplantedStopCompareEnabled())
 						{
 							const size_t bone_count = m_Skeleton.Bones.size();
-							if (bone_count != 0 && m_StopSoleCompareValid &&
+							if (bone_count != 0 && m_IsStopSoleCompareValid &&
 								m_UnplantedStopSourceWorlds.size() == bone_count &&
 								m_UnplantedStopTargetLocals.size() == bone_count &&
 								m_UnplantedStopTargetWorlds.size() == bone_count)
 							{
-								m_UnplantedStopPending = true;
-								m_UnplantedStopActive = false;
+								m_IsUnplantedStopPending = true;
+								m_IsUnplantedStopActive = false;
 								m_UnplantedStopElapsed = 0.0f;
 								m_UnplantedStopSupportSide = -1;
 							}
@@ -3163,16 +3163,16 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 				m_CurrentClipIndex >= 0 &&
 				static_cast<size_t>(m_CurrentClipIndex) < m_Skeleton.Clips.size() &&
 				m_Skeleton.Clips[static_cast<size_t>(m_CurrentClipIndex)].Name == "dual_sword_ue_idle_fk_v1";
-			m_FootStopHasPrevious[0] = m_FootStopHasPrevious[1] = false;
-			m_FootStopHasVelocity[0] = m_FootStopHasVelocity[1] = false;
+			m_IsFootStopPreviousSampleAvailable[0] = m_IsFootStopPreviousSampleAvailable[1] = false;
+			m_IsFootStopVelocityAvailable[0] = m_IsFootStopVelocityAvailable[1] = false;
 			m_CurrentClipIndex = static_cast<int>(i);
 			m_CurrentTime = 0.0f;
-			m_LoopAnimation = true;
+			m_IsAnimationLooping = true;
 			m_AnimationBlendFirst = m_AnimationBlendSecond = -1;
 			m_IsExternallyDriven = false;
 			if (m_IsBlending && upper_duration >= 0.0f && ResolveUpperBodyBlendMask()
 #if _DEBUG
-				&& !m_DeadBlendingEnabled
+				&& !m_IsDeadBlendingEnabled
 #endif
 				) { m_UpperBodyBlendDuration = upper_duration; }
 			return;
@@ -3182,16 +3182,16 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 
 void MmdlActor::SkipNextAnimationAdvance() noexcept
 {
-	m_SkipNextAnimationAdvance = true;
+	m_IsAnimationAdvanceSkipped = true;
 }
 
 void MmdlActor::Update()
 {
 	// 読んだら必ず消す(クリップ未再生や外部駆動でも持ち越さない).
-	const bool skip_advance = m_SkipNextAnimationAdvance;
-	m_SkipNextAnimationAdvance = false;
+	const bool skip_advance = m_IsAnimationAdvanceSkipped;
+	m_IsAnimationAdvanceSkipped = false;
 
-	if (m_MotionMatchingEnabled) { UpdateMotionMatching(); }
+	if (m_IsMotionMatchingEnabled) { UpdateMotionMatching(); }
 	if (m_CurrentClipIndex >= 0 && static_cast<size_t>(m_CurrentClipIndex) < m_Skeleton.Clips.size())
 	{
 		const float max_time = static_cast<float>(m_Skeleton.Clips[m_CurrentClipIndex].MaxTime);
@@ -3200,7 +3200,7 @@ void MmdlActor::Update()
 		if (!m_IsExternallyDriven && !skip_advance)
 		{
 			m_CurrentTime = MmdlPlayback::AdvanceTime(m_CurrentTime, max_time,
-				GameTime::GetDeltaTime() * static_cast<float>(m_Skeleton.TicksPerSecond) * m_PlaybackSpeed, m_LoopAnimation);
+				GameTime::GetDeltaTime() * static_cast<float>(m_Skeleton.TicksPerSecond) * m_PlaybackSpeed, m_IsAnimationLooping);
 		}
 	}
 
@@ -3213,13 +3213,13 @@ void MmdlActor::Update()
 			m_IsBlending = false;
 			DiscardFootMatchedStopBlend();
 #if _DEBUG
-			m_DeadBlendingActive = false;
+			m_IsDeadBlendingActive = false;
 #endif
 		}
 	}
-	if (m_StopPlantActive)
+	if (m_IsStopPlantActive)
 	{
-		if (!m_FootMatchedStopEnabled) { ClearStopPlantCompare(); }
+		if (!m_IsFootMatchedStopEnabled) { ClearStopPlantCompare(); }
 		else if (!IsStopPlantCompareEnabled()) { ClearStopPlantCompare(); }
 		else
 		{
@@ -3239,7 +3239,7 @@ void MmdlActor::Update()
 // 残像の寿命を進め、次の描画で生成する残像を予約する.
 void MmdlActor::UpdateAfterimages() noexcept
 {
-	if (!m_AfterimagesPrepared || !(m_AfterimageEmitterRemaining > 0.0f)) { return; }
+	if (!m_IsAfterimagePrepared || !(m_AfterimageEmitterRemaining > 0.0f)) { return; }
 
 	const float dt{ GameTime::GetDeltaTime() };
 	if (!std::isfinite(dt) || dt <= 0.0f) { return; }
@@ -3261,7 +3261,7 @@ void MmdlActor::UpdateAfterimages() noexcept
 	m_AfterimageSpawnElapsed += dt;
 	if (m_AfterimageSpawnElapsed >= interval) {
 		m_AfterimageSpawnElapsed = 0.0f;
-		m_AfterimagePending = true;
+		m_IsAfterimagePending = true;
 	}
 }
 
@@ -3300,13 +3300,13 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 	// クロスフェード用の補間率(ブレンド中は旧ポーズ→新ポーズへ線形に近づく).
 	const bool is_blending = m_IsBlending && m_BlendSourceLocals.size() == m_Skeleton.Bones.size();
 	const float blend_alpha = is_blending ? std::min(m_BlendElapsed / m_BlendDuration, 1.0f) : 1.0f;
-	bool capture_clearance = m_BlendFootClearanceEnabled && m_BlendFootClearanceValid && is_blending &&
+	bool capture_clearance = m_IsBlendFootClearanceEnabled && m_IsBlendFootClearanceValid && is_blending &&
 		blend_alpha < 1.0f &&
 		m_BlendFootClearanceSource.size() == m_Skeleton.Bones.size() &&
 		m_BlendFootClearanceTarget.size() == m_Skeleton.Bones.size() &&
-		!m_IsExternallyDriven && !m_MotionMatchingEnabled && !m_FootIKEnabled;
+		!m_IsExternallyDriven && !m_IsMotionMatchingEnabled && !m_IsFootIKEnabled;
 #if _DEBUG
-	if (capture_clearance && (m_DeadBlendingEnabled || m_DeadBlendingActive)) { capture_clearance = false; }
+	if (capture_clearance && (m_IsDeadBlendingEnabled || m_IsDeadBlendingActive)) { capture_clearance = false; }
 #endif
 #if _DEBUG
 	BlendFootTrace& blend_foot_trace = GetBlendFootTrace();
@@ -3324,15 +3324,15 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 		trace_target_worlds.resize(m_Skeleton.Bones.size());
 	}
 #endif
-	const bool foot_stop_ready = m_FootMatchedStopEnabled && m_FootStopValid && m_FootStopActive &&
+	const bool foot_stop_ready = m_IsFootMatchedStopEnabled && m_IsFootStopValid && m_IsFootStopActive &&
 		m_FootStopMask.size() == m_Skeleton.Bones.size() &&
-		(m_FootStopTarget[0] || m_FootStopTarget[1]);
+		(m_IsFootStopTarget[0] || m_IsFootStopTarget[1]);
 #if _DEBUG
-	const bool dead_enabled = m_DeadBlendingEnabled &&
+	const bool dead_enabled = m_IsDeadBlendingEnabled &&
 		m_DeadPreviousLocals.size() == m_Skeleton.Bones.size() &&
 		m_DeadLinearVelocities.size() == m_Skeleton.Bones.size() &&
 		m_DeadAngularVelocities.size() == m_Skeleton.Bones.size();
-	bool dead_active = dead_enabled && m_DeadBlendingActive && is_blending &&
+	bool dead_active = dead_enabled && m_IsDeadBlendingActive && is_blending &&
 		m_DeadSourceLocals.size() == m_Skeleton.Bones.size() &&
 		m_DeadSourceLinear.size() == m_Skeleton.Bones.size() &&
 		m_DeadSourceAngular.size() == m_Skeleton.Bones.size();
@@ -3344,12 +3344,12 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 		if (!std::isfinite(time) || time < 0.0f)
 		{
 			dead_active = false;
-			m_DeadBlendingActive = false;
+			m_IsDeadBlendingActive = false;
 		}
 		else
 		{
 			dead_factor = (1.0f - std::exp(-decay_k * time)) / decay_k;
-			if (!std::isfinite(dead_factor)) { dead_active = false; m_DeadBlendingActive = false; }
+			if (!std::isfinite(dead_factor)) { dead_active = false; m_IsDeadBlendingActive = false; }
 		}
 	}
 	float max_local_angle = 0.0f;
@@ -3383,7 +3383,7 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 			}
 		}
 
-		if (m_MotionMatchingEnabled && m_MotionClip >= 0 && !m_pMotionDatabase->GetClips()[m_MotionClip].Idle) {
+		if (m_IsMotionMatchingEnabled && m_MotionClip >= 0 && !m_pMotionDatabase->GetClips()[m_MotionClip].Idle) {
 			if (const XSkeleton::BoneAnimation* p_upper = m_UpperBodyAnimations[i]) {
 				const float phase = p_clip && p_clip->MaxTime > 0 ? m_CurrentTime / static_cast<float>(p_clip->MaxTime) : 0;
 				const float upper_time = phase * static_cast<float>(m_Skeleton.Clips[m_UpperBodyClip].MaxTime);
@@ -3424,11 +3424,11 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 		{
 			// 支持脚だけ立ち上がりを遅らせる.
 			float bone_alpha = blend_alpha;
-			if (m_UpperBodyBlendDuration >= 0.0f && m_UpperBodyBlendMaskValid &&
+			if (m_UpperBodyBlendDuration >= 0.0f && m_IsUpperBodyBlendMaskValid &&
 				i < m_UpperBodyBlendMask.size() && m_UpperBodyBlendMask[i] &&
-				!m_IsExternallyDriven && !m_MotionMatchingEnabled && m_AnimationBlendFirst < 0
+				!m_IsExternallyDriven && !m_IsMotionMatchingEnabled && m_AnimationBlendFirst < 0
 #if _DEBUG
-				&& !m_DeadBlendingEnabled && !dead_active
+				&& !m_IsDeadBlendingEnabled && !dead_active
 #endif
 				) {
 				bone_alpha = m_UpperBodyBlendDuration == 0.0f ? 1.0f : std::clamp(m_BlendElapsed / m_UpperBodyBlendDuration, 0.0f, 1.0f);
@@ -3436,9 +3436,9 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 			if (foot_stop_ready && i < m_FootStopMask.size())
 			{
 				const char mask = m_FootStopMask[i];
-				const bool is_target = (mask == 1 && m_FootStopTarget[0]) || (mask == 2 && m_FootStopTarget[1]);
+				const bool is_target = (mask == 1 && m_IsFootStopTarget[0]) || (mask == 2 && m_IsFootStopTarget[1]);
 #if _DEBUG
-				if (is_target && !m_DeadBlendingEnabled && !dead_active) { bone_alpha = blend_alpha * blend_alpha * (3.0f - 2.0f * blend_alpha); }
+				if (is_target && !m_IsDeadBlendingEnabled && !dead_active) { bone_alpha = blend_alpha * blend_alpha * (3.0f - 2.0f * blend_alpha); }
 #else
 				if (is_target) { bone_alpha = blend_alpha * blend_alpha * (3.0f - 2.0f * blend_alpha); }
 #endif
@@ -3548,7 +3548,7 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 		// 次回のPlayAnimation切替時にブレンド源となるよう現フレームの姿勢を保持する.
 		if (m_LastLocalTransforms.size() != m_Skeleton.Bones.size()) { m_LastLocalTransforms.resize(m_Skeleton.Bones.size()); }
 #if _DEBUG
-		if (m_DeadBlendDiagnostics && has_previous_pose)
+		if (m_IsDeadBlendDiagnosticsEnabled && has_previous_pose)
 		{
 			DirectX::XMVECTOR previous_scale{}, previous_rotation{}, previous_translation{};
 			DirectX::XMVECTOR current_scale{}, current_rotation{}, current_translation{};
@@ -3609,15 +3609,15 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 	}
 #endif
 	// 停止判定用の足先高さだけ毎フレーム残す. 全身IKは起こさない.
-	if (m_FootMatchedStopEnabled && m_FootStopValid)
+	if (m_IsFootMatchedStopEnabled && m_IsFootStopValid)
 	{
 		const float stop_dt = GameTime::GetDeltaTime();
 		if (!std::isfinite(stop_dt) || stop_dt < 0.0f || stop_dt > 0.25f)
 		{
-			m_FootStopHasPrevious[0] = false;
-			m_FootStopHasPrevious[1] = false;
-			m_FootStopHasVelocity[0] = false;
-			m_FootStopHasVelocity[1] = false;
+			m_IsFootStopPreviousSampleAvailable[0] = false;
+			m_IsFootStopPreviousSampleAvailable[1] = false;
+			m_IsFootStopVelocityAvailable[0] = false;
+			m_IsFootStopVelocityAvailable[1] = false;
 		}
 		else if (stop_dt > 0.000001f)
 		{
@@ -3626,36 +3626,36 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 				const int toe = m_FootStopToe[side];
 				if (toe < 0 || static_cast<size_t>(toe) >= world_transforms.size())
 				{
-					m_FootStopHasPrevious[side] = false;
-					m_FootStopHasVelocity[side] = false;
+					m_IsFootStopPreviousSampleAvailable[side] = false;
+					m_IsFootStopVelocityAvailable[side] = false;
 					continue;
 				}
 				const float toe_y = DirectX::XMVectorGetY(world_transforms[static_cast<size_t>(toe)].r[3]);
 				if (!std::isfinite(toe_y))
 				{
-					m_FootStopHasPrevious[side] = false;
-					m_FootStopHasVelocity[side] = false;
+					m_IsFootStopPreviousSampleAvailable[side] = false;
+					m_IsFootStopVelocityAvailable[side] = false;
 					continue;
 				}
-				if (m_FootStopHasPrevious[side])
+				if (m_IsFootStopPreviousSampleAvailable[side])
 				{
 					const float velocity = (toe_y - m_FootStopToeY[side]) / stop_dt;
 					if (std::isfinite(velocity))
 					{
 						m_FootStopVelocity[side] = velocity;
-						m_FootStopHasVelocity[side] = true;
+						m_IsFootStopVelocityAvailable[side] = true;
 					}
 					else
 					{
-						m_FootStopHasVelocity[side] = false;
+						m_IsFootStopVelocityAvailable[side] = false;
 					}
 				}
 				else
 				{
-					m_FootStopHasVelocity[side] = false;
+					m_IsFootStopVelocityAvailable[side] = false;
 				}
 				m_FootStopToeY[side] = toe_y;
-				m_FootStopHasPrevious[side] = true;
+				m_IsFootStopPreviousSampleAvailable[side] = true;
 			}
 		}
 	}
@@ -3663,27 +3663,27 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 	m_LastMaxLocalAngleChange = std::isfinite(max_local_angle) ? max_local_angle : 0.0f;
 	m_LastMaxLocalPositionChange = std::isfinite(max_local_step) ? max_local_step : 0.0f;
 	// 出力姿勢の差から速度を測る. 再生倍率は時刻へ反映済みのため掛け直さない.
-	if (dead_enabled && !m_IsExternallyDriven && !m_MotionMatchingEnabled)
+	if (dead_enabled && !m_IsExternallyDriven && !m_IsMotionMatchingEnabled)
 	{
 		const float frame_dt = GameTime::GetDeltaTime();
 		if (!std::isfinite(frame_dt) || frame_dt > 0.25f)
 		{
 			// 大きいdtで不連続を隠さず、履歴を作り直す.
 			m_DeadPreviousLocals = m_LastLocalTransforms;
-			m_DeadHasPrevious = true;
-			m_DeadHasVelocity = false;
+			m_IsDeadBlendPreviousPoseAvailable = true;
+			m_IsDeadBlendVelocityAvailable = false;
 			m_DeadVelocityClip = m_CurrentClipIndex;
-			m_DeadBlendingActive = false;
+			m_IsDeadBlendingActive = false;
 		}
 		else if (frame_dt <= 0.000001f)
 		{
 			// dt=0では姿勢を凍結し、履歴を壊さない.
 		}
-		else if (!m_DeadHasPrevious || m_DeadVelocityClip != m_CurrentClipIndex)
+		else if (!m_IsDeadBlendPreviousPoseAvailable || m_DeadVelocityClip != m_CurrentClipIndex)
 		{
 			m_DeadPreviousLocals = m_LastLocalTransforms;
-			m_DeadHasPrevious = true;
-			m_DeadHasVelocity = false;
+			m_IsDeadBlendPreviousPoseAvailable = true;
+			m_IsDeadBlendVelocityAvailable = false;
 			m_DeadVelocityClip = m_CurrentClipIndex;
 		}
 		else
@@ -3765,48 +3765,48 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 			if (valid)
 			{
 				m_DeadPreviousLocals = m_LastLocalTransforms;
-				m_DeadHasPrevious = true;
-				m_DeadHasVelocity = true;
+				m_IsDeadBlendPreviousPoseAvailable = true;
+				m_IsDeadBlendVelocityAvailable = true;
 				m_DeadVelocityClip = m_CurrentClipIndex;
 			}
 			else
 			{
 				// 不正なサンプルは既存へ戻して作り直す.
 				m_DeadPreviousLocals = m_LastLocalTransforms;
-				m_DeadHasPrevious = true;
-				m_DeadHasVelocity = false;
+				m_IsDeadBlendPreviousPoseAvailable = true;
+				m_IsDeadBlendVelocityAvailable = false;
 				m_DeadVelocityClip = m_CurrentClipIndex;
-				m_DeadBlendingActive = false;
+				m_IsDeadBlendingActive = false;
 			}
 		}
 	}
 	else if (dead_enabled)
 	{
 		// 停止/外部駆動/MM中は履歴を残さない.
-		m_DeadHasPrevious = false;
-		m_DeadHasVelocity = false;
+		m_IsDeadBlendPreviousPoseAvailable = false;
+		m_IsDeadBlendVelocityAvailable = false;
 	}
 #endif
 	if (m_pMotionDatabase) {
 		m_PreviousMotionPose = m_MotionPose;
-		m_HasMotionVelocity = m_HasMotionPose;
+		m_IsMotionVelocityAvailable = m_IsMotionPoseAvailable;
 		for (size_t joint = 0; joint < 3; ++joint) {
 			DirectX::XMStoreFloat3(&m_MotionPose[joint], DirectX::XMVectorScale(world_transforms[m_MotionJoints[joint]].r[3], m_pMotionDatabase->GetPlayerScale()));
 		}
-		m_HasMotionPose = true;
+		m_IsMotionPoseAvailable = true;
 	}
-	if (m_FootIKEnabled)
+	if (m_IsFootIKEnabled)
 	{
 		std::vector<DirectX::XMMATRIX> ik_locals = m_LastLocalTransforms;
 		ApplyFootIK(ik_locals, world_transforms);
 	}
 	// 通常姿勢の後、送出の前だけ補正する.
-	if (m_StopPlantActive) { ApplyStopPlantCompare(m_LastLocalTransforms, world_transforms); }
+	if (m_IsStopPlantActive) { ApplyStopPlantCompare(m_LastLocalTransforms, world_transforms); }
 	ApplyTurnPlantCompare(m_LastLocalTransforms, world_transforms);
 	if (capture_clearance) { ApplyBlendFootClearance(m_LastLocalTransforms, world_transforms); }
 	ApplyStopSoleCompare(m_LastLocalTransforms, world_transforms);
 	auto& stop_cpu_trace = GetUnplantedStopCpuTrace();
-	if (stop_cpu_trace.IsEnabled() && m_FootMatchedStopEnabled && m_FootStopValid &&
+	if (stop_cpu_trace.IsEnabled() && m_IsFootMatchedStopEnabled && m_IsFootStopValid &&
 		p_clip && p_clip->Name == "dual_sword_ue_idle_fk_v1")
 	{
 		UnplantedStopCpuTrace::Sample sample{};
@@ -3814,15 +3814,15 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 		sample.Clip = m_CurrentClipIndex;
 		sample.ComparisonEnabled = IsUnplantedStopCompareEnabled() ? 1 : 0;
 		sample.TimeBits = UnplantedStopCpuTrace::FloatBits(m_CurrentTime);
-		sample.PendingBefore = m_UnplantedStopPending ? 1 : 0;
-		sample.ActiveBefore = m_UnplantedStopActive ? 1 : 0;
+		sample.PendingBefore = m_IsUnplantedStopPending ? 1 : 0;
+		sample.ActiveBefore = m_IsUnplantedStopActive ? 1 : 0;
 		sample.SupportBefore = m_UnplantedStopSupportSide;
 		sample.ElapsedBeforeBits = UnplantedStopCpuTrace::FloatBits(m_UnplantedStopElapsed);
 		sample.BeginTick = stop_cpu_trace.GetTick();
 		ApplyUnplantedStopCompare(m_LastLocalTransforms, world_transforms);
 		sample.EndTick = stop_cpu_trace.GetTick();
-		sample.PendingAfter = m_UnplantedStopPending ? 1 : 0;
-		sample.ActiveAfter = m_UnplantedStopActive ? 1 : 0;
+		sample.PendingAfter = m_IsUnplantedStopPending ? 1 : 0;
+		sample.ActiveAfter = m_IsUnplantedStopActive ? 1 : 0;
 		sample.SupportAfter = m_UnplantedStopSupportSide;
 		sample.ElapsedAfterBits = UnplantedStopCpuTrace::FloatBits(m_UnplantedStopElapsed);
 		stop_cpu_trace.Record(sample);
@@ -3834,7 +3834,7 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 	if (blend_foot_trace.IsStopContactEnabled())
 	{
 		const bool stop_pose_idle = p_clip && p_clip->Name == "dual_sword_ue_idle_fk_v1";
-		if (stop_pose_idle && (IsStopSoleCompareEnabled() || is_blending || m_StopPlantActive))
+		if (stop_pose_idle && (IsStopSoleCompareEnabled() || is_blending || m_IsStopPlantActive))
 		{
 			const int stop_pose_bone_count = static_cast<int>(world_transforms.size());
 			for (size_t i = 0; i < world_transforms.size(); ++i)
@@ -3859,7 +3859,7 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 		// スキニング行列 = オフセット行列(メッシュ座標系→バインド時のボーン座標系) *
 		// ボーンの現在のワールド変換(行ベクトル規約のためオフセットを先に掛ける).
 		m_pMappedBoneTransforms[FrameSlot][i] = DirectX::XMMatrixMultiply(offset, world);
-		if (m_AfterimagesPrepared) {
+		if (m_IsAfterimagePrepared) {
 			m_AfterimageCurrentPalette[i] = DirectX::XMMatrixMultiply(offset, world);
 		}
 	}
@@ -3898,7 +3898,7 @@ void MmdlActor::Draw()
 
 void MmdlActor::DrawAfterimages()
 {
-	if (!m_AfterimagesPrepared || m_Renderer.IsShadowPassActive()) { return; }
+	if (!m_IsAfterimagePrepared || m_Renderer.IsShadowPassActive()) { return; }
 	DrawInternal(true);
 }
 
@@ -3912,7 +3912,7 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 	command_list->IASetIndexBuffer(&m_IndexBufferView);
 	command_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	ID3D12DescriptorHeap* pp_heaps[] = { m_pCbvSrvUavHeap.Get() };
+	ID3D12DescriptorHeap* pp_heaps[] = { m_cpCbvSrvUavHeap.Get() };
 	command_list->SetDescriptorHeaps(_countof(pp_heaps), pp_heaps);
 
 	// Update()/SetWorldMatrix()が書いたスロットと同じもの(Present()を挟まないので一致する).
@@ -3921,22 +3921,22 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 	if (!AfterimagesOnly && m_pMappedTransformCB[frame_slot]) {
 		m_pMappedTransformCB[frame_slot]->Padding.x = m_Opacity < 1.0f ? -m_Opacity : 0.0f;
 	}
-	D3D12_GPU_DESCRIPTOR_HANDLE scene_cbv_handle = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
+	D3D12_GPU_DESCRIPTOR_HANDLE scene_cbv_handle = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 	scene_cbv_handle.ptr += static_cast<UINT64>(scene_slot) * descriptor_size;
 	command_list->SetGraphicsRootDescriptorTable(RP_SCENE_CBV, scene_cbv_handle);
 
-	D3D12_GPU_DESCRIPTOR_HANDLE transform_cbv_handle = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
+	D3D12_GPU_DESCRIPTOR_HANDLE transform_cbv_handle = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 	transform_cbv_handle.ptr += static_cast<UINT64>(kSceneDescriptorCount + frame_slot) * descriptor_size; // Scene CBV分 + フレームスロット分.
 	command_list->SetGraphicsRootDescriptorTable(RP_TRANSFORM_CBV, transform_cbv_handle);
 
-	D3D12_GPU_DESCRIPTOR_HANDLE bone_srv_handle = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
+	D3D12_GPU_DESCRIPTOR_HANDLE bone_srv_handle = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 	bone_srv_handle.ptr += static_cast<UINT64>(kSceneDescriptorCount) * descriptor_size;                                                          // Scene CBV分.
 	bone_srv_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size;                 // Transform CBV全スロット分.
 	bone_srv_handle.ptr += static_cast<UINT64>(m_ModelData.Materials.size()) * 4 * descriptor_size; // 全マテリアルセット分.
 	bone_srv_handle.ptr += static_cast<UINT64>(frame_slot) * descriptor_size;                        // Bone SRVのフレームスロット分.
 	command_list->SetGraphicsRootDescriptorTable(RP_BONE_SRV, bone_srv_handle);
 
-	D3D12_GPU_DESCRIPTOR_HANDLE shadow_srv_handle = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
+	D3D12_GPU_DESCRIPTOR_HANDLE shadow_srv_handle = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 	shadow_srv_handle.ptr += static_cast<UINT64>(kSceneDescriptorCount) * descriptor_size;                                                        // Scene CBV分.
 	shadow_srv_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size;               // Transform CBV全スロット分.
 	shadow_srv_handle.ptr += static_cast<UINT64>(m_ModelData.Materials.size()) * 4 * descriptor_size; // 全マテリアルセット分.
@@ -3949,7 +3949,7 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 		{
 			const unsigned int num_face_indices = m_ModelData.Materials[i].NumFaceCount;
 
-			D3D12_GPU_DESCRIPTOR_HANDLE material_table_handle = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
+			D3D12_GPU_DESCRIPTOR_HANDLE material_table_handle = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 			material_table_handle.ptr += static_cast<UINT64>(kSceneDescriptorCount) * descriptor_size; // Scene CBV分.
 			material_table_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size; // Transform CBV全スロット分.
 			material_table_handle.ptr += static_cast<UINT64>(i) * 4 * descriptor_size;
@@ -3962,8 +3962,8 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 
 	const UINT afterimage_count = m_IsFinisherAfterimage ? kAfterimageCount : kJustDodgeAfterimageCount;
 	if (!AfterimagesOnly) {
-		if (m_AfterimagesPrepared && !m_Renderer.IsShadowPassActive() && m_AfterimagePending && !m_Dx12.IsDrawingEditorPass()) {
-			m_AfterimagePending = false;
+		if (m_IsAfterimagePrepared && !m_Renderer.IsShadowPassActive() && m_IsAfterimagePending && !m_Dx12.IsDrawingEditorPass()) {
+			m_IsAfterimagePending = false;
 			AfterimageCell& cell = m_Afterimages[m_AfterimageNextCell];
 			cell.World = m_WorldMatrix;
 			std::copy(m_AfterimageCurrentPalette.begin(), m_AfterimageCurrentPalette.end(), cell.Palette.begin());
@@ -3978,7 +3978,7 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 		return;
 	}
 
-	if (m_AfterimagesPrepared && !m_Renderer.IsShadowPassActive()) {
+	if (m_IsAfterimagePrepared && !m_Renderer.IsShadowPassActive()) {
 		bool drew_afterimages = false;
 		// 次に上書きするcellから巡ると、古い姿勢から順に描ける.
 		for (UINT i = 0; i < afterimage_count; ++i) {
@@ -3990,7 +3990,7 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 			std::copy(cell.Palette.begin(), cell.Palette.end(), cell.MappedBones[frame_slot]);
 			cell.MappedTransform[frame_slot]->World = cell.World;
 			cell.MappedTransform[frame_slot]->Padding = { -alpha, 0.0f, 0.0f };
-			D3D12_GPU_DESCRIPTOR_HANDLE ghost_transform = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
+			D3D12_GPU_DESCRIPTOR_HANDLE ghost_transform = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 			ghost_transform.ptr += static_cast<UINT64>(m_AfterimageDescriptorBase + (g * kFrameBufferCount + frame_slot) * 2) * descriptor_size;
 			D3D12_GPU_DESCRIPTOR_HANDLE ghost_bone = ghost_transform;
 			ghost_bone.ptr += descriptor_size;
@@ -4088,46 +4088,46 @@ void MmdlActor::CreateResources()
 	// ===== 頂点バッファ =====
 	if (m_spResource->GetVertexBuffer())
 	{
-		m_pVertexBuffer = m_spResource->GetVertexBuffer();
+		m_cpVertexBuffer = m_spResource->GetVertexBuffer();
 	}
 	else
 	{
 		D3D12_RESOURCE_DESC vertex_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(m_ModelData.Vertices.size() * Model::GPU_VERTEX_SIZE);
 		MyAssert::IsFailed(_T("MmdlActor: 頂点バッファの作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(),
 			&upload_heap_properties, D3D12_HEAP_FLAG_NONE, &vertex_buffer_desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-			IID_PPV_ARGS(m_pVertexBuffer.ReleaseAndGetAddressOf()));
+			IID_PPV_ARGS(m_cpVertexBuffer.ReleaseAndGetAddressOf()));
 
 		Model::Vertex* p_mapped_vertex = nullptr;
-		MyAssert::IsFailed(_T("MmdlActor: 頂点バッファをマップ"), &ID3D12Resource::Map, m_pVertexBuffer.Get(),
+		MyAssert::IsFailed(_T("MmdlActor: 頂点バッファをマップ"), &ID3D12Resource::Map, m_cpVertexBuffer.Get(),
 			0, nullptr, (void**)&p_mapped_vertex);
 		std::copy(m_ModelData.Vertices.begin(), m_ModelData.Vertices.end(), p_mapped_vertex);
-		m_pVertexBuffer->Unmap(0, nullptr);
+		m_cpVertexBuffer->Unmap(0, nullptr);
 	}
 
-	m_VertexBufferView.BufferLocation = m_pVertexBuffer->GetGPUVirtualAddress();
+	m_VertexBufferView.BufferLocation = m_cpVertexBuffer->GetGPUVirtualAddress();
 	m_VertexBufferView.SizeInBytes    = static_cast<UINT>(m_ModelData.Vertices.size()) * Model::GPU_VERTEX_SIZE;
 	m_VertexBufferView.StrideInBytes  = Model::GPU_VERTEX_SIZE;
 
 	// ===== インデックスバッファ =====
 	if (m_spResource->GetIndexBuffer())
 	{
-		m_pIndexBuffer = m_spResource->GetIndexBuffer();
+		m_cpIndexBuffer = m_spResource->GetIndexBuffer();
 	}
 	else
 	{
 		D3D12_RESOURCE_DESC index_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(static_cast<UINT64>(m_ModelData.Indices.size()) * Model::GPU_INDEX_SIZE);
 		MyAssert::IsFailed(_T("MmdlActor: インデックスバッファの作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(),
 			&upload_heap_properties, D3D12_HEAP_FLAG_NONE, &index_buffer_desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-			IID_PPV_ARGS(m_pIndexBuffer.ReleaseAndGetAddressOf()));
+			IID_PPV_ARGS(m_cpIndexBuffer.ReleaseAndGetAddressOf()));
 
 		uint32_t* p_mapped_index = nullptr;
-		MyAssert::IsFailed(_T("MmdlActor: インデックスバッファをマップ"), &ID3D12Resource::Map, m_pIndexBuffer.Get(),
+		MyAssert::IsFailed(_T("MmdlActor: インデックスバッファをマップ"), &ID3D12Resource::Map, m_cpIndexBuffer.Get(),
 			0, nullptr, (void**)&p_mapped_index);
 		std::copy(m_ModelData.Indices.begin(), m_ModelData.Indices.end(), p_mapped_index);
-		m_pIndexBuffer->Unmap(0, nullptr);
+		m_cpIndexBuffer->Unmap(0, nullptr);
 	}
 
-	m_IndexBufferView.BufferLocation = m_pIndexBuffer->GetGPUVirtualAddress();
+	m_IndexBufferView.BufferLocation = m_cpIndexBuffer->GetGPUVirtualAddress();
 	m_IndexBufferView.Format         = DXGI_FORMAT_R32_UINT;
 	m_IndexBufferView.SizeInBytes    = static_cast<UINT>(m_ModelData.Indices.size()) * Model::GPU_INDEX_SIZE;
 #if _DEBUG
@@ -4143,8 +4143,8 @@ void MmdlActor::CreateResources()
 	{
 		MyAssert::IsFailed(_T("MmdlActor: Transform Constant Bufferの作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(),
 			&upload_heap_properties, D3D12_HEAP_FLAG_NONE, &transform_buffer_desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-			IID_PPV_ARGS(m_pTransformConstantBuffer[i].ReleaseAndGetAddressOf()));
-		MyAssert::IsFailed(_T("MmdlActor: Transform Constant Bufferをマップ"), &ID3D12Resource::Map, m_pTransformConstantBuffer[i].Get(),
+			IID_PPV_ARGS(m_cpTransformConstantBuffers[i].ReleaseAndGetAddressOf()));
+		MyAssert::IsFailed(_T("MmdlActor: Transform Constant Bufferをマップ"), &ID3D12Resource::Map, m_cpTransformConstantBuffers[i].Get(),
 			0, nullptr, (void**)&m_pMappedTransformCB[i]);
 	}
 
@@ -4166,8 +4166,8 @@ void MmdlActor::CreateResources()
 	{
 		MyAssert::IsFailed(_T("MmdlActor: Bone StructuredBufferの作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(),
 			&upload_heap_properties, D3D12_HEAP_FLAG_NONE, &bone_buffer_desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-			IID_PPV_ARGS(m_pBoneTransformBuffer[i].ReleaseAndGetAddressOf()));
-		MyAssert::IsFailed(_T("MmdlActor: Bone StructuredBufferをマップ"), &ID3D12Resource::Map, m_pBoneTransformBuffer[i].Get(),
+			IID_PPV_ARGS(m_cpBoneTransformBuffers[i].ReleaseAndGetAddressOf()));
+		MyAssert::IsFailed(_T("MmdlActor: Bone StructuredBufferをマップ"), &ID3D12Resource::Map, m_cpBoneTransformBuffers[i].Get(),
 			0, nullptr, (void**)&m_pMappedBoneTransforms[i]);
 
 		if (m_Skeleton.SkinSlots.empty())
@@ -4199,12 +4199,12 @@ void MmdlActor::CreateResources()
 	heap_desc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 	heap_desc.NodeMask       = 0;
 	MyAssert::IsFailed(_T("MmdlActor: CBV/SRV/UAV ディスクリプタヒープの作成"), &ID3D12Device::CreateDescriptorHeap, m_Dx12.GetDevice(),
-		&heap_desc, IID_PPV_ARGS(m_pCbvSrvUavHeap.ReleaseAndGetAddressOf()));
+		&heap_desc, IID_PPV_ARGS(m_cpCbvSrvUavHeap.ReleaseAndGetAddressOf()));
 
 	m_CbvSrvUavDescriptorSize = m_Dx12.GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
-	D3D12_CPU_DESCRIPTOR_HANDLE current_cpu_handle = m_pCbvSrvUavHeap->GetCPUDescriptorHandleForHeapStart();
-	D3D12_GPU_DESCRIPTOR_HANDLE current_gpu_handle = m_pCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
+	D3D12_CPU_DESCRIPTOR_HANDLE current_cpu_handle = m_cpCbvSrvUavHeap->GetCPUDescriptorHandleForHeapStart();
+	D3D12_GPU_DESCRIPTOR_HANDLE current_gpu_handle = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 
 	// Scene CBVはGPUが使い終えるまで書き換えない.
 	for (UINT pass = 0; pass < 2; ++pass)
@@ -4227,7 +4227,7 @@ void MmdlActor::CreateResources()
 	for (UINT i = 0; i < kFrameBufferCount; ++i)
 	{
 		D3D12_CONSTANT_BUFFER_VIEW_DESC transform_cbv_desc = {};
-		transform_cbv_desc.BufferLocation = m_pTransformConstantBuffer[i]->GetGPUVirtualAddress();
+		transform_cbv_desc.BufferLocation = m_cpTransformConstantBuffers[i]->GetGPUVirtualAddress();
 		transform_cbv_desc.SizeInBytes    = transform_cbv_size_aligned;
 		m_Dx12.GetDevice()->CreateConstantBufferView(&transform_cbv_desc, current_cpu_handle);
 		current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
@@ -4257,12 +4257,12 @@ void MmdlActor::CreateResources()
 			0, nullptr, (void**)&p_mapped_material_upload);
 	}
 
-	m_pTextureResource = m_spResource->GetBaseTextureResources();
-	m_pToonResource = m_spResource->GetToonTextureResources();
-	m_pSphereResource = m_spResource->GetSphereTextureResources();
-	if (m_pTextureResource.empty()) { m_pTextureResource.resize(m_ModelData.Materials.size()); }
-	if (m_pToonResource.empty()) { m_pToonResource.resize(m_ModelData.Materials.size()); }
-	if (m_pSphereResource.empty()) { m_pSphereResource.resize(m_ModelData.Materials.size()); }
+	m_TextureResources = m_spResource->GetBaseTextureResources();
+	m_ToonResources = m_spResource->GetToonTextureResources();
+	m_SphereResources = m_spResource->GetSphereTextureResources();
+	if (m_TextureResources.empty()) { m_TextureResources.resize(m_ModelData.Materials.size()); }
+	if (m_ToonResources.empty()) { m_ToonResources.resize(m_ModelData.Materials.size()); }
+	if (m_SphereResources.empty()) { m_SphereResources.resize(m_ModelData.Materials.size()); }
 #if _DEBUG
 	if (resource_attach_enabled) { resource_attach_material_setup_end = std::chrono::steady_clock::now(); }
 #endif
@@ -4283,13 +4283,13 @@ void MmdlActor::CreateResources()
 			Model::WriteMaterialBuffer(p_mapped_material_upload + i * material_buffer_size_aligned, gpu_material);
 		}
 
-		if (!m_pTextureResource[i])
+		if (!m_TextureResources[i])
 		{
 #if _DEBUG
 			std::chrono::steady_clock::time_point resource_attach_tex_begin{};
 			if (resource_attach_enabled) { resource_attach_tex_begin = std::chrono::steady_clock::now(); }
 #endif
-			m_pTextureResource[i] = LoadTexture(material.Textures.BaseTexture.string());
+			m_TextureResources[i] = LoadTexture(material.Textures.BaseTexture.string());
 #if _DEBUG
 			if (resource_attach_enabled)
 			{
@@ -4298,11 +4298,11 @@ void MmdlActor::CreateResources()
 			}
 #endif
 		}
-		if (!m_pToonResource[i])
+		if (!m_ToonResources[i])
 		{
 			if (material.Textures.ToonTexture.empty())
 			{
-				m_pToonResource[i] = m_Renderer.GetWhiteTex();
+				m_ToonResources[i] = m_Renderer.GetWhiteTex();
 			}
 			else
 			{
@@ -4310,7 +4310,7 @@ void MmdlActor::CreateResources()
 				std::chrono::steady_clock::time_point resource_attach_tex_begin{};
 				if (resource_attach_enabled) { resource_attach_tex_begin = std::chrono::steady_clock::now(); }
 #endif
-				m_pToonResource[i] = LoadTexture(material.Textures.ToonTexture.string());
+				m_ToonResources[i] = LoadTexture(material.Textures.ToonTexture.string());
 #if _DEBUG
 				if (resource_attach_enabled)
 				{
@@ -4320,11 +4320,11 @@ void MmdlActor::CreateResources()
 #endif
 			}
 		}
-		if (!m_pSphereResource[i])
+		if (!m_SphereResources[i])
 		{
 			if (material.Textures.SphereTexture.empty())
 			{
-				m_pSphereResource[i] = m_Renderer.GetWhiteTex();
+				m_SphereResources[i] = m_Renderer.GetWhiteTex();
 			}
 			else
 			{
@@ -4332,7 +4332,7 @@ void MmdlActor::CreateResources()
 				std::chrono::steady_clock::time_point resource_attach_tex_begin{};
 				if (resource_attach_enabled) { resource_attach_tex_begin = std::chrono::steady_clock::now(); }
 #endif
-				m_pSphereResource[i] = LoadTexture(material.Textures.SphereTexture.string());
+				m_SphereResources[i] = LoadTexture(material.Textures.SphereTexture.string());
 #if _DEBUG
 				if (resource_attach_enabled)
 				{
@@ -4357,7 +4357,7 @@ void MmdlActor::CreateResources()
 		srv_desc.Texture2D.MipLevels     = 1;
 
 		// --- ベーステクスチャSRV (t0) ---
-		if (ID3D12Resource* p_base_tex = m_pTextureResource[i].Get())
+		if (ID3D12Resource* p_base_tex = m_TextureResources[i].Get())
 		{
 			srv_desc.Format               = p_base_tex->GetDesc().Format;
 			srv_desc.Texture2D.MipLevels  = p_base_tex->GetDesc().MipLevels;
@@ -4367,7 +4367,7 @@ void MmdlActor::CreateResources()
 		current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 
 		// --- トゥーンテクスチャSRV (t1) ---
-		if (ID3D12Resource* p_toon_tex = m_pToonResource[i].Get())
+		if (ID3D12Resource* p_toon_tex = m_ToonResources[i].Get())
 		{
 			srv_desc.Format               = p_toon_tex->GetDesc().Format;
 			srv_desc.Texture2D.MipLevels  = p_toon_tex->GetDesc().MipLevels;
@@ -4377,7 +4377,7 @@ void MmdlActor::CreateResources()
 		current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 
 		// --- スフィアテクスチャSRV (t2) ---
-		if (ID3D12Resource* p_sph_tex = m_pSphereResource[i].Get())
+		if (ID3D12Resource* p_sph_tex = m_SphereResources[i].Get())
 		{
 			srv_desc.Format               = p_sph_tex->GetDesc().Format;
 			srv_desc.Texture2D.MipLevels  = p_sph_tex->GetDesc().MipLevels;
@@ -4402,7 +4402,7 @@ void MmdlActor::CreateResources()
 		bone_srv_desc.Buffer.NumElements         = bone_count;
 		bone_srv_desc.Buffer.StructureByteStride = sizeof(DirectX::XMMATRIX);
 		bone_srv_desc.Buffer.Flags               = D3D12_BUFFER_SRV_FLAG_NONE;
-		m_Dx12.GetDevice()->CreateShaderResourceView(m_pBoneTransformBuffer[i].Get(), &bone_srv_desc, current_cpu_handle);
+		m_Dx12.GetDevice()->CreateShaderResourceView(m_cpBoneTransformBuffers[i].Get(), &bone_srv_desc, current_cpu_handle);
 		current_cpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 		current_gpu_handle.ptr += m_CbvSrvUavDescriptorSize;
 	}
@@ -4422,14 +4422,14 @@ void MmdlActor::CreateResources()
 	// 渡された次のActorでは再生成せず参照カウントだけを共有する.
 	if (!m_spResource->GetVertexBuffer())
 	{
-		m_spResource->StoreGpuResources(std::move(m_pVertexBuffer), std::move(m_pIndexBuffer),
-			std::move(p_material_upload_buffer), std::move(m_pTextureResource), std::move(m_pToonResource),
-			std::move(m_pSphereResource));
-		m_pVertexBuffer = m_spResource->GetVertexBuffer();
-		m_pIndexBuffer = m_spResource->GetIndexBuffer();
-		m_pTextureResource = m_spResource->GetBaseTextureResources();
-		m_pToonResource = m_spResource->GetToonTextureResources();
-		m_pSphereResource = m_spResource->GetSphereTextureResources();
+		m_spResource->StoreGpuResources(std::move(m_cpVertexBuffer), std::move(m_cpIndexBuffer),
+			std::move(p_material_upload_buffer), std::move(m_TextureResources), std::move(m_ToonResources),
+			std::move(m_SphereResources));
+		m_cpVertexBuffer = m_spResource->GetVertexBuffer();
+		m_cpIndexBuffer = m_spResource->GetIndexBuffer();
+		m_TextureResources = m_spResource->GetBaseTextureResources();
+		m_ToonResources = m_spResource->GetToonTextureResources();
+		m_SphereResources = m_spResource->GetSphereTextureResources();
 	}
 #if _DEBUG
 	if (resource_attach_enabled)
@@ -4524,11 +4524,11 @@ bool MmdlActor::TrySampleCrossFadedBoneSegment(const std::string& ClipName, cons
 	if (!std::isfinite(Seconds) || Seconds < 0.0f || !std::isfinite(BlendOffsetSeconds) || BlendOffsetSeconds < 0.0f ||
 		m_Skeleton.TicksPerSecond == 0 || m_CurrentClipIndex < 0 ||
 		static_cast<size_t>(m_CurrentClipIndex) >= m_Skeleton.Clips.size() || m_IsExternallyDriven ||
-		m_MotionMatchingEnabled || m_AnimationBlendFirst >= 0 || m_AnimationBlendSecond >= 0 ||
-		m_FootIKEnabled || m_FootStopActive || m_StopPlantActive || m_UnplantedStopActive ||
+		m_IsMotionMatchingEnabled || m_AnimationBlendFirst >= 0 || m_AnimationBlendSecond >= 0 ||
+		m_IsFootIKEnabled || m_IsFootStopActive || m_IsStopPlantActive || m_IsUnplantedStopActive ||
 		ClipName == "player_run_speed8_stride_v4") { return false; }
 #if _DEBUG
-	if (m_DeadBlendingEnabled || m_DeadBlendingActive) { return false; }
+	if (m_IsDeadBlendingEnabled || m_IsDeadBlendingActive) { return false; }
 #endif
 	const XSkeleton::AnimationClip& clip = m_Skeleton.Clips[static_cast<size_t>(m_CurrentClipIndex)];
 	if (clip.Name != ClipName) { return false; }
@@ -4537,7 +4537,7 @@ bool MmdlActor::TrySampleCrossFadedBoneSegment(const std::string& ClipName, cons
 	int ancestor = bone_index;
 	for (size_t depth = 0; depth < m_Skeleton.Bones.size(); ++depth)
 	{
-		if (m_BlendFootClearanceEnabled && m_BlendFootClearanceValid)
+		if (m_IsBlendFootClearanceEnabled && m_IsBlendFootClearanceValid)
 		{
 			for (const BlendFootClearanceLeg& leg : m_BlendFootClearanceLeg)
 			{
@@ -4556,7 +4556,7 @@ bool MmdlActor::TrySampleCrossFadedBoneSegment(const std::string& ClipName, cons
 		blend.SourceLocals = m_BlendSourceLocals;
 		blend.Elapsed = m_BlendElapsed + BlendOffsetSeconds;
 		blend.Duration = m_BlendDuration;
-		if (m_UpperBodyBlendMaskValid && m_UpperBodyBlendDuration >= 0.0f)
+		if (m_IsUpperBodyBlendMaskValid && m_UpperBodyBlendDuration >= 0.0f)
 		{
 			blend.UpperMask = m_UpperBodyBlendMask;
 			blend.UpperDuration = m_UpperBodyBlendDuration;
