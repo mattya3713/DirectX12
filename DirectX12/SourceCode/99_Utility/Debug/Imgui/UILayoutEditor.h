@@ -60,6 +60,9 @@ private:
 	**********************************************************/
 	void GetResolution(float& OutWidth, float& OutHeight) const noexcept;
 
+	// 保存先のレイアウトを読み込む.
+	void LoadLayout();
+
 private:
 	static constexpr const char* kDefaultFile = "Data\\Json\\UI\\layout.json";
 	static constexpr float kPreviewWidth  = 480.0f; // プレビュー描画幅(px).

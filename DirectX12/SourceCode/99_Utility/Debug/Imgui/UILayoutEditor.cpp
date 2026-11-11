@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <functional>
 #include <string>
 #include <utility>
@@ -159,6 +160,29 @@ void UILayoutEditor::GetResolution(float& OutWidth, float& OutHeight) const noex
 	OutHeight = kResolutions[index][1];
 }
 
+// レイアウトファイルを読み込み、成功した変更を履歴に積む.
+void UILayoutEditor::LoadLayout()
+{
+	std::ifstream file{ m_FilePath };
+	if (!file || file.peek() == std::char_traits<char>::eof())
+	{
+		m_SaveStatus = std::string(IMGUI_JP("ファイルが無いか空です: ")) + m_FilePath;
+		return;
+	}
+
+	// 構文エラーは画面に表示し、現在のレイアウトを保持する.
+	const nlohmann::json data = nlohmann::json::parse(file, nullptr, false);
+	UILayoutModel loaded{};
+	if (!loaded.FromJson(data))
+	{
+		m_SaveStatus = std::string(IMGUI_JP("レイアウトの形式が不正です: ")) + m_FilePath;
+		return;
+	}
+
+	Mutate(IMGUI_JP("JSON読込"), [&loaded](UILayoutModel& Model) { Model = std::move(loaded); });
+	m_SaveStatus = std::string(IMGUI_JP("読み込みました: ")) + m_FilePath;
+}
+
 // 毎フレーム呼ぶ.
 void UILayoutEditor::Draw()
 {
@@ -177,27 +201,7 @@ void UILayoutEditor::Draw()
 			: std::string(IMGUI_JP("保存に失敗しました"));
 	}
 	ImGui::SameLine();
-	if (ImGui::Button(IMGUI_JP("読込")))
-	{
-		const nlohmann::json data = FileManager::JsonLoad(m_FilePath);
-		if (!data.empty())
-		{
-			UILayoutModel loaded {};
-			if (loaded.FromJson(data))
-			{
-				Mutate(IMGUI_JP("JSON読込"), [&loaded](UILayoutModel& model) { model = loaded; });
-				m_SaveStatus = std::string(IMGUI_JP("読み込みました: ")) + m_FilePath;
-			}
-			else
-			{
-				m_SaveStatus = std::string(IMGUI_JP("レイアウトの形式が不正です: ")) + m_FilePath;
-			}
-		}
-		else
-		{
-			m_SaveStatus = std::string(IMGUI_JP("ファイルが無いか空です: ")) + m_FilePath;
-		}
-	}
+	if (ImGui::Button(IMGUI_JP("読込"))) { LoadLayout(); }
 	ImGui::SameLine();
 	{
 		char undo_text[48] = {};
