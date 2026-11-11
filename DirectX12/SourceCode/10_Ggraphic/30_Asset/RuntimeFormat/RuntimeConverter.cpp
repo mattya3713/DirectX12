@@ -1,11 +1,5 @@
 ﻿#include "RuntimeConverter.h"
 
-#include "RuntimeFormatIO.h"
-#include "30_Asset/Parser/PMXParser.h"
-#include "30_Asset/Parser/XParser.h"
-#include "90_Legacy/PMX/VMD/VMDLoader.h"
-#include "json/json.hpp"
-
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -15,6 +9,13 @@
 #include <iterator>
 #include <sstream>
 #include <utility>
+
+#include "json/json.hpp"
+
+#include "RuntimeFormatIO.h"
+#include "30_Asset/Parser/PMXParser.h"
+#include "30_Asset/Parser/XParser.h"
+#include "90_Legacy/PMX/VMD/VMDLoader.h"
 
 namespace {
 
@@ -186,16 +187,23 @@ namespace {
 		return false;
 	}
 
-	bool BuildMskn(const Model::ModelData& Source, const std::vector<RuntimeFormat::SkinBone>& Bones,
-		const std::vector<RuntimeFormat::SkinSlot>& Slots, const std::filesystem::path& Directory,
+	/**********************************************************
+	* @brief      : ボーンとスキンスロットに対応するメッシュを作る.
+	* @param[in]  : Source 入力モデル.
+	* @param[in]  : Directory マテリアルの保存先.
+	* @param[out] : OutData ボーンとスキンスロットを用意済みの出力先.
+	* @param[in]  : p_VertexTransforms Xの頂点変換. PMXではnullptr.
+	* @param[in]  : p_SourceSlots Xのスキンスロット. PMXではnullptr.
+	* @param[in]  : p_Composite 前面合成の設定.
+	* @return     : bool メッシュを作成できた場合はtrue.
+	**********************************************************/
+	bool BuildMsknGeometry(const Model::ModelData& Source, const std::filesystem::path& Directory,
 		RuntimeFormat::MsknData& OutData, const std::vector<DirectX::XMFLOAT4X4>* p_VertexTransforms = nullptr,
 		const std::vector<XSkeleton::SkinSlot>* p_SourceSlots = nullptr, const FrontCompositeConfig* p_Composite = nullptr)
 	{
 		if (Source.Indices.size() > 0xFFFFFFFFULL || Source.Vertices.empty() || Source.Indices.empty() ||
 			(p_VertexTransforms != nullptr && p_VertexTransforms->size() != Source.Vertices.size()) ||
-			(p_SourceSlots != nullptr && p_SourceSlots->size() != Slots.size())) { return false; }
-		OutData.Bones = Bones;
-		OutData.SkinSlots = Slots;
+			(p_SourceSlots != nullptr && p_SourceSlots->size() != OutData.SkinSlots.size())) { return false; }
 		OutData.Vertices.reserve(Source.Vertices.size());
 		for (const Model::Vertex& source : Source.Vertices)
 		{
@@ -211,7 +219,7 @@ namespace {
 			float total = 0.0f;
 			for (std::size_t i = 0; i < 4; ++i)
 			{
-				if (source.BoneWeights[i] > 0.00001f && (source.BoneIndices[i] >= Slots.size() || source.BoneIndices[i] > MaximumRuntimeIndex)) { return false; }
+				if (source.BoneWeights[i] > 0.00001f && (source.BoneIndices[i] >= OutData.SkinSlots.size() || source.BoneIndices[i] > MaximumRuntimeIndex)) { return false; }
 				vertex.BoneIndices[i] = static_cast<std::uint16_t>(source.BoneIndices[i]);
 				vertex.BoneWeights[i] = std::max(source.BoneWeights[i], 0.0f); total += vertex.BoneWeights[i];
 			}
@@ -353,6 +361,7 @@ namespace {
 
 }
 
+// PMXと任意のVMDを変換する.
 RuntimeConverter::ConversionResult RuntimeConverter::ConvertPmx(const std::filesystem::path& PmxPath, const std::filesystem::path& VmdPath, const std::filesystem::path& OutputDirectory)
 {
 	ConversionResult result{};
@@ -385,19 +394,19 @@ RuntimeConverter::ConversionResult RuntimeConverter::ConvertPmx(const std::files
 		std::vector<std::size_t> order;
 		std::vector<std::size_t> remap;
 		if (!BuildPmxOrder(model, order, remap, result)) { return result; }
-		std::vector<RuntimeFormat::SkinBone> bones;
-		std::vector<RuntimeFormat::SkinSlot> slots;
-		bones.reserve(order.size()); slots.resize(order.size());
+		RuntimeFormat::MsknData data{};
+		data.Bones.reserve(order.size());
+		data.SkinSlots.resize(order.size());
 		for (std::size_t new_index = 0; new_index < order.size(); ++new_index)
 		{
 			const std::size_t old_index = order[new_index];
 			RuntimeFormat::SkinBone bone{};
 			if (!MakePmxBone(model, old_index, bone)) { result.Error = "PMXのボーン名が固定長上限を超えています。"; return result; }
 			if (bone.ParentIndex >= 0) { bone.ParentIndex = static_cast<std::int32_t>(remap[bone.ParentIndex]); }
-			bones.push_back(bone);
-			slots[new_index].BoneIndex = static_cast<std::int32_t>(new_index);
+			data.Bones.push_back(bone);
+			data.SkinSlots[new_index].BoneIndex = static_cast<std::int32_t>(new_index);
 			const DirectX::XMMATRIX bind_world = DirectX::XMMatrixTranslationFromVector(DirectX::XMLoadFloat3(&model.Bones[old_index].Position));
-			DirectX::XMStoreFloat4x4(&slots[new_index].OffsetMatrix, DirectX::XMMatrixInverse(nullptr, bind_world));
+			DirectX::XMStoreFloat4x4(&data.SkinSlots[new_index].OffsetMatrix, DirectX::XMMatrixInverse(nullptr, bind_world));
 		}
 		for (Model::Vertex& vertex : model.Vertices)
 		{
@@ -406,9 +415,8 @@ RuntimeConverter::ConversionResult RuntimeConverter::ConvertPmx(const std::files
 				if (vertex.BoneWeights[influence] > 0.00001f) { vertex.BoneIndices[influence] = static_cast<std::uint32_t>(remap[vertex.BoneIndices[influence]]); }
 			}
 		}
-		RuntimeFormat::MsknData data{};
 		const std::filesystem::path mskn_path = OutputDirectory / (PmxPath.stem().string() + ".mskn");
-		if (!BuildMskn(model, bones, slots, OutputDirectory, data, nullptr, nullptr, &composite) || !RuntimeFormatIO::WriteMskn(mskn_path, data) || !ValidateMskn(mskn_path, data)) { result.Error = "PMXのMSKN書き出しまたは検証に失敗しました。"; return result; }
+		if (!BuildMsknGeometry(model, OutputDirectory, data, nullptr, nullptr, &composite) || !RuntimeFormatIO::WriteMskn(mskn_path, data) || !ValidateMskn(mskn_path, data)) { result.Error = "PMXのMSKN書き出しまたは検証に失敗しました。"; return result; }
 		if (!VmdPath.empty()) {
 			const VMD::MotionData motion = VMDLoader::Load(VmdPath.string()); RuntimeFormat::MclpData clip{}; clip.ClipName = VmdPath.stem().string();
 			for (const auto& pair : motion.BoneKeyFrames)
@@ -417,7 +425,7 @@ RuntimeConverter::ConversionResult RuntimeConverter::ConvertPmx(const std::files
 				if (it == model.Bones.end()) { result.Warnings.push_back("VMDの未解決ボーン: " + pair.first); continue; }
 				const std::size_t old_index = static_cast<std::size_t>(std::distance(model.Bones.begin(), it));
 				RuntimeFormat::MclpBoneTrack track{}; track.BoneIndex = static_cast<std::uint32_t>(remap[old_index]);
-				const DirectX::XMFLOAT3 bind_position = bones[track.BoneIndex].BindPosition;
+				const DirectX::XMFLOAT3 bind_position = data.Bones[track.BoneIndex].BindPosition;
 				for (const VMD::BoneFrame& source : pair.second) { RuntimeFormat::Keyframe key{}; key.Time = static_cast<float>(source.FrameNo) / 30.0f; key.Position = { bind_position.x + source.Position.x, bind_position.y + source.Position.y, bind_position.z + source.Position.z }; key.Rotation = { 0,0,0,1 }; key.Scale = { 1,1,1 }; DirectX::XMStoreFloat4(&key.Rotation, DirectX::XMQuaternionNormalize(DirectX::XMLoadFloat4(&source.Rotation))); clip.Duration = std::max(clip.Duration, key.Time); track.Keyframes.push_back(key); }
 				std::sort(track.Keyframes.begin(), track.Keyframes.end(), [](const RuntimeFormat::Keyframe& left, const RuntimeFormat::Keyframe& right) { return left.Time < right.Time; }); clip.Tracks.push_back(std::move(track));
 			}
@@ -445,8 +453,8 @@ RuntimeConverter::ConversionResult RuntimeConverter::ConvertX(const std::filesys
 		if (!ReadFrontCompositeConfig(XPath, composite, result.Error)) { return result; }
 
 		// 親の参照を確認し、ローカル行列をランタイムの姿勢へ変換する.
-		std::vector<RuntimeFormat::SkinBone> bones{};
-		bones.reserve(skeleton.Bones.size());
+		RuntimeFormat::MsknData data{};
+		data.Bones.reserve(skeleton.Bones.size());
 		for (std::size_t bone_index{ 0 }; bone_index < skeleton.Bones.size(); ++bone_index)
 		{
 			const XSkeleton::Bone& source = skeleton.Bones[bone_index];
@@ -472,15 +480,14 @@ RuntimeConverter::ConversionResult RuntimeConverter::ConvertX(const std::filesys
 			DirectX::XMStoreFloat3(&bone.BindScale, scale);
 			DirectX::XMStoreFloat4(&bone.BindRotation, DirectX::XMQuaternionNormalize(rotation));
 			DirectX::XMStoreFloat3(&bone.BindPosition, translation);
-			bones.push_back(bone);
+			data.Bones.push_back(bone);
 		}
 
-		std::vector<RuntimeFormat::SkinSlot> slots = MakeXSkinSlots(skeleton, result);
-		if (!result.Error.empty() && slots.empty() && !skeleton.SkinSlots.empty()) { return result; }
+		data.SkinSlots = MakeXSkinSlots(skeleton, result);
+		if (!result.Error.empty() && data.SkinSlots.empty() && !skeleton.SkinSlots.empty()) { return result; }
 
-		RuntimeFormat::MsknData data{};
 		const auto mskn_path = OutputDirectory / (XPath.stem().string() + ".mskn");
-		if (!BuildMskn(model, bones, slots, OutputDirectory, data, &skeleton.VertexTransforms, &skeleton.SkinSlots, &composite) ||
+		if (!BuildMsknGeometry(model, OutputDirectory, data, &skeleton.VertexTransforms, &skeleton.SkinSlots, &composite) ||
 			!RuntimeFormatIO::WriteMskn(mskn_path, data) || !ValidateMskn(mskn_path, data))
 		{
 			result.Error = "XのMSKN書き出しまたは検証に失敗しました。";
@@ -496,12 +503,12 @@ RuntimeConverter::ConversionResult RuntimeConverter::ConvertX(const std::filesys
 			clip.Tracks.reserve(source_clip.BoneAnimations.size());
 			for (const XSkeleton::BoneAnimation& source : source_clip.BoneAnimations)
 			{
-				if (source.BoneIndex < 0 || static_cast<std::size_t>(source.BoneIndex) >= bones.size())
+				if (source.BoneIndex < 0 || static_cast<std::size_t>(source.BoneIndex) >= data.Bones.size())
 				{
 					result.Error = "Xのアニメーションが不正なボーンを参照しています。";
 					return result;
 				}
-				const RuntimeFormat::SkinBone& bind = bones[source.BoneIndex];
+				const RuntimeFormat::SkinBone& bind = data.Bones[source.BoneIndex];
 
 				// 位置・回転・スケールが変わる時刻を集め、重複を除いてから姿勢を作る.
 				std::vector<std::uint32_t> times{};
@@ -544,6 +551,7 @@ RuntimeConverter::ConversionResult RuntimeConverter::ConvertX(const std::filesys
 	}
 }
 
+// Xモデルから静的メッシュを生成する.
 RuntimeConverter::ConversionResult RuntimeConverter::ConvertXStatic(const std::filesystem::path& XPath,
 	const std::filesystem::path& OutputDirectory, const std::filesystem::path& MaterialDirectory)
 {
@@ -569,7 +577,7 @@ RuntimeConverter::ConversionResult RuntimeConverter::ConvertXStatic(const std::f
 		data.Indices.reserve(model.Indices.size());
 		for (const std::uint32_t source : model.Indices) { data.Indices.push_back(static_cast<std::uint16_t>(source)); }
 
-		// マテリアル(静的メッシュは先頭マテリアル1つのみ使用. テクスチャ無しでもMMATは出す).
+		// マテリアルがあれば、先頭の1件をMMATへ保存する.
 		const std::filesystem::path material_directory = MaterialDirectory.empty() ? OutputDirectory : MaterialDirectory;
 		std::filesystem::create_directories(material_directory);
 		std::string material_name;
