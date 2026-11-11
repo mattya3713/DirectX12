@@ -285,7 +285,7 @@ bool Character::SetWorldSegment(CapsuleCollider& Collider, const DirectX::XMFLOA
 bool Character::SetWeaponSegment(CapsuleCollider& Collider, const char* Bone, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, float Radius)
 {
 	DirectX::XMFLOAT3 world_start{}, world_end{};
-	if (!TryGetBoneWorldPoint(Bone, Start, world_start) || !TryGetBoneWorldPoint(Bone, End, world_end)) { return false; }
+	if (!TryGetBoneWorldSegment(Bone, Start, End, world_start, world_end)) { return false; }
 	const DirectX::XMFLOAT3& scale = GetTransform().Scale;
 	const float world_scale = std::max({ std::fabs(scale.x), std::fabs(scale.y), std::fabs(scale.z) });
 	return SetWorldSegment(Collider, world_start, world_end, Radius * world_scale);

@@ -4409,21 +4409,46 @@ void MmdlActor::CreateResources()
 	ResolveBlendFootClearance();
 }
 
-// ボーン名から最新のワールド位置を取得する.
+// 現在のボーンからモデルへの変換を参照する.
+const DirectX::XMFLOAT4X4* MmdlActor::FindBoneModelTransform(std::string_view BoneName) const noexcept
+{
+	if (m_BoneModelTransforms.size() != m_Skeleton.Bones.size()) { return nullptr; }
+	for (std::size_t i{ 0 }; i < m_Skeleton.Bones.size(); ++i)
+	{
+		if (m_Skeleton.Bones[i].Name == BoneName) { return &m_BoneModelTransforms[i]; }
+	}
+	return nullptr;
+}
+
+// ボーン上の点をモデル座標へ変換する.
 bool MmdlActor::TryGetBoneModelPoint(const std::string& BoneName, const DirectX::XMFLOAT3& LocalPoint, DirectX::XMFLOAT3& Out) const
 {
-	if (m_BoneModelTransforms.size() != m_Skeleton.Bones.size()) { return false; }
-	for (size_t i = 0; i < m_Skeleton.Bones.size(); ++i)
-	{
-		if (m_Skeleton.Bones[i].Name != BoneName) { continue; }
-		DirectX::XMFLOAT3 point{};
-		DirectX::XMStoreFloat3(&point, DirectX::XMVector3TransformCoord(
-			DirectX::XMLoadFloat3(&LocalPoint), DirectX::XMLoadFloat4x4(&m_BoneModelTransforms[i])));
-		if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) { return false; }
-		Out = point;
-		return true;
-	}
-	return false;
+	const DirectX::XMFLOAT4X4* cp_transform{ FindBoneModelTransform(BoneName) };
+	if (!cp_transform) { return false; }
+	DirectX::XMFLOAT3 point{};
+	DirectX::XMStoreFloat3(&point, DirectX::XMVector3TransformCoord(
+		DirectX::XMLoadFloat3(&LocalPoint), DirectX::XMLoadFloat4x4(cp_transform)));
+	if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) { return false; }
+	Out = point;
+	return true;
+}
+
+// 両端を同じボーン姿勢でモデル座標へ変換する.
+bool MmdlActor::TryGetBoneModelSegment(std::string_view BoneName, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
+	DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const noexcept
+{
+	const DirectX::XMFLOAT4X4* cp_transform{ FindBoneModelTransform(BoneName) };
+	if (!cp_transform) { return false; }
+	const DirectX::XMMATRIX transform{ DirectX::XMLoadFloat4x4(cp_transform) };
+	DirectX::XMFLOAT3 start{};
+	DirectX::XMFLOAT3 end{};
+	DirectX::XMStoreFloat3(&start, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&Start), transform));
+	DirectX::XMStoreFloat3(&end, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&End), transform));
+	if (!std::isfinite(start.x) || !std::isfinite(start.y) || !std::isfinite(start.z) ||
+		!std::isfinite(end.x) || !std::isfinite(end.y) || !std::isfinite(end.z)) { return false; }
+	OutStart = start;
+	OutEnd = end;
+	return true;
 }
 
 bool MmdlActor::TrySampleUnblendedBoneSegment(const std::string& ClipName, const std::string& BoneName, float Seconds,

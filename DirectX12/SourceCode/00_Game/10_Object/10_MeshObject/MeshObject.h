@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 
 #include "00_Game/10_Object/00_Base/GameObject.h"
 #include "10_Ggraphic/30_Asset/Parser/IMesh.h"
@@ -148,6 +149,17 @@ protected:
 	// アタッチ中のActorへの非所有参照. メッシュ差し替え後へ持ち越さない.
 	MmdlActor* GetMmdlActor() const noexcept;
 	virtual Transform GetMeshWorldTransform() const { return GetTransform(); }
+	/**********************************************************
+	* @brief     : 現在のボーン姿勢で線分をワールド座標に変換する.
+	* @param[in] : BoneName ボーン名.
+	* @param[in] : Start ボーン上の始点.
+	* @param[in] : End ボーン上の終点.
+	* @param[out]: OutStart ワールド座標の始点.
+	* @param[out]: OutEnd ワールド座標の終点.
+	* @return    : bool 両端を取得できた場合はtrue.
+	**********************************************************/
+	bool TryGetBoneWorldSegment(std::string_view BoneName, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
+		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const;
 
 protected:
 	std::shared_ptr<IMesh> m_spMesh; // アタッチ中のメッシュ.

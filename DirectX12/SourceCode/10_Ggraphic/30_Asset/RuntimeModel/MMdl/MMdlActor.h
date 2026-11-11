@@ -9,6 +9,7 @@
 #include<array>
 #include<cstdint>
 #include<string>
+#include<string_view>
 #include<memory>
 #include"90_Legacy/PMX/PMXStructHeader.h"	// TransformConstantBuffer(b1)を共用する.
 #include"30_Asset/Parser/ModelData.h"		// フォーマットを問わないモデルデータ.
@@ -146,6 +147,17 @@ public:
 	// ボーン名からモデル座標の位置を取得する(未更新・不明時はfalse).
 	bool TryGetBoneModelPosition(const std::string& BoneName, DirectX::XMFLOAT3& Out) const;
 	bool TryGetBoneModelPoint(const std::string& BoneName, const DirectX::XMFLOAT3& LocalPoint, DirectX::XMFLOAT3& Out) const;
+	/**********************************************************
+	* @brief     : 現在のボーン姿勢で線分をモデル座標に変換する.
+	* @param[in] : BoneName ボーン名.
+	* @param[in] : Start ボーン上の始点.
+	* @param[in] : End ボーン上の終点.
+	* @param[out]: OutStart モデル座標の始点.
+	* @param[out]: OutEnd モデル座標の終点.
+	* @return    : bool 両端を取得できた場合はtrue.
+	**********************************************************/
+	bool TryGetBoneModelSegment(std::string_view BoneName, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
+		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const noexcept;
 	bool TrySampleUnblendedBoneSegment(const std::string& ClipName, const std::string& BoneName, float Seconds,
 		const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
 		DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const noexcept;
@@ -195,6 +207,9 @@ private:
 	void InitializeMotionMatching();
 	void UpdateMotionMatching();
 	void ApplyFootIK(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
+
+	// 現在のボーンからモデルへの変換を参照する.
+	const DirectX::XMFLOAT4X4* FindBoneModelTransform(std::string_view BoneName) const noexcept;
 
 private:
 	MmdlRenderer& m_Renderer;

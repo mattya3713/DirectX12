@@ -1,11 +1,11 @@
 ﻿#include "MeshObject.h"
 
+#include <cmath>
+#include <utility>
+
 #include "10_Ggraphic/30_Asset/Parser/IMesh.h"
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlMesh.h"
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MMdlActor.h"
-
-#include <cmath>
-#include <utility>
 
 namespace {
 	// メッシュが持つモデルアクターを取得する.
@@ -224,6 +224,20 @@ bool MeshObject::ResetDebugAnimationStart(const std::string& ClipName)
 MmdlActor* MeshObject::GetMmdlActor() const noexcept
 {
 	return FindMmdlActor(m_spMesh.get());
+}
+
+// 描画と同じ変換で、現在のボーン上の線分をワールド座標へ移す.
+bool MeshObject::TryGetBoneWorldSegment(std::string_view BoneName, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End,
+	DirectX::XMFLOAT3& OutStart, DirectX::XMFLOAT3& OutEnd) const
+{
+	const MmdlActor* cp_actor{ GetMmdlActor() };
+	DirectX::XMFLOAT3 model_start{};
+	DirectX::XMFLOAT3 model_end{};
+	if (!cp_actor || !cp_actor->TryGetBoneModelSegment(BoneName, Start, End, model_start, model_end)) { return false; }
+	const DirectX::XMMATRIX world{ GetMeshWorldTransform().GetMatrix() };
+	DirectX::XMStoreFloat3(&OutStart, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&model_start), world));
+	DirectX::XMStoreFloat3(&OutEnd, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&model_end), world));
+	return true;
 }
 
 // ボーン線分の座標変換.
