@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <filesystem>
+#include <utility>
 
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.h"
@@ -57,12 +58,12 @@ void ModelPreviewPanel::Update()
 	ImGui::SetNextWindowPos(ImVec2(500.0f, 20.0f), ImGuiCond_FirstUseEver);
 	ImGui::Begin("Model Select");
 	if (!m_ModelList.empty()) {
-		const std::string previous = m_SelectedDisplayName;
-		ImGuiManager::Combo("Model", m_SelectedDisplayName, m_ModelDisplayNames, true);
+		std::string requested_name{ m_SelectedDisplayName };
+		ImGuiManager::Combo("Model", requested_name, m_ModelDisplayNames, true);
 
-		if (m_SelectedDisplayName != previous) {
+		if (requested_name != m_SelectedDisplayName) {
 			for (int i = 0; i < static_cast<int>(m_ModelList.size()); ++i) {
-				if (m_ModelList[i].DisplayName == m_SelectedDisplayName) {
+				if (m_ModelList[i].DisplayName == requested_name) {
 					LoadModel(i);
 					break;
 				}
@@ -129,33 +130,30 @@ void ModelPreviewPanel::LoadModel(int Index)
 {
 	if (Index < 0 || Index >= static_cast<int>(m_ModelList.size())) { return; }
 
-	// GPUがまだ参照中かもしれないリソースを破棄する前に完了を待つ
-	// (フレームインフライト方式のため、待たずに破棄するとアプリが不正終了する).
-	if (DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>()) {
-		p_dx12->WaitForGPU();
-	}
+	// 描画済みのモデルを破棄する前に、そのモデルを使うGPU処理を待つ.
+	m_Renderer.GetDirectX12().WaitForGPU();
 
-	// 現在のランタイムアクターを破棄する.
-	m_upActor.reset();
-
-	const ModelEntry& model = m_ModelList[Index];
+	const ModelEntry& model{ m_ModelList[Index] };
 
 	try {
-		m_upActor = std::make_unique<MmdlActor>(std::filesystem::path{ model.FilePath }, m_Renderer);
-		const float local_height = m_upActor->GetLocalHeight();
-		const float preview_scale = local_height > 0.0001f ? std::clamp(2.0f / local_height, 0.1f, 100.0f) : 1.0f;
-		m_upActor->SetWorldMatrix(DirectX::XMMatrixScaling(preview_scale, preview_scale, preview_scale));
-		const auto& clips = m_upActor->GetClips();
+		// 読み込みと初期設定が済むまで、表示中のモデルを保持する.
+		std::string selected_name{ model.DisplayName };
+		auto up_actor{ std::make_unique<MmdlActor>(std::filesystem::path{ model.FilePath }, m_Renderer) };
+		const float local_height{ up_actor->GetLocalHeight() };
+		const float preview_scale{ local_height > 0.0001f ? std::clamp(2.0f / local_height, 0.1f, 100.0f) : 1.0f };
+		up_actor->SetWorldMatrix(DirectX::XMMatrixScaling(preview_scale, preview_scale, preview_scale));
+		const auto& clips{ up_actor->GetClips() };
 		if (!clips.empty()) {
-			m_upActor->PlayAnimation(clips.front().Name);
+			up_actor->PlayAnimation(clips.front().Name);
 		}
-		m_SelectedDisplayName = model.DisplayName;
+
+		m_upActor = std::move(up_actor);
+		m_SelectedDisplayName.swap(selected_name);
 	}
 	catch (const std::runtime_error& Msg) {
-		// 読込失敗をログに残す.
+		// 読み込みに失敗した場合は、表示中のモデルのままにする.
 		if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
 			p_debug_log->LogError("ModelPreviewPanel: モデル読込に失敗しました: " + std::string(Msg.what()));
 		}
-		m_SelectedDisplayName.clear();
 	}
 }
