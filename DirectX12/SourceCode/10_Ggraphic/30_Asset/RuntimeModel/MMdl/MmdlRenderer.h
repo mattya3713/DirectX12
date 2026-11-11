@@ -1,7 +1,10 @@
 ﻿#pragma once
 
-#include<d3d12.h>
-#include<vector>
+#include <d3d12.h>
+
+#include <string>
+
+#include "99_Utility/ComPtr/ComPtr.h"
 
 // 前方宣言.
 class DirectX12;
@@ -18,7 +21,9 @@ public:
 	~MmdlRenderer();
 	MmdlRenderer(const MmdlRenderer&) = delete;
 	MmdlRenderer& operator=(const MmdlRenderer&) = delete;
-	void BeforDraw();
+
+	// 現在のコマンドリストにメイン描画のPSOとルート署名を設定する.
+	void BindMainPipeline() const;
 
 	// シャドウ深度パスを開始する.
 	void BeginShadowPass();

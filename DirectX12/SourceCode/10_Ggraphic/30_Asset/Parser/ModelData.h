@@ -28,8 +28,8 @@ namespace Model {
 
 		DirectX::XMFLOAT4 AdditionalUV[4] {}; // 追加UV.
 
-		uint32_t BoneIndices[4] {};			// 影響を受けるボーンのインデックス (最大4).
-		float BoneWeights[4] { 1.0f };		// 各ボーンのウェイト (合計で1.0fになるように正規化).
+		uint32_t BoneIndices[4] {};			// 影響するボーン番号. MMdlではスキンスロット番号.
+		float BoneWeights[4] { 1.0f };		// 対応するインデックスのウェイト.
 
 		DirectX::XMFLOAT3 SDEF_C {};  // SDEF中心.
 		DirectX::XMFLOAT3 SDEF_R0 {}; // SDEF制御点0.

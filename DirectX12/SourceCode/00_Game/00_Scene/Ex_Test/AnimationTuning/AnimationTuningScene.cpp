@@ -110,7 +110,7 @@ void AnimationTuningScene::Draw()
 	}
 #endif
 
-	m_pMmdlRenderer->BeforDraw();
+	m_pMmdlRenderer->BindMainPipeline();
 	p_dx12->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	if (m_upModelPreviewPanel) {

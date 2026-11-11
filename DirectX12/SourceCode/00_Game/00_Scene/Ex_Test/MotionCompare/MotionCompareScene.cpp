@@ -862,7 +862,7 @@ void MotionCompareScene::Draw()
 		m_upDebugGrid->SetOffsetZ(-std::round(m_Travel));
 		m_upDebugGrid->Draw();
 	}
-	m_pMmdlRenderer->BeforDraw();
+	m_pMmdlRenderer->BindMainPipeline();
 	p_dx12->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	if (m_upBaselineActor && !m_SequenceEnabled) { m_upBaselineActor->Draw(); }
 	if (m_upCandidateActor) { m_upCandidateActor->Draw(); }

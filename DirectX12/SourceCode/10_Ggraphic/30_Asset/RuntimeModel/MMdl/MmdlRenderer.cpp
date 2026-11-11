@@ -3,6 +3,7 @@
 #include <d3dcompiler.h>
 #include <string>
 #include <algorithm>
+#include <vector>
 #include "d3dx12.h"
 #include "10_Device/DirectX/DirectX12.h"
 #include "10_Ggraphic/30_Asset/Texture/CpuTextureWrite.h"
@@ -11,7 +12,7 @@ constexpr size_t PMDTexWide = 4;
 
 // PMX用の入力レイアウト(メインパイプラインとシャドウ深度パイプラインで共用).
 namespace {
-	D3D12_INPUT_ELEMENT_DESC g_PMXInputLayout[] = {
+	constexpr D3D12_INPUT_ELEMENT_DESC PMX_INPUT_LAYOUT[] = {
 		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
 		{ "NORMAL",   0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
 		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
@@ -67,12 +68,12 @@ MmdlRenderer::~MmdlRenderer()
 {
 }
 
-// モデル描画の準備.
-void MmdlRenderer::BeforDraw()
+// 現在のコマンドリストにメイン描画の設定を行う.
+void MmdlRenderer::BindMainPipeline() const
 {
-	auto cmdList = m_pDx12.GetCommandList();
-	cmdList->SetPipelineState(m_pPipelineState.Get());
-	cmdList->SetGraphicsRootSignature(m_pRootSignature.Get());
+	const auto command_list = m_pDx12.GetCommandList();
+	command_list->SetPipelineState(m_pPipelineState.Get());
+	command_list->SetGraphicsRootSignature(m_pRootSignature.Get());
 }
 
 // シャドウマップ用の深度テクスチャ・DSV・深度専用パイプラインの初期化.
@@ -136,8 +137,8 @@ void MmdlRenderer::CreateShadowResources()
 	shadow_pipeline.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
 	shadow_pipeline.DepthStencilState.DepthFunc      = D3D12_COMPARISON_FUNC_LESS;
 	shadow_pipeline.DSVFormat       = DXGI_FORMAT_D32_FLOAT;
-	shadow_pipeline.InputLayout.pInputElementDescs = g_PMXInputLayout;
-	shadow_pipeline.InputLayout.NumElements        = _countof(g_PMXInputLayout);
+	shadow_pipeline.InputLayout.pInputElementDescs = PMX_INPUT_LAYOUT;
+	shadow_pipeline.InputLayout.NumElements        = _countof(PMX_INPUT_LAYOUT);
 	shadow_pipeline.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 	shadow_pipeline.NumRenderTargets = 0; // RTV無し(深度のみ).
 	shadow_pipeline.SampleDesc.Count = 1;
@@ -355,8 +356,8 @@ void MmdlRenderer::CreateGraphicsPipelineForPMX() {
 	GraphicPipeLine.DSVFormat = DXGI_FORMAT_D32_FLOAT;
 	GraphicPipeLine.DepthStencilState.StencilEnable = false;
 
-	GraphicPipeLine.InputLayout.pInputElementDescs = g_PMXInputLayout;//レイアウト先頭アドレス
-	GraphicPipeLine.InputLayout.NumElements = _countof(g_PMXInputLayout);//レイアウト配列数
+	GraphicPipeLine.InputLayout.pInputElementDescs = PMX_INPUT_LAYOUT;//レイアウト先頭アドレス
+	GraphicPipeLine.InputLayout.NumElements = _countof(PMX_INPUT_LAYOUT);//レイアウト配列数
 
 	GraphicPipeLine.IBStripCutValue = D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_DISABLED;//ストリップ時のカットなし
 	GraphicPipeLine.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;//三角形で構成

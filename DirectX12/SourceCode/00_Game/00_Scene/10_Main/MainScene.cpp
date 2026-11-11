@@ -2073,7 +2073,7 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 	// シャドウマップをSRV状態へ遷移させ、メインパスのレンダーターゲットを復帰させる.
 	m_pMmdlRenderer->EndShadowPass();
 
-	m_pMmdlRenderer->BeforDraw();
+	m_pMmdlRenderer->BindMainPipeline();
 	p_dx12->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// 2パス目は外側のGPU:SceneViewで計測するため、内側の同名マーカーは1パス目だけ積む(同名だと計測スロットが上書きされる).
@@ -2102,7 +2102,6 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 	if (!UseParallelRecording)
 	{
 		// 2パス目(Scene View向け): 並列スロットは1パス目で使用済みのため、メインリストへ直列に記録する.
-		m_pMmdlRenderer->BeforDraw();
 		p_dx12->RestoreMainRenderTargets();
 		if (m_upPlayer) { m_upPlayer->Draw(); }
 		if (m_upBoss) { m_upBoss->Draw(); }
@@ -2118,7 +2117,7 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 			[this, p_dx12]() // スロット0: Player.
 			{
 				if (!p_dx12->BeginParallelRecording(0)) { return; }
-				m_pMmdlRenderer->BeforDraw();        // PSO/RSはリストごとに独立しているためワーカー側でも設定する.
+				m_pMmdlRenderer->BindMainPipeline();   // PSO/RSはリストごとに独立しているためワーカー側でも設定する.
 				p_dx12->RestoreMainRenderTargets();  // OM/ビューポートも同様(深度クリアは前半リストで済んでいるため行わない).
 				if (m_upPlayer) { m_upPlayer->Draw(); }
 				p_dx12->EndParallelRecording();
@@ -2126,7 +2125,7 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 			[this, p_dx12]() // スロット1: Boss.
 			{
 				if (!p_dx12->BeginParallelRecording(1)) { return; }
-				m_pMmdlRenderer->BeforDraw();
+				m_pMmdlRenderer->BindMainPipeline();
 				p_dx12->RestoreMainRenderTargets();
 				if (m_upBoss) { m_upBoss->Draw(); }
 				p_dx12->EndParallelRecording();
@@ -2242,7 +2241,7 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 
 	// 深度を書かない残像は、床の描画が終わってから重ねる.
 	if (m_upPlayer) {
-		m_pMmdlRenderer->BeforDraw();
+		m_pMmdlRenderer->BindMainPipeline();
 		p_dx12->RestoreMainRenderTargets();
 		m_upPlayer->DrawJustDodgeAfterimages();
 	}
