@@ -759,6 +759,7 @@ namespace FinisherChoreography
 		const double radius_squared = radius * radius;
 		// 接触だけは許し、誤差が小さい球を覆わないようにする.
 		const double tolerance = std::max(std::min(1.0e-9, radius_squared * 1.0e-3), radius_squared * 1.0e-6);
+		const double clearance_squared = radius_squared - tolerance;
 
 		const auto find_player_track = [](const CutSceneEvent& Event) -> const CutSceneTrack* {
 			for (const CutSceneTrack& track : Event.Tracks) {
@@ -768,7 +769,7 @@ namespace FinisherChoreography
 		};
 
 		// キー間は直線なので、その線分を球の中心が通るものとして全三角形と比較する.
-		const auto is_path_clear = [&Triangles, &sphere_offset, radius_squared, tolerance](const CutSceneTrack& Track) {
+		const auto is_path_clear = [&Triangles, &sphere_offset, clearance_squared](const CutSceneTrack& Track) {
 			const std::size_t key_count = Track.Keyframes.size();
 			if (key_count == 0) { return false; }
 
@@ -779,20 +780,23 @@ namespace FinisherChoreography
 				const DirectX::XMFLOAT3 segment_end = Add(Track.Keyframes[next].Position, sphere_offset);
 				if (!IsFinite(segment_start) || !IsFinite(segment_end)) { return false; }
 
+				const Vec3d start = ToVec3d(segment_start);
+				const Vec3d end = ToVec3d(segment_end);
 				const bool teleport = next != i && Track.Keyframes[i].Time == Track.Keyframes[next].Time;
 				for (const std::array<DirectX::XMFLOAT3, 3>& triangle : Triangles) {
+					const Vec3d v0 = ToVec3d(triangle[0]);
+					const Vec3d v1 = ToVec3d(triangle[1]);
+					const Vec3d v2 = ToVec3d(triangle[2]);
 					if (teleport) {
-						const double start_distance = DistanceSquaredPointTriangle(ToVec3d(segment_start),
-							ToVec3d(triangle[0]), ToVec3d(triangle[1]), ToVec3d(triangle[2]));
-						const double end_distance = DistanceSquaredPointTriangle(ToVec3d(segment_end),
-							ToVec3d(triangle[0]), ToVec3d(triangle[1]), ToVec3d(triangle[2]));
+						// 瞬間移動は出発点と到着点だけを調べる.
+						const double start_distance = DistanceSquaredPointTriangle(start, v0, v1, v2);
+						const double end_distance = DistanceSquaredPointTriangle(end, v0, v1, v2);
 						if (!std::isfinite(start_distance) || !std::isfinite(end_distance) ||
-							start_distance < radius_squared - tolerance || end_distance < radius_squared - tolerance) { return false; }
+							start_distance < clearance_squared || end_distance < clearance_squared) { return false; }
 					}
 					else {
-						const double distance_squared = DistanceSquaredSegmentTriangle(
-							segment_start, segment_end, triangle[0], triangle[1], triangle[2]);
-						if (!std::isfinite(distance_squared) || distance_squared < radius_squared - tolerance) { return false; }
+						const double distance_squared = DistanceSquaredSegmentTriangle(start, end, v0, v1, v2);
+						if (!std::isfinite(distance_squared) || distance_squared < clearance_squared) { return false; }
 					}
 				}
 			}

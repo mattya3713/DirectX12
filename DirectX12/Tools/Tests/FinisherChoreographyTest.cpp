@@ -56,6 +56,14 @@ int main()
 	teleportTrack.Keyframes = { first, second };
 	teleportEvent.Tracks.push_back(teleportTrack);
 	if (!FinisherChoreography::FitStaticClearance(teleportSnapshot, triangles, teleportEvent)) { return 9; }
+	// 同じ座標でも、時間差のある移動は途中の壁と衝突する.
+	auto& end_key = teleportEvent.Tracks.front().Keyframes.back();
+	end_key.Time = 1.0f;
+	if (FinisherChoreography::FitStaticClearance(teleportSnapshot, triangles, teleportEvent)) { return 22; }
+	// 瞬間移動でも、到着点が壁と重なる場合は通れない.
+	end_key.Time = 0.0f;
+	end_key.Position = { 0.0f, 0.0f, 0.0f };
+	if (FinisherChoreography::FitStaticClearance(teleportSnapshot, triangles, teleportEvent)) { return 23; }
 	// 元の経路が塞がれた場合、生成した代替経路に切り替わる.
 	CutSceneEvent blockedEvent{};
 	CutSceneTrack blockedTrack{};
