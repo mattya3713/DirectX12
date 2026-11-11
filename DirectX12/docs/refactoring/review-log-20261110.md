@@ -241,3 +241,8 @@
 - Unicodeを定義しない単体コンパイルで、ErrorBlobがワイド文字列を渡してC2664になることを再現。定型文はビルドの文字セットに合わせ、HRESULTの原因を付ける処理を共通化した。D3DCompileが返した診断はバイト文字列として扱い、Blobの所有参照は従来どおり解放する。
 - IsFailedとErrorBlobのDoxygenが規約の枠幅・引数の形式と食い違っていたため修正した。製品プロジェクトの構成はUnicode。
 - Unicodeの有無それぞれでbool、HRESULT、診断Blobなし、ファイルなし、実際のD3DCompileエラーをDebug相当／Release相当で実行した。既存の未追跡Blob寿命テストはUnicodeの両構成で成功し、PrimitiveMeshRenderer.cppの隔離Debug／Release x64 ClCompileも成功。全体リンク・ゲーム実機は未確認。
+
+## プロファイラーのCSV区間集計
+
+- 初回のファイル作成とCSV行の出力直後で重複していた区間集計の初期化を共通化した。最長ループと更新ピークの内訳はそれぞれ同一フレームの配列を保存する。出力列、区間の長さ、書き込みの計測範囲は従来どおり。
+- 実装を抜き出したCPUテストで、既存の95列と列順、2区間の行番号・内訳・末尾の計測件数を確認。ヘッダーとデータ行の短い書き込みを注入し、出力停止後に再試行しないことを検証。既存ファイルを上書きしないこともWin32ファイルで確認した。MSVC x64のDebug相当／Release相当と、製品Profiler.cppの隔離Debug／Release ClCompileが成功。実ゲームの計測・全体リンク・性能差は未確認。

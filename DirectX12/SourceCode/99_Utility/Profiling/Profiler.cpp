@@ -202,12 +202,35 @@ namespace {
 			if (!Warned && pMessage) { Warned = true; ::OutputDebugStringW(pMessage); }
 		}
 
-		void ResetTailInterval()
+		void ResetTailInterval() noexcept
 		{
 			IntervalTailPeak = TailRecord{};
 			IntervalWritePeak = TailRecord{};
 			IntervalTailPairs = 0;
 			IntervalWritePairs = 0;
+		}
+
+		// CSV出力区間の集計値を次の区間の初期値に戻す.
+		void ResetInterval() noexcept
+		{
+			IntervalFrames = 0;
+			IntervalMaxLoopMs = -1.0f;
+			IntervalMaxFrameIntervalMs = -1.0f;
+			IntervalMaxLoopFrame = 0;
+			IntervalMaxLoopResourceWaitMs = -1.0f;
+			IntervalMaxLoopPacingMs = -1.0f;
+			IntervalMaxLoopUpdateMs = -1.0f;
+			IntervalMaxLoopDrawMs = -1.0f;
+			IntervalMaxLoopFrameIntervalMs = -1.0f;
+			IntervalPeakUpdateMs = -1.0f;
+			IntervalPeakUpdateFrame = 0;
+			IntervalPeakStages.fill(-1.0f);
+			IntervalMaxLoopStages.fill(-1.0f);
+			IntervalPeakPreparationThreadCycles = -1;
+			IntervalPeakPreparationProcessFaults = -1;
+			IntervalMaxLoopPreparationThreadCycles = -1;
+			IntervalMaxLoopPreparationProcessFaults = -1;
+			ResetTailInterval();
 		}
 
 		void ConsumePendingTail(const std::chrono::steady_clock::time_point& Now)
@@ -299,24 +322,7 @@ namespace {
 			Samples = 0;
 			HasLastRow = false;
 			FrameOrdinal = 0;
-			IntervalFrames = 0;
-			IntervalMaxLoopMs = -1.0f;
-			IntervalMaxFrameIntervalMs = -1.0f;
-			IntervalMaxLoopFrame = 0;
-			IntervalMaxLoopResourceWaitMs = -1.0f;
-			IntervalMaxLoopPacingMs = -1.0f;
-			IntervalMaxLoopUpdateMs = -1.0f;
-			IntervalMaxLoopDrawMs = -1.0f;
-			IntervalMaxLoopFrameIntervalMs = -1.0f;
-			IntervalPeakUpdateMs = -1.0f;
-			IntervalPeakUpdateFrame = 0;
-			IntervalPeakStages.fill(-1.0f);
-			IntervalMaxLoopStages.fill(-1.0f);
-			IntervalPeakPreparationThreadCycles = -1;
-			IntervalPeakPreparationProcessFaults = -1;
-			IntervalMaxLoopPreparationThreadCycles = -1;
-			IntervalMaxLoopPreparationProcessFaults = -1;
-			ResetTailInterval();
+			ResetInterval();
 			PendingSample = PendingTail{};
 			return true;
 		}
@@ -499,9 +505,7 @@ void Profiler::EndFrame(float ResourceWaitMs, float FramePacingMs)
 		trace.IntervalMaxLoopUpdateMs = cpu_update_ms;
 		trace.IntervalMaxLoopDrawMs = cpu_draw_ms;
 		trace.IntervalMaxLoopFrameIntervalMs = m_FrameIntervalMs;
-		for (size_t i = 0; i < trace.IntervalMaxLoopStages.size(); ++i) {
-			trace.IntervalMaxLoopStages[i] = m_TraceStages[i];
-		}
+		trace.IntervalMaxLoopStages = m_TraceStages;
 		trace.IntervalMaxLoopPreparationThreadCycles = m_PreparationThreadCycles;
 		trace.IntervalMaxLoopPreparationProcessFaults = m_PreparationProcessFaults;
 	}
@@ -511,9 +515,7 @@ void Profiler::EndFrame(float ResourceWaitMs, float FramePacingMs)
 	if (std::isfinite(cpu_update_ms) && cpu_update_ms >= 0.0f && cpu_update_ms > trace.IntervalPeakUpdateMs) {
 		trace.IntervalPeakUpdateMs = cpu_update_ms;
 		trace.IntervalPeakUpdateFrame = trace.FrameOrdinal;
-		for (size_t i = 0; i < trace.IntervalPeakStages.size(); ++i) {
-			trace.IntervalPeakStages[i] = m_TraceStages[i];
-		}
+		trace.IntervalPeakStages = m_TraceStages;
 		trace.IntervalPeakPreparationThreadCycles = m_PreparationThreadCycles;
 		trace.IntervalPeakPreparationProcessFaults = m_PreparationProcessFaults;
 	}
@@ -593,24 +595,7 @@ void Profiler::EndFrame(float ResourceWaitMs, float FramePacingMs)
 	++trace.Samples;
 	trace.LastRowTime = now;
 	trace.HasLastRow = true;
-	trace.IntervalFrames = 0;
-	trace.IntervalMaxLoopMs = -1.0f;
-	trace.IntervalMaxFrameIntervalMs = -1.0f;
-	trace.IntervalMaxLoopFrame = 0;
-	trace.IntervalMaxLoopResourceWaitMs = -1.0f;
-	trace.IntervalMaxLoopPacingMs = -1.0f;
-	trace.IntervalMaxLoopUpdateMs = -1.0f;
-	trace.IntervalMaxLoopDrawMs = -1.0f;
-	trace.IntervalMaxLoopFrameIntervalMs = -1.0f;
-	trace.IntervalPeakUpdateMs = -1.0f;
-	trace.IntervalPeakUpdateFrame = 0;
-	trace.IntervalPeakStages.fill(-1.0f);
-	trace.IntervalMaxLoopStages.fill(-1.0f);
-	trace.IntervalPeakPreparationThreadCycles = -1;
-	trace.IntervalPeakPreparationProcessFaults = -1;
-	trace.IntervalMaxLoopPreparationThreadCycles = -1;
-	trace.IntervalMaxLoopPreparationProcessFaults = -1;
-	trace.ResetTailInterval();
+	trace.ResetInterval();
 	if (trace.Samples >= kTraceMaxRows) { trace.Close(); }
 }
 
