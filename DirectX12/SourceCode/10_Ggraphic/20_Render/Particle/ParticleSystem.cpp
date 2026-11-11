@@ -3,6 +3,7 @@
 #include "10_Ggraphic/20_Render/Sprite/SpriteRenderer.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <span>
 #include <stdexcept>
@@ -419,22 +420,40 @@ void ParticleSystem::DrawBossGroundRing(SpriteRenderer& Renderer, const DirectX:
 	if (squared <= 0.0f) { return; }
 	if (!m_pLegacyDodgeLine) { throw std::runtime_error("Boss push texture is unavailable."); }
 	const float radius = std::sqrt(squared);
-	constexpr std::size_t segments = 64;
-	std::array<DirectX::XMFLOAT3, segments * 4> positions{};
-	std::array<DirectX::XMFLOAT2, segments * 4> uvs{};
-	std::array<DirectX::XMFLOAT4, segments * 4> colors{};
-	for (std::size_t i = 0; i < segments; ++i)
+	constexpr std::size_t SEGMENT_COUNT{ 64 };
+	constexpr float HALF_WIDTH{ 0.15f };
+	constexpr float GROUND_HEIGHT{ 0.03f };
+	constexpr std::array<DirectX::XMFLOAT2, 4> QUAD_UVS{
+		DirectX::XMFLOAT2{ 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f }
+	};
+
+	// 円周方向は半径や位置に依存しないため、継ぎ目を含めて一度だけ計算する.
+	static const auto directions = [] {
+		std::array<DirectX::XMFLOAT2, SEGMENT_COUNT + 1> points{};
+		for (std::size_t i{ 0 }; i < points.size(); ++i)
+		{
+			const float angle = static_cast<float>(i) * DirectX::XM_2PI / static_cast<float>(SEGMENT_COUNT);
+			points[i] = { std::cos(angle), std::sin(angle) };
+		}
+		return points;
+	}();
+
+	const float inner_radius = radius - HALF_WIDTH;
+	const float outer_radius = radius + HALF_WIDTH;
+	std::array<DirectX::XMFLOAT3, SEGMENT_COUNT * 4> positions{};
+	std::array<DirectX::XMFLOAT2, SEGMENT_COUNT * 4> uvs{};
+	std::array<DirectX::XMFLOAT4, SEGMENT_COUNT * 4> colors{};
+	colors.fill(Color);
+	for (std::size_t i{ 0 }; i < SEGMENT_COUNT; ++i)
 	{
-		const float angle_a = static_cast<float>(i) * DirectX::XM_2PI / static_cast<float>(segments);
-		const float angle_b = static_cast<float>(i + 1) * DirectX::XM_2PI / static_cast<float>(segments);
-		const float ax = std::cos(angle_a), az = std::sin(angle_a), bx = std::cos(angle_b), bz = std::sin(angle_b);
-		constexpr float width = 0.15f;
-		positions[i*4] = {Center.x+ax*(radius-width),0.03f,Center.z+az*(radius-width)};
-		positions[i*4+1] = {Center.x+bx*(radius-width),0.03f,Center.z+bz*(radius-width)};
-		positions[i*4+2] = {Center.x+bx*(radius+width),0.03f,Center.z+bz*(radius+width)};
-		positions[i*4+3] = {Center.x+ax*(radius+width),0.03f,Center.z+az*(radius+width)};
-		uvs[i*4]={0,0};uvs[i*4+1]={1,0};uvs[i*4+2]={1,1};uvs[i*4+3]={0,1};
-		for (std::size_t j = 0; j < 4; ++j) { colors[i*4+j] = Color; }
+		const auto& first = directions[i];
+		const auto& next = directions[i + 1];
+		const std::size_t base{ i * QUAD_UVS.size() };
+		positions[base]     = { Center.x + first.x * inner_radius, GROUND_HEIGHT, Center.z + first.y * inner_radius };
+		positions[base + 1] = { Center.x + next.x  * inner_radius, GROUND_HEIGHT, Center.z + next.y  * inner_radius };
+		positions[base + 2] = { Center.x + next.x  * outer_radius, GROUND_HEIGHT, Center.z + next.y  * outer_radius };
+		positions[base + 3] = { Center.x + first.x * outer_radius, GROUND_HEIGHT, Center.z + first.y * outer_radius };
+		std::copy(QUAD_UVS.begin(), QUAD_UVS.end(), uvs.begin() + base);
 	}
 	if (!Renderer.DrawEffectQuads(m_pLegacyDodgeLine, positions, uvs, colors, true))
 	{
