@@ -65,15 +65,13 @@ namespace MyPair {
         template<std::size_t I>
         constexpr decltype(auto) get() {
             static_assert(I < 2, "Index out of bounds for pair");
-            if constexpr (I == 0) { return (m_pr.first); }
-            else { return (m_pr.second); }
+            return std::get<I>(m_pr);
         }
 
         template<std::size_t I>
         constexpr decltype(auto) get() const {
             static_assert(I < 2, "Index out of bounds for pair");
-            if constexpr (I == 0) { return (m_pr.first); }
-            else { return (m_pr.second); }
+            return std::get<I>(m_pr);
         }
     private:
         // コピーできない値はムーブし、参照と従来のコピー可能な値はそのまま渡す.

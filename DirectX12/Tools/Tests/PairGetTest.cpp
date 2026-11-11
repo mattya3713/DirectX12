@@ -25,5 +25,16 @@ int main()
     if (original != 8) { return 5; }
     CopyOnly input{ 11 };
     MyPair::pair<CopyOnly, int> copied{ input, 3 };
-    return copied.get<0>().value == 11 ? 0 : 6;
+    if (copied.get<0>().value != 11) { return 6; }
+
+    auto& [first, second] = value;
+    first = 17;
+    if (value.get<0>() != 17 || second != 2.5) { return 7; }
+    const auto& [alias, number] = reference;
+    alias = 13;
+    if (original != 13 || number != 2) { return 8; }
+
+    auto [moved, tag] = std::move(owned);
+    if (!moved || *moved != 7 || tag != 9 || owned.get<0>()) { return 9; }
+    return 0;
 }
