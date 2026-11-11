@@ -20,6 +20,34 @@ namespace {
 
 	constexpr const char* ENEMY_DEFINITION_JSON = "Data\\Json\\Enemy\\Definitions.json";
 
+	/**********************************************************
+	* @brief     : 指定の拡張子を持つ通常ファイルの名前を集める.
+	* @param[in] : Directory 走査するディレクトリ.
+	* @param[in] : Extension ドットを含む拡張子.
+	* @return    : std::vector<std::string> 昇順のファイル名一覧.
+	**********************************************************/
+	std::vector<std::string> ScanFileNames(const std::filesystem::path& Directory, const char* Extension)
+	{
+		namespace fs = std::filesystem;
+
+		std::vector<std::string> files{};
+		std::error_code scan_error{};
+		const fs::directory_iterator end{};
+		for (fs::directory_iterator it{ Directory, scan_error }; !scan_error && it != end; it.increment(scan_error))
+		{
+			if (it->path().extension() != Extension) { continue; }
+
+			// 項目を確認できない場合は、後続のファイルの走査を続ける.
+			std::error_code entry_error{};
+			if (it->is_regular_file(entry_error)) {
+				files.push_back(it->path().filename().string());
+			}
+		}
+
+		std::sort(files.begin(), files.end());
+		return files;
+	}
+
 	const char* PrimitiveShapeName(ePrimitiveShape Shape)
 	{
 		switch (Shape)
@@ -748,22 +776,10 @@ void LevelEditor::RunLint()
 // レベルファイルの一覧を更新する.
 void LevelEditor::ScanFiles()
 {
-	namespace fs = std::filesystem;
-
-	m_FileNames.clear();
-
-	const fs::path directory = JSON_DIR;
-
-	std::error_code error;
-	fs::create_directories(directory, error); // 無ければ作る(保存先の確保).
-
-	for (const fs::directory_entry& entry : fs::directory_iterator(directory, error)) {
-		if (entry.is_regular_file() && entry.path().extension() == ".json") {
-			m_FileNames.push_back(entry.path().filename().string());
-		}
-	}
-
-	std::sort(m_FileNames.begin(), m_FileNames.end());
+	const std::filesystem::path directory{ JSON_DIR };
+	std::error_code error{};
+	std::filesystem::create_directories(directory, error); // 無ければ作る(保存先の確保).
+	m_FileNames = ScanFileNames(directory, ".json");
 
 	if (m_FileNames.empty()) {
 		m_SelectedFile.clear();
@@ -780,21 +796,7 @@ void LevelEditor::ScanFiles()
 // 配置可能なモデルの一覧を更新する.
 void LevelEditor::ScanMstcFiles()
 {
-	namespace fs = std::filesystem;
-
-	m_MstcFileNames.clear();
-
-	std::error_code error;
-	const fs::path directory = MSTC_DIR;
-	if (!fs::is_directory(directory, error)) { return; }
-
-	for (const fs::directory_entry& entry : fs::directory_iterator(directory, error)) {
-		if (entry.is_regular_file() && entry.path().extension() == ".mstc") {
-			m_MstcFileNames.push_back(entry.path().filename().string());
-		}
-	}
-
-	std::sort(m_MstcFileNames.begin(), m_MstcFileNames.end());
+	m_MstcFileNames = ScanFileNames(MSTC_DIR, ".mstc");
 }
 
 // 敵定義の一覧を更新する.
