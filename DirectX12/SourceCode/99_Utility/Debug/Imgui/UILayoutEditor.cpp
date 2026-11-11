@@ -190,8 +190,8 @@ void UILayoutEditor::Draw()
 	ImGui::SetNextWindowSize(ImVec2(780.0f, 520.0f), ImGuiCond_FirstUseEver);
 	if (!ImGui::Begin(IMGUI_JP("UI Layout Editor"))) { ImGui::End(); return; }
 
-	// Ctrl+Z / Ctrl+Y(Ctrl+Shift+Z).
-	m_Commands.HandleShortcuts();
+	// ドラッグが履歴へ積まれるまでUndo/Redoを受け付けない.
+	if (!m_IsDragging) { m_Commands.HandleShortcuts(); }
 
 	// ---- ファイル操作 ----
 	if (ImGui::Button(IMGUI_JP("保存")))
