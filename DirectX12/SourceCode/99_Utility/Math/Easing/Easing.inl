@@ -1,10 +1,13 @@
-﻿#include "Easing.h"
-#pragma once
+﻿#pragma once
+
+#include "Easing.h"
+
+#include <numbers>
 
 namespace MyEasing {
 
     // float演算に使う円周率.
-    constexpr float PI_F = static_cast<float>(M_PI);
+    constexpr float PI_F = std::numbers::pi_v<float>;
 
     // 種類に応じて補間.
     template<typename T>
