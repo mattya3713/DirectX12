@@ -466,27 +466,7 @@ void Character::ProcessHits()
 
 		m_AcceptedAttacks.push_back({ source, info.AttackActivationId });
 
-		// ヒットストップ(命中演出. ほぼ停止に近いスケールを一瞬だけ. Player/Boss対称).
-		GameTime::SetTimeScale(CombatTuning::Get().HitStopScale, CombatTuning::Get().HitStopDuration);
-
-		// Combat基礎SEイベント(EventBus経由の疎結合配信. パリィ済み攻撃は上で除外済みのため発火しない).
-		// Player被弾だけは専用SEを当てる(読み合いの勝ち/負けを音で判別できるようにするため).
-		if (EventBus* p_event_bus = ServiceLocator::Get<EventBus>())
-		{
-			const bool victim_is_player = (m_DamageCollider.GetMyMask() & eCollisionGroup::PlayerDamage) != eCollisionGroup::None;
-			if (victim_is_player)
-			{
-				p_event_bus->Publish(PlayerDamagedEvent{ this, hit_event.ContactPoint });
-			}
-			else
-			{
-				p_event_bus->Publish(CombatHitEvent{ this, hit_event.ContactPoint });
-
-				// ダメージ数値ポップアップ(Boss被弾時のみ. 接触点のワールド座標に追従させる).
-				const int damage = DamageForPopup(hit_event.AttackAmount);
-				p_event_bus->Publish(DamagePopupEvent{ damage, 0.0f, 0.0f, hit_event.ContactPoint, true });
-			}
-		}
+		NotifyAcceptedHit(hit_event);
 	}
 	for (const CollisionInfo& info : events)
 	{
@@ -496,12 +476,38 @@ void Character::ProcessHits()
 	}
 }
 
+// 被弾成立時のヒットストップと演出を通知する.
+void Character::NotifyAcceptedHit(const HitEvent& Event)
+{
+	// ヒットストップ(命中演出. ほぼ停止に近いスケールを一瞬だけ. Player/Boss対称).
+	GameTime::SetTimeScale(CombatTuning::Get().HitStopScale, CombatTuning::Get().HitStopDuration);
+
+	// Combat基礎SEイベント(EventBus経由の疎結合配信. パリィ済み攻撃は上で除外済みのため発火しない).
+	// Player被弾だけは専用SEを当てる(読み合いの勝ち/負けを音で判別できるようにするため).
+	if (EventBus* p_event_bus = ServiceLocator::Get<EventBus>())
+	{
+		const bool victim_is_player = (m_DamageCollider.GetMyMask() & eCollisionGroup::PlayerDamage) != eCollisionGroup::None;
+		if (victim_is_player)
+		{
+			p_event_bus->Publish(PlayerDamagedEvent{ this, Event.ContactPoint });
+		}
+		else
+		{
+			p_event_bus->Publish(CombatHitEvent{ this, Event.ContactPoint });
+
+			// プレイヤー以外の被弾は、接触点にダメージ数値を表示する.
+			const int damage = DamageForPopup(Event.AttackAmount);
+			p_event_bus->Publish(DamagePopupEvent{ damage, 0.0f, 0.0f, Event.ContactPoint, true });
+		}
+	}
+}
+
 // 実体判定の押し出しを処理する.
 void Character::ProcessBodyCollisions()
 {
 	if (!m_BodyCollider.IsActive()) { return; }
 
-	// 押し出し専用の実体判定. 重なった相手とめり込み深さを半分ずつ分担して離れる.
+	// 押し出し専用の実体判定. 固定物や咆哮に対してはめり込みを全量戻す.
 	// (NormalはSelfCollider→OtherCollider方向のため、自分は法線の逆方向へ移動する).
 	for (const CollisionInfo& info : m_BodyCollider.GetCollisionEvents())
 	{

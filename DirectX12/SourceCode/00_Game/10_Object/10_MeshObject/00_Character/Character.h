@@ -243,10 +243,13 @@ private:
 	* @return    : bool     設定できたらtrue.
 	**********************************************************/
 	bool SetWorldSegment(CapsuleCollider& Collider, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, float Radius) noexcept;
-	// 自分の被弾コライダーが検出した衝突を1件ずつHitEventへ変換し、ApplyDamageへ渡す.
+	// 衝突イベントを選別し、成立した被弾を適用する.
 	void ProcessHits();
 
-	// 自分の実体(Body)コライダーが検出した重なりを解消する押し出し(めり込み深さの半分を法線逆方向へ移動).
+	// 被弾成立時のヒットストップと演出を通知する.
+	void NotifyAcceptedHit(const HitEvent& Event);
+
+	// 実体判定の重なりを水平に解消する. 固定物や咆哮は全量、それ以外は半分押し戻す.
 	void ProcessBodyCollisions();
 
 protected:
@@ -257,7 +260,7 @@ protected:
 	CapsuleCollider m_SecondaryAttackCollider; // 二本目の武器判定.
 	CapsuleCollider m_BodyCollider;   // 実体判定(押し出し専用. ダメージ判定とは無関係. 常時アクティブ).
 
-	// 相手コライダーごとに最後にダメージを適用した攻撃の有効化ID
+	// 攻撃元ごとの処理済み有効化ID. 無視した攻撃のIDも記録する.
 	// (同一スイング中は重なっても1回しかヒットさせないための記録).
 	std::map<const ColliderBase*, std::uint32_t> m_ProcessedAttackIds;
 
