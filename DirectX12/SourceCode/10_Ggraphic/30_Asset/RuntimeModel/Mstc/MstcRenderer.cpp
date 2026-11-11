@@ -1,8 +1,7 @@
 ﻿#include "MstcRenderer.h"
 
-#include <algorithm>
+#include <array>
 #include <d3dcompiler.h>
-#include <vector>
 
 #include "d3dx12.h"
 #include "10_Device/DirectX/DirectX12.h"
@@ -34,11 +33,12 @@ void MstcRenderer::BeforDraw()
 // 代替用の白テクスチャを作成する.
 MyComPtr<ID3D12Resource> MstcRenderer::CreateWhiteTexture()
 {
-	constexpr size_t tex_size = 4;
+	constexpr UINT TEXTURE_SIZE{ 4 };
+	constexpr UINT ROW_PITCH{ TEXTURE_SIZE * 4 };
 
 	// リソースの設定.
 	const auto resource_desc = CD3DX12_RESOURCE_DESC::Tex2D(
-		DXGI_FORMAT_R8G8B8A8_UNORM, static_cast<UINT>(tex_size), static_cast<UINT>(tex_size));
+		DXGI_FORMAT_R8G8B8A8_UNORM, TEXTURE_SIZE, TEXTURE_SIZE);
 
 	// ヒープの設定(CPUから読み書き可能なメモリ領域).
 	const auto heap_prop = CD3DX12_HEAP_PROPERTIES(
@@ -52,15 +52,15 @@ MyComPtr<ID3D12Resource> MstcRenderer::CreateWhiteTexture()
 		D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, nullptr,
 		IID_PPV_ARGS(buffer.ReleaseAndGetAddressOf()));
 
-	std::vector<unsigned char> data(tex_size * tex_size * 4);
-	std::fill(data.begin(), data.end(), static_cast<unsigned char>(0xff));
+	std::array<unsigned char, ROW_PITCH * TEXTURE_SIZE> data{};
+	data.fill(0xff);
 
 	MyAssert::IsFailed(
 		_T("MstcRenderer: テクスチャリソースを白で塗りつぶし"),
 		&ID3D12Resource::WriteToSubresource, buffer.Get(),
 		0, nullptr,
 		static_cast<void*>(data.data()),
-		static_cast<UINT>(tex_size) * 4,
+		ROW_PITCH,
 		static_cast<UINT>(data.size()));
 
 	return buffer;

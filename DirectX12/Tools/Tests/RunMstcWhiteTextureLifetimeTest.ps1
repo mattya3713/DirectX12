@@ -10,7 +10,7 @@ if ($shaderBegin -lt 0 -or $shaderEnd -le $shaderBegin) { throw 'Shader compile 
 $comPtr = (Join-Path $project 'SourceCode\99_Utility\ComPtr\ComPtr.h').Replace('\', '/')
 $prefix = @'
 #include <algorithm>
-#include <vector>
+#include <array>
 #include <stdexcept>
 #include <cstddef>
 #include <string>
@@ -48,7 +48,12 @@ struct ID3D12Resource {
     ID3D12Resource() { ++live; }
     void AddRef() { ++refs; }
     void Release() { if (--refs == 0) { --live; delete this; } }
-    HRESULT WriteToSubresource(int, void*, void*, UINT, UINT) { return failWrite ? -1 : 0; }
+    HRESULT WriteToSubresource(int, void*, const void* data, UINT rowPitch, UINT depthPitch) {
+        if (rowPitch != 16 || depthPitch != 64) return -1;
+        const auto* bytes = static_cast<const unsigned char*>(data);
+        if (!std::all_of(bytes, bytes + depthPitch, [](unsigned char value) { return value == 0xff; })) return -1;
+        return failWrite ? -1 : 0;
+    }
 };
 struct ID3D12Device {
     HRESULT CreateCommittedResource(const CD3DX12_HEAP_PROPERTIES*, int, const CD3DX12_RESOURCE_DESC*, int, void*, ID3D12Resource** out) {
