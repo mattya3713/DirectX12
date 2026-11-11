@@ -192,7 +192,63 @@ namespace {
 
 }
 
-MainScene::MainScene() = default;
+// 初期化.
+MainScene::MainScene()
+	: m_spMmdlRenderer                {}
+#if _DEBUG
+	, m_EnemySpawnPlanned             { 0 }
+	, m_EnemySpawnedCount             { 0 }
+	, m_EnemyNewAllocCount            { 0 }
+#endif
+	, m_IsUltReadySnapshotAvailable   { false }
+	, m_IsUltReadyPreviousFrame       { false }
+	, m_UltReadyElapsed               { 0.0 }
+	, m_IsUltBurstEnabled             { false }
+	, m_LastDisplayCombo              { 0 }
+	, m_IsComboChanged                { false }
+	, m_AstralStageTime               { 0.0f }
+	, m_AstralStagePulse              { 0.0f }
+	, m_AstralStageLight              { 0.0f }
+#if _DEBUG
+	, m_IsLocomotionOpen              { false }
+	, m_IsColliderDebugVisible        { true }
+	, m_IsRenderingDemosVisible       { false }
+#endif
+	, m_pThirdPersonCamera            { nullptr }
+	, m_pLockOnCamera                 { nullptr }
+	, m_pDebugCamera                  { nullptr }
+	, m_pTitleCamera                  { nullptr }
+	, m_IsTitlePresentation           { false }
+	, m_IsTitlePoseReady              { false }
+	, m_IsTitleHudVisible             { false }
+	, m_TitleHudProgress              { 1.0f }
+	, m_TitleComboAlpha               { 1.0f }
+	, m_IsGameOver                    { false }
+	, m_IsPlayerWinner                { false }
+	, m_IsRetryPending                { false }
+	, m_IsRetrySceneQueued            { false }
+	, m_IsTitleSceneQueued            { false }
+	, m_ResultElapsed                 { 0.0 }
+	, m_FinisherPhase                 { FinisherPhase::None }
+	, m_IsFinisherAnimationFallback   { false }
+	, m_FinisherFallbackClipEnd       { 0.0f }
+	, m_IsBuiltinFinisher             { false }
+	, m_NextFinisherShakeIndex        { -1 }
+	, m_NextFinisherEffectIndex       { 0 }
+	, m_FinisherBurstTimes            {}
+	, m_FinisherBurstCount            { 0 }
+	, m_FinisherFinalSlashTime        { 0.0f }
+	, m_IsFinisherFinalPose           { false }
+	, m_IsFinisherSlashEnabled        { true }
+	, m_FinisherEffectCenter          { 0.0f, 0.0f, 0.0f }
+	, m_IsFinisherBossReactionEnabled { true }
+	, m_FinisherBossReactionStage     { 0 }
+	, m_BuiltinFinisherEndTime        { 0.0f }
+#if _DEBUG
+	, m_LayoutPreset                  { LayoutPreset::Default }
+#endif
+{
+}
 
 MainScene::~MainScene()
 {
@@ -257,7 +313,7 @@ void MainScene::Initialize()
 void MainScene::Create()
 {
 	m_IsGameOver = false;
-	m_WinnerIsPlayer = false;
+	m_IsPlayerWinner = false;
 	m_IsRetryPending = false;
 	m_IsRetrySceneQueued = false;
 	m_IsTitleSceneQueued = false;
@@ -286,10 +342,10 @@ void MainScene::Create()
 	}
 
 	try {
-		m_pMmdlRenderer = std::make_shared<MmdlRenderer>(*p_dx12);
+		m_spMmdlRenderer = std::make_shared<MmdlRenderer>(*p_dx12);
 		m_upSpriteRenderer = std::make_unique<SpriteRenderer>(*p_dx12);
 		m_upTextRenderer = std::make_unique<TextRenderer>(*m_upSpriteRenderer);
-		m_pMstcRenderer = std::make_shared<MstcRenderer>(*p_dx12);
+		m_spMstcRenderer = std::make_shared<MstcRenderer>(*p_dx12);
 		for (const char* path : kLegacyComboTexturePaths) {
 			MyComPtr<ID3D12Resource> texture = p_dx12->GetTextureByPath(path);
 		}
@@ -312,8 +368,8 @@ void MainScene::Create()
 	if (!m_upUILayoutRuntime->LoadFromJson("Data/Json/UI/layout.json")) {
 		m_upUILayoutRuntime->LoadDefaultLayout();
 	}
-	m_HasUltReadySnapshot = false;
-	m_WasUltReady = false;
+	m_IsUltReadySnapshotAvailable = false;
+	m_IsUltReadyPreviousFrame = false;
 	m_UltReadyElapsed = 0.0;
 	m_IsUltBurstEnabled = false;
 
@@ -332,7 +388,7 @@ void MainScene::Create()
 		boss_transform.Position = { 0.0f, 0.0f, 8.0f };
 		boss_transform.Scale = { 2.625f, 2.625f, 2.625f };
 		m_upBoss->SetTransform(boss_transform);
-		m_upBoss->PrepareSnowballs(*m_pMmdlRenderer);
+		m_upBoss->PrepareSnowballs(*m_spMmdlRenderer);
 
 		// モデルは非同期ロード(Updateは継続. CPUパース完了後にメインスレッドでGPU接続).
 		m_upAsyncModels = std::make_unique<AsyncModelLoader>();
@@ -685,7 +741,7 @@ bool MainScene::UpdateBattleResult(DirectX12* pDx12)
 		const bool is_boss_alive = m_upBoss->GetHealth().IsAlive();
 		if (!is_player_alive || !is_boss_alive) {
 			m_IsGameOver = true;
-			m_WinnerIsPlayer = is_player_alive;
+			m_IsPlayerWinner = is_player_alive;
 			m_upBoss->CancelSnowballs();
 			m_upPlayer->ClearJustDodgeAfterimages();
 			m_upPlayer->ClearJustDodgeCounterEffect();
@@ -714,7 +770,7 @@ bool MainScene::UpdateBattleResult(DirectX12* pDx12)
 				}
 			}
 		}
-		if (!m_WinnerIsPlayer && m_FinisherPhase != FinisherPhase::Playing) {
+		if (!m_IsPlayerWinner && m_FinisherPhase != FinisherPhase::Playing) {
 			if (was_game_over && !m_IsRetryPending) {
 				if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>()) {
 					if (p_pad->IsActionDown(VirtualPad::eGameAction::Cancel)) {
@@ -847,7 +903,7 @@ void MainScene::AttachReadyModels()
 			if (!request || request->GetState() != eModelLoadState::CpuParsed) { return; }
 			Profiler::TraceScope trace_attach{ Stage };
 
-			std::shared_ptr<MMdlMesh> mesh = std::make_shared<MMdlMesh>(request->GetResource(), *m_pMmdlRenderer);
+			std::shared_ptr<MMdlMesh> mesh = std::make_shared<MMdlMesh>(request->GetResource(), *m_spMmdlRenderer);
 			if (&owner == m_upPlayer.get()) {
 				if (MmdlActor* p_actor = mesh->GetActor()) { p_actor->PrepareAfterimages(); }
 			}
@@ -909,19 +965,19 @@ void MainScene::UpdateCombatHud(bool IsPaused)
 			(p_hud_dx12 && p_hud_dx12->IsRewindActive());
 		if (!valid_ult || suppress_sparkle) {
 			// 表示復帰を満タン到達として扱わない.
-			m_HasUltReadySnapshot = false;
-			m_WasUltReady = false;
+			m_IsUltReadySnapshotAvailable = false;
+			m_IsUltReadyPreviousFrame = false;
 			m_UltReadyElapsed = 0.0;
 			m_IsUltBurstEnabled = false;
 		}
-		else if (!m_HasUltReadySnapshot || !ready) {
-			m_HasUltReadySnapshot = true;
-			m_WasUltReady = ready;
+		else if (!m_IsUltReadySnapshotAvailable || !ready) {
+			m_IsUltReadySnapshotAvailable = true;
+			m_IsUltReadyPreviousFrame = ready;
 			m_UltReadyElapsed = 0.0;
 			m_IsUltBurstEnabled = false;
 		}
-		else if (!m_WasUltReady) {
-			m_WasUltReady = true;
+		else if (!m_IsUltReadyPreviousFrame) {
+			m_IsUltReadyPreviousFrame = true;
 			m_UltReadyElapsed = 0.0;
 			m_IsUltBurstEnabled = true;
 		}
@@ -932,8 +988,8 @@ void MainScene::UpdateCombatHud(bool IsPaused)
 		}
 	}
 	else {
-		m_HasUltReadySnapshot = false;
-		m_WasUltReady = false;
+		m_IsUltReadySnapshotAvailable = false;
+		m_IsUltReadyPreviousFrame = false;
 		m_UltReadyElapsed = 0.0;
 		m_IsUltBurstEnabled = false;
 	}
@@ -1232,7 +1288,7 @@ void MainScene::UpdateDebugTools()
 	const bool is_rewind_playing = p_dx12_for_result && p_dx12_for_result->IsRewindActive();
 	if (m_IsGameOver && !is_rewind_playing && m_FinisherPhase != FinisherPhase::Playing) {
 		ImGui::Begin("Game Result", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-		ImGui::TextUnformatted(m_WinnerIsPlayer ? "WIN" : "LOSE");
+		ImGui::TextUnformatted(m_IsPlayerWinner ? "WIN" : "LOSE");
 		ImGui::End();
 	}
 
@@ -1556,7 +1612,7 @@ void MainScene::BeginFinisherSequence()
 	m_FinisherBurstCount = 0;
 	for (float& burst_time : m_FinisherBurstTimes) { burst_time = 0.0f; }
 	m_FinisherEffectCenter = { 0.0f, 0.0f, 0.0f };
-	m_FinisherAnimationFallback = false;
+	m_IsFinisherAnimationFallback = false;
 	m_FinisherFallbackClipEnd = 0.0f;
 	m_FinisherBossReactionStage = 0;
 	m_BuiltinFinisherEndTime = 0.0f;
@@ -1564,7 +1620,7 @@ void MainScene::BeginFinisherSequence()
 	m_IsFinisherFinalPose = false;
 
 	m_FinisherPhase  = FinisherPhase::Playing;
-	m_WinnerIsPlayer = true;
+	m_IsPlayerWinner = true;
 	m_IsGameOver     = true; // 既存ガードでPlayer/Boss/パーティクルの通常更新を停止させる.
 
 	// 演出中は戦闘判定を落とす(Stateは変えず、コライダーだけ無効化する).
@@ -1615,7 +1671,7 @@ void MainScene::BeginFinisherSequence()
 			std::isfinite(playback_speed) && playback_speed > 0.0f &&
 			current_seconds < clip_end_seconds) {
 			m_upPlayer->SetAnimationLooping(false);
-			m_FinisherAnimationFallback = true;
+			m_IsFinisherAnimationFallback = true;
 			m_FinisherFallbackClipEnd = clip_end_seconds;
 			return;
 		}
@@ -1660,7 +1716,7 @@ void MainScene::NotifyFinisherCutsceneFinished()
 
 	// 完了: 以降は既存のWIN表示(Game Result)等の後続処理へ流れる.
 	m_FinisherPhase = FinisherPhase::Completed;
-	m_FinisherAnimationFallback = false;
+	m_IsFinisherAnimationFallback = false;
 	m_FinisherFallbackClipEnd = 0.0f;
 }
 
@@ -1749,7 +1805,7 @@ void MainScene::TickFinisherVisuals()
 	if (m_upPlayer) { m_upPlayer->MeshObject::Update(); }
 	if (m_upBoss) { m_upBoss->MeshObject::Update(); }
 
-	if (!m_FinisherAnimationFallback || m_FinisherPhase != FinisherPhase::Playing) { return; }
+	if (!m_IsFinisherAnimationFallback || m_FinisherPhase != FinisherPhase::Playing) { return; }
 
 	// 実際のクリップ終端に達したら完了へ(ループさせないので終端で止まる).
 	if (!m_upPlayer) { NotifyFinisherCutsceneFinished(); return; }
@@ -1843,7 +1899,7 @@ void MainScene::LoadLevelFromJson(const std::filesystem::path& Path)
 	}
 	m_LevelPrimitiveInstances.clear();
 
-	if (!m_pMstcRenderer) { return; }
+	if (!m_spMstcRenderer) { return; }
 
 	const LevelDesc level = LevelEditor::LoadLevelJson(Path);
 	if (Path.filename() == kAstralStageLevelFile && !m_upAstralStageRenderer) {
@@ -1857,7 +1913,7 @@ void MainScene::LoadLevelFromJson(const std::filesystem::path& Path)
 	{
 		try {
 			auto actor = std::make_unique<MstcActor>(
-				std::filesystem::path(kMstcDirectory) / object.MstcFile, *m_pMstcRenderer);
+				std::filesystem::path(kMstcDirectory) / object.MstcFile, *m_spMstcRenderer);
 			actor->SetWorldMatrix(ComposeLevelObjectWorld(object.Position, object.RotationDeg, object.Scale));
 			m_LevelActors.push_back(std::move(actor));
 		}
@@ -1912,7 +1968,7 @@ void MainScene::LoadLevelFromJson(const std::filesystem::path& Path)
 	}
 	m_pEnemies.clear();
 
-	if (!level.EnemySpawns.empty() && m_pMmdlRenderer) {
+	if (!level.EnemySpawns.empty() && m_spMmdlRenderer) {
 		SpawnEnemiesFromLevel(level);
 	}
 
@@ -1973,7 +2029,7 @@ void MainScene::SpawnEnemiesFromLevel(const LevelDesc& Level)
 			try {
 				// ModelIdは未整備(ResourceCatalog将来導入)のため暫定で全敵にCubeを割当てる.
 				p_enemy->AttachMesh(std::make_shared<MMdlMesh>(
-					std::filesystem::path{"Data/Model/mmdl/mskin/Cube.mskn"}, *m_pMmdlRenderer));
+					std::filesystem::path{"Data/Model/mmdl/mskin/Cube.mskn"}, *m_spMmdlRenderer));
 			}
 			catch (const std::runtime_error& Msg) {
 				if (DebugLog* p_debug_log = ServiceLocator::Get<DebugLog>()) {
@@ -2063,7 +2119,7 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 	if (!p_dx12) { return; }
 
 	// シャドウ深度パス(光源視点でPlayer/Bossをシャドウマップへ描く. メインパスの前に実施する).
-	m_pMmdlRenderer->BeginShadowPass();
+	m_spMmdlRenderer->BeginShadowPass();
 
 	if (m_upPlayer) {
 		m_upPlayer->Draw();
@@ -2078,9 +2134,9 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 	}
 
 	// シャドウマップをSRV状態へ遷移させ、メインパスのレンダーターゲットを復帰させる.
-	m_pMmdlRenderer->EndShadowPass();
+	m_spMmdlRenderer->EndShadowPass();
 
-	m_pMmdlRenderer->BindMainPipeline();
+	m_spMmdlRenderer->BindMainPipeline();
 	p_dx12->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// 2パス目は外側のGPU:SceneViewで計測するため、内側の同名マーカーは1パス目だけ積む(同名だと計測スロットが上書きされる).
@@ -2124,7 +2180,7 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 			[this, p_dx12]() // スロット0: Player.
 			{
 				if (!p_dx12->BeginParallelRecording(0)) { return; }
-				m_pMmdlRenderer->BindMainPipeline();   // PSO/RSはリストごとに独立しているためワーカー側でも設定する.
+				m_spMmdlRenderer->BindMainPipeline();   // PSO/RSはリストごとに独立しているためワーカー側でも設定する.
 				p_dx12->RestoreMainRenderTargets();  // OM/ビューポートも同様(深度クリアは前半リストで済んでいるため行わない).
 				if (m_upPlayer) { m_upPlayer->Draw(); }
 				p_dx12->EndParallelRecording();
@@ -2132,7 +2188,7 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 			[this, p_dx12]() // スロット1: Boss.
 			{
 				if (!p_dx12->BeginParallelRecording(1)) { return; }
-				m_pMmdlRenderer->BindMainPipeline();
+				m_spMmdlRenderer->BindMainPipeline();
 				p_dx12->RestoreMainRenderTargets();
 				if (m_upBoss) { m_upBoss->Draw(); }
 				p_dx12->EndParallelRecording();
@@ -2209,11 +2265,11 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 		p_dx12->RestoreMainRenderTargets();
 		m_upAstralStageRenderer->Draw(stage);
 	}
-	if (!m_LevelActors.empty() && m_pMstcRenderer) {
+	if (!m_LevelActors.empty() && m_spMstcRenderer) {
 		if (UseParallelRecording) {
 			Profiler::Instance().GpuBegin("GPU:StaticLevel");
 		}
-		m_pMstcRenderer->BeforDraw();
+		m_spMstcRenderer->BeforDraw();
 		p_dx12->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		for (const std::unique_ptr<MstcActor>& actor : m_LevelActors) {
 			actor->Draw();
@@ -2248,7 +2304,7 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 
 	// 深度を書かない残像は、床の描画が終わってから重ねる.
 	if (m_upPlayer) {
-		m_pMmdlRenderer->BindMainPipeline();
+		m_spMmdlRenderer->BindMainPipeline();
 		p_dx12->RestoreMainRenderTargets();
 		m_upPlayer->DrawJustDodgeAfterimages();
 	}
@@ -2361,7 +2417,7 @@ void MainScene::DrawCombatHud(DirectX12& Dx12)
 					m_upSpriteRenderer->DrawSprite2D(texture.Get(), x + 324.0f * scale, y,
 						180.0f * scale, 30.0f * scale, { 0.04f, 0.05f, 0.08f, 0.95f });
 				}
-				if (ready && m_HasUltReadySnapshot && m_WasUltReady && !m_IsGameOver && !Dx12.IsRewindActive()) {
+				if (ready && m_IsUltReadySnapshotAvailable && m_IsUltReadyPreviousFrame && !m_IsGameOver && !Dx12.IsRewindActive()) {
 					MyComPtr<ID3D12Resource> sparkle_texture = Dx12.GetTextureByPath(kLegacyUltSparkleTexturePath);
 					if (sparkle_texture) {
 						if (m_IsUltBurstEnabled && m_UltReadyElapsed > 0.0 && m_UltReadyElapsed < 1.0) {
@@ -2473,7 +2529,7 @@ void MainScene::DrawComboHud(DirectX12& Dx12)
 
 void MainScene::DrawResultOverlay(DirectX12& Dx12)
 {
-	const bool show_defeat = m_IsGameOver && !m_WinnerIsPlayer && m_FinisherPhase != FinisherPhase::Playing &&
+	const bool show_defeat = m_IsGameOver && !m_IsPlayerWinner && m_FinisherPhase != FinisherPhase::Playing &&
 		!m_IsRetryPending && !m_IsRetrySceneQueued;
 	if (!m_upSpriteRenderer || (!show_defeat && !IsVictoryResultVisible())) { return; }
 
@@ -2482,7 +2538,7 @@ void MainScene::DrawResultOverlay(DirectX12& Dx12)
 	const float fit = (std::min)(canvas_width / 1280.0f, canvas_height / 720.0f);
 	if (!std::isfinite(fit) || fit <= 0.0f) { return; }
 
-	const bool is_victory = m_WinnerIsPlayer;
+	const bool is_victory = m_IsPlayerWinner;
 	const size_t label_index = is_victory ? 6 : 4;
 	const float selection_y = is_victory ? 510.0f : 430.0f;
 	const float origin_x = (canvas_width - 1280.0f * fit) * 0.5f;
