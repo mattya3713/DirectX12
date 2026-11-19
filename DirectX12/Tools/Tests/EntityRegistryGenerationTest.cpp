@@ -5,7 +5,7 @@
 #include "EntityRegistry.h"
 
 // 検証用コピーでは世代を8ビット、無効Indexを3に縮める.
-static_assert(ECS::kInvalidIndex == 3);
+static_assert(ECS::INVALID_INDEX == 3);
 static_assert(sizeof(ECS::Entity{}.Generation) == 1);
 
 int main()

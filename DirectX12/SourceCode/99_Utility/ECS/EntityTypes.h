@@ -4,8 +4,8 @@
 
 namespace ECS {
 
-	constexpr std::uint32_t kInvalidIndex      = 0xFFFFFFFF;
-	constexpr std::uint32_t kFirstGeneration   = 1;
+	constexpr std::uint32_t INVALID_INDEX      = 0xFFFFFFFF;
+	constexpr std::uint32_t FIRST_GENERATION   = 1;
 
 	/**********************************************************************************
 	* @author    : mattya3713.
@@ -14,10 +14,10 @@ namespace ECS {
 	**********************************************************************************/
 	struct Entity final
 	{
-		std::uint32_t Index      = kInvalidIndex; // 登録位置.
+		std::uint32_t Index      = INVALID_INDEX; // 登録位置.
 		std::uint32_t Generation = 0;             // 再利用時に更新する世代.
 
-		bool IsValid() const noexcept { return Index != kInvalidIndex && Generation != 0; }
+		bool IsValid() const noexcept { return Index != INVALID_INDEX && Generation != 0; }
 	};
 
 	/**********************************************************

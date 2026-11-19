@@ -92,10 +92,10 @@ void DebugBridgeServer::Pump()
 		batch.swap(m_RequestQueue);
 	}
 
-	constexpr size_t kMaxBatchPerFrame = 16; // 溢れた要求は次フレームへ持ち越し.
+	constexpr size_t MAX_BATCH_PER_FRAME = 16; // 溢れた要求は次フレームへ持ち越し.
 	size_t processed{ 0 };
 
-	while (!batch.empty() && processed < kMaxBatchPerFrame)
+	while (!batch.empty() && processed < MAX_BATCH_PER_FRAME)
 	{
 		const PendingRequest request{ std::move(batch.front()) };
 		batch.pop_front();

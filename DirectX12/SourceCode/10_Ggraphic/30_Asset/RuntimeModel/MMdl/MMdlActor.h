@@ -330,12 +330,12 @@ private:
 	// CPU/GPUのフレームパイプライニング競合(前フレームの描画がまだ読んでいる最中に
 	// 次フレームの値で上書きしてしまう)を避ける. 値はDirectX12::FrameBufferCountと合わせること
 	// (他クラスもSpriteRenderer等と同様、シンボルではなく直値2で持つのがこのプロジェクトの慣例).
-	static constexpr UINT kFrameBufferCount = 2;
-	static constexpr UINT kSceneDescriptorCount = kFrameBufferCount * 2;
-	static constexpr UINT kMaterialDescriptorCount = 4;   // 材質CBVと3種類のテクスチャSRV.
-	static constexpr UINT kAfterimageDescriptorCount = 2; // 残像の変換CBVとボーンSRV.
-	static constexpr UINT kAfterimageCount = 12;
-	static constexpr UINT kJustDodgeAfterimageCount = 4;
+	static constexpr UINT FRAME_BUFFER_COUNT = 2;
+	static constexpr UINT SCENE_DESCRIPTOR_COUNT = FRAME_BUFFER_COUNT * 2;
+	static constexpr UINT MATERIAL_DESCRIPTOR_COUNT = 4;   // 材質CBVと3種類のテクスチャSRV.
+	static constexpr UINT AFTERIMAGE_DESCRIPTOR_COUNT = 2; // 残像の変換CBVとボーンSRV.
+	static constexpr UINT AFTERIMAGE_COUNT = 12;
+	static constexpr UINT JUST_DODGE_AFTERIMAGE_COUNT = 4;
 	struct AfterimageCell
 	{
 		DirectX::XMMATRIX World;             // 採取時のワールド行列.
@@ -343,12 +343,12 @@ private:
 		unsigned int      Serial;            // 残像の採取順.
 		std::vector<DirectX::XMMATRIX> Palette; // 採取時のボーン行列.
 
-		MyComPtr<ID3D12Resource> TransformBuffer[kFrameBufferCount];
-		MyComPtr<ID3D12Resource> BoneBuffer[kFrameBufferCount];
+		MyComPtr<ID3D12Resource> TransformBuffer[FRAME_BUFFER_COUNT];
+		MyComPtr<ID3D12Resource> BoneBuffer[FRAME_BUFFER_COUNT];
 
 		// バッファを所有する配列と同じフレーム番号で参照する.
-		PMX::TransformConstantBuffer* MappedTransform[kFrameBufferCount];
-		DirectX::XMMATRIX*            MappedBones[kFrameBufferCount];
+		PMX::TransformConstantBuffer* MappedTransform[FRAME_BUFFER_COUNT];
+		DirectX::XMMATRIX*            MappedBones[FRAME_BUFFER_COUNT];
 
 		AfterimageCell() noexcept
 			: World           { DirectX::XMMatrixIdentity() }
@@ -361,7 +361,7 @@ private:
 			, MappedBones     {}
 		{}
 	};
-	std::array<AfterimageCell, kAfterimageCount> m_Afterimages;
+	std::array<AfterimageCell, AFTERIMAGE_COUNT> m_Afterimages;
 	std::vector<DirectX::XMMATRIX> m_AfterimageCurrentPalette;
 	bool m_IsAfterimagePreparationAttempted;
 	bool m_IsAfterimagePrepared;
@@ -377,11 +377,11 @@ private:
 
 	DirectX::XMMATRIX             m_WorldMatrix; // 最後にSetWorldMatrix()された値(毎フレーム今回のスロットへ書き戻す).
 	float m_Opacity;
-	MyComPtr<ID3D12Resource>      m_cpTransformConstantBuffers[kFrameBufferCount];
-	PMX::TransformConstantBuffer* m_pMappedTransformCB[kFrameBufferCount];
+	MyComPtr<ID3D12Resource>      m_cpTransformConstantBuffers[FRAME_BUFFER_COUNT];
+	PMX::TransformConstantBuffer* m_pMappedTransformCB[FRAME_BUFFER_COUNT];
 
-	MyComPtr<ID3D12Resource>  m_cpBoneTransformBuffers[kFrameBufferCount]; // StructuredBuffer<float4x4>(t3). ボーン数ぶん.
-	DirectX::XMMATRIX*        m_pMappedBoneTransforms[kFrameBufferCount];
+	MyComPtr<ID3D12Resource>  m_cpBoneTransformBuffers[FRAME_BUFFER_COUNT]; // StructuredBuffer<float4x4>(t3). ボーン数ぶん.
+	DirectX::XMMATRIX*        m_pMappedBoneTransforms[FRAME_BUFFER_COUNT];
 
 	MyComPtr<ID3D12DescriptorHeap> m_cpCbvSrvUavHeap;
 	UINT m_CbvSrvUavDescriptorSize;
@@ -513,7 +513,7 @@ private:
 	bool m_IsMotionVelocityAvailable;
 
 	// クロスフェード用(PlayAnimation切替時に前ポーズへ線形補間で滑らかにつなぐ).
-	static constexpr float kBlendDuration = 0.2f;                       // ブレンド時間(秒).
+	static constexpr float BLEND_DURATION = 0.2f;                       // ブレンド時間(秒).
 	std::vector<DirectX::XMMATRIX> m_BlendSourceLocals;                 // ブレンド開始時の各ボーンのローカル変換.
 	std::vector<DirectX::XMMATRIX> m_LastLocalTransforms;               // 前フレームの各ボーンのローカル変換(スナップショット取得用).
 	bool  m_IsBlending;                                       // ブレンド中か.
@@ -534,7 +534,7 @@ private:
 	bool m_IsRunEntryEffectorCompare;
 #if _DEBUG
 	// 比較用の速度は半減期で減衰させる(短くすると外挿がすぐ消える).
-	static constexpr float kDeadBlendHalfLife = 0.05f;                   // 速度半減期(秒).
+	static constexpr float DEAD_BLEND_HALF_LIFE = 0.05f;                   // 速度半減期(秒).
 	bool m_IsDeadBlendingEnabled;                                 // 右Actorの比較用フラグ.
 	bool m_IsDeadBlendDiagnosticsEnabled;
 	bool m_IsDeadBlendingActive;                                  // 減衰外挿で混ぜている最中か.
@@ -553,9 +553,9 @@ private:
 	void ResetDeadBlendingHistory() noexcept;
 #endif
 	// 停止ブレンドとは別に、踏み替えが終わるまで保持する.
-	static constexpr float kStopPlantHoldTime = 1.0f / 15.0f;
-	static constexpr float kStopPlantStepTime = 1.0f / 5.0f;
-	static constexpr float kStopPlantTotalTime = kStopPlantHoldTime + kStopPlantStepTime;
+	static constexpr float STOP_PLANT_HOLD_TIME = 1.0f / 15.0f;
+	static constexpr float STOP_PLANT_STEP_TIME = 1.0f / 5.0f;
+	static constexpr float STOP_PLANT_TOTAL_TIME = STOP_PLANT_HOLD_TIME + STOP_PLANT_STEP_TIME;
 	bool m_IsStopPlantActive;
 	int m_StopPlantSide;
 	float m_StopPlantElapsed;
@@ -611,7 +611,7 @@ private:
 	DirectX::XMFLOAT3 m_TurnPlantPrevRawToe[2];
 	TurnPlantLeg m_TurnPlantLeg[2];
 	// 停止アイドルの靴底クリアランス比較. 実際に描かれる靴の頂点だけを測る.
-	static constexpr float kStopSoleClearanceMargin = 0.0001f;
+	static constexpr float STOP_SOLE_CLEARANCE_MARGIN = 0.0001f;
 	bool m_IsStopSoleCompareValid;
 	int m_StopSoleUpper[2];
 	int m_StopSoleLower[2];
@@ -647,8 +647,8 @@ private:
 	**********************************************************/
 	void ApplyIdleFootPlant(std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds);
 	// 接地候補が無い停止で、支持足を残したまま二足を順に踏み替える比較.
-	static constexpr float kUnplantedStopStepTime = kStopPlantStepTime;
-	static constexpr float kUnplantedStopTotalTime = 2.0f * kUnplantedStopStepTime;
+	static constexpr float UNPLANTED_STOP_STEP_TIME = STOP_PLANT_STEP_TIME;
+	static constexpr float UNPLANTED_STOP_TOTAL_TIME = 2.0f * UNPLANTED_STOP_STEP_TIME;
 	struct UnplantedStopLeg
 	{
 		DirectX::XMMATRIX StartAnkleModel;

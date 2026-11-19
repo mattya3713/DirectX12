@@ -21,22 +21,22 @@
 
 namespace FinisherChoreography
 {
-	inline constexpr int   kRushStrikeCount   = 10;
-	inline constexpr int   kBurstCount        = 11;
-	inline constexpr float kFinalHoldSeconds  = 2.0f;
-	inline constexpr float kFinalCameraDelaySeconds = 0.20f;
-	inline constexpr float kFirstStrikeSeconds = 0.12f;
-	inline constexpr float kStrikeIntervalSeconds = 0.14f;
-	inline constexpr float kArrivalHoldSeconds = 0.025f;
-	inline constexpr float kFinalSlashDelaySeconds = 0.30f;
-	inline constexpr float kFinalSlashTime = kFirstStrikeSeconds + (kRushStrikeCount - 1) * kStrikeIntervalSeconds + kFinalSlashDelaySeconds;
-	inline constexpr float kPi                = 3.14159265358979f;
-	inline constexpr float kTwoPi             = 6.28318530717959f;
-	inline constexpr float kFovYDegrees        = 55.0f;
-	inline constexpr float kFovYRadians       = kFovYDegrees * kPi / 180.0f;
+	inline constexpr int   RUSH_STRIKE_COUNT   = 10;
+	inline constexpr int   BURST_COUNT        = 11;
+	inline constexpr float FINAL_HOLD_SECONDS  = 2.0f;
+	inline constexpr float FINAL_CAMERA_DELAY_SECONDS = 0.20f;
+	inline constexpr float FIRST_STRIKE_SECONDS = 0.12f;
+	inline constexpr float STRIKE_INTERVAL_SECONDS = 0.14f;
+	inline constexpr float ARRIVAL_HOLD_SECONDS = 0.025f;
+	inline constexpr float FINAL_SLASH_DELAY_SECONDS = 0.30f;
+	inline constexpr float FINAL_SLASH_TIME = FIRST_STRIKE_SECONDS + (RUSH_STRIKE_COUNT - 1) * STRIKE_INTERVAL_SECONDS + FINAL_SLASH_DELAY_SECONDS;
+	inline constexpr float PI                = 3.14159265358979f;
+	inline constexpr float TWO_PI             = 6.28318530717959f;
+	inline constexpr float FOV_Y_DEGREES        = 55.0f;
+	inline constexpr float FOV_Y_RADIANS       = FOV_Y_DEGREES * PI / 180.0f;
 
-	inline constexpr float kStrikeAngles[kRushStrikeCount] = { 0.0f, 2.1f, -1.4f, 0.9f, -2.6f, 1.5f, -0.6f, 2.8f, -1.9f, 0.35f };
-	inline constexpr float kStrikeHeights[kRushStrikeCount] = { 0.0f, 1.0f, 0.3f, 1.6f, 0.6f, 0.0f, 1.2f, 0.5f, 1.8f, 0.2f };
+	inline constexpr float STRIKE_ANGLES[RUSH_STRIKE_COUNT] = { 0.0f, 2.1f, -1.4f, 0.9f, -2.6f, 1.5f, -0.6f, 2.8f, -1.9f, 0.35f };
+	inline constexpr float STRIKE_HEIGHTS[RUSH_STRIKE_COUNT] = { 0.0f, 1.0f, 0.3f, 1.6f, 0.6f, 0.0f, 1.2f, 0.5f, 1.8f, 0.2f };
 
 	/**********************************************************************************
 	* @author    : mattya3713.
@@ -50,16 +50,16 @@ namespace FinisherChoreography
 		Transform Boss; // ボスの開始姿勢.
 		DirectX::XMFLOAT4 BossSphere{ 0.0f, 0.0f, 0.0f, 0.0f }; // ボスの判定球の中心と半径.
 		float CameraAspect = 16.0f / 9.0f; // カメラの画面比率.
-		float FinalSlashTime = kFinalSlashTime; // 最終斬撃までの時間(秒).
-		int   BurstCount = kBurstCount; // 斬撃回数.
-		float BurstTimes[kBurstCount]{}; // 各斬撃の時刻(秒).
+		float FinalSlashTime = FINAL_SLASH_TIME; // 最終斬撃までの時間(秒).
+		int   BurstCount = BURST_COUNT; // 斬撃回数.
+		float BurstTimes[BURST_COUNT]{}; // 各斬撃の時刻(秒).
 	};
 
-	inline int MakeBurstTimes(float (&OutTimes)[kBurstCount]) noexcept
+	inline int MakeBurstTimes(float (&OutTimes)[BURST_COUNT]) noexcept
 	{
-		for (int i = 0; i < kRushStrikeCount; ++i) { OutTimes[i] = kFirstStrikeSeconds + i * kStrikeIntervalSeconds; }
-		OutTimes[kRushStrikeCount] = kFinalSlashTime;
-		return kBurstCount;
+		for (int i = 0; i < RUSH_STRIKE_COUNT; ++i) { OutTimes[i] = FIRST_STRIKE_SECONDS + i * STRIKE_INTERVAL_SECONDS; }
+		OutTimes[RUSH_STRIKE_COUNT] = FINAL_SLASH_TIME;
+		return BURST_COUNT;
 	}
 
 	inline bool IsFinite(const DirectX::XMFLOAT3& Value) noexcept
@@ -124,15 +124,15 @@ namespace FinisherChoreography
 	**********************************************************/
 	inline float UnwrapYaw(float Reference, float Yaw) noexcept
 	{
-		float delta = std::fmod(Yaw - Reference, kTwoPi);
-		if (delta > kPi) { delta -= kTwoPi; }
-		if (delta < -kPi) { delta += kTwoPi; }
+		float delta = std::fmod(Yaw - Reference, TWO_PI);
+		if (delta > PI) { delta -= TWO_PI; }
+		if (delta < -PI) { delta += TWO_PI; }
 		return Reference + delta;
 	}
 
 	inline float RadiansToDegrees(float Radians) noexcept
 	{
-		return Radians * (180.0f / kPi);
+		return Radians * (180.0f / PI);
 	}
 
 	inline DirectX::XMFLOAT3 LiftAboveGround(const DirectX::XMFLOAT3& Position, float GroundY) noexcept
@@ -221,7 +221,7 @@ namespace FinisherChoreography
 
 		if (!std::isfinite(StrikeYawOffset)) { return false; }
 		if (!std::isfinite(In.FinalSlashTime) || In.FinalSlashTime <= 0.0f) { return false; }
-		const float total_duration = In.FinalSlashTime + kFinalHoldSeconds;
+		const float total_duration = In.FinalSlashTime + FINAL_HOLD_SECONDS;
 		if (!std::isfinite(total_duration) || total_duration <= In.FinalSlashTime) { return false; }
 		if (!IsFinite(In.Player.Position) || !IsFinite(In.Player.Rotation) || !IsFinite(In.Player.Scale)) { return false; }
 		if (!IsFinite(In.Boss.Position) || !IsFinite(In.Boss.Rotation) || !IsFinite(In.Boss.Scale)) { return false; }
@@ -229,7 +229,7 @@ namespace FinisherChoreography
 		if (!std::isfinite(In.CameraAspect) || !(In.CameraAspect > 0.0f)) { return false; }
 		if (In.PlayerSphere.w <= 0.0f || In.BossSphere.w <= 0.0f) { return false; }
 		if (!IsUniformPositiveScale(In.Player.Scale)) { return false; }
-		if (In.BurstCount != kBurstCount) { return false; }
+		if (In.BurstCount != BURST_COUNT) { return false; }
 
 		float previous_burst = 0.0f;
 		for (int i = 0; i < In.BurstCount; ++i) {
@@ -274,11 +274,11 @@ namespace FinisherChoreography
 		AddPlayerKey(player_track, 0.0f, player_position, previous_yaw, In.Player.Rotation.y,
 			In.Player, MyEasing::Type::Liner);
 
-		for (int i = 0; i < kRushStrikeCount; ++i) {
-			const float angle = base_yaw + kStrikeAngles[i] + StrikeYawOffset;
+		for (int i = 0; i < RUSH_STRIKE_COUNT; ++i) {
+			const float angle = base_yaw + STRIKE_ANGLES[i] + StrikeYawOffset;
 			const DirectX::XMFLOAT3 direction = DirectionFromYaw(angle);
 			// 瞬間移動先と斬撃位置の高さを揃える.
-			const float strike_height{ std::max(start_ground_y, start_ground_y + player_radius * kStrikeHeights[i]) };
+			const float strike_height{ std::max(start_ground_y, start_ground_y + player_radius * STRIKE_HEIGHTS[i]) };
 			const DirectX::XMFLOAT3 outer_position = {
 				boss_position.x + direction.x * radius,
 				strike_height,
@@ -297,7 +297,7 @@ namespace FinisherChoreography
 			const float strike_yaw = YawFromDirection(inner_to_boss);
 			const float previous_key_time = player_track.Keyframes.back().Time;
 			if (i > 0) {
-				const float teleport_time = previous_key_time + kArrivalHoldSeconds;
+				const float teleport_time = previous_key_time + ARRIVAL_HOLD_SECONDS;
 				if (!(teleport_time > previous_key_time) || !(teleport_time < In.BurstTimes[i])) { return false; }
 				AddPlayerKey(player_track, teleport_time, player_track.Keyframes.back().Position, previous_yaw, previous_yaw,
 					In.Player, MyEasing::Type::Liner);
@@ -315,7 +315,7 @@ namespace FinisherChoreography
 			start_ground_y,
 			boss_position.z - boss_forward.z * (boss_radius + player_radius * 2.5f)
 		};
-		const float final_yaw = In.Boss.Rotation.y + kPi;
+		const float final_yaw = In.Boss.Rotation.y + PI;
 		const float final_arrival = In.FinalSlashTime;
 		if (!std::isfinite(final_arrival) || !(final_arrival > player_track.Keyframes.back().Time)) { return false; }
 
@@ -323,7 +323,7 @@ namespace FinisherChoreography
 			In.Player, MyEasing::Type::Liner);
 		AddPlayerKey(player_track, In.FinalSlashTime, final_position, previous_yaw, final_yaw,
 			In.Player, MyEasing::Type::Liner);
-		AddPlayerKey(player_track, In.FinalSlashTime + kFinalHoldSeconds, final_position, previous_yaw, final_yaw,
+		AddPlayerKey(player_track, In.FinalSlashTime + FINAL_HOLD_SECONDS, final_position, previous_yaw, final_yaw,
 			In.Player, MyEasing::Type::Liner);
 
 		CutSceneTrack camera_track{};
@@ -332,7 +332,7 @@ namespace FinisherChoreography
 
 		const float ground_y = std::min(player_position.y, boss_position.y);
 		const float player_sphere_offset_y = player_center.y - player_position.y;
-		const float half_vertical = kFovYRadians * 0.5f;
+		const float half_vertical = FOV_Y_RADIANS * 0.5f;
 		const float half_horizontal = std::atan(std::tan(half_vertical) * In.CameraAspect);
 		const float half_fov_sine = std::sin(std::min(half_vertical, half_horizontal));
 		if (!std::isfinite(half_fov_sine) || !(half_fov_sine > 0.0f)) { return false; }
@@ -438,20 +438,20 @@ namespace FinisherChoreography
 		};
 		for (int key = 0; static_cast<float>(key) / 30.0f < In.FinalSlashTime; ++key) { add_arc_key(static_cast<float>(key) / 30.0f); }
 		add_arc_key(In.FinalSlashTime);
-		const float final_camera_time = final_arrival + kFinalCameraDelaySeconds;
+		const float final_camera_time = final_arrival + FINAL_CAMERA_DELAY_SECONDS;
 		add_arc_key(final_camera_time);
 
 		// 決めの振り上げで剣先が判定球の外へ出るため、上側に余白を取る.
-		constexpr float kHeroVisualHeightScale = 1.65f;
+		constexpr float HERO_VISUAL_HEIGHT_SCALE = 1.65f;
 		const float body_radius = std::max(player_radius, 0.35f);
 		const DirectX::XMFLOAT3 hero_center = {
 			final_position.x,
-			final_position.y + player_sphere_offset_y + body_radius * (kHeroVisualHeightScale - 1.0f),
+			final_position.y + player_sphere_offset_y + body_radius * (HERO_VISUAL_HEIGHT_SCALE - 1.0f),
 			final_position.z
 		};
 		const DirectX::XMFLOAT3 hero_facing = DirectionFromYaw(final_yaw);
 		const DirectX::XMFLOAT3 hero_right = { hero_facing.z, 0.0f, -hero_facing.x };
-		const float hero_radius = body_radius * kHeroVisualHeightScale;
+		const float hero_radius = body_radius * HERO_VISUAL_HEIGHT_SCALE;
 		const float hero_distance = hero_radius / half_fov_sine * 1.18f;
 		DirectX::XMFLOAT3 hero_position = Add(hero_center,
 			Add(Multiply(hero_facing, hero_distance * 0.92f), Multiply(hero_right, hero_distance * 0.32f)));
@@ -461,7 +461,7 @@ namespace FinisherChoreography
 		const float hero_camera_time = final_camera_time;
 		// 同時刻のキーはカット. 決め姿への移動でBossの中を通さない.
 		AddCameraKey(camera_track, hero_camera_time, hero_position, hero_center, MyEasing::Type::Liner);
-		AddCameraKey(camera_track, In.FinalSlashTime + kFinalHoldSeconds, hero_position, hero_center, MyEasing::Type::Liner);
+		AddCameraKey(camera_track, In.FinalSlashTime + FINAL_HOLD_SECONDS, hero_position, hero_center, MyEasing::Type::Liner);
 
 		OutEvent.Name = "BuiltinFinisher";
 		OutEvent.TotalDuration = total_duration;
@@ -474,7 +474,7 @@ namespace FinisherChoreography
 			CutSceneTrack sound_track{};
 			sound_track.Type = eCutSceneTrackType::Sound;
 			sound_track.Name = "BuiltinFinisher_Sound_" + std::to_string(i + 1);
-			sound_track.SoundName = (i < kRushStrikeCount) ? "se_finisher_legacy_hit" : "se_finisher_legacy_final";
+			sound_track.SoundName = (i < RUSH_STRIKE_COUNT) ? "se_finisher_legacy_hit" : "se_finisher_legacy_final";
 			sound_track.IsLoopSound = false;
 
 			CutSceneKeyframe sound_key{};
@@ -812,15 +812,15 @@ namespace FinisherChoreography
 		if (is_path_clear(*baseline_track)) { return true; }
 
 		// 候補は固定順. 全周を回り切れないため、これ以上は探索しない.
-		constexpr float kCandidateOffsetsDegrees[] = {
+		constexpr float CANDIDATE_OFFSETS_DEGREES[] = {
 			30.0f, -30.0f, 60.0f, -60.0f, 90.0f, -90.0f,
 			120.0f, -120.0f, 150.0f, -150.0f, 180.0f
 		};
-		constexpr float kDegreesToRadians = kPi / 180.0f;
+		constexpr float DEGREES_TO_RADIANS = PI / 180.0f;
 
 		CutSceneEvent candidate{};
-		for (const float offset_degrees : kCandidateOffsetsDegrees) {
-			if (!Build(In, candidate, offset_degrees * kDegreesToRadians)) { continue; }
+		for (const float offset_degrees : CANDIDATE_OFFSETS_DEGREES) {
+			if (!Build(In, candidate, offset_degrees * DEGREES_TO_RADIANS)) { continue; }
 
 			const CutSceneTrack* candidate_track = find_player_track(candidate);
 			if (!candidate_track || !is_path_clear(*candidate_track)) { continue; }

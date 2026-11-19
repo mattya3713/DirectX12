@@ -288,7 +288,7 @@ PresentWaitTrace& GetPresentWaitTrace() {
 // 描画スレッド専用. 登録API/イベント待機/CPU復帰遅延の内訳を整数だけで残す.
 class FenceWaitDetailTrace final {
 public:
-	static constexpr unsigned long long kRowLimit = 12000;
+	static constexpr unsigned long long ROW_LIMIT = 12000;
 
 	FenceWaitDetailTrace() noexcept
 		: m_File{ INVALID_HANDLE_VALUE }
@@ -355,7 +355,7 @@ public:
 		unsigned long long wait_calls, long long wait_result, long long register_hr) noexcept {
 		try {
 			if (!m_Enabled) { return; }
-			if (m_RowCount >= kRowLimit) { Close(); return; }
+			if (m_RowCount >= ROW_LIMIT) { Close(); return; }
 			LARGE_INTEGER wait_end = {};
 			if (!::QueryPerformanceCounter(&wait_end)) { WarnOnce("Fence wait detail clock failed.\n"); Close(); return; }
 
@@ -388,7 +388,7 @@ public:
 			}
 			++m_RowCount;
 			++m_NextIndex;
-			if (m_RowCount >= kRowLimit) { Close(); }
+			if (m_RowCount >= ROW_LIMIT) { Close(); }
 		}
 		catch (...) {
 			WarnOnce();
@@ -427,9 +427,9 @@ FenceWaitDetailTrace& GetFenceWaitDetailTrace() {
 // GPUクロックはアイドル中に止まり得るため、記録した比を固定値として扱わない.
 class GpuClockCorrelationTrace final {
 public:
-	static constexpr unsigned long long kRowLimit = 12000;
-	static constexpr UINT kSlotCount = DirectX12::FrameBufferCount;
-	static constexpr UINT kTimestampCount = DirectX12::GetGpuTimestampPairCapacity() * 2u;
+	static constexpr unsigned long long ROW_LIMIT = 12000;
+	static constexpr UINT SLOT_COUNT = DirectX12::FrameBufferCount;
+	static constexpr UINT TIMESTAMP_COUNT = DirectX12::GetGpuTimestampPairCapacity() * 2u;
 
 	GpuClockCorrelationTrace() noexcept
 		: m_File{ INVALID_HANDLE_VALUE }
@@ -475,9 +475,9 @@ public:
 		unsigned long long gpu_frequency) noexcept {
 		try {
 			if (!m_Enabled) { return; }
-			if (m_RowCount >= kRowLimit) { Close(); return; }
-			if (p_queue == nullptr || gpu_frequency == 0 || slot >= kSlotCount ||
-				start_index >= kTimestampCount || end_index >= kTimestampCount || start_index == end_index) {
+			if (m_RowCount >= ROW_LIMIT) { Close(); return; }
+			if (p_queue == nullptr || gpu_frequency == 0 || slot >= SLOT_COUNT ||
+				start_index >= TIMESTAMP_COUNT || end_index >= TIMESTAMP_COUNT || start_index == end_index) {
 				WarnOnce("GPU clock correlation invalid sample.\n");
 				Close();
 				return;
@@ -524,7 +524,7 @@ public:
 			slot_state.EmittedPairs[start_index][end_index] = true;
 			++m_RowCount;
 			++m_NextIndex;
-			if (m_RowCount >= kRowLimit) { Close(); }
+			if (m_RowCount >= ROW_LIMIT) { Close(); }
 		}
 		catch (...) {
 			WarnOnce();
@@ -535,7 +535,7 @@ public:
 private:
 	struct SlotState {
 		unsigned long long Fence = 0;
-		bool EmittedPairs[kTimestampCount][kTimestampCount] {};
+		bool EmittedPairs[TIMESTAMP_COUNT][TIMESTAMP_COUNT] {};
 		unsigned int Calibrated = 0;
 		unsigned int Valid = 0;
 		long Hr = 0;
@@ -559,7 +559,7 @@ private:
 
 	HANDLE m_File;
 	LARGE_INTEGER m_QpcFrequency;
-	SlotState m_Slots[kSlotCount];
+	SlotState m_Slots[SLOT_COUNT];
 	unsigned long long m_NextIndex;
 	unsigned long long m_RowCount;
 	bool m_Enabled;
@@ -579,14 +579,14 @@ namespace {
 // 計測データは終了まで保持し、フレーム中の書き込みを避ける.
 class ComputeCpuTrace final {
 public:
-	static constexpr unsigned int kCapacity = 4096;
+	static constexpr unsigned int CAPACITY = 4096;
 
 	bool IsEnabled() const noexcept { return m_Enabled; }
 
 	void Append(const char* stage, unsigned long long frame, long long begin_tick, long long end_tick, long long hr, long long result_value) noexcept {
 		try {
 			if (!m_Enabled) { return; }
-			if (m_RowCount >= kCapacity) { ++m_Dropped; return; }
+			if (m_RowCount >= CAPACITY) { ++m_Dropped; return; }
 			if (begin_tick <= 0 || end_tick < begin_tick) { RecordError(); return; }
 			double ms = 0.0;
 			if (m_Frequency.QuadPart > 0) {
@@ -708,7 +708,7 @@ public:
 
 			char trailer[128] = {};
 			const int length = sprintf_s(trailer, sizeof(trailer), "#rows=%u,capacity=%u,dropped=%u,error=%u\n",
-				m_RowCount, kCapacity, m_Dropped, m_Error);
+				m_RowCount, CAPACITY, m_Dropped, m_Error);
 			if (length > 0) {
 				DWORD written = 0;
 				if (!::WriteFile(m_File, trailer, static_cast<DWORD>(length), &written, nullptr) || written != static_cast<DWORD>(length)) {
@@ -762,7 +762,7 @@ private:
 	unsigned int      m_Error;
 	bool              m_Enabled;
 	bool              m_Warned;
-	Row               m_Rows[kCapacity];
+	Row               m_Rows[CAPACITY];
 };
 
 ComputeCpuTrace& GetComputeCpuTrace() {
@@ -1107,7 +1107,7 @@ bool DirectX12::WaitForPresentReady()
 
 	const HANDLE waitable = m_hFrameLatencyWaitable;
 	// メッセージ/デバイス異常を拾う上限で、固定の遅延待ちではない.
-	constexpr DWORD kPollTimeoutMs = 100;
+	constexpr DWORD POLL_TIMEOUT_MS = 100;
 
 #if _DEBUG
 	PresentWaitTrace& trace = GetPresentWaitTrace();
@@ -1124,7 +1124,7 @@ bool DirectX12::WaitForPresentReady()
 	}
 #endif
 
-	const DWORD wait_result = ::MsgWaitForMultipleObjectsEx(1, &waitable, kPollTimeoutMs, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+	const DWORD wait_result = ::MsgWaitForMultipleObjectsEx(1, &waitable, POLL_TIMEOUT_MS, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
 	const DWORD wait_error = (wait_result == WAIT_FAILED) ? ::GetLastError() : 0;
 
 #if _DEBUG
@@ -2187,7 +2187,7 @@ void DirectX12::WaitFenceOrTerminateOnDeviceLoss(ID3D12Fence* Fence, HANDLE Even
 		std::terminate();
 	}
 
-	constexpr DWORD kFenceWaitTimeoutMs = 5000;
+	constexpr DWORD FENCE_WAIT_TIMEOUT_MS = 5000;
 	DWORD fence_wait_result = WAIT_OBJECT_0;
 #if _DEBUG
 	unsigned long long fence_wait_calls = 0;
@@ -2197,7 +2197,7 @@ void DirectX12::WaitFenceOrTerminateOnDeviceLoss(ID3D12Fence* Fence, HANDLE Even
 #if _DEBUG
 		++fence_wait_calls;
 #endif
-		fence_wait_result = WaitForSingleObject(Event, kFenceWaitTimeoutMs);
+		fence_wait_result = WaitForSingleObject(Event, FENCE_WAIT_TIMEOUT_MS);
 		if (fence_wait_result == WAIT_OBJECT_0) {
 			if (read_completed_value() < TargetValue) {
 				OutputDebugStringA("WaitFenceOrTerminateOnDeviceLoss: event signaled before the target fence value.\n");

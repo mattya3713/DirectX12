@@ -69,10 +69,10 @@ private:
 	void CreateMesh(ePrimitiveShape Shape, const std::vector<Vertex>& Vertices, const std::vector<std::uint16_t>& Indices,
 		std::vector<DX12BufferUploadRequest>& UploadRequests);
 
-	static constexpr UINT kMaxInstances = 256; // 同時描画数の上限.
+	static constexpr UINT MAX_INSTANCES = 256; // 同時描画数の上限.
 	static constexpr UINT CONSTANT_ALIGNMENT = D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT;
 	static constexpr UINT CONSTANT_STRIDE = (sizeof(ConstantData) + CONSTANT_ALIGNMENT - 1) / CONSTANT_ALIGNMENT * CONSTANT_ALIGNMENT;
-	static constexpr UINT CONSTANT_BYTES_PER_PASS = kMaxInstances * CONSTANT_STRIDE;
+	static constexpr UINT CONSTANT_BYTES_PER_PASS = MAX_INSTANCES * CONSTANT_STRIDE;
 
 private:
 	DirectX12& m_Dx12; // 描画デバイス(非所有).

@@ -36,9 +36,9 @@ namespace
 	// 同時登録できる線分数の上限(ギズモ3軸 x 軸線+矢印2本=9本程度のため十分な余裕を持たせる).
 	constexpr int MAX_LINE_COUNT = 64;
 
-	constexpr UINT kColliderPassCount = 2;
+	constexpr UINT COLLIDER_PASS_COUNT = 2;
 
-	constexpr UINT kColliderConstantStride = (sizeof(DirectX::XMMATRIX) + 255u) & ~255u;
+	constexpr UINT COLLIDER_CONSTANT_STRIDE = (sizeof(DirectX::XMMATRIX) + 255u) & ~255u;
 
 	// カプセル1本あたりの頂点数を超えた分は無視する旨のアサート用メッセージ.
 	constexpr TCHAR OVERFLOW_MESSAGE[] = _T("DebugColliderRenderer: 同時登録カプセル数が上限(MAX_CAPSULE_COUNT)を超えました。");
@@ -209,7 +209,7 @@ DebugColliderRenderer::DebugColliderRenderer(DirectX12& Dx12)
 	if (FAILED(m_Dx12.GetSwapChain()->GetDesc1(&swap_chain_desc)) || swap_chain_desc.BufferCount == 0) {
 		throw std::runtime_error("DebugColliderRenderer: failed to get swap chain buffer count.");
 	}
-	const UINT bank_count = swap_chain_desc.BufferCount * kColliderPassCount;
+	const UINT bank_count = swap_chain_desc.BufferCount * COLLIDER_PASS_COUNT;
 
 	const D3D12_HEAP_PROPERTIES upload_heap_properties = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_UPLOAD);
 
@@ -230,7 +230,7 @@ DebugColliderRenderer::DebugColliderRenderer(DirectX12& Dx12)
 	m_VertexBufferView.StrideInBytes  = sizeof(LineVertex);
 
 	const D3D12_RESOURCE_DESC constant_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(
-		static_cast<UINT64>(kColliderConstantStride) * bank_count);
+		static_cast<UINT64>(COLLIDER_CONSTANT_STRIDE) * bank_count);
 	MyAssert::IsFailed(_T("DebugColliderRendererの定数バッファ作成"), &ID3D12Device::CreateCommittedResource,
 		m_Dx12.GetDevice(), &upload_heap_properties, D3D12_HEAP_FLAG_NONE, &constant_buffer_desc,
 		D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
@@ -350,7 +350,7 @@ void DebugColliderRenderer::Draw()
 	}
 
 	// GPUが参照中の領域を別フレームから上書きしない.
-	const UINT bank_index = m_Dx12.GetFrameIndex() * kColliderPassCount + (m_Dx12.IsDrawingEditorPass() ? 1u : 0u);
+	const UINT bank_index = m_Dx12.GetFrameIndex() * COLLIDER_PASS_COUNT + (m_Dx12.IsDrawingEditorPass() ? 1u : 0u);
 
 	// 一時vectorを作らずマップ済みバッファへ直接書く(毎フレームのアロケーション回避).
 	// 線分はカプセルの後ろへ続けて積む(同じLINELISTのため分割描画は不要).
@@ -369,7 +369,7 @@ void DebugColliderRenderer::Draw()
 	}
 
 	DirectX::XMMATRIX* p_constant = reinterpret_cast<DirectX::XMMATRIX*>(
-		reinterpret_cast<unsigned char*>(m_pMappedConstantBuffer) + static_cast<size_t>(bank_index) * kColliderConstantStride);
+		reinterpret_cast<unsigned char*>(m_pMappedConstantBuffer) + static_cast<size_t>(bank_index) * COLLIDER_CONSTANT_STRIDE);
 	// 検証用カメラの上書きも含め、モデルと同じ視点で描く.
 	*p_constant = p_scene->view * p_scene->proj;
 
@@ -382,7 +382,7 @@ void DebugColliderRenderer::Draw()
 	p_command_list->IASetVertexBuffers(0, 1, &vertex_buffer_view);
 	p_command_list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_LINELIST);
 	p_command_list->SetGraphicsRootConstantBufferView(0,
-		m_pConstantBuffer->GetGPUVirtualAddress() + static_cast<UINT64>(bank_index) * kColliderConstantStride);
+		m_pConstantBuffer->GetGPUVirtualAddress() + static_cast<UINT64>(bank_index) * COLLIDER_CONSTANT_STRIDE);
 	p_command_list->DrawInstanced(static_cast<UINT>(vertex_count), 1, 0, 0);
 
 	m_PendingCapsules.clear();

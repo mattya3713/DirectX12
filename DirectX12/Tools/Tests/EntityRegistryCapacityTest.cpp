@@ -2,7 +2,7 @@
 #include "EntityRegistry.h"
 
 // テスト用に無効Indexを3へ縮めたコピーに対して実行する.
-static_assert(ECS::kInvalidIndex == 3);
+static_assert(ECS::INVALID_INDEX == 3);
 
 int main()
 {

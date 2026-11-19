@@ -14,7 +14,7 @@
 class SlashRibbon final
 {
 public:
-	static constexpr int kSegmentCount = 12;
+	static constexpr int RIBBON_SEGMENT_COUNT = 12;
 
 public:
 	SlashRibbon() noexcept
@@ -111,7 +111,7 @@ public:
 		m_MaxLifeTime = Lifetime;
 		m_RemainingLife = Lifetime;
 		m_IsActive = true;
-		for (int segment = 0; segment < kSegmentCount; ++segment) {
+		for (int segment = 0; segment < RIBBON_SEGMENT_COUNT; ++segment) {
 			DirectX::XMFLOAT3 positions[4]{};
 			DirectX::XMFLOAT4 colors[4]{};
 			if (!WriteSegment(segment, positions, colors)) {
@@ -226,13 +226,13 @@ public:
 	bool WriteSegment(int Index, DirectX::XMFLOAT3 (&OutPositions)[4],
 		DirectX::XMFLOAT4 (&OutColors)[4]) const noexcept
 	{
-		if (!IsActive() || Index < 0 || Index >= kSegmentCount) { return false; }
+		if (!IsActive() || Index < 0 || Index >= RIBBON_SEGMENT_COUNT) { return false; }
 
 		constexpr float arc_start = -1.25f;
 		constexpr float arc_end = 1.25f;
 		constexpr float pi = 3.14159265358979f;
 
-		const float step = (arc_end - arc_start) / static_cast<float>(kSegmentCount);
+		const float step = (arc_end - arc_start) / static_cast<float>(RIBBON_SEGMENT_COUNT);
 		const float angle0 = arc_start + step * static_cast<float>(Index);
 		const float angle1 = angle0 + step;
 		const float sin0 = std::sin(angle0);

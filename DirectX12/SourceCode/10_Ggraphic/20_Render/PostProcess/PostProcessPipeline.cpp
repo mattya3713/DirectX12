@@ -11,13 +11,13 @@
 
 namespace {
 	// 中間ターゲットの解像度倍率(バックバッファの半分. Bloomは低解像度で十分).
-	constexpr UINT kTargetSizeDivisor = 2;
-	constexpr UINT kSrvCountPerFrame = 6;
+	constexpr UINT TARGET_SIZE_DIVISOR = 2;
+	constexpr UINT SRV_COUNT_PER_FRAME = 6;
 
 	// ブラーのテクセルオフセット倍率(大きいほど滲む. 仮値).
-	constexpr float kBlurRadiusScale = 2.0f;
+	constexpr float BLUR_RADIUS_SCALE = 2.0f;
 
-	constexpr float kCircleMaxRadius = 1.5f;
+	constexpr float CIRCLE_MAX_RADIUS = 1.5f;
 }
 
 // 初期化.
@@ -247,7 +247,7 @@ void PostProcessPipeline::CreateIntermediateTargets(UINT Width, UINT Height)
 
 	// フレームごとにSRVを書き分ける.
 	D3D12_DESCRIPTOR_HEAP_DESC srv_heap_desc = {};
-	srv_heap_desc.NumDescriptors = kSrvCountPerFrame * DirectX12::FrameBufferCount;
+	srv_heap_desc.NumDescriptors = SRV_COUNT_PER_FRAME * DirectX12::FrameBufferCount;
 	srv_heap_desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
 	srv_heap_desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 	MyAssert::IsFailed(_T("PostProcess: SRVヒープの作成"),
@@ -291,8 +291,8 @@ void PostProcessPipeline::Apply()
 	MyAssert::IsFailed(_T("PostProcess: スワップチェーン情報の取得"),
 		&IDXGISwapChain4::GetDesc1, m_pDx12->GetSwapChain().Get(), &swap_desc);
 
-	const UINT target_w = std::max(1u, swap_desc.Width / kTargetSizeDivisor);
-	const UINT target_h = std::max(1u, swap_desc.Height / kTargetSizeDivisor);
+	const UINT target_w = std::max(1u, swap_desc.Width / TARGET_SIZE_DIVISOR);
+	const UINT target_h = std::max(1u, swap_desc.Height / TARGET_SIZE_DIVISOR);
 	if (target_w != m_TargetWidth || target_h != m_TargetHeight)
 	{
 		m_pDx12->WaitForGPU();
@@ -312,7 +312,7 @@ void PostProcessPipeline::Apply()
 	CD3DX12_CPU_DESCRIPTOR_HANDLE srv_cpu(m_pSrvHeap->GetCPUDescriptorHandleForHeapStart());
 	const UINT srv_size = p_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 	const UINT frame_index = m_pDx12->GetFrameIndex();
-	const INT frame_srv_offset = static_cast<INT>(frame_index * kSrvCountPerFrame);
+	const INT frame_srv_offset = static_cast<INT>(frame_index * SRV_COUNT_PER_FRAME);
 	srv_cpu.Offset(frame_srv_offset, srv_size);
 	const UINT rtv_size = p_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 
@@ -430,7 +430,7 @@ void PostProcessPipeline::Apply()
 		CD3DX12_CPU_DESCRIPTOR_HANDLE a_rtv(m_pRtvHeap->GetCPUDescriptorHandleForHeapStart());
 		a_rtv.Offset(rtv_size);
 		begin_pass(m_pBlurPso.Get(), a_rtv, m_TargetWidth, m_TargetHeight,
-			gpu_bright, gpu_white, 1.0f * kBlurRadiusScale, 0.0f, 1.0f, 0.0f);
+			gpu_bright, gpu_white, 1.0f * BLUR_RADIUS_SCALE, 0.0f, 1.0f, 0.0f);
 	}
 
 	// Pass3がblurAをサンプルするためSRVへ戻す.
@@ -449,7 +449,7 @@ void PostProcessPipeline::Apply()
 		CD3DX12_CPU_DESCRIPTOR_HANDLE b_rtv(m_pRtvHeap->GetCPUDescriptorHandleForHeapStart());
 		b_rtv.Offset(rtv_size * 2);
 		begin_pass(m_pBlurPso.Get(), b_rtv, m_TargetWidth, m_TargetHeight,
-			gpu_blur_a, gpu_white, 0.0f, 1.0f * kBlurRadiusScale, 0.0f, 1.0f);
+			gpu_blur_a, gpu_white, 0.0f, 1.0f * BLUR_RADIUS_SCALE, 0.0f, 1.0f);
 	}
 
 	// Pass4がblurBをサンプルするためSRVへ戻す(これで3枚とも次フレーム開始時の状態に揃う).
@@ -466,15 +466,15 @@ void PostProcessPipeline::Apply()
 		if (m_JustDodgeCircleElapsed >= 0.0f) {
 			const float restore_start = m_CircleExpandDuration + m_CircleHoldDuration;
 			if (m_CircleExpandDuration > 0.0f && m_JustDodgeCircleElapsed < m_CircleExpandDuration) {
-				circle_radius = kCircleMaxRadius * m_JustDodgeCircleElapsed / m_CircleExpandDuration;
+				circle_radius = CIRCLE_MAX_RADIUS * m_JustDodgeCircleElapsed / m_CircleExpandDuration;
 				circle_mode = 1.0f;
 			}
 			else if (m_JustDodgeCircleElapsed < restore_start) {
-				circle_radius = kCircleMaxRadius;
+				circle_radius = CIRCLE_MAX_RADIUS;
 				circle_mode = 1.0f;
 			}
 			else {
-				circle_radius = kCircleMaxRadius * (m_JustDodgeCircleElapsed - restore_start) / m_CircleRestoreDuration;
+				circle_radius = CIRCLE_MAX_RADIUS * (m_JustDodgeCircleElapsed - restore_start) / m_CircleRestoreDuration;
 				circle_mode = -1.0f;
 			}
 		}

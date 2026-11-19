@@ -64,9 +64,9 @@ private:
 	void LoadLayout();
 
 private:
-	static constexpr const char* kDefaultFile = "Data\\Json\\UI\\layout.json";
-	static constexpr float kPreviewWidth  = 480.0f; // プレビュー描画幅(px).
-	static constexpr float kPreviewHeight = 270.0f; // プレビュー描画高さ(px).
+	static constexpr const char* DEFAULT_FILE = "Data\\Json\\UI\\layout.json";
+	static constexpr float PREVIEW_WIDTH  = 480.0f; // プレビュー描画幅(px).
+	static constexpr float PREVIEW_HEIGHT = 270.0f; // プレビュー描画高さ(px).
 
 	UILayoutModel       m_Model;      // 編集中のレイアウトモデル(JSON可逆).
 	EditorCommandStack  m_Commands;   // Undo/Redo履歴(共通Editorフレームワーク).

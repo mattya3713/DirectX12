@@ -44,14 +44,14 @@ namespace {
 		return it == scopes.end() ? nullptr : &*it;
 	}
 
-	constexpr unsigned int kTraceMaxRows = 1200;
-	constexpr double kTraceRowIntervalSec = 0.5;
-	constexpr DWORD kTracePathCap = 512;
-	constexpr wchar_t kTraceEnvName[] = L"SENZAN_PERF_TRACE";
-	constexpr char kTraceHeader[] = "sample,elapsed_s,frame_interval_ms,loop_span_ms,resource_wait_ms,frame_pacing_ms,cpu_update_ms,cpu_draw_ms,gpu_completed_frame_ms,working_set_mib,private_commit_mib,system_available_mib,interval_frames,interval_max_loop_ms,interval_max_frame_interval_ms,interval_peak_update_ms,interval_peak_update_frame,interval_peak_device_ms,interval_peak_attach_player_ms,interval_peak_attach_boss_ms,interval_peak_player_ms,interval_peak_boss_ms,interval_peak_attach_cpu_copy_ms,interval_peak_attach_motion_init_ms,interval_peak_attach_resources_ms,interval_max_loop_frame,interval_max_loop_resource_wait_ms,interval_max_loop_pacing_ms,interval_max_loop_update_ms,interval_max_loop_draw_ms,interval_max_loop_frame_interval_ms,interval_peak_preparation_ms,interval_peak_bridge_ms,interval_peak_dock_ms,interval_peak_scene_ms,interval_peak_collision_ms,interval_peak_sound_ms,interval_peak_ai_poll_ms,interval_max_loop_device_ms,interval_max_loop_attach_player_ms,interval_max_loop_attach_boss_ms,interval_max_loop_player_ms,interval_max_loop_boss_ms,interval_max_loop_attach_cpu_copy_ms,interval_max_loop_attach_motion_init_ms,interval_max_loop_attach_resources_ms,interval_max_loop_preparation_ms,interval_max_loop_bridge_ms,interval_max_loop_dock_ms,interval_max_loop_scene_ms,interval_max_loop_collision_ms,interval_max_loop_sound_ms,interval_max_loop_ai_poll_ms,interval_peak_time_update_ms,interval_peak_input_update_ms,interval_peak_imgui_new_frame_ms,interval_max_loop_time_update_ms,interval_max_loop_input_update_ms,interval_max_loop_imgui_new_frame_ms,interval_peak_imgui_dx12_ms,interval_peak_imgui_win32_ms,interval_peak_imgui_core_ms,interval_max_loop_imgui_dx12_ms,interval_max_loop_imgui_win32_ms,interval_max_loop_imgui_core_ms,interval_peak_preparation_thread_cycles,interval_peak_preparation_process_faults,interval_max_loop_preparation_thread_cycles,interval_max_loop_preparation_process_faults,tail_peak_frame,tail_peak_total_ms,tail_peak_self_ms,tail_peak_memory_ms,tail_peak_write_ms,tail_peak_gap_ms,tail_peak_loop_ms,tail_peak_interval_ms,tail_peak_wrote_row,write_peak_frame,write_peak_total_ms,write_peak_self_ms,write_peak_memory_ms,write_peak_write_ms,write_peak_gap_ms,write_peak_loop_ms,write_peak_interval_ms,write_peak_wrote_row,tail_pairs,tail_write_pairs\n";
+	constexpr unsigned int TRACE_MAX_ROWS = 1200;
+	constexpr double TRACE_ROW_INTERVAL_SEC = 0.5;
+	constexpr DWORD TRACE_PATH_CAP = 512;
+	constexpr wchar_t TRACE_ENV_NAME[] = L"SENZAN_PERF_TRACE";
+	constexpr char TRACE_HEADER[] = "sample,elapsed_s,frame_interval_ms,loop_span_ms,resource_wait_ms,frame_pacing_ms,cpu_update_ms,cpu_draw_ms,gpu_completed_frame_ms,working_set_mib,private_commit_mib,system_available_mib,interval_frames,interval_max_loop_ms,interval_max_frame_interval_ms,interval_peak_update_ms,interval_peak_update_frame,interval_peak_device_ms,interval_peak_attach_player_ms,interval_peak_attach_boss_ms,interval_peak_player_ms,interval_peak_boss_ms,interval_peak_attach_cpu_copy_ms,interval_peak_attach_motion_init_ms,interval_peak_attach_resources_ms,interval_max_loop_frame,interval_max_loop_resource_wait_ms,interval_max_loop_pacing_ms,interval_max_loop_update_ms,interval_max_loop_draw_ms,interval_max_loop_frame_interval_ms,interval_peak_preparation_ms,interval_peak_bridge_ms,interval_peak_dock_ms,interval_peak_scene_ms,interval_peak_collision_ms,interval_peak_sound_ms,interval_peak_ai_poll_ms,interval_max_loop_device_ms,interval_max_loop_attach_player_ms,interval_max_loop_attach_boss_ms,interval_max_loop_player_ms,interval_max_loop_boss_ms,interval_max_loop_attach_cpu_copy_ms,interval_max_loop_attach_motion_init_ms,interval_max_loop_attach_resources_ms,interval_max_loop_preparation_ms,interval_max_loop_bridge_ms,interval_max_loop_dock_ms,interval_max_loop_scene_ms,interval_max_loop_collision_ms,interval_max_loop_sound_ms,interval_max_loop_ai_poll_ms,interval_peak_time_update_ms,interval_peak_input_update_ms,interval_peak_imgui_new_frame_ms,interval_max_loop_time_update_ms,interval_max_loop_input_update_ms,interval_max_loop_imgui_new_frame_ms,interval_peak_imgui_dx12_ms,interval_peak_imgui_win32_ms,interval_peak_imgui_core_ms,interval_max_loop_imgui_dx12_ms,interval_max_loop_imgui_win32_ms,interval_max_loop_imgui_core_ms,interval_peak_preparation_thread_cycles,interval_peak_preparation_process_faults,interval_max_loop_preparation_thread_cycles,interval_max_loop_preparation_process_faults,tail_peak_frame,tail_peak_total_ms,tail_peak_self_ms,tail_peak_memory_ms,tail_peak_write_ms,tail_peak_gap_ms,tail_peak_loop_ms,tail_peak_interval_ms,tail_peak_wrote_row,write_peak_frame,write_peak_total_ms,write_peak_self_ms,write_peak_memory_ms,write_peak_write_ms,write_peak_gap_ms,write_peak_loop_ms,write_peak_interval_ms,write_peak_wrote_row,tail_pairs,tail_write_pairs\n";
 
 	// 既存列の末尾に足す入力内訳(ヘッダーは旧行の改行を外して連結する).
-	constexpr char kTraceInputHeader[] = ",interval_peak_input_keyboard_ms,interval_peak_input_mouse_ms,interval_peak_input_controllers_ms,interval_max_loop_input_keyboard_ms,interval_max_loop_input_mouse_ms,interval_max_loop_input_controllers_ms\n";
+	constexpr char TRACE_INPUT_HEADER[] = ",interval_peak_input_keyboard_ms,interval_peak_input_mouse_ms,interval_peak_input_controllers_ms,interval_max_loop_input_keyboard_ms,interval_max_loop_input_mouse_ms,interval_max_loop_input_controllers_ms\n";
 
 	/**********************************************************************************
 	* @author    : mattya3713.
@@ -287,10 +287,10 @@ namespace {
 		{
 			if (Checked) { return Enabled; }
 			Checked = true;
-			wchar_t path[kTracePathCap] = {};
-			const DWORD needed = ::GetEnvironmentVariableW(kTraceEnvName, path, kTracePathCap);
+			wchar_t path[TRACE_PATH_CAP] = {};
+			const DWORD needed = ::GetEnvironmentVariableW(TRACE_ENV_NAME, path, TRACE_PATH_CAP);
 			if (needed == 0) { return false; }
-			if (needed >= kTracePathCap) {
+			if (needed >= TRACE_PATH_CAP) {
 				WarnOnce(L"SENZAN_PERF_TRACE: path too long.\n");
 				return false;
 			}
@@ -299,17 +299,17 @@ namespace {
 				WarnOnce(L"SENZAN_PERF_TRACE: open failed.\n");
 				return false;
 			}
-			char header[sizeof(kTraceHeader) + sizeof(kTraceInputHeader)] = {};
-			size_t header_len = sizeof(kTraceHeader) - 1;
-			if (header_len > 0 && kTraceHeader[header_len - 1] == '\n') { --header_len; }
-			const size_t input_header_len = sizeof(kTraceInputHeader) - 1;
+			char header[sizeof(TRACE_HEADER) + sizeof(TRACE_INPUT_HEADER)] = {};
+			size_t header_len = sizeof(TRACE_HEADER) - 1;
+			if (header_len > 0 && TRACE_HEADER[header_len - 1] == '\n') { --header_len; }
+			const size_t input_header_len = sizeof(TRACE_INPUT_HEADER) - 1;
 			if (header_len + input_header_len >= sizeof(header)) {
 				::CloseHandle(file);
 				WarnOnce(L"SENZAN_PERF_TRACE: header too long.\n");
 				return false;
 			}
-			std::memcpy(header, kTraceHeader, header_len);
-			std::memcpy(header + header_len, kTraceInputHeader, input_header_len);
+			std::memcpy(header, TRACE_HEADER, header_len);
+			std::memcpy(header + header_len, TRACE_INPUT_HEADER, input_header_len);
 			header_len += input_header_len;
 			DWORD written = 0;
 			const DWORD header_write_len = static_cast<DWORD>(header_len);
@@ -401,15 +401,15 @@ namespace {
 		PROCESS_MEMORY_COUNTERS_EX counters = {};
 		counters.cb = sizeof(counters);
 		if (::K32GetProcessMemoryInfo(::GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&counters), sizeof(counters))) {
-			constexpr double kBytesToMiB = 1048576.0;
-			OutWorking = static_cast<float>(static_cast<double>(counters.WorkingSetSize) / kBytesToMiB);
-			OutCommit = static_cast<float>(static_cast<double>(counters.PrivateUsage) / kBytesToMiB);
+			constexpr double BYTES_TO_MIB = 1048576.0;
+			OutWorking = static_cast<float>(static_cast<double>(counters.WorkingSetSize) / BYTES_TO_MIB);
+			OutCommit = static_cast<float>(static_cast<double>(counters.PrivateUsage) / BYTES_TO_MIB);
 		}
 		MEMORYSTATUSEX status = {};
 		status.dwLength = sizeof(status);
 		if (::GlobalMemoryStatusEx(&status)) {
-			constexpr double kBytesToMiB = 1048576.0;
-			OutAvail = static_cast<float>(static_cast<double>(status.ullAvailPhys) / kBytesToMiB);
+			constexpr double BYTES_TO_MIB = 1048576.0;
+			OutAvail = static_cast<float>(static_cast<double>(status.ullAvailPhys) / BYTES_TO_MIB);
 		}
 	}
 }
@@ -487,7 +487,7 @@ void Profiler::EndFrame(float ResourceWaitMs, float FramePacingMs)
 	PerfTrace& trace = GetPerfTrace();
 	if (!trace.EnsureInit(now)) { return; }
 	EndFrameTailGuard tail_guard(trace, now, trace.FrameOrdinal + 1u, loop_span_ms, m_PreviousFrameTime);
-	if (trace.Samples >= kTraceMaxRows) { trace.Close(); return; }
+	if (trace.Samples >= TRACE_MAX_ROWS) { trace.Close(); return; }
 	// CPUは今フレームの確定分だけ見る(無ければ-1).
 	float cpu_update_ms = -1.0f;
 	float cpu_draw_ms = -1.0f;
@@ -523,7 +523,7 @@ void Profiler::EndFrame(float ResourceWaitMs, float FramePacingMs)
 	}
 	if (trace.HasLastRow) {
 		const double gap = std::chrono::duration<double>(now - trace.LastRowTime).count();
-		if (gap < kTraceRowIntervalSec) { return; }
+		if (gap < TRACE_ROW_INTERVAL_SEC) { return; }
 	}
 	const double elapsed = std::chrono::duration<double>(now - trace.StartTime).count();
 	if (!std::isfinite(elapsed) || !std::isfinite(loop_span_ms)) { return; }
@@ -598,7 +598,7 @@ void Profiler::EndFrame(float ResourceWaitMs, float FramePacingMs)
 	trace.LastRowTime = now;
 	trace.HasLastRow = true;
 	trace.ResetInterval();
-	if (trace.Samples >= kTraceMaxRows) { trace.Close(); }
+	if (trace.Samples >= TRACE_MAX_ROWS) { trace.Close(); }
 }
 
 // CPU計測結果を記録.

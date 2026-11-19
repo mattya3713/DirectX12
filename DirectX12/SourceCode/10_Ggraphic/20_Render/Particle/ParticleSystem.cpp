@@ -428,7 +428,7 @@ void ParticleSystem::Draw()
 	{
 		if (!ribbon.IsActive()) { continue; }
 
-		for (int segment = 0; segment < SlashRibbon::kSegmentCount; ++segment)
+		for (int segment = 0; segment < SlashRibbon::RIBBON_SEGMENT_COUNT; ++segment)
 		{
 			if (vertex_count + VERTICES_PER_QUAD > MAX_VERTEX_COUNT) { is_capacity_full = true; break; }
 

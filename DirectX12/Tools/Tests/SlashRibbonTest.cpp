@@ -15,7 +15,7 @@ int main()
 	SlashRibbon ribbon{};
 	if (ribbon.IsActive()) { return 1; }
 	if (!ribbon.Start(origin, normal, 0.0f, 2.0f, 0.4f, color, 1.0f)) { return 2; }
-	for (int index = 0; index < SlashRibbon::kSegmentCount; ++index) {
+	for (int index = 0; index < SlashRibbon::RIBBON_SEGMENT_COUNT; ++index) {
 		DirectX::XMFLOAT3 positions[4]{};
 		DirectX::XMFLOAT4 colors[4]{};
 		if (!ribbon.WriteSegment(index, positions, colors)) { return 3; }

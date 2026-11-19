@@ -23,7 +23,7 @@ int main()
 		camera_track.Keyframes.back().Time != event.TotalDuration) { return 20; }
 	for (int i = 0; i < snapshot.BurstCount; ++i) {
 		const auto& sound_track = event.Tracks[2 + static_cast<std::size_t>(i)];
-		const char* expected_sound = i < FinisherChoreography::kRushStrikeCount ? "se_finisher_legacy_hit" : "se_finisher_legacy_final";
+		const char* expected_sound = i < FinisherChoreography::RUSH_STRIKE_COUNT ? "se_finisher_legacy_hit" : "se_finisher_legacy_final";
 		if (sound_track.Type != eCutSceneTrackType::Sound || sound_track.SoundName != expected_sound || sound_track.IsLoopSound ||
 			sound_track.Keyframes.size() != 1 || sound_track.Keyframes.front().Time != snapshot.BurstTimes[i]) { return 21; }
 	}

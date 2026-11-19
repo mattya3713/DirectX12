@@ -66,7 +66,7 @@ public:
 	// 既定表示を構築する(Player/BossのHPバー2本のみの最小構成).
 	void LoadDefaultLayout()
 	{
-		constexpr const char* kFallbackImagePath = "Data\\Image\\toon01.bmp";
+		constexpr const char* FALLBACK_IMAGE_PATH = "Data\\Image\\toon01.bmp";
 
 		m_Model = UILayoutModel{};
 		m_BaseWidths.clear();
@@ -77,7 +77,7 @@ public:
 		player_bar.Id       = "default_player_hp";
 		player_bar.Type     = "Sprite";
 		player_bar.Name     = "PlayerHP";
-		player_bar.ImageId  = kFallbackImagePath;
+		player_bar.ImageId  = FALLBACK_IMAGE_PATH;
 		player_bar.AnchorX  = 0.03f;
 		player_bar.AnchorY  = 0.05f;
 		player_bar.Width    = 300.0f;
@@ -91,7 +91,7 @@ public:
 		boss_bar.Id      = "default_boss_hp";
 		boss_bar.Type    = "Sprite";
 		boss_bar.Name    = "BossHP";
-		boss_bar.ImageId  = kFallbackImagePath;
+		boss_bar.ImageId  = FALLBACK_IMAGE_PATH;
 		boss_bar.AnchorX = 0.5f;
 		boss_bar.AnchorY = 0.04f;
 		boss_bar.OffsetX = -250.0f; // 中央寄せ(幅500の半分を左へ).

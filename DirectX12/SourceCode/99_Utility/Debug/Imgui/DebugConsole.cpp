@@ -12,7 +12,7 @@
 
 namespace {
 	// コンソール表示トグルキー(F1〜F3は既存使用のためF4).
-	constexpr UINT kToggleKey = VK_F4;
+	constexpr UINT TOGGLE_KEY = VK_F4;
 
 	DebugConsole& GetConsoleInstance()
 	{
@@ -61,7 +61,7 @@ void DebugConsole::Draw()
 	console.EnsureBuiltinCommands();
 
 	bool is_opened_by_shortcut = false;
-	if (Input::IsKeyDown(kToggleKey)) {
+	if (Input::IsKeyDown(TOGGLE_KEY)) {
 		if (!ms_bWindowOpen) {
 			// 閉じている間のF4は入力欄を出した状態で開く.
 			ms_bWindowOpen = true;

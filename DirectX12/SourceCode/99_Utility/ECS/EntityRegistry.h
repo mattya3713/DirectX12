@@ -32,12 +32,12 @@ namespace ECS {
 		Entity Create()
 		{
 			std::uint32_t index{ 0 };
-			std::uint32_t generation{ kFirstGeneration };
+			std::uint32_t generation{ FIRST_GENERATION };
 
 			if (m_FreeIndices.empty())
 			{
 				// 無効なIndexに達したら生成を中断する.
-				if (m_Generations.size() >= kInvalidIndex) { throw std::length_error("Too many entities"); }
+				if (m_Generations.size() >= INVALID_INDEX) { throw std::length_error("Too many entities"); }
 
 				index = static_cast<std::uint32_t>(m_Generations.size());
 				m_Generations.push_back(generation);

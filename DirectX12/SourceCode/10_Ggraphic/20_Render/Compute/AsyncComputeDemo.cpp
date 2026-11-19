@@ -20,10 +20,10 @@
 
 namespace {
 
-	constexpr UINT kElementCount    = 256;   // 検証するfloat要素数(64スレッドx4ディスパッチ).
-	constexpr UINT kThreadsPerGroup = 64;
-	constexpr UINT kDispatchGroups  = kElementCount / kThreadsPerGroup;
-	constexpr UINT kIntervalFrames  = 180;  // 実行間隔(フレーム).
+	constexpr UINT ELEMENT_COUNT    = 256;   // 検証するfloat要素数(64スレッドx4ディスパッチ).
+	constexpr UINT THREADS_PER_GROUP = 64;
+	constexpr UINT DISPATCH_GROUPS  = ELEMENT_COUNT / THREADS_PER_GROUP;
+	constexpr UINT INTERVAL_FRAMES  = 180;  // 実行間隔(フレーム).
 
 	const char* StateToText(bool InFlight)
 	{
@@ -38,14 +38,14 @@ namespace {
 // 計測データは終了まで保持し、フレーム中の書き込みを避ける.
 class ComputeCpuTrace final {
 public:
-	static constexpr unsigned int kCapacity = 4096;
+	static constexpr unsigned int CAPACITY = 4096;
 
 	bool IsEnabled() const noexcept { return m_Enabled; }
 
 	void Append(const char* stage, unsigned long long frame, long long begin_tick, long long end_tick, long long hr, long long result_value) noexcept {
 		try {
 			if (!m_Enabled) { return; }
-			if (m_RowCount >= kCapacity) { ++m_Dropped; return; }
+			if (m_RowCount >= CAPACITY) { ++m_Dropped; return; }
 			if (begin_tick <= 0 || end_tick < begin_tick) { RecordError(); return; }
 			double ms = 0.0;
 			if (m_Frequency.QuadPart > 0) {
@@ -167,7 +167,7 @@ public:
 
 			char trailer[128] = {};
 			const int length = sprintf_s(trailer, sizeof(trailer), "#rows=%u,capacity=%u,dropped=%u,error=%u\n",
-				m_RowCount, kCapacity, m_Dropped, m_Error);
+				m_RowCount, CAPACITY, m_Dropped, m_Error);
 			if (length > 0) {
 				DWORD written = 0;
 				if (!::WriteFile(m_File, trailer, static_cast<DWORD>(length), &written, nullptr) || written != static_cast<DWORD>(length)) {
@@ -221,7 +221,7 @@ private:
 	unsigned int      m_Error;
 	bool              m_Enabled;
 	bool              m_Warned;
-	Row               m_Rows[kCapacity];
+	Row               m_Rows[CAPACITY];
 };
 
 ComputeCpuTrace& GetComputeCpuTrace() {
@@ -355,10 +355,10 @@ bool AsyncComputeDemo::Impl::CreatePipeline(ID3D12Device* pDevice)
 
 	MyComPtr<ID3DBlob> cs_blob(nullptr);
 #if _DEBUG
-	constexpr UINT kCompileFlags = D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION;
+	constexpr UINT COMPILE_FLAGS = D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION;
 	MyComPtr<ID3DBlob> error_blob{};
 	const HRESULT hr = D3DCompileFromFile(L"Data/Shader/Compute/TestCompute.hlsl", nullptr,
-		D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "cs_5_0", kCompileFlags, 0,
+		D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "cs_5_0", COMPILE_FLAGS, 0,
 		cs_blob.GetAddressOf(), error_blob.ReleaseAndGetAddressOf());
 
 	if (FAILED(hr))
@@ -387,7 +387,7 @@ bool AsyncComputeDemo::Impl::CreatePipeline(ID3D12Device* pDevice)
 bool AsyncComputeDemo::Impl::CreateBuffersAndCommands(ID3D12Device* pDevice)
 {
 	const auto uav_props = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_DEFAULT);
-	const auto uav_desc  = CD3DX12_RESOURCE_DESC::Buffer(kElementCount * sizeof(float), D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS);
+	const auto uav_desc  = CD3DX12_RESOURCE_DESC::Buffer(ELEMENT_COUNT * sizeof(float), D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS);
 	if (FAILED(pDevice->CreateCommittedResource(&uav_props, D3D12_HEAP_FLAG_NONE, &uav_desc,
 		D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(m_pOutputBuffer.ReleaseAndGetAddressOf()))))
 	{
@@ -395,7 +395,7 @@ bool AsyncComputeDemo::Impl::CreateBuffersAndCommands(ID3D12Device* pDevice)
 	}
 
 	const auto readback_props = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_READBACK);
-	const auto readback_desc  = CD3DX12_RESOURCE_DESC::Buffer(kElementCount * sizeof(float));
+	const auto readback_desc  = CD3DX12_RESOURCE_DESC::Buffer(ELEMENT_COUNT * sizeof(float));
 	if (FAILED(pDevice->CreateCommittedResource(&readback_props, D3D12_HEAP_FLAG_NONE, &readback_desc,
 		D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(m_pReadbackBuffer.ReleaseAndGetAddressOf()))))
 	{
@@ -508,7 +508,7 @@ bool AsyncComputeDemo::Impl::Execute(DirectX12& Dx12)
 		m_pOutputBuffer.Get(), D3D12_RESOURCE_STATE_COMMON, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
 	m_pCommandList->ResourceBarrier(1, &to_uav);
 
-	m_pCommandList->Dispatch(kDispatchGroups, 1, 1);
+	m_pCommandList->Dispatch(DISPATCH_GROUPS, 1, 1);
 
 	// UAVバリア(書き込み完了の保証).
 	const D3D12_RESOURCE_BARRIER uav_barrier = CD3DX12_RESOURCE_BARRIER::UAV(m_pOutputBuffer.Get());
@@ -591,7 +591,7 @@ void AsyncComputeDemo::Impl::Verify()
 	if (FAILED(map_hr) || !p_mapped) { return; }
 
 	int correct = 0;
-	for (UINT i = 0; i < kElementCount; ++i)
+	for (UINT i = 0; i < ELEMENT_COUNT; ++i)
 	{
 		const float expected = 1.0f + static_cast<float>(i) * 2.0f;
 		if (p_mapped[i] == expected) { ++correct; }
@@ -614,10 +614,10 @@ void AsyncComputeDemo::Impl::Verify()
 		const std::string gpu_text = (compute_gpu_ms >= 0.0f)
 			? (", compute GPU " + std::to_string(compute_gpu_ms) + "ms")
 			: "";
-		const std::string message = (correct == static_cast<int>(kElementCount))
-			? ("AsyncCompute verified: " + std::to_string(correct) + "/" + std::to_string(kElementCount)
+		const std::string message = (correct == static_cast<int>(ELEMENT_COUNT))
+			? ("AsyncCompute verified: " + std::to_string(correct) + "/" + std::to_string(ELEMENT_COUNT)
 				+ " correct (run #" + std::to_string(m_RunCount) + gpu_text + ")")
-			: ("AsyncCompute MISMATCH: " + std::to_string(correct) + "/" + std::to_string(kElementCount) + gpu_text);
+			: ("AsyncCompute MISMATCH: " + std::to_string(correct) + "/" + std::to_string(ELEMENT_COUNT) + gpu_text);
 		p_debug_log->LogInfo(message);
 	}
 }
@@ -649,7 +649,7 @@ void AsyncComputeDemo::Impl::Tick(DirectX12& Dx12)
 		return;
 	}
 
-	if (m_FrameCounter % kIntervalFrames == 0) { Execute(Dx12); }
+	if (m_FrameCounter % INTERVAL_FRAMES == 0) { Execute(Dx12); }
 }
 
 // ----- 外部インターフェース -----

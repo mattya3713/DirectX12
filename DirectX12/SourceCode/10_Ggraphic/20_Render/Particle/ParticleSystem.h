@@ -227,12 +227,12 @@ private:
 	void Emit(const DirectX::XMFLOAT3& Position, const EmitterParams& Params);
 
 	// スラッシュリボンは寿命管理だけをここで持つ(頂点は既存の動的頂点バッファへ直接書く).
-	static constexpr int kSlashRibbonCapacity = 16;
+	static constexpr int SLASH_RIBBON_CAPACITY = 16;
 
 	ObjectPool<Particle> m_Pool; // パーティクル実体のプール.
 	std::vector<Particle*> m_ParticlesToRelease; // 走査後に返すパーティクル.
 	EmitterParams        m_Params; // 現在の発生パラメータ(Editorから変更される).
-	std::array<SlashRibbon, kSlashRibbonCapacity> m_SlashRibbons;
+	std::array<SlashRibbon, SLASH_RIBBON_CAPACITY> m_SlashRibbons;
 	std::array<LegacyHitInstance, 24> m_LegacyHits;
 	std::uint32_t m_LegacyHitRandomState;
 	// DirectX12のテクスチャキャッシュが所有する.
@@ -245,9 +245,9 @@ private:
 	std::uint32_t m_LegacyDodgeRandomState;
 	ID3D12Resource* m_pLegacyDodgeLine;
 	// Rendererが即時コピーするため、材質・ビュー間で同じ領域を再利用できる.
-	std::array<DirectX::XMFLOAT3, LegacyFinisherEffects::kMaxVertices> m_LegacyFinisherPositions;
-	std::array<DirectX::XMFLOAT2, LegacyFinisherEffects::kMaxVertices> m_LegacyFinisherUvs;
-	std::array<DirectX::XMFLOAT4, LegacyFinisherEffects::kMaxVertices> m_LegacyFinisherColors;
+	std::array<DirectX::XMFLOAT3, LegacyFinisherEffects::MAX_VERTICES> m_LegacyFinisherPositions;
+	std::array<DirectX::XMFLOAT2, LegacyFinisherEffects::MAX_VERTICES> m_LegacyFinisherUvs;
+	std::array<DirectX::XMFLOAT4, LegacyFinisherEffects::MAX_VERTICES> m_LegacyFinisherColors;
 	// DirectX12のテクスチャキャッシュが所有する.
 	ID3D12Resource* m_pLegacyFinisherLaser;
 	ID3D12Resource* m_pLegacyFinisherAurora;

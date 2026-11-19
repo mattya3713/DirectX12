@@ -6,7 +6,7 @@
 
 namespace {
 	// テクスチャ未指定時に使うフォールバック画像(既存アセットを流用).
-	constexpr const char* kFallbackImagePath = "Data\\Image\\toon01.bmp";
+	constexpr const char* FALLBACK_IMAGE_PATH = "Data\\Image\\toon01.bmp";
 }
 
 // 描画する(レイヤー昇順. 解像度は実値から毎フレーム計算してアンカー位置が破綻しないようにする).
@@ -30,7 +30,7 @@ void UILayoutRuntime::Draw(SpriteRenderer& Renderer, float EntranceProgress)
 		auto texture_it = resolved.find(p_element->ImageId);
 		if (texture_it == resolved.end())
 		{
-			const std::string path = p_element->ImageId.empty() ? kFallbackImagePath : p_element->ImageId;
+			const std::string path = p_element->ImageId.empty() ? FALLBACK_IMAGE_PATH : p_element->ImageId;
 			MyComPtr<ID3D12Resource> texture = p_dx12->GetTextureByPath(path.c_str());
 			texture_it = resolved.emplace(p_element->ImageId, std::move(texture)).first;
 		}

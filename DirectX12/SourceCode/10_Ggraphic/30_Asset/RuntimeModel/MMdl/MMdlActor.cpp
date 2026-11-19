@@ -218,7 +218,7 @@ namespace {
 			if (!m_StopContactEnabled) { return; }
 			if (m_StopGateRows >= 12000u) { throw std::runtime_error("Stop contact gate trace row limit reached"); }
 			EnsureStopGateFile();
-			char row[kMaxRowLength]{};
+			char row[MAX_ROW_LENGTH]{};
 			const int length = _snprintf_s_l(row, sizeof(row), _TRUNCATE, "%p,%d,%.9g,%c,%d,%d,%d,%.9g,%.9g,%.9g,%.9g,%.9g,%d\n",
 				m_pStopLocale, pActor, SourceClip, SourceTime, Side, FeatureValid ? 1 : 0,
 				HasPrevious ? 1 : 0, HasVelocity ? 1 : 0, RawToeY, BindY, VerticalVelocity,
@@ -238,7 +238,7 @@ namespace {
 			DirectX::XMFLOAT4X4 world{};
 			DirectX::XMStoreFloat4x4(&model, Model);
 			DirectX::XMStoreFloat4x4(&world, World);
-			char row[kMaxRowLength]{};
+			char row[MAX_ROW_LENGTH]{};
 			int length = _snprintf_s_l(row, sizeof(row), _TRUNCATE, "%p,%d,%.9g,%.9g,%d,%d",
 				m_pStopLocale, pActor, Clip, Time, BlendElapsed, Bone, BoneCount);
 			if (length <= 0 || static_cast<size_t>(length) >= sizeof(row)) { throw std::runtime_error("Stop contact pose trace row overflow"); }
@@ -311,7 +311,7 @@ namespace {
 			}
 			catch (...) { CloseHandle(m_StopPoseFile); m_StopPoseFile = INVALID_HANDLE_VALUE; throw; }
 		}
-		static constexpr size_t kMaxRowLength = 4096;
+		static constexpr size_t MAX_ROW_LENGTH = 4096;
 		HANDLE m_File = INVALID_HANDLE_VALUE;
 		unsigned int m_Rows = 0;
 		char m_ReachPath[1040]{};
@@ -710,7 +710,7 @@ MmdlActor::MmdlActor(MmdlRenderer& Renderer, const std::filesystem::path* FilePa
 	, m_IsMotionVelocityAvailable           { false }
 	, m_IsBlending                          { false }
 	, m_BlendElapsed                        { 0.0f }
-	, m_BlendDuration                       { kBlendDuration }
+	, m_BlendDuration                       { BLEND_DURATION }
 	, m_NextAnimationBlendDuration          { -1.0f }
 	, m_NextUpperBodyBlendDuration          { -1.0f }
 	, m_UpperBodyBlendDuration              { -1.0f }
@@ -777,7 +777,7 @@ MmdlActor::MmdlActor(MmdlRenderer& Renderer, const std::filesystem::path* FilePa
 MmdlActor::~MmdlActor()
 {
 	for (AfterimageCell& cell : m_Afterimages) {
-		for (UINT frame = 0; frame < kFrameBufferCount; ++frame) {
+		for (UINT frame = 0; frame < FRAME_BUFFER_COUNT; ++frame) {
 			if (cell.MappedTransform[frame] && cell.TransformBuffer[frame]) {
 				cell.TransformBuffer[frame]->Unmap(0, nullptr);
 				cell.MappedTransform[frame] = nullptr;
@@ -788,7 +788,7 @@ MmdlActor::~MmdlActor()
 			}
 		}
 	}
-	for (UINT i = 0; i < kFrameBufferCount; ++i)
+	for (UINT i = 0; i < FRAME_BUFFER_COUNT; ++i)
 	{
 		if (m_pMappedTransformCB[i] && m_cpTransformConstantBuffers[i]) {
 			m_cpTransformConstantBuffers[i]->Unmap(0, nullptr);
@@ -813,10 +813,10 @@ void MmdlActor::PrepareAfterimages()
 	const auto transform_desc = CD3DX12_RESOURCE_DESC::Buffer(cb_size);
 	const auto bone_desc = CD3DX12_RESOURCE_DESC::Buffer(static_cast<UINT64>(bone_count) * sizeof(DirectX::XMMATRIX));
 	ID3D12Device* p_device = m_Dx12.GetDevice().Get();
-	for (UINT g = 0; g < kAfterimageCount; ++g) {
+	for (UINT g = 0; g < AFTERIMAGE_COUNT; ++g) {
 		AfterimageCell& cell = m_Afterimages[g];
 		cell.Palette.resize(bone_count, DirectX::XMMatrixIdentity());
-		for (UINT frame = 0; frame < kFrameBufferCount; ++frame) {
+		for (UINT frame = 0; frame < FRAME_BUFFER_COUNT; ++frame) {
 			// 途中で失敗しても、生成済みの資源はActorが保持する.
 			if (FAILED(p_device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &transform_desc,
 				D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(cell.TransformBuffer[frame].ReleaseAndGetAddressOf())))) { return; }
@@ -830,7 +830,7 @@ void MmdlActor::PrepareAfterimages()
 			std::copy(cell.Palette.begin(), cell.Palette.end(), cell.MappedBones[frame]);
 			D3D12_CPU_DESCRIPTOR_HANDLE handle = m_cpCbvSrvUavHeap->GetCPUDescriptorHandleForHeapStart();
 			handle.ptr += static_cast<SIZE_T>(m_AfterimageDescriptorBase +
-				(g * kFrameBufferCount + frame) * kAfterimageDescriptorCount) * m_CbvSrvUavDescriptorSize;
+				(g * FRAME_BUFFER_COUNT + frame) * AFTERIMAGE_DESCRIPTOR_COUNT) * m_CbvSrvUavDescriptorSize;
 			D3D12_CONSTANT_BUFFER_VIEW_DESC cbv{};
 			cbv.BufferLocation = cell.TransformBuffer[frame]->GetGPUVirtualAddress();
 			cbv.SizeInBytes = cb_size;
@@ -890,7 +890,7 @@ bool MmdlActor::TryGetAfterimageDebugSample(size_t Slot, unsigned int& Serial, D
 	if (!m_IsAfterimagePrepared || Slot >= m_Afterimages.size()) { return false; }
 	const AfterimageCell& cell = m_Afterimages[Slot];
 	if (cell.Remaining <= 0.0f) { return false; }
-	const UINT frame = m_Dx12.GetFrameIndex() % kFrameBufferCount;
+	const UINT frame = m_Dx12.GetFrameIndex() % FRAME_BUFFER_COUNT;
 	const PMX::TransformConstantBuffer* p_transform = cell.MappedTransform[frame];
 	if (!p_transform || !cell.MappedBones[frame]) { return false; }
 	Serial = cell.Serial;
@@ -918,7 +918,7 @@ void MmdlActor::SetOpacity(float Opacity) noexcept
 void MmdlActor::SetWorldMatrix(const DirectX::XMMATRIX& World) noexcept
 {
 	m_WorldMatrix = World;
-	const UINT slot = m_Dx12.GetCurrentBackBufferIndex() % kFrameBufferCount;
+	const UINT slot = m_Dx12.GetCurrentBackBufferIndex() % FRAME_BUFFER_COUNT;
 	#if _DEBUG
 	if (m_pMappedTransformCB[slot]) {
 		TraceFacingUpload(this, "world_set", m_Dx12, slot, World, m_pMappedTransformCB[slot]->World,
@@ -1300,7 +1300,7 @@ void MmdlActor::ApplyStopSoleCompare(std::vector<DirectX::XMMATRIX>& Locals, std
 				DirectX::XMVector3TransformCoord(Worlds[static_cast<size_t>(ankle)].r[3], m_WorldMatrix));
 			if (!std::isfinite(ankle_world.x) || !std::isfinite(ankle_world.y) || !std::isfinite(ankle_world.z)) { break; }
 			DirectX::XMFLOAT3 target_world = ankle_world;
-			target_world.y += penetration + kStopSoleClearanceMargin;
+			target_world.y += penetration + STOP_SOLE_CLEARANCE_MARGIN;
 			if (!std::isfinite(target_world.x) || !std::isfinite(target_world.y) || !std::isfinite(target_world.z)) { break; }
 			DirectX::XMFLOAT3 target_local{};
 			DirectX::XMStoreFloat3(&target_local,
@@ -1555,7 +1555,7 @@ bool MmdlActor::InitializeUnplantedStopCompare(const std::vector<DirectX::XMMATR
 	{
 		float height = 0.0f;
 		if (!MeasureStopSoleHeight(side, m_UnplantedStopSourceWorlds, height) || !std::isfinite(height)) { return false; }
-		if (height <= kStopSoleClearanceMargin && height < support_height)
+		if (height <= STOP_SOLE_CLEARANCE_MARGIN && height < support_height)
 		{
 			support_height = height;
 			support = side;
@@ -1579,7 +1579,7 @@ bool MmdlActor::InitializeUnplantedStopCompare(const std::vector<DirectX::XMMATR
 		if (!DecomposeUnplantedStopTransform(leg.StartToeLocal, scale, rotation, translation)) { return false; }
 	}
 
-	const float duration = kUnplantedStopTotalTime;
+	const float duration = UNPLANTED_STOP_TOTAL_TIME;
 	const float future = MmdlPlayback::AdvanceTime(m_CurrentTime, static_cast<float>(clip.MaxTime),
 		duration * ticks * m_PlaybackSpeed, m_IsAnimationLooping);
 	if (!std::isfinite(future)) { return false; }
@@ -1660,7 +1660,7 @@ void MmdlActor::ApplyIdleFootPlant(std::vector<DirectX::XMMATRIX>& Locals, std::
 	if (!IsSameUnplantedStopActorWorld(m_IdleFootPlantActorWorld, m_WorldMatrix)) { ClearIdleFootPlant(); return; }
 	for (int side = 0; side < 2; ++side) {
 		float sole_y = 0.0f;
-		if (!MeasureStopSoleHeight(side, Worlds, sole_y) || std::fabs(sole_y) > kStopSoleClearanceMargin * 4.0f) {
+		if (!MeasureStopSoleHeight(side, Worlds, sole_y) || std::fabs(sole_y) > STOP_SOLE_CLEARANCE_MARGIN * 4.0f) {
 			m_IsIdleFootPlantAnchored[side] = false;
 			continue;
 		}
@@ -1690,10 +1690,10 @@ void MmdlActor::ApplyIdleFootPlant(std::vector<DirectX::XMMATRIX>& Locals, std::
 		Locals[static_cast<size_t>(ankle)] = DirectX::XMMatrixMultiply(oriented, DirectX::XMMatrixInverse(nullptr, Worlds[static_cast<size_t>(lower)]));
 		RebuildLegWorlds(m_Skeleton, Locals, Worlds, ankle);
 		float corrected_sole = 0.0f;
-		if (!std::isfinite(target_error) || target_error > kStopSoleClearanceMargin * 4.0f ||
+		if (!std::isfinite(target_error) || target_error > STOP_SOLE_CLEARANCE_MARGIN * 4.0f ||
 			!IsFiniteUnplantedStopMatrix(Locals[static_cast<size_t>(ankle)]) ||
 			!MeasureStopSoleHeight(side, Worlds, corrected_sole) ||
-			std::fabs(corrected_sole - sole_y) > kStopSoleClearanceMargin * 4.0f) {
+			std::fabs(corrected_sole - sole_y) > STOP_SOLE_CLEARANCE_MARGIN * 4.0f) {
 			Locals[static_cast<size_t>(upper)] = saved[0];
 			Locals[static_cast<size_t>(lower)] = saved[1];
 			Locals[static_cast<size_t>(ankle)] = saved[2];
@@ -1746,7 +1746,7 @@ void MmdlActor::ApplyUnplantedStopCompare(std::vector<DirectX::XMMATRIX>& Locals
 		if (!std::isfinite(elapsed)) { ClearUnplantedStopCompare(); return; }
 		m_UnplantedStopElapsed = elapsed;
 	}
-	if (m_UnplantedStopElapsed >= kUnplantedStopTotalTime) { ClearUnplantedStopCompare(); return; }
+	if (m_UnplantedStopElapsed >= UNPLANTED_STOP_TOTAL_TIME) { ClearUnplantedStopCompare(); return; }
 
 	int chain[2][4]{};
 	DirectX::XMMATRIX saved[2][4]{};
@@ -1772,8 +1772,8 @@ void MmdlActor::ApplyUnplantedStopCompare(std::vector<DirectX::XMMATRIX>& Locals
 	DirectX::XMFLOAT3 desired_world_position[2]{};
 	for (int side = 0; side < 2; ++side)
 	{
-		const float step_start = side == support ? kUnplantedStopStepTime : 0.0f;
-		const float u = std::clamp((m_UnplantedStopElapsed - step_start) / kUnplantedStopStepTime, 0.0f, 1.0f);
+		const float step_start = side == support ? UNPLANTED_STOP_STEP_TIME : 0.0f;
+		const float u = std::clamp((m_UnplantedStopElapsed - step_start) / UNPLANTED_STOP_STEP_TIME, 0.0f, 1.0f);
 		if (!std::isfinite(u)) { rollback(); return; }
 		const float s = u * u * u * (10.0f - 15.0f * u + 6.0f * u * u);
 		if (!std::isfinite(s)) { rollback(); return; }
@@ -1858,7 +1858,7 @@ void MmdlActor::ApplyUnplantedStopCompare(std::vector<DirectX::XMMATRIX>& Locals
 	{
 		float height = 0.0f;
 		if (!MeasureStopSoleHeight(side, Worlds, height) || !std::isfinite(height) ||
-			height < -kStopSoleClearanceMargin) { valid = false; }
+			height < -STOP_SOLE_CLEARANCE_MARGIN) { valid = false; }
 	}
 	for (int side = 0; side < 2 && valid; ++side)
 	{
@@ -2403,7 +2403,7 @@ void MmdlActor::ApplyBlendFootClearance(std::vector<DirectX::XMMATRIX>& Locals, 
 		if (side_compare)
 		{
 			// 親と脚を別々に混ぜた足先は単純な軌道にならないため、XZだけ補間目標へ寄せる.
-			const float t = std::clamp(m_BlendElapsed / kBlendDuration, 0.0f, 1.0f);
+			const float t = std::clamp(m_BlendElapsed / BLEND_DURATION, 0.0f, 1.0f);
 			const float w = t * t * t * (t * (6.0f * t - 15.0f) + 10.0f);
 			desired_world.x = source.x + (target.x - source.x) * w;
 			desired_world.z = source.z + (target.z - source.z) * w;
@@ -2535,7 +2535,7 @@ void MmdlActor::ApplyStopPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, st
 	DirectX::XMStoreFloat3(&current, Worlds[static_cast<size_t>(toe)].r[3]);
 	if (!std::isfinite(current.x) || !std::isfinite(current.y) || !std::isfinite(current.z)) { ClearStopPlantCompare(); return; }
 	// 終端では現在姿勢へ戻して終える. 置き換えは残さない.
-	if (m_StopPlantElapsed >= kStopPlantTotalTime)
+	if (m_StopPlantElapsed >= STOP_PLANT_TOTAL_TIME)
 	{
 		ClearStopPlantCompare();
 		return;
@@ -2549,7 +2549,7 @@ void MmdlActor::ApplyStopPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, st
 		if (!std::isfinite(m_CurrentTime) || !std::isfinite(m_PlaybackSpeed) || m_PlaybackSpeed < 0.0f) { ClearStopPlantCompare(); return; }
 		const float dest_max = static_cast<float>(m_Skeleton.Clips[static_cast<size_t>(m_CurrentClipIndex)].MaxTime);
 		if (!std::isfinite(dest_max) || dest_max <= 0.0f) { ClearStopPlantCompare(); return; }
-		float remain = kStopPlantTotalTime - m_StopPlantElapsed;
+		float remain = STOP_PLANT_TOTAL_TIME - m_StopPlantElapsed;
 		if (!std::isfinite(remain)) { ClearStopPlantCompare(); return; }
 		if (remain < 0.0f) { remain = 0.0f; }
 		const float future = MmdlPlayback::AdvanceTime(m_CurrentTime, dest_max,
@@ -2590,9 +2590,9 @@ void MmdlActor::ApplyStopPlantCompare(std::vector<DirectX::XMMATRIX>& Locals, st
 		m_IsStopPlantLandingAvailable = true;
 	}
 	DirectX::XMFLOAT3 target = m_StopPlantAnchor;
-	if (m_StopPlantElapsed >= kStopPlantHoldTime)
+	if (m_StopPlantElapsed >= STOP_PLANT_HOLD_TIME)
 	{
-		float u = (m_StopPlantElapsed - kStopPlantHoldTime) / kStopPlantStepTime;
+		float u = (m_StopPlantElapsed - STOP_PLANT_HOLD_TIME) / STOP_PLANT_STEP_TIME;
 		u = std::clamp(u, 0.0f, 1.0f);
 		const float s = u * u * (3.0f - 2.0f * u);
 		DirectX::XMFLOAT3 endpoint = current;
@@ -2952,12 +2952,12 @@ bool MmdlActor::SetAnimationBlend(const std::string& First, const std::string& S
 
 void MmdlActor::SetNextAnimationBlendDuration(float Seconds) noexcept
 {
-	m_NextAnimationBlendDuration = std::isfinite(Seconds) && Seconds > 0.0f ? std::min(Seconds, kBlendDuration) : -1.0f;
+	m_NextAnimationBlendDuration = std::isfinite(Seconds) && Seconds > 0.0f ? std::min(Seconds, BLEND_DURATION) : -1.0f;
 }
 
 void MmdlActor::SetNextUpperBodyBlendDuration(float Seconds) noexcept
 {
-	m_NextUpperBodyBlendDuration = std::isfinite(Seconds) && Seconds >= 0.0f ? std::min(Seconds, kBlendDuration) : -1.0f;
+	m_NextUpperBodyBlendDuration = std::isfinite(Seconds) && Seconds >= 0.0f ? std::min(Seconds, BLEND_DURATION) : -1.0f;
 }
 
 bool MmdlActor::ResolveUpperBodyBlendMask()
@@ -3119,7 +3119,7 @@ void MmdlActor::PlayAnimation(const std::string& ClipName)
 			ClearStopPlantCompare();
 			ClearUnplantedStopCompare();
 			ClearIdleFootPlant();
-			m_BlendDuration = blend_duration > 0.0f ? blend_duration : kBlendDuration;
+			m_BlendDuration = blend_duration > 0.0f ? blend_duration : BLEND_DURATION;
 			// クロスフェード: 切替直前の各ボーンのローカル変換をブレンド源として保持する
 			// (前フレームの計算結果を使うため、呼び出し側APIは一切変更不要).
 			if (m_LastLocalTransforms.size() == m_Skeleton.Bones.size())
@@ -3237,7 +3237,7 @@ void MmdlActor::Update()
 	}
 
 	// 今フレームの書き込み先スロットは、GPUが前フレームの描画で読んでいるスロットとは別になる.
-	const UINT slot = m_Dx12.GetCurrentBackBufferIndex() % kFrameBufferCount;
+	const UINT slot = m_Dx12.GetCurrentBackBufferIndex() % FRAME_BUFFER_COUNT;
 	if (m_pMappedTransformCB[slot]) { m_pMappedTransformCB[slot]->World = m_WorldMatrix; }
 	UpdateBoneMatrices(slot);
 	UpdateAfterimages();
@@ -3346,7 +3346,7 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 	float dead_factor = 0.0f;
 	if (dead_active)
 	{
-		const float decay_k = std::log(2.0f) / kDeadBlendHalfLife;
+		const float decay_k = std::log(2.0f) / DEAD_BLEND_HALF_LIFE;
 		const float time = m_BlendElapsed;
 		if (!std::isfinite(time) || time < 0.0f)
 		{
@@ -3923,8 +3923,8 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 	command_list->SetDescriptorHeaps(_countof(pp_heaps), pp_heaps);
 
 	// Update()/SetWorldMatrix()が書いたスロットと同じもの(Present()を挟まないので一致する).
-	const UINT frame_slot = m_Dx12.GetCurrentBackBufferIndex() % kFrameBufferCount;
-	const UINT scene_slot = frame_slot + (m_Dx12.IsDrawingEditorPass() ? kFrameBufferCount : 0);
+	const UINT frame_slot = m_Dx12.GetCurrentBackBufferIndex() % FRAME_BUFFER_COUNT;
+	const UINT scene_slot = frame_slot + (m_Dx12.IsDrawingEditorPass() ? FRAME_BUFFER_COUNT : 0);
 	if (!AfterimagesOnly && m_pMappedTransformCB[frame_slot]) {
 		m_pMappedTransformCB[frame_slot]->Padding.x = m_Opacity < 1.0f ? -m_Opacity : 0.0f;
 	}
@@ -3933,20 +3933,20 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 	command_list->SetGraphicsRootDescriptorTable(RP_SCENE_CBV, scene_cbv_handle);
 
 	D3D12_GPU_DESCRIPTOR_HANDLE transform_cbv_handle = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
-	transform_cbv_handle.ptr += static_cast<UINT64>(kSceneDescriptorCount + frame_slot) * descriptor_size; // Scene CBV分 + フレームスロット分.
+	transform_cbv_handle.ptr += static_cast<UINT64>(SCENE_DESCRIPTOR_COUNT + frame_slot) * descriptor_size; // Scene CBV分 + フレームスロット分.
 	command_list->SetGraphicsRootDescriptorTable(RP_TRANSFORM_CBV, transform_cbv_handle);
 
 	// 材質テーブルの後ろに、フレームごとのボーンSRVと共通のシャドウSRVが並ぶ.
 	D3D12_GPU_DESCRIPTOR_HANDLE material_base = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
-	material_base.ptr += static_cast<UINT64>(kSceneDescriptorCount + kFrameBufferCount) * descriptor_size;
+	material_base.ptr += static_cast<UINT64>(SCENE_DESCRIPTOR_COUNT + FRAME_BUFFER_COUNT) * descriptor_size;
 	D3D12_GPU_DESCRIPTOR_HANDLE bone_base = material_base;
-	bone_base.ptr += static_cast<UINT64>(m_ModelData.Materials.size()) * kMaterialDescriptorCount * descriptor_size;
+	bone_base.ptr += static_cast<UINT64>(m_ModelData.Materials.size()) * MATERIAL_DESCRIPTOR_COUNT * descriptor_size;
 	D3D12_GPU_DESCRIPTOR_HANDLE bone_srv_handle = bone_base;
 	bone_srv_handle.ptr += static_cast<UINT64>(frame_slot) * descriptor_size;
 	command_list->SetGraphicsRootDescriptorTable(RP_BONE_SRV, bone_srv_handle);
 
 	D3D12_GPU_DESCRIPTOR_HANDLE shadow_srv_handle = bone_base;
-	shadow_srv_handle.ptr += static_cast<UINT64>(kFrameBufferCount) * descriptor_size;
+	shadow_srv_handle.ptr += static_cast<UINT64>(FRAME_BUFFER_COUNT) * descriptor_size;
 	command_list->SetGraphicsRootDescriptorTable(RP_SHADOW_SRV, shadow_srv_handle);
 
 	auto draw_materials = [&]() {
@@ -3956,7 +3956,7 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 			const unsigned int num_face_indices = m_ModelData.Materials[i].NumFaceCount;
 
 			D3D12_GPU_DESCRIPTOR_HANDLE material_table_handle = material_base;
-			material_table_handle.ptr += static_cast<UINT64>(i) * kMaterialDescriptorCount * descriptor_size;
+			material_table_handle.ptr += static_cast<UINT64>(i) * MATERIAL_DESCRIPTOR_COUNT * descriptor_size;
 			command_list->SetGraphicsRootDescriptorTable(RP_MATERIAL_TABLE_CBV_SRV, material_table_handle);
 
 			command_list->DrawIndexedInstanced(num_face_indices, 1, index_offset, 0, 0);
@@ -3964,7 +3964,7 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 		}
 	};
 
-	const UINT afterimage_count = m_IsFinisherAfterimage ? kAfterimageCount : kJustDodgeAfterimageCount;
+	const UINT afterimage_count = m_IsFinisherAfterimage ? AFTERIMAGE_COUNT : JUST_DODGE_AFTERIMAGE_COUNT;
 	if (!AfterimagesOnly) {
 		if (m_IsAfterimagePrepared && !m_Renderer.IsShadowPassActive() && m_IsAfterimagePending && !m_Dx12.IsDrawingEditorPass()) {
 			m_IsAfterimagePending = false;
@@ -3996,7 +3996,7 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 			cell.MappedTransform[frame_slot]->Padding = { -alpha, 0.0f, 0.0f };
 			D3D12_GPU_DESCRIPTOR_HANDLE ghost_transform = m_cpCbvSrvUavHeap->GetGPUDescriptorHandleForHeapStart();
 			ghost_transform.ptr += static_cast<UINT64>(m_AfterimageDescriptorBase +
-				(g * kFrameBufferCount + frame_slot) * kAfterimageDescriptorCount) * descriptor_size;
+				(g * FRAME_BUFFER_COUNT + frame_slot) * AFTERIMAGE_DESCRIPTOR_COUNT) * descriptor_size;
 			D3D12_GPU_DESCRIPTOR_HANDLE ghost_bone = ghost_transform;
 			ghost_bone.ptr += descriptor_size;
 			command_list->SetPipelineState(m_Renderer.GetTransparentPipelineState());
@@ -4071,7 +4071,7 @@ void MmdlActor::InitializeLoadedResource()
 
 void MmdlActor::CreateResources()
 {
-	static_assert(kFrameBufferCount == DirectX12::FrameBufferCount);
+	static_assert(FRAME_BUFFER_COUNT == DirectX12::FrameBufferCount);
 
 #if _DEBUG
 	char resource_attach_path[1024]{};
@@ -4140,11 +4140,11 @@ void MmdlActor::CreateResources()
 #endif
 
 	// ===== Transform Constant Buffer (b1). CPUがUpdate()中に直接上書きし、GPUはDraw()で
-	// 即参照する常時マップ済みバッファのため、kFrameBufferCount本作ってフレームごとに
+	// 即参照する常時マップ済みバッファのため、FRAME_BUFFER_COUNT 本作ってフレームごとに
 	// 書き分ける(CPU/GPUのパイプライニング競合を避けるため. ヘッダのコメント参照) =====
 	const UINT transform_cbv_size_aligned = (sizeof(PMX::TransformConstantBuffer) + 255) & ~255;
 	D3D12_RESOURCE_DESC transform_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(transform_cbv_size_aligned);
-	for (UINT i = 0; i < kFrameBufferCount; ++i)
+	for (UINT i = 0; i < FRAME_BUFFER_COUNT; ++i)
 	{
 		MyAssert::IsFailed(_T("MmdlActor: Transform Constant Bufferの作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(),
 			&upload_heap_properties, D3D12_HEAP_FLAG_NONE, &transform_buffer_desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
@@ -4156,7 +4156,7 @@ void MmdlActor::CreateResources()
 	// ボーン行列バッファはSkinSlot単位(SkinWeights.matrixOffsetは(メッシュ,ボーン)の組ごとに
 	// 異なりうるため、ボーン数ではなくSkinSlot数で確保する. 詳細はMMdlSkeletonData.h参照).
 	const UINT bone_count = static_cast<UINT>(std::max<size_t>(m_Skeleton.SkinSlots.size(), 1));
-	for (UINT i = 0; i < kFrameBufferCount; ++i)
+	for (UINT i = 0; i < FRAME_BUFFER_COUNT; ++i)
 	{
 		m_pMappedTransformCB[i]->World     = DirectX::XMMatrixIdentity();
 		m_pMappedTransformCB[i]->BoneCount = bone_count;
@@ -4165,9 +4165,9 @@ void MmdlActor::CreateResources()
 
 	// ===== Bone StructuredBuffer (t3、実SkinSlot数ぶん. スキニングされないファイルでも
 	// ダミーの単位行列1要素を確保しておく(ルートシグネチャ上、有効なSRVが必要なため)).
-	// Transform CBと同じ理由でkFrameBufferCount本作る =====
+	// Transform CBと同じ理由でFRAME_BUFFER_COUNT 本作る =====
 	D3D12_RESOURCE_DESC bone_buffer_desc = CD3DX12_RESOURCE_DESC::Buffer(static_cast<UINT64>(bone_count) * sizeof(DirectX::XMMATRIX));
-	for (UINT i = 0; i < kFrameBufferCount; ++i)
+	for (UINT i = 0; i < FRAME_BUFFER_COUNT; ++i)
 	{
 		MyAssert::IsFailed(_T("MmdlActor: Bone StructuredBufferの作成"), &ID3D12Device::CreateCommittedResource, m_Dx12.GetDevice(),
 			&upload_heap_properties, D3D12_HEAP_FLAG_NONE, &bone_buffer_desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
@@ -4190,13 +4190,13 @@ void MmdlActor::CreateResources()
 
 	// ===== CBV/SRV/UAV ディスクリプタヒープ =====
 	UINT total_descriptors = 0;
-	total_descriptors += kSceneDescriptorCount; // RP_SCENE_CBV (b0). フレーム・描画パスごとに分ける.
-	total_descriptors += kFrameBufferCount; // RP_TRANSFORM_CBV (b1). フレームごとに実体を分けるため複数持つ.
-	total_descriptors += kMaterialDescriptorCount * static_cast<UINT>(m_ModelData.Materials.size());
-	total_descriptors += kFrameBufferCount; // RP_BONE_SRV (t3). 同上.
+	total_descriptors += SCENE_DESCRIPTOR_COUNT; // RP_SCENE_CBV (b0). フレーム・描画パスごとに分ける.
+	total_descriptors += FRAME_BUFFER_COUNT; // RP_TRANSFORM_CBV (b1). フレームごとに実体を分けるため複数持つ.
+	total_descriptors += MATERIAL_DESCRIPTOR_COUNT * static_cast<UINT>(m_ModelData.Materials.size());
+	total_descriptors += FRAME_BUFFER_COUNT; // RP_BONE_SRV (t3). 同上.
 	total_descriptors += 1; // RP_SHADOW_SRV (ピクセルシェーダーt3. MmdlRenderer共有のシャドウマップ).
 	m_AfterimageDescriptorBase = total_descriptors;
-	total_descriptors += kAfterimageCount * kFrameBufferCount * kAfterimageDescriptorCount;
+	total_descriptors += AFTERIMAGE_COUNT * FRAME_BUFFER_COUNT * AFTERIMAGE_DESCRIPTOR_COUNT;
 
 	D3D12_DESCRIPTOR_HEAP_DESC heap_desc = {};
 	heap_desc.NumDescriptors = total_descriptors;
@@ -4213,7 +4213,7 @@ void MmdlActor::CreateResources()
 	// Scene CBVはGPUが使い終えるまで書き換えない.
 	for (UINT pass = 0; pass < 2; ++pass)
 	{
-		for (UINT frame = 0; frame < kFrameBufferCount; ++frame)
+		for (UINT frame = 0; frame < FRAME_BUFFER_COUNT; ++frame)
 		{
 			if (ID3D12Resource* p_scene_cb = m_Dx12.GetSceneConstantBufferForFrame(frame, pass != 0)) {
 				D3D12_CONSTANT_BUFFER_VIEW_DESC scene_cbv_desc = {};
@@ -4225,9 +4225,9 @@ void MmdlActor::CreateResources()
 		}
 	}
 
-	// --- RP_TRANSFORM_CBV (b1). kFrameBufferCount本分並べて作る(Draw()側でフレームIndex分だけ
+	// --- RP_TRANSFORM_CBV (b1). FRAME_BUFFER_COUNT 本分並べて作る(Draw()側でフレームIndex分だけ
 	// オフセットして選ぶ. 詳細はヘッダのコメント参照) ---
-	for (UINT i = 0; i < kFrameBufferCount; ++i)
+	for (UINT i = 0; i < FRAME_BUFFER_COUNT; ++i)
 	{
 		D3D12_CONSTANT_BUFFER_VIEW_DESC transform_cbv_desc = {};
 		transform_cbv_desc.BufferLocation = m_cpTransformConstantBuffers[i]->GetGPUVirtualAddress();
@@ -4389,8 +4389,8 @@ void MmdlActor::CreateResources()
 #endif
 	if (p_mapped_material_upload) { p_material_upload_buffer->Unmap(0, nullptr); }
 
-	// --- RP_BONE_SRV (t3). kFrameBufferCount本分並べて作る(TransformCBVと同じ理由) ---
-	for (UINT i = 0; i < kFrameBufferCount; ++i)
+	// --- RP_BONE_SRV (t3). FRAME_BUFFER_COUNT 本分並べて作る(TransformCBVと同じ理由) ---
+	for (UINT i = 0; i < FRAME_BUFFER_COUNT; ++i)
 	{
 		D3D12_SHADER_RESOURCE_VIEW_DESC bone_srv_desc = {};
 		bone_srv_desc.Shader4ComponentMapping   = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;

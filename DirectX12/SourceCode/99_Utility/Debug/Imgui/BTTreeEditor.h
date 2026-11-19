@@ -67,7 +67,7 @@ private:
 	void Mutate(const char* pLabel, const std::function<void(BTTreeModel&)>& Operation);
 
 private:
-	static constexpr const char* kDefaultFile = "Data\\Json\\BT\\demo_tree.json";
+	static constexpr const char* DEFAULT_FILE = "Data\\Json\\BT\\demo_tree.json";
 
 	BTTreeModel        m_Model;         // 編集中のツリーモデル(JSON可逆).
 	EditorCommandStack m_Commands;      // Undo/Redo履歴(共通Editorフレームワーク).

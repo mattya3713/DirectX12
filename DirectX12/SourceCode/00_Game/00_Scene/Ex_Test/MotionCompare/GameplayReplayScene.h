@@ -460,7 +460,7 @@ public:
 		if (m_ChainContact) {
 			WriteText(m_Directory / "chain_contact.csv", "frame,elapsed,dt,state,clip_seconds,attack_active,attack_amount,hand0_events,hand1_events,sample_points,min_window_id,max_window_id,combo,ult,hp,boss_hp\n");
 		}
-		if (m_UpdateSplit) { m_UpdateSamples.reserve(kUpdateSampleLimit); }
+		if (m_UpdateSplit) { m_UpdateSamples.reserve(UPDATE_SAMPLE_LIMIT); }
 		m_WaitStart = std::chrono::steady_clock::now();
 		m_Main.Create();
 #if _DEBUG
@@ -511,7 +511,7 @@ public:
 			// readyへ切り替わるtickも前後を残す.
 			const bool record_startup = m_NaturalDefenseChain && !m_Ready;
 			if (m_UpdateSplit) {
-				if (m_UpdateSamples.size() >= kUpdateSampleLimit) { throw std::runtime_error("Replay update split buffer full"); }
+				if (m_UpdateSamples.size() >= UPDATE_SAMPLE_LIMIT) { throw std::runtime_error("Replay update split buffer full"); }
 				m_UpdateSamples.emplace_back();
 				m_UpdateSamples.back().Start = std::chrono::steady_clock::now();
 				m_UpdateSamples.back().ReplayFrame = m_Frame;
@@ -536,7 +536,7 @@ public:
 						capture_now = true;
 					}
 					else {
-						while (m_CaptureIndex < kCaptureMilestoneCount && kCaptureMilestones[m_CaptureIndex] <= m_RecordElapsed) {
+						while (m_CaptureIndex < CAPTURE_MILESTONE_COUNT && CAPTURE_MILESTONES[m_CaptureIndex] <= m_RecordElapsed) {
 							capture_now = true;
 							++m_CaptureIndex;
 						}
@@ -627,7 +627,7 @@ public:
 			}
 			// 必殺リプレイは時間ではなく状態で終える.
 			if (!m_OutcomeContinue && m_Ready && m_Frame > 0 && m_Finisher == eFinisher::None && (!jump_parry || m_JumpParryProcessed) &&
-				(dodge_phase ? m_JdReturned : (chain_finished || (!m_Chain && m_RecordElapsed >= (m_IdleTail ? kIdleTailFinishTime : kFinishTime))))) {
+				(dodge_phase ? m_JdReturned : (chain_finished || (!m_Chain && m_RecordElapsed >= (m_IdleTail ? IDLE_TAIL_FINISH_TIME : FINISH_TIME))))) {
 				if (VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>()) { p_pad->ClearReplayInput(); }
 				if (m_UpdateSplit) {
 					m_UpdateSamples.back().UpdateMs = SplitMilliseconds(m_UpdateSamples.back().Start);
@@ -643,7 +643,7 @@ public:
 				PostQuitMessage(0);
 				return;
 			}
-			if (m_Chain && m_Ready && elapsed >= kChainTimeout) {
+			if (m_Chain && m_Ready && elapsed >= CHAIN_TIMEOUT) {
 				throw std::runtime_error("Replay chain timeout");
 			}
 			if (m_OutcomeNaturalDefeat && m_Ready && !m_NaturalDeathObserved && elapsed >= 40.0) {
@@ -693,7 +693,7 @@ public:
 					UpdateParryContact(elapsed, p_player, p_boss, held, move);
 				}
 				else if (m_Outcome != eReplayOutcome::None) {
-					const double apply_time = m_OutcomeContinue ? 2.5 : kOutcomeApplyTime;
+					const double apply_time = m_OutcomeContinue ? 2.5 : OUTCOME_APPLY_TIME;
 					if (!m_OutcomeApplied && elapsed >= apply_time) { ApplyOutcome(p_player, p_boss); }
 					if (m_OutcomeContinue) {
 						if (elapsed >= 0.25 && elapsed < 2.0) { move = { 0.0f, 1.0f }; }
@@ -747,8 +747,8 @@ public:
 				else if (elapsed < 2.25) { move = { 1.0f, 0.0f }; }
 				else if (elapsed < 2.50) {}
 				else if (!m_AttackSent) { m_AttackSent = true; held = VirtualPad::eGameAction::Attack; }
-				else if (!m_DodgeSent && elapsed >= kDodgeTime) { m_DodgeSent = true; held = VirtualPad::eGameAction::Dodge; move = { 1.0f, 0.0f }; }
-				else if (!m_ParrySent && elapsed >= kParryTime && (!m_ParryAfterIdle || (p_player && p_player->GetCurrentStateID() == PlayerState::eID::Idle))) {
+				else if (!m_DodgeSent && elapsed >= DODGE_TIME) { m_DodgeSent = true; held = VirtualPad::eGameAction::Dodge; move = { 1.0f, 0.0f }; }
+				else if (!m_ParrySent && elapsed >= PARRY_TIME && (!m_ParryAfterIdle || (p_player && p_player->GetCurrentStateID() == PlayerState::eID::Idle))) {
 					m_ParrySent = true;
 					held = VirtualPad::eGameAction::Parry;
 					if (m_ParryAfterIdle) {
@@ -833,7 +833,7 @@ public:
 			if (m_Finisher != eFinisher::None && m_FinisherSetup) {
 				// リプレイの期限はゲーム側のデルタ時間で進める.
 				m_FinisherSimElapsed += GameTime::GetDeltaTime();
-				const float timeout = m_Finisher == eFinisher::NaturalHit ? 60.0f : kFinisherTimeout;
+				const float timeout = m_Finisher == eFinisher::NaturalHit ? 60.0f : FINISHER_TIMEOUT;
 				if (m_FinisherSimElapsed > timeout) { throw std::runtime_error("Replay finisher timeout"); }
 			}
 			if (m_Chain) {
@@ -1978,7 +1978,7 @@ private:
 			, Valid  { 0 }
 		{}
 	};
-	static constexpr std::size_t kUpdateSampleLimit = 8192;
+	static constexpr std::size_t UPDATE_SAMPLE_LIMIT = 8192;
 
 	static double SplitMilliseconds(std::chrono::steady_clock::time_point Start)
 	{
@@ -2437,20 +2437,20 @@ private:
 		default: return tuning.Boss1Windup;
 		}
 	}
-	static constexpr int kCaptureMilestoneCount = 12;
-	static constexpr double kCaptureMilestones[kCaptureMilestoneCount] =
+	static constexpr int CAPTURE_MILESTONE_COUNT = 12;
+	static constexpr double CAPTURE_MILESTONES[CAPTURE_MILESTONE_COUNT] =
 	{
 		0.50, 0.75, 1.00, 1.35, 1.75, 2.00, 2.75, 3.00, 4.65, 4.85, 5.85, 6.20
 	};
-	static constexpr double kDodgeTime = 4.50;
-	static constexpr double kParryTime = 5.70;
-	static constexpr double kFinishTime = 7.00;
-	static constexpr double kIdleTailFinishTime = 10.0;
-	static constexpr double kOutcomeApplyTime = 0.25;
-	static constexpr double kChainTimeout = 12.0;
-	static constexpr unsigned int kFinisherTailFrames = 15u;
-	static constexpr float kFinisherTimeout = 12.0f;
-	static constexpr float kFinisherEmptySeconds = 1.0f;
+	static constexpr double DODGE_TIME = 4.50;
+	static constexpr double PARRY_TIME = 5.70;
+	static constexpr double FINISH_TIME = 7.00;
+	static constexpr double IDLE_TAIL_FINISH_TIME = 10.0;
+	static constexpr double OUTCOME_APPLY_TIME = 0.25;
+	static constexpr double CHAIN_TIMEOUT = 12.0;
+	static constexpr unsigned int FINISHER_TAIL_FRAMES = 15u;
+	static constexpr float FINISHER_TIMEOUT = 12.0f;
+	static constexpr float FINISHER_EMPTY_SECONDS = 1.0f;
 
 	void EnableNeutralInput()
 	{
@@ -2586,7 +2586,7 @@ private:
 				active = active || phase != 0;
 			}
 			capture = capture || (active && m_Frame % 8u == 0u);
-			while (m_CaptureIndex < kCaptureMilestoneCount && kCaptureMilestones[m_CaptureIndex] <= m_RecordElapsed) {
+			while (m_CaptureIndex < CAPTURE_MILESTONE_COUNT && CAPTURE_MILESTONES[m_CaptureIndex] <= m_RecordElapsed) {
 				capture = true;
 				++m_CaptureIndex;
 			}
@@ -2598,7 +2598,7 @@ private:
 			Boss* p_boss = ServiceLocator::Get<Boss>();
 			bool capture = p_boss && (p_boss->GetLaserAttackCollider().IsActive() || p_boss->IsAttackColliderActive() || p_boss->GetShoutCollider().IsActive());
 			if (p_boss && m_ContactAttack == eContactAttack::JumpOnly) { capture = capture || p_boss->GetJumpOnlyCollider().IsActive() || p_boss->GetJumpOnlyWarning().w > 0.0f; }
-			while (m_CaptureIndex < kCaptureMilestoneCount && kCaptureMilestones[m_CaptureIndex] <= m_RecordElapsed) {
+			while (m_CaptureIndex < CAPTURE_MILESTONE_COUNT && CAPTURE_MILESTONES[m_CaptureIndex] <= m_RecordElapsed) {
 				capture = true;
 				++m_CaptureIndex;
 			}
@@ -2607,7 +2607,7 @@ private:
 		}
 		if (m_ContactAttack == eContactAttack::MoveContinue) {
 			bool capture = false;
-			while (m_CaptureIndex < kCaptureMilestoneCount && kCaptureMilestones[m_CaptureIndex] <= m_RecordElapsed) {
+			while (m_CaptureIndex < CAPTURE_MILESTONE_COUNT && CAPTURE_MILESTONES[m_CaptureIndex] <= m_RecordElapsed) {
 				capture = true;
 				++m_CaptureIndex;
 			}
@@ -3000,7 +3000,7 @@ private:
 			if (state == PlayerState::eID::SpecialMove) { m_FinisherSawSpecialMove = true; }
 			if (m_FinisherSawSpecialMove && state == PlayerState::eID::KnockBack && p_player->GetHealth().GetHP() < 100.0f) { m_FinisherSawInterrupted = true; }
 			if (m_FinisherSawInterrupted && state == PlayerState::eID::Idle) {
-				if (++m_FinisherIdleFrames >= kFinisherTailFrames) { FinishFinisherSuccess(); }
+				if (++m_FinisherIdleFrames >= FINISHER_TAIL_FRAMES) { FinishFinisherSuccess(); }
 			}
 			return;
 		}
@@ -3016,7 +3016,7 @@ private:
 				// 完了を観測した後、描画15フレーム分を記録してから成功とする.
 				if (m_FinisherSawCompleted) {
 					++m_FinisherCompletedFrames;
-					if (m_FinisherCompletedFrames >= kFinisherTailFrames) { FinishFinisherSuccess(); }
+					if (m_FinisherCompletedFrames >= FINISHER_TAIL_FRAMES) { FinishFinisherSuccess(); }
 				}
 				else {
 					m_FinisherSawCompleted = true;
@@ -3032,7 +3032,7 @@ private:
 				// Idleへ戻った後、描画15フレーム分を記録してから成功とする.
 				if (m_FinisherReturnedIdle) {
 					++m_FinisherIdleFrames;
-					if (m_FinisherIdleFrames >= kFinisherTailFrames) { FinishFinisherSuccess(); }
+					if (m_FinisherIdleFrames >= FINISHER_TAIL_FRAMES) { FinishFinisherSuccess(); }
 				}
 				else {
 					m_FinisherReturnedIdle = true;
@@ -3045,7 +3045,7 @@ private:
 			throw std::runtime_error("Finisher empty replay observed activation");
 		}
 		if (boss_hp != m_FinisherSetupBossHp) { throw std::runtime_error("Finisher empty replay changed boss HP"); }
-		if (m_FinisherSimElapsed >= kFinisherEmptySeconds) { FinishFinisherSuccess(); }
+		if (m_FinisherSimElapsed >= FINISHER_EMPTY_SECONDS) { FinishFinisherSuccess(); }
 	}
 
 	void UpdateCrossing(double Elapsed, DirectX::XMFLOAT2& Move)

@@ -85,7 +85,7 @@ namespace {
 	}
 
 	// 子追加UI用の種別一覧.
-	constexpr const char* kNodeTypes[] = { "Selector", "Sequence", "Decorator", "Action" };
+	constexpr const char* NODE_TYPES[] = { "Selector", "Sequence", "Decorator", "Action" };
 
 } // namespace
 
@@ -94,7 +94,7 @@ BTTreeEditor::BTTreeEditor()
 	, m_Commands{}
 	, m_SelectedId{}
 	, m_SaveStatus{}
-	, m_FilePath{ kDefaultFile }
+	, m_FilePath{ DEFAULT_FILE }
 	, m_NewNodeType{ 0 }
 #if _DEBUG
 	, m_spLastActiveAction{ std::make_shared<std::string>() }
@@ -385,11 +385,11 @@ void BTTreeEditor::DrawSelectedPanel()
 	if (static_cast<int>(p_selected->Children.size()) < max_children)
 	{
 		ImGui::SetNextItemWidth(120.0f);
-		ImGui::Combo("##newtype", &m_NewNodeType, kNodeTypes, static_cast<int>(std::size(kNodeTypes)));
+		ImGui::Combo("##newtype", &m_NewNodeType, NODE_TYPES, static_cast<int>(std::size(NODE_TYPES)));
 		ImGui::SameLine();
 		if (ImGui::Button(IMGUI_JP("子ノード追加")))
 		{
-			const std::string type = kNodeTypes[m_NewNodeType];
+			const std::string type = NODE_TYPES[m_NewNodeType];
 			const std::string parent = m_SelectedId;
 			Mutate("子ノード追加", [parent, type](BTTreeModel& model) {
 				const std::string child_id = model.AddNode(type, "");

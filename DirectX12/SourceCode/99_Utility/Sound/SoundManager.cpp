@@ -10,7 +10,7 @@
 namespace
 {
 	// SEを再開するときはtrueにする.
-	constexpr bool kIsSePlaybackEnabled = false;
+	constexpr bool IS_SE_PLAYBACK_ENABLED = false;
 }
 
 // XAudio2とマスターボイスを作る(失敗時は無音で動く).
@@ -142,7 +142,7 @@ void SoundManager::Play(const std::string& Name, bool IsLoop, float Volume)
 // 再生ごとにソースボイスを作って鳴らす.
 void SoundManager::PlayEx(const std::string& Name, float Volume, float Pitch, bool IsLoop)
 {
-	if (!kIsSePlaybackEnabled) { return; }
+	if (!IS_SE_PLAYBACK_ENABLED) { return; }
 	if (!m_cpXAudio2) { return; }
 
 	const auto it = m_Clips.find(Name);

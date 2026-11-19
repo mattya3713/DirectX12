@@ -18,8 +18,8 @@ class LegacyFinisherEffects final
 {
 public:
 	enum class Texture { Laser, Aurora, Particle };
-	static constexpr std::size_t kMaxQuads = 19230;
-	static constexpr std::size_t kMaxVertices = kMaxQuads * 4;
+	static constexpr std::size_t MAX_QUADS = 19230;
+	static constexpr std::size_t MAX_VERTICES = MAX_QUADS * 4;
 
 public:
 	LegacyFinisherEffects() noexcept
@@ -529,7 +529,7 @@ private:
 	bool m_FinishTriggered; // 締めの開始済み.
 
 	// 全素材の頂点を確保できる上限.
-	static_assert(kMaxQuads >= std::tuple_size_v<decltype(m_Beams)>
+	static_assert(MAX_QUADS >= std::tuple_size_v<decltype(m_Beams)>
 		+ (std::tuple_size_v<decltype(m_Rings)>
 			+ std::tuple_size_v<decltype(m_Finals)> * std::tuple_size_v<decltype(FinalSamples::Rings)>) * 200
 		+ std::tuple_size_v<decltype(m_Finals)> * std::tuple_size_v<decltype(FinalSamples::Particles)>

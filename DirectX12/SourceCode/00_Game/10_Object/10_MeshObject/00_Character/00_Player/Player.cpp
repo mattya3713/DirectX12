@@ -47,11 +47,11 @@ namespace {
 	constexpr float KNOCKBACK_VERTICAL_SPEED   = 3.0f; // ノックバックの垂直初速.
 
 	// コンボフロー用の仮値(バランスは後で調整する).
-	constexpr float kShakeBaseIntensity = 0.05f; // 揺れ幅の基本値.
-	constexpr float kShakePerCombo      = 0.004f; // コンボ数1あたりの揺れ幅増加.
-	constexpr float kShakeMaxIntensity  = 0.15f;  // 揺れ幅の上限(過剰防止).
+	constexpr float SHAKE_BASE_INTENSITY = 0.05f; // 揺れ幅の基本値.
+	constexpr float SHAKE_PER_COMBO      = 0.004f; // コンボ数1あたりの揺れ幅増加.
+	constexpr float SHAKE_MAX_INTENSITY  = 0.15f;  // 揺れ幅の上限(過剰防止).
 
-	constexpr float kDodgeYawBlendSec = DodgeRootMotion::EntryBlendDuration;
+	constexpr float DODGE_YAW_BLEND_SEC = DodgeRootMotion::EntryBlendDuration;
 
 	// 足元補正の比較フラグを環境変数から取得.
 	bool ReadClearanceCompare(const char* Name, const char* Warning, bool Default)
@@ -389,13 +389,13 @@ void Player::UpdateDodgeYawCompare()
 	if (dt <= 0.0f || !std::isfinite(dt)) { return; }
 
 	// 遷移先でも減衰を続け、解除時の向きの跳びを避ける.
-	m_DodgeYawElapsedSec = (std::min)(m_DodgeYawElapsedSec + dt, kDodgeYawBlendSec);
+	m_DodgeYawElapsedSec = (std::min)(m_DodgeYawElapsedSec + dt, DODGE_YAW_BLEND_SEC);
 
-	const float u      = m_DodgeYawElapsedSec / kDodgeYawBlendSec;
+	const float u      = m_DodgeYawElapsedSec / DODGE_YAW_BLEND_SEC;
 	const float smooth = u * u * (3.0f - 2.0f * u);
 	m_DodgeYawOffsetRad = m_DodgeYawSeedRad * (1.0f - smooth);
 
-	if (m_DodgeYawElapsedSec >= kDodgeYawBlendSec)
+	if (m_DodgeYawElapsedSec >= DODGE_YAW_BLEND_SEC)
 	{
 		m_DodgeYawOffsetRad = 0.0f;
 		m_DodgeYawSeedRad   = 0.0f;
@@ -532,7 +532,7 @@ void Player::ProcessAttackHits()
 			{
 				if (CameraBase* p_camera = p_camera_manager->GetActive())
 				{
-					const float intensity = std::min(kShakeBaseIntensity + GetCombo() * kShakePerCombo, kShakeMaxIntensity);
+					const float intensity = std::min(SHAKE_BASE_INTENSITY + GetCombo() * SHAKE_PER_COMBO, SHAKE_MAX_INTENSITY);
 					p_camera->Shake(intensity, 0.12f);
 				}
 			}

@@ -177,9 +177,9 @@ private:
 	float TimeMax() const;
 
 private:
-	static constexpr float        kBarHeight    = 48.0f; // タイムラインバーの高さ(pixel).
-	static constexpr float        kHandleGrabPx = 7.0f;  // 右端ハンドル/マーカーを掴める幅(pixel).
-	static constexpr const char*  kJsonDir      = "Data\\Json\\Player\\AttackCombo"; // 編集対象の保存先.
+	static constexpr float        BAR_HEIGHT    = 48.0f; // タイムラインバーの高さ(pixel).
+	static constexpr float        HANDLE_GRAB_PX = 7.0f;  // 右端ハンドル/マーカーを掴める幅(pixel).
+	static constexpr const char*  JSON_DIR      = "Data\\Json\\Player\\AttackCombo"; // 編集対象の保存先.
 
 	std::vector<std::string> m_FileNames;    // 選択肢(JSONファイル名).
 	std::string              m_SelectedFile; // 現在選択中のJSONファイル名.

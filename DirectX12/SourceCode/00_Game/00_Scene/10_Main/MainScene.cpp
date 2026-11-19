@@ -105,11 +105,11 @@ namespace {
 		return 3.0f * (1.0f - t) * (1.0f - t) * t * Y1 + 3.0f * (1.0f - t) * t * t * Y2 + t * t * t;
 	}
 
-	constexpr size_t kMaxActiveEnemies = 32; // 敵プールの容量上限(同時生成数の上限でもある).
-	constexpr const char* kAstralStageLevelFile = "arena_astral.json";
-	constexpr const char* kLegacyUltSparkleTexturePath = "Data\\Image\\LegacyHUD\\Sparkle.png";
-	constexpr const char* kLegacyComboGradationPath = "Data\\Image\\LegacyCombo\\Gradation.png";
-	constexpr const char* kLegacyResultTexturePaths[] = {
+	constexpr size_t MAX_ACTIVE_ENEMIES = 32; // 敵プールの容量上限(同時生成数の上限でもある).
+	constexpr const char* ASTRAL_STAGE_LEVEL_FILE = "arena_astral.json";
+	constexpr const char* LEGACY_ULT_SPARKLE_TEXTURE_PATH = "Data\\Image\\LegacyHUD\\Sparkle.png";
+	constexpr const char* LEGACY_COMBO_GRADATION_PATH = "Data\\Image\\LegacyCombo\\Gradation.png";
+	constexpr const char* LEGACY_RESULT_TEXTURE_PATHS[] = {
 		"Data\\Image\\LegacyResult\\White.png",
 		"Data\\Image\\LegacyResult\\Defeat.png",
 		"Data\\Image\\LegacyResult\\SelectBack.png",
@@ -118,7 +118,7 @@ namespace {
 		"Data\\Image\\LegacyResult\\Victory.png",
 		"Data\\Image\\LegacyResult\\S_End.png",
 	};
-	constexpr const char* kLegacyComboTexturePaths[] = {
+	constexpr const char* LEGACY_COMBO_TEXTURE_PATHS[] = {
 		"Data\\Image\\LegacyCombo\\Combo.png",
 		"Data\\Image\\LegacyCombo\\Number0.png",
 		"Data\\Image\\LegacyCombo\\Number1.png",
@@ -347,12 +347,12 @@ void MainScene::Create()
 		m_upSpriteRenderer = std::make_unique<SpriteRenderer>(*p_dx12);
 		m_upTextRenderer = std::make_unique<TextRenderer>(*m_upSpriteRenderer);
 		m_spMstcRenderer = std::make_shared<MstcRenderer>(*p_dx12);
-		for (const char* path : kLegacyComboTexturePaths) {
+		for (const char* path : LEGACY_COMBO_TEXTURE_PATHS) {
 			MyComPtr<ID3D12Resource> texture = p_dx12->GetTextureByPath(path);
 		}
-		MyComPtr<ID3D12Resource> combo_gradation = p_dx12->GetTextureByPath(kLegacyComboGradationPath);
-		MyComPtr<ID3D12Resource> sparkle_texture = p_dx12->GetTextureByPath(kLegacyUltSparkleTexturePath);
-		for (const char* path : kLegacyResultTexturePaths) {
+		MyComPtr<ID3D12Resource> combo_gradation = p_dx12->GetTextureByPath(LEGACY_COMBO_GRADATION_PATH);
+		MyComPtr<ID3D12Resource> sparkle_texture = p_dx12->GetTextureByPath(LEGACY_ULT_SPARKLE_TEXTURE_PATH);
+		for (const char* path : LEGACY_RESULT_TEXTURE_PATHS) {
 			MyComPtr<ID3D12Resource> texture = p_dx12->GetTextureByPath(path);
 		}
 	}
@@ -498,7 +498,7 @@ void MainScene::Create()
 		// レベルデータ(Data\Json\Level配下)から静的オブジェクトを構築し、
 		// スポーン地点指定(キーが有る場合のみ)でPlayer/Boss初期位置を上書きする.
 		m_upPrimitiveRenderer = std::make_unique<PrimitiveMeshRenderer>(*p_dx12);
-		const std::filesystem::path default_level_path = std::filesystem::path("Data/Json/Level") / kAstralStageLevelFile;
+		const std::filesystem::path default_level_path = std::filesystem::path("Data/Json/Level") / ASTRAL_STAGE_LEVEL_FILE;
 		if (std::filesystem::exists(default_level_path)) {
 			LoadLevelFromJson(default_level_path);
 		}
@@ -884,7 +884,7 @@ void MainScene::UpdateSceneLight(DirectX12* pDx12)
 
 void MainScene::UpdateStagePresentation()
 {
-	if (m_LevelPath.filename() != kAstralStageLevelFile || GameTime::IsPaused()) { return; }
+	if (m_LevelPath.filename() != ASTRAL_STAGE_LEVEL_FILE || GameTime::IsPaused()) { return; }
 	const float delta_time = GameTime::GetDeltaTime();
 	if (!std::isfinite(delta_time) || delta_time <= 0.0f) { return; }
 	m_AstralStageTime += delta_time;
@@ -1341,7 +1341,7 @@ void MainScene::TickFinisherSequence()
 // 登録済みFinisher.jsonが無い時の内蔵演出.
 bool MainScene::TryPlayBuiltinFinisher()
 {
-	static_assert(sizeof(m_FinisherBurstTimes) / sizeof(m_FinisherBurstTimes[0]) == FinisherChoreography::kBurstCount);
+	static_assert(sizeof(m_FinisherBurstTimes) / sizeof(m_FinisherBurstTimes[0]) == FinisherChoreography::BURST_COUNT);
 #if _DEBUG
 	// 0=従来フォールバック, 1/未設定=内蔵, それ以外=内蔵を無効化(Releaseでは無視).
 	char override_text[16]{};
@@ -1443,7 +1443,7 @@ bool MainScene::TryPlayBuiltinFinisher()
 	snapshot.PlayerSphere = player_sphere;
 	snapshot.Boss = boss_transform;
 	snapshot.BossSphere = boss_sphere;
-	snapshot.FinalSlashTime = FinisherChoreography::kFinalSlashTime;
+	snapshot.FinalSlashTime = FinisherChoreography::FINAL_SLASH_TIME;
 	snapshot.BurstCount = FinisherChoreography::MakeBurstTimes(snapshot.BurstTimes);
 	CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>();
 	CameraBase* p_active_camera = p_camera_manager ? p_camera_manager->GetActive() : nullptr;
@@ -1502,7 +1502,7 @@ bool MainScene::TryPlayBuiltinFinisher()
 		}
 	}
 
-	if (!m_upCutScenePlayer->PlayEvent(builtin_event, [this]() { NotifyFinisherCutsceneFinished(); }, FinisherChoreography::kFovYDegrees)) {
+	if (!m_upCutScenePlayer->PlayEvent(builtin_event, [this]() { NotifyFinisherCutsceneFinished(); }, FinisherChoreography::FOV_Y_DEGREES)) {
 		m_IsBuiltinFinisher = false;
 		m_NextFinisherEffectIndex = 0;
 		m_FinisherBurstCount = 0;
@@ -1580,8 +1580,8 @@ void MainScene::PlayBuiltinBossReaction(bool IsFinal)
 	const float clip_seconds = m_upBoss->GetCurrentAnimationDurationSeconds();
 	if (!std::isfinite(clip_seconds) || !(clip_seconds > 0.0f)) { return; }
 
-	constexpr float kSettleSeconds = 0.25f;
-	const float remaining_budget = m_BuiltinFinisherEndTime - m_upCutScenePlayer->GetElapsedTime() - kSettleSeconds;
+	constexpr float SETTLE_SECONDS = 0.25f;
+	const float remaining_budget = m_BuiltinFinisherEndTime - m_upCutScenePlayer->GetElapsedTime() - SETTLE_SECONDS;
 	if (!std::isfinite(remaining_budget) || !(remaining_budget > 0.0f)) {
 		// 残りが無い場合は最終姿勢だけ見せる(ActionFrameは30fps換算).
 		m_upBoss->SetCurrentFrame(clip_seconds * 30.0f);
@@ -1758,14 +1758,14 @@ void MainScene::TickFinisherVisuals()
 		const float elapsed = m_upCutScenePlayer->GetElapsedTime();
 		if (p_particles) { p_particles->SetLegacyFinisherElapsed(elapsed); }
 		bool emit_afterimages = elapsed >= 0.0f && elapsed < m_FinisherBurstTimes[0];
-		for (int i = 1; i < FinisherChoreography::kRushStrikeCount; ++i) {
-			if (elapsed >= m_FinisherBurstTimes[i - 1] + FinisherChoreography::kArrivalHoldSeconds &&
+		for (int i = 1; i < FinisherChoreography::RUSH_STRIKE_COUNT; ++i) {
+			if (elapsed >= m_FinisherBurstTimes[i - 1] + FinisherChoreography::ARRIVAL_HOLD_SECONDS &&
 				elapsed < m_FinisherBurstTimes[i]) {
 				emit_afterimages = true;
 			}
 		}
 		if (m_upPlayer) { m_upPlayer->SetFinisherAfterimageEmission(emit_afterimages); }
-		const float rush_end = m_FinisherBurstTimes[FinisherChoreography::kRushStrikeCount - 1];
+		const float rush_end = m_FinisherBurstTimes[FinisherChoreography::RUSH_STRIKE_COUNT - 1];
 		if (elapsed >= m_FinisherFinalSlashTime) {
 			if (!m_IsFinisherFinalPose) {
 				m_upPlayer->PlayNamedClip("player_special_move3");
@@ -1902,18 +1902,18 @@ void MainScene::LoadLevelFromJson(const std::filesystem::path& Path)
 	if (!m_spMstcRenderer) { return; }
 
 	const LevelDesc level = LevelEditor::LoadLevelJson(Path);
-	if (Path.filename() == kAstralStageLevelFile && !m_upAstralStageRenderer) {
+	if (Path.filename() == ASTRAL_STAGE_LEVEL_FILE && !m_upAstralStageRenderer) {
 		if (DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>()) {
 			m_upAstralStageRenderer = std::make_unique<AstralStageRenderer>(*p_dx12);
 		}
 	}
 
-	constexpr const char* kMstcDirectory = "Data/Model/mmdl/mstc/";
+	constexpr const char* MSTC_DIRECTORY = "Data/Model/mmdl/mstc/";
 	for (const LevelObjectDesc& object : level.Objects)
 	{
 		try {
 			auto actor = std::make_unique<MstcActor>(
-				std::filesystem::path(kMstcDirectory) / object.MstcFile, *m_spMstcRenderer);
+				std::filesystem::path(MSTC_DIRECTORY) / object.MstcFile, *m_spMstcRenderer);
 			actor->SetWorldMatrix(ComposeLevelObjectWorld(object.Position, object.RotationDeg, object.Scale));
 			m_LevelActors.push_back(std::move(actor));
 		}
@@ -1991,7 +1991,7 @@ void MainScene::SpawnEnemiesFromLevel(const LevelDesc& Level)
 	}
 
 	if (!m_upPooledEnemyFactory) {
-		m_upPooledEnemyFactory = std::make_unique<PooledEnemyFactory>(*m_upEnemyCatalog, kMaxActiveEnemies);
+		m_upPooledEnemyFactory = std::make_unique<PooledEnemyFactory>(*m_upEnemyCatalog, MAX_ACTIVE_ENEMIES);
 	}
 
 #if _DEBUG
@@ -2098,10 +2098,10 @@ int MainScene::GetDisplayComboCount() const noexcept
 	const int base_combo = std::clamp(m_upPlayer->GetCombo(), 0, 999);
 	int display_combo = base_combo;
 	if (m_IsBuiltinFinisher && (m_FinisherPhase == FinisherPhase::Playing || m_FinisherPhase == FinisherPhase::Completed)) {
-		const int consumed_cues = std::clamp(m_NextFinisherEffectIndex, 0, FinisherChoreography::kBurstCount);
+		const int consumed_cues = std::clamp(m_NextFinisherEffectIndex, 0, FinisherChoreography::BURST_COUNT);
 		// 演出分だけ表示へ足し、戦闘のコンボ倍率は変えない.
-		display_combo = std::min(999, base_combo + std::min(consumed_cues, FinisherChoreography::kRushStrikeCount) * 2 +
-			(consumed_cues > FinisherChoreography::kRushStrikeCount ? 5 : 0));
+		display_combo = std::min(999, base_combo + std::min(consumed_cues, FinisherChoreography::RUSH_STRIKE_COUNT) * 2 +
+			(consumed_cues > FinisherChoreography::RUSH_STRIKE_COUNT ? 5 : 0));
 	}
 	return display_combo;
 }
@@ -2249,7 +2249,7 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 #endif
 
 	// レベル静的オブジェクト(専用パイプラインへ切替て描画).
-	if (m_upAstralStageRenderer && m_LevelPath.filename() == kAstralStageLevelFile) {
+	if (m_upAstralStageRenderer && m_LevelPath.filename() == ASTRAL_STAGE_LEVEL_FILE) {
 		AstralStageParameters stage{};
 		stage.Animation = { m_AstralStageTime, 0.0f, m_AstralStagePulse, m_AstralStageLight };
 		if (m_upPlayer) {
@@ -2426,7 +2426,7 @@ void MainScene::DrawCombatHud(DirectX12& Dx12)
 						180.0f * scale, 30.0f * scale, { 0.04f, 0.05f, 0.08f, 0.95f });
 				}
 				if (ready && m_IsUltReadySnapshotAvailable && m_IsUltReadyPreviousFrame && !m_IsGameOver && !Dx12.IsRewindActive()) {
-					MyComPtr<ID3D12Resource> sparkle_texture = Dx12.GetTextureByPath(kLegacyUltSparkleTexturePath);
+					MyComPtr<ID3D12Resource> sparkle_texture = Dx12.GetTextureByPath(LEGACY_ULT_SPARKLE_TEXTURE_PATH);
 					if (sparkle_texture) {
 						if (m_IsUltBurstEnabled && m_UltReadyElapsed > 0.0 && m_UltReadyElapsed < 1.0) {
 							const float t = static_cast<float>(m_UltReadyElapsed);
@@ -2502,7 +2502,7 @@ void MainScene::DrawComboHud(DirectX12& Dx12)
 			}
 			const float x = origin_x + 56.5985f * scale;
 			const float y = origin_y + 125.5f * scale;
-			MyComPtr<ID3D12Resource> combo_texture = Dx12.GetTextureByPath(kLegacyComboTexturePaths[0]);
+			MyComPtr<ID3D12Resource> combo_texture = Dx12.GetTextureByPath(LEGACY_COMBO_TEXTURE_PATHS[0]);
 			if (combo_texture) {
 				m_upSpriteRenderer->DrawSprite2D(combo_texture.Get(), x + 2.0f * scale, y + 2.0f * scale,
 					166.803f * scale, 69.0f * scale, { 0.02f, 0.02f, 0.025f, 0.9f * m_TitleComboAlpha });
@@ -2510,7 +2510,7 @@ void MainScene::DrawComboHud(DirectX12& Dx12)
 			}
 			const int digits[3] = { display_combo / 100, (display_combo / 10) % 10, display_combo % 10 };
 			for (int i = 0; i < 3; ++i) {
-				MyComPtr<ID3D12Resource> number_texture = Dx12.GetTextureByPath(kLegacyComboTexturePaths[digits[i] + 1]);
+				MyComPtr<ID3D12Resource> number_texture = Dx12.GetTextureByPath(LEGACY_COMBO_TEXTURE_PATHS[digits[i] + 1]);
 				if (number_texture) {
 					const float center_x = origin_x + (263.0f + 44.0f * i) * scale;
 					const float center_y = origin_y + 172.0f * scale;
@@ -2524,7 +2524,7 @@ void MainScene::DrawComboHud(DirectX12& Dx12)
 				}
 			}
 			if (!m_IsComboChanged) {
-				MyComPtr<ID3D12Resource> gradation = Dx12.GetTextureByPath(kLegacyComboGradationPath);
+				MyComPtr<ID3D12Resource> gradation = Dx12.GetTextureByPath(LEGACY_COMBO_GRADATION_PATH);
 				if (gradation) {
 					m_upSpriteRenderer->DrawSprite2D(gradation.Get(), origin_x + 235.915f * scale,
 						origin_y + 162.353f * scale, 130.4f * scale, 47.0f * scale,
@@ -2554,7 +2554,7 @@ void MainScene::DrawResultOverlay(DirectX12& Dx12)
 	const float fade = static_cast<float>((std::min)(m_ResultElapsed * 1.5, 1.0));
 	const double phase = std::fmod(m_ResultElapsed * 0.3, 0.8);
 	const float selected_alpha = 0.6f + static_cast<float>(0.4 - std::abs(phase - 0.4));
-	MyComPtr<ID3D12Resource> white = Dx12.GetTextureByPath(kLegacyResultTexturePaths[0]);
+	MyComPtr<ID3D12Resource> white = Dx12.GetTextureByPath(LEGACY_RESULT_TEXTURE_PATHS[0]);
 	if (white) {
 		const DirectX::XMFLOAT4 background_color = is_victory
 			? DirectX::XMFLOAT4{ 1.0f, 1.0f, 1.0f, fade } : DirectX::XMFLOAT4{ 0.0f, 0.0f, 0.0f, fade };
@@ -2565,7 +2565,7 @@ void MainScene::DrawResultOverlay(DirectX12& Dx12)
 		}
 	}
 	auto draw_result = [&](size_t Index, float CenterX, float CenterY, float Width, float Height, float Alpha) {
-		MyComPtr<ID3D12Resource> texture = Dx12.GetTextureByPath(kLegacyResultTexturePaths[Index]);
+		MyComPtr<ID3D12Resource> texture = Dx12.GetTextureByPath(LEGACY_RESULT_TEXTURE_PATHS[Index]);
 		if (texture) {
 			const DirectX::XMFLOAT4 color = (Index == 3 || Index == label_index)
 				? DirectX::XMFLOAT4{ 0.07f, 0.66f, 1.0f, Alpha } : DirectX::XMFLOAT4{ 1.0f, 1.0f, 1.0f, Alpha };

@@ -30,7 +30,7 @@ namespace {
 		DirectX::XMFLOAT4 Color;
 	};
 
-	constexpr UINT kSceneCbvAlignedSize = 512; // SceneBuffer(b0)用CBVサイズ(アライン済み).
+	constexpr UINT SCENE_CBV_ALIGNED_SIZE = 512; // SceneBuffer(b0)用CBVサイズ(アライン済み).
 
 } // namespace
 
@@ -213,7 +213,7 @@ MyComPtr<ID3D12DescriptorHeap> SpriteRenderer::CreateSrvHeap(UINT Capacity)
 
 		D3D12_CONSTANT_BUFFER_VIEW_DESC cbv_desc = {};
 		cbv_desc.BufferLocation = p_scene_cb->GetGPUVirtualAddress();
-		cbv_desc.SizeInBytes    = kSceneCbvAlignedSize;
+		cbv_desc.SizeInBytes    = SCENE_CBV_ALIGNED_SIZE;
 		m_Dx12.GetDevice()->CreateConstantBufferView(&cbv_desc, cbv_handle);
 		cbv_handle.ptr += m_SrvDescriptorSize;
 	}

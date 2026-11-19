@@ -16,7 +16,7 @@ $test = @'
 int main() {
     {
         CpuTraceRecorder recorder(L"trace.csv");
-        for (unsigned int i = 0; i < CpuTraceRecorder::kCapacity; ++i) {
+        for (unsigned int i = 0; i < CpuTraceRecorder::CAPACITY; ++i) {
             auto* record = recorder.Reserve("test", i);
             if (!record || record->EventIndex != i || record->SceneFrame != i || record->BeginTick != 0 || record->Frequency <= 0) return 1;
         }

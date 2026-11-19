@@ -5,7 +5,7 @@ $level = [IO.File]::ReadAllText((Join-Path $project 'SourceCode\00_Game\00_Scene
 $header = [IO.File]::ReadAllText((Join-Path $project 'SourceCode\10_Ggraphic\20_Render\Primitive\PrimitiveMeshRenderer.h'), [Text.Encoding]::UTF8)
 $shape = [regex]::Match($level, 'enum class ePrimitiveShape\s*:\s*int\s*\{[^}]+\};')
 $mesh = [regex]::Match($header, 'std::array<Mesh,\s*(\d+)>\s+m_Meshes\s*;')
-$limit = [regex]::Match($header, 'static constexpr UINT kMaxInstances\s*=\s*(\d+)\s*;')
+$limit = [regex]::Match($header, 'static constexpr UINT MAX_INSTANCES\s*=\s*(\d+)\s*;')
 $meshIndex = [regex]::Match($renderer, 'int MeshIndex\(ePrimitiveShape Shape\) noexcept \{[^}]+\}')
 $begin = $renderer.IndexOf('void PrimitiveMeshRenderer::RegisterPrimitive(')
 $end = $renderer.IndexOf('void PrimitiveMeshRenderer::Draw(', $begin)
@@ -28,7 +28,7 @@ public:
     struct Request { ePrimitiveShape Shape; DirectX::XMMATRIX World; DirectX::XMFLOAT4 Color; };
     std::array<int, $($mesh.Groups[1].Value)> m_Meshes{};
     std::vector<Request> m_Pending{};
-    static constexpr std::size_t kMaxInstances = $($limit.Groups[1].Value);
+    static constexpr std::size_t MAX_INSTANCES = $($limit.Groups[1].Value);
     void RegisterPrimitive(ePrimitiveShape Shape, const DirectX::XMMATRIX& World, const DirectX::XMFLOAT4& Color);
 };
 "@
@@ -43,9 +43,9 @@ int main() {
     if (renderer.m_Pending.size() != static_cast<std::size_t>(shapeCount)) return 2;
     for (int value : {-1, shapeCount, INT_MIN, INT_MAX}) renderer.RegisterPrimitive(static_cast<ePrimitiveShape>(value), matrix, color);
     if (renderer.m_Pending.size() != static_cast<std::size_t>(shapeCount)) return 3;
-    for (std::size_t i = renderer.m_Pending.size(); i < renderer.kMaxInstances; ++i) renderer.RegisterPrimitive(ePrimitiveShape::Box, matrix, color);
+    for (std::size_t i = renderer.m_Pending.size(); i < renderer.MAX_INSTANCES; ++i) renderer.RegisterPrimitive(ePrimitiveShape::Box, matrix, color);
     renderer.RegisterPrimitive(ePrimitiveShape::Box, matrix, color);
-    return renderer.m_Pending.size() == renderer.kMaxInstances ? 0 : 4;
+    return renderer.m_Pending.size() == renderer.MAX_INSTANCES ? 0 : 4;
 }
 '@
 $temp = Join-Path $env:TEMP ('senzan-primitive-' + [guid]::NewGuid().ToString('N'))

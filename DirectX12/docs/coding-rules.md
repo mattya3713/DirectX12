@@ -20,7 +20,7 @@ README、AGENTS.md、CLAUDE.md、タスクテンプレートに本文を複製�
 - ローカル変数はsnake_case。ローカル生ポインタは`p_`、constローカル生ポインタは`cp_`を付ける。
 - 引数はPascalCase。対応するメンバがある場合は`m_`を外した名前を基本にする。出力引数は`Out`を付ける。
 - クラスメンバは`m_`とPascalCase。生ポインタ`m_p`、unique_ptr`m_up`、shared_ptr`m_sp`、weak_ptr`m_wp`、MyComPtr`m_cp`、bool`m_Is`。構造体メンバは接頭辞なしPascalCase。
-- 静的メンバは`s_`、グローバル変数は`g_`、定数・マクロは大文字と`_`を基本とする。
+- 静的メンバは`s_`、グローバル変数は`g_`、定数・マクロは大文字と`_`を基本とする。自作コードの`constexpr`変数は宣言場所を問わず大文字スネークケースとし、`k`接頭辞は付けない（例: `TIMELINE_PAD_RATE`）。
 - 型の別名は`using Name = ...;`を許可し、名前はPascalCase。型名を短くする目的と適用範囲を考え、不要な別名は増やさない。
 - 状態確認のbool Getterは`Is...`とし、状態を変更しないconstメンバ関数にする。成功・失敗を返す操作は`Load`・`Save`・`Try...`など処理に合った名前を使う。bool戻り値という理由だけで操作を`Is...`へ変えない。
 

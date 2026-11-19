@@ -77,7 +77,7 @@ class PlayerAnimationProbeScene final : public SceneBase
 	class CpuTraceRecorder final
 	{
 	public:
-		static constexpr unsigned int kCapacity = 4096;
+		static constexpr unsigned int CAPACITY = 4096;
 		/**********************************************************************************
 		* @author    : mattya3713.
 		* @date      : 2026/11/02.
@@ -148,7 +148,7 @@ class PlayerAnimationProbeScene final : public SceneBase
 			}
 			if (std::ferror(p_file) != 0) { io_failed = true; }
 			const int error = (m_Error || io_failed) ? 1 : 0;
-			if (std::fprintf(p_file, "#rows=%u,capacity=%u,dropped=%u,error=%d\n", m_Count, kCapacity, m_Dropped, error) < 0) { io_failed = true; }
+			if (std::fprintf(p_file, "#rows=%u,capacity=%u,dropped=%u,error=%d\n", m_Count, CAPACITY, m_Dropped, error) < 0) { io_failed = true; }
 			if (std::fflush(p_file) != 0) { io_failed = true; }
 			if (std::fclose(p_file) != 0) { io_failed = true; }
 			if (io_failed) {
@@ -164,7 +164,7 @@ class PlayerAnimationProbeScene final : public SceneBase
 		Record* Reserve(const char* p_stage, unsigned int SceneFrame) noexcept
 		{
 			if (m_Finished) { return nullptr; }
-			if (m_Count >= kCapacity) { ++m_Dropped; return nullptr; }
+			if (m_Count >= CAPACITY) { ++m_Dropped; return nullptr; }
 			Record* p_record = &m_Records[m_Count++];
 			p_record->EventIndex = m_NextIndex++;
 			p_record->Stage = p_stage;
@@ -174,7 +174,7 @@ class PlayerAnimationProbeScene final : public SceneBase
 		}
 		void MarkError() noexcept { m_Error = true; }
 	private:
-		Record             m_Records[kCapacity]; // 計測結果.
+		Record             m_Records[CAPACITY]; // 計測結果.
 		std::wstring       m_Path;               // 保存先.
 		long long          m_Frequency;          // タイマーの周波数.
 		unsigned int       m_Count;              // 記録数.

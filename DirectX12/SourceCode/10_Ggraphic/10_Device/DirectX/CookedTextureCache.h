@@ -176,11 +176,11 @@ private:
 		std::uint32_t dimension{ 0 };       // テクスチャの次元.
 	};
 
-	static constexpr std::uint32_t kVersion = 1;
-	static constexpr std::uint32_t kHeaderSize = 152;
-	static constexpr std::size_t kMaxDdsBytes = 268435456;
-	static constexpr std::size_t kMaxSourceBytes = 268435456;
-	static constexpr std::size_t kHashChunk = 65536;
+	static constexpr std::uint32_t VERSION = 1;
+	static constexpr std::uint32_t HEADER_SIZE = 152;
+	static constexpr std::size_t MAX_DDS_BYTES = 268435456;
+	static constexpr std::size_t MAX_SOURCE_BYTES = 268435456;
+	static constexpr std::size_t HASH_CHUNK = 65536;
 
 	// キャッシュ保存先が絶対パスか調べる.
 	static bool IsAbsoluteRoot(const wchar_t* Path) noexcept
@@ -235,8 +235,8 @@ private:
 		std::size_t off{ 0 };
 		while (off < Size) {
 			std::size_t piece{ Size - off };
-			if (piece > kHashChunk) {
-				piece = kHashChunk;
+			if (piece > HASH_CHUNK) {
+				piece = HASH_CHUNK;
 			}
 			const unsigned long chunk{ static_cast<unsigned long>(piece) };
 			const unsigned char* cp_at{ Data + off };
@@ -570,7 +570,7 @@ private:
 			return false;
 		}
 		std::vector<unsigned char> src_bytes{};
-		if (!ReadSnapshot(Source, src_bytes, kMaxSourceBytes)) {
+		if (!ReadSnapshot(Source, src_bytes, MAX_SOURCE_BYTES)) {
 			return false;
 		}
 		if (src_bytes.empty()) {
@@ -599,7 +599,7 @@ private:
 		}
 		unsigned char* p_dds{ static_cast<unsigned char*>(dds_blob.GetBufferPointer()) };
 		const std::size_t dds_size{ dds_blob.GetBufferSize() };
-		if (p_dds == nullptr || dds_size == 0 || dds_size > kMaxDdsBytes) {
+		if (p_dds == nullptr || dds_size == 0 || dds_size > MAX_DDS_BYTES) {
 			return false;
 		}
 		// DDSへの変換後も画像の構成と画素が変わらないか確かめる.
@@ -621,8 +621,8 @@ private:
 		}
 		CacheHeader header{};
 		std::memcpy(header.magic, "SZTCDDS1", 8);
-		header.version = kVersion;
-		header.header_bytes = kHeaderSize;
+		header.version = VERSION;
+		header.header_bytes = HEADER_SIZE;
 		std::memcpy(header.source_sha256, src_hash, 32);
 		std::memcpy(header.dds_sha256, dds_hash, 32);
 		header.dds_bytes = static_cast<std::uint64_t>(dds_size);
@@ -736,7 +736,7 @@ private:
 		{
 			// DDSの読み込み前に元画像の読み取りバッファを解放する.
 			std::vector<unsigned char> src_bytes{};
-			if (!ReadSnapshot(Source, src_bytes, kMaxSourceBytes) ||
+			if (!ReadSnapshot(Source, src_bytes, MAX_SOURCE_BYTES) ||
 				!Sha256Buffer(src_bytes.data(), src_bytes.size(), src_hash)) {
 				return false;
 			}
@@ -754,11 +754,11 @@ private:
 		if (::GetFileSizeEx(guard.h, &fsize) == 0) {
 			return false;
 		}
-		if (fsize.QuadPart < static_cast<LONGLONG>(kHeaderSize)) {
+		if (fsize.QuadPart < static_cast<LONGLONG>(HEADER_SIZE)) {
 			return false;
 		}
 		const unsigned long long total{ static_cast<unsigned long long>(fsize.QuadPart) };
-		if (total > static_cast<unsigned long long>(kHeaderSize + kMaxDdsBytes)) {
+		if (total > static_cast<unsigned long long>(HEADER_SIZE + MAX_DDS_BYTES)) {
 			return false;
 		}
 		// キャッシュのヘッダーとサイズを先に検証する.
@@ -770,17 +770,17 @@ private:
 		if (std::memcmp(header.magic, "SZTCDDS1", 8) != 0) {
 			return false;
 		}
-		if (header.version != kVersion || header.header_bytes != kHeaderSize) {
+		if (header.version != VERSION || header.header_bytes != HEADER_SIZE) {
 			return false;
 		}
 		if (std::memcmp(header.source_sha256, src_hash, 32) != 0) {
 			return false;
 		}
 		const unsigned long long dds_bytes{ static_cast<unsigned long long>(header.dds_bytes) };
-		if (dds_bytes == 0 || dds_bytes > static_cast<unsigned long long>(kMaxDdsBytes)) {
+		if (dds_bytes == 0 || dds_bytes > static_cast<unsigned long long>(MAX_DDS_BYTES)) {
 			return false;
 		}
-		if (total != static_cast<unsigned long long>(kHeaderSize) + dds_bytes) {
+		if (total != static_cast<unsigned long long>(HEADER_SIZE) + dds_bytes) {
 			return false;
 		}
 		if (header.decoded_bytes == 0) {

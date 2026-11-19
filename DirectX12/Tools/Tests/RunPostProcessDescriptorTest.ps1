@@ -6,9 +6,9 @@ function Get-Statement([string]$pattern) {
     if ($matchesFound.Count -ne 1) { throw "Expected one statement: $pattern" }
     return $matchesFound[0].Value
 }
-$count = Get-Statement 'constexpr UINT kSrvCountPerFrame\s*=\s*\d+\s*;'
-$heap = Get-Statement 'srv_heap_desc\.NumDescriptors\s*=\s*kSrvCountPerFrame\s*\*\s*DirectX12::FrameBufferCount\s*;'
-$frame = Get-Statement 'const INT frame_srv_offset\s*=\s*static_cast<INT>\(frame_index\s*\*\s*kSrvCountPerFrame\)\s*;'
+$count = Get-Statement 'constexpr UINT SRV_COUNT_PER_FRAME\s*=\s*\d+\s*;'
+$heap = Get-Statement 'srv_heap_desc\.NumDescriptors\s*=\s*SRV_COUNT_PER_FRAME\s*\*\s*DirectX12::FrameBufferCount\s*;'
+$frame = Get-Statement 'const INT frame_srv_offset\s*=\s*static_cast<INT>\(frame_index\s*\*\s*SRV_COUNT_PER_FRAME\)\s*;'
 $cpu = Get-Statement 'srv_cpu\.Offset\(frame_srv_offset,\s*srv_size\)\s*;'
 $gpu = Get-Statement 'gpu_scene\.Offset\(frame_srv_offset,\s*srv_size\)\s*;'
 $backIndex = Get-Statement 'const INT backbuffer_srv_index\s*=\s*\d+\s*;'

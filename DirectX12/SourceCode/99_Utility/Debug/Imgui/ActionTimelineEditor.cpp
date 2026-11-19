@@ -23,24 +23,24 @@ namespace {
 		const char* FileName;
 		const char* ClipName;
 	};
-	constexpr ClipMapping kClipMappings[] = {
+	constexpr ClipMapping CLIP_MAPPINGS[] = {
 		{ "AttackCombo_0.json", "player_attack1" },
 		{ "AttackCombo_1.json", "player_attack2" },
 		{ "AttackCombo_2.json", "player_attack3" },
 		{ "Parry.json",         "player_parry"   },
 	};
 
-	constexpr float kTimelinePadRate = 1.05f; // 最長時刻に対する表示余白の割合.
+	constexpr float TIMELINE_PAD_RATE = 1.05f; // 最長時刻に対する表示余白の割合.
 	struct StateTracks final
 	{
 		const char* Selection; // アクション一覧で使う識別子.
 		bool IsDodge;         // 回避用のトラックを使うか.
 	};
-	constexpr StateTracks kStateTracks[] = {
+	constexpr StateTracks STATE_TRACKS[] = {
 		{ ActionTimelineSettings::ATTACK_0_FILE, false },
 		{ "DodgeExecute", true },
 	};
-	constexpr float kPlayerScale = 1.36f;
+	constexpr float PLAYER_SCALE = 1.36f;
 
 	/**********************************************************
 	* @brief     : 編集データを比較する.
@@ -260,11 +260,11 @@ void ActionTimelineEditor::DrawPreviewOverlay(const MmdlActor& Actor) const
 		const bool active = std::any_of(m_Data.Windows.begin(), m_Data.Windows.end(), [this](const WindowParam& window) {
 			return m_ScrubSeconds >= window.Start && m_ScrubSeconds < window.Start + window.Duration;
 		});
-		const auto world = DirectX::XMMatrixScaling(kPlayerScale, kPlayerScale, kPlayerScale) *
+		const auto world = DirectX::XMMatrixScaling(PLAYER_SCALE, PLAYER_SCALE, PLAYER_SCALE) *
 			DirectX::XMMatrixRotationY(DirectX::XM_PIDIV2) * DirectX::XMMatrixTranslation(x, 0.0f, 0.0f);
 		const auto draw_weapon = [&](const char* Bone, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, float Radius) {
 			struct Segment { DirectX::XMFLOAT3 Start, End; float Radius; };
-			Segment segment{{}, {}, Radius * kPlayerScale};
+			Segment segment{{}, {}, Radius * PLAYER_SCALE};
 			if (!Actor.TryGetBoneModelSegment(Bone, Start, End, segment.Start, segment.End)) { return; }
 			ActionTimelineSettings::AdjustSword(segment, m_Data.SwordRadiusScale, m_Data.SwordShift);
 			for (auto* p_point : {&segment.Start, &segment.End}) {
@@ -300,7 +300,7 @@ bool ActionTimelineEditor::ScanFiles()
 {
 	std::vector<std::string> files{};
 	std::error_code error{};
-	std::filesystem::directory_iterator it{ kJsonDir, error };
+	std::filesystem::directory_iterator it{ JSON_DIR, error };
 	if (error) { return false; }
 
 	const std::filesystem::directory_iterator end{};
@@ -316,7 +316,7 @@ bool ActionTimelineEditor::ScanFiles()
 	if (error) { return false; }
 
 	std::sort(files.begin(), files.end());
-	for (const auto& state : kStateTracks) {
+	for (const auto& state : STATE_TRACKS) {
 		if (state.IsDodge) { files.emplace_back(state.Selection); }
 	}
 	m_FileNames = std::move(files);
@@ -328,7 +328,7 @@ bool ActionTimelineEditor::LoadSelected(MmdlActor* pActor)
 {
 	if (m_SelectedFile.empty()) { return false; }
 	const std::filesystem::path path = IsDodge() ? std::filesystem::path(ActionTimelineSettings::DODGE_FILE) :
-		std::filesystem::path(kJsonDir) / m_SelectedFile;
+		std::filesystem::path(JSON_DIR) / m_SelectedFile;
 	const nlohmann::json data = ActionTimelineSettings::Read(path);
 	if (!IsDodge() && !data.is_object()) { return false; }
 
@@ -450,7 +450,7 @@ bool ActionTimelineEditor::SaveSelected()
 // 対応するクリップ名を取得する.
 const char* ActionTimelineEditor::FindClipName() const
 {
-	for (const ClipMapping& mapping : kClipMappings)
+	for (const ClipMapping& mapping : CLIP_MAPPINGS)
 	{
 		if (m_SelectedFile == mapping.FileName) { return mapping.ClipName; }
 	}
@@ -475,7 +475,7 @@ void ActionTimelineEditor::ApplyScrub(MmdlActor& Actor)
 		const float clip_seconds = std::min(m_ScrubSeconds * m_Data.Tracks.Speed, Actor.GetCurrentAnimationDurationSeconds());
 		Actor.SetCurrentFrame(clip_seconds * 30.0f);
 		const float distance = PreviewDistance(m_ScrubSeconds);
-		Actor.SetWorldMatrix(DirectX::XMMatrixScaling(kPlayerScale, kPlayerScale, kPlayerScale) *
+		Actor.SetWorldMatrix(DirectX::XMMatrixScaling(PLAYER_SCALE, PLAYER_SCALE, PLAYER_SCALE) *
 			DirectX::XMMatrixRotationY(DirectX::XM_PIDIV2) * DirectX::XMMatrixTranslation(distance, 0.0f, 0.0f));
 		m_IsPreviewing = true;
 		return;
@@ -605,7 +605,7 @@ void ActionTimelineEditor::DrawStateTracks(MmdlActor& Actor)
 // 通常回避を選択中か.
 bool ActionTimelineEditor::IsDodge() const noexcept
 {
-	for (const auto& state : kStateTracks) {
+	for (const auto& state : STATE_TRACKS) {
 		if (m_SelectedFile == state.Selection) { return state.IsDodge; }
 	}
 	return false;
@@ -614,7 +614,7 @@ bool ActionTimelineEditor::IsDodge() const noexcept
 // ステート編集に対応するアクションか.
 bool ActionTimelineEditor::IsExtendedState() const noexcept
 {
-	for (const auto& state : kStateTracks) {
+	for (const auto& state : STATE_TRACKS) {
 		if (m_SelectedFile == state.Selection) { return true; }
 	}
 	return false;
@@ -641,30 +641,30 @@ void ActionTimelineEditor::DrawTimeline(MmdlActor& Actor)
 	const auto time_to_x = [&](float time) { return origin.x + (time / time_max) * width; };
 	const auto x_to_time = [&](float x)     { return ((x - origin.x) / width) * time_max; };
 
-	ImGui::InvisibleButton("##timeline", ImVec2(width, kBarHeight));
+	ImGui::InvisibleButton("##timeline", ImVec2(width, BAR_HEIGHT));
 	const bool is_hovered = ImGui::IsItemHovered();
 	ImGuiIO& io = ImGui::GetIO();
 
 	// バー背景.
-	draw->AddRectFilled(origin, ImVec2(origin.x + width, origin.y + kBarHeight), IM_COL32(38, 38, 38, 255), 3.0f);
+	draw->AddRectFilled(origin, ImVec2(origin.x + width, origin.y + BAR_HEIGHT), IM_COL32(38, 38, 38, 255), 3.0f);
 
 	// 0.1秒刻みのグリッドと秒ラベル.
 	for (float tick = 0.0f; tick <= time_max; tick += 0.1f)
 	{
 		const float x = time_to_x(tick);
-		draw->AddLine(ImVec2(x, origin.y + kBarHeight - 6.0f), ImVec2(x, origin.y + kBarHeight), IM_COL32(90, 90, 90, 255));
+		draw->AddLine(ImVec2(x, origin.y + BAR_HEIGHT - 6.0f), ImVec2(x, origin.y + BAR_HEIGHT), IM_COL32(90, 90, 90, 255));
 		if (static_cast<int>(tick * 10.0f + 0.5f) % 5 == 0)
 		{
 			char text[16] = {};
 			snprintf(text, sizeof(text), "%.1fs", tick);
-			draw->AddText(ImVec2(x + 2.0f, origin.y + kBarHeight - 14.0f), IM_COL32(150, 150, 150, 255), text);
+			draw->AddText(ImVec2(x + 2.0f, origin.y + BAR_HEIGHT - 14.0f), IM_COL32(150, 150, 150, 255), text);
 		}
 	}
 
 	// ComboStartTime/MinComboTransTimeのマーカー(上から下への縦線).
 	const auto draw_marker = [&](float time, ImU32 color) {
 		const float x = time_to_x(time);
-		draw->AddLine(ImVec2(x, origin.y), ImVec2(x, origin.y + kBarHeight), color, 2.0f);
+		draw->AddLine(ImVec2(x, origin.y), ImVec2(x, origin.y + BAR_HEIGHT), color, 2.0f);
 	};
 	draw_marker(m_Data.ComboStartTime,    IM_COL32(235, 210, 70, 255));
 	draw_marker(m_Data.MinComboTransTime, IM_COL32(80, 200, 240, 255));
@@ -677,22 +677,22 @@ void ActionTimelineEditor::DrawTimeline(MmdlActor& Actor)
 		const float x1 = time_to_x(window.Start + window.Duration);
 		const bool is_selected = (static_cast<int>(i) == m_SelectedWindow);
 
-		draw->AddRectFilled(ImVec2(x0, origin.y), ImVec2(x1, origin.y + kBarHeight),
+		draw->AddRectFilled(ImVec2(x0, origin.y), ImVec2(x1, origin.y + BAR_HEIGHT),
 			is_selected ? IM_COL32(110, 230, 140, 130) : IM_COL32(80, 190, 120, 80));
-		draw->AddRect(ImVec2(x0, origin.y), ImVec2(x1, origin.y + kBarHeight),
+		draw->AddRect(ImVec2(x0, origin.y), ImVec2(x1, origin.y + BAR_HEIGHT),
 			is_selected ? IM_COL32(240, 240, 160, 255) : IM_COL32(80, 190, 120, 255));
 
 		// 右端ハンドル(Duration変更のつまみ).
-		draw->AddRectFilled(ImVec2(x1 - 3.0f, origin.y), ImVec2(x1 + 3.0f, origin.y + kBarHeight), IM_COL32(220, 220, 220, 200));
+		draw->AddRectFilled(ImVec2(x1 - 3.0f, origin.y), ImVec2(x1 + 3.0f, origin.y + BAR_HEIGHT), IM_COL32(220, 220, 220, 200));
 	}
 
 	// 再生位置カーソル(MmdlActorの実際の再生位置に追従する).
 	{
 		const float current = Actor.GetCurrentAnimationSeconds();
 		const float x = time_to_x(current);
-		draw->AddLine(ImVec2(x, origin.y), ImVec2(x, origin.y + kBarHeight), IM_COL32(255, 110, 70, 255), 2.0f);
+		draw->AddLine(ImVec2(x, origin.y), ImVec2(x, origin.y + BAR_HEIGHT), IM_COL32(255, 110, 70, 255), 2.0f);
 	}
-	draw->AddRect(ImVec2(origin.x, origin.y), ImVec2(origin.x + width, origin.y + kBarHeight), IM_COL32(120, 120, 120, 255));
+	draw->AddRect(ImVec2(origin.x, origin.y), ImVec2(origin.x + width, origin.y + BAR_HEIGHT), IM_COL32(120, 120, 120, 255));
 
 	{
 		char scrub_text[32] = {};
@@ -710,7 +710,7 @@ void ActionTimelineEditor::DrawTimeline(MmdlActor& Actor)
 		for (size_t i = 0; i < m_Data.Windows.size(); ++i)
 		{
 			const WindowParam& window = m_Data.Windows[i];
-			if (std::abs(io.MousePos.x - time_to_x(window.Start + window.Duration)) <= kHandleGrabPx)
+			if (std::abs(io.MousePos.x - time_to_x(window.Start + window.Duration)) <= HANDLE_GRAB_PX)
 			{
 				m_DragMode   = DragMode::ResizeWindow;
 				m_DragWindow = static_cast<int>(i);
@@ -729,11 +729,11 @@ void ActionTimelineEditor::DrawTimeline(MmdlActor& Actor)
 
 		if (m_DragMode == DragMode::Scrub)
 		{
-			if (std::abs(io.MousePos.x - time_to_x(m_Data.ComboStartTime)) <= kHandleGrabPx)
+			if (std::abs(io.MousePos.x - time_to_x(m_Data.ComboStartTime)) <= HANDLE_GRAB_PX)
 			{
 				m_DragMode = DragMode::MoveComboStart;
 			}
-			else if (std::abs(io.MousePos.x - time_to_x(m_Data.MinComboTransTime)) <= kHandleGrabPx)
+			else if (std::abs(io.MousePos.x - time_to_x(m_Data.MinComboTransTime)) <= HANDLE_GRAB_PX)
 			{
 				m_DragMode = DragMode::MoveMinTrans;
 			}
@@ -847,5 +847,5 @@ float ActionTimelineEditor::TimeMax() const
 	{
 		latest = std::max(latest, window.Start + window.Duration);
 	}
-	return std::max(latest * kTimelinePadRate, 0.1f);
+	return std::max(latest * TIMELINE_PAD_RATE, 0.1f);
 }

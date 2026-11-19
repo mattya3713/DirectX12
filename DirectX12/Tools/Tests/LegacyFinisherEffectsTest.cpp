@@ -10,7 +10,7 @@ bool CheckGeometry(const LegacyFinisherEffects& Effects)
 	for (const auto material : { LegacyFinisherEffects::Texture::Laser, LegacyFinisherEffects::Texture::Aurora,
 		LegacyFinisherEffects::Texture::Particle }) {
 		const std::size_t count = Effects.CountQuads(material) * 4;
-		if (count > LegacyFinisherEffects::kMaxVertices) { return false; }
+		if (count > LegacyFinisherEffects::MAX_VERTICES) { return false; }
 		std::vector<DirectX::XMFLOAT3> positions(count);
 		std::vector<DirectX::XMFLOAT2> uvs(count);
 		std::vector<DirectX::XMFLOAT4> colors(count);

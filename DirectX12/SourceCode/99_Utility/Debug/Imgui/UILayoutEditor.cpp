@@ -55,15 +55,15 @@ namespace {
 	};
 
 	// プレビュー用の解像度プリセット(幅, 高さ).
-	constexpr float kResolutions[][2] =
+	constexpr float RESOLUTIONS[][2] =
 	{
 		{ 1280.0f, 720.0f },
 		{ 1920.0f, 1080.0f },
 		{ 2560.0f, 1440.0f },
 	};
-	constexpr int kResolutionCount = static_cast<int>(std::size(kResolutions));
+	constexpr int RESOLUTION_COUNT = static_cast<int>(std::size(RESOLUTIONS));
 
-	constexpr const char* kElementTypes[] = { "Sprite", "Text" };
+	constexpr const char* ELEMENT_TYPES[] = { "Sprite", "Text" };
 
 } // namespace
 
@@ -73,7 +73,7 @@ UILayoutEditor::UILayoutEditor()
 	, m_Commands        {}
 	, m_SelectedId      {}
 	, m_SaveStatus      {}
-	, m_FilePath        { kDefaultFile }
+	, m_FilePath        { DEFAULT_FILE }
 	, m_NewElementType  { 0 }
 	, m_ResolutionIndex { 0 }
 	, m_IsDragging      { false }
@@ -155,9 +155,9 @@ void UILayoutEditor::EndDrag(const char* pLabel)
 // 選択解像度を取得する.
 void UILayoutEditor::GetResolution(float& OutWidth, float& OutHeight) const noexcept
 {
-	const int index = std::clamp(m_ResolutionIndex, 0, kResolutionCount - 1);
-	OutWidth = kResolutions[index][0];
-	OutHeight = kResolutions[index][1];
+	const int index = std::clamp(m_ResolutionIndex, 0, RESOLUTION_COUNT - 1);
+	OutWidth = RESOLUTIONS[index][0];
+	OutHeight = RESOLUTIONS[index][1];
 }
 
 // レイアウトファイルを読み込み、成功した変更を履歴に積む.
@@ -216,11 +216,11 @@ void UILayoutEditor::Draw()
 
 	// ---- 要素追加 ----
 	ImGui::SetNextItemWidth(100.0f);
-	ImGui::Combo("##newtype", &m_NewElementType, kElementTypes, static_cast<int>(std::size(kElementTypes)));
+	ImGui::Combo("##newtype", &m_NewElementType, ELEMENT_TYPES, static_cast<int>(std::size(ELEMENT_TYPES)));
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("要素追加")))
 	{
-		const std::string type = kElementTypes[m_NewElementType];
+		const std::string type = ELEMENT_TYPES[m_NewElementType];
 		std::string selected;
 		Mutate(IMGUI_JP("要素追加"), [&type, &selected](UILayoutModel& model) {
 			selected = model.AddElement(type, "");
@@ -276,15 +276,15 @@ void UILayoutEditor::DrawPreview()
 	ImGui::TextUnformatted(IMGUI_JP("プレビュー"));
 	const ImVec2 origin = ImGui::GetCursorScreenPos();
 
-	ImGui::BeginChild("preview_area", ImVec2(kPreviewWidth, kPreviewHeight), true);
+	ImGui::BeginChild("preview_area", ImVec2(PREVIEW_WIDTH, PREVIEW_HEIGHT), true);
 	ImDrawList* p_draw = ImGui::GetWindowDrawList();
-	p_draw->AddRectFilled(origin, ImVec2(origin.x + kPreviewWidth, origin.y + kPreviewHeight), IM_COL32(24, 24, 32, 255));
+	p_draw->AddRectFilled(origin, ImVec2(origin.x + PREVIEW_WIDTH, origin.y + PREVIEW_HEIGHT), IM_COL32(24, 24, 32, 255));
 
 	float res_w = 0.0f;
 	float res_h = 0.0f;
 	GetResolution(res_w, res_h);
-	const float scale_x = kPreviewWidth / res_w;
-	const float scale_y = kPreviewHeight / res_h;
+	const float scale_x = PREVIEW_WIDTH / res_w;
+	const float scale_y = PREVIEW_HEIGHT / res_h;
 
 	// 見た目上の手前→奥の順で当たり判定を見るため、描画はレイヤー昇順のまま行う.
 	for (const std::string& id : m_Model.GetSortedIdsByLayer())

@@ -15,7 +15,7 @@ namespace {
 	constexpr UINT ATLAS_W = 512;
 	constexpr UINT ATLAS_H = 512;
 	constexpr UINT GLYPH_PAD = 2;
-	constexpr UINT kMaxAtlasPages = 4; // アトラスページ上限(512x512x4=1MB/フォント).
+	constexpr UINT MAX_ATLAS_PAGES = 4; // アトラスページ上限(512x512x4=1MB/フォント).
 	constexpr float GRAY_LEVELS = 64.0f; // GGO_GRAY8_BITMAPの濃淡値(1..64).
 
 	/**********************************************************************************
@@ -227,7 +227,7 @@ const FontLoader::Glyph* FontLoader::GetGlyph(int FontId, wchar_t Char)
 				p_cache->CursorY += GLYPH_PAD;
 			}
 			if (p_cache->CursorY + h > ATLAS_H &&
-			    p_cache->AtlasPages.size() < kMaxAtlasPages)
+			    p_cache->AtlasPages.size() < MAX_ATLAS_PAGES)
 			{
 				p_cache->AtlasPages.push_back(CreateAtlasPage(p_dx12));
 				p_cache->CursorX = 0;
