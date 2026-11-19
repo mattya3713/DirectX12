@@ -5,6 +5,8 @@ param(
     [ValidateRange(0,30)][double]$WaitAfterFirstStepSeconds = 0,
     [ValidateSet('default','clean','side','reverse-close','feet-oblique')][string]$ViewMode = 'default',
     [switch]$Capture,
+    [ValidateRange(1, [int]::MaxValue)][int]$CaptureEveryNSteps = 1,
+    [string]$ImportantRangesJson = '',
     [switch]$CollisionReview,
     [switch]$ValidateOnly
 )
@@ -16,6 +18,15 @@ if (-not (Get-Command Get-FileHash -ErrorAction SilentlyContinue)) {
 
 function Test-JsonNumber([object]$Value) {
     return ($Value -is [int] -or $Value -is [long] -or $Value -is [double] -or $Value -is [decimal] -or $Value -is [single])
+}
+
+function Test-ShouldCaptureStep([int]$StepIndex) {
+    if (-not $Capture) { return $false }
+    if (($StepIndex % $CaptureEveryNSteps) -eq 0) { return $true }
+    foreach ($taskRange in $taskImportantRanges) {
+        if ($StepIndex -ge $taskRange.begin -and $StepIndex -le $taskRange.end) { return $true }
+    }
+    return $false
 }
 
 $taskSequenceFile = (Resolve-Path -LiteralPath $SequencePath).Path
@@ -55,9 +66,31 @@ foreach ($taskStep in $taskSteps) {
     $taskY = [double]$taskMove[1]
     if ([double]::IsNaN($taskX) -or [double]::IsInfinity($taskX) -or [double]::IsNaN($taskY) -or [double]::IsInfinity($taskY) -or ($taskX * $taskX + $taskY * $taskY) -gt 1.00001) { throw 'move must be finite and have length at most 1.' }
 }
+$taskImportantRanges = @()
+if ((-not $Capture) -and ($CaptureEveryNSteps -ne 1 -or -not [string]::IsNullOrWhiteSpace($ImportantRangesJson))) { throw 'CaptureEveryNSteps and ImportantRangesJson require Capture.' }
+if ($CollisionReview -and ($CaptureEveryNSteps -ne 1 -or -not [string]::IsNullOrWhiteSpace($ImportantRangesJson))) { throw 'CollisionReview does not support non-default capture sampling.' }
+if (-not [string]::IsNullOrWhiteSpace($ImportantRangesJson)) {
+    $taskParsedRanges = $null
+    # Windows PowerShell 5.1 can unwrap a top-level single-item array.
+    try { $taskParsedRanges = (ConvertFrom-Json -InputObject ('{"ranges":' + $ImportantRangesJson + '}')).ranges } catch { throw 'ImportantRangesJson is not valid JSON.' }
+    if ($null -eq $taskParsedRanges -or $taskParsedRanges -isnot [System.Array]) { throw 'ImportantRangesJson must be a JSON array of ranges.' }
+    foreach ($taskRange in @($taskParsedRanges)) {
+        if ($null -eq $taskRange -or $taskRange -isnot [pscustomobject]) { throw 'Each important range must be an object with begin and end.' }
+        $taskRangeNames = @($taskRange.PSObject.Properties.Name)
+        if ($taskRangeNames.Count -ne 2 -or 'begin' -notin $taskRangeNames -or 'end' -notin $taskRangeNames) { throw 'Each important range must have exactly begin and end.' }
+        $taskBegin = $taskRange.begin
+        $taskEnd = $taskRange.end
+        if (-not (Test-JsonNumber $taskBegin) -or -not (Test-JsonNumber $taskEnd) -or [double]$taskBegin -ne [int]$taskBegin -or [double]$taskEnd -ne [int]$taskEnd) { throw 'Important range bounds must be integers.' }
+        if ([int]$taskBegin -lt 0 -or [int]$taskBegin -gt [int]$taskEnd -or [int]$taskEnd -ge $taskSteps.Count) { throw 'Important range must satisfy 0 <= begin <= end < the step count.' }
+        $taskImportantRanges += ,[pscustomobject]@{begin=[int]$taskBegin;end=[int]$taskEnd}
+    }
+}
+$taskSamplingRequested = ($CaptureEveryNSteps -ne 1) -or ($taskImportantRanges.Count -gt 0)
+$taskExpectedCaptureCount = 0
+for ($taskIndex = 0; $taskIndex -lt $taskSteps.Count; ++$taskIndex) { if (Test-ShouldCaptureStep $taskIndex) { $taskExpectedCaptureCount++ } }
 $taskSequenceHash = (Get-FileHash -LiteralPath $taskSequenceFile -Algorithm SHA256).Hash
 if ($ValidateOnly) {
-    [pscustomobject]@{valid=$true;steps=$taskSteps.Count;hz=[int]$taskSequence.hz;capture=$Capture.IsPresent;collisionReview=$CollisionReview.IsPresent;viewMode=$ViewMode;sequenceSha256=$taskSequenceHash;gameLaunched=$false} | ConvertTo-Json -Compress
+    [pscustomobject]@{valid=$true;steps=$taskSteps.Count;hz=[int]$taskSequence.hz;capture=$Capture.IsPresent;captureEveryNSteps=$CaptureEveryNSteps;captureImportantRanges=$taskImportantRanges;captureExpectedCount=$taskExpectedCaptureCount;collisionReview=$CollisionReview.IsPresent;viewMode=$ViewMode;sequenceSha256=$taskSequenceHash;gameLaunched=$false} | ConvertTo-Json -Compress
     exit 0
 }
 
@@ -168,16 +201,42 @@ try {
     if ($CollisionReview -and $taskStatus.collisionGeometry -ne 'collision-v2') { throw 'Executable does not support collision-v2.' }
     if ($taskSetup -and $taskStatus.initialConditions -ne 'setup-v1') { throw 'Executable does not support initial conditions.' }
     if ($taskSetup -and $taskSetup.PSObject.Properties.Name -contains 'boss_state' -and $taskStatus.bossActionSetup -ne 'state-v1') { throw 'Executable does not support Boss action setup.' }
+    $taskPerStepCapture = ($taskStatus.PSObject.Properties.Name -contains 'captureSelection') -and $taskStatus.captureSelection -eq 'per-step-v1'
+    if ($taskSamplingRequested -and -not $taskPerStepCapture) { throw 'Executable does not support per-step capture selection.' }
     $taskInitial = $taskStatus
     $taskInitial | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $taskRunDir 'initial.json') -Encoding UTF8
+    $taskManifestLines = New-Object 'System.Collections.Generic.List[string]'
+    $taskManifestLines.Add('step,simulation_seconds,status,filename')
     for ($taskIndex = 0; $taskIndex -lt $taskSteps.Count; ++$taskIndex) {
         $taskStep = $taskSteps[$taskIndex]
+        $taskShouldCapture = Test-ShouldCaptureStep $taskIndex
         $taskPayload = @{step=$taskIndex;held=[int]$taskStep.held;extraHeld=[int]$taskStep.extraHeld;move=@([double]$taskStep.move[0],[double]$taskStep.move[1]);observeCollision=$CollisionReview.IsPresent}
+        if ($Capture) { $taskPayload.captureStep = [bool]$taskShouldCapture }
         if ($taskIndex -eq 0 -and $taskSetup) { $taskPayload.initialConditions = $taskSetup }
         $taskReply = Send-Request 'qa.fixed_step' $taskPayload "$taskRunId-step-$taskIndex"
         if ($taskReply.reason -or [int]$taskReply.step -ne $taskIndex) { throw "Step $taskIndex was not completed." }
-        if ($Capture -and (-not $taskReply.image -or -not (Test-Path -LiteralPath (Join-Path $taskGameDir $taskReply.image) -PathType Leaf))) { throw "Image missing for step $taskIndex." }
-        if (-not $Capture -and $taskReply.image) { throw 'Unexpected image in capture-off run.' }
+        $taskReplyHasStatus = @($taskReply.PSObject.Properties.Name) -contains 'captureStatus'
+        $taskExpectedImage = if ($taskShouldCapture) { '{0:d4}.png' -f $taskIndex } else { '' }
+        if ($taskReplyHasStatus) {
+            $taskExpectedStatus = if (-not $Capture) { 'disabled' } elseif ($taskShouldCapture) { 'saved' } else { 'skipped' }
+            if ($taskReply.captureStatus -ne $taskExpectedStatus) { throw "Unexpected capture status for step $taskIndex." }
+            if ($taskReply.captureStatus -eq 'saved') {
+                if (-not $taskReply.image -or $taskReply.image -ne $taskExpectedImage) { throw "Unexpected image name for step $taskIndex." }
+                if (-not (Test-Path -LiteralPath (Join-Path $taskGameDir $taskReply.image) -PathType Leaf)) { throw "Image missing for step $taskIndex." }
+            } elseif ($taskReply.image) { throw "Step $taskIndex was not captured but reported an image." }
+        } else {
+            if ($Capture -and (-not $taskReply.image -or -not (Test-Path -LiteralPath (Join-Path $taskGameDir $taskReply.image) -PathType Leaf))) { throw "Image missing for step $taskIndex." }
+            if (-not $Capture -and $taskReply.image) { throw 'Unexpected image in capture-off run.' }
+        }
+        if ($Capture) {
+            $taskStatusText = if ($taskReplyHasStatus) { [string]$taskReply.captureStatus } else { 'saved' }
+            $taskSimSecondsText = ''
+            if ($null -ne $taskReply.simulationSeconds) {
+                $taskSimSecondsText = ([double]$taskReply.simulationSeconds).ToString('R', [System.Globalization.CultureInfo]::InvariantCulture)
+            }
+            $taskManifestImage = if ($taskStatusText -eq 'saved') { if ($taskReply.image) { [string]$taskReply.image } else { $taskExpectedImage } } else { '' }
+            $taskManifestLines.Add("$taskIndex,$taskSimSecondsText,$taskStatusText,$taskManifestImage")
+        }
         $taskCompletedSteps++
         if ($taskIndex -eq 0 -and $WaitAfterFirstStepSeconds -gt 0) {
             $taskBeforeWait = Send-Request 'qa.fixed_status' @{} "$taskRunId-wait-before"
@@ -191,6 +250,7 @@ try {
             if (-not $taskWaitMatched) { throw 'State changed during the requested wait.' }
         }
     }
+    if ($Capture) { [IO.File]::WriteAllLines((Join-Path $taskRunDir 'capture_manifest.csv'), $taskManifestLines, $taskUtf8) }
     $taskFinalStatus = Send-Request 'qa.fixed_status' @{} "$taskRunId-final"
     if ([int]$taskFinalStatus.nextStep -ne $taskSteps.Count -or $taskFinalStatus.pending) { throw 'Final step status mismatch.' }
     if ((Get-FileHash -LiteralPath $taskExecutable -Algorithm SHA256).Hash -ne $taskExeHash) { throw 'Executable changed during the run.' }
@@ -222,7 +282,23 @@ try {
         if ([int]$taskStateRows[$taskIndex].frame -ne $taskIndex -or [int]$taskStepRows[$taskIndex].step -ne $taskIndex) { throw 'State and step order mismatch.' }
     }
     $taskImageCount = @(Get-ChildItem -LiteralPath $taskGameDir -Filter '*.png' -File).Count
-    if (($Capture -and $taskImageCount -ne $taskSteps.Count) -or (-not $Capture -and $taskImageCount -ne 0)) { throw 'Image count mismatch.' }
+    if (($Capture -and $taskImageCount -ne $taskExpectedCaptureCount) -or (-not $Capture -and $taskImageCount -ne 0)) { throw 'Image count mismatch.' }
+    if ($Capture) {
+        $taskManifestPath = Join-Path $taskRunDir 'capture_manifest.csv'
+        if (-not (Test-Path -LiteralPath $taskManifestPath -PathType Leaf)) { throw 'Capture manifest is missing.' }
+        $taskManifestRows = @(Import-Csv -LiteralPath $taskManifestPath)
+        if ($taskManifestRows.Count -ne $taskSteps.Count) { throw 'Capture manifest row count mismatch.' }
+        for ($taskIndex = 0; $taskIndex -lt $taskSteps.Count; ++$taskIndex) {
+            if ([int]$taskManifestRows[$taskIndex].step -ne $taskIndex) { throw 'Capture manifest step order mismatch.' }
+        }
+        $taskManifestSaved = @($taskManifestRows | Where-Object { $_.status -eq 'saved' })
+        if ($taskManifestSaved.Count -ne $taskExpectedCaptureCount) { throw 'Capture manifest saved count mismatch.' }
+        foreach ($taskRow in $taskManifestRows) {
+            if ($taskRow.status -eq 'saved') {
+                if (-not $taskRow.filename -or -not (Test-Path -LiteralPath (Join-Path $taskGameDir $taskRow.filename) -PathType Leaf)) { throw 'Capture manifest references a missing image.' }
+            } elseif ($taskRow.filename) { throw 'Capture manifest claims an image for an unsaved step.' }
+        }
+    }
     $taskOutcome = 'completed'
 }
 catch { $taskError = $_.Exception.Message }
@@ -243,6 +319,9 @@ finally {
     $taskSummary = [ordered]@{outcome=$taskOutcome;error=$taskError;runId=$taskRunId;processId=$(if($taskProc){$taskProc.Id}else{$null});ownerVerified=$taskVerifiedOwner;configuration='Debug';exeSha256=$taskExeHash;sequenceSha256=$taskSequenceHash;stepsRequested=$taskSteps.Count;stepsCompleted=$taskCompletedSteps;hz=[int]$taskSequence.hz;seed=0;capture=$Capture.IsPresent;viewMode=$ViewMode;wallDeadlineSeconds=$TimeoutSeconds;wallSeconds=$taskWatch.Elapsed.TotalSeconds;waitRequestedSeconds=$WaitAfterFirstStepSeconds;waitObservedSeconds=$taskWaitObserved;waitStateMatched=$taskWaitMatched;startedUtc=$taskStarted.ToString('o');finishedUtc=$taskFinished.ToString('o');processNaturalExit=$taskNaturalExit;processExitCode=$taskExitCode;quitAcknowledged=$taskQuitAcknowledged;requests=$taskRequests;nativeInputSent=$false;foregroundRequested=$false;displayWakeRequested=$false;directory=$taskRunDir}
     $taskSummary['frameMarker'] = if ($taskInitial) { $taskInitial.frameMarker } else { $null }
     $taskSummary['collisionReview'] = $CollisionReview.IsPresent
+    $taskSummary['captureEveryNSteps'] = $CaptureEveryNSteps
+    $taskSummary['captureImportantRanges'] = $taskImportantRanges
+    $taskSummary['captureExpectedCount'] = $taskExpectedCaptureCount
     $taskSummary['collisionGeometry'] = if ($taskInitial) { $taskInitial.collisionGeometry } else { $null }
     $taskSummary['quitAcknowledgementPhase'] = 'prepare-before-exit'
     $taskSummary | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $taskRunDir 'summary.json') -Encoding UTF8

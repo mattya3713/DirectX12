@@ -12,6 +12,43 @@ OPS = {'eq': operator.eq, 'ne': operator.ne, 'gt': operator.gt,
        'ge': operator.ge, 'lt': operator.lt, 'le': operator.le}
 
 
+def captured_steps(run, summary, steps):
+    """Validate deliberate skips against the recorded capture policy."""
+    manifest = run / 'capture_manifest.csv'
+    if not summary.get('capture'):
+        return set()
+    if not manifest.exists() and not any(key in summary for key in (
+            'captureEveryNSteps', 'captureImportantRanges', 'captureExpectedCount')):
+        return set(range(len(steps)))  # Older runs requested every image.
+    interval = summary['captureEveryNSteps']
+    ranges = summary['captureImportantRanges']
+    if type(interval) is not int or interval < 1 or not isinstance(ranges, list):
+        raise ValueError('Invalid capture policy')
+    expected = set(range(0, len(steps), interval))
+    for window in ranges:
+        first, last = window['begin'], window['end']
+        if type(first) is not int or type(last) is not int or not 0 <= first <= last < len(steps):
+            raise ValueError('Invalid important capture range')
+        expected.update(range(first, last + 1))
+    if type(summary['captureExpectedCount']) is not int or summary['captureExpectedCount'] != len(expected):
+        raise ValueError('Capture policy count mismatch')
+    with manifest.open(encoding='utf-8-sig', newline='') as f:
+        rows = list(csv.DictReader(f))
+    if len(rows) != len(steps):
+        raise ValueError('Capture manifest row count mismatch')
+    for i, (row, step) in enumerate(zip(rows, steps)):
+        wanted = i in expected
+        t, recorded = float(row['simulation_seconds']), float(step['simulation_seconds'])
+        if (int(row['step']) != i or int(step['step']) != i
+                or row['status'] != ('saved' if wanted else 'skipped')
+                or row['filename'] != (f'{i:04d}.png' if wanted else '')
+                or not math.isfinite(t) or not math.isfinite(recorded) or abs(t - recorded) > 1e-6):
+            raise ValueError(f'Frame {i}: capture manifest does not match policy, index, or time')
+        if not wanted and (run / 'game' / f'{i:04d}.png').exists():
+            raise ValueError(f'Frame {i}: unexpected image for skipped step')
+    return expected
+
+
 def measured_value(check, states, steps):
     index = check['step']
     if type(index) is not int or not 0 <= index < len(states):
@@ -105,6 +142,12 @@ def analyze(run_dir, case):
         except (OSError, ValueError, KeyError, TypeError) as exc:
             issue('evidence', f'Initial conditions unverified: {exc}', 0)
 
+    try:
+        expected_images = captured_steps(run_dir, summary, steps)
+    except (OSError, ValueError, KeyError, TypeError, csv.Error) as exc:
+        issue('evidence', f'Capture manifest unverified: {exc}')
+        expected_images = set()
+
     for i, (state, step, expected) in enumerate(zip(states, steps, sequence.get('steps', []))):
         try:
             if int(state['frame']) != i or int(step['step']) != i:
@@ -125,7 +168,7 @@ def analyze(run_dir, case):
             for col in ('elapsed', 'simulation_dt', 'clip_time', 'playback_speed', 'x', 'y', 'z', 'yaw', 'hp', 'boss_hp'):
                 if not math.isfinite(float(state[col])):
                     issue('invariant', f'Non-finite {col}', i)
-            if summary.get('capture') and not (run_dir / 'game' / f'{i:04d}.png').is_file():
+            if i in expected_images and not (run_dir / 'game' / f'{i:04d}.png').is_file():
                 issue('evidence', 'Captured image is missing', i)
         except (KeyError, ValueError, TypeError, IndexError) as exc:
             issue('evidence', f'Invalid row: {exc}', i)

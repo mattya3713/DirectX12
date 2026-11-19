@@ -960,7 +960,7 @@ public:
 			{ "warmupSteps", m_FixedQaWarmupSteps }, { "seed", 0 }, { "runId", m_FixedQaRunId },
 			{ "processId", GetCurrentProcessId() }, { "error", m_FixedQaError },
 			{ "timeScale", GameTime::GetTimeScale() }, { "timeScaleRemaining", GameTime::GetDebugTimeScaleRemaining() },
-			{ "frameMarker", m_CaptureFrames ? "magenta16-v1" : "none" },
+			{ "frameMarker", m_CaptureFrames ? "magenta16-v1" : "none" }, { "captureSelection", "per-step-v1" },
 			{ "collisionGeometry", "collision-v2" }, { "initialConditions", "setup-v1" }, { "bossActionSetup", "state-v1" },
 			{ "attackAlignment", "attack-alignment-v1" },
 			{ "initialConditionsApplied", m_FixedQaInitialConditionsApplied }
@@ -1007,6 +1007,9 @@ public:
 		if (Payload.contains("observeCollision") && !Payload["observeCollision"].is_boolean()) {
 			return { { "deferred", false }, { "reason", "observeCollision must be boolean" } };
 		}
+		if (Payload.contains("captureStep") && !Payload["captureStep"].is_boolean()) {
+			return { { "deferred", false }, { "reason", "captureStep must be boolean" } };
+		}
 		if (step != m_Frame || held < 0 || held > 10 || extra < 0 || extra > 10 ||
 			!std::isfinite(x) || !std::isfinite(y) || x * x + y * y > 1.00001f) {
 			return { { "deferred", false }, { "reason", "invalid or out-of-order step input" } };
@@ -1021,6 +1024,7 @@ public:
 		m_FixedQaExtraHeld = static_cast<VirtualPad::eGameAction>(extra);
 		m_FixedQaMove = { x, y };
 		m_FixedQaObserveCollision = Payload.value("observeCollision", false);
+		m_FixedQaCaptureStep = Payload.value("captureStep", true);
 		m_FixedQaPending = true;
 		return { { "deferred", true } };
 	}
@@ -1030,8 +1034,9 @@ public:
 		if (!m_FixedQaError.empty()) { throw std::runtime_error(m_FixedQaError); }
 		if (!m_FixedQaPending || !m_FixedQaExecuted || !m_Rendered) { throw std::runtime_error("Fixed QA step was not drawn"); }
 		const auto capture_start = std::chrono::steady_clock::now();
-		if (m_CaptureFrames) { Capture(); }
-		const double capture_ms = m_CaptureFrames ? std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - capture_start).count() : 0.0;
+		const bool capture_step = m_CaptureFrames && m_FixedQaCaptureStep;
+		if (capture_step) { Capture(); }
+		const double capture_ms = capture_step ? std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - capture_start).count() : 0.0;
 		Record();
 		if (m_FixedQaObserveCollision) { RecordFixedQaCollision(); }
 		Player* p_player = ServiceLocator::Get<Player>();
@@ -1051,11 +1056,12 @@ public:
 			<< m_Main.IsBuiltinFinisher() << ',' << m_Main.GetFinisherBossReactionStage() << ',' << capture_ms << '\n';
 		output.close();
 		std::ostringstream filename;
-		if (m_CaptureFrames) { filename << std::setfill('0') << std::setw(4) << m_Frame << ".png"; }
+		if (capture_step) { filename << std::setfill('0') << std::setw(4) << m_Frame << ".png"; }
+		const char* capture_status = !m_CaptureFrames ? "disabled" : (capture_step ? "saved" : "skipped");
 		nlohmann::json result = {
 			{ "step", m_Frame }, { "simulationSeconds", m_RecordElapsed }, { "gameDt", m_RecordSimDt },
 			{ "downMask", m_FixedQaDownMask }, { "pressMask", m_FixedQaPressMask }, { "upMask", m_FixedQaUpMask },
-			{ "captureWallMs", capture_ms }, { "image", filename.str() }, { "stateFile", "states.csv" }
+			{ "captureWallMs", capture_ms }, { "captureStatus", capture_status }, { "image", filename.str() }, { "stateFile", "states.csv" }
 		};
 		m_FixedQaPending = false;
 		m_FixedQaExecuted = false;
@@ -3541,6 +3547,7 @@ private:
 	bool m_FixedQaSideView;
 	bool m_FixedQaReverseView;
 	bool m_FixedQaFeetView;
+	bool m_FixedQaCaptureStep; // このステップで画像を保存する.
 	bool m_FixedQaPending;
 	bool m_FixedQaInitialConditionsApplied;
 	nlohmann::json m_FixedQaInitialConditions;
@@ -3674,6 +3681,7 @@ inline GameplayReplayScene::GameplayReplayScene(const std::filesystem::path& Dir
 	, m_FixedQaSideView                  { false }
 	, m_FixedQaReverseView               { false }
 	, m_FixedQaFeetView                  { false }
+	, m_FixedQaCaptureStep               { true }
 	, m_FixedQaPending                   { false }
 	, m_FixedQaInitialConditionsApplied  { false }
 	, m_FixedQaInitialConditions         ( nlohmann::json::object() )

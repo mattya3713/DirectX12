@@ -6,7 +6,7 @@ import math
 import sys
 from pathlib import Path
 
-from analyze_qa import analyze
+from analyze_qa import analyze, captured_steps
 
 
 def decode_frame_marker(image):
@@ -39,7 +39,8 @@ def visual_report(run_dir, case):
             steps = list(csv.DictReader(f))
         with (run / 'game' / 'captures.csv').open(encoding='utf-8-sig', newline='') as f:
             captures = list(csv.DictReader(f))
-        if not summary.get('capture') or len(states) != len(steps) or len(states) != len(captures) or len(states) != summary.get('stepsRequested'):
+        expected = captured_steps(run, summary, steps)
+        if not expected or len(states) != len(steps) or len(expected) != len(captures) or len(states) != summary.get('stepsRequested'):
             raise ValueError('Capture or row counts do not match the requested steps')
         try:
             from PIL import Image, ImageStat
@@ -50,7 +51,8 @@ def visual_report(run_dir, case):
         marker_required = summary.get('frameMarker') == 'magenta16-v1'
         if marker_required and not pillow:
             raise ValueError('Pillow is required to verify the rendered frame marker')
-        for i, (state, step, capture) in enumerate(zip(states, steps, captures)):
+        for i, capture in zip(sorted(expected), captures):
+            state, step = states[i], steps[i]
             name = f'{i:04d}.png'
             elapsed = float(state['elapsed'])
             image = run / 'game' / name
@@ -73,7 +75,7 @@ def visual_report(run_dir, case):
         return {'status': 'review_required', 'run': str(run), 'numeric': numeric, 'hz': summary.get('hz', 30),
                 'visual': {'status': 'review_required', 'automated_checks': 'near-black full image' if pillow else 'unavailable',
                            'rendered_frame_identity': 'verified' if marker_required else 'unverified',
-                           'notes': notes, 'frames': frames,
+                           'notes': notes, 'frames': frames, 'skipped_steps': len(steps) - len(expected),
                            'limits': ('Rendered frame numbers were decoded from pixels and matched to records. Pose quality and collision timing require separate review.'
                                       if marker_required else 'Image and recorded state share frame identifiers; pixel-to-state timing is not independently verified. Visual quality requires review.')}}
     except (OSError, ValueError, KeyError, TypeError, csv.Error) as exc:
@@ -98,10 +100,12 @@ def write_review(run_dir, result):
 const slider=document.getElementById('slider'),img=document.getElementById('frame');slider.max=Math.max(0,frames.length-1);
 function show(){if(!frames.length){document.getElementById('label').textContent='画像なし';return}const f=frames[i];img.src=f.image;slider.value=i;document.getElementById('label').textContent=`${i+1}/${frames.length} step ${f.step} / ${f.elapsed.toFixed(3)}秒`;document.getElementById('details').textContent=JSON.stringify({state:f.state,input:f.input},null,2)}
 document.getElementById('status').textContent='数値判定: '+data.numeric.status+' / 画面: '+data.visual.status+' / 画像内番号: '+(data.visual.rendered_frame_identity||'unverified');
+if(data.visual.skipped_steps)document.getElementById('status').textContent+=' / 計画スキップ: '+data.visual.skipped_steps+'（未観測）';
 document.getElementById('checks').textContent=JSON.stringify({checks:data.numeric.check_results,findings:data.numeric.findings},null,2);
 document.getElementById('notes').textContent=JSON.stringify(data.visual.notes,null,2);
 document.getElementById('prev').onclick=()=>{i=Math.max(0,i-1);show()};document.getElementById('next').onclick=()=>{i=Math.min(frames.length-1,i+1);show()};slider.oninput=()=>{i=Number(slider.value);show()};
-document.getElementById('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;return}timer=setInterval(()=>{if(i>=frames.length-1){clearInterval(timer);timer=null;return}i++;show()},1000/(data.hz||30))};show();</script></html>'''
+function playNext(){if(i>=frames.length-1){timer=null;return}const delay=1000*(frames[i+1].step-frames[i].step)/(data.hz||30);timer=setTimeout(()=>{i++;show();playNext()},delay)}
+document.getElementById('play').onclick=()=>{if(timer){clearTimeout(timer);timer=null;return}playNext()};show();</script></html>'''
     with report.open('x', encoding='utf-8') as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
         f.write('\n')
