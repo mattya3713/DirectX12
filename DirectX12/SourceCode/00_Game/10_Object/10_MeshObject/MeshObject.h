@@ -31,6 +31,9 @@ public:
 	// 未接続でもクリップ名を保存し、接続時に再生する.
 	void PlayNamedClip(const std::string& ClipName);
 
+	// 接続中のモデルにクリップがあるか.
+	bool HasNamedClip(const std::string& ClipName) const noexcept;
+
 	/**********************************************************
 	* @brief     : 移動速度を設定してモーション検索を有効にする.
 	* @param[in] : WorldVelocity ワールド座標の速度(XZ成分).

@@ -9,6 +9,7 @@
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "Constant.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/Player.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/ActionTimelineSettings.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Boss.h"
 #include "00_Game/30_Camera/00_Base/CameraBase.h"
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
@@ -49,6 +50,9 @@ Combat::Combat(Player* pOwner) noexcept
 	, m_ComboInputBuffer				{}
 	, m_AnimationClip					{}
 	, m_AnimationSpeed					{ 0.0f }
+	, m_EntryBlend						{ -1.0f }
+	, m_SwordRadiusScale				{ 1.0f }
+	, m_SwordShift						{ 0.0f }
 	, m_ColliderWindows					{}
 	, m_RushDirection					{ 0.0f, 0.0f, 1.0f }
 	, m_IsRushEnabled					{ false }
@@ -56,6 +60,7 @@ Combat::Combat(Player* pOwner) noexcept
 	, m_RushTotalDistance				{ 0.0f }
 	, m_RushAppliedDistance				{ 0.0f }
 	, m_RushPhaseRatio					{ 1.0f }
+	, m_HasRushDistanceOverride			{ false }
 {
 }
 
@@ -70,10 +75,14 @@ void Combat::Enter()
 	m_IsColliderWindowJustStarted = false;
 	m_AnimationClip.clear();
 	m_AnimationSpeed = 0.0f;
+	m_EntryBlend = -1.0f;
+	m_SwordRadiusScale = 1.0f;
+	m_SwordShift = 0.0f;
 	m_ComboInputBuffer.Clear();
 	m_ColliderWindows.clear();
 	m_IsRushEnabled   = false;
 	m_IsTargetRush = false;
+	m_HasRushDistanceOverride = false;
 
 	// 攻撃中に使う突進距離と踏み込み区間を確定.
 	const float rush = CombatTuning::Get().ComboRushDistance;
@@ -150,6 +159,10 @@ void Combat::ApplyNamedAttackClip(const char* ClipName) const
 		if (valid) { duration = std::min(0.2f, first / (has_legacy_timing ? speed / m_AnimationSpeed : speed)); }
 	}
 	GetPlayer()->SetNextUpperBodyBlendDuration(duration);
+	if (m_EntryBlend > 0.0f) {
+		GetPlayer()->SetNextAnimationBlendDuration(m_EntryBlend);
+		GetPlayer()->SetNextUpperBodyBlendDuration(duration < 0.0f ? duration : std::min(duration, m_EntryBlend));
+	}
 	ApplyNamedClip(HasConfiguredAttack() ? m_AnimationClip.c_str() : ClipName);
 	// 攻撃時計が0のため、姿勢も先に進めない.
 	GetPlayer()->SkipNextAnimationAdvance();
@@ -169,6 +182,22 @@ void Combat::LoadSettings()
 	m_ComboEndTime      = data.value("ComboEndTime", m_ComboEndTime);
 	m_AnimationClip = data.value("AnimationClip", std::string{});
 	m_AnimationSpeed = data.value("AnimationSpeed", 0.0f);
+
+	// 通常攻撃1段目だけ、タイムラインの個別設定を適用する.
+	if (std::filesystem::path(file_name).filename() == ActionTimelineSettings::ATTACK_0_FILE)
+	{
+		using ActionTimelineSettings::Number;
+		if (!m_AnimationClip.empty() && !GetPlayer()->HasNamedClip(m_AnimationClip)) {
+			m_AnimationClip = "player_attack1";
+		}
+		m_EntryBlend = Number(data, "EntryBlend", -1.0f, 0.001f, 0.2f);
+		const float rush_distance = Number(data, "RushDistance", -1.0f, 0.0f, 100.0f);
+		m_HasRushDistanceOverride = rush_distance >= 0.0f;
+		if (m_HasRushDistanceOverride) { m_RushTotalDistance = rush_distance; }
+		m_RushPhaseRatio = Number(data, "RushPhase", m_RushPhaseRatio, 0.1f, 1.0f);
+		m_SwordRadiusScale = Number(data, "SwordRadiusScale", 1.0f, 0.1f, 4.0f);
+		m_SwordShift = Number(data, "SwordShift", 0.0f, -1.0f, 1.0f);
+	}
 
 	if (data.contains("ColliderWindows"))
 	{
@@ -261,6 +290,9 @@ void Combat::QueueSwordTrace()
 			return;
 		}
 		right[index].SourceActivationId = left[index].SourceActivationId = window.ActivationId;
+		for (auto* p_sample : {&right[index], &left[index]}) {
+			ActionTimelineSettings::AdjustSword(*p_sample, m_SwordRadiusScale, m_SwordShift);
+		}
 	}
 	p_player->QueuePlayerSwordTrace({right.data(), count}, {left.data(), count});
 }
@@ -442,7 +474,8 @@ void Combat::DecideRushDirection(bool AllowInputRedirect)
 			{
 				const float gap = GetPlayer()->GetBodySurfaceDistanceXZ(*p_boss);
 				if (!std::isfinite(gap)) { m_IsRushEnabled = false; return; }
-				m_RushTotalDistance = std::max(0.0f, gap);
+				m_RushTotalDistance = m_HasRushDistanceOverride
+					? std::min(m_RushTotalDistance, std::max(0.0f, gap)) : std::max(0.0f, gap);
 				m_IsTargetRush = true;
 			}
 		}
@@ -475,14 +508,13 @@ void Combat::ProcessRushMovement()
 		const float time_scale{ HasConfiguredAttack() ? playback_speed / m_AnimationSpeed : playback_speed };
 		const float next_time{ m_CurrentTime + delta_time * time_scale };
 		if (!std::isfinite(next_time)) { return; }
-		distance_ratio = std::clamp(next_time / m_ComboEndTime, 0.0f, 1.0f);
+		distance_ratio = ActionTimelineSettings::AttackRushRatio(next_time, m_ComboEndTime, m_RushPhaseRatio);
 	}
 	else
 	{
 		const float window{ m_ComboEndTime * m_RushPhaseRatio };
 		if (!std::isfinite(window) || window <= 0.0f) { return; }
-		const float progress{ std::clamp(m_CurrentTime / window, 0.0f, 1.0f) };
-		distance_ratio = 1.0f - (1.0f - progress) * (1.0f - progress) * (1.0f - progress);
+		distance_ratio = ActionTimelineSettings::AttackRushRatio(m_CurrentTime, m_ComboEndTime, m_RushPhaseRatio);
 	}
 
 	float target{ m_RushTotalDistance * distance_ratio };

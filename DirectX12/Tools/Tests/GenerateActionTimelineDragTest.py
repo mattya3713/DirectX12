@@ -34,6 +34,7 @@ prefix = r'''#include <algorithm>
 #include <vector>
 #include <cstdlib>
 #include <new>
+#include "json/json.hpp"
 #include "99_Utility/Debug/Imgui/EditorFramework/EditorCommandStack.h"
 #define private public
 #include "99_Utility/Debug/Imgui/ActionTimelineEditor.h"

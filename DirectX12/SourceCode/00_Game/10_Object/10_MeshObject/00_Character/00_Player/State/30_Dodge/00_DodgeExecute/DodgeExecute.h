@@ -2,6 +2,7 @@
 
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/30_Dodge/DodgeBase.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/ComboInputBuffer.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/ActionTimelineSettings.h"
 
 namespace PlayerState {
 
@@ -43,6 +44,7 @@ namespace PlayerState {
 		void ClearInputBuffers() noexcept;
 
 	private:
+		ActionTimelineSettings::Tracks m_Tracks; // 通常回避の開始時に確定した設定.
 		float m_TraveledDistance;   // 通常回避の移動済み距離(記録のみ).
 		bool  m_IsJustDodgeJudged;  // この回避でジャスト回避が成立済みか.
 

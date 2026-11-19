@@ -7,13 +7,14 @@
 #include <vector>
 
 #include "EditorFramework/EditorCommandStack.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/ActionTimelineSettings.h"
 
 class MmdlActor;
 
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/23.
-* @brief     : 攻撃アクションの判定時間を編集する.
+* @brief     : ステートの再生・本体移動・判定を編集する.
 **********************************************************************************/
 
 class ActionTimelineEditor final
@@ -35,14 +36,34 @@ public:
 	/**********************************************************************************
 	* @author    : mattya3713.
 	* @date      : 2026/08/23.
-	* @brief     : 攻撃アクション1件分の編集用データ.
+	* @brief     : ステート1件分の編集用データ.
 	**********************************************************************************/
 	struct SettingsData final
 	{
-		float ComboStartTime    = 0.0f; // 次段の入力受付開始(秒).
-		float MinComboTransTime = 0.0f; // 次段へ遷移できる最短時刻(秒).
-		float ComboEndTime      = 1.0f; // 入力受付とアクションの終了時刻(秒).
+		SettingsData()
+			: ComboStartTime	{ 0.0f }
+			, MinComboTransTime	{ 0.0f }
+			, ComboEndTime		{ 1.0f }
+			, Windows			{}
+			, Tracks			{}
+			, OverrideMotion	{ false }
+			, OverrideBlend		{ false }
+			, SwordRadiusScale	{ 1.0f }
+			, SwordShift		{ 0.0f }
+		{
+		}
+
+		float ComboStartTime;    // 次段の入力受付開始(秒).
+		float MinComboTransTime; // 次段へ遷移できる最短時刻(秒).
+		float ComboEndTime;      // 入力受付とアクションの終了時刻(秒).
+
 		std::vector<WindowParam> Windows; // 攻撃判定の区間.
+		ActionTimelineSettings::Tracks Tracks; // 再生・移動・判定の編集値.
+
+		bool  OverrideMotion;   // 個別の踏み込み設定を保存する.
+		bool  OverrideBlend;    // 自動ブレンドを上書きする.
+		float SwordRadiusScale; // 剣判定の半径倍率.
+		float SwordShift;       // 剣の中心線方向へのオフセット.
 	};
 
 public:
@@ -54,7 +75,15 @@ public:
 	ActionTimelineEditor(ActionTimelineEditor&&) = delete;
 	ActionTimelineEditor& operator=(ActionTimelineEditor&&) = delete;
 
-	void Draw(MmdlActor& Actor);
+	/**********************************************************
+	* @brief        : タイムラインの編集画面を描画する.
+	* @param[in,out]: Actor         プレビュー対象.
+	* @param[in]    : IsPlayerModel ステート編集に使えるプレイヤーモデルか.
+	**********************************************************/
+	void Draw(MmdlActor& Actor, bool IsPlayerModel = false);
+
+	// 本体移動と当たり判定を重ねて描画.
+	void DrawPreviewOverlay(const MmdlActor& Actor) const;
 
 	// 編集データを一括差し替える(Undo/Redoコマンドから履歴復元に使う).
 	void ApplySettings(const SettingsData& Data);
@@ -126,6 +155,18 @@ private:
 	// スクラブ時刻をアクターへ反映する(未再生ならクリップを起動してから固定する).
 	void ApplyScrub(MmdlActor& Actor);
 
+	// 選択したステートの編集項目と再生操作を表示.
+	void DrawStateTracks(MmdlActor& Actor);
+
+	// 通常回避を選択中か.
+	bool IsDodge() const noexcept;
+
+	// ステート編集に対応するアクションを選択中か.
+	bool IsExtendedState() const noexcept;
+
+	// プレビュー原点からの水平移動距離を算出.
+	float PreviewDistance(float Seconds) const noexcept;
+
 	// タイムラインバーの描画とドラッグ編集・スクラブ.
 	void DrawTimeline(MmdlActor& Actor);
 
@@ -152,7 +193,11 @@ private:
 	int      m_DragWindow;     // ドラッグ中のColliderWindow(-1=なし).
 	float    m_DragGrabOffset; // 掴んだ位置から区間Startまでのオフセット(秒).
 	SettingsData m_DragStartSnapshot;            // ドラッグ開始時の値(Undo用の旧状態スナップショット).
-	bool m_IsSaveFailed; // 保存失敗.
-	bool m_IsLoadFailed; // 読み込み失敗.
+	bool m_IsSaveFailed;  // 保存失敗.
+	bool m_IsLoadFailed;  // 読み込み失敗.
+	bool m_IsPreviewing;  // ステートの姿勢と本体移動を反映中.
+	bool m_IsClipReviewRequired; // クリップ変更後の判定確認が必要.
+	bool m_IsPlayerModel;        // 本番用プレイヤーモデルを編集中.
+	bool m_IsPlaying;           // タイムラインを自動再生中.
 	EditorCommandStack m_Commands;               // Undo/Redo履歴(共通Editorフレームワーク).
 };

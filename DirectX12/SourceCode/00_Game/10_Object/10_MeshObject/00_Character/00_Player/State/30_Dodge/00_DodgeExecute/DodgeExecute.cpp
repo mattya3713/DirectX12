@@ -23,6 +23,7 @@ namespace PlayerState {
 // 初期化.
 DodgeExecute::DodgeExecute(Player* pOwner) noexcept
 	: DodgeBase			( pOwner )
+	, m_Tracks				{}
 	, m_TraveledDistance	{ 0.0f }
 	, m_IsJustDodgeJudged	{ false }
 	, m_AttackInputBuffer	{}
@@ -37,16 +38,24 @@ void DodgeExecute::Enter()
 	DodgeBase::Enter();
 	ClearInputBuffers();
 
-	m_Distance         = CombatTuning::Get().DodgeDistance;
-	m_MaxTime          = CombatTuning::Get().DodgeDuration;
+	// 開始時に通常回避の設定を確定.
+	m_Tracks = ActionTimelineSettings::ReadDodge(ActionTimelineSettings::Read(ActionTimelineSettings::DODGE_FILE));
+	if (!GetPlayer()->HasNamedClip(m_Tracks.Clip)) {
+		m_Tracks.Clip = ActionTimelineSettings::DODGE_CLIP;
+	}
+	m_Distance         = m_Tracks.Distance;
+	m_MaxTime          = m_Tracks.Duration;
 	m_TraveledDistance = 0.0f;
 	m_IsJustDodgeJudged = false;
 
-	// 回避時間に合わせて元モーションを再生.
-	GetPlayer()->SetNextAnimationBlendDuration(DodgeRootMotion::EntryBlendDuration);
-	ApplyNamedClip("player_attack1");
+	// 設定したクリップと切り替え時間で再生.
+	GetPlayer()->SetNextAnimationBlendDuration(m_Tracks.Blend);
+	ApplyNamedClip(m_Tracks.Clip.c_str());
 	GetPlayer()->SetAnimationLooping(false);
-	GetPlayer()->SetAnimPlaybackSpeed(DodgeRootMotion::AnimationDuration / m_MaxTime);
+	GetPlayer()->SetAnimPlaybackSpeed(m_Tracks.Speed);
+
+	// 開始時刻の被弾判定を無敵区間に合わせる.
+	GetPlayer()->SetDamageColliderActive(!ActionTimelineSettings::IsInvincible(m_Tracks, 0.0f));
 }
 
 // 先行入力と無敵を解除.
@@ -75,7 +84,7 @@ void DodgeExecute::Update()
 // 回避移動と終了後の遷移.
 void DodgeExecute::LateUpdate()
 {
-	// 成立後は自由移動、通常回避はモーションの移動曲線を使う.
+	// 成立後は自由移動、通常回避は設定した曲線で本体を動かす.
 	if (m_IsJustDodgeJudged)
 	{
 		const float delta = GameTime::GetDeltaTime();
@@ -90,16 +99,21 @@ void DodgeExecute::LateUpdate()
 		const float prev_time = m_CurrentTime;
 		m_CurrentTime = std::min(m_CurrentTime + GameTime::GetDeltaTime(), m_MaxTime);
 
-		const float prev_dist    = DodgeRootMotion::Sample(prev_time / m_MaxTime) * m_Distance;
-		const float current_dist = DodgeRootMotion::Sample(m_CurrentTime / m_MaxTime) * m_Distance;
+		const float prev_dist    = ActionTimelineSettings::DodgeDistanceAt(m_Tracks, prev_time);
+		const float current_dist = ActionTimelineSettings::DodgeDistanceAt(m_Tracks, m_CurrentTime);
 		const float move_amount  = current_dist - prev_dist;
 
 		GetPlayer()->AddPosition({ m_InputVec.x * move_amount, 0.0f, m_InputVec.y * move_amount });
 
 		m_TraveledDistance = current_dist;
 
-		CheckJustDodge();
+		// 区間を跨いだ最後のtickでも、従来通りジャスト回避の判定機会を残す.
+		if (prev_time < m_Tracks.InvincibleEnd && m_CurrentTime >= m_Tracks.InvincibleStart &&
+			m_Tracks.InvincibleStart < m_Tracks.InvincibleEnd) {
+			CheckJustDodge();
+		}
 		if (m_IsJustDodgeJudged) { return; }
+		GetPlayer()->SetDamageColliderActive(!ActionTimelineSettings::IsInvincible(m_Tracks, m_CurrentTime));
 	}
 
 	if (m_CurrentTime >= m_MaxTime)
@@ -184,6 +198,7 @@ void DodgeExecute::CheckJustDodge()
 // ジャスト回避を開始.
 void DodgeExecute::EnterJustDodge()
 {
+	GetPlayer()->SetDamageColliderActive(false);
 	m_CurrentTime = 0.0f;
 	m_MaxTime = 2.5f / 2.0f;
 	ClearInputBuffers();

@@ -213,6 +213,9 @@ namespace PlayerState {
 		ComboInputBuffer m_ComboInputBuffer; // 次段の先行入力.
 		std::string m_AnimationClip;         // 設定された攻撃クリップ名.
 		float m_AnimationSpeed;             // 設定された基準再生速度.
+		float m_EntryBlend;                 // 全身ブレンドの上書き. 負値なら従来設定.
+		float m_SwordRadiusScale;           // 剣判定半径の倍率.
+		float m_SwordShift;                 // 剣の中心線方向への判定オフセット(剣の長さに対する割合).
 
 		std::vector<ColliderWindow> m_ColliderWindows; // 攻撃判定の区間.
 
@@ -224,6 +227,7 @@ namespace PlayerState {
 		float m_RushTotalDistance;   // 今回の突進距離.
 		float m_RushAppliedDistance; // 処理済みの累積距離. 相手に止められた分も含む.
 		float m_RushPhaseRatio;      // 攻撃時間に対する踏み込み区間の割合.
+		bool m_HasRushDistanceOverride; // 個別設定した踏み込み距離で上限を付ける.
 
 	private:
 		// 設定された攻撃クリップと再生速度が有効か.

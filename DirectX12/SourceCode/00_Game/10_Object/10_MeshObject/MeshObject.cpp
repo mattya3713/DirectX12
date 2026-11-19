@@ -75,6 +75,17 @@ void MeshObject::PlayNamedClip(const std::string& ClipName)
 	SetNextAnimationBlendDuration(-1.0f);
 }
 
+// 接続中のモデルにクリップがあるか確認.
+bool MeshObject::HasNamedClip(const std::string& ClipName) const noexcept
+{
+	const MmdlActor* cp_actor = GetMmdlActor();
+	if (!cp_actor) { return false; }
+	for (const auto& clip : cp_actor->GetClips()) {
+		if (clip.Name == ClipName) { return true; }
+	}
+	return false;
+}
+
 // モーションマッチングの速度設定.
 bool MeshObject::SetMotionMatchingVelocity(const DirectX::XMFLOAT3& WorldVelocity)
 {

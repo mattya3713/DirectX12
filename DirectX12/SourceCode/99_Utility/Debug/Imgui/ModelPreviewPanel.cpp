@@ -84,16 +84,20 @@ void ModelPreviewPanel::Update()
 	}
 
 	if (m_upActor) {
-		m_upActor->Update();
+		// タイムラインで決めた時刻と移動を同じフレームの姿勢に反映.
 		m_upAnimationEditor->Draw(*m_upActor);
-		m_upActionTimelineEditor->Draw(*m_upActor);
+		m_upActionTimelineEditor->Draw(*m_upActor, m_SelectedDisplayName == "player.mskn");
+		m_upActor->Update();
 	}
 }
 
 // モデルを描画する.
 void ModelPreviewPanel::Draw()
 {
-	if (m_upActor) { m_upActor->Draw(); }
+	if (m_upActor) {
+		m_upActor->Draw();
+		m_upActionTimelineEditor->DrawPreviewOverlay(*m_upActor);
+	}
 }
 
 // Data\Model\mmdl\mskin配下の.msknだけを再帰的に探す.

@@ -6,6 +6,7 @@
 #include <limits>
 
 #include "00_Game/00_GameLoop/Time/GameTime.h"
+#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/ActionTimelineSettings.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossSpin.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/LegacyBossStomp.h"
 #include "00_Game/40_Collision/CollisionDetector.h"
@@ -17,12 +18,12 @@
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 namespace {
-	constexpr DirectX::XMFLOAT3 PLAYER_RIGHT_START{0.0281546f,0.0442510f,0.1726392f};
-	constexpr DirectX::XMFLOAT3 PLAYER_RIGHT_END{0.2600411f,-0.0221226f,-0.7987245f};
-	constexpr DirectX::XMFLOAT3 PLAYER_LEFT_START{0.2479683f,0.0496097f,-0.7949540f};
-	constexpr DirectX::XMFLOAT3 PLAYER_LEFT_END{0.0278950f,-0.0433723f,0.1703810f};
-	constexpr float PLAYER_RIGHT_RADIUS=0.1277123f;
-	constexpr float PLAYER_LEFT_RADIUS=0.1415385f;
+	using ActionTimelineSettings::PLAYER_RIGHT_START;
+	using ActionTimelineSettings::PLAYER_RIGHT_END;
+	using ActionTimelineSettings::PLAYER_RIGHT_RADIUS;
+	using ActionTimelineSettings::PLAYER_LEFT_START;
+	using ActionTimelineSettings::PLAYER_LEFT_END;
+	using ActionTimelineSettings::PLAYER_LEFT_RADIUS;
 	constexpr DirectX::XMFLOAT3 BOSS_SWORD_START{0.0246137f,0.0529482f,0.3379918f};
 	constexpr DirectX::XMFLOAT3 BOSS_SWORD_END{0.3911167f,0.0574868f,-1.5737964f};
 	constexpr float BOSS_SWORD_RADIUS=0.2924399f;
