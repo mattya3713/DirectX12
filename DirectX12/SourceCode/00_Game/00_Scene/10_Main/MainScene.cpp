@@ -1321,7 +1321,7 @@ void MainScene::UpdateDebugTools()
 }
 #endif
 
-// 必殺ヒット成立判定・演出開始フックの毎フレーム処理.
+// 必殺ヒットの成立判定と瀕死時のゲージ充填.
 void MainScene::TickFinisherSequence()
 {
 	if (!m_upPlayer || !m_upBoss) { return; }
@@ -1334,6 +1334,18 @@ void MainScene::TickFinisherSequence()
 			m_upPlayer->GetCurrentStateID() == PlayerState::eID::SpecialMove &&
 			m_upPlayer->GetCurrentUltValue() >= m_upPlayer->GetMaxUltValue()) {
 			BeginFinisherSequence();
+			return;
+		}
+
+		// ボスHPが20%以下の間、空から約2秒で満タンになる速度で充填する.
+		constexpr float GAUGE_BOOST_HP_RATIO = 0.2f;
+		constexpr float GAUGE_BOOST_RATE     = 0.5f;
+		const auto& boss_health = m_upBoss->GetHealth();
+		const float delta_time = GameTime::GetDeltaTime();
+		if (m_upPlayer->GetHealth().IsAlive() && boss_health.IsAlive() &&
+			boss_health.GetHP() <= boss_health.GetMaxHP() * GAUGE_BOOST_HP_RATIO &&
+			std::isfinite(delta_time) && delta_time > 0.0f) {
+			m_upPlayer->ChargeUltByRatio(GAUGE_BOOST_RATE * delta_time);
 		}
 	}
 }
