@@ -71,7 +71,7 @@ void AnimationTuningScene::Update()
 	}
 #endif // _DEBUG.
 
-	DirectX12* p_dx12{ ServiceLocator::Get<DirectX12>() };
+	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
 		p_camera_manager->Update();
