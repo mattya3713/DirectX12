@@ -146,7 +146,7 @@ ParticleSystemEditor::ParticleSystemEditor()
 void ParticleSystemEditor::Draw()
 {
 	if (!m_bOpen) { return; }
-	if (!ImGui::Begin("Particle Editor", &m_bOpen)) {
+	if (!ImGui::Begin(IMGUI_JP("パーティクルエディター###Particle Editor"), &m_bOpen)) {
 		ImGui::End();
 		return;
 	}

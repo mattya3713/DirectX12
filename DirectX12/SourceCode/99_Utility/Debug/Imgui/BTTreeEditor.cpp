@@ -86,6 +86,19 @@ namespace {
 
 	// 子追加UI用の種別一覧.
 	constexpr const char* NODE_TYPES[] = { "Selector", "Sequence", "Decorator", "Action" };
+	const char* const NODE_TYPE_LABELS[] = {
+		IMGUI_JP("選択"), IMGUI_JP("順次実行"), IMGUI_JP("条件・結果の変換"), IMGUI_JP("行動")
+	};
+	static_assert(std::size(NODE_TYPES) == std::size(NODE_TYPE_LABELS));
+
+	// 保存する種別キーから表示名を引く.
+	const char* NodeTypeLabel(const std::string& Type) noexcept
+	{
+		for (size_t i = 0; i < std::size(NODE_TYPES); ++i) {
+			if (Type == NODE_TYPES[i]) { return NODE_TYPE_LABELS[i]; }
+		}
+		return Type.c_str();
+	}
 
 } // namespace
 
@@ -108,7 +121,7 @@ void BTTreeEditor::Draw()
 {
 	ImGui::SetNextWindowPos(ImVec2(860.0f, 430.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(420.0f, 380.0f), ImGuiCond_FirstUseEver);
-	if (!ImGui::Begin(IMGUI_JP("Behavior Tree Editor"))) { ImGui::End(); return; }
+	if (!ImGui::Begin(IMGUI_JP("行動ツリーエディター###Behavior Tree Editor"))) { ImGui::End(); return; }
 
 	// Ctrl+Z / Ctrl+Y(Ctrl+Shift+Z).
 	m_Commands.HandleShortcuts();
@@ -142,10 +155,8 @@ void BTTreeEditor::Draw()
 
 	// 履歴状況の表示(Ctrl+Z / Ctrl+Yの案内を兼ねる).
 	{
-		char undo_text[48] = {};
-		snprintf(undo_text, sizeof(undo_text), "Undo:%d Redo:%d",
+		ImGui::Text(IMGUI_JP("元に戻す: %d / やり直す: %d"),
 			static_cast<int>(m_Commands.GetUndoDepth()), static_cast<int>(m_Commands.GetRedoDepth()));
-		ImGuiManager::Text(undo_text);
 	}
 
 	if (!m_SaveStatus.empty())
@@ -158,7 +169,7 @@ void BTTreeEditor::Draw()
 	// ---- ツリー階層 ----
 	if (m_Model.RootId.empty())
 	{
-		if (ImGui::Button(IMGUI_JP("根ノードを作成(Selector)")))
+		if (ImGui::Button(IMGUI_JP("ルートノードを作成（選択）")))
 		{
 			Mutate("根ノード作成", [](BTTreeModel& model) {
 				model.RootId = model.AddNode("Selector", "root");
@@ -177,7 +188,7 @@ void BTTreeEditor::Draw()
 	if (!m_spLastActiveAction->empty())
 	{
 		ImGui::Separator();
-		ImGui::Text(IMGUI_JP("直近実行Action: %s"), m_spLastActiveAction->c_str());
+		ImGui::Text(IMGUI_JP("直近に実行した行動: %s"), m_spLastActiveAction->c_str());
 	}
 #endif
 
@@ -305,7 +316,7 @@ void BTTreeEditor::DrawNodeTree(const std::string& Id, int Depth, std::vector<st
 
 	ImGui::SetNextItemOpen(Depth == 0, ImGuiCond_FirstUseEver);
 	const bool opened = ImGui::TreeNodeEx(Id.c_str(), flags, "%s[%s] %s",
-		p_node->Type.c_str(), p_node->Id.c_str(), p_node->Name.c_str());
+		NodeTypeLabel(p_node->Type), p_node->Id.c_str(), p_node->Name.c_str());
 
 	if (ImGui::IsItemClicked())
 	{
@@ -385,7 +396,7 @@ void BTTreeEditor::DrawSelectedPanel()
 	if (static_cast<int>(p_selected->Children.size()) < max_children)
 	{
 		ImGui::SetNextItemWidth(120.0f);
-		ImGui::Combo("##newtype", &m_NewNodeType, NODE_TYPES, static_cast<int>(std::size(NODE_TYPES)));
+		ImGui::Combo("##newtype", &m_NewNodeType, NODE_TYPE_LABELS, static_cast<int>(std::size(NODE_TYPE_LABELS)));
 		ImGui::SameLine();
 		if (ImGui::Button(IMGUI_JP("子ノード追加")))
 		{

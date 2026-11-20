@@ -175,34 +175,33 @@ void CombatTuningEditor::Draw()
 			tuning.HitStopScale = m_FeelBaseHitStopScale;
 			tuning.HitStopDuration = m_FeelBaseHitStopDuration;
 		};
-		if (ImGui::Button(IMGUI_JP("Tempo trial"))) {
+		if (ImGui::Button(IMGUI_JP("テンポを試す"))) {
 			begin_trial();
 			tuning.AttackBaseSpeed = 1.6f;
-			m_FeelTrialName = "tempo";
+			m_FeelTrialName = IMGUI_JP("テンポ");
 		}
 		ImGui::SameLine();
-		if (ImGui::Button(IMGUI_JP("Lunge trial"))) {
+		if (ImGui::Button(IMGUI_JP("踏み込みを試す"))) {
 			begin_trial();
 			tuning.ComboRushPhaseRatio = 0.45f;
-			m_FeelTrialName = "lunge";
+			m_FeelTrialName = IMGUI_JP("踏み込み");
 		}
-		ImGui::SameLine();
-		if (ImGui::Button(IMGUI_JP("Impact trial"))) {
+		if (ImGui::Button(IMGUI_JP("ヒットの手応えを試す"))) {
 			begin_trial();
 			tuning.HitStopScale = 0.02f;
 			tuning.HitStopDuration = 0.07f;
-			m_FeelTrialName = "impact";
+			m_FeelTrialName = IMGUI_JP("ヒットの手応え");
 		}
-		if (ImGui::Button(IMGUI_JP("Combined trial"))) {
+		ImGui::SameLine();
+		if (ImGui::Button(IMGUI_JP("まとめて試す"))) {
 			begin_trial();
 			tuning.AttackBaseSpeed = 1.6f;
 			tuning.ComboRushPhaseRatio = 0.45f;
 			tuning.HitStopScale = 0.02f;
 			tuning.HitStopDuration = 0.07f;
-			m_FeelTrialName = "combined";
+			m_FeelTrialName = IMGUI_JP("まとめて比較");
 		}
-		ImGui::SameLine();
-		if (ImGui::Button(IMGUI_JP("Restore feel"))) {
+		if (ImGui::Button(IMGUI_JP("試す前の設定に戻す"))) {
 			if (m_HasFeelBaseline) {
 				tuning.AttackBaseSpeed = m_FeelBaseAttackSpeed;
 				tuning.ComboRushPhaseRatio = m_FeelBaseRushRatio;
@@ -213,23 +212,23 @@ void CombatTuningEditor::Draw()
 			m_FeelTrialName.clear();
 		}
 		if (m_HasFeelBaseline && !m_FeelTrialName.empty()) {
-			ImGui::Text("Trial: %s", m_FeelTrialName.c_str());
-			ImGui::TextUnformatted(IMGUI_JP("次の攻撃から(HSは次ヒット)"));
+			ImGui::Text(IMGUI_JP("適用中: %s"), m_FeelTrialName.c_str());
+			ImGui::TextUnformatted(IMGUI_JP("次の攻撃から反映（ヒットストップは次の命中から）"));
 		}
 		else {
-			ImGui::Text(IMGUI_JP("比較trial未試験"));
+			ImGui::Text(IMGUI_JP("比較設定は未適用"));
 		}
 		ImGui::TextUnformatted(IMGUI_JP("比較用の候補値(見た目は未確認)"));
 	}
 
 	ImGui::Separator();
 
-	if (ImGui::CollapsingHeader(IMGUI_JP("Player: コンボ"), ImGuiTreeNodeFlags_DefaultOpen))
+	if (ImGui::CollapsingHeader(IMGUI_JP("プレイヤー: コンボ"), ImGuiTreeNodeFlags_DefaultOpen))
 	{
 		DrawFieldGroup(CombatTuningRules::PlayerCombo());
 	}
 
-	if (ImGui::CollapsingHeader(IMGUI_JP("Player: パリィ/回避")))
+	if (ImGui::CollapsingHeader(IMGUI_JP("プレイヤー: パリィ・回避")))
 	{
 		DrawFieldGroup(CombatTuningRules::ParryDodge());
 	}
@@ -239,18 +238,18 @@ void CombatTuningEditor::Draw()
 		DrawFieldGroup(CombatTuningRules::HitStopSlow());
 	}
 
-	DrawBossAttack(IMGUI_JP("Boss: 攻撃1(boss_attack1)"), CombatTuningRules::BossAttack1());
+	DrawBossAttack(IMGUI_JP("ボス: 攻撃1 (boss_attack1)"), CombatTuningRules::BossAttack1());
 
-	DrawBossAttack(IMGUI_JP("Boss: 攻撃2(boss_attack2)"), CombatTuningRules::BossAttack2());
+	DrawBossAttack(IMGUI_JP("ボス: 攻撃2 (boss_attack2)"), CombatTuningRules::BossAttack2());
 
-	DrawBossAttack(IMGUI_JP("Boss: ビーム"), CombatTuningRules::BossBeam());
+	DrawBossAttack(IMGUI_JP("ボス: ビーム"), CombatTuningRules::BossBeam());
 
-	if (ImGui::CollapsingHeader(IMGUI_JP("Boss: 跳躍攻撃")))
+	if (ImGui::CollapsingHeader(IMGUI_JP("ボス: 跳躍攻撃")))
 	{
 		DrawFieldGroup(CombatTuningRules::BossJump());
 	}
 
-	DrawBossAttack(IMGUI_JP("Boss: 回転攻撃"), CombatTuningRules::BossSpin());
+	DrawBossAttack(IMGUI_JP("ボス: 回転攻撃"), CombatTuningRules::BossSpin());
 
 	ImGui::End();
 }

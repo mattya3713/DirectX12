@@ -64,6 +64,17 @@ namespace {
 	constexpr int RESOLUTION_COUNT = static_cast<int>(std::size(RESOLUTIONS));
 
 	constexpr const char* ELEMENT_TYPES[] = { "Sprite", "Text" };
+	const char* const ELEMENT_TYPE_LABELS[] = { IMGUI_JP("画像"), IMGUI_JP("テキスト") };
+	static_assert(std::size(ELEMENT_TYPES) == std::size(ELEMENT_TYPE_LABELS));
+
+	// 保存する種別キーから表示名を引く.
+	const char* ElementTypeLabel(const std::string& Type) noexcept
+	{
+		for (size_t i = 0; i < std::size(ELEMENT_TYPES); ++i) {
+			if (Type == ELEMENT_TYPES[i]) { return ELEMENT_TYPE_LABELS[i]; }
+		}
+		return Type.c_str();
+	}
 
 } // namespace
 
@@ -188,7 +199,7 @@ void UILayoutEditor::Draw()
 {
 	ImGui::SetNextWindowPos(ImVec2(60.0f, 60.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(780.0f, 520.0f), ImGuiCond_FirstUseEver);
-	if (!ImGui::Begin(IMGUI_JP("UI Layout Editor"))) { ImGui::End(); return; }
+	if (!ImGui::Begin(IMGUI_JP("UIレイアウトエディター###UI Layout Editor"))) { ImGui::End(); return; }
 
 	// ドラッグが履歴へ積まれるまでUndo/Redoを受け付けない.
 	if (!m_IsDragging) { m_Commands.HandleShortcuts(); }
@@ -204,10 +215,8 @@ void UILayoutEditor::Draw()
 	if (ImGui::Button(IMGUI_JP("読込"))) { LoadLayout(); }
 	ImGui::SameLine();
 	{
-		char undo_text[48] = {};
-		snprintf(undo_text, sizeof(undo_text), "Undo:%d Redo:%d",
+		ImGui::Text(IMGUI_JP("元に戻す: %d / やり直す: %d"),
 			static_cast<int>(m_Commands.GetUndoDepth()), static_cast<int>(m_Commands.GetRedoDepth()));
-		ImGuiManager::Text(undo_text);
 	}
 	if (!m_SaveStatus.empty())
 	{
@@ -216,7 +225,7 @@ void UILayoutEditor::Draw()
 
 	// ---- 要素追加 ----
 	ImGui::SetNextItemWidth(100.0f);
-	ImGui::Combo("##newtype", &m_NewElementType, ELEMENT_TYPES, static_cast<int>(std::size(ELEMENT_TYPES)));
+	ImGui::Combo("##newtype", &m_NewElementType, ELEMENT_TYPE_LABELS, static_cast<int>(std::size(ELEMENT_TYPE_LABELS)));
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("要素追加")))
 	{
@@ -252,9 +261,9 @@ void UILayoutEditor::DrawElementList()
 		const UIElementDesc* p_element = m_Model.Find(id);
 		if (!p_element) { continue; }
 
-		char label[96] = {};
+		char label[128] = {};
 		snprintf(label, sizeof(label), "%s[%s] %s%s",
-			p_element->Type.c_str(), p_element->Id.c_str(), p_element->Name.c_str(),
+			ElementTypeLabel(p_element->Type), p_element->Id.c_str(), p_element->Name.c_str(),
 			p_element->IsVisible ? "" : IMGUI_JP("(非表示)"));
 
 		ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_SpanAvailWidth;

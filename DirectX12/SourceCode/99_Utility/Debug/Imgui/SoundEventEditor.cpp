@@ -76,7 +76,7 @@ SoundEventEditor::SoundEventEditor()
 void SoundEventEditor::Draw()
 {
 	if (!m_bOpen) { return; }
-	if (!ImGui::Begin("Sound Event Editor", &m_bOpen)) {
+	if (!ImGui::Begin(IMGUI_JP("効果音エディター###Sound Event Editor"), &m_bOpen)) {
 		ImGui::End();
 		return;
 	}

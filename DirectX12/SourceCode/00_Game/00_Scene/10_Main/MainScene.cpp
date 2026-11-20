@@ -1135,39 +1135,39 @@ void MainScene::UpdateDebugTools()
 		if (Input::IsKeyDown('2')) { ApplyLayoutPreset(LayoutPreset::Game); }
 	}
 	if (ImGui::BeginMainMenuBar()) {
-		if (ImGui::BeginMenu(IMGUI_JP("Window"))) {
-			ImGui::SeparatorText(IMGUI_JP("System"));
-			ImGui::MenuItem("Profiler", nullptr, &Profiler::Instance().OpenRef());
-			ImGui::MenuItem("Console",  nullptr, &DebugConsole::OpenRef());
-			ImGui::MenuItem("Playtest Recorder", nullptr, &PlaytestRecorder::Instance().OpenRef());
+		if (ImGui::BeginMenu(IMGUI_JP("ウィンドウ"))) {
+			ImGui::SeparatorText(IMGUI_JP("システム"));
+			ImGui::MenuItem(IMGUI_JP("プロファイラー"), nullptr, &Profiler::Instance().OpenRef());
+			ImGui::MenuItem(IMGUI_JP("コンソール"),  nullptr, &DebugConsole::OpenRef());
+			ImGui::MenuItem(IMGUI_JP("プレイテスト記録"), nullptr, &PlaytestRecorder::Instance().OpenRef());
 
-			ImGui::SeparatorText(IMGUI_JP("Views"));
-			ImGui::MenuItem("Game View",   nullptr, &GameView::OpenRef());
-			ImGui::MenuItem("Scene View",  nullptr, &EditorSceneView::OpenRef());
-			if (SceneManager* p_scene_manager = ServiceLocator::Get<SceneManager>()) { ImGui::MenuItem("Scene Switcher", nullptr, &p_scene_manager->ScenePanelOpenRef()); }
-			ImGui::MenuItem("Rendering Demos", nullptr, &m_IsRenderingDemosVisible);
+			ImGui::SeparatorText(IMGUI_JP("表示"));
+			ImGui::MenuItem(IMGUI_JP("ゲームビュー"),   nullptr, &GameView::OpenRef());
+			ImGui::MenuItem(IMGUI_JP("シーンビュー"),  nullptr, &EditorSceneView::OpenRef());
+			if (SceneManager* p_scene_manager = ServiceLocator::Get<SceneManager>()) { ImGui::MenuItem(IMGUI_JP("シーン切り替え"), nullptr, &p_scene_manager->ScenePanelOpenRef()); }
+			ImGui::MenuItem(IMGUI_JP("描画デモ"), nullptr, &m_IsRenderingDemosVisible);
 
-			ImGui::SeparatorText(IMGUI_JP("Combat"));
-			if (m_upCombatTuningEditor) { ImGui::MenuItem("Combat Tuning", nullptr, &m_upCombatTuningEditor->OpenRef()); }
-			ImGui::MenuItem("Combat Debug HUD", nullptr, &CombatDebugHud::OpenRef());
-			ImGui::MenuItem("Player Locomotion", nullptr, &m_IsLocomotionOpen);
-			ImGui::MenuItem("Collision Shapes", nullptr, &m_IsColliderDebugVisible);
+			ImGui::SeparatorText(IMGUI_JP("戦闘"));
+			if (m_upCombatTuningEditor) { ImGui::MenuItem(IMGUI_JP("戦闘調整エディター"), nullptr, &m_upCombatTuningEditor->OpenRef()); }
+			ImGui::MenuItem(IMGUI_JP("戦闘デバッグHUD"), nullptr, &CombatDebugHud::OpenRef());
+			ImGui::MenuItem(IMGUI_JP("プレイヤーの移動設定"), nullptr, &m_IsLocomotionOpen);
+			ImGui::MenuItem(IMGUI_JP("当たり判定の表示"), nullptr, &m_IsColliderDebugVisible);
 
-			ImGui::SeparatorText(IMGUI_JP("World"));
-			if (m_upLevelEditor) { ImGui::MenuItem("Level Editor", nullptr, &m_upLevelEditor->OpenRef()); }
+			ImGui::SeparatorText(IMGUI_JP("ステージ"));
+			if (m_upLevelEditor) { ImGui::MenuItem(IMGUI_JP("レベルエディター"), nullptr, &m_upLevelEditor->OpenRef()); }
 
-			ImGui::SeparatorText(IMGUI_JP("Audio / VFX"));
-			if (m_upSoundEventEditor) { ImGui::MenuItem("Sound Event Editor", nullptr, &m_upSoundEventEditor->OpenRef()); }
-			if (m_upParticleEditor)   { ImGui::MenuItem("Particle Editor",    nullptr, &m_upParticleEditor->OpenRef()); }
+			ImGui::SeparatorText(IMGUI_JP("音声・エフェクト"));
+			if (m_upSoundEventEditor) { ImGui::MenuItem(IMGUI_JP("効果音エディター"), nullptr, &m_upSoundEventEditor->OpenRef()); }
+			if (m_upParticleEditor)   { ImGui::MenuItem(IMGUI_JP("パーティクルエディター"),    nullptr, &m_upParticleEditor->OpenRef()); }
 
-			ImGui::SeparatorText(IMGUI_JP("Cinematics"));
-			if (m_upCutSceneEditor) { ImGui::MenuItem("Cut Scene Editor", nullptr, &m_upCutSceneEditor->OpenRef()); }
+			ImGui::SeparatorText(IMGUI_JP("演出"));
+			if (m_upCutSceneEditor) { ImGui::MenuItem(IMGUI_JP("カットシーンエディター"), nullptr, &m_upCutSceneEditor->OpenRef()); }
 
 			ImGui::EndMenu();
 		}
-		if (ImGui::BeginMenu(IMGUI_JP("Layout"))) {
-			if (ImGui::MenuItem("Default", "Ctrl+1", m_LayoutPreset == LayoutPreset::Default)) { ApplyLayoutPreset(LayoutPreset::Default); }
-			if (ImGui::MenuItem("Game", "Ctrl+2", m_LayoutPreset == LayoutPreset::Game)) { ApplyLayoutPreset(LayoutPreset::Game); }
+		if (ImGui::BeginMenu(IMGUI_JP("レイアウト"))) {
+			if (ImGui::MenuItem(IMGUI_JP("既定"), "Ctrl+1", m_LayoutPreset == LayoutPreset::Default)) { ApplyLayoutPreset(LayoutPreset::Default); }
+			if (ImGui::MenuItem(IMGUI_JP("プレイ用"), "Ctrl+2", m_LayoutPreset == LayoutPreset::Game)) { ApplyLayoutPreset(LayoutPreset::Game); }
 			ImGui::EndMenu();
 		}
 		ImGui::EndMainMenuBar();
@@ -1178,7 +1178,7 @@ void MainScene::UpdateDebugTools()
 		m_upCutSceneEditor->Draw();
 
 		if (m_upCutScenePlayer && m_upCutScenePlayer->IsPlaying()) {
-			ImGui::Begin("Cut Scene Player", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+			ImGui::Begin(IMGUI_JP("カットシーン再生###Cut Scene Player"), nullptr, ImGuiWindowFlags_AlwaysAutoResize);
 			ImGui::Text(IMGUI_JP("再生中: %.2f秒"), m_upCutScenePlayer->GetElapsedTime());
 			if (ImGui::Button(IMGUI_JP("強制停止"))) {
 				m_upCutScenePlayer->Stop();

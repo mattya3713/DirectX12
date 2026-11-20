@@ -132,7 +132,7 @@ void ActionTimelineEditor::Draw(MmdlActor& Actor, bool IsPlayerModel)
 {
 	m_IsPlayerModel = IsPlayerModel;
 	ImGui::SetNextWindowPos(ImVec2(500.0f, 430.0f), ImGuiCond_FirstUseEver);
-	if (!ImGui::Begin(IMGUI_JP("Action Timeline Editor"))) { ImGui::End(); return; }
+	if (!ImGui::Begin(IMGUI_JP("アクションタイムライン###Action Timeline Editor"))) { ImGui::End(); return; }
 
 	// 編集中のドラッグが履歴へ積まれるまでは取り消し・やり直しを受け付けない.
 	if (m_DragMode == DragMode::None || m_DragMode == DragMode::Scrub)
@@ -212,7 +212,7 @@ void ActionTimelineEditor::Draw(MmdlActor& Actor, bool IsPlayerModel)
 		ImGui::PushID(static_cast<int>(i));
 
 		char label[32] = {};
-		sprintf_s(label, "Window %d##select", static_cast<int>(i));
+		sprintf_s(label, IMGUI_JP("判定区間 %d##select"), static_cast<int>(i));
 		if (ImGui::SmallButton(label))
 		{
 			m_SelectedWindow = (m_SelectedWindow == static_cast<int>(i)) ? -1 : static_cast<int>(i);
@@ -559,9 +559,9 @@ void ActionTimelineEditor::DrawStateTracks(MmdlActor& Actor)
 		}
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("-1F")) { m_IsPlaying = false; m_ScrubSeconds -= 1.0f / 60.0f; m_IsPreviewing = true; }
+	if (ImGui::Button(IMGUI_JP("前のフレーム"))) { m_IsPlaying = false; m_ScrubSeconds -= 1.0f / 60.0f; m_IsPreviewing = true; }
 	ImGui::SameLine();
-	if (ImGui::Button("+1F")) { m_IsPlaying = false; m_ScrubSeconds += 1.0f / 60.0f; m_IsPreviewing = true; }
+	if (ImGui::Button(IMGUI_JP("次のフレーム"))) { m_IsPlaying = false; m_ScrubSeconds += 1.0f / 60.0f; m_IsPreviewing = true; }
 	if (ImGui::SliderFloat(IMGUI_JP("時間（秒）"), &m_ScrubSeconds, 0.0f, end,
 		"%.3f", ImGuiSliderFlags_AlwaysClamp)) {
 		m_IsPlaying = false;
@@ -695,9 +695,7 @@ void ActionTimelineEditor::DrawTimeline(MmdlActor& Actor)
 	draw->AddRect(ImVec2(origin.x, origin.y), ImVec2(origin.x + width, origin.y + BAR_HEIGHT), IM_COL32(120, 120, 120, 255));
 
 	{
-		char scrub_text[32] = {};
-		snprintf(scrub_text, sizeof(scrub_text), "scrub: %.2fs", m_ScrubSeconds);
-		ImGuiManager::Text(scrub_text);
+		ImGui::Text(IMGUI_JP("確認時刻: %.2f秒"), static_cast<double>(m_ScrubSeconds));
 	}
 
 	// 区間を先頭から調べ、右端または区間内を選択する. 該当しなければマーカー、スクラブの順で選択する.

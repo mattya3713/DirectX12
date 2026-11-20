@@ -56,10 +56,10 @@ void ModelPreviewPanel::Update()
 	// モデル切り替え用のドロップダウン(見つかった全モデルが対象).
 	// 他のデバッグウィンドウと重ならない初期位置(初回起動時のみ).
 	ImGui::SetNextWindowPos(ImVec2(500.0f, 20.0f), ImGuiCond_FirstUseEver);
-	ImGui::Begin("Model Select");
+	ImGui::Begin(IMGUI_JP("プレビューモデル選択###Model Select"));
 	if (!m_ModelList.empty()) {
 		std::string requested_name{ m_SelectedDisplayName };
-		ImGuiManager::Combo("Model", requested_name, m_ModelDisplayNames, true);
+		ImGuiManager::Combo("モデル", requested_name, m_ModelDisplayNames, true);
 
 		if (requested_name != m_SelectedDisplayName) {
 			for (int i = 0; i < static_cast<int>(m_ModelList.size()); ++i) {
@@ -75,7 +75,7 @@ void ModelPreviewPanel::Update()
 	}
 
 	const float previous_action_frame = m_ActionFrame;
-	ImGuiManager::Tweak("Action Frame (Debug)", m_ActionFrame, 0.0f, 120.0f);
+	ImGuiManager::Tweak("確認フレーム", m_ActionFrame, 0.0f, 120.0f);
 	ImGui::End();
 
 	if (m_ActionFrame != previous_action_frame)

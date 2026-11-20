@@ -48,7 +48,7 @@ void DebugDockSpace::Draw()
 
 		// 中央: ゲーム/シーンのビューポート.
 		ImGui::DockBuilderDockWindow("Game View", center);
-		ImGui::DockBuilderDockWindow("Scene View", center);
+		ImGui::DockBuilderDockWindow(IMGUI_JP("シーンビュー###Scene View"), center);
 
 		ImGui::DockBuilderFinish(dockspace_id);
 	}

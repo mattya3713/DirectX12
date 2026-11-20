@@ -14,7 +14,21 @@
 
 namespace {
 	constexpr const char* JSON_DIR{ "Data/Json/CutScene" };
-	constexpr int EASING_TYPE_COUNT{ 31 }; // MyEasing::Typeの要素数(Liner〜InOutBounce).
+	// MyEasing::Typeの順にイージングの表示名を並べる.
+	const char* const EASING_LABELS[] = {
+		IMGUI_JP("等速"),
+		IMGUI_JP("正弦（入り）"), IMGUI_JP("正弦（出）"), IMGUI_JP("正弦（入り・出）"),
+		IMGUI_JP("二次（入り）"), IMGUI_JP("二次（出）"), IMGUI_JP("二次（入り・出）"),
+		IMGUI_JP("三次（入り）"), IMGUI_JP("三次（出）"), IMGUI_JP("三次（入り・出）"),
+		IMGUI_JP("四次（入り）"), IMGUI_JP("四次（出）"), IMGUI_JP("四次（入り・出）"),
+		IMGUI_JP("五次（入り）"), IMGUI_JP("五次（出）"), IMGUI_JP("五次（入り・出）"),
+		IMGUI_JP("指数（入り）"), IMGUI_JP("指数（出）"), IMGUI_JP("指数（入り・出）"),
+		IMGUI_JP("円弧（入り）"), IMGUI_JP("円弧（出）"), IMGUI_JP("円弧（入り・出）"),
+		IMGUI_JP("行き過ぎ（入り）"), IMGUI_JP("行き過ぎ（出）"), IMGUI_JP("行き過ぎ（入り・出）"),
+		IMGUI_JP("弾性（入り）"), IMGUI_JP("弾性（出）"), IMGUI_JP("弾性（入り・出）"),
+		IMGUI_JP("跳ね返り（入り）"), IMGUI_JP("跳ね返り（出）"), IMGUI_JP("跳ね返り（入り・出）"),
+	};
+	static_assert(std::size(EASING_LABELS) == static_cast<size_t>(MyEasing::Type::InOutBounce) + 1);
 
 	const char* TrackTypeName(eCutSceneTrackType Type) noexcept
 	{
@@ -23,6 +37,17 @@ namespace {
 		case eCutSceneTrackType::SkinMesh: return "SkinMesh";
 		case eCutSceneTrackType::Sound:    return "Sound";
 		default: return "?";
+		}
+	}
+
+	// 保存するトラック名とは別に、種別の表示名を返す.
+	const char* TrackTypeLabel(eCutSceneTrackType Type) noexcept
+	{
+		switch (Type) {
+		case eCutSceneTrackType::Camera:   return IMGUI_JP("カメラ");
+		case eCutSceneTrackType::SkinMesh: return IMGUI_JP("モデル");
+		case eCutSceneTrackType::Sound:    return IMGUI_JP("音声");
+		default: return IMGUI_JP("不明");
 		}
 	}
 
@@ -52,7 +77,7 @@ CutSceneEditor::CutSceneEditor()
 void CutSceneEditor::Draw()
 {
 	if (!m_bOpen) { return; }
-	if (!ImGui::Begin("Cut Scene Editor", &m_bOpen)) {
+	if (!ImGui::Begin(IMGUI_JP("カットシーンエディター###Cut Scene Editor"), &m_bOpen)) {
 		ImGui::End();
 		return;
 	}
@@ -72,7 +97,7 @@ void CutSceneEditor::Draw()
 		for (size_t i{ 0 }; i < m_Event.Tracks.size(); ++i) {
 			const CutSceneTrack& track = m_Event.Tracks[i];
 			const bool is_selected = (static_cast<int>(i) == m_SelectedTrack);
-			if (ImGui::Selectable((std::string(TrackTypeName(track.Type)) + ": " + track.Name).c_str(), is_selected)) {
+			if (ImGui::Selectable((std::string(TrackTypeLabel(track.Type)) + ": " + track.Name).c_str(), is_selected)) {
 				m_SelectedTrack = static_cast<int>(i);
 				m_SelectedFrame = -1;
 			}
@@ -83,7 +108,7 @@ void CutSceneEditor::Draw()
 	// トラック追加.
 	static int new_track_type{ 0 };
 	ImGui::SetNextItemWidth(120.0f);
-	ImGui::Combo("##NewTrackType", &new_track_type, "Camera\0SkinMesh\0Sound\0");
+	ImGui::Combo("##NewTrackType", &new_track_type, IMGUI_JP("カメラ\0モデル\0音声\0"));
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("トラック追加"))) {
 		CutSceneTrack track{};
@@ -153,17 +178,17 @@ void CutSceneEditor::DrawTrackProperties()
 	CutSceneTrack& track = m_Event.Tracks[m_SelectedTrack];
 
 	ImGui::Separator();
-	ImGui::Text(IMGUI_JP("種別: %s"), TrackTypeName(track.Type));
+	ImGui::Text(IMGUI_JP("種別: %s"), TrackTypeLabel(track.Type));
 
 	int target_mode = static_cast<int>(track.TargetMode);
-	if (ImGui::Combo(IMGUI_JP("ターゲット"), &target_mode, "SpawnedInstance\0ExistingInstance\0")) {
+	if (ImGui::Combo(IMGUI_JP("ターゲット"), &target_mode, IMGUI_JP("新規に生成\0既存の対象\0"))) {
 		track.TargetMode = static_cast<eCutSceneTargetMode>(target_mode);
 	}
 
 	if (track.Type == eCutSceneTrackType::SkinMesh || track.Type == eCutSceneTrackType::Camera) {
 		char key_buffer[64]{};
 		track.TargetKey.copy(key_buffer, sizeof(key_buffer) - 1);
-		if (ImGui::InputText(IMGUI_JP("TargetKey(Player/Boss)"), key_buffer, sizeof(key_buffer))) {
+		if (ImGui::InputText(IMGUI_JP("対象キー（Player / Boss）"), key_buffer, sizeof(key_buffer))) {
 			track.TargetKey = key_buffer;
 		}
 	}
@@ -205,8 +230,8 @@ void CutSceneEditor::DrawKeyframeList()
 	for (size_t i{ 0 }; i < track.Keyframes.size(); ++i) {
 		CutSceneKeyframe& frame = track.Keyframes[i];
 
-		char header[32]{};
-		std::snprintf(header, sizeof(header), "KF %d (%.2fs)", static_cast<int>(i), frame.Time);
+		char header[64]{};
+		std::snprintf(header, sizeof(header), IMGUI_JP("キーフレーム %d（%.2f秒）"), static_cast<int>(i), frame.Time);
 
 		const bool is_open = ImGui::TreeNode((void*)(intptr_t)i, "%s%s",
 			header,
@@ -226,7 +251,9 @@ void CutSceneEditor::DrawKeyframeList()
 		}
 
 		int easing = static_cast<int>(frame.Easing);
-		if (ImGui::SliderInt(IMGUI_JP("イージング"), &easing, 0, EASING_TYPE_COUNT - 1, GetEasingTypeName(static_cast<MyEasing::Type>(easing)))) {
+		const int last_easing = static_cast<int>(std::size(EASING_LABELS)) - 1;
+		const char* p_easing_label = EASING_LABELS[std::clamp(easing, 0, last_easing)];
+		if (ImGui::SliderInt(IMGUI_JP("イージング"), &easing, 0, last_easing, p_easing_label)) {
 			frame.Easing = static_cast<MyEasing::Type>(easing);
 		}
 

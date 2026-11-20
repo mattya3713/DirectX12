@@ -25,7 +25,7 @@ void EditorSceneView::Draw()
 	if (!p_imgui_manager) { return; }
 
 	ImGui::SetNextWindowSize(ImVec2(640.0f, 360.0f), ImGuiCond_FirstUseEver);
-	ImGui::Begin("Scene View", &s_IsOpen);
+	ImGui::Begin(IMGUI_JP("シーンビュー###Scene View"), &s_IsOpen);
 
 	const D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle = p_imgui_manager->GetEditorSceneTextureGpuHandle();
 	const ImTextureID texture_id = reinterpret_cast<ImTextureID>(gpu_handle.ptr);
