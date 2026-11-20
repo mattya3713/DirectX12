@@ -243,12 +243,12 @@ void SceneManager::DrawDebugScenePanel()
 {
 	if (m_CurrentSceneID == eList::Title && !IsTitleActive()) { m_CurrentSceneID = eList::MainScene; }
 	if (m_CurrentSceneID == eList::Title) { return; }
-	const char* scene_name = "Unknown";
+	const char* scene_name = IMGUI_JP("不明");
 	switch (m_CurrentSceneID) {
-		case eList::MainScene:       scene_name = "MainScene"; break;
-		case eList::AnimationTuning: scene_name = "AnimationTuning"; break;
-		case eList::MotionCompare:   scene_name = "MotionCompare"; break;
-		case eList::AnimationSequence: scene_name = "AnimationSequence"; break;
+		case eList::MainScene:       scene_name = IMGUI_JP("メインシーン"); break;
+		case eList::AnimationTuning: scene_name = IMGUI_JP("アニメーション調整"); break;
+		case eList::MotionCompare:   scene_name = IMGUI_JP("モーション比較"); break;
+		case eList::AnimationSequence: scene_name = IMGUI_JP("アニメーション連続再生"); break;
 		default: break;
 	}
 
@@ -261,13 +261,13 @@ void SceneManager::DrawDebugScenePanel()
 			ImGui::SetNextWindowPos(ImVec2(20.0f, 390.0f), ImGuiCond_Always);
 		}
 		ImGui::SetNextWindowSize(ImVec2(240.0f, 210.0f), ImGuiCond_Once);
-		if (ImGui::Begin("Scene", is_main ? &m_IsScenePanelOpen : nullptr)) {
-			ImGui::Text("Current: %s", scene_name);
+		if (ImGui::Begin(IMGUI_JP("シーン切り替え###Scene"), is_main ? &m_IsScenePanelOpen : nullptr)) {
+			ImGui::Text(IMGUI_JP("表示中: %s"), scene_name);
 			ImGui::Separator();
-			if (ImGui::Button("MainScene")) { LoadScene(eList::MainScene); }
-			if (ImGui::Button("AnimationTuning")) { LoadScene(eList::AnimationTuning); }
-			if (ImGui::Button("MotionCompare")) { LoadScene(eList::MotionCompare); }
-			if (ImGui::Button("AnimationSequence")) { LoadScene(eList::AnimationSequence); }
+			if (ImGui::Button(IMGUI_JP("メインシーン"))) { LoadScene(eList::MainScene); }
+			if (ImGui::Button(IMGUI_JP("アニメーション調整"))) { LoadScene(eList::AnimationTuning); }
+			if (ImGui::Button(IMGUI_JP("モーション比較"))) { LoadScene(eList::MotionCompare); }
+			if (ImGui::Button(IMGUI_JP("アニメーション連続再生"))) { LoadScene(eList::AnimationSequence); }
 		}
 		ImGui::End();
 	}

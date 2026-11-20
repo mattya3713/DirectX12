@@ -633,20 +633,20 @@ void MotionCompareScene::DrawControls()
 	if (m_IsSequenceEnabled) { DrawSequenceControls(); return; }
 	ImGui::SetNextWindowPos(ImVec2(8.0f, 80.0f), ImGuiCond_Always);
 	ImGui::SetNextWindowSize(ImVec2(360.0f, 510.0f), ImGuiCond_Always);
-	ImGui::Begin("Motion Compare");
+	ImGui::Begin(IMGUI_JP("モーション比較###Motion Compare"));
 	if (!m_LoadError.empty()) {
-		ImGui::TextWrapped("%s", m_LoadError.c_str());
+		ImGui::TextWrapped(IMGUI_JP("読み込みに失敗しました: %s"), m_LoadError.c_str());
 		ImGui::End();
 		return;
 	}
-	ImGui::Text("Left: %s", m_BaselineClip.c_str());
-	ImGui::Text("Right: %s", m_CandidateClip.c_str());
+	ImGui::Text(IMGUI_JP("左: %s"), m_BaselineClip.c_str());
+	ImGui::Text(IMGUI_JP("右: %s"), m_CandidateClip.c_str());
 	if (std::find(m_ReviewClips.begin(), m_ReviewClips.end(), m_BaselineClip) != m_ReviewClips.end() ||
 		std::find(m_ReviewClips.begin(), m_ReviewClips.end(), m_CandidateClip) != m_ReviewClips.end()) {
-		ImGui::TextUnformatted("Head/sword overlap detected: fitting needed");
+		ImGui::TextUnformatted(IMGUI_JP("頭と剣の重なりを検出しました。調整が必要です。"));
 	}
 	bool changed = false;
-	if (ImGui::BeginCombo("Left clip", m_BaselineClip.c_str())) {
+	if (ImGui::BeginCombo(IMGUI_JP("左クリップ"), m_BaselineClip.c_str())) {
 		for (const std::string& name : m_CompareOptions) {
 			if (ImGui::Selectable(name.c_str(), name == m_BaselineClip)) {
 				m_BaselineClip = name;
@@ -655,7 +655,7 @@ void MotionCompareScene::DrawControls()
 		}
 		ImGui::EndCombo();
 	}
-	if (ImGui::BeginCombo("Right clip", m_CandidateClip.c_str())) {
+	if (ImGui::BeginCombo(IMGUI_JP("右クリップ"), m_CandidateClip.c_str())) {
 		for (const std::string& name : m_CompareOptions) {
 			if (ImGui::Selectable(name.c_str(), name == m_CandidateClip)) {
 				m_CandidateClip = name;
@@ -664,61 +664,61 @@ void MotionCompareScene::DrawControls()
 		}
 		ImGui::EndCombo();
 	}
-	if (ImGui::Button("Restart both")) { changed = true; }
+	if (ImGui::Button(IMGUI_JP("両方を最初から再生"))) { changed = true; }
 	ImGui::SameLine();
-	if (ImGui::Button("Reset stats")) {
+	if (ImGui::Button(IMGUI_JP("計測値をリセット"))) {
 		m_FootSamples = 0;
 		m_LockedSamples[0] = m_LockedSamples[1] = 0;
 		m_MaxAnchorError[0] = m_MaxAnchorError[1] = 0.0f;
 	}
-	changed |= ImGui::SliderFloat("Speed", &m_PlaybackSpeed, 0.25f, 3.0f, "%.2fx");
-	if (ImGui::Checkbox(m_IsMotionMatching ? "Pause / scrub (left)" : "Pause / scrub", &m_IsPaused)) {
+	changed |= ImGui::SliderFloat(IMGUI_JP("再生倍率"), &m_PlaybackSpeed, 0.25f, 3.0f, IMGUI_JP("%.2f倍"));
+	if (ImGui::Checkbox(m_IsMotionMatching ? IMGUI_JP("一時停止・コマ送り（左）") : IMGUI_JP("一時停止・コマ送り"), &m_IsPaused)) {
 		if (m_IsPaused) { m_ScrubSeconds = m_upBaselineActor->GetCurrentAnimationSeconds(); }
 		else { changed = true; }
 	}
-	if (m_IsPaused) { ImGui::DragFloat("Time (s)", &m_ScrubSeconds, 0.01f, 0.0f, 10.0f, "%.2f"); }
-	ImGui::SliderFloat("View yaw", &m_ViewYawDegrees, -90.0f, 90.0f, "%.0f deg");
-	changed |= ImGui::SliderFloat("Move speed", &m_MoveSpeed, 0.0f, 10.0f, "%.1f u/s");
-	changed |= ImGui::SliderFloat("Gait reference", &m_GaitReferenceSpeed, 0.5f, 12.0f, "%.1f u/s");
-	changed |= ImGui::Checkbox("Match gait speed", &m_IsLinkGaitSpeed);
-	changed |= ImGui::Checkbox("Motion matching (right)", &m_IsMotionMatching);
+	if (m_IsPaused) { ImGui::DragFloat(IMGUI_JP("時刻（秒）"), &m_ScrubSeconds, 0.01f, 0.0f, 10.0f, "%.2f"); }
+	ImGui::SliderFloat(IMGUI_JP("視点の角度"), &m_ViewYawDegrees, -90.0f, 90.0f, IMGUI_JP("%.0f度"));
+	changed |= ImGui::SliderFloat(IMGUI_JP("移動速度"), &m_MoveSpeed, 0.0f, 10.0f, IMGUI_JP("%.1f 単位/秒"));
+	changed |= ImGui::SliderFloat(IMGUI_JP("基準速度"), &m_GaitReferenceSpeed, 0.5f, 12.0f, IMGUI_JP("%.1f 単位/秒"));
+	changed |= ImGui::Checkbox(IMGUI_JP("移動速度に再生倍率を連動"), &m_IsLinkGaitSpeed);
+	changed |= ImGui::Checkbox(IMGUI_JP("モーションマッチング（右）"), &m_IsMotionMatching);
 	if (m_IsMotionMatching && m_upCandidateActor) {
 		const int clip_index{ m_upCandidateActor->GetCurrentClipIndex() };
 		const auto& clips{ m_upCandidateActor->GetClips() };
 		if (clip_index >= 0 && static_cast<size_t>(clip_index) < clips.size()) {
-			ImGui::TextWrapped("Selected: %s", clips[static_cast<size_t>(clip_index)].Name.c_str());
+			ImGui::TextWrapped(IMGUI_JP("選択されたクリップ: %s"), clips[static_cast<size_t>(clip_index)].Name.c_str());
 		}
 	}
-	changed |= ImGui::Checkbox("Foot IK", &m_IsFootIKEnabled);
-	ImGui::Checkbox("Foot markers", &m_IsShowFootMarkers);
+	changed |= ImGui::Checkbox(IMGUI_JP("足IK"), &m_IsFootIKEnabled);
+	ImGui::Checkbox(IMGUI_JP("足のマーカー"), &m_IsShowFootMarkers);
 	if (m_IsMotionMatching) {
-		ImGui::TextUnformatted("Compare transitions disabled in MM");
+		ImGui::TextWrapped(IMGUI_JP("モーションマッチング中は手動の遷移比較を使えません。"));
 	}
 	else {
-		if (ImGui::Checkbox("Dead blending (right)", &m_IsDeadBlendRightEnabled)) {
+		if (ImGui::Checkbox(IMGUI_JP("デッドブレンディング（右）"), &m_IsDeadBlendRightEnabled)) {
 			if (m_upCandidateActor) { m_upCandidateActor->SetDeadBlendingEnabled(m_IsDeadBlendRightEnabled); }
 		}
 		// 両者を同じフレームで切り替え、遷移だけを比べる. リセットはRestartへ.
-		if (ImGui::Button("Compare: Run -> Idle")) { SwitchCompareClips("dual_sword_ue_idle_fk_v1"); }
+		if (ImGui::Button(IMGUI_JP("走りから待機へ"))) { SwitchCompareClips("dual_sword_ue_idle_fk_v1"); }
 		ImGui::SameLine();
-		if (ImGui::Button("Compare: Idle -> Run")) { SwitchCompareClips("player_run_speed8_stride_v4"); }
+		if (ImGui::Button(IMGUI_JP("待機から走りへ"))) { SwitchCompareClips("player_run_speed8_stride_v4"); }
 	}
 	if (changed) { RestartClips(); }
 	if (m_MoveSpeed > 0.0f && m_IsLinkGaitSpeed) {
-		ImGui::Text("Effective speed: %.2fx", std::clamp(m_MoveSpeed / m_GaitReferenceSpeed, 0.4f, 3.0f));
+		ImGui::Text(IMGUI_JP("実効再生倍率: %.2f倍"), std::clamp(m_MoveSpeed / m_GaitReferenceSpeed, 0.4f, 3.0f));
 	}
 	if (m_upBaselineActor && m_upCandidateActor) {
-		ImGui::Text("Time: %.2fs / %.2fs", m_upBaselineActor->GetCurrentAnimationSeconds(),
+		ImGui::Text(IMGUI_JP("再生時間（左/右）: %.2f秒 / %.2f秒"), m_upBaselineActor->GetCurrentAnimationSeconds(),
 			m_upCandidateActor->GetCurrentAnimationSeconds());
 	}
 	if (m_FootSamples > 0) {
-		ImGui::Text("Foot lock L/R: %.1f%% / %.1f%%",
+		ImGui::Text(IMGUI_JP("足の固定率（左/右）: %.1f%% / %.1f%%"),
 			100.0f * m_LockedSamples[0] / m_FootSamples,
 			100.0f * m_LockedSamples[1] / m_FootSamples);
-		ImGui::Text("Max anchor error L/R: %.3fm / %.3fm",
+		ImGui::Text(IMGUI_JP("足の最大ずれ: %.3f m / %.3f m"),
 			m_MaxAnchorError[0], m_MaxAnchorError[1]);
 	}
-	ImGui::TextUnformatted("F1: MainScene");
+	ImGui::TextUnformatted(IMGUI_JP("F1でメインシーンへ"));
 	ImGui::End();
 }
 
@@ -743,36 +743,36 @@ void MotionCompareScene::DrawSequenceControls()
 {
 	ImGui::SetNextWindowPos(ImVec2(8.0f, 80.0f), ImGuiCond_FirstUseEver);
 	ImGui::SetNextWindowSize(ImVec2(340.0f, 310.0f), ImGuiCond_Once);
-	ImGui::Begin("Animation Sequence");
+	ImGui::Begin(IMGUI_JP("アニメーション連続再生###Animation Sequence"));
 	if (!m_LoadError.empty()) {
-		ImGui::TextWrapped("%s", m_LoadError.c_str());
+		ImGui::TextWrapped(IMGUI_JP("読み込みに失敗しました: %s"), m_LoadError.c_str());
 		ImGui::End();
 		return;
 	}
 	ImGui::Text("%d / %d", m_SequenceIndex + 1, static_cast<int>(m_SequenceClips.size()));
 	ImGui::TextWrapped("%s", m_CandidateClip.c_str());
-	if (ImGui::BeginCombo("Clip", m_CandidateClip.c_str())) {
+	if (ImGui::BeginCombo(IMGUI_JP("クリップ"), m_CandidateClip.c_str())) {
 		for (int index = 0; index < static_cast<int>(m_SequenceClips.size()); ++index) {
 			if (ImGui::Selectable(m_SequenceClips[index].c_str(), index == m_SequenceIndex)) { StartSequenceClip(index); }
 		}
 		ImGui::EndCombo();
 	}
-	ImGui::TextUnformatted("RM clips: in-place pose preview");
+	ImGui::TextWrapped(IMGUI_JP("ルートモーション付きクリップはその場で再生"));
 	if (std::find(m_ReviewClips.begin(), m_ReviewClips.end(), m_CandidateClip) != m_ReviewClips.end()) {
-		ImGui::TextUnformatted("Head/sword overlap: fitting needed");
+		ImGui::TextUnformatted(IMGUI_JP("頭と剣が重なります。調整が必要です。"));
 	}
-	ImGui::Text("%.2f / %.2f s | 1.00x | Foot IK: OFF", m_SequenceSeconds,
+	ImGui::Text(IMGUI_JP("%.2f / %.2f秒 | 1.00倍 | 足IK: 無効"), m_SequenceSeconds,
 		m_upCandidateActor->GetCurrentAnimationDurationSeconds());
-	if (m_IsSequenceSamplePoses) { ImGui::TextUnformatted("Probe: first / middle / last poses"); }
-	ImGui::Checkbox("Pause", &m_IsSequencePaused);
-	if (ImGui::Button("Previous")) { StartSequenceClip(m_SequenceIndex - 1); }
+	if (m_IsSequenceSamplePoses) { ImGui::TextUnformatted(IMGUI_JP("計測: 最初・中間・最後の姿勢")); }
+	ImGui::Checkbox(IMGUI_JP("一時停止"), &m_IsSequencePaused);
+	if (ImGui::Button(IMGUI_JP("前のクリップ"))) { StartSequenceClip(m_SequenceIndex - 1); }
 	ImGui::SameLine();
-	if (ImGui::Button("Next")) { StartSequenceClip(m_SequenceIndex + 1); }
-	if (ImGui::Button("Replay")) { StartSequenceClip(m_SequenceIndex); }
+	if (ImGui::Button(IMGUI_JP("次のクリップ"))) { StartSequenceClip(m_SequenceIndex + 1); }
+	if (ImGui::Button(IMGUI_JP("最初から再生"))) { StartSequenceClip(m_SequenceIndex); }
 	ImGui::SameLine();
-	if (ImGui::Button("Restart sequence")) { StartSequenceClip(0); m_IsSequencePaused = false; }
-	ImGui::SliderFloat("View yaw", &m_ViewYawDegrees, -90.0f, 90.0f, "%.0f deg");
-	ImGui::TextUnformatted("F1: MainScene");
+	if (ImGui::Button(IMGUI_JP("連続再生をやり直す"))) { StartSequenceClip(0); m_IsSequencePaused = false; }
+	ImGui::SliderFloat(IMGUI_JP("視点の角度"), &m_ViewYawDegrees, -90.0f, 90.0f, IMGUI_JP("%.0f度"));
+	ImGui::TextUnformatted(IMGUI_JP("F1でメインシーンへ"));
 	ImGui::End();
 }
 
