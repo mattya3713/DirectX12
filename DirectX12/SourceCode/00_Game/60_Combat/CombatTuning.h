@@ -15,7 +15,7 @@ struct CombatTuningData final
 {
 	CombatTuningData() noexcept
 		: ComboRushDistance             { 2.5f }
-		, HitPushDistance               { 0.4f }
+		, HitPushDistance               { 0.15f }
 		, ComboSpeedPerCombo            { 0.01f }
 		, ComboSpeedMaxBonus            { 0.2f }
 		, AttackBaseSpeed               { 1.6f }
