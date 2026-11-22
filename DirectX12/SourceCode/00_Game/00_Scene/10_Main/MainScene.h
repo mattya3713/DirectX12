@@ -115,6 +115,7 @@ private:
 	std::unique_ptr<CutScenePlayer> m_upCutScenePlayer; // カットシーンランタイム再生.
 	std::unique_ptr<ParticleSystem> m_upParticleSystem; // パーティクルシステム(VFX基盤).
 	std::unique_ptr<UILayoutRuntime> m_upUILayoutRuntime; // layout.jsonランタイムUI(HPバー等のHUD).
+	float m_PlayerDamageCueTime; // 被弾時の画面端演出の残り時間(秒).
 	bool m_IsUltReadySnapshotAvailable;
 	bool m_IsUltReadyPreviousFrame;
 	double m_UltReadyElapsed;
@@ -190,6 +191,8 @@ private:
 	void DrawSceneContents(bool UseParallelRecording);
 	// 不透明物を描いた後に、残像と半透明のエフェクトを重ねる.
 	void DrawSceneEffects(DirectX12& Dx12);
+	// プレイヤーの被弾を画面端に表示.
+	void DrawPlayerDamageCue(DirectX12& Dx12);
 	void DrawScreenText(DirectX12& Dx12);
 	void DrawCombatHud(DirectX12& Dx12);
 	void DrawComboHud(DirectX12& Dx12);

@@ -109,6 +109,8 @@ namespace {
 	constexpr const char* ASTRAL_STAGE_LEVEL_FILE = "arena_astral.json";
 	constexpr const char* LEGACY_ULT_SPARKLE_TEXTURE_PATH = "Data\\Image\\LegacyHUD\\Sparkle.png";
 	constexpr const char* LEGACY_COMBO_GRADATION_PATH = "Data\\Image\\LegacyCombo\\Gradation.png";
+	constexpr float PLAYER_DAMAGE_CUE_DURATION = 0.24f; // 被弾時の画面端演出の長さ(秒).
+	constexpr float PLAYER_DAMAGE_CUE_FADE     = 0.20f; // 画面端が消えるまでの時間(秒).
 	constexpr const char* LEGACY_RESULT_TEXTURE_PATHS[] = {
 		"Data\\Image\\LegacyResult\\White.png",
 		"Data\\Image\\LegacyResult\\Defeat.png",
@@ -201,6 +203,7 @@ MainScene::MainScene()
 	, m_EnemySpawnedCount             { 0 }
 	, m_EnemyNewAllocCount            { 0 }
 #endif
+	, m_PlayerDamageCueTime           { 0.0f }
 	, m_IsUltReadySnapshotAvailable   { false }
 	, m_IsUltReadyPreviousFrame       { false }
 	, m_UltReadyElapsed               { 0.0 }
@@ -313,6 +316,7 @@ void MainScene::Initialize()
 
 void MainScene::Create()
 {
+	m_PlayerDamageCueTime = 0.0f;
 	m_IsGameOver = false;
 	m_IsPlayerWinner = false;
 	m_IsRetryPending = false;
@@ -686,9 +690,22 @@ void MainScene::Update()
 	// Beginは通常更新の後に走るため、このフレームで開始した場合は見た目を二重に進めない.
 	const bool was_finisher_playing = (m_FinisherPhase == FinisherPhase::Playing);
 
+	// ヒットストップの影響を受けず、画面端の被弾表示を消す.
+	const bool show_damage_cue = !is_paused && !m_IsGameOver && !m_IsTitlePresentation &&
+		m_FinisherPhase == FinisherPhase::None && p_dx12 && !p_dx12->IsRewindActive();
+	m_PlayerDamageCueTime = show_damage_cue
+		? std::max(0.0f, m_PlayerDamageCueTime - GameTime::GetUnscaledDeltaTime()) : 0.0f;
+
 	if (m_upPlayer && !is_paused && !m_IsGameOver) {
 		Profiler::TraceScope trace_player{ Profiler::eTraceStage::PlayerUpdate };
-		if (are_models_ready) { m_upPlayer->Update(); }
+		if (are_models_ready) {
+			// この更新でHPが減ったときだけ被弾表示を開始.
+			const float previous_hp = m_upPlayer->GetHealth().GetHP();
+			m_upPlayer->Update();
+			if (show_damage_cue && m_upPlayer->GetHealth().GetHP() < previous_hp) {
+				m_PlayerDamageCueTime = PLAYER_DAMAGE_CUE_DURATION;
+			}
+		}
 		else { m_upPlayer->MeshObject::Update(); }
 	}
 
@@ -2328,7 +2345,8 @@ void MainScene::DrawSceneContents(bool UseParallelRecording)
 	}
 #endif
 
-	// HUD(画面空間テキスト・UIレイアウト)はワールドより手前に見せるため、最後に描く.
+	// 被弾表示とHUDはワールドより手前に描く.
+	DrawPlayerDamageCue(*p_dx12);
 	if (!m_IsTitlePresentation) { DrawScreenText(*p_dx12); }
 	if (!m_IsTitlePresentation || m_IsTitleHudVisible) { DrawCombatHud(*p_dx12); }
 	if (!m_IsTitlePresentation || m_TitleComboAlpha > 0.0f) { DrawComboHud(*p_dx12); }
@@ -2385,6 +2403,28 @@ void MainScene::DrawSceneEffects(DirectX12& Dx12)
 	}
 }
 
+// 画面の左右端を赤く染め、キャラクターが隠れたときにも被弾を伝える.
+void MainScene::DrawPlayerDamageCue(DirectX12& Dx12)
+{
+	if (m_PlayerDamageCueTime <= 0.0f || !m_upSpriteRenderer || m_IsTitlePresentation ||
+		m_IsGameOver || m_FinisherPhase != FinisherPhase::None || Dx12.IsRewindActive()) { return; }
+
+	const MyComPtr<ID3D12Resource> gradient = Dx12.GetTextureByPath(LEGACY_COMBO_GRADATION_PATH);
+	if (!gradient) { return; }
+
+	// グラデーションの濃い側を画面の外へ向け、中央とHUDの視認性を保つ.
+	const float width = static_cast<float>(Dx12.GetBackBufferWidth());
+	const float height = static_cast<float>(Dx12.GetBackBufferHeight());
+	const float edge_width = std::min(width * 0.15f, height * 0.18f);
+	const float fade = std::min(1.0f, m_PlayerDamageCueTime / PLAYER_DAMAGE_CUE_FADE);
+	const DirectX::XMFLOAT4 color{ 1.0f, 0.07f, 0.04f, 0.58f * fade * fade };
+	m_upSpriteRenderer->DrawSprite2DRotated(gradient.Get(), edge_width * 0.5f, height * 0.5f,
+		height, edge_width, DirectX::XM_PIDIV2, color);
+	m_upSpriteRenderer->DrawSprite2DRotated(gradient.Get(), width - edge_width * 0.5f, height * 0.5f,
+		height, edge_width, -DirectX::XM_PIDIV2, color);
+}
+
+// ワールド座標のテキストを画面へ投影.
 void MainScene::DrawScreenText(DirectX12& Dx12)
 {
 	if (m_upScreenText && m_upTextRenderer && m_FinisherPhase != FinisherPhase::Playing) {
