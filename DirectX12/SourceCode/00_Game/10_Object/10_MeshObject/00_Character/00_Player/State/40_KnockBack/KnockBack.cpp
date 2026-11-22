@@ -7,6 +7,7 @@ namespace {
 	constexpr float GRAVITY                    = 20.0f; // 重力加速度(単位/秒^2).
 	constexpr float HORIZONTAL_DAMPING_RATE    = 1.5f;  // 水平速度の減衰率(指数/秒. フレームレート非依存).
 	constexpr float GROUND_Y                   = 0.0f;  // 地面の高さ(着地判定).
+	constexpr float ENTRY_BLEND_DURATION       = 0.08f; // 被弾開始時のブレンド時間(秒).
 }
 
 namespace PlayerState {
@@ -21,6 +22,7 @@ KnockBack::KnockBack(Player* pOwner) noexcept
 // 被弾モーションと吹き飛びを開始.
 void KnockBack::Enter()
 {
+	GetPlayer()->SetNextAnimationBlendDuration(ENTRY_BLEND_DURATION);
 	ApplyNamedClip("dual_sword_ue_hit_fk_v1");
 	GetPlayer()->SetAnimationLooping(false);
 
