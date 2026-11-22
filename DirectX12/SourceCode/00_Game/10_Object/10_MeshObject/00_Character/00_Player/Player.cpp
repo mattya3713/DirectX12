@@ -43,8 +43,8 @@ namespace {
 }
 
 namespace {
-	constexpr float KNOCKBACK_HORIZONTAL_SPEED = 6.0f; // ノックバックの水平初速(KnockBack State側の定数と合わせる).
-	constexpr float KNOCKBACK_VERTICAL_SPEED   = 3.0f; // ノックバックの垂直初速.
+	constexpr float KNOCKBACK_HORIZONTAL_SPEED_PER_SCALE = 40.0f / 3.0f; // 旧版の水平初速をモデル倍率1に換算.
+	constexpr float KNOCKBACK_VERTICAL_SPEED_PER_SCALE   = 6.0f / 3.0f;  // 旧版の上向き初速をモデル倍率1に換算.
 
 	// コンボフロー用の仮値(バランスは後で調整する).
 	constexpr float SHAKE_BASE_INTENSITY = 0.05f; // 揺れ幅の基本値.
@@ -434,13 +434,12 @@ void Player::OnDamaged(const HitEvent& Event)
 			p_camera->Shake(intensity, 0.5f);
 		}
 	}
-	// 吹き飛び方向を求める(接触点から離れる水平方向が最も確実.
-	// Normalの向きは衝突判定の引数順に依存するため、フォールバック扱いにする).
+	// 攻撃元から離れる方向へ吹き飛ばす. 接触点は足元を通り過ぎる場合がある.
 	DirectX::XMFLOAT3 direction{ 0.0f, 0.0f, 1.0f };
 	{
 		const DirectX::XMFLOAT3& my_pos = GetPosition();
-		const float dir_x = my_pos.x - Event.ContactPoint.x;
-		const float dir_z = my_pos.z - Event.ContactPoint.z;
+		const float dir_x = my_pos.x - Event.AttackOrigin.x;
+		const float dir_z = my_pos.z - Event.AttackOrigin.z;
 		const float length_sq = dir_x * dir_x + dir_z * dir_z;
 
 		if (length_sq > 1e-6f) {
@@ -448,7 +447,7 @@ void Player::OnDamaged(const HitEvent& Event)
 			direction = { dir_x * inv_length, 0.0f, dir_z * inv_length };
 		}
 		else {
-			// 接触点が自分の中心と一致した場合は法線(自分→相手方向)の逆へ吹き飛ぶ.
+			// 攻撃元と水平位置が同じ場合は法線の逆へ吹き飛ぶ.
 			const float normal_x = -Event.Normal.x;
 			const float normal_z = -Event.Normal.z;
 			const float length = std::sqrtf(normal_x * normal_x + normal_z * normal_z);
@@ -458,10 +457,13 @@ void Player::OnDamaged(const HitEvent& Event)
 		}
 	}
 
+	// 旧版の初速を現在のモデルサイズに合わせる.
+	const float scale = std::fabs(GetTransform().Scale.y);
+	const float horizontal_speed = KNOCKBACK_HORIZONTAL_SPEED_PER_SCALE * scale;
 	m_KnockBackVelocity = {
-		direction.x * KNOCKBACK_HORIZONTAL_SPEED,
-		KNOCKBACK_VERTICAL_SPEED,
-		direction.z * KNOCKBACK_HORIZONTAL_SPEED };
+		direction.x * horizontal_speed,
+		KNOCKBACK_VERTICAL_SPEED_PER_SCALE * scale,
+		direction.z * horizontal_speed };
 
 	ChangeState(PlayerState::eID::KnockBack);
 }

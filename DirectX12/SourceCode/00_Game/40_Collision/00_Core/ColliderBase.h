@@ -93,6 +93,9 @@ public:
 	// ワールド位置の設定. オフセットを持ち主のYawで回して加算.
 	DirectX::XMFLOAT3 GetPosition() const noexcept;
 
+	// オフセットを含まない持ち主の位置を取得.
+	const DirectX::XMFLOAT3& GetOwnerPosition() const noexcept;
+
 	// オフセット座標の設定.
 	const DirectX::XMFLOAT3& GetPositionOffset() const noexcept { return m_PositionOffset; }
 	void SetPositionOffset(const DirectX::XMFLOAT3& PositionOffset) noexcept { m_PositionOffset = PositionOffset; }

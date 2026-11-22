@@ -34,6 +34,12 @@ DirectX::XMFLOAT3 ColliderBase::GetPosition() const noexcept
 	return result;
 }
 
+// オフセットを含まない持ち主の位置を取得.
+const DirectX::XMFLOAT3& ColliderBase::GetOwnerPosition() const noexcept
+{
+	return m_pOwnerTransform->Position;
+}
+
 // Yaw回転で変わらないオフセット長を算出.
 float ColliderBase::GetOffsetLength() const noexcept
 {

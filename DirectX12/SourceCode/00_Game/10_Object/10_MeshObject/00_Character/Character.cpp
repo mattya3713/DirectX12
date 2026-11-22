@@ -462,6 +462,7 @@ void Character::ProcessHits()
 		hit_event.AttackAmount = info.AttackAmount;
 		hit_event.ContactPoint = info.ContactPoint;
 		hit_event.Normal       = info.Normal;
+		hit_event.AttackOrigin = source->GetOwnerPosition();
 
 		ApplyDamage(hit_event);
 
