@@ -1,8 +1,8 @@
 ﻿#include "Main.h"
-#include <crtdbg.h>
 #include <filesystem>
 #include <vector>
 #include "99_Utility/Diagnostics/CrashDumpHandler.h"
+#include "99_Utility/Diagnostics/MemoryLeakDetector.h"
 
 
 /**********************************************************
@@ -19,6 +19,8 @@ INT WINAPI WinMain(
 	_In_ PSTR lpCmdLine,
 	_In_ INT nCmdShow)
 {
+	Diagnostics::EnableMemoryLeakCheck();
+
 	// 実行ファイルの配置場所へカレントディレクトリを移す.
 	// 切詰め時はバッファ長が戻るため、バッファを拡張して再試行する.
 	std::vector<wchar_t> executable_path(MAX_PATH);
@@ -38,9 +40,6 @@ INT WINAPI WinMain(
 
 	// 未処理例外時にDumps\へクラッシュダンプを書き出すようにする.
 	Diagnostics::InstallCrashDumpHandler();
-
-	// メモリリークを検出する.
-	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
 	std::unique_ptr<Main> p_main{ std::make_unique<Main>() };
 	int exit_code{ 1 };

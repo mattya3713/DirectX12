@@ -4,7 +4,6 @@
 #include "20_Resource/ResourceManager/MeshManager/MeshManager.h"
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
-#include "99_Utility/Diagnostics/MemoryLeakDetector.h"
 #include "00_Game/50_Input/KeyInput/KeyInput.h"
 #include "00_Game/50_Input/Mouse/Mouse.h"
 #include "00_Game/50_Input/Input.h"
@@ -84,9 +83,6 @@ Main::~Main() = default;
 // 構築処理.
 HRESULT Main::Create()
 {
-    // ここから先で増えたメモリ確保をリーク検知の対象にする.
-    Diagnostics::BeginMemoryLeakCheck();
-
     // ゲーム全体の時間.
     m_upGameTime = std::make_unique<GameTime>();
     ServiceLocator::Provide<GameTime>(m_upGameTime.get());
@@ -443,9 +439,6 @@ void Main::Release()
         ServiceLocator::Provide<GameTime>(nullptr);
         m_upGameTime.reset();
     }
-
-    // BeginMemoryLeakCheck()以降のリークがあればここで報告される.
-    Diagnostics::EndMemoryLeakCheck();
 }
 
 #if _DEBUG
