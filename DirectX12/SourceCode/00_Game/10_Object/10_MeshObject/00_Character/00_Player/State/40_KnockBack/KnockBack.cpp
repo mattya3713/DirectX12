@@ -29,7 +29,7 @@ void KnockBack::Enter()
 {
 	Player* p_player = GetPlayer();
 	p_player->SetNextAnimationBlendDuration(ENTRY_BLEND_DURATION);
-	ApplyNamedClip("dual_sword_ue_hit_fk_v1");
+	ApplyNamedClip("player_take_damage");
 	p_player->SetAnimationLooping(false);
 
 	// 被弾したフレームから浮かせ、空中での追撃では高度を下げない.
