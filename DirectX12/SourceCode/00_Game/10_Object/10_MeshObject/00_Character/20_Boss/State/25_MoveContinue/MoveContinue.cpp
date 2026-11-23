@@ -16,6 +16,7 @@ namespace {
 	constexpr float STRAFE_SPEED = 3.0f; // 回り込みクリップの再生速度.
 	constexpr float STRAFE_ANGLE_RATE = 0.4f; // 回り込みの角速度(ラジアン/秒).
 	constexpr double STRAFE_BLEND = 0.7; // 円軌道へ寄せる補間率.
+	constexpr double POSITION_LIMIT{ (std::numeric_limits<float>::max)() }; // 座標をfloatへ戻す際の上限.
 
 	// 座標が有限か.
 	bool IsFinite(const DirectX::XMFLOAT3& Position) noexcept
@@ -131,8 +132,7 @@ void MoveContinue::Update()
 		const double blend = std::clamp(STRAFE_BLEND * delta_time, 0.0, 1.0);
 		const double next_x = static_cast<double>(position.x) + (ideal_x - position.x) * blend;
 		const double next_z = static_cast<double>(position.z) + (ideal_z - position.z) * blend;
-		const double limit = (std::numeric_limits<float>::max)();
-		if (std::isfinite(next_x) && std::isfinite(next_z) && std::abs(next_x) <= limit && std::abs(next_z) <= limit)
+		if (std::isfinite(next_x) && std::isfinite(next_z) && std::abs(next_x) <= POSITION_LIMIT && std::abs(next_z) <= POSITION_LIMIT)
 		{
 			p_boss->SetPosition({ static_cast<float>(next_x), position.y, static_cast<float>(next_z) });
 		}

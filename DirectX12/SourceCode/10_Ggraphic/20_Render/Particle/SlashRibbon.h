@@ -141,20 +141,20 @@ public:
 		m_RemainingLife = 0.0f;
 		if (!IsFinite3(StartPosition) || !IsFinite3(Target)) { return false; }
 
-		const double float_limit = (std::numeric_limits<float>::max)();
+		constexpr double FLOAT_LIMIT{ (std::numeric_limits<float>::max)() };
 		const double extent = static_cast<double>(Radius) + static_cast<double>(Width);
-		if (!std::isfinite(extent) || !(extent > 0.0) || extent > float_limit) { return false; }
+		if (!std::isfinite(extent) || !(extent > 0.0) || extent > FLOAT_LIMIT) { return false; }
 		const auto has_extent = [&](const DirectX::XMFLOAT3& Position) {
-			return std::fabs(static_cast<double>(Position.x)) + extent <= float_limit
-				&& std::fabs(static_cast<double>(Position.y)) + extent <= float_limit
-				&& std::fabs(static_cast<double>(Position.z)) + extent <= float_limit;
+			return std::fabs(static_cast<double>(Position.x)) + extent <= FLOAT_LIMIT
+				&& std::fabs(static_cast<double>(Position.y)) + extent <= FLOAT_LIMIT
+				&& std::fabs(static_cast<double>(Position.z)) + extent <= FLOAT_LIMIT;
 		};
 		if (!has_extent(StartPosition) || !has_extent(Target)) { return false; }
 
 		const double dx = static_cast<double>(Target.x) - StartPosition.x;
 		const double dy = static_cast<double>(Target.y) - StartPosition.y;
 		const double dz = static_cast<double>(Target.z) - StartPosition.z;
-		if (dx * dx + dy * dy + dz * dz > float_limit) { return false; }
+		if (dx * dx + dy * dy + dz * dz > FLOAT_LIMIT) { return false; }
 		const DirectX::XMFLOAT3 direction{ static_cast<float>(dx), static_cast<float>(dy), static_cast<float>(dz) };
 		if (!Start(StartPosition, direction, 0.0f, Radius, Width, Color, Lifetime)) { return false; }
 

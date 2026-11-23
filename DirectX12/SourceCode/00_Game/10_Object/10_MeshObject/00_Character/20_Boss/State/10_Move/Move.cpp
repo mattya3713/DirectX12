@@ -20,6 +20,7 @@ namespace {
 	constexpr float STRAFE_SPEED       = 3.0f; // 横移動クリップの再生速度.
 	constexpr float STRAFE_ANGLE_RATE  = 0.1f; // 横移動の回転角速度(ラジアン/秒).
 	constexpr double STRAFE_BLEND      = 0.7;   // 横移動で円軌道へ寄せる補間率.
+	constexpr double POSITION_LIMIT   { (std::numeric_limits<float>::max)() }; // 座標をfloatへ戻す際の上限.
 }
 
 namespace BossState {
@@ -111,8 +112,7 @@ void Move::Update()
 		const double blend = std::clamp(STRAFE_BLEND * delta_time, 0.0, 1.0);
 		const double next_x = position.x + (target.x + std::sin(angle) * LegacyBossDecision::StrafeRadius - position.x) * blend;
 		const double next_z = position.z + (target.z + std::cos(angle) * LegacyBossDecision::StrafeRadius - position.z) * blend;
-		const double limit = (std::numeric_limits<float>::max)();
-		if (std::isfinite(next_x) && std::isfinite(next_z) && std::abs(next_x) <= limit && std::abs(next_z) <= limit)
+		if (std::isfinite(next_x) && std::isfinite(next_z) && std::abs(next_x) <= POSITION_LIMIT && std::abs(next_z) <= POSITION_LIMIT)
 		{
 			p_boss->SetPosition({ static_cast<float>(next_x), position.y, static_cast<float>(next_z) });
 		}

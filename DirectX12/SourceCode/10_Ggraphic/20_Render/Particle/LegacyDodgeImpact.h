@@ -219,12 +219,12 @@ private:
 			(StartPosition.x == Target.x && StartPosition.z == Target.z))
 			return false;
 		const double extent = static_cast<double>(Scale) * 8.0;
-		const double limit = (std::numeric_limits<float>::max)();
+		constexpr double FLOAT_LIMIT{ (std::numeric_limits<float>::max)() };
 		const std::array<double, 3> start{ StartPosition.x, StartPosition.y, StartPosition.z };
 		const std::array<double, 3> target{ Target.x, Target.y, Target.z };
 		for (std::size_t axis = 0; axis < start.size(); ++axis)
 		{
-			if ((std::max)(std::abs(start[axis]), std::abs(target[axis])) + extent >= limit)
+			if ((std::max)(std::abs(start[axis]), std::abs(target[axis])) + extent >= FLOAT_LIMIT)
 				return false;
 		}
 		return true;

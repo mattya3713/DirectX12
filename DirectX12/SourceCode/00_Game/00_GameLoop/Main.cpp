@@ -986,8 +986,8 @@ LRESULT CALLBACK Main::MsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPara
         case WM_KEYDOWN:
             // ポーズ操作と区別するため、ESCの0.5秒以内の2連打で終了する.
             if (wParam == VK_ESCAPE && (lParam & 0x40000000) == 0) {
-                static DWORD s_last_esc_tick = 0;
-                const DWORD now_tick = GetTickCount();
+                static ULONGLONG s_last_esc_tick{ 0 };
+                const ULONGLONG now_tick{ GetTickCount64() };
                 if (s_last_esc_tick != 0 && now_tick - s_last_esc_tick <= 500) {
                     DestroyWindow(hWnd);
                 }

@@ -168,7 +168,14 @@ public:
 		m_Elapsed = Seconds;
 	}
 
-	void Clear() noexcept { *this = LegacyFinisherEffects{}; }
+	// 描画を止める. 頂点生成用のサンプルは次のStartで上書きする.
+	void Clear() noexcept
+	{
+		m_IsStarted = false;
+		m_FinalTriggered = false;
+		m_SecondBorn = false;
+		m_FinishTriggered = false;
+	}
 	bool IsActive() const noexcept
 	{
 		return CountQuads(Texture::Laser) != 0 || CountQuads(Texture::Aurora) != 0 || CountQuads(Texture::Particle) != 0;
@@ -397,9 +404,9 @@ private:
 		if (!Finite(Position) || !std::isfinite(Unit) || Unit <= 0.0f) { return false; }
 		// 頂点だけでなく幅・高さの中間積もfloat内に収める.
 		const double extent = static_cast<double>(Unit)*8.0*(500.0+5.0+0.2);
-		const double limit = (std::numeric_limits<float>::max)();
-		return std::fabs(static_cast<double>(Position.x))+extent < limit &&
-			std::fabs(static_cast<double>(Position.y))+extent < limit && std::fabs(static_cast<double>(Position.z))+extent < limit;
+		constexpr double FLOAT_LIMIT{ (std::numeric_limits<float>::max)() };
+		return std::fabs(static_cast<double>(Position.x))+extent < FLOAT_LIMIT &&
+			std::fabs(static_cast<double>(Position.y))+extent < FLOAT_LIMIT && std::fabs(static_cast<double>(Position.z))+extent < FLOAT_LIMIT;
 	}
 	static float Radians(float Degrees) noexcept { return Degrees*(DirectX::XM_PI/180.0f); }
 	static DirectX::XMMATRIX Rotation(const DirectX::XMFLOAT3& Value) noexcept { return DirectX::XMMatrixRotationRollPitchYaw(Value.x,Value.y,Value.z); }

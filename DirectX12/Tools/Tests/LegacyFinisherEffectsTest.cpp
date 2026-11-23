@@ -33,6 +33,7 @@ int main()
 	if (effects.IsStarted() || effects.IsActive()) { return 1; }
 	if (effects.Start(position, 0.0f) || effects.IsStarted()) { return 2; }
 	if (!effects.Start(position, 0.01f) || !CheckGeometry(effects)) { return 3; }
+	const std::size_t startup_quads = effects.CountQuads(LegacyFinisherEffects::Texture::Aurora);
 	effects.SetElapsed(1.0f);
 	if (!effects.TriggerFinal(position, 1.0f)) { return 4; }
 	effects.SetElapsed(1.1f);
@@ -53,5 +54,8 @@ int main()
 	if (effects.IsActive()) { return 10; }
 	effects.Clear();
 	if (effects.IsStarted() || effects.IsActive() || effects.IsFinishTriggered()) { return 11; }
+	if (!effects.Start(position, 0.01f) || effects.IsFinishTriggered() ||
+		effects.CountQuads(LegacyFinisherEffects::Texture::Aurora) != startup_quads || !CheckGeometry(effects)) { return 12; }
+	if (!effects.TriggerFinal(position, 1.0f) || !effects.TriggerFinish(position, 1.1f)) { return 13; }
 	return 0;
 }
