@@ -287,20 +287,39 @@
       "discovery": "通常リプレイの既定値、勝敗準備と共通画像取得の失敗経路を確認。固定ステップの既定値を整理。通常・必殺・再試行・固定ステップの記録順と完了通知を照合。",
       "status": "committed",
       "reviewed_classes": [
+        "GameplayReplayScene",
+        "CounterSnapshot",
+        "RetryObserver",
+        "RetrySnapshot",
+        "TitleSnapshot",
+        "UpdateSample",
         "GameplayReplayScene: callers Main.cpp and SceneManager.cpp checked; public API unchanged",
         "GameplayReplayScene: deleted copy/move constructors and assignment operators (destructor restores shared VirtualPad/GameTime/EditorSceneView state and flushes retry handoff files)",
         "GameplayReplayScene: added framed Doxygen with [in]/@return for CaptureTitleProbe and ObserveRetryBeforeUpdate",
         "GameplayReplayScene: constructor already initializes all members in declaration order with {}, destructor guards file/observer handoffs with try/catch"
       ],
       "verification": [
+        "9a295541: GPU診断の保存前に成功が出る条件を再現。完了処理96条件と既存解析11件、隔離Debug／Release x64リンクが合格。",
+        "60ff36ac: 固定ステップQAの既定値21項目とJSONの型をDebug／Releaseで照合。隔離x64リンクは警告・エラー0。既存の撮影間隔差分は分離。",
+        "27fd1fae: 記録型5種の既定値・配置100項目と例外特性をDebug／Releaseで比較。隔離x64リンクは両構成とも警告・エラー0。",
+        "b6e17dba: 画像取得の事前確認、失敗と成功のCSV・キュー解放をDebug／Releaseで模擬確認。隔離x64リンクは両構成とも警告・エラー0。",
+        "ed3c722: 通常側104項目の既定値と宣言順を照合。固定ステップ撮影の既存差分を除くヘッダーで隔離Debug／Release x64リンク合格。",
+        "a3444b14: 勝敗と対象サービス有無を各構成32条件で比較。対象不足での部分更新を防止し、他の結果・エラーは一致。隔離x64リンクは警告・エラー0。",
         "BOM checked on GameplayReplayScene.h",
         "Debug/Release x64 ClCompile of SceneManager.cpp and Main.cpp exit 0 without reported warnings or errors",
         "Link and runtime replay/QA execution not verified"
       ],
       "commits": [
-        "subject: ゲームプレイ再生シーンのコピー禁止と公開Doxygenを整理"
+        "9a295541",
+        "60ff36ac",
+        "27fd1fae",
+        "b6e17dba",
+        "ed3c722",
+        "a3444b14",
+        "5feb55e1"
       ],
       "exceptions": [
+        "固定ステップ撮影の既存差分は保持。同期撮影を維持。実機のGPU診断、固定ステップの画像とCSVの対応、勝敗・巻き戻しは未確認。",
         "Private helper methods in this 3700-line test harness header were left untouched to avoid disrupting active QA/replay verification paths"
       ]
     },
@@ -3810,6 +3829,13 @@
       "discovery": "資源転送、フェンス、テクスチャキャッシュ、両ビューのカラー生成、シェーダ定数の型と既定値を確認。ビューの予約取り消しを修正。描画のReset／Close失敗を送信前に停止するよう修正。フレーム資源と計測容量の参照を揃え、リサイズ・終了時の寿命を照合。",
       "status": "committed",
       "reviewed_classes": [
+        "DirectX12",
+        "DirectX12::SceneData",
+        "DX12BufferUploadRequest",
+        "DirectX12::TextureCacheStats",
+        "DirectX12::AdditionalMaterial",
+        "DirectX12::MaterialForHlsl",
+        "DirectX12::Material",
         "DirectX12: callers Main.cpp, FrameRewind.cpp, PostProcessPipeline.cpp, Profiler.cpp, AsyncComputeDemo.cpp checked; public API unchanged",
         "DirectX12: deleted copy/move constructors and assignment operators (owns Win32 HANDLEs, mapped GPU pointers, and FrameRewind)",
         "DirectX12: moved m_upFrameRewind from public to private (no external callers) while keeping constructor initialization list order matching declaration order",
@@ -3818,15 +3844,52 @@
         "DX12BufferUploadRequest/TextureCacheStats: retained default member initializers for aggregate initialization; MaterialForHlsl/AdditionalMaterial/Material keep constructor init; SceneData remains POD"
       ],
       "verification": [
+        "0cd60714: RTVと計測スロットを共通化。現行値でのソース照合、リサイズ予約・描画順テストと隔離x64リンクが両構成で成功。",
+        "6c5d4e65: 描画完了後のポストプロセス解放とDirectX12解放後の診断を、終了3条件の模擬テストと隔離Debug／Release x64リンクで確認。実GPUの終了は未確認。",
+        "58a2bf3f: Reset／Closeの失敗を15通り注入し、失敗直後の停止と正常時の順序をDebug／Releaseで確認。既存のバッチ順テストと隔離x64リンクも両構成で成功。",
+        "8190c325: リサイズ適用前の元サイズ復帰を実関数で再現。修正後はDebug／Releaseで予約取り消し・独立性・上書きが合格し、隔離x64リンクは警告・エラー0。",
+        "1f51fe26: カメラ・共通光源の書き込みを共通化。各スロットと未準備条件の変更前後16件をDebug／Releaseで比較し一致。隔離x64両構成のコンパイル・リンクは警告・エラー0。",
+        "71b41c13: リサイズ6宣言とSceneDataの説明を更新。コメント除去後のコードが一致。SceneDataの配置と転送要求・統計の初期値をMSVCで両構成検査し、隔離Debug／Release x64リンクは警告・エラー0。",
+        "d0ac685a: ゲーム・編集ビューのカラー資源生成を共通化。処理を展開して既存の解放・生成順、初期状態、SRV、編集深度とGPU待機を照合。隔離Debug／Release x64でDirectX12と両ビューを再コンパイルし、リンクは警告・エラー0。実機未確認。",
+        "AdditionalMaterial only: defaults and member offsets matched old/new Debug/Release; dependent x64 ClCompile passed both. GPU runtime and full link unverified.",
+        "MaterialForHlsl: old/new size, offsets and defaults match in Debug/Release; dependent x64 ClCompile passed both. HLSL compatibility and GPU runtime not verified.",
+        "Material: old/new size and sampled defaults match in Debug/Release; dependent x64 ClCompile passed both. GPU runtime not verified.",
+        "36ba9661: テクスチャ取得のキャッシュ有効判定と通常デコードの重複を整理。抽出した分岐を実環境変数とスタブで検証し、Debugの有効/無効・相対パス・ヒット・ミスとReleaseの通常デコードを確認。DirectX12.cppの隔離ClCompileは両構成合格。SceneManagerのGPU待ち・旧シーン破棄・キャッシュ解放順はコード照合まで。",
+        "961ae0dc: パス別名からリソース表の要素を直接参照し、再検索と正規化名のコピーを除去。別名は表より先に破棄され、途中の個別消去なし。抽出処理のスタブ試験で100件追加後の参照、別名、欠損、統計、クリア後の再取得を確認。参照元を含む隔離ClCompileとスタブ試験がDebug/Release合格。実機GPUと性能は未確認。",
+        "b63aed9e: Buffer uploads and texture upload now close the list and prepare fence and event before submission. Signal failure after submission terminates without unwinding GPU resources; event closes on normal scope exit. Debug/Release isolated ClCompile passed. Extracted implementation with D3D12 and Win32 stubs verified fence creation and event failure before execution, normal execution and handle close, and termination without unwinding on Signal failure. Real GPU upload and link remain unverified.",
+        "e46de4d9: Explicit GPU wait checks Signal failure. Frame resource waits and synchronous uploads use the same fence completion check before waiting and after an event signals; UINT64_MAX is handled as device removal. Isolated Debug/Release ClCompile passed. Extracted methods with stubs passed seven cases per configuration, including early event, failed Signal, removal before and during wait, and successful completion and retry. Real GPU and link unverified.",
+        "f5725a58: Added WaitForSubmittedGraphics, reusing the latest graphics fence without submitting a new signal. Debug/Release selected compile and extracted font wait-path test passed.",
+        "7249738d: GPU計測区間の上限を内部のタイムスタンプ数から公開Getterで取得。Profiler.cpp／DirectX12.cppの隔離Debug／Release ClCompile成功。実GPUは未確認。",
+        "ffa056d4: 送信済みスロット値と完了値の取得をReleaseでも利用可能にした。送信時のフェンス更新は変更せず、対象と直接参照元の隔離コンパイルがDebug／Release成功。",
         "BOM checked on DirectX12.h and DirectX12.cpp",
         "RunFontAtlasLifetimeTest.ps1 and RunPostProcessDescriptorTest.ps1 passed in Debug and Release",
         "Debug/Release x64 ClCompile of DirectX12.cpp, Main.cpp, FrameRewind.cpp, PostProcessPipeline.cpp, Profiler.cpp, AsyncComputeDemo.cpp exit 0 without reported warnings or errors",
         "Link, GPU execution, and runtime rendering not verified"
       ],
       "commits": [
-        "subject: DirectX12デバイスのコピー禁止と公開境界・Doxygenを整理"
+        "0cd60714",
+        "6c5d4e65",
+        "58a2bf3f",
+        "8190c325",
+        "1f51fe26",
+        "71b41c13",
+        "d0ac685a",
+        "b3cc847b",
+        "500c664b",
+        "92832550",
+        "36ba9661",
+        "961ae0dc",
+        "b63aed9e",
+        "e46de4d9",
+        "79e73f80",
+        "9918f145",
+        "f5725a58",
+        "7249738d",
+        "ffa056d4",
+        "15e88562"
       ],
       "exceptions": [
+        "実GPUでのビュー表示・ウィンドウリサイズ・障害終了・タイムスタンプ計測値は未確認。",
         "GetSwapChain/GetDevice/GetCommandList retain const MyComPtr<T> return type to avoid breaking caller expectations",
         "GetTextureByPath parameter name texpath and #pragma warning(disable:4005) kept for compatibility",
         "DirectX12.cpp method ordering and full 3100-line body line comments were not fully rewritten to minimize risk to active rendering and profiling paths"
@@ -7412,14 +7475,19 @@
         "Constant.h: added framed file header comment (@author mattya3713, @date 2026/11/03, @brief) and clarified constant comments with units and intent"
       ],
       "verification": [
+        "4e5ecd74: 2定数の値と参照元4クラスを照合。実際の回転処理を抽出したCPUテストはDebug／Releaseで合格。隔離x64リンクは警告・エラー0。",
         "BOM and CRLF checked on Constant.h",
         "Debug/Release x64 ClCompile of Idle.cpp, Run.cpp, Combat.cpp, DodgeBase.cpp exit 0 without reported warnings or errors",
         "Link and runtime behavior not verified"
       ],
       "commits": [
-        "subject: 共通定数ヘッダーのファイルコメントと単位を整理"
+        "761907d6",
+        "4e5ecd74",
+        "1cecb94e"
       ],
-      "exceptions": []
+      "exceptions": [
+        "既存コメント差分は作業ツリーに保持。実機での入力・回避表示は未確認。"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/Global.h",
@@ -7436,14 +7504,21 @@
         "Global.h: changed WND_W/WND_WF/WND_H/WND_HF/FPS from static constexpr to inline constexpr (values and types unchanged)"
       ],
       "verification": [
+        "43141b72: カメラの初期比率を共通の整数寸法に統合。未使用FPSを削除。旧比率とのビット一致とPCH再作成を含む隔離Debug／Release x64リンクを確認。",
+        "Comments corrected to match Assert and COM helpers; BOM and unchanged code verified. Common precompiled-header dependencies and warning suppression still require review.",
+        "ec724b27: DirectXTexの構成別ライブラリ検索パスをvcxprojと照合し古い設定説明を更新。コメント差分・BOM確認。ビルド未実施。",
         "BOM and CRLF checked on Global.h",
         "Debug/Release x64 ClCompile of stdafx.cpp, WinMain.cpp, CameraBase.cpp, DirectX12.cpp exit 0 without reported warnings or errors",
         "Full project rebuild, link, and runtime behavior not verified"
       ],
       "commits": [
-        "subject: グローバル共通ヘッダーの規約と定数定義を整理"
+        "43141b72",
+        "0f89a149",
+        "ec724b27",
+        "8be8eeff"
       ],
       "exceptions": [
+        "C4005の抑制と共通includeはPCH全体に及ぶため維持。Win32、実機は未確認。",
         "#pragma warning(disable:4005), <dsound.h>, #pragma comment(lib, ...), and existing standard/DirectX includes retained to avoid breaking indirect include or link dependencies across the project"
       ]
     },
@@ -7463,14 +7538,20 @@
         "stdafx.cpp: checked (single #include \"stdafx.h\" for PCH generation, BOM verified)"
       ],
       "verification": [
+        "38b34ee0がHEADの祖先であること、stdafx.h/.cppに後続差分がなく、BOMと有効なpragma/includeが維持されていることを再照合。",
+        "43141b72の隔離検証でstdafx.cppのPCH生成からDebug／Release x64リンクまで成功、警告・エラー0。",
+        "Active pragma and include directives unchanged; UTF-8 BOM and diff checked",
+        "Standalone stdafx.cpp compilation succeeded in Debug and Release with Unicode and warnings treated as errors",
         "BOM checked on stdafx.h and stdafx.cpp",
         "Debug/Release x64 ClCompile of stdafx.cpp, Main.cpp, TitleScene.cpp exit 0 without reported warnings or errors",
         "Full project rebuild, link, and runtime behavior not verified"
       ],
       "commits": [
-        "subject: プリコンパイル済みヘッダーのコメントと不要な記述を整理"
+        "38b34ee0",
+        "736bfe8b"
       ],
       "exceptions": [
+        "隔離ビルドは作業中のStateBase.h差分を除外。Win32と実機は未確認。",
         "<stdio.h> and <tchar.h> retained instead of <cstdio> to avoid breaking existing global namespace C/TCHAR usages"
       ]
     },
