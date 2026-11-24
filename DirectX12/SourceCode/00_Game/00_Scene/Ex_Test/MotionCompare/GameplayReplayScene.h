@@ -57,6 +57,12 @@ class GameplayReplayScene final : public SceneBase
 {
 public:
 #if _DEBUG
+	/**********************************************************
+	* @brief     : タイトル検証用のフレーム画像を保存する.
+	* @param[in] : Directory 出力先ディレクトリ.
+	* @param[in] : Frame     フレーム番号.
+	* @param[in] : Elapsed   経過時間(秒).
+	**********************************************************/
 	static void CaptureTitleProbe(const std::filesystem::path& Directory, unsigned int Frame, double Elapsed)
 	{
 		CaptureAt(Directory, Frame, Elapsed);
@@ -68,6 +74,11 @@ public:
 	* @param[in] : CaptureFrames 画像を保存するか.
 	**********************************************************/
 	explicit GameplayReplayScene(const std::filesystem::path& Directory, bool CaptureFrames);
+
+	GameplayReplayScene(const GameplayReplayScene&)            = delete;
+	GameplayReplayScene& operator=(const GameplayReplayScene&) = delete;
+	GameplayReplayScene(GameplayReplayScene&&)                 = delete;
+	GameplayReplayScene& operator=(GameplayReplayScene&&)      = delete;
 
 	~GameplayReplayScene() override
 	{
@@ -130,6 +141,12 @@ public:
 		}
 	}
 
+	/**********************************************************
+	* @brief     : リトライ遷移のUpdate前観測を行う.
+	* @param[in] : pScene      現在のシーン.
+	* @param[in] : SceneLoaded シーン読み込み完了済みならtrue.
+	* @return    : 通常更新を続行するならtrue.
+	**********************************************************/
 	static bool ObserveRetryBeforeUpdate(SceneBase* pScene, bool SceneLoaded)
 	{
 		RetryObserver& observer = RetryObservation();

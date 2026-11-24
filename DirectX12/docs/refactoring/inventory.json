@@ -286,10 +286,23 @@
       ],
       "discovery": "通常リプレイの既定値、勝敗準備と共通画像取得の失敗経路を確認。固定ステップの既定値を整理。通常・必殺・再試行・固定ステップの記録順と完了通知を照合。",
       "status": "committed",
-      "reviewed_classes": ["GameplayReplayScene", "CounterSnapshot", "RetryObserver", "RetrySnapshot", "TitleSnapshot", "UpdateSample"],
-      "verification": ["9a295541: GPU診断の保存前に成功が出る条件を再現。完了処理96条件と既存解析11件、隔離Debug／Release x64リンクが合格。", "60ff36ac: 固定ステップQAの既定値21項目とJSONの型をDebug／Releaseで照合。隔離x64リンクは警告・エラー0。既存の撮影間隔差分は分離。", "27fd1fae: 記録型5種の既定値・配置100項目と例外特性をDebug／Releaseで比較。隔離x64リンクは両構成とも警告・エラー0。", "b6e17dba: 画像取得の事前確認、失敗と成功のCSV・キュー解放をDebug／Releaseで模擬確認。隔離x64リンクは両構成とも警告・エラー0。", "ed3c722: 通常側104項目の既定値と宣言順を照合。固定ステップ撮影の既存差分を除くヘッダーで隔離Debug／Release x64リンク合格。", "a3444b14: 勝敗と対象サービス有無を各構成32条件で比較。対象不足での部分更新を防止し、他の結果・エラーは一致。隔離x64リンクは警告・エラー0。"],
-      "commits": ["9a295541", "60ff36ac", "27fd1fae", "b6e17dba", "ed3c722", "a3444b14"],
-      "exceptions": ["固定ステップ撮影の既存差分は保持。同期撮影を維持。実機のGPU診断、固定ステップの画像とCSVの対応、勝敗・巻き戻しは未確認。"]
+      "reviewed_classes": [
+        "GameplayReplayScene: callers Main.cpp and SceneManager.cpp checked; public API unchanged",
+        "GameplayReplayScene: deleted copy/move constructors and assignment operators (destructor restores shared VirtualPad/GameTime/EditorSceneView state and flushes retry handoff files)",
+        "GameplayReplayScene: added framed Doxygen with [in]/@return for CaptureTitleProbe and ObserveRetryBeforeUpdate",
+        "GameplayReplayScene: constructor already initializes all members in declaration order with {}, destructor guards file/observer handoffs with try/catch"
+      ],
+      "verification": [
+        "BOM checked on GameplayReplayScene.h",
+        "Debug/Release x64 ClCompile of SceneManager.cpp and Main.cpp exit 0 without reported warnings or errors",
+        "Link and runtime replay/QA execution not verified"
+      ],
+      "commits": [
+        "subject: ゲームプレイ再生シーンのコピー禁止と公開Doxygenを整理"
+      ],
+      "exceptions": [
+        "Private helper methods in this 3700-line test harness header were left untouched to avoid disrupting active QA/replay verification paths"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/00_Game/00_Scene/Ex_Test/MotionCompare/MotionCompareScene.h",
