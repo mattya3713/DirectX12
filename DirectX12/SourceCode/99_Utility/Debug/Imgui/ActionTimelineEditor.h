@@ -1,7 +1,9 @@
 ﻿#pragma once
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -10,6 +12,9 @@
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/ActionTimelineSettings.h"
 
 class MmdlActor;
+class SpriteRenderer;
+class TextRenderer;
+struct ID3D12Resource;
 
 /**********************************************************************************
 * @author    : mattya3713.
@@ -82,6 +87,24 @@ public:
 	**********************************************************/
 	void Draw(MmdlActor& Actor, bool IsPlayerModel = false);
 
+	/**********************************************************
+	* @brief        : ImGuiに依存しない専用タイムライン画面を更新する.
+	* @param[in,out]: Actor         プレビュー対象.
+	* @param[in]    : IsPlayerModel ステート編集に使えるプレイヤーモデルか.
+	**********************************************************/
+	void UpdateStandalone(MmdlActor& Actor, bool IsPlayerModel = false);
+
+	/**********************************************************
+	* @brief        : 専用タイムライン画面を描画する.
+	* @param[in]    : Sprites      画面部品の描画先.
+	* @param[in]    : Text         文字の描画先.
+	* @param[in]    : pWhiteTexture 単色矩形に使う白テクスチャ.
+	**********************************************************/
+	void DrawStandalone(SpriteRenderer& Sprites, TextRenderer& Text, ID3D12Resource* pWhiteTexture) const;
+
+	// 保存時点から編集されているか.
+	bool IsDirty() const;
+
 	// 本体移動と当たり判定を重ねて描画.
 	void DrawPreviewOverlay(const MmdlActor& Actor) const;
 
@@ -134,9 +157,41 @@ private:
 		None,
 		Scrub,        // バー空き部分のドラッグ(再生位置のスクラブ).
 		MoveWindow,   // 区間本体のドラッグ(Start移動).
+		ResizeWindowStart, // 左端ハンドルをドラッグして開始位置を変更.
 		ResizeWindow, // 区間右端ハンドルのドラッグ(Duration変更).
 		MoveComboStart,
+		MoveComboEnd,
 		MoveMinTrans,
+		MoveInvincibilityStart,
+		MoveInvincibilityEnd,
+	};
+
+	// 右のインスペクターで編集中の値.
+	enum class InspectorField : uint8_t
+	{
+		ComboStart = 0,
+		MinComboTime,
+		ComboEnd,
+		WindowStart,
+		WindowDuration,
+		InvincibleStart,
+		InvincibleEnd,
+		MovementDistance,
+		RushPhase,
+		PlaybackSpeed,
+		BlendDuration,
+		SwordRadius,
+		SwordShift,
+		_MAX,
+	};
+
+	// 未保存の変更を保護する確認ダイアログの続行先.
+	enum class PendingAction : uint8_t
+	{
+		None = 0,
+		SelectFile,
+		Reload,
+		Exit,
 	};
 
 private:
@@ -173,6 +228,18 @@ private:
 	// ドラッグ確定: 値が変わっていればUndo履歴へ積む(スクラブは履歴対象外).
 	void CommitDrag();
 
+	// インスペクターの値を変更し、Undo履歴へ登録する.
+	void AdjustInspectorValue(MmdlActor& Actor, float Direction);
+	void CycleClip(MmdlActor& Actor, int Direction);
+
+	// 現在の選択に応じたインスペクター項目を固定配列へ並べる.
+	std::size_t GetInspectorFields(std::array<InspectorField, 10>& OutFields) const noexcept;
+	float GetInspectorValue(InspectorField Field) const noexcept;
+	const char* GetInspectorLabel(InspectorField Field) const noexcept;
+
+	// 未保存時の切り替え・再読込・終了を確定する.
+	void ApplyPendingAction(MmdlActor& Actor);
+
 	// タイムライン全体の表示範囲(秒. 最長区間末尾に余白を足した値).
 	float TimeMax() const;
 
@@ -185,7 +252,9 @@ private:
 	std::string              m_SelectedFile; // 現在選択中のJSONファイル名.
 	std::filesystem::path    m_SelectedPath; // 現在選択中のJSONフルパス.
 	SettingsData             m_Data;         // 編集中の値.
+	SettingsData             m_SavedData;    // 最後に読み込んだ/保存した値.
 	std::string              m_ClipName;     // 対応するアニメーションクリップ名.
+	std::string              m_SavedClipName; // 最後に読み込んだ/保存したクリップ名.
 
 	int      m_SelectedWindow; // 強調表示中のColliderWindow(-1=なし).
 	float    m_ScrubSeconds;   // スクラブ中の再生位置(秒).
@@ -199,5 +268,13 @@ private:
 	bool m_IsClipReviewRequired; // クリップ変更後の判定確認が必要.
 	bool m_IsPlayerModel;        // 本番用プレイヤーモデルを編集中.
 	bool m_IsPlaying;           // タイムラインを自動再生中.
+	bool m_IsStandaloneInitialized; // 専用画面用の初期読み込みが完了した.
+	bool m_IsSnapEnabled;       // 1/30秒刻みへ吸着する.
+	float m_TimelineZoom;       // タイムラインの拡大率.
+	float m_TimelineScrollSeconds; // タイムラインの左端時刻.
+	int m_InspectorScrollRows;  // 右インスペクターの表示位置.
+	InspectorField m_InspectorField; // 右のインスペクターで選択中の値.
+	PendingAction m_PendingAction; // 未保存確認後の操作.
+	std::string m_PendingFileSelection; // 確認後に選択するファイル.
 	EditorCommandStack m_Commands;               // Undo/Redo履歴(共通Editorフレームワーク).
 };

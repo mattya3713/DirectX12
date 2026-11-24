@@ -15,6 +15,7 @@
 #include "00_Game/00_Scene/Ex_Test/MotionCompare/GameplayReplayScene.h"
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
 #include "10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h"
+#include "00_Game/50_Input/Input.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 
 #if _DEBUG
@@ -99,6 +100,12 @@ void SceneManager::RetryMainScene() noexcept
 // 予約したシーンの切り替えと更新.
 void SceneManager::Update()
 {
+#if _DEBUG
+	// F3で専用タイムライン編集画面を開く(F2はカメラ切り替えに使用).
+	if (m_CurrentSceneID == eList::MainScene && Input::IsKeyDown(VK_F3)) {
+		m_NextSceneID = eList::AnimationTuning;
+	}
+#endif
 	bool scene_loaded = false;
 	// 予約中をUpdate()実行中にしない.
 	if (m_NextSceneID != eList::_MAX) {
@@ -243,6 +250,8 @@ void SceneManager::DrawDebugScenePanel()
 {
 	if (m_CurrentSceneID == eList::Title && !IsTitleActive()) { m_CurrentSceneID = eList::MainScene; }
 	if (m_CurrentSceneID == eList::Title) { return; }
+	// タイムライン編集画面は専用レイアウト内で操作し、ImGuiの切替窓を重ねない.
+	if (m_CurrentSceneID == eList::AnimationTuning) { return; }
 	const char* scene_name = IMGUI_JP("不明");
 	switch (m_CurrentSceneID) {
 		case eList::MainScene:       scene_name = IMGUI_JP("メインシーン"); break;
@@ -265,7 +274,7 @@ void SceneManager::DrawDebugScenePanel()
 			ImGui::Text(IMGUI_JP("表示中: %s"), scene_name);
 			ImGui::Separator();
 			if (ImGui::Button(IMGUI_JP("メインシーン"))) { LoadScene(eList::MainScene); }
-			if (ImGui::Button(IMGUI_JP("アニメーション調整"))) { LoadScene(eList::AnimationTuning); }
+			if (ImGui::Button(IMGUI_JP("タイムライン編集 (F3)"))) { LoadScene(eList::AnimationTuning); }
 			if (ImGui::Button(IMGUI_JP("モーション比較"))) { LoadScene(eList::MotionCompare); }
 			if (ImGui::Button(IMGUI_JP("アニメーション連続再生"))) { LoadScene(eList::AnimationSequence); }
 		}

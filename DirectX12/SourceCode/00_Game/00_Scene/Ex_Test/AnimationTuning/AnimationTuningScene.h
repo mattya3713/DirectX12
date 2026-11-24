@@ -6,6 +6,8 @@
 
 class MmdlRenderer;
 class ModelPreviewPanel;
+class SpriteRenderer;
+class TextRenderer;
 #if _DEBUG
 class DebugGrid;
 #endif
@@ -30,6 +32,8 @@ public:
 
 private:
 	std::shared_ptr<MmdlRenderer>      m_pMmdlRenderer;       // モデル描画.
+	std::unique_ptr<SpriteRenderer>    m_upSpriteRenderer;    // エディターのパネル描画.
+	std::unique_ptr<TextRenderer>      m_upTextRenderer;      // エディターの文字描画.
 	std::unique_ptr<ModelPreviewPanel> m_upModelPreviewPanel; // モデルのプレビュー.
 #if _DEBUG
 	std::unique_ptr<DebugGrid> m_upDebugGrid; // 座標確認用のグリッド.

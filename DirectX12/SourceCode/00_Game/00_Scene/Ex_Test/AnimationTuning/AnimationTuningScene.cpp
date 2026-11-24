@@ -4,6 +4,8 @@
 
 #include "10_Ggraphic/10_Device/DirectX/DirectX12.h"
 #include "10_Ggraphic/30_Asset/RuntimeModel/MMdl/MmdlRenderer.h"
+#include "10_Ggraphic/20_Render/Sprite/SpriteRenderer.h"
+#include "10_Ggraphic/20_Render/Sprite/TextRenderer.h"
 #if _DEBUG
 #include "10_Ggraphic/20_Render/Debug/DebugGrid.h"
 #endif
@@ -18,6 +20,8 @@
 // 初期化.
 AnimationTuningScene::AnimationTuningScene()
 	: m_pMmdlRenderer       {}
+	, m_upSpriteRenderer    {}
+	, m_upTextRenderer      {}
 	, m_upModelPreviewPanel {}
 #if _DEBUG
 	, m_upDebugGrid         {}
@@ -52,26 +56,26 @@ void AnimationTuningScene::Create()
 	}
 
 	m_pMmdlRenderer = std::make_shared<MmdlRenderer>(*p_dx12);
+	m_upSpriteRenderer = std::make_unique<SpriteRenderer>(*p_dx12);
+	m_upTextRenderer = std::make_unique<TextRenderer>(*m_upSpriteRenderer);
 #if _DEBUG
 	m_upDebugGrid = std::make_unique<DebugGrid>(*p_dx12);
 #endif
-	m_upModelPreviewPanel = std::make_unique<ModelPreviewPanel>(*m_pMmdlRenderer);
+	m_upModelPreviewPanel = std::make_unique<ModelPreviewPanel>(
+		*m_pMmdlRenderer, *m_upSpriteRenderer, *m_upTextRenderer);
+	Input::SetCenterMouseCursor(false);
+	Input::SetMouseGrab(false);
+	Input::SetShowCursor(true);
 }
 
 // 更新.
 void AnimationTuningScene::Update()
 {
-#if _DEBUG
-	// F1でメインシーンへ戻る.
-	if (Input::IsKeyDown(VK_F1)) {
-		if (SceneManager* p_scene_manager = ServiceLocator::Get<SceneManager>()) {
-			p_scene_manager->LoadScene(SceneManager::eList::MainScene);
-			return;
-		}
-	}
-#endif // _DEBUG.
-
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+	// タイムラインが使うホイール入力を先に処理し、残った入力だけカメラへ渡す.
+	if (m_upModelPreviewPanel) {
+		m_upModelPreviewPanel->Update();
+	}
 
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
 		p_camera_manager->Update();
@@ -86,10 +90,6 @@ void AnimationTuningScene::Update()
 
 	if (p_dx12) {
 		p_dx12->Update();
-	}
-
-	if (m_upModelPreviewPanel) {
-		m_upModelPreviewPanel->Update();
 	}
 }
 
