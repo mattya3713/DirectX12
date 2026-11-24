@@ -7418,10 +7418,19 @@
       "declarations": [],
       "discovery": "入力ベクトル長の二乗の閾値と、回避開始時の向き直り速度を参照元と照合。",
       "status": "committed",
-      "reviewed_classes": [],
-      "verification": ["4e5ecd74: 2定数の値と参照元4クラスを照合。実際の回転処理を抽出したCPUテストはDebug／Releaseで合格。隔離x64リンクは警告・エラー0。"],
-      "commits": ["761907d6", "4e5ecd74"],
-      "exceptions": ["既存コメント差分は作業ツリーに保持。実機での入力・回避表示は未確認。"]
+      "reviewed_classes": [
+        "Constant.h: callers Idle.cpp, Run.cpp, Combat.cpp, DodgeBase.cpp checked; constant values and types (inline constexpr float) unchanged",
+        "Constant.h: added framed file header comment (@author mattya3713, @date 2026/11/03, @brief) and clarified constant comments with units and intent"
+      ],
+      "verification": [
+        "BOM and CRLF checked on Constant.h",
+        "Debug/Release x64 ClCompile of Idle.cpp, Run.cpp, Combat.cpp, DodgeBase.cpp exit 0 without reported warnings or errors",
+        "Link and runtime behavior not verified"
+      ],
+      "commits": [
+        "subject: 共通定数ヘッダーのファイルコメントと単位を整理"
+      ],
+      "exceptions": []
     },
     {
       "id": "DirectX12/SourceCode/Global.h",
