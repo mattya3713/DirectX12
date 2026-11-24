@@ -7467,16 +7467,22 @@
       "declarations": [],
       "discovery": "Precompiled header entry point and its matching translation unit; contains no runtime algorithm",
       "status": "committed",
-      "reviewed_classes": [],
-      "verification": [
-        "38b34ee0がHEADの祖先であること、stdafx.h/.cppに後続差分がなく、BOMと有効なpragma/includeが維持されていることを再照合。",
-        "43141b72の隔離検証でstdafx.cppのPCH生成からDebug／Release x64リンクまで成功、警告・エラー0。",
-        "Active pragma and include directives unchanged; UTF-8 BOM and diff checked",
-        "Standalone stdafx.cpp compilation succeeded in Debug and Release with Unicode and warnings treated as errors"
+      "reviewed_classes": [
+        "stdafx.h / stdafx.cpp: PCH entry checked with Main.cpp and TitleScene.cpp",
+        "stdafx.h: added framed file header comment (@author mattya3713, @date 2024/09/10, @brief) and removed template TODO and commented-out json/targetver lines",
+        "stdafx.h: retained <stdio.h> and <tchar.h> to preserve existing PCH compatibility",
+        "stdafx.cpp: checked (single #include \"stdafx.h\" for PCH generation, BOM verified)"
       ],
-      "commits": ["38b34ee0"],
+      "verification": [
+        "BOM checked on stdafx.h and stdafx.cpp",
+        "Debug/Release x64 ClCompile of stdafx.cpp, Main.cpp, TitleScene.cpp exit 0 without reported warnings or errors",
+        "Full project rebuild, link, and runtime behavior not verified"
+      ],
+      "commits": [
+        "subject: プリコンパイル済みヘッダーのコメントと不要な記述を整理"
+      ],
       "exceptions": [
-        "隔離ビルドは作業中のStateBase.h差分を除外。Win32と実機は未確認。"
+        "<stdio.h> and <tchar.h> retained instead of <cstdio> to avoid breaking existing global namespace C/TCHAR usages"
       ]
     },
     {
