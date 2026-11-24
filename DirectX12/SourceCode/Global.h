@@ -1,58 +1,59 @@
 ﻿#pragma once
 
-// 警告4005(再定義)を無効にする.
+/**********************************************************************************
+* @author    : mattya3713.
+* @date      : 2024/09/10.
+* @brief     : 全般的な共通インクルードとウィンドウ・FPS定数.
+**********************************************************************************/
+
+// 警告C4005(マクロ再定義)のコード分析・警告を抑制する.
 #pragma warning(disable:4005)
 
-
-// MEMO : Windowsライブラリのmin,maxマクロが邪魔なので無効にする.
-//		: Windows.hより先に定義することが推奨されているためこの位置.
-
+// Windows.hのmin/maxマクロがstd::min/maxと競合するため、Windows.hより先に無効化する.
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 
+// Windows SDK.
 #include <Windows.h>
 #include <crtdbg.h>
 
+// 標準ライブラリ.
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cmath>
+#include <fstream>
 #include <iostream>
-#include <vector>       // 可変長配列.	
-#include <array>        // 定数長配列.
-#include <algorithm>    // アルゴリズム.
-#include <map>          // マップ.
-#include <unordered_map> // ハッシュマップ.
-#include <cmath>        // 数学関数.
-#include <memory>       // メモリ管理.
-#include <string>       // 文字列.
-#include <fstream>		// ファイル入出力.	
-#include <chrono>		// 時間計測.	
+#include <map>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
-#include "99_Utility/Assert/Assert.inl"	// HRESULTなどの失敗を例外で通知する.
-#include "99_Utility/Math/Math.h"			// 数学ユーティリティ.
-
-#include "99_Utility/ComPtr/ComPtr.h"		// COMオブジェクトを管理する.
-
-// DirectX12.
+// DirectX SDK.
 #include <D3D12.h>
 #include <dxgi1_6.h>
 #include <DirectXMath.h>
-
-// DirectSound.
 #include <dsound.h>
 
+// プロジェクト共通ユーティリティ.
+#include "99_Utility/Assert/Assert.inl"
+#include "99_Utility/Math/Math.h"
+#include "99_Utility/ComPtr/ComPtr.h"
 
-// ライブラリ読み込み.
+// リンクライブラリ.
 #pragma comment(lib, "winmm.lib")
 #pragma comment(lib, "d3d12.lib")
 #pragma comment(lib, "dxgi.lib")
-// DirectSound.
-#pragma comment( lib, "dsound.lib" )
+#pragma comment(lib, "dsound.lib")
+#pragma comment(lib, "DirectXTex.lib")
 
-// DirectXTexのライブラリディレクトリはプロジェクトの構成別設定を参照する.
-#pragma comment( lib,"DirectXTex.lib" )
-
-
-//=================================================
-//	定数.
-//=================================================
-static constexpr int	WND_W	= 1280;		// ウィンドウの幅.
-static constexpr int	WND_H	= 720;		// ウィンドウの高さ.
+//=================================================================================
+// 定数.
+//=================================================================================
+inline constexpr int   WND_W  = 1280;    // ウィンドウ幅(px).
+inline constexpr float WND_WF = 1280.0f; // ウィンドウ幅(px, float).
+inline constexpr int   WND_H  = 720;     // ウィンドウ高さ(px).
+inline constexpr float WND_HF = 720.0f;  // ウィンドウ高さ(px, float).
+inline constexpr int   FPS    = 60;      // 基準フレームレート(fps).

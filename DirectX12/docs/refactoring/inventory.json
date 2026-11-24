@@ -7440,10 +7440,23 @@
       "declarations": [],
       "discovery": "Candidate declarations; manual completeness review required",
       "status": "committed",
-      "reviewed_classes": [],
-      "verification": ["43141b72: カメラの初期比率を共通の整数寸法に統合。未使用FPSを削除。旧比率とのビット一致とPCH再作成を含む隔離Debug／Release x64リンクを確認。", "Comments corrected to match Assert and COM helpers; BOM and unchanged code verified. Common precompiled-header dependencies and warning suppression still require review.", "ec724b27: DirectXTexの構成別ライブラリ検索パスをvcxprojと照合し古い設定説明を更新。コメント差分・BOM確認。ビルド未実施。"],
-      "commits": ["43141b72", "0f89a149", "ec724b27"],
-      "exceptions": ["C4005の抑制と共通includeはPCH全体に及ぶため維持。Win32、実機は未確認。"]
+      "reviewed_classes": [
+        "Global.h: included via stdafx.h (PCH); checked WinMain.cpp, CameraBase.cpp, DirectX12.cpp",
+        "Global.h: added framed file header comment (@author mattya3713, @date 2024/09/10, @brief) and fixed half-width kana / typos in comments",
+        "Global.h: grouped includes in Windows SDK -> standard library -> DirectX SDK -> project utilities order",
+        "Global.h: changed WND_W/WND_WF/WND_H/WND_HF/FPS from static constexpr to inline constexpr (values and types unchanged)"
+      ],
+      "verification": [
+        "BOM and CRLF checked on Global.h",
+        "Debug/Release x64 ClCompile of stdafx.cpp, WinMain.cpp, CameraBase.cpp, DirectX12.cpp exit 0 without reported warnings or errors",
+        "Full project rebuild, link, and runtime behavior not verified"
+      ],
+      "commits": [
+        "subject: グローバル共通ヘッダーの規約と定数定義を整理"
+      ],
+      "exceptions": [
+        "#pragma warning(disable:4005), <dsound.h>, #pragma comment(lib, ...), and existing standard/DirectX includes retained to avoid breaking indirect include or link dependencies across the project"
+      ]
     },
     {
       "id": "DirectX12/SourceCode/stdafx.h",
