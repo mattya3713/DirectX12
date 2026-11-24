@@ -63,6 +63,9 @@ public:
 	**********************************************************/
 	void SetShoutElapsed(float Elapsed, float Duration) noexcept;
 	const CapsuleCollider& GetShoutCollider() const noexcept { return m_ShoutCollider; }
+	// 咆哮の予備動作の進行率(0〜1). 予備動作中以外は負の値.
+	float GetShoutWindupProgress() const noexcept { return m_ShoutWindupProgress; }
+	void SetShoutWindupProgress(float Progress) noexcept { m_ShoutWindupProgress = Progress; }
 	/**********************************************************
 	* @brief     : 着地攻撃の判定を設定する.
 	* @param[in] : Active        判定の有効状態.
@@ -156,6 +159,7 @@ private:
 
 	CapsuleCollider m_LaserCollider;     // レーザーの攻撃判定.
 	CapsuleCollider m_ShoutCollider;     // 咆哮の押し出し判定.
+	float           m_ShoutWindupProgress; // 咆哮の予備動作の進行率.
 	Transform       m_JumpOnlyTransform; // 着地攻撃の判定位置.
 	CapsuleCollider m_JumpOnlyCollider;  // 着地攻撃の判定.
 	std::array<std::unique_ptr<LegacySnowball>, SnowballCapacity> m_Snowballs; // 飛び道具.

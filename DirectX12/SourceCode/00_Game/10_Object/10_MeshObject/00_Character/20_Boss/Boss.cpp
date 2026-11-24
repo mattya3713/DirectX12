@@ -75,6 +75,7 @@ Boss::Boss(float HPMultiplier)
 	, m_StateMachine                 { this }
 	, m_LaserCollider                { &GetTransform() }
 	, m_ShoutCollider                { &GetTransform() }
+	, m_ShoutWindupProgress          { -1.0f }
 	, m_JumpOnlyTransform            {}
 	, m_JumpOnlyCollider             { &m_JumpOnlyTransform }
 	, m_Snowballs                    {}
@@ -163,6 +164,7 @@ void Boss::SetAttackColliderActive(bool Active) noexcept
 	if (!Active) {
 		m_LaserCollider.SetActive(false);
 		m_ShoutCollider.SetActive(false);
+		SetShoutWindupProgress(-1.0f);
 		m_JumpOnlyCollider.SetActive(false);
 		SetJumpOnlyPresentation(true, {});
 	}

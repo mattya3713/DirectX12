@@ -2377,6 +2377,19 @@ void MainScene::DrawSceneEffects(DirectX12& Dx12)
 				DirectX::XMStoreFloat3(&camera_up, DirectX::XMVector3Normalize(inverse_view.r[1]));
 				m_upParticleSystem->DrawLegacyHitEffects(*m_upSpriteRenderer, camera_right, camera_up);
 				m_upParticleSystem->DrawLegacyDodgeWave(*m_upSpriteRenderer, camera_right, camera_up);
+				// 咆哮の構えでは足元へ収束し、発動後は押し出し範囲が外へ広がる.
+				if (m_upBoss && !m_IsTitlePresentation && !m_IsGameOver && !Dx12.IsRewindActive())
+				{
+					const float progress{ m_upBoss->GetShoutWindupProgress() };
+					if (progress >= 0.0f)
+					{
+						const auto& position = m_upBoss->GetPosition();
+						const float radius{ std::lerp(7.0f, 3.0f, progress) };
+						const float opacity{ std::lerp(0.55f, 0.95f, progress) };
+						m_upParticleSystem->DrawBossGroundRing(*m_upSpriteRenderer,
+							{ position.x, 0.0f, position.z }, radius, { 0.45f, 0.9f, 1.0f, opacity });
+					}
+				}
 				if (m_upBoss && m_upBoss->GetShoutCollider().IsActive())
 				{
 					const CapsuleCollider& shout = m_upBoss->GetShoutCollider();

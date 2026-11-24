@@ -30,6 +30,7 @@ namespace BossState {
 			GetBoss()->SetTransform(transform);
 		}
 		SelectClip();
+		GetBoss()->SetShoutWindupProgress(0.0f);
 	}
 
 	// 再生段階と押し出しの時刻を更新.
@@ -66,6 +67,7 @@ namespace BossState {
 			shout_duration = m_PhaseDuration;
 		}
 		GetBoss()->SetShoutElapsed(shout_elapsed, shout_duration);
+		GetBoss()->SetShoutWindupProgress(m_Phase == 0 ? m_Elapsed / m_PhaseDuration : -1.0f);
 		const float speed = m_Phase == 1 ? 1.0f : 1.5f;
 		GetBoss()->SetCurrentFrame(std::clamp(m_Elapsed * speed, 0.0f, GetBoss()->GetCurrentAnimationDurationSeconds()) * 30.0f);
 	}
@@ -74,6 +76,7 @@ namespace BossState {
 	void Shout::Exit()
 	{
 		GetBoss()->SetShoutElapsed(-1.0f, 1.0f);
+		GetBoss()->SetShoutWindupProgress(-1.0f);
 		GetBoss()->SetAnimPlaybackSpeed(1.0f);
 	}
 	// 現在の段階に応じてクリップと所要時間を設定.

@@ -24,13 +24,13 @@ namespace LegacyBossDecision {
 		float MidWeight;      // 中距離での重み.
 	};
 
-	// 旧BossMoveState.jsonの保存値. 合計は選ぶ時に正規化する.
+	// 旧BossMoveState.jsonを基準に、近距離は回転攻撃の重みを咆哮と跳び掛かりへ分ける.
 	inline constexpr std::array<Choice, 8> Choices{{
 		{ BossState::eID::JumpOnly, 7.586876392364502f, 12.902254104614258f },
-		{ BossState::eID::Shout, 3.719817876815796f, 15.451804161071777f },
+		{ BossState::eID::Shout, 11.719817876815796f, 15.451804161071777f },
 		{ BossState::eID::Attack, 19.128469467163086f, 0.0f },
-		{ BossState::eID::SpinAttack, 61.17408752441406f, 0.0f },
-		{ BossState::eID::JumpAttack, 1.7427361011505127f, 35.06132125854492f },
+		{ BossState::eID::SpinAttack, 41.17408752441406f, 0.0f },
+		{ BossState::eID::JumpAttack, 13.7427361011505127f, 35.06132125854492f },
 		{ BossState::eID::Throwing, 0.0f, 15.803999900817871f },
 		{ BossState::eID::BeamAttack, 2.321005344390869f, 20.780622482299805f },
 		{ BossState::eID::MoveContinue, 4.327000141143799f, 0.0f }
