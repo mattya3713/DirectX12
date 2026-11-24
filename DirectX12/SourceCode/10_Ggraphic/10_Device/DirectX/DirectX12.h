@@ -1,18 +1,24 @@
 ﻿#pragma once
 
-//警告についてのコード分析を無効にする.4005:再定義.
+// 警告C4005(マクロ再定義)のコード分析・警告を抑制する.
 #pragma warning(disable:4005)
 
-//ヘッダ読込.
+// 標準ライブラリ.
 #include <cstdint>
+#include <functional>
+#include <map>
 #include <memory>
+#include <string>
+#include <vector>
+
+// DirectX SDK.
 #include <d3d12.h>
 #include "d3dx12.h" // /IのData\Library\DirectXTex\Commonを参照(worktree等どんなチェックアウトでも解決する形式).
 #include <dxgi1_6.h>
 #include <DirectXMath.h>
+#include <d3dcompiler.h>
 #include "..\\..\\..\\Data\\Library\\DirectXTex\\DirectXTex\\DirectXTex.h"
 
-#include <d3dcompiler.h>
 #include "RenderBatchOrder.h"
 
 //ライブラリ読み込み.
@@ -55,6 +61,16 @@ public:
 	// コマンドアロケータをこの数だけ用意し、フレームごとに使い回すことで、
 	// Present直後に毎回GPU完了を待つ必要をなくす(CPU/GPUのパイプライニング).
 	static constexpr UINT FrameBufferCount = 2;
+
+	// GPUタイムスタンプクエリ(簡易プロファイラ用).
+	static constexpr UINT  MaxGpuTimestamps     = 16;   // 1フレームあたりのタイムスタンプ数(開始/終了の組8個分).
+	static constexpr float GpuTimingPending     = -1.0f;
+	static constexpr float GpuTimingNotRecorded = -2.0f;
+	static constexpr float GpuTimingInvalid     = -3.0f;
+	static constexpr float GpuTimingUnavailable = -4.0f;
+
+	// 1フレームで使えるタイムスタンプの開始・終了の組数.
+	static constexpr UINT GetGpuTimestampPairCapacity() noexcept { return MaxGpuTimestamps / 2u; }
 
 	/**********************************************************************************
 	* @author    : mattya3713.
@@ -131,7 +147,12 @@ public:
 	DirectX12();
 	~DirectX12();
 
-	//DirectX12構築.
+	DirectX12(const DirectX12&)            = delete;
+	DirectX12& operator=(const DirectX12&) = delete;
+	DirectX12(DirectX12&&)                 = delete;
+	DirectX12& operator=(DirectX12&&)      = delete;
+
+	// DirectX12構築.
 	bool Create(HWND hWnd);
 	void Update();
 	void UpdateSceneBuffer();
@@ -241,9 +262,6 @@ public:
 	// 巻き戻り逆再生中か(呼び出し側は通常のシーン描画を止める).
 	bool IsRewindActive() const noexcept;
 
-	// リングバッファ保存・逆再生の実体.
-	std::unique_ptr<class FrameRewind> m_upFrameRewind;
-
 	// スワップチェーン取得.
 	const MyComPtr<IDXGISwapChain4> GetSwapChain();
 
@@ -264,7 +282,12 @@ public:
 	// 並列記録完了後、メインパス後半のコマンドリストへ記録先を切り替える(フレーム中盤で1回呼ぶ).
 	void SwitchToDeferredMainList();
 
-	// Preparedが無ければ通常ロードする.
+	/**********************************************************
+	* @brief     : 指定パスのテクスチャを取得する. Preparedが無ければ通常ロードする.
+	* @param[in] : texpath  テクスチャファイルパス.
+	* @param[in] : Prepared デコード済みCPUデータ(省略時はファイルから読込).
+	* @return    : 取得または作成したテクスチャリソース(失敗時は空).
+	**********************************************************/
 	MyComPtr<ID3D12Resource> GetTextureByPath(const char* texpath, const CpuTextureData* Prepared = nullptr);
 	struct TextureCacheStats
 	{
@@ -280,7 +303,13 @@ public:
 	// GPU完了待ちと旧シーンの破棄後に呼ぶ. 外で所有する画像は残る.
 	void ClearTextureCacheAfterGpuIdle() noexcept;
 
-	// COMMONまたはCOPY_DESTの既定ヒープバッファへ同期アップロードする. ロード時専用.
+	/**********************************************************
+	* @brief     : COMMONまたはCOPY_DESTの既定ヒープバッファへ同期アップロードする. ロード時専用.
+	* @param[in] : DestResource 転送先GPUバッファ.
+	* @param[in] : SrcData      転送元CPUデータ.
+	* @param[in] : Size         転送バイト数.
+	* @param[in] : StateAfter   転送後のリソース状態.
+	**********************************************************/
 	void UploadBufferSync(ID3D12Resource* DestResource, const void* SrcData, UINT64 Size, D3D12_RESOURCE_STATES StateAfter);
 
 	// UploadBufferSync()の複数件まとめ版. 1件ずつ呼ぶと同期GPU往復(コマンドリスト実行+フェンス待機)を
@@ -293,6 +322,12 @@ public:
 	// エディターScene Viewの2パス目記録中は2系統目を返す).
 	ID3D12Resource* GetSceneConstantBuffer() const noexcept { return m_bDrawingEditorPass ? m_pEditorSceneConstBuff[m_FrameIndex].Get() : m_pSceneConstBuff[m_FrameIndex].Get(); }
 	SceneData* GetMappedSceneData() const noexcept { return m_bDrawingEditorPass ? m_pEditorMappedSceneData[m_FrameIndex] : m_pMappedSceneData[m_FrameIndex]; }
+	/**********************************************************
+	* @brief     : 指定フレームスロットのシーン定数バッファを返す.
+	* @param[in] : Index      フレームスロット番号(0〜FrameBufferCount-1).
+	* @param[in] : EditorPass 編集ビュー用を取得する場合はtrue.
+	* @return    : 定数バッファリソース(範囲外ならnullptr).
+	**********************************************************/
 	ID3D12Resource* GetSceneConstantBufferForFrame(UINT Index, bool EditorPass) const noexcept
 	{
 		if (Index >= FrameBufferCount) { return nullptr; }
@@ -361,13 +396,36 @@ public:
 	// 提出済みの描画が終わるまで待つ. 描画スレッドから呼ぶ.
 	void WaitForSubmittedGraphics();
 
-private:// 作っていくんだよねぇ~.
+	// GPUタイムスタンプ計測が利用可能か(初期化成功後はtrue).
+	bool IsGpuProfilingAvailable() const noexcept { return m_pMappedGpuQueries != nullptr && m_GpuTimestampFrequency != 0; }
 
+	// タイムスタンプの記録を積む(コマンドリスト記録中に呼ぶ. IndexInFrameは0〜MaxGpuTimestamps-1).
+	void WriteGpuTimestamp(UINT IndexInFrame);
+
+	// 記録したクエリ結果を読み取りバッファへ解決する(EndDraw内でClose前に呼ぶ).
+	void ResolveGpuQueries();
+
+	/**********************************************************
+	* @brief     : 完了済みフレームのタイムスタンプ差分をミリ秒で取得する.
+	*            : 負値はGpuTiming定数で状態を返す. 0msは有効な計測値.
+	* @param[in] : StartIndexInFrame 開始インデックス(0〜MaxGpuTimestamps-1).
+	* @param[in] : EndIndexInFrame   終了インデックス(0〜MaxGpuTimestamps-1).
+	* @return    : 経過時間(ms)、または状態を示す負値.
+	**********************************************************/
+	float ReadGpuMilliseconds(UINT StartIndexInFrame, UINT EndIndexInFrame) const;
+
+private:
 	// FenceがTargetValueへ到達するまで待つ(BeginDraw/WaitForGPU/UploadBufferSync共通).
 	// INFINITEで待つとGPUデバイスロスト(ドライバクラッシュ/TDR等)時に二度とシグナルされず
 	// 無応答のまま永久ハングするため、タイムアウト付きで待ち、超過時はデバイスロストを疑って
 	// GetDeviceRemovedReason()を確認する. 実際にロストしていればクラッシュダンプを残して終了し、
 	// 単に重いだけ(ロストしていない)なら待ち直す.
+	/**********************************************************
+	* @brief     : FenceがTargetValueへ到達するまで待機する. デバイスロスト時は終了する.
+	* @param[in] : Fence       監視するフェンス.
+	* @param[in] : Event       完了通知用イベントハンドル.
+	* @param[in] : TargetValue 待機する目標フェンス値.
+	**********************************************************/
 	void WaitFenceOrTerminateOnDeviceLoss(ID3D12Fence* Fence, HANDLE Event, UINT64 TargetValue);
 
 	// メインスレッド側のコマンドリスト数(0=前半/1=後半/2=終端PRESENT遷移専用.
@@ -391,12 +449,21 @@ private:// 作っていくんだよねぇ~.
 	// スワップチェーンの作成.
 	void CreateSwapChain(MyComPtr<IDXGISwapChain4>& SwapChain);
 
-	// レンダーターゲットの作成.
+	/**********************************************************
+	* @brief      : レンダーターゲットビューとバックバッファを作成する.
+	* @param[out] : RenderTargetViewHeap 作成先のRTVヒープ.
+	* @param[out] : BackBuffer           作成先のバックバッファ配列.
+	**********************************************************/
 	void CreateRenderTarget(
 		MyComPtr<ID3D12DescriptorHeap>&			RenderTargetViewHeap,
 		std::vector<MyComPtr<ID3D12Resource>>&	BackBuffer);
 
-	// 深度バッファの作成.
+	/**********************************************************
+	* @brief      : 深度バッファとDSV/SRVヒープを作成する.
+	* @param[out] : DepthBuffer  作成先の深度バッファ.
+	* @param[out] : DepthHeap    作成先のDSVヒープ.
+	* @param[out] : DepthSRVHeap 作成先のSRVヒープ.
+	**********************************************************/
 	void CreateDepthDesc(
 		MyComPtr<ID3D12Resource>&		DepthBuffer,
 		MyComPtr<ID3D12DescriptorHeap>&	DepthHeap,
@@ -416,7 +483,7 @@ private:// 作っていくんだよねぇ~.
 	void CreateSceneDesc();
 
 	// フェンスの作成.
-	void CreateFance(MyComPtr<ID3D12Fence>& Fence);
+	void CreateFence(MyComPtr<ID3D12Fence>& Fence);
 
 	/**********************************************************
 	* @brief     : ゲームビューのカラーバッファとビューを作り直す.
@@ -468,8 +535,11 @@ private:
 	// テクスチャロードテーブルの作成.
 	void CreateTextureLoadTable();
 
+	// GPUタイムスタンプクエリ用のヒープと読み取りバッファを作成する.
+	void CreateGpuQueryResources();
 
 private:
+	std::unique_ptr<class FrameRewind> m_upFrameRewind; // 巻き戻り演出用リングバッファ・逆再生の実体.
 	HWND m_hWnd;	// ウィンドウハンドル.
 
 	// DXGI.
@@ -536,35 +606,6 @@ private:
 	MyComPtr<ID3D12Resource>				m_pEditorSceneConstBuff[FrameBufferCount];	// 2系統目のシーン定数バッファ.
 	SceneData*								m_pEditorMappedSceneData[FrameBufferCount];	// ↑のCPU側マップ済みポインタ.
 	bool									m_bDrawingEditorPass;	// 2パス目記録中か(定数バッファ取得先の切替用).
-
-	// GPUタイムスタンプクエリ(簡易プロファイラ用).
-	static constexpr UINT MaxGpuTimestamps = 16; // 1フレームあたりのタイムスタンプ数(開始/終了の組8個分).
-
-public:
-	// 1フレームで使えるタイムスタンプの開始・終了の組数.
-	static constexpr UINT GetGpuTimestampPairCapacity() noexcept { return MaxGpuTimestamps / 2u; }
-
-	// GPUタイムスタンプ計測が利用可能か(初期化成功後はtrue).
-	bool IsGpuProfilingAvailable() const noexcept { return m_pMappedGpuQueries != nullptr && m_GpuTimestampFrequency != 0; }
-
-	static constexpr float GpuTimingPending = -1.0f;
-	static constexpr float GpuTimingNotRecorded = -2.0f;
-	static constexpr float GpuTimingInvalid = -3.0f;
-	static constexpr float GpuTimingUnavailable = -4.0f;
-
-	// タイムスタンプの記録を積む(コマンドリスト記録中に呼ぶ. IndexInFrameは0〜MaxGpuTimestamps-1).
-	void WriteGpuTimestamp(UINT IndexInFrame);
-
-	// 記録したクエリ結果を読み取りバッファへ解決する(EndDraw内でClose前に呼ぶ).
-	void ResolveGpuQueries();
-
-	// 完了済みフレームのタイムスタンプ差分をミリ秒で取得する(開始/終了インデックスを指定).
-	// 負値は上記GpuTiming定数で状態を返す. 0msは有効な計測値.
-	float ReadGpuMilliseconds(UINT StartIndexInFrame, UINT EndIndexInFrame) const;
-
-private:
-	// GPUタイムスタンプクエリ用のヒープと読み取りバッファを作成する.
-	void CreateGpuQueryResources();
 
 	// SetCamera()で設定される現在のカメラ行列.
 	DirectX::XMMATRIX						m_ViewMatrix;

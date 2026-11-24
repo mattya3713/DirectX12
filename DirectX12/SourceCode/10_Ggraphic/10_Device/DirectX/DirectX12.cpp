@@ -967,8 +967,8 @@ bool DirectX12::Create(HWND hWnd)
 		// ビューの設定.
 		CreateSceneDesc();
 
-		// フェンスの表示.
-		CreateFance(
+		// フェンスの作成.
+		CreateFence(
 			m_pFence);
 
 		// GPUタイムスタンプクエリ(簡易プロファイラ用).
@@ -2378,7 +2378,7 @@ void DirectX12::CreateCommandObject(
 		&ComputeQueueDesc,
 		IID_PPV_ARGS(m_cpComputeQueue.ReleaseAndGetAddressOf()));
 
-	CreateFance(m_pComputeFence); // グラフィックス⇔コンピュート間の同期フェンス.
+	CreateFence(m_pComputeFence); // グラフィックス⇔コンピュート間の同期フェンス.
 }
 
 // スワップチェーンの作成.
@@ -2701,7 +2701,7 @@ void DirectX12::CreateSceneDesc()
 }
 
 // フェンスの作成.
-void DirectX12::CreateFance(MyComPtr<ID3D12Fence>& Fence)
+void DirectX12::CreateFence(MyComPtr<ID3D12Fence>& Fence)
 {
 	MyAssert::IsFailed(
 		_T("フェンスの生成"),
