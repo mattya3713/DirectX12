@@ -253,6 +253,13 @@ bool Character::TrySampleBossSwordTraceSegment(const std::string& ClipName, floa
 	CapsuleCollider::SegmentSample sample{};
 	if (!TrySampleUnblendedBoneWorldSegment(ClipName, "boss_Hand_R", Seconds, OwnerPose,
 		BOSS_SWORD_START, BOSS_SWORD_END, sample.Start, sample.End)) { return false; }
+	if (ClipName == "boss_attack1")
+	{
+		DirectX::XMFLOAT3 unused{};
+		if (!TrySampleUnblendedBoneWorldSegment(ClipName, "boss_Hand_R", Seconds, OwnerPose,
+			BOSS_PARRY_BLADE_POINT, BOSS_PARRY_BLADE_POINT, sample.ParryBladePoint, unused)) { return false; }
+		sample.BossAttack1ClipSeconds = Seconds;
+	}
 	sample.Radius = BOSS_SWORD_RADIUS * (std::max)({ std::fabs(OwnerPose.Scale.x), std::fabs(OwnerPose.Scale.y), std::fabs(OwnerPose.Scale.z) });
 	if (!std::isfinite(sample.Radius) || sample.Radius <= 0.0f) { return false; }
 	sample.FrameFraction = FrameFraction;
@@ -338,7 +345,7 @@ void Character::UpdateWeaponColliders()
 			{
 				corrected[index]=samples[index];
 				const float t=corrected[index].FrameFraction;
-				for (DirectX::XMFLOAT3* p_point : {&corrected[index].Start,&corrected[index].End})
+				for (DirectX::XMFLOAT3* p_point : {&corrected[index].Start, &corrected[index].End, &corrected[index].ParryBladePoint})
 				{
 					p_point->x+=shift.x*t; p_point->y+=shift.y*t; p_point->z+=shift.z*t;
 				}

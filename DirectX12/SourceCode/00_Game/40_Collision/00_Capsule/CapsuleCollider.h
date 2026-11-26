@@ -42,6 +42,8 @@ public:
 		float FrameFraction = 1.0f;               // フレーム内の位置(0〜1).
 		std::uint32_t SourceActivationId = 0;     // 元の攻撃判定の有効化ID.
 		bool SweepSphereFromPrevious = false;     // 前の地点から球を連続移動させるか.
+		float BossAttack1ClipSeconds = -1.0f;     // 通常斬撃のクリップ時刻(対象外は負).
+		DirectX::XMFLOAT3 ParryBladePoint {};     // 刀身の実測表面を追う点.
 	};
 
 public:

@@ -36,6 +36,14 @@ namespace CollisionMath {
 	CollisionInfo TestCapsuleVsCapsule(const CapsuleCollider& A, const CapsuleCollider& B);
 
 	/**********************************************************
+	* @brief     : 通常斬撃とプレイヤーの身体が最初に触れた時刻を求める.
+	* @param[in] : Weapon ボスの刀の軌跡.
+	* @param[in] : Body   プレイヤーの被弾カプセル.
+	* @return    : CollisionInfo 同じフレーム内の接触結果.
+	**********************************************************/
+	CollisionInfo TestBossAttack1BodyContact(const CapsuleCollider& Weapon, const CapsuleCollider& Body) noexcept;
+
+	/**********************************************************
 	* @brief     : カプセルと球の衝突を判定する.
 	* @param[in] : Capsule 判定するカプセル.
 	* @param[in] : Sphere  判定相手の球.

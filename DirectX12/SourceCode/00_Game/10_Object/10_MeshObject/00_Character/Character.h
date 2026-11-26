@@ -27,9 +27,12 @@ public:
 	// ボスの刀身の根元・先端(右手ボーン座標).
 	static constexpr DirectX::XMFLOAT3 BOSS_SWORD_START{ 0.0246137f, 0.0529482f, 0.3379918f };
 	static constexpr DirectX::XMFLOAT3 BOSS_SWORD_END{ 0.3911167f, 0.0574868f, -1.5737964f };
+	// 接触プレビューの刀身表面を手首座標へ戻した点.
+	static constexpr DirectX::XMFLOAT3 BOSS_PARRY_BLADE_POINT{ 0.401321f, 0.057572f, -0.399250f };
 
 public:
 	Character();
+	const CapsuleCollider& GetPrimaryAttackCollider() const noexcept { return m_AttackCollider; }
 	virtual ~Character();
 
 	Character(const Character&)            = delete;

@@ -59,9 +59,9 @@ public:
 	MmdlActor& operator=(MmdlActor&&)      = delete;
 
 	void Update();
-#if _DEBUG
 	using PreviewPoseModifier = void (*)(void*, const XSkeleton::SkeletalData&,
 		std::vector<DirectX::XMMATRIX>&, std::vector<DirectX::XMMATRIX>&);
+#if _DEBUG
 	// プレビューの姿勢補正を設定する(クリップ評価後、GPU転送前).
 	void SetPreviewPoseModifier(PreviewPoseModifier Modifier, void* pContext) noexcept
 	{
@@ -96,6 +96,29 @@ public:
 	// NOTE: 描画後にTransformを戻してはいけない. TransformCBは永続マップされており、
 	//       書き込みは即GPUから参照される(戻すと次フレームの描画に一瞬前フレームの行列が残る).
 	void SetWorldMatrix(const DirectX::XMMATRIX& World) noexcept;
+
+	/**********************************************************
+	* @brief     : 刀身上の点が指定位置へ届くか調べる.
+	* @param[in] : Hand      右手ボーン名.
+	* @param[in] : BladePoint 刀身上の点(手首座標).
+	* @param[in] : Contact   目標位置(ワールド座標).
+	* @param[in] : MaxTravel 手首の最大補正距離.
+	* @return    : bool 元の腕長と可動量で届くならtrue.
+	**********************************************************/
+	bool CanAimSwordAt(const std::string& Hand, const DirectX::XMFLOAT3& BladePoint,
+		const DirectX::XMFLOAT3& Contact, float MaxTravel) const noexcept;
+	/**********************************************************
+	* @brief     : 現在フレームの刀身を腕IKで目標位置へ運ぶ.
+	* @param[in] : Hand       右手ボーン名.
+	* @param[in] : BladePoint 刀身上の点(手首座標).
+	* @param[in] : Contact    目標位置(ワールド座標).
+	* @param[in] : YawRadians 刀身を横へ回す角度(ラジアン).
+	**********************************************************/
+	void AimSwordAt(const std::string& Hand, const DirectX::XMFLOAT3& BladePoint,
+		const DirectX::XMFLOAT3& Contact, float YawRadians);
+
+	// 現在時刻のクリップ姿勢を再評価する.
+	void RefreshBonePose();
 
 	// 不透明度の設定.
 	float GetOpacity() const noexcept { return m_Opacity; }
@@ -307,7 +330,7 @@ private:
 	void UpdateAfterimages() noexcept;
 
 	// FinalMatrixを全ボーン分、指定フレームスロットのBone Bufferへ書き込む.
-	void UpdateBoneMatrices(UINT FrameSlot);
+	void UpdateBoneMatrices(UINT FrameSlot, PreviewPoseModifier Modifier = nullptr, void* pContext = nullptr);
 	void InitializeMotionMatching();
 	void UpdateMotionMatching();
 

@@ -3,6 +3,9 @@
 #include <filesystem>
 
 #include <cmath>
+#if _DEBUG
+#include <cstdio>
+#endif
 
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/00_Idle/Idle.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/10_Move/Move.h"
@@ -86,6 +89,8 @@ Boss::Boss(float HPMultiplier)
 	, m_IsJustDodgeAttackCancelled   { false }
 	, m_JustDodgeCancelledState      { BossState::eID::None }
 	, m_PendingStaggerKnockBack      { 0.0f, 0.0f, 0.0f }
+	, m_SwordParryImpact             {}
+	, m_SwordParryElapsed            { 0.0f }
 {
 	// Enemy()が登録したOnDeathはEnemy自身の(Bossからは使わない)StateMachine<Enemy>を
 	// 動かすものなので、Boss専用StateMachineを動かすものに差し替える.
@@ -370,6 +375,10 @@ void Boss::UpdateCombatAndPose(bool IsSlowing, float SavedYaw)
 	m_AttackCollider.SetTargetMask(m_CurrentStateID == BossState::eID::SpinAttack ? LegacyBossSpin::Targets :
 		eCollisionGroup::PlayerDamage | eCollisionGroup::PlayerParry);
 	Character::Update(); // Enemy::Update()は使わない(Enemy側の未使用StateMachineを動かさない).
+	if (m_SwordParryImpact) {
+		m_SwordParryElapsed += GameTime::GetUnscaledDeltaTime();
+		ApplySwordParryPose();
+	}
 	UpdateDamageColliderPose();
 
 	// 死亡時ラグドールの物理ステップ(Active中のみ進行する).
@@ -517,8 +526,11 @@ bool Boss::ActivateDeathRagdoll()
 	return m_Ragdoll.Activate(pose);
 }
 
-void Boss::EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration, bool IsProjectile)
+void Boss::EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration,
+	bool IsProjectile, const SwordParryImpact* pImpact)
 {
+	m_SwordParryImpact = pImpact ? std::optional{ *pImpact } : std::nullopt;
+	m_SwordParryElapsed = 0.0f;
 	m_PendingStaggerKnockBack = { 0.0f, 0.0f, 0.0f }; // 前回硬直の未消費な吹き飛び要求を持ち越さない.
 
 	const bool delayed_reaction = IsProjectile || m_CurrentStateID == BossState::eID::JumpAttack;
@@ -526,7 +538,7 @@ void Boss::EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float Tar
 	float pause_seconds = 0.0f;
 	if (m_CurrentStateID == BossState::eID::Attack) {
 		p_pause_clip = "boss_attack1";
-		pause_seconds = 2.360f;
+		pause_seconds = pImpact ? pImpact->BossClipSeconds : 2.360f;
 	}
 	else if (m_CurrentStateID == BossState::eID::JumpAttack) {
 		p_pause_clip = "boss_jump_attack2";
@@ -539,10 +551,46 @@ void Boss::EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float Tar
 	m_StateMachine.ChangeState(std::make_shared<BossState::ParryReaction>(this, TargetPosition, TargetYawDeg, Duration,
 		delayed_reaction, p_pause_clip, pause_seconds));
 	m_CurrentStateID = BossState::eID::ParryReaction;
+	if (pImpact) { ClearAnimationCrossFade(); ApplySwordParryPose(); }
 	if (m_Health.IsAlive()) {
 		// 旧Bossの最大HP比を使う.
 		m_Health.ApplyDamage(m_Health.GetMaxHP() * (250.0f / 20000.0f));
 	}
+}
+
+
+// 接触の姿勢を再生し、接点から外側へ右手で刀を押し出す.
+void Boss::ApplySwordParryPose()
+{
+	if (!m_SwordParryImpact) { return; }
+	const auto& impact{ *m_SwordParryImpact };
+	if (m_CurrentStateID != BossState::eID::ParryReaction ||
+		std::abs(GetCurrentAnimationSeconds() - impact.BossClipSeconds) > 0.0001f)
+	{
+		m_SwordParryImpact.reset();
+		return;
+	}
+	auto* p_actor{ GetMmdlActor() };
+	if (!p_actor) { return; }
+	constexpr float DEFLECT_RISE{ 0.075f };
+	constexpr float DEFLECT_DISTANCE{ 0.42f };
+	constexpr float DEFLECT_ANGLE{ DirectX::XM_PI * 26.0f / 180.0f };
+	const float t{ std::clamp(m_SwordParryElapsed / DEFLECT_RISE, 0.0f, 1.0f) };
+	const float weight{ t * t * (3.0f - 2.0f * t) };
+	const DirectX::XMFLOAT3 point{ impact.Point.x + impact.Side.x * DEFLECT_DISTANCE * weight,
+		impact.Point.y + 0.075f * weight, impact.Point.z + impact.Side.z * DEFLECT_DISTANCE * weight };
+	p_actor->AimSwordAt("boss_Hand_R", BOSS_PARRY_BLADE_POINT, point, DEFLECT_ANGLE * weight);
+#if _DEBUG
+	if (::GetEnvironmentVariableW(L"SENZAN_QA_RUN_ID", nullptr, 0) > 0)
+	{
+		DirectX::XMFLOAT3 edge{};
+		if (TryGetBoneWorldPoint("boss_Hand_R", BOSS_PARRY_BLADE_POINT, edge))
+		{
+			std::fprintf(stdout, "sword_parry_boss,%u,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f\n",
+				impact.AttackId, m_SwordParryElapsed, edge.x, edge.y, edge.z, point.x, point.y, point.z);
+		}
+	}
+#endif
 }
 
 #if _DEBUG

@@ -720,6 +720,11 @@ void MainScene::Update()
 		else { m_upBoss->MeshObject::Update(); }
 	}
 
+	// 両方の姿勢が更新された後、汎用当たり判定より先に刀と身体の接触順を確定する.
+	if (are_models_ready && !is_paused && !m_IsGameOver && !m_IsTitlePresentation && m_upPlayer && m_upBoss) {
+		m_upPlayer->ResolveBossSwordParry(*m_upBoss);
+	}
+
 	// 雑魚敵AI更新(Playerをターゲットとして毎フレーム渡す).
 	if (are_models_ready && !is_paused && !m_IsGameOver && !m_pEnemies.empty()) {
 		const DirectX::XMFLOAT3 player_pos = m_upPlayer ? m_upPlayer->GetPosition() : DirectX::XMFLOAT3{ 0.0f, 0.0f, 0.0f };

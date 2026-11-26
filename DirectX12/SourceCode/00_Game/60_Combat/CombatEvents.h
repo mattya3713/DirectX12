@@ -1,6 +1,9 @@
 ﻿#pragma once
 
 #include <DirectXMath.h>
+#include <optional>
+
+#include "00_Game/60_Combat/SwordParryImpact.h"
 
 class Character;
 
@@ -62,4 +65,5 @@ struct PlayerDamagedEvent final
 **********************************************************************************/
 struct ParrySuccessEvent final
 {
+	std::optional<SwordParryImpact> SwordContact;
 };

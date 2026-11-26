@@ -9,9 +9,10 @@ BossCombatView::BossCombatView(Boss& Boss) noexcept
 }
 
 // パリィ成立時のリアクションへ移る.
-void BossCombatView::EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration, bool IsProjectile) const
+void BossCombatView::EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration,
+	bool IsProjectile, const SwordParryImpact* pImpact) const
 {
-	m_pBoss->EnterParryReaction(TargetPosition, TargetYawDeg, Duration, IsProjectile);
+	m_pBoss->EnterParryReaction(TargetPosition, TargetYawDeg, Duration, IsProjectile, pImpact);
 }
 
 // 位置の取得.

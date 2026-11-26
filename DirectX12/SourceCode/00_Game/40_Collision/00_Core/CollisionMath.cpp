@@ -1,4 +1,5 @@
 ﻿#include "CollisionMath.h"
+#include "00_Game/60_Combat/SwordParrySweep.h"
 
 #include <algorithm>
 #include <array>
@@ -157,6 +158,15 @@ CollisionInfo TestSampledCapsule(const CapsuleCollider& Weapon, const ColliderBa
 	Transform weapon_owner{}, receiver_owner{};
 	CapsuleCollider weapon{&weapon_owner}, receiver{&receiver_owner};
 	const auto samples = Weapon.GetSampledTrace();
+	if (!samples.empty() && samples.front().BossAttack1ClipSeconds >= 0.0f)
+	{
+		// この斬撃だけは旧構えカプセルとの接触でパリィを成立させない.
+		if (Receiver.GetMyMask() == eCollisionGroup::PlayerParry) { return {}; }
+		if (p_receiver && p_receiver->IsVertical() && Receiver.GetMyMask() == eCollisionGroup::PlayerDamage)
+		{
+			return CollisionMath::TestBossAttack1BodyContact(Weapon, *p_receiver);
+		}
+	}
 	for (std::size_t index = 0; index < samples.size(); ++index)
 	{
 		const CapsuleCollider::SegmentSample& sample = samples[index];
@@ -383,6 +393,57 @@ namespace CollisionMath {
 CollisionInfo TestSampledCapsuleActivation(const CapsuleCollider& Weapon, const ColliderBase& Receiver, std::uint32_t ActivationId)
 {
 	return TestSampledCapsule(Weapon, Receiver, ActivationId);
+}
+
+
+// 通常斬撃のサンプルと身体の時間をそろえ、別の状態へ移る瞬間をまたいで補間しない.
+CollisionInfo TestBossAttack1BodyContact(const CapsuleCollider& Weapon, const CapsuleCollider& Body) noexcept
+{
+	if (!Weapon.IsSampledTracePending() || !Body.IsActive() || !Body.IsVertical()) { return {}; }
+	const auto samples{ Weapon.GetSampledTrace() };
+	const auto blade = [](const CapsuleCollider::SegmentSample& Value) {
+		return SwordParrySweep::Sample{ Value.Start, Value.End, Value.Radius, Value.FrameFraction };
+	};
+	const auto body_pose = [](const CapsuleCollider::Pose& Pose, float Fraction) {
+		const float half{ (std::max)(0.0f, Pose.Height * 0.5f - Pose.Radius) };
+		return SwordParrySweep::Sample{ { Pose.Center.x, Pose.Center.y - half, Pose.Center.z },
+			{ Pose.Center.x, Pose.Center.y + half, Pose.Center.z }, Pose.Radius, Fraction };
+	};
+	const bool can_sweep{ Body.CanReceiveSweep() };
+	for (std::size_t i{}; i < samples.size(); ++i)
+	{
+		const auto& first{ samples[i] };
+		const auto& last{ samples[(std::min)(i + 1, samples.size() - 1)] };
+		if (first.BossAttack1ClipSeconds < 0.0f || last.BossAttack1ClipSeconds < 0.0f) { continue; }
+		const auto a{ blade(first) }, b{ blade(last) };
+		if (!can_sweep && b.Fraction < 1.0f) { continue; }
+		const auto start{ can_sweep ? a : b };
+		const auto search = [&](float Begin, float End, const CapsuleCollider::Pose& EndPose) {
+			const SwordParrySweep::Sample attacks[]{ SwordParrySweep::At(start, b, Begin), SwordParrySweep::At(start, b, End) };
+			const SwordParrySweep::Sample bodies[]{ body_pose(Body.GetMotionPose(Begin), Begin), body_pose(EndPose, End) };
+			return SwordParrySweep::FirstContact(attacks, bodies);
+		};
+		SwordParrySweep::Contact contact{};
+		const float discontinuity{ Body.GetMotionBreakFraction() };
+		if (Body.IsMotionBreakSet() && start.Fraction < discontinuity && discontinuity <= b.Fraction)
+		{
+			contact = search(start.Fraction, discontinuity, Body.GetBeforeMotionBreak());
+			if (!contact.Hit) { contact = search(discontinuity, b.Fraction, Body.GetMotionPose(b.Fraction)); }
+		}
+		else { contact = search(start.Fraction, b.Fraction, Body.GetMotionPose(b.Fraction)); }
+		if (!contact.Hit) { continue; }
+		CollisionInfo result{};
+		result.IsHit = true;
+		result.SelfCollider = &Weapon;
+		result.OtherCollider = &Body;
+		result.SelfActivationId = Weapon.GetActivationId();
+		result.FrameFraction = contact.Upper;
+		result.FrameFractionLower = contact.Lower;
+		result.ContactPoint = contact.Point;
+		result.Normal = contact.Normal;
+		return result;
+	}
+	return {};
 }
 
 // カプセル同士の衝突を判定する.

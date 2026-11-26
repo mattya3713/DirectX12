@@ -1,5 +1,7 @@
 ﻿#include "MMdlActor.h"
 
+#include "SwordArmPose.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cfloat>
@@ -3276,7 +3278,7 @@ void MmdlActor::UpdateAfterimages() noexcept
 	}
 }
 
-void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
+void MmdlActor::UpdateBoneMatrices(UINT FrameSlot, PreviewPoseModifier Modifier, void* pContext)
 {
 	if (!m_pMappedBoneTransforms[FrameSlot] || m_Skeleton.Bones.empty()) { return; }
 
@@ -3840,8 +3842,9 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 	}
 	else { ApplyUnplantedStopCompare(m_LastLocalTransforms, world_transforms); }
 	ApplyIdleFootPlant(m_LastLocalTransforms, world_transforms);
+	if (Modifier) { Modifier(pContext, m_Skeleton, m_LastLocalTransforms, world_transforms); }
 #if _DEBUG
-	if (m_PreviewPoseModifier) {
+	else if (m_PreviewPoseModifier) {
 		m_PreviewPoseModifier(m_pPreviewPoseContext, m_Skeleton, m_LastLocalTransforms, world_transforms);
 	}
 	// GPUへ送る前の最終姿勢. 補正後のモデル空間行列をそのまま残す.
@@ -4472,6 +4475,66 @@ const DirectX::XMFLOAT4X4* MmdlActor::FindBoneModelTransform(std::string_view Bo
 		if (m_Skeleton.Bones[i].Name == BoneName) { return &m_BoneModelTransforms[i]; }
 	}
 	return nullptr;
+}
+
+
+// 姿勢の向きを保ったまま、刀身の指定点を候補位置まで運べるか.
+bool MmdlActor::CanAimSwordAt(const std::string& Hand, const DirectX::XMFLOAT3& BladePoint,
+	const DirectX::XMFLOAT3& Contact, float MaxTravel) const noexcept
+{
+	const int wrist{ m_Skeleton.FindBoneIndex(Hand) };
+	if (wrist < 0 || m_BoneModelTransforms.size() != m_Skeleton.Bones.size()) { return false; }
+	const int elbow{ m_Skeleton.Bones[wrist].ParentIndex };
+	const int upper{ elbow >= 0 ? m_Skeleton.Bones[elbow].ParentIndex : -1 };
+	if (upper < 0) { return false; }
+	const auto hand{ DirectX::XMLoadFloat4x4(&m_BoneModelTransforms[wrist]) };
+	const auto current{ DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&BladePoint), hand) };
+	const auto target{ DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&Contact),
+		DirectX::XMMatrixInverse(nullptr, m_WorldMatrix)) };
+	const auto change{ DirectX::XMVectorSubtract(target, current) };
+	const auto goal{ DirectX::XMVectorAdd(hand.r[3], change) };
+	const auto shoulder_pos{ DirectX::XMLoadFloat4x4(&m_BoneModelTransforms[upper]).r[3] };
+	const auto elbow_pos{ DirectX::XMLoadFloat4x4(&m_BoneModelTransforms[elbow]).r[3] };
+	const float a{ SwordArmPose::Length(DirectX::XMVectorSubtract(elbow_pos, shoulder_pos)) };
+	const float b{ SwordArmPose::Length(DirectX::XMVectorSubtract(hand.r[3], elbow_pos)) };
+	const float reach{ SwordArmPose::Length(DirectX::XMVectorSubtract(goal, shoulder_pos)) };
+	const float travel{ SwordArmPose::Length(DirectX::XMVector3TransformNormal(change, m_WorldMatrix)) };
+	constexpr float EXTENSION_MARGIN{ 0.005f };
+	return travel <= MaxTravel && reach > std::abs(a - b) + EXTENSION_MARGIN && reach < a + b - EXTENSION_MARGIN;
+}
+
+// クリップを進めず、今描くフレームの腕と刀身だけを更新する.
+void MmdlActor::AimSwordAt(const std::string& Hand, const DirectX::XMFLOAT3& BladePoint,
+	const DirectX::XMFLOAT3& Contact, float YawRadians)
+{
+	struct Request final
+	{
+		const std::string& Hand;
+		const DirectX::XMFLOAT3& LocalPoint;
+		DirectX::XMVECTOR Target;
+		float Yaw;
+	};
+	Request request{ Hand, BladePoint, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&Contact),
+		DirectX::XMMatrixInverse(nullptr, m_WorldMatrix)), YawRadians };
+	const auto solve = [](void* pContext, const XSkeleton::SkeletalData& Skeleton,
+		std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds) {
+		const auto& data{ *static_cast<const Request*>(pContext) };
+		const SwordArmPose::Pose pose{ Skeleton, Locals, Worlds };
+		const auto arm{ SwordArmPose::FindArm(pose, data.Hand) };
+		if (!arm.IsValid()) { return; }
+		auto target{ Worlds[arm.Wrist] * DirectX::XMMatrixRotationY(data.Yaw) };
+		const auto point{ DirectX::XMVector3TransformNormal(DirectX::XMLoadFloat3(&data.LocalPoint), target) };
+		target.r[3] = DirectX::XMVectorSetW(DirectX::XMVectorSubtract(data.Target, point), 1.0f);
+		SwordArmPose::SolveArm(pose, arm, target);
+	};
+	const UINT slot{ m_Dx12.GetCurrentBackBufferIndex() % FRAME_BUFFER_COUNT };
+	UpdateBoneMatrices(slot, solve, &request);
+}
+
+// 現在時刻のクリップ姿勢を再評価する.
+void MmdlActor::RefreshBonePose()
+{
+	UpdateBoneMatrices(m_Dx12.GetCurrentBackBufferIndex() % FRAME_BUFFER_COUNT);
 }
 
 // ボーン上の点をモデル座標へ変換する.

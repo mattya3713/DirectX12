@@ -139,6 +139,12 @@ public: // Getter・Setter.
 	// パリィ判定コライダーの有効/無効(PlayerState::Parryが構え中だけ有効化する).
 	void SetParryColliderActive(bool IsActive) noexcept { m_ParryCollider.SetActive(IsActive); }
 
+	// 刀によるパリィの受付終端(フレーム内の時刻、非受付は負).
+	void SetSwordParryEnd(float Fraction) noexcept { m_SwordParryEnd = Fraction; }
+	float GetSwordParryContactSeconds() const noexcept { return m_SwordParryContactSeconds; }
+	void ClearSwordParryContact() noexcept { m_SwordParryContactSeconds = -1.0f; }
+	void ResolveBossSwordParry(const class Boss& Attacker);
+
 	// パリィ判定の結果(PlayerState::Parryが毎フレーム確認する. EnemyAttackを検出したら成立とみなす).
 	const std::vector<CollisionInfo>& GetParryCollisionEvents() const noexcept { return m_ParryCollider.GetCollisionEvents(); }
 
@@ -205,6 +211,13 @@ private:
 private:
 	StateMachine<Player> m_StateMachine;  // ステートの保持・更新.
 	CapsuleCollider m_ParryCollider;      // パリィ判定専用.
+	DirectX::XMFLOAT3 m_PreviousParryBlade; // 更新前の右刀の表面点.
+	float m_PreviousParryClip;             // 更新前の構え時刻.
+	float m_SwordParryEnd;                 // この更新内の受付終端.
+	float m_SwordParryContactSeconds;      // 成立した構え時刻.
+	DirectX::XMFLOAT3 m_SwordParryOffset;   // 接触時に右刀を動かした量.
+	float m_SwordParryReleaseElapsed;      // 接触補正を戻すまでの経過時間.
+	bool m_HasPreviousParryBlade;          // 更新開始前から構えていたか.
 
 	DirectX::XMFLOAT3 m_MoveVec;          // 現フレームの移動ベクトル.
 	DirectX::XMFLOAT3 m_KnockBackVelocity; // ノックバック初速.

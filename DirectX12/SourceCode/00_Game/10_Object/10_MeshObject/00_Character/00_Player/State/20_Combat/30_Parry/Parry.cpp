@@ -96,6 +96,8 @@ void Parry::Enter()
 	GetPlayer()->SetMoveVec({}, PlayerAccess::MovementKey{});
 	// 構え中も被弾する. 成立した攻撃だけダメージを無視.
 	GetPlayer()->SetParryColliderActive(true);
+	GetPlayer()->SetSwordParryEnd(1.0f);
+	GetPlayer()->ClearSwordParryContact();
 
 	// 元モーションを手動再生し、構えの先頭から始める.
 	ApplyNamedClip("player_parry");
@@ -168,7 +170,10 @@ void Parry::Update()
 		}
 
 		m_ReactionElapsedTime += delta_time;
-		const float animation_time = PARRY_HOLD_SECONDS + PARRY_SUCCESS_SPEED *
+		const float contact_time{ GetPlayer()->GetSwordParryContactSeconds() };
+		const float cut_in{ contact_time >= 0.0f ? std::lerp(contact_time, PARRY_HOLD_SECONDS,
+			std::clamp(m_ReactionElapsedTime / 0.12f, 0.0f, 1.0f)) : PARRY_HOLD_SECONDS };
+		const float animation_time = cut_in + PARRY_SUCCESS_SPEED *
 			(std::min)(m_ReactionElapsedTime, PARRY_SUCCESS_SECONDS);
 		GetPlayer()->SetCurrentFrame((std::min)(animation_time, m_ClipDuration) * 30.0f);
 
@@ -202,7 +207,11 @@ void Parry::Update()
 		return;
 	}
 
-	// 受付時間を過ぎたら構えを解除.
+	// 受付終了をまたぐ更新は、その時刻までだけ刀を受け付ける.
+	const float wait{ CombatTuning::Get().ParryMaxWaitTime };
+	if (delta_time > 0.0f && m_ElapsedTime < wait) {
+		GetPlayer()->SetSwordParryEnd(std::clamp((wait - m_ElapsedTime) / delta_time, 0.0f, 1.0f));
+	}
 	m_ElapsedTime += delta_time;
 	GetPlayer()->SetCurrentFrame((std::min)(m_ElapsedTime, PARRY_HOLD_SECONDS) * 30.0f);
 	if (m_ElapsedTime >= CombatTuning::Get().ParryMaxWaitTime)
@@ -217,6 +226,8 @@ void Parry::Update()
 void Parry::Exit()
 {
 	GetPlayer()->SetParryColliderActive(false);
+	GetPlayer()->SetSwordParryEnd(-1.0f);
+	GetPlayer()->ClearSwordParryContact();
 
 	// 途中で抜けても、次の構えへ切り返しを持ち越さない.
 	GetPlayer()->ClearParryReactionTarget();

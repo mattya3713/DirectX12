@@ -175,6 +175,12 @@ void CombatCoordinator::OnParrySuccess()
 	BeginParryReaction(false);
 }
 
+// 実測した刀の接触から演出を開始.
+void CombatCoordinator::OnSwordParrySuccess(const SwordParryImpact& Impact)
+{
+	BeginParryReaction(false, &Impact);
+}
+
 // 飛び道具のパリィ成立時の演出を開始.
 void CombatCoordinator::OnProjectileParrySuccess()
 {
@@ -182,11 +188,11 @@ void CombatCoordinator::OnProjectileParrySuccess()
 }
 
 // パリィ成立時の反応を設定.
-void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition)
+void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition, const SwordParryImpact* pImpact)
 {
 	// パリィ成功SEイベント(EventBus経由. 成立そのものの通知のためView未接続でも発火させる).
 	if (EventBus* p_event_bus = ServiceLocator::Get<EventBus>()) {
-		p_event_bus->Publish(ParrySuccessEvent{});
+		p_event_bus->Publish(ParrySuccessEvent{ pImpact ? std::optional{ *pImpact } : std::nullopt });
 	}
 
 	if (!m_PlayerView || !m_BossView) { return; }
@@ -210,10 +216,11 @@ void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition)
 	const float nz = (distance > 0.0001f) ? dz / distance : 1.0f;
 
 	// Bossとの間合いを合わせる(飛び道具の場合は位置を維持).
+	const bool stay_in_place{ PreservePlayerPosition || pImpact != nullptr };
 	const DirectX::XMFLOAT3 player_target_pos = {
-		PreservePlayerPosition ? player_pos.x : boss_pos.x + nx * PARRY_REACTION_DISTANCE,
+		stay_in_place ? player_pos.x : boss_pos.x + nx * PARRY_REACTION_DISTANCE,
 		player_pos.y,
-		PreservePlayerPosition ? player_pos.z : boss_pos.z + nz * PARRY_REACTION_DISTANCE
+		stay_in_place ? player_pos.z : boss_pos.z + nz * PARRY_REACTION_DISTANCE
 	};
 
 	// atan2f(x, z): 0度 = +Z軸方向(前方)を正面とする(AngleToTargetDeg系と同じ規約).
@@ -223,7 +230,7 @@ void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition)
 	// Playerの位置合わせ後もBossの硬直を残す.
 	const float boss_stagger_duration = PARRY_REACTION_DURATION + CombatTuning::Get().ParryStaggerExtraDuration;
 
-	m_BossView->EnterParryReaction(boss_pos, boss_to_player_yaw_deg, boss_stagger_duration, PreservePlayerPosition);
+	m_BossView->EnterParryReaction(boss_pos, boss_to_player_yaw_deg, boss_stagger_duration, PreservePlayerPosition, pImpact);
 	m_PlayerView->EnterParryReaction(player_target_pos, player_to_boss_yaw_deg, PARRY_REACTION_DURATION);
 
 	// 元の画角を保ち、両者が入る低いカメラへ切り替える.

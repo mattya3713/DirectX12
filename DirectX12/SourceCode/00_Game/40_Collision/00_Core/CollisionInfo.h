@@ -26,4 +26,6 @@ struct CollisionInfo
 	const ColliderBase* OtherCollider = nullptr; // 相手のコライダー.
 
 	std::uint32_t SelfActivationId = 0; // 自分の有効化ID.
+	float FrameFraction = 1.0f; // フレーム内で最初に接触した時刻.
+	float FrameFractionLower = 1.0f; // 接触を絞り込んだ区間の始点.
 };

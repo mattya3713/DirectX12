@@ -1,6 +1,16 @@
 ﻿#include "Player.h"
 
+#include <array>
+
+#include "00_Game/40_Collision/00_Core/CollisionMath.h"
+#include "00_Game/60_Combat/CombatCoordinator.h"
+#include "00_Game/60_Combat/SwordParryImpact.h"
+#include "00_Game/60_Combat/SwordParrySweep.h"
+
 #include <cmath>
+#if _DEBUG
+#include <cstdio>
+#endif
 #include <random>
 
 #include <Windows.h>
@@ -43,6 +53,8 @@ namespace {
 }
 
 namespace {
+	const std::string PARRY_HAND{ "player_Hand_R" };
+	constexpr DirectX::XMFLOAT3 PARRY_BLADE_POINT{ 0.175938f, -0.004521f, -0.383744f }; // 試作で測った右刀の表面.
 	constexpr float KNOCKBACK_HORIZONTAL_SPEED_PER_SCALE = 40.0f / 3.0f; // 旧版の水平初速をモデル倍率1に換算.
 	constexpr float KNOCKBACK_VERTICAL_SPEED_PER_SCALE   = 6.0f / 3.0f;  // 旧版の上向き初速をモデル倍率1に換算.
 
@@ -87,6 +99,13 @@ const std::string* Player::GetDebugAnimationClip() const noexcept
 Player::Player()
 	: m_StateMachine                  { this }
 	, m_ParryCollider                 { &GetTransform() }
+	, m_PreviousParryBlade            {}
+	, m_PreviousParryClip             { 0.0f }
+	, m_SwordParryEnd                 { -1.0f }
+	, m_SwordParryContactSeconds      { -1.0f }
+	, m_SwordParryOffset              {}
+	, m_SwordParryReleaseElapsed      { 0.0f }
+	, m_HasPreviousParryBlade         { false }
 	, m_MoveVec                       { 0.0f, 0.0f, 0.0f }
 	, m_KnockBackVelocity             { 0.0f, 0.0f, 0.0f }
 	, m_RunMoveSpeed                  { 8.0f }
@@ -289,6 +308,10 @@ bool Player::TryGetAfterimageDebugSample(size_t Slot, unsigned int& Serial, Dire
 // 更新.
 void Player::Update()
 {
+	m_HasPreviousParryBlade = m_CurrentStateID == PlayerState::eID::Parry && m_ParryCollider.IsActive() &&
+		TryGetBoneWorldPoint(PARRY_HAND, PARRY_BLADE_POINT, m_PreviousParryBlade);
+	m_PreviousParryClip = m_HasPreviousParryBlade ? GetCurrentAnimationSeconds() : 0.0f;
+	m_SwordParryEnd = -1.0f;
 	if (m_IsDodgeYawCompare) { UpdateDodgeYawCompare(); }
 
 	m_StateMachine.Update();
@@ -307,6 +330,22 @@ void Player::Update()
 	SetAttackProfile(normal_attack || m_CurrentStateID == PlayerState::eID::SpecialMove ?
 		AttackProfile::PlayerSwords : AttackProfile::Default);
 	Character::Update();
+	// 刀が接触した姿勢から補正をほどき、右腕を元の切り返しへ戻す.
+	if (m_CurrentStateID == PlayerState::eID::Parry && m_SwordParryContactSeconds >= 0.0f)
+	{
+		constexpr float RELEASE_SECONDS{ 0.12f };
+		m_SwordParryReleaseElapsed += GameTime::GetUnscaledDeltaTime();
+		const float t{ std::clamp(m_SwordParryReleaseElapsed / RELEASE_SECONDS, 0.0f, 1.0f) };
+		const float weight{ 1.0f - t * t * (3.0f - 2.0f * t) };
+		DirectX::XMFLOAT3 point{};
+		if (weight > 0.0f && TryGetBoneWorldPoint(PARRY_HAND, PARRY_BLADE_POINT, point))
+		{
+			point.x += m_SwordParryOffset.x * weight;
+			point.y += m_SwordParryOffset.y * weight;
+			point.z += m_SwordParryOffset.z * weight;
+			if (auto* p_actor = GetMmdlActor()) { p_actor->AimSwordAt(PARRY_HAND, PARRY_BLADE_POINT, point, 0.0f); }
+		}
+	}
 	UpdateDamageColliderPose();
 
 	ProcessAttackHits(); // 攻撃ヒット時のコンボ/ゲージ加算と画面揺れ(コンボフロー用).
@@ -316,6 +355,139 @@ void Player::Update()
 	}
 	else {
 		UpdateJustDodgeCounterEffect();
+	}
+}
+
+
+// この一組だけ、刀身と身体の最初の接触を同じ時間軸で照合する.
+void Player::ResolveBossSwordParry(const Boss& Attacker)
+{
+	if (m_CurrentStateID != PlayerState::eID::Parry || HasParryReactionTarget() ||
+		!m_ParryCollider.IsActive() || !m_DamageCollider.IsActive() || !GetHealth().IsAlive() ||
+		Attacker.GetCurrentStateID() != BossState::eID::Attack || m_SwordParryEnd < 0.0f) { return; }
+
+	const auto& weapon{ Attacker.GetPrimaryAttackCollider() };
+	if (!weapon.IsActive() || !weapon.IsSampledTracePending()) { return; }
+	const auto samples{ weapon.GetSampledTrace() };
+	if (samples.empty() || samples.front().BossAttack1ClipSeconds < 0.0f) { return; }
+
+	const std::uint32_t attack_id{ weapon.GetActivationId() };
+	const auto history{ m_ProcessedAttackIds.find(weapon.GetAttackSource()) };
+	if ((history != m_ProcessedAttackIds.end() && history->second >= attack_id) ||
+		m_LastParriedAttack.MatchesThrough(&weapon, attack_id, m_LastParriedAttackEndId)) { return; }
+
+	auto* p_coordinator{ ServiceLocator::Get<CombatCoordinator>() };
+	auto* p_actor{ GetMmdlActor() };
+	if (!p_coordinator || !p_actor) { return; }
+	const float delta{ GameTime::GetUnscaledDeltaTime() };
+	if (!std::isfinite(delta) || delta <= 0.0f) { return; }
+
+	constexpr float EDGE_RADIUS{ 0.006f }; // 試作で使った表面許容差0.012を二つの刃に分ける.
+	constexpr float MAX_WRIST_TRAVEL{ 0.48f }; // 接触プレビューと同じワールド単位.
+	const float begin{ m_HasPreviousParryBlade ? 0.0f : 1.0f };
+	const float end{ m_SwordParryEnd };
+	if (end < begin) { return; }
+
+	DirectX::XMFLOAT3 original{};
+	if (!TryGetBoneWorldPoint(PARRY_HAND, PARRY_BLADE_POINT, original)) { return; }
+	const auto previous{ m_HasPreviousParryBlade ? m_PreviousParryBlade : original };
+	if (end < 1.0f) { original = previous; }
+	std::array<SwordParrySweep::Sample, CapsuleCollider::MAXIMUM_TRACE_SAMPLES> edge{};
+	for (std::size_t index{}; index < samples.size(); ++index)
+	{
+		const auto& sample{ samples[index] };
+		edge[index] = { sample.ParryBladePoint, sample.ParryBladePoint, EDGE_RADIUS, sample.FrameFraction };
+	}
+	const auto current_edge{ std::span{ edge.data(), samples.size() } };
+
+	// 身体に先に触れていた同一の攻撃は、腕が届いても止めない.
+	const auto body{ CollisionMath::TestBossAttack1BodyContact(weapon, m_DamageCollider) };
+	const SwordParrySweep::Contact body_time{ {}, {}, body.FrameFractionLower, body.FrameFraction, body.IsHit };
+
+	// 元の手の軌道と、腕の長さを保って到達できる候補を同じ時刻区間で調べる.
+	const SwordParrySweep::Sample start{ previous, previous, EDGE_RADIUS, 0.0f };
+	const SwordParrySweep::Sample finish{ original, original, EDGE_RADIUS, 1.0f };
+	const SwordParrySweep::Sample original_track[]{ SwordParrySweep::At(start, finish, begin), SwordParrySweep::At(start, finish, end) };
+	auto earliest{ SwordParrySweep::FirstContact(current_edge, original_track) };
+	for (const auto& sample : current_edge)
+	{
+		if (sample.Fraction < begin || sample.Fraction > end ||
+			!p_actor->CanAimSwordAt(PARRY_HAND, PARRY_BLADE_POINT, sample.Start, MAX_WRIST_TRAVEL)) { continue; }
+		const SwordParrySweep::Sample corrected[]{ original_track[0], sample };
+		const auto hit{ SwordParrySweep::FirstContact(current_edge, corrected) };
+		if (hit.Hit && (!earliest.Hit || hit.Upper < earliest.Upper)) { earliest = hit; }
+	}
+	const bool blade_first{ SwordParrySweep::BladeWins(earliest, body_time, delta) };
+#if _DEBUG
+	if (::GetEnvironmentVariableW(L"SENZAN_QA_RUN_ID", nullptr, 0) > 0)
+	{
+		std::fprintf(stdout, "sword_parry_candidate,%u,%.6f,%.9f,%.9f,%d\n", attack_id,
+			samples.back().BossAttack1ClipSeconds, earliest.Hit ? earliest.Upper : -1.0f,
+			body_time.Hit ? body_time.Upper : -1.0f, static_cast<int>(blade_first));
+	}
+#endif
+	if (!blade_first ||
+		!p_actor->CanAimSwordAt(PARRY_HAND, PARRY_BLADE_POINT, earliest.Point, MAX_WRIST_TRAVEL)) { return; }
+
+	const auto clip_end{ std::lower_bound(samples.begin(), samples.end(), earliest.Upper,
+		[](const auto& sample, float Fraction) { return sample.FrameFraction < Fraction; }) };
+	if (clip_end == samples.end()) { return; }
+	const auto& last{ *clip_end };
+	const auto& first{ clip_end == samples.begin() ? last : *(clip_end - 1) };
+	const float interval{ last.FrameFraction - first.FrameFraction };
+	const float alpha{ interval > 0.0f ? (earliest.Upper - first.FrameFraction) / interval : 0.0f };
+	const float boss_time{ std::lerp(first.BossAttack1ClipSeconds, last.BossAttack1ClipSeconds, alpha) };
+	const float clip_now{ GetCurrentAnimationSeconds() };
+	const float player_time{ begin == 1.0f ? clip_now : std::lerp(m_PreviousParryClip,
+		end < 1.0f ? m_PreviousParryClip : clip_now, earliest.Upper) };
+
+	const auto player_pos{ GetPosition() }, boss_pos{ Attacker.GetPosition() };
+	const float dx{ player_pos.x - boss_pos.x }, dz{ player_pos.z - boss_pos.z };
+	const float length{ std::hypot(dx, dz) };
+	const DirectX::XMFLOAT3 side{ length > 1.0e-5f ? dz / length : 1.0f, 0.0f,
+		length > 1.0e-5f ? -dx / length : 0.0f };
+	const SwordParryImpact impact{ earliest.Point, side, earliest.Upper, boss_time, player_time, attack_id };
+
+	// 成立時刻の姿勢を作り、描画する刀が接点まで届いた場合だけ成功させる.
+	SetCurrentFrame(player_time * 30.0f);
+	p_actor->RefreshBonePose();
+	DirectX::XMFLOAT3 before{}, after{};
+	if (TryGetBoneWorldPoint(PARRY_HAND, PARRY_BLADE_POINT, before) &&
+		p_actor->CanAimSwordAt(PARRY_HAND, PARRY_BLADE_POINT, impact.Point, MAX_WRIST_TRAVEL))
+	{
+		p_actor->AimSwordAt(PARRY_HAND, PARRY_BLADE_POINT, impact.Point, 0.0f);
+	}
+	const bool posed{ TryGetBoneWorldPoint(PARRY_HAND, PARRY_BLADE_POINT, after) };
+	const float error{ std::hypot(after.x - impact.Point.x, after.y - impact.Point.y, after.z - impact.Point.z) };
+	if (!posed || error > EDGE_RADIUS)
+	{
+		SetCurrentFrame(clip_now * 30.0f);
+		p_actor->RefreshBonePose();
+		return;
+	}
+	m_SwordParryOffset = { after.x - before.x, after.y - before.y, after.z - before.z };
+	m_SwordParryReleaseElapsed = 0.0f;
+
+	// 成立を記録してから演出へ渡すため、同じIDのダメージや成功通知を再送しない.
+	NotifyParriedAttack(impact.AttackId, &weapon);
+#if _DEBUG
+	if (::GetEnvironmentVariableW(L"SENZAN_QA_RUN_ID", nullptr, 0) > 0)
+	{
+		std::fprintf(stdout, "sword_parry_success,%u,%.9f,%.9f,%.9f,%.6f,%.6f,%.6f,%.9f\n",
+			impact.AttackId, impact.FrameFraction, impact.BossClipSeconds, impact.PlayerClipSeconds,
+			impact.Point.x, impact.Point.y, impact.Point.z, error);
+	}
+#endif
+	m_SwordParryContactSeconds = impact.PlayerClipSeconds;
+	p_coordinator->OnSwordParrySuccess(impact);
+	AddUltValue(100.0f * ComboMultiplier(), PlayerAccess::ComboEconomyKey{});
+	if (auto* p_particles = ServiceLocator::Get<ParticleSystem>())
+	{
+		for (const float roll : { 0.0f, DirectX::XM_PI / 3.0f, -DirectX::XM_PI / 3.0f })
+		{
+			p_particles->SpawnSlash(impact.Point, impact.Side, roll, 0.24f, 0.036f,
+				{ 1.0f, 0.92f, 0.7f, 1.0f }, 0.12f);
+		}
 	}
 }
 

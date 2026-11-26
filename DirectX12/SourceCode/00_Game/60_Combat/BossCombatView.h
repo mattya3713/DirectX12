@@ -3,6 +3,7 @@
 #include <DirectXMath.h>
 
 class Boss;
+struct SwordParryImpact;
 
 /**********************************************************************************
 * @author    : mattya3713.
@@ -22,8 +23,10 @@ public:
 	* @param[in] : TargetYawDeg   移動後の向き(度).
 	* @param[in] : Duration       補間時間(秒).
 	* @param[in] : IsProjectile   飛び道具のパリィか.
+	* @param[in] : pImpact        刀の接触情報(ある場合).
 	**********************************************************/
-	void EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration, bool IsProjectile = false) const;
+	void EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration,
+		bool IsProjectile = false, const SwordParryImpact* pImpact = nullptr) const;
 
 	// 位置の設定.
 	DirectX::XMFLOAT3 GetPosition() const noexcept;

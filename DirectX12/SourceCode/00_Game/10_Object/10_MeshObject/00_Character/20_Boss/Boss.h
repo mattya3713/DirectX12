@@ -5,6 +5,8 @@
 #include "99_Utility/Ragdoll/RagdollComponent.h"
 #include "99_Utility/StateMachine/StateMachine.h"
 #include <array>
+#include <optional>
+#include "00_Game/60_Combat/SwordParryImpact.h"
 
 class BossCombatView;
 class LegacySnowball;
@@ -143,7 +145,9 @@ private:
 	* @param[in] : Duration       硬直時間(秒).
 	* @param[in] : IsProjectile   飛び道具によるパリィか.
 	**********************************************************/
-	void EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration, bool IsProjectile = false);
+	void EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration,
+		bool IsProjectile = false, const SwordParryImpact* pImpact = nullptr);
+	void ApplySwordParryPose();
 	/**********************************************************
 	* @brief     : ステートと本体の判定を更新する.
 	* @param[in] : IsSlowing ジャスト回避のスロー中か.
@@ -171,4 +175,6 @@ private:
 	bool              m_IsJustDodgeAttackCancelled; // 攻撃を中断したか.
 	BossState::eID    m_JustDodgeCancelledState;   // 中断した攻撃のステート.
 	DirectX::XMFLOAT3 m_PendingStaggerKnockBack;   // 硬直中の被弾による水平吹き飛びの要求.
+	std::optional<SwordParryImpact> m_SwordParryImpact; // 右腕で弾かれる姿勢の起点.
+	float m_SwordParryElapsed; // 刀が触れてからの実時間.
 };
