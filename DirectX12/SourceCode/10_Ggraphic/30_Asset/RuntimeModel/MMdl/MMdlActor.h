@@ -59,6 +59,16 @@ public:
 	MmdlActor& operator=(MmdlActor&&)      = delete;
 
 	void Update();
+#if _DEBUG
+	using PreviewPoseModifier = void (*)(void*, const XSkeleton::SkeletalData&,
+		std::vector<DirectX::XMMATRIX>&, std::vector<DirectX::XMMATRIX>&);
+	// プレビューの姿勢補正を設定する(クリップ評価後、GPU転送前).
+	void SetPreviewPoseModifier(PreviewPoseModifier Modifier, void* pContext) noexcept
+	{
+		m_PreviewPoseModifier = Modifier;
+		m_pPreviewPoseContext = pContext;
+	}
+#endif
 	void Draw();
 	// 不透明物を描いた後の残像専用パス.
 	void DrawAfterimages();
@@ -375,6 +385,10 @@ private:
 	UINT m_AfterimageDescriptorBase;
 	unsigned int m_AfterimageSerial;
 
+#if _DEBUG
+	PreviewPoseModifier m_PreviewPoseModifier; // プレビューの姿勢補正.
+	void* m_pPreviewPoseContext;               // 補正対象の非所有参照.
+#endif
 	DirectX::XMMATRIX             m_WorldMatrix; // 最後にSetWorldMatrix()された値(毎フレーム今回のスロットへ書き戻す).
 	float m_Opacity;
 	MyComPtr<ID3D12Resource>      m_cpTransformConstantBuffers[FRAME_BUFFER_COUNT];

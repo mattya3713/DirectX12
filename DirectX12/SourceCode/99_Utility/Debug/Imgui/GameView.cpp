@@ -18,7 +18,20 @@ void GameView::Draw()
 	ImGuiManager* p_imgui_manager = ServiceLocator::Get<ImGuiManager>();
 	if (!p_imgui_manager) { return; }
 
-	ImGui::SetNextWindowSize(ImVec2(640.0f, 360.0f), ImGuiCond_FirstUseEver);
+#if _DEBUG
+	if (GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) > 1)
+	{
+		const auto* p_viewport{ ImGui::GetMainViewport() };
+		ImGui::SetNextWindowDockID(0, ImGuiCond_Always);
+		ImGui::SetNextWindowCollapsed(false, ImGuiCond_Always);
+		ImGui::SetNextWindowPos({ p_viewport->Pos.x + 8.0f, p_viewport->Pos.y + 30.0f });
+		ImGui::SetNextWindowSize({ p_viewport->Size.x * 0.71f, p_viewport->Size.y - 38.0f });
+	}
+	else
+#endif
+	{
+		ImGui::SetNextWindowSize(ImVec2(640.0f, 360.0f), ImGuiCond_FirstUseEver);
+	}
 	ImGui::Begin("Game View", &s_IsOpen);
 
 	const D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle = p_imgui_manager->GetSceneTextureGpuHandle();

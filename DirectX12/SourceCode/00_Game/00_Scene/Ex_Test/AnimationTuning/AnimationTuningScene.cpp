@@ -8,6 +8,8 @@
 #include "10_Ggraphic/20_Render/Sprite/TextRenderer.h"
 #if _DEBUG
 #include "10_Ggraphic/20_Render/Debug/DebugGrid.h"
+#include "99_Utility/Debug/Imgui/ImGuiManager.h"
+#include "ParryContactPreview.h"
 #endif
 #include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "00_Game/30_Camera/30_Debug/DebugCamera.h"
@@ -25,6 +27,8 @@ AnimationTuningScene::AnimationTuningScene()
 	, m_upModelPreviewPanel {}
 #if _DEBUG
 	, m_upDebugGrid         {}
+	, m_upParryPreview      {}
+	, m_IsParryPreviewOpen  { false }
 #endif
 {
 }
@@ -60,6 +64,7 @@ void AnimationTuningScene::Create()
 	m_upTextRenderer = std::make_unique<TextRenderer>(*m_upSpriteRenderer);
 #if _DEBUG
 	m_upDebugGrid = std::make_unique<DebugGrid>(*p_dx12);
+	m_IsParryPreviewOpen = GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) > 1;
 #endif
 	m_upModelPreviewPanel = std::make_unique<ModelPreviewPanel>(
 		*m_pMmdlRenderer, *m_upSpriteRenderer, *m_upTextRenderer);
@@ -72,6 +77,26 @@ void AnimationTuningScene::Create()
 void AnimationTuningScene::Update()
 {
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+#if _DEBUG
+	if (GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) <= 1)
+	{
+		if (ImGui::Begin(IMGUI_JP("アニメーション調整メニュー")))
+		{
+			if (ImGui::Button(m_IsParryPreviewOpen ? IMGUI_JP("タイムラインへ戻る") : IMGUI_JP("刀の接触プレビュー")))
+			{
+				m_IsParryPreviewOpen = !m_IsParryPreviewOpen;
+			}
+		}
+		ImGui::End();
+	}
+	if (m_IsParryPreviewOpen && p_dx12)
+	{
+		if (!m_upParryPreview) { m_upParryPreview = std::make_unique<ParryContactPreview>(*m_pMmdlRenderer); }
+		m_upParryPreview->Update(*p_dx12);
+		p_dx12->Update();
+		return;
+	}
+#endif
 	// タイムラインが使うホイール入力を先に処理し、残った入力だけカメラへ渡す.
 	if (m_upModelPreviewPanel) {
 		m_upModelPreviewPanel->Update();
@@ -113,6 +138,13 @@ void AnimationTuningScene::Draw()
 	m_pMmdlRenderer->BindMainPipeline();
 	p_dx12->GetCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
+#if _DEBUG
+	if (m_IsParryPreviewOpen && m_upParryPreview)
+	{
+		m_upParryPreview->Draw(*p_dx12);
+		return;
+	}
+#endif
 	if (m_upModelPreviewPanel) {
 		m_upModelPreviewPanel->Draw();
 	}

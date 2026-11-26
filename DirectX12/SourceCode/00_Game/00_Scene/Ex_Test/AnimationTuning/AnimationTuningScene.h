@@ -10,6 +10,7 @@ class SpriteRenderer;
 class TextRenderer;
 #if _DEBUG
 class DebugGrid;
+class ParryContactPreview;
 #endif
 
 /**********************************************************************************
@@ -37,5 +38,7 @@ private:
 	std::unique_ptr<ModelPreviewPanel> m_upModelPreviewPanel; // モデルのプレビュー.
 #if _DEBUG
 	std::unique_ptr<DebugGrid> m_upDebugGrid; // 座標確認用のグリッド.
+	std::unique_ptr<ParryContactPreview> m_upParryPreview; // 二体の接触プレビュー.
+	bool m_IsParryPreviewOpen; // 接触プレビューを表示するか.
 #endif
 };

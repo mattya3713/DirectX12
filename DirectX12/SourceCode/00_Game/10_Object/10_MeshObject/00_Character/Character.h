@@ -24,6 +24,11 @@
 class Character : public MeshObject
 {
 public:
+	// ボスの刀身の根元・先端(右手ボーン座標).
+	static constexpr DirectX::XMFLOAT3 BOSS_SWORD_START{ 0.0246137f, 0.0529482f, 0.3379918f };
+	static constexpr DirectX::XMFLOAT3 BOSS_SWORD_END{ 0.3911167f, 0.0574868f, -1.5737964f };
+
+public:
 	Character();
 	virtual ~Character();
 

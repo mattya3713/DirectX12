@@ -658,6 +658,10 @@ MmdlActor::MmdlActor(MmdlRenderer& Renderer, const std::filesystem::path* FilePa
 	, m_AfterimageNextCell                  { 0 }
 	, m_AfterimageDescriptorBase            { 0 }
 	, m_AfterimageSerial                    { 0 }
+#if _DEBUG
+	, m_PreviewPoseModifier                   { nullptr }
+	, m_pPreviewPoseContext                   { nullptr }
+#endif
 	, m_WorldMatrix                         { DirectX::XMMatrixIdentity() }
 	, m_Opacity                             { 1.0f }
 	, m_pMappedTransformCB                  {}
@@ -3837,6 +3841,9 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot)
 	else { ApplyUnplantedStopCompare(m_LastLocalTransforms, world_transforms); }
 	ApplyIdleFootPlant(m_LastLocalTransforms, world_transforms);
 #if _DEBUG
+	if (m_PreviewPoseModifier) {
+		m_PreviewPoseModifier(m_pPreviewPoseContext, m_Skeleton, m_LastLocalTransforms, world_transforms);
+	}
 	// GPUへ送る前の最終姿勢. 補正後のモデル空間行列をそのまま残す.
 	if (blend_foot_trace.IsStopContactEnabled())
 	{

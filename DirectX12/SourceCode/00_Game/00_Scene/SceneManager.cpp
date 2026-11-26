@@ -45,7 +45,15 @@ void SceneManager::LoadData(eList InitialScene)
 {
 	m_ContinueCount = 0;
 #if _DEBUG
-	InitialScene = SelectDebugInitialScene(InitialScene);
+	if (GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) > 1) {
+		if (GetEnvironmentVariableW(L"SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1 ||
+			GetEnvironmentVariableW(L"SENZAN_PLAYER_PROBE", nullptr, 0) > 1 ||
+			GetEnvironmentVariableW(L"SENZAN_MOTION_PROBE", nullptr, 0) > 1) {
+			throw std::runtime_error("Parry preview conflicts with another probe.");
+		}
+		InitialScene = eList::AnimationTuning;
+	}
+	else { InitialScene = SelectDebugInitialScene(InitialScene); }
 #endif
 	MakeScene(InitialScene);
 #if _DEBUG

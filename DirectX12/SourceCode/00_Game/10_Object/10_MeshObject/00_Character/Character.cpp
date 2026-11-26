@@ -24,8 +24,6 @@ namespace {
 	using ActionTimelineSettings::PLAYER_LEFT_START;
 	using ActionTimelineSettings::PLAYER_LEFT_END;
 	using ActionTimelineSettings::PLAYER_LEFT_RADIUS;
-	constexpr DirectX::XMFLOAT3 BOSS_SWORD_START{0.0246137f,0.0529482f,0.3379918f};
-	constexpr DirectX::XMFLOAT3 BOSS_SWORD_END{0.3911167f,0.0574868f,-1.5737964f};
 	constexpr float BOSS_SWORD_RADIUS=0.2924399f;
 
 	// ダメージ表示の整数範囲を超えないようにする.

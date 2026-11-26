@@ -277,7 +277,11 @@ void Main::Draw()
     // コマンドリストのリセット後にGPU計測を開始する.
     Profiler::Instance().GpuBegin("GPU:Frame");
 
-	if (!is_title_scene) {
+	if (!is_title_scene
+#if _DEBUG
+		&& GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) <= 1
+#endif
+	) {
 		DebugConsole::Draw();
 		Profiler::Instance().DrawImGui();
 	}
@@ -854,6 +858,9 @@ HRESULT Main::InitWindow(HINSTANCE hInstance, int x, int y, int width, int heigh
     const bool is_hidden_replay =
         GetEnvironmentVariableA("SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1 &&
         (replay_startup.dwFlags & STARTF_USESHOWWINDOW) != 0 && replay_startup.wShowWindow == SW_HIDE;
+    const bool is_hidden_parry_preview =
+        GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) > 1 &&
+        (replay_startup.dwFlags & STARTF_USESHOWWINDOW) != 0 && replay_startup.wShowWindow == SW_HIDE;
     const bool is_hidden_title_probe =
         GetEnvironmentVariableA("SENZAN_TITLE_PROBE", nullptr, 0) > 1 &&
         (replay_startup.dwFlags & STARTF_USESHOWWINDOW) != 0 && replay_startup.wShowWindow == SW_HIDE;
@@ -876,11 +883,11 @@ HRESULT Main::InitWindow(HINSTANCE hInstance, int x, int y, int width, int heigh
             return E_INVALIDARG;
         }
     }
-    if (is_hidden_replay || is_hidden_title_probe) { is_noactivate_probe = true; }
+    if (is_hidden_replay || is_hidden_title_probe || is_hidden_parry_preview) { is_noactivate_probe = true; }
     if (is_noactivate_probe) {
         is_fixed_qa = GetEnvironmentVariableA("SENZAN_QA_FIXED_STEP_HZ", nullptr, 0) > 1 &&
             GetEnvironmentVariableA("SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1;
-        if (GetEnvironmentVariableA("SENZAN_PLAYER_PROBE", nullptr, 0) <= 1 && !is_hidden_replay && !is_hidden_title_probe) {
+        if (GetEnvironmentVariableA("SENZAN_PLAYER_PROBE", nullptr, 0) <= 1 && !is_hidden_replay && !is_hidden_title_probe && !is_hidden_parry_preview) {
             return E_INVALIDARG;
         }
         STARTUPINFOA startup_info = {};
@@ -930,7 +937,7 @@ HRESULT Main::InitWindow(HINSTANCE hInstance, int x, int y, int width, int heigh
     if (is_noactivate_probe) {
         // 初回のShowWindowにはランチャーの非表示指定が優先される.
         ShowWindow(m_hWnd, SW_HIDE);
-        if (!is_fixed_qa && !is_hidden_replay && !is_hidden_title_probe) { ShowWindow(m_hWnd, SW_SHOWNOACTIVATE); }
+        if (!is_fixed_qa && !is_hidden_replay && !is_hidden_title_probe && !is_hidden_parry_preview) { ShowWindow(m_hWnd, SW_SHOWNOACTIVATE); }
     }
     else {
         ShowWindow(m_hWnd, SW_SHOW);
