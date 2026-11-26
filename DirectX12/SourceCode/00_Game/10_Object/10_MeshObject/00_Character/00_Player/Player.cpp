@@ -483,10 +483,15 @@ void Player::ResolveBossSwordParry(const Boss& Attacker)
 	AddUltValue(100.0f * ComboMultiplier(), PlayerAccess::ComboEconomyKey{});
 	if (auto* p_particles = ServiceLocator::Get<ParticleSystem>())
 	{
+		// 火花の面をカメラへ向け、刃が重なる一瞬の接点を見せる.
+		auto normal{ impact.Side };
+		if (auto* p_cameras = ServiceLocator::Get<CameraManager>()) {
+			if (const auto* p_camera = p_cameras->GetActive()) { normal = p_camera->GetForward(); }
+		}
 		for (const float roll : { 0.0f, DirectX::XM_PI / 3.0f, -DirectX::XM_PI / 3.0f })
 		{
-			p_particles->SpawnSlash(impact.Point, impact.Side, roll, 0.24f, 0.036f,
-				{ 1.0f, 0.92f, 0.7f, 1.0f }, 0.12f);
+			p_particles->SpawnSlash(impact.Point, normal, roll, 0.32f, 0.064f,
+				{ 1.0f, 0.74f, 0.28f, 1.0f }, 0.047f);
 		}
 	}
 }

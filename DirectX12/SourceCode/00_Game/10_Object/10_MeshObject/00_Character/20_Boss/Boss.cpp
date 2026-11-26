@@ -27,7 +27,10 @@
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/28_Throwing/Throwing.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowball.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowballMotion.h"
+#include "00_Game/30_Camera/00_Base/CameraBase.h"
+#include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "00_Game/40_Collision/CollisionDetector.h"
+#include "10_Ggraphic/20_Render/Particle/ParticleSystem.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/30_Dead/Dead.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/40_ParryReaction/ParryReaction.h"
 #include "00_Game/60_Combat/CombatTuning.h"
@@ -580,6 +583,24 @@ void Boss::ApplySwordParryPose()
 	const DirectX::XMFLOAT3 point{ impact.Point.x + impact.Side.x * DEFLECT_DISTANCE * weight,
 		impact.Point.y + 0.075f * weight, impact.Point.z + impact.Side.z * DEFLECT_DISTANCE * weight };
 	p_actor->AimSwordAt("boss_Hand_R", BOSS_PARRY_BLADE_POINT, point, DEFLECT_ANGLE * weight);
+
+	// 弾きの途中と終端で、実際に描く刀身の位置に短い光跡を残す.
+	const float previous{ m_SwordParryElapsed - GameTime::GetUnscaledDeltaTime() };
+	const float middle{ DEFLECT_RISE * 0.5f };
+	if ((previous < middle && m_SwordParryElapsed >= middle) ||
+		(previous < DEFLECT_RISE && m_SwordParryElapsed >= DEFLECT_RISE))
+	{
+		auto* p_particles{ ServiceLocator::Get<ParticleSystem>() };
+		DirectX::XMFLOAT3 edge{};
+		if (p_particles && TryGetBoneWorldPoint("boss_Hand_R", BOSS_PARRY_BLADE_POINT, edge)) {
+			auto normal{ impact.Side };
+			if (auto* p_cameras = ServiceLocator::Get<CameraManager>()) {
+				if (const auto* p_camera = p_cameras->GetActive()) { normal = p_camera->GetForward(); }
+			}
+			p_particles->SpawnSlash(edge, normal, DirectX::XM_PIDIV2, 0.21f, 0.046f,
+				{ 0.38f, 0.85f, 1.0f, 1.0f }, 0.052f);
+		}
+	}
 #if _DEBUG
 	if (::GetEnvironmentVariableW(L"SENZAN_QA_RUN_ID", nullptr, 0) > 0)
 	{

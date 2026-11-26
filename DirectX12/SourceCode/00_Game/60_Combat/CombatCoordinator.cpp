@@ -197,8 +197,11 @@ void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition, const Sw
 
 	if (!m_PlayerView || !m_BossView) { return; }
 
-	if (PostProcessPipeline* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) {
-		p_post_process->StartParryCircle();
+	// 刀が触れる演出では武器の色と通常カメラを保つ.
+	if (!pImpact) {
+		if (PostProcessPipeline* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) {
+			p_post_process->StartParryCircle();
+		}
 	}
 
 	// パリィ成立スローモーション(グローバル時間スケール. 専用カメラ演出も自動的にスローで進む).
@@ -232,6 +235,7 @@ void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition, const Sw
 
 	m_BossView->EnterParryReaction(boss_pos, boss_to_player_yaw_deg, boss_stagger_duration, PreservePlayerPosition, pImpact);
 	m_PlayerView->EnterParryReaction(player_target_pos, player_to_boss_yaw_deg, PARRY_REACTION_DURATION);
+	if (pImpact) { return; }
 
 	// 元の画角を保ち、両者が入る低いカメラへ切り替える.
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
