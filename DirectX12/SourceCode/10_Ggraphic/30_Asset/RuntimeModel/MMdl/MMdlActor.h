@@ -38,6 +38,8 @@ public:
 		DirectX::XMFLOAT3 Tip; // 手首座標での刃先.
 		float LiftRadians;   // 刃先を持ち上げる角度.
 		float TorsoRadians;  // 肩が引かれる方向へ上体をひねる角度.
+		DirectX::XMFLOAT3 TorsoTilt;    // ワールド座標の回転軸に角度を掛けた値.
+		const std::string* pTorsoBone;  // 上体補正の支点. 未指定なら肩の親を使う.
 	};
 
 public:

@@ -54,6 +54,7 @@ namespace {
 
 namespace {
 	const std::string PARRY_HAND{ "player_Hand_R" };
+	const std::string PARRY_SPINE{ "player_Spine" };
 	constexpr DirectX::XMFLOAT3 PARRY_BLADE_POINT{ 0.175938f, -0.004521f, -0.383744f }; // 試作で測った右刀の表面.
 	constexpr float KNOCKBACK_HORIZONTAL_SPEED_PER_SCALE = 40.0f / 3.0f; // 旧版の水平初速をモデル倍率1に換算.
 	constexpr float KNOCKBACK_VERTICAL_SPEED_PER_SCALE   = 6.0f / 3.0f;  // 旧版の上向き初速をモデル倍率1に換算.
@@ -104,6 +105,7 @@ Player::Player()
 	, m_SwordParryEnd                 { -1.0f }
 	, m_SwordParryContactSeconds      { -1.0f }
 	, m_SwordParryPoint               {}
+	, m_SwordParryLeanAxis            {}
 	, m_SwordParryReleaseElapsed      { 0.0f }
 	, m_HasPreviousParryBlade         { false }
 	, m_MoveVec                       { 0.0f, 0.0f, 0.0f }
@@ -343,7 +345,29 @@ void Player::Update()
 		{
 			point = { std::lerp(point.x, m_SwordParryPoint.x, weight),
 				std::lerp(point.y, m_SwordParryPoint.y, weight), std::lerp(point.z, m_SwordParryPoint.z, weight) };
-			if (auto* p_actor = GetMmdlActor()) { p_actor->AimSwordAt(PARRY_HAND, PARRY_BLADE_POINT, point, 0.0f); }
+			// 当たった直後に上体が押され、踏ん張った姿勢を残してから反動を解く.
+			const float quick{ std::clamp(m_SwordParryReleaseElapsed / 0.032f, 0.0f, 1.0f) };
+			const float recover{ std::clamp((m_SwordParryReleaseElapsed - 0.032f) / 0.058f, 0.0f, 1.0f) };
+			const float tilt{ DirectX::XMConvertToRadians((18.0f * quick * (2.0f - quick) -
+				9.0f * recover * recover * (3.0f - 2.0f * recover)) * weight) };
+			const DirectX::XMFLOAT3 impulse{ m_SwordParryLeanAxis.x * tilt, 0.0f, m_SwordParryLeanAxis.z * tilt };
+			const MmdlActor::SwordRecoil recoil{ {}, 0.0f, 0.0f, impulse, &PARRY_SPINE };
+#if _DEBUG
+			DirectX::XMFLOAT3 head_before{}, foot_before{};
+			const bool trace_recoil{ ::GetEnvironmentVariableW(L"SENZAN_QA_RUN_ID", nullptr, 0) > 0 &&
+				TryGetBoneWorldPoint("player_Head", {}, head_before) && TryGetBoneWorldPoint("player_Foot_R", {}, foot_before) };
+#endif
+			if (auto* p_actor = GetMmdlActor()) { p_actor->AimSwordAt(PARRY_HAND, PARRY_BLADE_POINT, point, 0.0f, &recoil); }
+#if _DEBUG
+			DirectX::XMFLOAT3 head_after{}, foot_after{};
+			if (trace_recoil && TryGetBoneWorldPoint("player_Head", {}, head_after) &&
+				TryGetBoneWorldPoint("player_Foot_R", {}, foot_after))
+			{
+				std::fprintf(stdout, "sword_parry_receive,%.6f,%.6f,%.6f,%.6f,%.6f\n",
+					m_SwordParryReleaseElapsed, head_after.x - head_before.x, head_after.y - head_before.y, head_after.z - head_before.z,
+					std::hypot(foot_after.x - foot_before.x, foot_after.y - foot_before.y, foot_after.z - foot_before.z));
+			}
+#endif
 #if _DEBUG
 			if (::GetEnvironmentVariableW(L"SENZAN_QA_RUN_ID", nullptr, 0) > 0 &&
 				TryGetBoneWorldPoint(PARRY_HAND, PARRY_BLADE_POINT, point))
@@ -499,6 +523,11 @@ void Player::ResolveBossSwordParry(const Boss& Attacker)
 		return;
 	}
 	m_SwordParryPoint = impact.Point;
+	// 後ろへ押される力に、受け腕へ荷重が寄る横成分を加える.
+	constexpr float SIDE_LEAN{ 0.65f };
+	const float axis_scale{ 1.0f / std::hypot(1.0f, SIDE_LEAN) };
+	m_SwordParryLeanAxis = { (impact.Side.x - SIDE_LEAN * impact.Side.z) * axis_scale, 0.0f,
+		(impact.Side.z + SIDE_LEAN * impact.Side.x) * axis_scale };
 	m_SwordParryReleaseElapsed = 0.0f;
 
 	// 成立を記録してから演出へ渡すため、同じIDのダメージや成功通知を再送しない.

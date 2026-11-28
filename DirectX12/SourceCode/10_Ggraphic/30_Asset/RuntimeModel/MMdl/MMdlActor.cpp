@@ -4514,9 +4514,13 @@ void MmdlActor::AimSwordAt(const std::string& Hand, const DirectX::XMFLOAT3& Bla
 		DirectX::XMVECTOR Target;
 		float Yaw;
 		const SwordRecoil* pRecoil;
+		DirectX::XMVECTOR TiltAxis;
+		float TiltRadians;
 	};
-	Request request{ Hand, BladePoint, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&Contact),
-		DirectX::XMMatrixInverse(nullptr, m_WorldMatrix)), YawRadians, pRecoil };
+	const auto inverse_world{ DirectX::XMMatrixInverse(nullptr, m_WorldMatrix) };
+	const auto tilt{ pRecoil ? DirectX::XMLoadFloat3(&pRecoil->TorsoTilt) : DirectX::XMVectorZero() };
+	Request request{ Hand, BladePoint, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&Contact), inverse_world),
+		YawRadians, pRecoil, DirectX::XMVector3TransformNormal(tilt, inverse_world), SwordArmPose::Length(tilt) };
 	const auto solve = [](void* pContext, const XSkeleton::SkeletalData& Skeleton,
 		std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds) {
 		const auto& data{ *static_cast<const Request*>(pContext) };
@@ -4527,15 +4531,6 @@ void MmdlActor::AimSwordAt(const std::string& Hand, const DirectX::XMFLOAT3& Bla
 		auto target{ grip * DirectX::XMMatrixRotationY(data.Yaw) };
 		if (const auto* p_recoil = data.pRecoil)
 		{
-			// 上体で肩を引いてから手首を解く. 刀の角度は元の手首から計算し、上体の回転を重ねない.
-			const int shoulder{ pose.Parent(arm.Upper) };
-			const int torso{ shoulder >= 0 ? pose.Parent(shoulder) : -1 };
-			if (torso >= 0)
-			{
-				auto chest{ Worlds[torso] * DirectX::XMMatrixRotationY(p_recoil->TorsoRadians) };
-				chest.r[3] = Worlds[torso].r[3];
-				pose.SetWorld(torso, chest);
-			}
 			const auto blade{ DirectX::XMVectorSubtract(DirectX::XMLoadFloat3(&p_recoil->Tip),
 				DirectX::XMLoadFloat3(&data.LocalPoint)) };
 			const auto axis{ DirectX::XMVector3Cross(DirectX::XMVector3TransformNormal(blade, target),
@@ -4546,6 +4541,39 @@ void MmdlActor::AimSwordAt(const std::string& Hand, const DirectX::XMFLOAT3& Bla
 		}
 		const auto point{ DirectX::XMVector3TransformNormal(DirectX::XMLoadFloat3(&data.LocalPoint), target) };
 		target.r[3] = DirectX::XMVectorSetW(DirectX::XMVectorSubtract(data.Target, point), 1.0f);
+		if (const auto* p_recoil = data.pRecoil)
+		{
+			// 上体で衝撃を受け、腕が伸び切るときは傾きを抑えて接点を優先する.
+			const int shoulder{ pose.Parent(arm.Upper) };
+			const int torso{ p_recoil->pTorsoBone ? Skeleton.FindBoneIndex(*p_recoil->pTorsoBone) :
+				(shoulder >= 0 ? pose.Parent(shoulder) : -1) };
+			if (torso >= 0)
+			{
+				const auto base{ Worlds[torso] };
+				const auto held{ base * DirectX::XMMatrixRotationY(p_recoil->TorsoRadians) };
+				if (data.TiltRadians > SwordArmPose::BONE_EPSILON)
+				{
+					for (const float weight : { 1.0f, 0.65f, 0.3f })
+					{
+						auto chest{ held * DirectX::XMMatrixRotationAxis(data.TiltAxis, data.TiltRadians * weight) };
+						chest.r[3] = base.r[3];
+						pose.SetWorld(torso, chest);
+						const auto upper{ Worlds[arm.Upper].r[3] }, elbow{ Worlds[arm.Elbow].r[3] };
+						const float a{ SwordArmPose::Length(DirectX::XMVectorSubtract(elbow, upper)) };
+						const float b{ SwordArmPose::Length(DirectX::XMVectorSubtract(Worlds[arm.Wrist].r[3], elbow)) };
+						const float distance{ SwordArmPose::Length(DirectX::XMVectorSubtract(target.r[3], upper)) };
+						if (distance > std::abs(a - b) + 0.001f && distance < a + b - 0.001f)
+						{
+							SwordArmPose::SolveArm(pose, arm, target);
+							return;
+						}
+					}
+				}
+				auto chest{ held };
+				chest.r[3] = base.r[3];
+				pose.SetWorld(torso, chest);
+			}
+		}
 		SwordArmPose::SolveArm(pose, arm, target);
 	};
 	const UINT slot{ m_Dx12.GetCurrentBackBufferIndex() % FRAME_BUFFER_COUNT };

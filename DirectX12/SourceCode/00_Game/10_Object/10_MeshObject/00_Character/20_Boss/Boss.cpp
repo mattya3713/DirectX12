@@ -593,7 +593,7 @@ void Boss::ApplySwordParryPose()
 	const float yaw{ std::lerp(bend, DirectX::XMConvertToRadians(28.0f), tip) -
 		DirectX::XMConvertToRadians(7.0f) * settle };
 	const MmdlActor::SwordRecoil recoil{ BOSS_SWORD_END,
-		DirectX::XMConvertToRadians(24.0f * tip - 13.0f * settle), DirectX::XMConvertToRadians(11.0f * torso) };
+		DirectX::XMConvertToRadians(24.0f * tip - 13.0f * settle), DirectX::XMConvertToRadians(11.0f * torso), {}, nullptr };
 	p_actor->AimSwordAt("boss_Hand_R", BOSS_PARRY_BLADE_POINT, point, yaw, release > 0.0f ? &recoil : nullptr);
 #if _DEBUG
 	if (::GetEnvironmentVariableW(L"SENZAN_QA_RUN_ID", nullptr, 0) > 0)

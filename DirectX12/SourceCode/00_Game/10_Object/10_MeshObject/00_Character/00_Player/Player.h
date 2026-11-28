@@ -216,6 +216,7 @@ private:
 	float m_SwordParryEnd;                 // この更新内の受付終端.
 	float m_SwordParryContactSeconds;      // 成立した構え時刻.
 	DirectX::XMFLOAT3 m_SwordParryPoint;    // 押し合い中に右刀を固定するワールド接点.
+	DirectX::XMFLOAT3 m_SwordParryLeanAxis; // 衝撃で上体を倒すワールド軸.
 	float m_SwordParryReleaseElapsed;      // 接触補正を戻すまでの経過時間.
 	bool m_HasPreviousParryBlade;          // 更新開始前から構えていたか.
 
