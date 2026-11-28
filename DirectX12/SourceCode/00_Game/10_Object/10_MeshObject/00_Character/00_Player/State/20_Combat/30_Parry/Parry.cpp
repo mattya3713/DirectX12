@@ -24,6 +24,7 @@ namespace {
 	constexpr float PARRY_REACTION_ROTATE_SPEED = 720.0f; // リアクション中の向き直り速度(度/秒).
 	constexpr float PARRY_HOLD_SECONDS = 1.12f;
 	constexpr float PARRY_SUCCESS_SECONDS = 0.6f;
+	constexpr float SWORD_PARRY_RECOVERY_SECONDS{ 0.40f }; // 弾き始めから待機に戻るまでの時間.
 	constexpr float PARRY_SUCCESS_SPEED = 2.3f;
 	constexpr float PARRY_RELEASE_START_SECONDS = 2.926f;
 	constexpr float PARRY_RELEASE_SECONDS = 1.0f / 60.0f; // 旧60FPSの離脱1フレームを基準にする.
@@ -188,7 +189,8 @@ void Parry::Update()
 		}
 		// 接点を保って腕と体で受け止め、押し込んだ姿勢を弾くまで残す.
 		constexpr float BRACE_CLIP_ADVANCE{ 0.06f };
-		const float brace_time{ std::clamp(m_ReactionElapsedTime / SwordParryImpact::BRACE_SECONDS, 0.0f, 1.0f) };
+		const float brace_elapsed{ m_ReactionElapsedTime - SwordParryImpact::IMPACT_STOP_SECONDS };
+		const float brace_time{ std::clamp(brace_elapsed / SwordParryImpact::BRACE_SECONDS, 0.0f, 1.0f) };
 		const float brace{ sword_contact ? BRACE_CLIP_ADVANCE * brace_time * brace_time * (3.0f - 2.0f * brace_time) : 0.0f };
 		const float animation_time{ (sword_contact ? contact_time : PARRY_HOLD_SECONDS) + brace +
 			PARRY_SUCCESS_SPEED * (std::min)(release, PARRY_SUCCESS_SECONDS) };
@@ -205,7 +207,7 @@ void Parry::Update()
 			GetPlayer()->RotateToTarget(GetPlayer()->GetParryReactionTargetYawDeg(), PARRY_REACTION_ROTATE_SPEED);
 		}
 
-		if (m_ReactionElapsedTime >= PARRY_SUCCESS_SECONDS)
+		if (release >= (sword_contact ? SWORD_PARRY_RECOVERY_SECONDS : PARRY_SUCCESS_SECONDS))
 		{
 			GetPlayer()->ClearParryReactionTarget();
 			m_IsReacting = false;

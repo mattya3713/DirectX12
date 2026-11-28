@@ -346,8 +346,9 @@ void Player::Update()
 			point = { std::lerp(point.x, m_SwordParryPoint.x, weight),
 				std::lerp(point.y, m_SwordParryPoint.y, weight), std::lerp(point.z, m_SwordParryPoint.z, weight) };
 			// 当たった直後に上体が押され、踏ん張った姿勢を残してから反動を解く.
-			const float quick{ std::clamp(m_SwordParryReleaseElapsed / 0.032f, 0.0f, 1.0f) };
-			const float recover{ std::clamp((m_SwordParryReleaseElapsed - 0.032f) / 0.058f, 0.0f, 1.0f) };
+			const float brace_elapsed{ m_SwordParryReleaseElapsed - SwordParryImpact::IMPACT_STOP_SECONDS };
+			const float quick{ std::clamp(brace_elapsed / 0.032f, 0.0f, 1.0f) };
+			const float recover{ std::clamp((brace_elapsed - 0.032f) / 0.058f, 0.0f, 1.0f) };
 			const float tilt{ DirectX::XMConvertToRadians((18.0f * quick * (2.0f - quick) -
 				9.0f * recover * recover * (3.0f - 2.0f * recover)) * weight) };
 			const DirectX::XMFLOAT3 impulse{ m_SwordParryLeanAxis.x * tilt, 0.0f, m_SwordParryLeanAxis.z * tilt };

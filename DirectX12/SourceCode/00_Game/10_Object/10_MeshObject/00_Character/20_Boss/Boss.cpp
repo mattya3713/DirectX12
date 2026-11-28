@@ -573,7 +573,7 @@ void Boss::ApplySwordParryPose()
 	}
 	auto* p_actor{ GetMmdlActor() };
 	if (!p_actor) { return; }
-	constexpr float TIP_RISE{ 0.105f };
+	constexpr float TIP_RISE{ 0.075f };
 	const auto smooth = [](float Value) noexcept {
 		const float t{ std::clamp(Value, 0.0f, 1.0f) };
 		return t * t * (3.0f - 2.0f * t);
@@ -590,7 +590,8 @@ void Boss::ApplySwordParryPose()
 		impact.Point.y + 0.10f * arm - 0.06f * settle, impact.Point.z + impact.Side.z * distance };
 	// 刀が組み合っている間は接点を支点に刃をわずかに押し込み、解放時に外へ返す.
 	constexpr float BRACE_ANGLE{ -DirectX::XM_PI * 6.0f / 180.0f };
-	const float bend{ BRACE_ANGLE * smooth(m_SwordParryElapsed / SwordParryImpact::BRACE_SECONDS) };
+	const float brace_elapsed{ m_SwordParryElapsed - SwordParryImpact::IMPACT_STOP_SECONDS };
+	const float bend{ BRACE_ANGLE * smooth(brace_elapsed / SwordParryImpact::BRACE_SECONDS) };
 	const float yaw{ std::lerp(bend, DirectX::XMConvertToRadians(28.0f), tip) -
 		DirectX::XMConvertToRadians(7.0f) * settle };
 	const MmdlActor::SwordRecoil recoil{ BOSS_SWORD_END,
