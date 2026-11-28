@@ -27,6 +27,8 @@
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/28_Throwing/Throwing.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowball.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowballMotion.h"
+#include "00_Game/30_Camera/00_Base/CameraBase.h"
+#include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "00_Game/40_Collision/CollisionDetector.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/30_Dead/Dead.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/40_ParryReaction/ParryReaction.h"
@@ -376,8 +378,22 @@ void Boss::UpdateCombatAndPose(bool IsSlowing, float SavedYaw)
 		eCollisionGroup::PlayerDamage | eCollisionGroup::PlayerParry);
 	Character::Update(); // Enemy::Update()は使わない(Enemy側の未使用StateMachineを動かさない).
 	if (m_SwordParryImpact) {
+		const float previous_elapsed{ m_SwordParryElapsed };
 		m_SwordParryElapsed += GameTime::GetUnscaledDeltaTime();
 		ApplySwordParryPose();
+
+		// 刃が離れ始めたフレームだけ通常カメラを揺らす.
+		if (m_SwordParryImpact && previous_elapsed <= SwordParryImpact::CLASH_HOLD_SECONDS &&
+			m_SwordParryElapsed > SwordParryImpact::CLASH_HOLD_SECONDS)
+		{
+			constexpr float RELEASE_SHAKE_INTENSITY{ 0.17f };
+			constexpr float RELEASE_SHAKE_SECONDS{ 0.085f };
+			if (auto* p_cameras = ServiceLocator::Get<CameraManager>()) {
+				if (auto* p_camera = p_cameras->GetActive()) {
+					p_camera->ShakeIndependent(RELEASE_SHAKE_INTENSITY, RELEASE_SHAKE_SECONDS);
+				}
+			}
+		}
 	}
 	UpdateDamageColliderPose();
 
