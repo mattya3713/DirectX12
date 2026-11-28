@@ -12,7 +12,6 @@
 namespace {
 	constexpr float PARRY_REACTION_ROTATE_SPEED = 720.0f; // 度/秒.
 	constexpr float ANIMATION_FRAMES_PER_SECOND = 30.0f; // アニメーションのフレームレート.
-	constexpr float PARRY_FREEZE_SECONDS = 0.3f; // 接触姿勢を止める実時間(秒).
 
 	// 硬直中ヒットの吹き飛び残速の減衰率(1/秒).
 	constexpr float STAGGER_KNOCK_BACK_DAMPING = 8.0f;
@@ -22,7 +21,7 @@ namespace BossState {
 
 // 初期化.
 ParryReaction::ParryReaction(Boss* pOwner, const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration,
-	bool DelayedReaction, const char* pPauseClip, float PauseSeconds) noexcept
+	bool DelayedReaction, const char* pPauseClip, float PauseSeconds, float FreezeSeconds) noexcept
 	: BossStateBase			( pOwner )
 	, m_StartPosition		{}
 	, m_TargetPosition		{ TargetPosition }
@@ -32,6 +31,7 @@ ParryReaction::ParryReaction(Boss* pOwner, const DirectX::XMFLOAT3& TargetPositi
 	, m_IsDelayedReaction	{ DelayedReaction }
 	, m_pPauseClip			{ pPauseClip }
 	, m_PauseSeconds		{ PauseSeconds }
+	, m_FreezeSeconds		{ FreezeSeconds }
 	, m_Phase				{ Phase::Freeze }
 	, m_PhaseElapsed		{ 0.0f }
 	, m_AnimationDuration	{ 0.0f }
@@ -116,10 +116,10 @@ void ParryReaction::Exit()
 void ParryReaction::UpdateAnimation(float Delta)
 {
 	float remaining = Delta;
-	// 旧Boss個別時計の.03秒(.1倍)は、実時間では.3秒の静止.
+	// 刀の反動がある場合は、その動きが落ち着くまで接触クリップを使う.
 	for (unsigned int transition = 0; transition < 4 && m_Phase != Phase::Finished; ++transition)
 	{
-		const float duration = m_Phase == Phase::Freeze ? PARRY_FREEZE_SECONDS : m_AnimationDuration / m_AnimationSpeed;
+		const float duration = m_Phase == Phase::Freeze ? m_FreezeSeconds : m_AnimationDuration / m_AnimationSpeed;
 		const float step = (std::min)(remaining, (std::max)(0.0f, duration - m_PhaseElapsed));
 		m_PhaseElapsed += step;
 		remaining -= step;

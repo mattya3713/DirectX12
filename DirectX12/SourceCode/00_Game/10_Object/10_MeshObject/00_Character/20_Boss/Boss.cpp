@@ -549,7 +549,8 @@ void Boss::EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float Tar
 		pause_seconds = 0.918f;
 	}
 	m_StateMachine.ChangeState(std::make_shared<BossState::ParryReaction>(this, TargetPosition, TargetYawDeg, Duration,
-		delayed_reaction, p_pause_clip, pause_seconds));
+		delayed_reaction, p_pause_clip, pause_seconds, pImpact ? SwordParryImpact::CLASH_HOLD_SECONDS + SwordParryImpact::REBOUND_SECONDS :
+		BossState::ParryReaction::DEFAULT_FREEZE_SECONDS));
 	m_CurrentStateID = BossState::eID::ParryReaction;
 	if (pImpact) { ClearAnimationCrossFade(); ApplySwordParryPose(); }
 	if (m_Health.IsAlive()) {
@@ -572,16 +573,16 @@ void Boss::ApplySwordParryPose()
 	}
 	auto* p_actor{ GetMmdlActor() };
 	if (!p_actor) { return; }
-	constexpr float TIP_RISE{ 0.080f };
+	constexpr float TIP_RISE{ 0.105f };
 	const auto smooth = [](float Value) noexcept {
 		const float t{ std::clamp(Value, 0.0f, 1.0f) };
 		return t * t * (3.0f - 2.0f * t);
 	};
 	const float release{ m_SwordParryElapsed - SwordParryImpact::CLASH_HOLD_SECONDS };
 	const float tip{ smooth(release / TIP_RISE) };
-	const float arm{ smooth((release - 0.025f) / 0.115f) };
-	const float torso{ smooth((release - 0.045f) / 0.125f) };
-	const float settle{ smooth((release - TIP_RISE) / 0.09f) };
+	const float arm{ smooth((release - 0.030f) / 0.145f) };
+	const float torso{ smooth((release - 0.055f) / 0.145f) };
+	const float settle{ smooth((release - TIP_RISE) / (SwordParryImpact::REBOUND_SECONDS - TIP_RISE)) };
 
 	// 刃先の勢いが先に抜け、遅れて柄と肩が引かれる. 最後に刃先だけ少し落ちる.
 	const float distance{ 0.36f * arm };

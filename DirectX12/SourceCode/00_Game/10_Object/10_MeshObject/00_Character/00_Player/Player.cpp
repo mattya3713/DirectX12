@@ -335,7 +335,7 @@ void Player::Update()
 	// 刀が接触した姿勢から補正をほどき、右腕を元の切り返しへ戻す.
 	if (m_CurrentStateID == PlayerState::eID::Parry && m_SwordParryContactSeconds >= 0.0f)
 	{
-		constexpr float RELEASE_SECONDS{ 0.12f };
+		constexpr float RELEASE_SECONDS{ 0.16f };
 		m_SwordParryReleaseElapsed += GameTime::GetUnscaledDeltaTime();
 		const float t{ std::clamp((m_SwordParryReleaseElapsed - SwordParryImpact::CLASH_HOLD_SECONDS) /
 			RELEASE_SECONDS, 0.0f, 1.0f) };

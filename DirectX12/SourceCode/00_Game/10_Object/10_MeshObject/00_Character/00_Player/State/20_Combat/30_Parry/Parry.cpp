@@ -181,7 +181,7 @@ void Parry::Update()
 		if (sword_contact) {
 			if (const auto* p_pad = ServiceLocator::Get<VirtualPad>();
 				p_pad && p_pad->IsActionDown(VirtualPad::eGameAction::Attack)) { m_IsCounterQueued = true; }
-			if (m_IsCounterQueued && release >= 0.05f) {
+			if (m_IsCounterQueued && release >= 0.10f) {
 				GetPlayer()->ChangeState(PlayerState::eID::AttackCombo_0);
 				return;
 			}

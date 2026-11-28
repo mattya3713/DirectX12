@@ -18,6 +18,9 @@ namespace BossState {
 	class ParryReaction final : public BossStateBase
 	{
 	public:
+		static constexpr float DEFAULT_FREEZE_SECONDS{ 0.3f }; // 従来パリィの静止時間.
+
+	public:
 		/**********************************************************
 		* @brief     : パリィ後の位置合わせとリアクションを設定.
 		* @param[in] : pOwner          所有するボス.
@@ -27,9 +30,11 @@ namespace BossState {
 		* @param[in] : DelayedReaction 怯み・復帰まで再生するか.
 		* @param[in] : pPauseClip      静止するクリップ(非所有. nullptrなら現在のクリップ).
 		* @param[in] : PauseSeconds    クリップの静止位置(秒).
+		* @param[in] : FreezeSeconds   反動から被弾クリップへ移るまでの実時間(秒).
 		**********************************************************/
 		ParryReaction(Boss* pOwner, const DirectX::XMFLOAT3& TargetPosition, float TargetYawDeg, float Duration,
-			bool DelayedReaction = false, const char* pPauseClip = nullptr, float PauseSeconds = 0.0f) noexcept;
+			bool DelayedReaction = false, const char* pPauseClip = nullptr, float PauseSeconds = 0.0f,
+			float FreezeSeconds = DEFAULT_FREEZE_SECONDS) noexcept;
 		~ParryReaction() override = default;
 
 		void Enter() override;
@@ -65,6 +70,7 @@ namespace BossState {
 		const char* m_pPauseClip; // 接触時に静止するクリップ(非所有、nullptrなら現在のクリップ).
 
 		float m_PauseSeconds;      // クリップの静止位置(秒).
+		float m_FreezeSeconds;     // 反動まで含めた静止クリップの再生時間(秒).
 		Phase m_Phase;             // リアクション区間.
 		float m_PhaseElapsed;      // 区間内の経過時間(秒).
 		float m_AnimationDuration; // モーションの長さ(秒).
