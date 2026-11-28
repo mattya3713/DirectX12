@@ -103,7 +103,7 @@ Player::Player()
 	, m_PreviousParryClip             { 0.0f }
 	, m_SwordParryEnd                 { -1.0f }
 	, m_SwordParryContactSeconds      { -1.0f }
-	, m_SwordParryOffset              {}
+	, m_SwordParryPoint               {}
 	, m_SwordParryReleaseElapsed      { 0.0f }
 	, m_HasPreviousParryBlade         { false }
 	, m_MoveVec                       { 0.0f, 0.0f, 0.0f }
@@ -341,10 +341,17 @@ void Player::Update()
 		DirectX::XMFLOAT3 point{};
 		if (weight > 0.0f && TryGetBoneWorldPoint(PARRY_HAND, PARRY_BLADE_POINT, point))
 		{
-			point.x += m_SwordParryOffset.x * weight;
-			point.y += m_SwordParryOffset.y * weight;
-			point.z += m_SwordParryOffset.z * weight;
+			point = { std::lerp(point.x, m_SwordParryPoint.x, weight),
+				std::lerp(point.y, m_SwordParryPoint.y, weight), std::lerp(point.z, m_SwordParryPoint.z, weight) };
 			if (auto* p_actor = GetMmdlActor()) { p_actor->AimSwordAt(PARRY_HAND, PARRY_BLADE_POINT, point, 0.0f); }
+#if _DEBUG
+			if (::GetEnvironmentVariableW(L"SENZAN_QA_RUN_ID", nullptr, 0) > 0 &&
+				TryGetBoneWorldPoint(PARRY_HAND, PARRY_BLADE_POINT, point))
+			{
+				std::fprintf(stdout, "sword_parry_player_pose,%.6f,%.6f,%.6f,%.6f,%.6f\n",
+					m_SwordParryReleaseElapsed, GetCurrentAnimationSeconds(), point.x, point.y, point.z);
+			}
+#endif
 		}
 	}
 	UpdateDamageColliderPose();
@@ -491,7 +498,7 @@ void Player::ResolveBossSwordParry(const Boss& Attacker)
 		p_actor->RefreshBonePose();
 		return;
 	}
-	m_SwordParryOffset = { after.x - before.x, after.y - before.y, after.z - before.z };
+	m_SwordParryPoint = impact.Point;
 	m_SwordParryReleaseElapsed = 0.0f;
 
 	// 成立を記録してから演出へ渡すため、同じIDのダメージや成功通知を再送しない.

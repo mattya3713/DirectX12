@@ -205,7 +205,13 @@ void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition, const Sw
 	}
 
 	// パリィ成立スローモーション(グローバル時間スケール. 専用カメラ演出も自動的にスローで進む).
-	GameTime::SetTimeScale(CombatTuning::Get().ParrySlowScale, CombatTuning::Get().ParrySlowDuration);
+	if (pImpact) {
+		// 押し合いにスローを集中させ、解放と反撃はすぐに速度を戻す.
+		constexpr float CLASH_TIME_SCALE{ 0.55f };
+		constexpr float CLASH_SLOW_SECONDS{ SwordParryImpact::CLASH_HOLD_SECONDS + 0.025f };
+		GameTime::SetTimeScale(CLASH_TIME_SCALE, CLASH_SLOW_SECONDS);
+	}
+	else { GameTime::SetTimeScale(CombatTuning::Get().ParrySlowScale, CombatTuning::Get().ParrySlowDuration); }
 
 	const DirectX::XMFLOAT3 player_pos = m_PlayerView->GetPosition();
 	const DirectX::XMFLOAT3 boss_pos   = m_BossView->GetPosition();

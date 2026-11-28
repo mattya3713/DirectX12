@@ -181,12 +181,16 @@ void Parry::Update()
 		if (sword_contact) {
 			if (const auto* p_pad = ServiceLocator::Get<VirtualPad>();
 				p_pad && p_pad->IsActionDown(VirtualPad::eGameAction::Attack)) { m_IsCounterQueued = true; }
-			if (m_IsCounterQueued && release > 0.07f) {
+			if (m_IsCounterQueued && release >= 0.05f) {
 				GetPlayer()->ChangeState(PlayerState::eID::AttackCombo_0);
 				return;
 			}
 		}
-		const float animation_time{ (sword_contact ? contact_time : PARRY_HOLD_SECONDS) +
+		// 接点を保って腕と体で受け止め、押し込んだ姿勢を弾くまで残す.
+		constexpr float BRACE_CLIP_ADVANCE{ 0.06f };
+		const float brace_time{ std::clamp(m_ReactionElapsedTime / SwordParryImpact::BRACE_SECONDS, 0.0f, 1.0f) };
+		const float brace{ sword_contact ? BRACE_CLIP_ADVANCE * brace_time * brace_time * (3.0f - 2.0f * brace_time) : 0.0f };
+		const float animation_time{ (sword_contact ? contact_time : PARRY_HOLD_SECONDS) + brace +
 			PARRY_SUCCESS_SPEED * (std::min)(release, PARRY_SUCCESS_SECONDS) };
 		GetPlayer()->SetCurrentFrame((std::min)(animation_time, m_ClipDuration) * 30.0f);
 

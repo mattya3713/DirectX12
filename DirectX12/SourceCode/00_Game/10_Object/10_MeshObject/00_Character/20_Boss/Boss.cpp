@@ -582,7 +582,11 @@ void Boss::ApplySwordParryPose()
 	const float weight{ t * t * (3.0f - 2.0f * t) };
 	const DirectX::XMFLOAT3 point{ impact.Point.x + impact.Side.x * DEFLECT_DISTANCE * weight,
 		impact.Point.y + 0.075f * weight, impact.Point.z + impact.Side.z * DEFLECT_DISTANCE * weight };
-	p_actor->AimSwordAt("boss_Hand_R", BOSS_PARRY_BLADE_POINT, point, DEFLECT_ANGLE * weight);
+	// 刀が組み合っている間は接点を支点に刃をわずかに押し込み、解放時に外へ返す.
+	constexpr float BRACE_ANGLE{ -DirectX::XM_PI * 6.0f / 180.0f };
+	const float brace{ std::clamp(m_SwordParryElapsed / SwordParryImpact::BRACE_SECONDS, 0.0f, 1.0f) };
+	const float bend{ BRACE_ANGLE * brace * brace * (3.0f - 2.0f * brace) };
+	p_actor->AimSwordAt("boss_Hand_R", BOSS_PARRY_BLADE_POINT, point, std::lerp(bend, DEFLECT_ANGLE, weight));
 
 	// 弾きの途中と終端で、実際に描く刀身の位置に短い光跡を残す.
 	const float previous{ m_SwordParryElapsed - GameTime::GetUnscaledDeltaTime() };
