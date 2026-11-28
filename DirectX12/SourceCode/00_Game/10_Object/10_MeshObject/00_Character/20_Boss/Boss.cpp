@@ -578,7 +578,7 @@ void Boss::ApplySwordParryPose()
 	constexpr float DEFLECT_RISE{ 0.075f };
 	constexpr float DEFLECT_DISTANCE{ 0.42f };
 	constexpr float DEFLECT_ANGLE{ DirectX::XM_PI * 26.0f / 180.0f };
-	const float t{ std::clamp(m_SwordParryElapsed / DEFLECT_RISE, 0.0f, 1.0f) };
+	const float t{ std::clamp((m_SwordParryElapsed - SwordParryImpact::CLASH_HOLD_SECONDS) / DEFLECT_RISE, 0.0f, 1.0f) };
 	const float weight{ t * t * (3.0f - 2.0f * t) };
 	const DirectX::XMFLOAT3 point{ impact.Point.x + impact.Side.x * DEFLECT_DISTANCE * weight,
 		impact.Point.y + 0.075f * weight, impact.Point.z + impact.Side.z * DEFLECT_DISTANCE * weight };
@@ -586,9 +586,10 @@ void Boss::ApplySwordParryPose()
 
 	// 弾きの途中と終端で、実際に描く刀身の位置に短い光跡を残す.
 	const float previous{ m_SwordParryElapsed - GameTime::GetUnscaledDeltaTime() };
-	const float middle{ DEFLECT_RISE * 0.5f };
+	const float middle{ SwordParryImpact::CLASH_HOLD_SECONDS + DEFLECT_RISE * 0.5f };
+	const float end{ SwordParryImpact::CLASH_HOLD_SECONDS + DEFLECT_RISE };
 	if ((previous < middle && m_SwordParryElapsed >= middle) ||
-		(previous < DEFLECT_RISE && m_SwordParryElapsed >= DEFLECT_RISE))
+		(previous < end && m_SwordParryElapsed >= end))
 	{
 		auto* p_particles{ ServiceLocator::Get<ParticleSystem>() };
 		DirectX::XMFLOAT3 edge{};

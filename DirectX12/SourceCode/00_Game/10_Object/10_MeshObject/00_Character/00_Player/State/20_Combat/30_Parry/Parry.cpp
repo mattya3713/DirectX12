@@ -14,6 +14,7 @@
 #include "00_Game/50_Input/VirtualPad.h"
 #include "00_Game/60_Combat/CombatCoordinator.h"
 #include "00_Game/60_Combat/CombatTuning.h"
+#include "00_Game/60_Combat/SwordParryImpact.h"
 #include "10_Ggraphic/20_Render/Particle/ParticleSystem.h"
 #include "99_Utility/DirectXMath/DirectXMathExpansion.h"
 #include "99_Utility/Math/Easing/Easing.h"
@@ -79,6 +80,7 @@ Parry::Parry(Player* pOwner) noexcept
 	, m_IsReleasing			{ false }
 	, m_ReleaseElapsed		{ 0.0f }
 	, m_IsReacting			{ false }
+	, m_IsCounterQueued		{ false }
 	, m_ReactionElapsedTime	{ 0.0f }
 	, m_ReactionStartPos		{}
 {
@@ -91,6 +93,7 @@ void Parry::Enter()
 
 	m_ElapsedTime = 0.0f;
 	m_IsReacting  = false;
+	m_IsCounterQueued = false;
 	m_IsReleasing = false;
 	m_ReleaseElapsed = 0.0f;
 	GetPlayer()->SetMoveVec({}, PlayerAccess::MovementKey{});
@@ -171,10 +174,20 @@ void Parry::Update()
 
 		m_ReactionElapsedTime += delta_time;
 		const float contact_time{ GetPlayer()->GetSwordParryContactSeconds() };
-		const float cut_in{ contact_time >= 0.0f ? std::lerp(contact_time, PARRY_HOLD_SECONDS,
-			std::clamp(m_ReactionElapsedTime / 0.12f, 0.0f, 1.0f)) : PARRY_HOLD_SECONDS };
-		const float animation_time = cut_in + PARRY_SUCCESS_SPEED *
-			(std::min)(m_ReactionElapsedTime, PARRY_SUCCESS_SECONDS);
+		const bool sword_contact{ contact_time >= 0.0f };
+		const float release{ sword_contact ?
+			(std::max)(0.0f, m_ReactionElapsedTime - SwordParryImpact::CLASH_HOLD_SECONDS) : m_ReactionElapsedTime };
+		// 刀が噛み合っている間の押下は保持し、弾きが進んだら一段目へ渡す.
+		if (sword_contact) {
+			if (const auto* p_pad = ServiceLocator::Get<VirtualPad>();
+				p_pad && p_pad->IsActionDown(VirtualPad::eGameAction::Attack)) { m_IsCounterQueued = true; }
+			if (m_IsCounterQueued && release > 0.07f) {
+				GetPlayer()->ChangeState(PlayerState::eID::AttackCombo_0);
+				return;
+			}
+		}
+		const float animation_time{ (sword_contact ? contact_time : PARRY_HOLD_SECONDS) +
+			PARRY_SUCCESS_SPEED * (std::min)(release, PARRY_SUCCESS_SECONDS) };
 		GetPlayer()->SetCurrentFrame((std::min)(animation_time, m_ClipDuration) * 30.0f);
 
 		const float duration      = GetPlayer()->GetParryReactionDuration();
@@ -184,7 +197,9 @@ void Parry::Update()
 		MyEasing::UpdateEasing(MyEasing::Type::OutCubic, clamped_time, duration,
 			m_ReactionStartPos, GetPlayer()->GetParryReactionTargetPos(), position);
 		GetPlayer()->SetPosition(position);
-		GetPlayer()->RotateToTarget(GetPlayer()->GetParryReactionTargetYawDeg(), PARRY_REACTION_ROTATE_SPEED);
+		if (!sword_contact || release > 0.0f) {
+			GetPlayer()->RotateToTarget(GetPlayer()->GetParryReactionTargetYawDeg(), PARRY_REACTION_ROTATE_SPEED);
+		}
 
 		if (m_ReactionElapsedTime >= PARRY_SUCCESS_SECONDS)
 		{

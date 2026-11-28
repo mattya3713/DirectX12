@@ -10,6 +10,7 @@
 **********************************************************************************/
 struct SwordParryImpact final
 {
+	static constexpr float CLASH_HOLD_SECONDS{ 0.045f }; // 刃が当たった姿勢を止める実時間.
 	DirectX::XMFLOAT3 Point;
 	DirectX::XMFLOAT3 Side;
 	float FrameFraction;

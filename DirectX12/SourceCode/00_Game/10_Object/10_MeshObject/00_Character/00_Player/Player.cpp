@@ -335,7 +335,8 @@ void Player::Update()
 	{
 		constexpr float RELEASE_SECONDS{ 0.12f };
 		m_SwordParryReleaseElapsed += GameTime::GetUnscaledDeltaTime();
-		const float t{ std::clamp(m_SwordParryReleaseElapsed / RELEASE_SECONDS, 0.0f, 1.0f) };
+		const float t{ std::clamp((m_SwordParryReleaseElapsed - SwordParryImpact::CLASH_HOLD_SECONDS) /
+			RELEASE_SECONDS, 0.0f, 1.0f) };
 		const float weight{ 1.0f - t * t * (3.0f - 2.0f * t) };
 		DirectX::XMFLOAT3 point{};
 		if (weight > 0.0f && TryGetBoneWorldPoint(PARRY_HAND, PARRY_BLADE_POINT, point))
@@ -370,6 +371,31 @@ void Player::ResolveBossSwordParry(const Boss& Attacker)
 	if (!weapon.IsActive() || !weapon.IsSampledTracePending()) { return; }
 	const auto samples{ weapon.GetSampledTrace() };
 	if (samples.empty() || samples.front().BossAttack1ClipSeconds < 0.0f) { return; }
+
+	// 振り込む刃へ右刀を先に寄せ、成立したフレームだけ手首が飛ぶのを抑える.
+	if (m_HasPreviousParryBlade && m_SwordParryEnd >= 1.0f)
+	{
+		const float boss_clip{ Attacker.GetCurrentAnimationSeconds() };
+		constexpr float APPROACH_START{ 2.25f };
+		constexpr float APPROACH_END{ 2.35f };
+		if (boss_clip > APPROACH_START && boss_clip < APPROACH_END)
+		{
+			auto* p_actor{ GetMmdlActor() };
+			CapsuleCollider::SegmentSample target{};
+			DirectX::XMFLOAT3 original{};
+			if (p_actor && TryGetBoneWorldPoint(PARRY_HAND, PARRY_BLADE_POINT, original) &&
+				Attacker.TrySampleBossSwordTraceSegment("boss_attack1", APPROACH_END, Attacker.GetTransform(), 1.0f, target))
+			{
+				const float t{ (boss_clip - APPROACH_START) / (APPROACH_END - APPROACH_START) };
+				const float weight{ 0.7f * t * t * (3.0f - 2.0f * t) };
+				const DirectX::XMFLOAT3 point{ std::lerp(original.x, target.ParryBladePoint.x, weight),
+					std::lerp(original.y, target.ParryBladePoint.y, weight), std::lerp(original.z, target.ParryBladePoint.z, weight) };
+				if (p_actor->CanAimSwordAt(PARRY_HAND, PARRY_BLADE_POINT, point, 0.25f)) {
+					p_actor->AimSwordAt(PARRY_HAND, PARRY_BLADE_POINT, point, 0.0f);
+				}
+			}
+		}
+	}
 
 	const std::uint32_t attack_id{ weapon.GetActivationId() };
 	const auto history{ m_ProcessedAttackIds.find(weapon.GetAttackSource()) };
@@ -490,8 +516,8 @@ void Player::ResolveBossSwordParry(const Boss& Attacker)
 		}
 		for (const float roll : { 0.0f, DirectX::XM_PI / 3.0f, -DirectX::XM_PI / 3.0f })
 		{
-			p_particles->SpawnSlash(impact.Point, normal, roll, 0.32f, 0.064f,
-				{ 1.0f, 0.74f, 0.28f, 1.0f }, 0.047f);
+			p_particles->SpawnSlash(impact.Point, normal, roll, 0.43f, 0.078f,
+				{ 1.0f, 0.83f, 0.42f, 1.0f }, 0.035f);
 		}
 	}
 }

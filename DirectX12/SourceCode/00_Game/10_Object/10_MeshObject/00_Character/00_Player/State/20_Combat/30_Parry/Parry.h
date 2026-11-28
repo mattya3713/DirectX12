@@ -34,6 +34,7 @@ namespace PlayerState {
 		float m_ReleaseElapsed;  // 解除開始からの経過時間(秒).
 
 		bool m_IsReacting;            // 成功時の切り返しを再生中か.
+		bool m_IsCounterQueued;       // 接触中に受け付けた反撃入力.
 		float m_ReactionElapsedTime;  // 切り返し開始からの経過時間(秒).
 
 		DirectX::XMFLOAT3 m_ReactionStartPos; // 切り返しの開始位置.
