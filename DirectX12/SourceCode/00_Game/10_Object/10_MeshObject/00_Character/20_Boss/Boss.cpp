@@ -27,10 +27,7 @@
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/28_Throwing/Throwing.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowball.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/Projectile/LegacySnowballMotion.h"
-#include "00_Game/30_Camera/00_Base/CameraBase.h"
-#include "00_Game/30_Camera/99_Manager/CameraManager.h"
 #include "00_Game/40_Collision/CollisionDetector.h"
-#include "10_Ggraphic/20_Render/Particle/ParticleSystem.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/30_Dead/Dead.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/20_Boss/State/40_ParryReaction/ParryReaction.h"
 #include "00_Game/60_Combat/CombatTuning.h"
@@ -562,7 +559,7 @@ void Boss::EnterParryReaction(const DirectX::XMFLOAT3& TargetPosition, float Tar
 }
 
 
-// 接触の姿勢を再生し、接点から外側へ右手で刀を押し出す.
+// 接点を残して刃先を跳ね上げ、遅れて腕と上体を引く.
 void Boss::ApplySwordParryPose()
 {
 	if (!m_SwordParryImpact) { return; }
@@ -575,37 +572,29 @@ void Boss::ApplySwordParryPose()
 	}
 	auto* p_actor{ GetMmdlActor() };
 	if (!p_actor) { return; }
-	constexpr float DEFLECT_RISE{ 0.075f };
-	constexpr float DEFLECT_DISTANCE{ 0.42f };
-	constexpr float DEFLECT_ANGLE{ DirectX::XM_PI * 26.0f / 180.0f };
-	const float t{ std::clamp((m_SwordParryElapsed - SwordParryImpact::CLASH_HOLD_SECONDS) / DEFLECT_RISE, 0.0f, 1.0f) };
-	const float weight{ t * t * (3.0f - 2.0f * t) };
-	const DirectX::XMFLOAT3 point{ impact.Point.x + impact.Side.x * DEFLECT_DISTANCE * weight,
-		impact.Point.y + 0.075f * weight, impact.Point.z + impact.Side.z * DEFLECT_DISTANCE * weight };
+	constexpr float TIP_RISE{ 0.080f };
+	const auto smooth = [](float Value) noexcept {
+		const float t{ std::clamp(Value, 0.0f, 1.0f) };
+		return t * t * (3.0f - 2.0f * t);
+	};
+	const float release{ m_SwordParryElapsed - SwordParryImpact::CLASH_HOLD_SECONDS };
+	const float tip{ smooth(release / TIP_RISE) };
+	const float arm{ smooth((release - 0.025f) / 0.115f) };
+	const float torso{ smooth((release - 0.045f) / 0.125f) };
+	const float settle{ smooth((release - TIP_RISE) / 0.09f) };
+
+	// 刃先の勢いが先に抜け、遅れて柄と肩が引かれる. 最後に刃先だけ少し落ちる.
+	const float distance{ 0.36f * arm };
+	const DirectX::XMFLOAT3 point{ impact.Point.x + impact.Side.x * distance,
+		impact.Point.y + 0.10f * arm - 0.06f * settle, impact.Point.z + impact.Side.z * distance };
 	// 刀が組み合っている間は接点を支点に刃をわずかに押し込み、解放時に外へ返す.
 	constexpr float BRACE_ANGLE{ -DirectX::XM_PI * 6.0f / 180.0f };
-	const float brace{ std::clamp(m_SwordParryElapsed / SwordParryImpact::BRACE_SECONDS, 0.0f, 1.0f) };
-	const float bend{ BRACE_ANGLE * brace * brace * (3.0f - 2.0f * brace) };
-	p_actor->AimSwordAt("boss_Hand_R", BOSS_PARRY_BLADE_POINT, point, std::lerp(bend, DEFLECT_ANGLE, weight));
-
-	// 弾きの途中と終端で、実際に描く刀身の位置に短い光跡を残す.
-	const float previous{ m_SwordParryElapsed - GameTime::GetUnscaledDeltaTime() };
-	const float middle{ SwordParryImpact::CLASH_HOLD_SECONDS + DEFLECT_RISE * 0.5f };
-	const float end{ SwordParryImpact::CLASH_HOLD_SECONDS + DEFLECT_RISE };
-	if ((previous < middle && m_SwordParryElapsed >= middle) ||
-		(previous < end && m_SwordParryElapsed >= end))
-	{
-		auto* p_particles{ ServiceLocator::Get<ParticleSystem>() };
-		DirectX::XMFLOAT3 edge{};
-		if (p_particles && TryGetBoneWorldPoint("boss_Hand_R", BOSS_PARRY_BLADE_POINT, edge)) {
-			auto normal{ impact.Side };
-			if (auto* p_cameras = ServiceLocator::Get<CameraManager>()) {
-				if (const auto* p_camera = p_cameras->GetActive()) { normal = p_camera->GetForward(); }
-			}
-			p_particles->SpawnSlash(edge, normal, DirectX::XM_PIDIV2, 0.21f, 0.046f,
-				{ 0.38f, 0.85f, 1.0f, 1.0f }, 0.052f);
-		}
-	}
+	const float bend{ BRACE_ANGLE * smooth(m_SwordParryElapsed / SwordParryImpact::BRACE_SECONDS) };
+	const float yaw{ std::lerp(bend, DirectX::XMConvertToRadians(28.0f), tip) -
+		DirectX::XMConvertToRadians(7.0f) * settle };
+	const MmdlActor::SwordRecoil recoil{ BOSS_SWORD_END,
+		DirectX::XMConvertToRadians(24.0f * tip - 13.0f * settle), DirectX::XMConvertToRadians(11.0f * torso) };
+	p_actor->AimSwordAt("boss_Hand_R", BOSS_PARRY_BLADE_POINT, point, yaw, release > 0.0f ? &recoil : nullptr);
 #if _DEBUG
 	if (::GetEnvironmentVariableW(L"SENZAN_QA_RUN_ID", nullptr, 0) > 0)
 	{
@@ -614,6 +603,12 @@ void Boss::ApplySwordParryPose()
 		{
 			std::fprintf(stdout, "sword_parry_boss,%u,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f\n",
 				impact.AttackId, m_SwordParryElapsed, edge.x, edge.y, edge.z, point.x, point.y, point.z);
+			DirectX::XMFLOAT3 tip_point{}, grip{};
+			if (TryGetBoneWorldPoint("boss_Hand_R", BOSS_SWORD_END, tip_point) &&
+				TryGetBoneWorldPoint("boss_Hand_R", {}, grip)) {
+				std::fprintf(stdout, "sword_parry_recoil,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f\n",
+					m_SwordParryElapsed, tip_point.x, tip_point.y, tip_point.z, grip.x, grip.y, grip.z, recoil.TorsoRadians);
+			}
 		}
 	}
 #endif

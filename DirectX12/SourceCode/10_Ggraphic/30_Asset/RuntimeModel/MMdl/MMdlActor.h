@@ -33,6 +33,14 @@ class MotionDatabase;
 class MmdlActor final
 {
 public:
+	struct SwordRecoil final
+	{
+		DirectX::XMFLOAT3 Tip; // 手首座標での刃先.
+		float LiftRadians;   // 刃先を持ち上げる角度.
+		float TorsoRadians;  // 肩が引かれる方向へ上体をひねる角度.
+	};
+
+public:
 	/**********************************************************
 	* @brief     : ファイル名からモデルを読み込む.
 	* @param[in] : FilePath モデルファイルのパス.
@@ -113,9 +121,10 @@ public:
 	* @param[in] : BladePoint 刀身上の点(手首座標).
 	* @param[in] : Contact    目標位置(ワールド座標).
 	* @param[in] : YawRadians 刀身を横へ回す角度(ラジアン).
+	* @param[in] : pRecoil    刃先と上体の反動を指定する場合の補正.
 	**********************************************************/
 	void AimSwordAt(const std::string& Hand, const DirectX::XMFLOAT3& BladePoint,
-		const DirectX::XMFLOAT3& Contact, float YawRadians);
+		const DirectX::XMFLOAT3& Contact, float YawRadians, const SwordRecoil* pRecoil = nullptr);
 
 	// 現在時刻のクリップ姿勢を再評価する.
 	void RefreshBonePose();

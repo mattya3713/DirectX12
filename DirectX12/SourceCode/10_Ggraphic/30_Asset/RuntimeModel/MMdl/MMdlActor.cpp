@@ -4505,7 +4505,7 @@ bool MmdlActor::CanAimSwordAt(const std::string& Hand, const DirectX::XMFLOAT3& 
 
 // クリップを進めず、今描くフレームの腕と刀身だけを更新する.
 void MmdlActor::AimSwordAt(const std::string& Hand, const DirectX::XMFLOAT3& BladePoint,
-	const DirectX::XMFLOAT3& Contact, float YawRadians)
+	const DirectX::XMFLOAT3& Contact, float YawRadians, const SwordRecoil* pRecoil)
 {
 	struct Request final
 	{
@@ -4513,16 +4513,37 @@ void MmdlActor::AimSwordAt(const std::string& Hand, const DirectX::XMFLOAT3& Bla
 		const DirectX::XMFLOAT3& LocalPoint;
 		DirectX::XMVECTOR Target;
 		float Yaw;
+		const SwordRecoil* pRecoil;
 	};
 	Request request{ Hand, BladePoint, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&Contact),
-		DirectX::XMMatrixInverse(nullptr, m_WorldMatrix)), YawRadians };
+		DirectX::XMMatrixInverse(nullptr, m_WorldMatrix)), YawRadians, pRecoil };
 	const auto solve = [](void* pContext, const XSkeleton::SkeletalData& Skeleton,
 		std::vector<DirectX::XMMATRIX>& Locals, std::vector<DirectX::XMMATRIX>& Worlds) {
 		const auto& data{ *static_cast<const Request*>(pContext) };
 		const SwordArmPose::Pose pose{ Skeleton, Locals, Worlds };
 		const auto arm{ SwordArmPose::FindArm(pose, data.Hand) };
 		if (!arm.IsValid()) { return; }
-		auto target{ Worlds[arm.Wrist] * DirectX::XMMatrixRotationY(data.Yaw) };
+		const auto grip{ Worlds[arm.Wrist] };
+		auto target{ grip * DirectX::XMMatrixRotationY(data.Yaw) };
+		if (const auto* p_recoil = data.pRecoil)
+		{
+			// 上体で肩を引いてから手首を解く. 刀の角度は元の手首から計算し、上体の回転を重ねない.
+			const int shoulder{ pose.Parent(arm.Upper) };
+			const int torso{ shoulder >= 0 ? pose.Parent(shoulder) : -1 };
+			if (torso >= 0)
+			{
+				auto chest{ Worlds[torso] * DirectX::XMMatrixRotationY(p_recoil->TorsoRadians) };
+				chest.r[3] = Worlds[torso].r[3];
+				pose.SetWorld(torso, chest);
+			}
+			const auto blade{ DirectX::XMVectorSubtract(DirectX::XMLoadFloat3(&p_recoil->Tip),
+				DirectX::XMLoadFloat3(&data.LocalPoint)) };
+			const auto axis{ DirectX::XMVector3Cross(DirectX::XMVector3TransformNormal(blade, target),
+				DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)) };
+			if (SwordArmPose::Length(axis) > SwordArmPose::BONE_EPSILON) {
+				target *= DirectX::XMMatrixRotationAxis(axis, p_recoil->LiftRadians);
+			}
+		}
 		const auto point{ DirectX::XMVector3TransformNormal(DirectX::XMLoadFloat3(&data.LocalPoint), target) };
 		target.r[3] = DirectX::XMVectorSetW(DirectX::XMVectorSubtract(data.Target, point), 1.0f);
 		SwordArmPose::SolveArm(pose, arm, target);
