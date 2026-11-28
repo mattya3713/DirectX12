@@ -241,7 +241,17 @@ void CombatCoordinator::BeginParryReaction(bool PreservePlayerPosition, const Sw
 
 	m_BossView->EnterParryReaction(boss_pos, boss_to_player_yaw_deg, boss_stagger_duration, PreservePlayerPosition, pImpact);
 	m_PlayerView->EnterParryReaction(player_target_pos, player_to_boss_yaw_deg, PARRY_REACTION_DURATION);
-	if (pImpact) { return; }
+	if (pImpact) {
+		// 接触した瞬間だけ通常カメラに短い衝撃を加える.
+		constexpr float CLASH_SHAKE_INTENSITY{ 0.046f };
+		constexpr float CLASH_SHAKE_SECONDS{ 0.035f }; // 0.55倍スロー中は約64ms.
+		if (auto* p_cameras = ServiceLocator::Get<CameraManager>()) {
+			if (auto* p_camera = p_cameras->GetActive()) {
+				p_camera->ShakeIndependent(CLASH_SHAKE_INTENSITY, CLASH_SHAKE_SECONDS);
+			}
+		}
+		return;
+	}
 
 	// 元の画角を保ち、両者が入る低いカメラへ切り替える.
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
