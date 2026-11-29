@@ -18,9 +18,9 @@ namespace {
 	constexpr float BLUR_RADIUS_SCALE = 2.0f;
 
 	constexpr float CIRCLE_MAX_RADIUS = 1.5f;
-	constexpr float FINISHER_IMPACT_SECONDS{ 0.050f };     // 白黒演出の全表示時間.
+	constexpr float FINISHER_IMPACT_SECONDS{ 0.115f };     // 白黒演出の全表示時間.
 	constexpr float FINISHER_IMPACT_STRENGTH{ 1.0f };      // 白黒への切り替えの強さ.
-	constexpr float FINISHER_IMPACT_RESTORE_START{ 0.35f }; // 色を戻し始める時点(全時間との比).
+	constexpr float FINISHER_IMPACT_RESTORE_START{ 0.70f }; // 色を戻し始める時点(全時間との比).
 }
 
 // 初期化.
