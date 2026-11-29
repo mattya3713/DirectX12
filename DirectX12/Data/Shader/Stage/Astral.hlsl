@@ -61,8 +61,8 @@ float3 Atmosphere(float3 Direction)
     float time = animation.x;
     float cloud = Mist(Direction * 2.5 + float3(time * 0.002, 0, -time * 0.001));
     float horizon = exp(-Direction.y * Direction.y * 8);
-    float3 color = lerp(float3(0.10,0.17,0.22), float3(0.025,0.055,0.105), smoothstep(-0.15, 0.8, Direction.y));
-    color += float3(0.065,0.09,0.10) * cloud + float3(0.075,0.08,0.07) * horizon;
+    float3 color = lerp(float3(0.060,0.112,0.22), float3(0.018,0.038,0.105), smoothstep(-0.15, 0.8, Direction.y));
+    color += float3(0.040,0.065,0.105) * cloud + float3(0.035,0.051,0.085) * horizon;
     float azimuth = atan2(Direction.x, Direction.z);
     float shafts = pow(saturate(cos(azimuth * 9 + Direction.y * 1.5 + time * 0.008)), 18);
     shafts *= smoothstep(-0.08, 0.55, Direction.y) * (0.3 + cloud * 0.7);
@@ -84,7 +84,7 @@ float3 Atmosphere(float3 Direction)
     color += float3(0.18,0.17,0.12) * star * (0.8 + 0.2 * sin(time * 0.18 + seed * 40));
     color += float3(0.035,0.018,0.012) * animation.y * horizon;
     color += float3(0.075,0.12,0.13) * animation.z * (horizon + halo * 0.4);
-    return lerp(color, float3(0.79,0.80,0.74) + color * 0.15, animation.w * 0.65);
+    return lerp(color, float3(0.19,0.20,0.38) + color * 0.15, animation.w * 0.60);
 }
 
 PixelOutput PS(VertexOutput Input)
@@ -108,11 +108,11 @@ PixelOutput PS(VertexOutput Input)
             float line_width = max(fwidth(phase), 0.02);
             float ring = 1 - smoothstep(0.025, 0.025 + line_width, abs(frac(phase / 6.2831853 + 0.5) - 0.5) * 6.2831853);
             float grain = Mist(float3(surface.xz * 0.055, animation.x * 0.002));
-            float3 floor_color = float3(0.11,0.165,0.19) + grain * float3(0.045,0.055,0.06);
+            float3 floor_color = float3(0.065,0.101,0.18) + grain * float3(0.031,0.042,0.072);
             floor_color += Atmosphere(float3(ray.x, -ray.y, ray.z)) * 0.08;
             floor_color += float3(0.28,0.235,0.135) * ring * exp(-radial * 0.025) * 0.4;
             floor_color += animation.z * float3(0.08,0.12,0.13) * exp(-radial * 0.025);
-            floor_color = lerp(floor_color, float3(0.60,0.62,0.57), animation.w * 0.6);
+            floor_color = lerp(floor_color, float3(0.125,0.165,0.295), animation.w * 0.60);
             float2 player_offset = (surface.xz - player.xz) / max(player.w, 0.1);
             float2 boss_offset = (surface.xz - boss.xz) / max(boss.w, 0.1);
             float shadow = exp(-dot(player_offset, player_offset) * 1.6) * exp(-abs(player.y) * 2)
