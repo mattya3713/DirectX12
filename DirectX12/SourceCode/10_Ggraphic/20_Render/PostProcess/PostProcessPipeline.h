@@ -33,6 +33,11 @@ public:
 	void StartParryCircle() noexcept;
 	void ClearJustDodgeCircle() noexcept;
 
+	// 最終斬撃の白黒演出.
+	void StartFinisherImpact() noexcept;
+	void ClearFinisherImpact() noexcept;
+	void AdvanceFinisherImpact(float UnscaledDeltaTime) noexcept;
+
 	// 描画回数で演出時間が変わらないよう、更新側から進める.
 	void Update(float DeltaTime) noexcept;
 
@@ -97,4 +102,5 @@ private:
 	float m_CircleHoldDuration;    // 円の保持時間(秒).
 	float m_CircleRestoreDuration; // 円の復帰時間(秒).
 	float m_JustDodgeCircleElapsed; // 負値は停止中.
+	float m_FinisherImpactElapsed; // 最終斬撃の白黒演出の経過時間(秒). 負値は停止中.
 };

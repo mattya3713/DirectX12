@@ -17,5 +17,13 @@ float4 PS(VsOutput input) : SV_TARGET
         const float3 gray = float3(luma, luma, luma);
         color.rgb = Param0.z > 0.0f ? lerp(gray, color.rgb, blend) : lerp(color.rgb, gray, blend);
     }
+    // 最終斬撃では合成色の階調を残しながら黒と白を強調する (Param1.z=強度).
+    if (Param1.z > 0.0f)
+    {
+        const float luma = dot(color.rgb, float3(0.299f, 0.587f, 0.114f));
+        const float contrast = smoothstep(0.12f, 0.83f, luma);
+        const float mono = lerp(saturate(luma), contrast, 0.75f);
+        color.rgb = lerp(color.rgb, float3(mono, mono, mono), Param1.z);
+    }
     return color;
 }

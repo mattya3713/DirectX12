@@ -120,9 +120,10 @@ void SceneManager::Update()
 		eList next = m_NextSceneID;
 		m_NextSceneID = eList::_MAX;
 
-		// 同じシーンの再読込でも前の円を残さない.
+		// 遷移や再読込で前の画面演出を持ち越さない.
 		if (PostProcessPipeline* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) {
 			p_post_process->ClearJustDodgeCircle();
+			p_post_process->ClearFinisherImpact();
 		}
 
 		// GPUがまだ参照中かもしれない旧シーンのリソースを破棄する前に完了を待つ.

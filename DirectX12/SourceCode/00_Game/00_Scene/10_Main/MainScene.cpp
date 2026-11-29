@@ -29,6 +29,7 @@
 #include "00_Game/20_UI/ScreenText.h"
 #include "00_Game/20_UI/ScreenTextEvents.h"
 #include "10_Ggraphic/20_Render/Particle/ParticleSystem.h"
+#include "10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h"
 #if _DEBUG
 #include "10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h"
 #endif
@@ -1204,6 +1205,7 @@ void MainScene::UpdateDebugTools()
 			ImGui::Text(IMGUI_JP("再生中: %.2f秒"), m_upCutScenePlayer->GetElapsedTime());
 			if (ImGui::Button(IMGUI_JP("強制停止"))) {
 				m_upCutScenePlayer->Stop();
+				if (auto* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) { p_post_process->ClearFinisherImpact(); }
 			}
 			ImGui::End();
 		}
@@ -1718,6 +1720,7 @@ void MainScene::BeginFinisherSequence()
 void MainScene::NotifyFinisherCutsceneFinished()
 {
 	if (m_FinisherPhase != FinisherPhase::Playing) { return; }
+	if (auto* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) { p_post_process->ClearFinisherImpact(); }
 	if (m_upPlayer) { m_upPlayer->ClearJustDodgeAfterimages(); }
 
 	// 内蔵演出だけは終了時のカメラを残す(通常カメラへ戻すと決め姿がBossの背後に隠れるため).
@@ -1824,8 +1827,13 @@ void MainScene::TickFinisherVisuals()
 			const int effect_index = m_NextFinisherEffectIndex;
 			const bool is_final = (effect_index == m_FinisherBurstCount - 1);
 
-			// 最後のキューでBossを死亡の見た目へ(パーティクルの有無に関係なく一度だけ).
-			if (is_final) { PlayBuiltinBossReaction(true); }
+			// 最後のキューでBossの死亡モーションと白黒演出を開始.
+			if (is_final) {
+				PlayBuiltinBossReaction(true);
+				if (m_FinisherPhase == FinisherPhase::Playing) {
+					if (auto* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) { p_post_process->StartFinisherImpact(); }
+				}
+			}
 
 			if (is_final && (!p_particles || !m_upBoss ||
 				(p_particles->GetLegacyFinisherEffects().IsStarted() &&

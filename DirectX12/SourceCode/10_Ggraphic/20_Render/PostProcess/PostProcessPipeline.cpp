@@ -18,6 +18,9 @@ namespace {
 	constexpr float BLUR_RADIUS_SCALE = 2.0f;
 
 	constexpr float CIRCLE_MAX_RADIUS = 1.5f;
+	constexpr float FINISHER_IMPACT_SECONDS{ 0.050f };     // 白黒演出の全表示時間.
+	constexpr float FINISHER_IMPACT_STRENGTH{ 1.0f };      // 白黒への切り替えの強さ.
+	constexpr float FINISHER_IMPACT_RESTORE_START{ 0.35f }; // 色を戻し始める時点(全時間との比).
 }
 
 // 初期化.
@@ -41,6 +44,7 @@ PostProcessPipeline::PostProcessPipeline()
 	, m_CircleHoldDuration       { 1.5f }
 	, m_CircleRestoreDuration    { 0.5f }
 	, m_JustDodgeCircleElapsed   { -1.0f }
+	, m_FinisherImpactElapsed    { -1.0f }
 {
 }
 
@@ -79,6 +83,27 @@ void PostProcessPipeline::StartParryCircle() noexcept
 void PostProcessPipeline::ClearJustDodgeCircle() noexcept
 {
 	m_JustDodgeCircleElapsed = -1.0f;
+}
+
+// 最終斬撃の白黒演出を開始.
+void PostProcessPipeline::StartFinisherImpact() noexcept
+{
+	m_FinisherImpactElapsed = 0.0f;
+}
+
+// 最終斬撃の白黒演出を解除.
+void PostProcessPipeline::ClearFinisherImpact() noexcept
+{
+	m_FinisherImpactElapsed = -1.0f;
+}
+
+// 最終斬撃の白黒演出を実時間で進める.
+void PostProcessPipeline::AdvanceFinisherImpact(float UnscaledDeltaTime) noexcept
+{
+	if (m_FinisherImpactElapsed < 0.0f || !std::isfinite(UnscaledDeltaTime) || UnscaledDeltaTime <= 0.0f) { return; }
+
+	m_FinisherImpactElapsed += UnscaledDeltaTime;
+	if (m_FinisherImpactElapsed >= FINISHER_IMPACT_SECONDS) { ClearFinisherImpact(); }
 }
 
 // 円演出の時間を更新.
@@ -369,7 +394,7 @@ void PostProcessPipeline::Apply()
 
 	auto begin_pass = [&](ID3D12PipelineState* Pso, D3D12_CPU_DESCRIPTOR_HANDLE Rtv,
 		UINT W, UINT H, D3D12_GPU_DESCRIPTOR_HANDLE T0, D3D12_GPU_DESCRIPTOR_HANDLE T1,
-		float Threshold, float Intensity, float DirX, float DirY)
+		float Threshold, float Intensity, float DirX, float DirY, float FinisherImpact = 0.0f)
 	{
 		cmd_list->SetPipelineState(Pso);
 
@@ -387,7 +412,7 @@ void PostProcessPipeline::Apply()
 		cmd_list->SetGraphicsRootDescriptorTable(1, tables[1]);
 
 		const float params0[4] = { Threshold, Intensity, DirX, DirY };
-		const float params1[4] = { texel_w, texel_h, 0.0f, 0.0f };
+		const float params1[4] = { texel_w, texel_h, FinisherImpact, 0.0f };
 		cmd_list->SetGraphicsRoot32BitConstants(2, 4, params0, 0);
 		cmd_list->SetGraphicsRoot32BitConstants(2, 4, params1, 4);
 
@@ -478,11 +503,19 @@ void PostProcessPipeline::Apply()
 				circle_mode = -1.0f;
 			}
 		}
+		// 最終斬撃は強い白黒から短く通常色へ戻す.
+		float finisher_impact{ 0.0f };
+		if (m_FinisherImpactElapsed >= 0.0f) {
+			const float elapsed_ratio{ m_FinisherImpactElapsed / FINISHER_IMPACT_SECONDS };
+			const float restore{ std::clamp((elapsed_ratio - FINISHER_IMPACT_RESTORE_START) /
+				(1.0f - FINISHER_IMPACT_RESTORE_START), 0.0f, 1.0f) };
+			finisher_impact = FINISHER_IMPACT_STRENGTH * (1.0f - restore);
+		}
 		const float aspect = static_cast<float>(swap_desc.Width) / static_cast<float>(swap_desc.Height);
 		begin_pass(m_pCompositePso.Get(), backbuffer_rtv,
 			swap_desc.Width, swap_desc.Height,
 			gpu_scene, gpu_blur_b,
-			circle_radius, m_Intensity, circle_mode, aspect);
+			circle_radius, m_Intensity, circle_mode, aspect, finisher_impact);
 	}
 
 #if _DEBUG
