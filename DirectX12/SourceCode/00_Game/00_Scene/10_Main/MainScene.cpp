@@ -1831,7 +1831,7 @@ void MainScene::TickFinisherVisuals()
 			if (is_final) {
 				PlayBuiltinBossReaction(true);
 				if (m_FinisherPhase == FinisherPhase::Playing) {
-					if (auto* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) { p_post_process->StartFinisherImpact(); }
+					if (auto* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) { p_post_process->StartFinisherImpact(m_FinisherEffectCenter); }
 				}
 			}
 

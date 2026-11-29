@@ -45,6 +45,7 @@ PostProcessPipeline::PostProcessPipeline()
 	, m_CircleRestoreDuration    { 0.5f }
 	, m_JustDodgeCircleElapsed   { -1.0f }
 	, m_FinisherImpactElapsed    { -1.0f }
+	, m_FinisherImpactCenter     {}
 {
 }
 
@@ -86,8 +87,9 @@ void PostProcessPipeline::ClearJustDodgeCircle() noexcept
 }
 
 // 最終斬撃の白黒演出を開始.
-void PostProcessPipeline::StartFinisherImpact() noexcept
+void PostProcessPipeline::StartFinisherImpact(const DirectX::XMFLOAT3& Center) noexcept
 {
+	m_FinisherImpactCenter = Center;
 	m_FinisherImpactElapsed = 0.0f;
 }
 
@@ -394,7 +396,7 @@ void PostProcessPipeline::Apply()
 
 	auto begin_pass = [&](ID3D12PipelineState* Pso, D3D12_CPU_DESCRIPTOR_HANDLE Rtv,
 		UINT W, UINT H, D3D12_GPU_DESCRIPTOR_HANDLE T0, D3D12_GPU_DESCRIPTOR_HANDLE T1,
-		float Threshold, float Intensity, float DirX, float DirY, float FinisherImpact = 0.0f)
+		float Threshold, float Intensity, float DirX, float DirY, const float* pEffectParams = nullptr)
 	{
 		cmd_list->SetPipelineState(Pso);
 
@@ -412,9 +414,9 @@ void PostProcessPipeline::Apply()
 		cmd_list->SetGraphicsRootDescriptorTable(1, tables[1]);
 
 		const float params0[4] = { Threshold, Intensity, DirX, DirY };
-		const float params1[4] = { texel_w, texel_h, FinisherImpact, 0.0f };
+		const float params1[4] = { texel_w, texel_h, 0.0f, 0.0f };
 		cmd_list->SetGraphicsRoot32BitConstants(2, 4, params0, 0);
-		cmd_list->SetGraphicsRoot32BitConstants(2, 4, params1, 4);
+		cmd_list->SetGraphicsRoot32BitConstants(2, 4, pEffectParams ? pEffectParams : params1, 4);
 
 		cmd_list->DrawInstanced(3, 1, 0, 0);
 	};
@@ -503,19 +505,39 @@ void PostProcessPipeline::Apply()
 				circle_mode = -1.0f;
 			}
 		}
-		// 最終斬撃は強い白黒から短く通常色へ戻す.
-		float finisher_impact{ 0.0f };
+		// 白黒の復帰より先に斬線を消し、斬った箇所の明滅を先に見せる.
+		float finisher_params[4]{ 0.5f, 0.5f, 0.0f, 0.0f };
 		if (m_FinisherImpactElapsed >= 0.0f) {
 			const float elapsed_ratio{ m_FinisherImpactElapsed / FINISHER_IMPACT_SECONDS };
 			const float restore{ std::clamp((elapsed_ratio - FINISHER_IMPACT_RESTORE_START) /
 				(1.0f - FINISHER_IMPACT_RESTORE_START), 0.0f, 1.0f) };
-			finisher_impact = FINISHER_IMPACT_STRENGTH * (1.0f - restore);
+			finisher_params[2] = FINISHER_IMPACT_STRENGTH * (1.0f - restore);
+
+			// 描画に使ったカメラで接触位置を投影する.
+			if (const auto* p_scene = m_pDx12->GetMappedSceneData()) {
+				const auto v_clip{ DirectX::XMVector3Transform(DirectX::XMLoadFloat3(&m_FinisherImpactCenter),
+					p_scene->view * p_scene->proj) };
+				const float clip_w{ DirectX::XMVectorGetW(v_clip) };
+				if (clip_w > 0.0f) {
+					const float x{ 0.5f + 0.5f * DirectX::XMVectorGetX(v_clip) / clip_w };
+					const float y{ 0.5f - 0.5f * DirectX::XMVectorGetY(v_clip) / clip_w };
+					if (x >= 0.0f && x <= 1.0f && y >= 0.0f && y <= 1.0f) {
+						constexpr float STRIKE_FADE_START{ 0.018f };
+						constexpr float STRIKE_FADE_SECONDS{ 0.050f };
+						const float fade{ std::clamp((m_FinisherImpactElapsed - STRIKE_FADE_START) /
+							STRIKE_FADE_SECONDS, 0.0f, 1.0f) };
+						finisher_params[0] = x;
+						finisher_params[1] = y;
+						finisher_params[3] = 1.0f - fade * fade * (3.0f - 2.0f * fade);
+					}
+				}
+			}
 		}
 		const float aspect = static_cast<float>(swap_desc.Width) / static_cast<float>(swap_desc.Height);
 		begin_pass(m_pCompositePso.Get(), backbuffer_rtv,
 			swap_desc.Width, swap_desc.Height,
 			gpu_scene, gpu_blur_b,
-			circle_radius, m_Intensity, circle_mode, aspect, finisher_impact);
+			circle_radius, m_Intensity, circle_mode, aspect, finisher_params);
 	}
 
 #if _DEBUG

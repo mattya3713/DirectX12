@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <d3d12.h>
+#include <DirectXMath.h>
 #include <string>
 
 #include "99_Utility/ComPtr/ComPtr.h"
@@ -34,7 +35,7 @@ public:
 	void ClearJustDodgeCircle() noexcept;
 
 	// 最終斬撃の白黒演出.
-	void StartFinisherImpact() noexcept;
+	void StartFinisherImpact(const DirectX::XMFLOAT3& Center) noexcept;
 	void ClearFinisherImpact() noexcept;
 	void AdvanceFinisherImpact(float UnscaledDeltaTime) noexcept;
 
@@ -102,5 +103,6 @@ private:
 	float m_CircleHoldDuration;    // 円の保持時間(秒).
 	float m_CircleRestoreDuration; // 円の復帰時間(秒).
 	float m_JustDodgeCircleElapsed; // 負値は停止中.
-	float m_FinisherImpactElapsed; // 最終斬撃の白黒演出の経過時間(秒). 負値は停止中.
+	float m_FinisherImpactElapsed;       // 最終斬撃の演出時間(秒). 負値は停止中.
+	DirectX::XMFLOAT3 m_FinisherImpactCenter; // 斬線の基準となる接触位置(ワールド座標).
 };
