@@ -39,8 +39,10 @@ float4 PS(VsOutput input) : SV_TARGET
             const float spark_taper = saturate(1.0f - abs(across) / 0.145f);
             const float spark = (1.0f - smoothstep(0.006f, 0.010f,
                 abs(along + 0.38f * across) / max(0.01f, spark_taper))) * smoothstep(0.0f, 0.14f, spark_taper);
-            const float focus = 1.0f - smoothstep(0.13f, 0.76f, length(delta));
-            const float ink = mono * lerp(0.22f, 0.82f, focus) * (1.0f - 0.95f * outline);
+            // 胴体と剣の間にだけ階調を残し、外側の発光を黒に沈める.
+            const float focus_distance = length(delta / float2(0.66f, 0.45f));
+            const float focus = 1.0f - smoothstep(0.30f, 1.0f, focus_distance);
+            const float ink = mono * lerp(0.012f, 0.76f, focus) * (1.0f - 0.95f * outline);
             const float hit = lerp(ink, 1.0f, max(core, spark));
             mono = lerp(mono, hit, Param1.w);
         }
