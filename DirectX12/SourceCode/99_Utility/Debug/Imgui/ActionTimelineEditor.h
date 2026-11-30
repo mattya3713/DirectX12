@@ -51,10 +51,9 @@ public:
 			, ComboEndTime		{ 1.0f }
 			, Windows			{}
 			, Tracks			{}
+			, Sword				{}
 			, OverrideMotion	{ false }
 			, OverrideBlend		{ false }
-			, SwordRadiusScale	{ 1.0f }
-			, SwordShift		{ 0.0f }
 		{
 		}
 
@@ -62,13 +61,12 @@ public:
 		float MinComboTransTime; // 次段へ遷移できる最短時刻(秒).
 		float ComboEndTime;      // 入力受付とアクションの終了時刻(秒).
 
-		std::vector<WindowParam> Windows; // 攻撃判定の区間.
-		ActionTimelineSettings::Tracks Tracks; // 再生・移動・判定の編集値.
+		std::vector<WindowParam>            Windows; // 攻撃判定の区間.
+		ActionTimelineSettings::Tracks      Tracks;  // 再生・移動・無敵の編集値.
+		ActionTimelineSettings::SwordConfig Sword;   // 左右の剣の判定位置・半径倍率.
 
-		bool  OverrideMotion;   // 個別の踏み込み設定を保存する.
-		bool  OverrideBlend;    // 自動ブレンドを上書きする.
-		float SwordRadiusScale; // 剣判定の半径倍率.
-		float SwordShift;       // 剣の中心線方向へのオフセット.
+		bool OverrideMotion; // 個別の踏み込み設定を保存する.
+		bool OverrideBlend;  // 自動ブレンドを上書きする.
 	};
 
 public:
@@ -95,10 +93,10 @@ public:
 	void UpdateStandalone(MmdlActor& Actor, bool IsPlayerModel = false);
 
 	/**********************************************************
-	* @brief        : 専用タイムライン画面を描画する.
-	* @param[in]    : Sprites      画面部品の描画先.
-	* @param[in]    : Text         文字の描画先.
-	* @param[in]    : pWhiteTexture 単色矩形に使う白テクスチャ.
+	* @brief     : 専用タイムライン画面を描画する.
+	* @param[in] : Sprites       画面部品の描画先.
+	* @param[in] : Text          文字の描画先.
+	* @param[in] : pWhiteTexture 単色矩形に使う白テクスチャ.
 	**********************************************************/
 	void DrawStandalone(SpriteRenderer& Sprites, TextRenderer& Text, ID3D12Resource* pWhiteTexture) const;
 
@@ -114,15 +112,48 @@ public:
 	// 編集中データの取得.
 	const SettingsData& GetSettings() const noexcept { return m_Data; }
 
+	// 選択中ステートIDの取得.
+	PlayerState::eID GetSelectedState() const noexcept { return m_SelectedState; }
+
+	// スクラブ時刻の取得と設定.
+	float GetScrubSeconds() const noexcept { return m_ScrubSeconds; }
+	/**********************************************************
+	* @brief        : スクラブ時刻を設定してプレビューへ反映する.
+	* @param[in]    : Seconds 確認する時刻(秒).
+	* @param[in,out]: Actor   プレビュー対象.
+	**********************************************************/
+	void SetScrubSeconds(float Seconds, MmdlActor& Actor);
+
+	/**********************************************************
+	* @brief        : ステート切替を要求する(未保存時は確認ダイアログを開く).
+	* @param[in]    : StateId 切り替え先のステートID.
+	* @param[in,out]: Actor   プレビュー対象.
+	* @return       : bool    即座に切り替わった場合true、確認待ちまたは無効ならfalse.
+	**********************************************************/
+	bool RequestSelectState(PlayerState::eID StateId, MmdlActor& Actor);
+
+	// 未保存確認ダイアログが表示中か.
+	bool HasPendingConfirmation() const noexcept { return m_PendingAction != PendingAction::None; }
+
+	// 未保存確認ダイアログをキャンセルする.
+	void CancelPendingConfirmation() noexcept;
+
+	// 現在の選択ステートを保存する.
+	bool SaveCurrent() { m_IsSaveFailed = !SaveSelected(); return !m_IsSaveFailed; }
+
+	// 現在の選択ステートを再読込する.
+	bool ReloadCurrent(MmdlActor* pActor);
+
+	// 右インスペクターのスクロール行を設定する.
+	void SetInspectorScrollRows(int Rows) noexcept { m_InspectorScrollRows = Rows; }
+
 	// 数値直接入力等でドラッグ編集と異なる範囲外の値になった場合、同じ制約へ
 	// クランプする(戻り値=補正が発生したか. UIへ警告表示するために使う).
-	// 静的メンバ関数(単体テストからも直接呼び出し可能).
 	static bool ClampSettings(SettingsData& Data)
 	{
 		bool was_clamped = false;
 
 		const auto clamp_check = [&was_clamped](float Value, float Min, float Max) {
-			// NaNは範囲を比較できないため、下限へ置換する.
 			if (std::isnan(Value)) {
 				was_clamped = true;
 				return Min;
@@ -135,15 +166,16 @@ public:
 		// 終了時刻が最上位の上限(下限0.1秒).
 		Data.ComboEndTime = clamp_check(Data.ComboEndTime, 0.1f, 3600.0f);
 
-		// 判定区間: 開始>=0、長さ>0、開始+長さ<=終了時刻.
+		// 判定区間: 3段目の0.001秒窓を壊さないようMIN_COLLIDER_WINDOW_DURATIONを下限にする.
+		constexpr float MIN_DURATION = ActionTimelineSettings::MIN_COLLIDER_WINDOW_DURATION;
 		for (WindowParam& window : Data.Windows)
 		{
-			window.Start    = clamp_check(window.Start, 0.0f, std::max(0.0f, Data.ComboEndTime - 0.01f));
-			window.Duration = clamp_check(window.Duration, 0.01f,
-				std::max(0.01f, Data.ComboEndTime - window.Start));
+			window.Start    = clamp_check(window.Start, 0.0f, (std::max)(0.0f, Data.ComboEndTime - MIN_DURATION));
+			window.Duration = clamp_check(window.Duration, MIN_DURATION,
+				(std::max)(MIN_DURATION, Data.ComboEndTime - window.Start));
 		}
 
-		// コンボ時間: 受付開始 <= 最低遷移 <= 終了(順序制約のためこの順でクランプする).
+		// コンボ時間: 受付開始 <= 最低遷移 <= 終了.
 		Data.ComboStartTime    = clamp_check(Data.ComboStartTime, 0.0f, Data.ComboEndTime);
 		Data.MinComboTransTime = clamp_check(Data.MinComboTransTime, Data.ComboStartTime, Data.ComboEndTime);
 
@@ -155,33 +187,49 @@ private:
 	enum class DragMode
 	{
 		None,
-		Scrub,        // バー空き部分のドラッグ(再生位置のスクラブ).
-		MoveWindow,   // 区間本体のドラッグ(Start移動).
-		ResizeWindowStart, // 左端ハンドルをドラッグして開始位置を変更.
-		ResizeWindow, // 区間右端ハンドルのドラッグ(Duration変更).
+		Scrub,                  // バー空き部分のドラッグ(再生位置のスクラブ).
+		MoveWindow,             // 区間本体のドラッグ(Start移動).
+		ResizeWindowStart,      // 左端ハンドルをドラッグして開始位置を変更.
+		ResizeWindow,           // 区間右端ハンドルのドラッグ(Duration変更).
 		MoveComboStart,
 		MoveComboEnd,
 		MoveMinTrans,
 		MoveInvincibilityStart,
 		MoveInvincibilityEnd,
+		MoveRushPhase,
 	};
 
-	// 右のインスペクターで編集中の値.
+	// 時間軸に表示するトラック種別(ステートの能力に応じて有効な行だけを並べる).
+	enum class TimelineTrackKind : uint8_t
+	{
+		Animation = 0,
+		Motion,
+		SwordWindows,
+		ComboTiming,
+		Invincibility,
+	};
+
+	// 右のインスペクターで編集中の項目.
 	enum class InspectorField : uint8_t
 	{
-		ComboStart = 0,
-		MinComboTime,
-		ComboEnd,
-		WindowStart,
+		WindowStart = 0,
 		WindowDuration,
-		InvincibleStart,
-		InvincibleEnd,
+		PlaybackSpeed,
+		ToggleOverrideBlend,
+		BlendDuration,
+		ToggleOverrideMotion,
 		MovementDistance,
 		RushPhase,
-		PlaybackSpeed,
-		BlendDuration,
-		SwordRadius,
-		SwordShift,
+		ToggleDodgeCurve,
+		ComboStart,
+		MinComboTime,
+		ComboEnd,
+		InvincibleStart,
+		InvincibleEnd,
+		RightSwordRadius,
+		RightSwordShift,
+		LeftSwordRadius,
+		LeftSwordShift,
 		_MAX,
 	};
 
@@ -189,28 +237,34 @@ private:
 	enum class PendingAction : uint8_t
 	{
 		None = 0,
-		SelectFile,
+		SelectState,
 		Reload,
 		Exit,
 	};
 
 private:
-	// AttackComboフォルダの*.jsonを走査して選択肢を作る.
+	// ステート定義一覧から編集対象の選択肢を初期化する.
 	bool ScanFiles();
 
-	// 選択中のJSONを読み込む(pActorが非nullなら対応クリップを先頭から再生し直す).
+	// 選択中のステート設定を読み込む(pActorが非nullなら対応クリップを先頭から再生し直す).
 	bool LoadSelected(MmdlActor* pActor);
 
-	// 選択中のJSONへ編集結果を書き戻す.
+	// 選択中のステート設定をJSONへ書き戻す.
 	bool SaveSelected();
 
-	// 選択中ファイル名に対応するアニメーションクリップ名(未知は空文字).
+	// 現在選択中のステート定義を返す.
+	const ActionTimelineSettings::StateDescriptor* CurrentStateDescriptor() const noexcept;
+
+	// 現在選択中のステートが指定の編集能力を持つか.
+	bool HasStateCapability(ActionTimelineSettings::StateCapability Capability) const noexcept;
+
+	// 選択中ステートに対応する既定アニメーションクリップ名(未知は空文字).
 	const char* FindClipName() const;
 
 	// スクラブ時刻をアクターへ反映する(未再生ならクリップを起動してから固定する).
 	void ApplyScrub(MmdlActor& Actor);
 
-	// 選択したステートの編集項目と再生操作を表示.
+	// 選択したステートの編集項目と再生操作を表示(ImGui用).
 	void DrawStateTracks(MmdlActor& Actor);
 
 	// 通常回避を選択中か.
@@ -222,19 +276,33 @@ private:
 	// プレビュー原点からの水平移動距離を算出.
 	float PreviewDistance(float Seconds) const noexcept;
 
-	// タイムラインバーの描画とドラッグ編集・スクラブ.
+	// タイムラインバーの描画とドラッグ編集・スクラブ(ImGui用).
 	void DrawTimeline(MmdlActor& Actor);
 
 	// ドラッグ確定: 値が変わっていればUndo履歴へ積む(スクラブは履歴対象外).
 	void CommitDrag();
 
-	// インスペクターの値を変更し、Undo履歴へ登録する.
+	/**********************************************************
+	* @brief        : インスペクターの値を増減またはトグルし、Undo履歴へ登録する.
+	* @param[in,out]: Actor     プレビュー対象.
+	* @param[in]    : Direction 増減方向(-1または+1).
+	**********************************************************/
 	void AdjustInspectorValue(MmdlActor& Actor, float Direction);
+
+	/**********************************************************
+	* @brief        : アニメーションクリップを前後に切り替える.
+	* @param[in,out]: Actor     プレビュー対象.
+	* @param[in]    : Direction 切替方向(-1または+1).
+	**********************************************************/
 	void CycleClip(MmdlActor& Actor, int Direction);
 
-	// 現在の選択に応じたインスペクター項目を固定配列へ並べる.
-	std::size_t GetInspectorFields(std::array<InspectorField, 10>& OutFields) const noexcept;
-	float GetInspectorValue(InspectorField Field) const noexcept;
+	// 現在のステートで有効なタイムライントラック一覧を並べる.
+	std::size_t GetActiveTimelineTracks(std::array<TimelineTrackKind, 5>& OutTracks) const noexcept;
+
+	// 現在の選択に応じたインスペクター項目を固定配列へ並べる(無効な項目は含めない).
+	std::size_t GetInspectorFields(std::array<InspectorField, 16>& OutFields) const noexcept;
+	bool IsToggleInspectorField(InspectorField Field) const noexcept;
+	std::string FormatInspectorValue(InspectorField Field) const;
 	const char* GetInspectorLabel(InspectorField Field) const noexcept;
 
 	// 未保存時の切り替え・再読込・終了を確定する.
@@ -244,37 +312,40 @@ private:
 	float TimeMax() const;
 
 private:
-	static constexpr float        BAR_HEIGHT    = 48.0f; // タイムラインバーの高さ(pixel).
+	static constexpr float        BAR_HEIGHT     = 48.0f; // タイムラインバーの高さ(pixel).
 	static constexpr float        HANDLE_GRAB_PX = 7.0f;  // 右端ハンドル/マーカーを掴める幅(pixel).
-	static constexpr const char*  JSON_DIR      = "Data\\Json\\Player\\AttackCombo"; // 編集対象の保存先.
+	static constexpr const char*  JSON_DIR       = "Data\\Json\\Player\\AttackCombo"; // 攻撃設定の保存先.
 
-	std::vector<std::string> m_FileNames;    // 選択肢(JSONファイル名).
-	std::string              m_SelectedFile; // 現在選択中のJSONファイル名.
-	std::filesystem::path    m_SelectedPath; // 現在選択中のJSONフルパス.
-	SettingsData             m_Data;         // 編集中の値.
-	SettingsData             m_SavedData;    // 最後に読み込んだ/保存した値.
-	std::string              m_ClipName;     // 対応するアニメーションクリップ名.
+	std::vector<std::string> m_FileNames;     // ImGuiコンボ用の表示名一覧.
+	PlayerState::eID         m_SelectedState; // 現在選択中のステートID.
+	std::string              m_SelectedFile;  // 現在選択中の識別キー.
+	std::filesystem::path    m_SelectedPath;  // 現在選択中のJSONパス.
+	SettingsData             m_Data;          // 編集中の値.
+	SettingsData             m_SavedData;     // 最後に読み込んだ/保存した値.
+	std::string              m_ClipName;      // 対応するアニメーションクリップ名.
 	std::string              m_SavedClipName; // 最後に読み込んだ/保存したクリップ名.
 
-	int      m_SelectedWindow; // 強調表示中のColliderWindow(-1=なし).
-	float    m_ScrubSeconds;   // スクラブ中の再生位置(秒).
-	DragMode m_DragMode;       // 現在のドラッグ状態.
-	int      m_DragWindow;     // ドラッグ中のColliderWindow(-1=なし).
-	float    m_DragGrabOffset; // 掴んだ位置から区間Startまでのオフセット(秒).
-	SettingsData m_DragStartSnapshot;            // ドラッグ開始時の値(Undo用の旧状態スナップショット).
-	bool m_IsSaveFailed;  // 保存失敗.
-	bool m_IsLoadFailed;  // 読み込み失敗.
-	bool m_IsPreviewing;  // ステートの姿勢と本体移動を反映中.
-	bool m_IsClipReviewRequired; // クリップ変更後の判定確認が必要.
-	bool m_IsPlayerModel;        // 本番用プレイヤーモデルを編集中.
-	bool m_IsPlaying;           // タイムラインを自動再生中.
-	bool m_IsStandaloneInitialized; // 専用画面用の初期読み込みが完了した.
-	bool m_IsSnapEnabled;       // 1/30秒刻みへ吸着する.
-	float m_TimelineZoom;       // タイムラインの拡大率.
-	float m_TimelineScrollSeconds; // タイムラインの左端時刻.
-	int m_InspectorScrollRows;  // 右インスペクターの表示位置.
-	InspectorField m_InspectorField; // 右のインスペクターで選択中の値.
-	PendingAction m_PendingAction; // 未保存確認後の操作.
-	std::string m_PendingFileSelection; // 確認後に選択するファイル.
-	EditorCommandStack m_Commands;               // Undo/Redo履歴(共通Editorフレームワーク).
+	int          m_SelectedWindow;         // 強調表示中のColliderWindow(-1=なし).
+	float        m_ScrubSeconds;           // スクラブ中の再生位置(秒).
+	DragMode     m_DragMode;               // 現在のドラッグ状態.
+	bool         m_DragMoved;              // ドラッグ開始後にポインタを動かしたか.
+	float        m_DragStartCursorX;       // ドラッグ開始時のマウスX座標.
+	int          m_DragWindow;             // ドラッグ中のColliderWindow(-1=なし).
+	float        m_DragGrabOffset;         // 掴んだ位置から区間Startまでのオフセット(秒).
+	SettingsData m_DragStartSnapshot;      // ドラッグ開始時の値(Undo用の旧状態スナップショット).
+	bool         m_IsSaveFailed;           // 保存失敗.
+	bool         m_IsLoadFailed;           // 読み込み失敗.
+	bool         m_IsPreviewing;           // ステートの姿勢と本体移動を反映中.
+	bool         m_IsClipReviewRequired;   // クリップ変更後の判定確認が必要.
+	bool         m_IsPlayerModel;          // 本番用プレイヤーモデルを編集中.
+	bool         m_IsPlaying;              // タイムラインを自動再生中.
+	bool         m_IsStandaloneInitialized;// 専用画面用の初期読み込みが完了した.
+	bool         m_IsSnapEnabled;          // 1/30秒刻みへ吸着する.
+	float        m_TimelineZoom;           // タイムラインの拡大率.
+	float        m_TimelineScrollSeconds;  // タイムラインの左端時刻.
+	int          m_InspectorScrollRows;    // 右インスペクターの表示位置.
+	InspectorField   m_InspectorField;     // 右のインスペクターで選択中の値.
+	PendingAction    m_PendingAction;      // 未保存確認後の操作.
+	PlayerState::eID m_PendingStateSelection; // 確認後に選択するステートID.
+	EditorCommandStack m_Commands;         // Undo/Redo履歴(共通Editorフレームワーク).
 };

@@ -268,21 +268,23 @@ void Main::Draw()
     Profiler::ScopedTimer cpu_timer("CPU:Draw");
 
 #if _DEBUG
+    const bool is_standalone_state_editor = m_upSceneManager && m_upSceneManager->IsStandaloneStateEditorActive();
     const bool is_editor_scene = m_upSceneManager && m_upSceneManager->IsAnimationTuningActive();
     const bool show_rewind_in_game_view = is_rewind_frame && GameView::IsOpen();
 #else
+    constexpr bool is_standalone_state_editor = false;
     constexpr bool is_editor_scene = false;
     constexpr bool show_rewind_in_game_view = false;
 #endif
 
-    // 巻き戻りの保存画にはポストプロセスを重ねない.
-    const bool use_post_process = (m_upPostProcess != nullptr) && !is_rewind_frame;
+    // 巻き戻りの保存画と専用ステートエディターにはポストプロセスを重ねない.
+    const bool use_post_process = (m_upPostProcess != nullptr) && !is_rewind_frame && !is_standalone_state_editor;
     m_pDx12->BeginDraw(is_editor_scene || use_post_process || show_rewind_in_game_view);
 
     // コマンドリストのリセット後にGPU計測を開始する.
     Profiler::Instance().GpuBegin("GPU:Frame");
 
-	if (!is_title_scene
+	if (!is_title_scene && !is_standalone_state_editor
 #if _DEBUG
 		&& GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) <= 1
 #endif
@@ -864,7 +866,8 @@ HRESULT Main::InitWindow(HINSTANCE hInstance, int x, int y, int width, int heigh
         GetEnvironmentVariableA("SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1 &&
         (replay_startup.dwFlags & STARTF_USESHOWWINDOW) != 0 && replay_startup.wShowWindow == SW_HIDE;
     const bool is_hidden_parry_preview =
-        GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) > 1 &&
+        (GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) > 1 ||
+         GetEnvironmentVariableW(L"SENZAN_STATE_EDITOR_PROBE", nullptr, 0) > 1) &&
         (replay_startup.dwFlags & STARTF_USESHOWWINDOW) != 0 && replay_startup.wShowWindow == SW_HIDE;
     const bool is_hidden_title_probe =
         GetEnvironmentVariableA("SENZAN_TITLE_PROBE", nullptr, 0) > 1 &&

@@ -59,8 +59,11 @@ public:
 	bool IsTitleActive() const noexcept;
 
 #if _DEBUG
-	// アニメーション調整シーンが有効か.
-	bool IsAnimationTuningActive() const noexcept { return m_CurrentSceneID == eList::AnimationTuning || m_CurrentSceneID == eList::MotionCompare || m_CurrentSceneID == eList::AnimationSequence; }
+	// オフスクリーンGameViewを使う調整シーンが有効か.
+	bool IsAnimationTuningActive() const noexcept;
+
+	// 全画面の専用ステートエディターが有効か.
+	bool IsStandaloneStateEditorActive() const noexcept;
 
 	// 固定リプレイの設定. 非所有.
 	GameplayReplayScene* GetDebugFixedReplay() const noexcept;
