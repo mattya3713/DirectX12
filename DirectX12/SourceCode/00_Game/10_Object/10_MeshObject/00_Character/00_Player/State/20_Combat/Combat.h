@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/ActionTimelineSettings.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/PlayerStateBase.h"
 #include "ComboInputBuffer.h"
 #include "00_Game/40_Collision/00_Capsule/CapsuleCollider.h"
@@ -211,11 +212,10 @@ namespace PlayerState {
 		bool m_IsColliderWindowJustStarted; // 今フレームに処理すべき剣の軌跡があるか.
 
 		ComboInputBuffer m_ComboInputBuffer; // 次段の先行入力.
-		std::string m_AnimationClip;         // 設定された攻撃クリップ名.
-		float m_AnimationSpeed;             // 設定された基準再生速度.
-		float m_EntryBlend;                 // 全身ブレンドの上書き. 負値なら従来設定.
-		float m_SwordRadiusScale;           // 剣判定半径の倍率.
-		float m_SwordShift;                 // 剣の中心線方向への判定オフセット(剣の長さに対する割合).
+		std::string m_AnimationClip;                     // 設定された攻撃クリップ名.
+		float m_AnimationSpeed;                          // 設定された基準再生速度.
+		float m_EntryBlend;                              // 全身ブレンドの上書き. 負値なら従来設定.
+		ActionTimelineSettings::SwordConfig m_SwordConfig; // 左右の剣判定の位置・半径調整.
 
 		std::vector<ColliderWindow> m_ColliderWindows; // 攻撃判定の区間.
 

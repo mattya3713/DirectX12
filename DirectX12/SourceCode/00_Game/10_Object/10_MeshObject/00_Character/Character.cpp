@@ -64,6 +64,10 @@ Character::Character()
 	, m_AttackProfile           { AttackProfile::Default }
 	, m_AttackTraceEndPosition  { }
 	, m_AcceptedAttacks         { }
+	, m_RightSwordRadiusScale   { 1.0f }
+	, m_RightSwordShift         { 0.0f }
+	, m_LeftSwordRadiusScale    { 1.0f }
+	, m_LeftSwordShift          { 0.0f }
 {
 	m_DamageCollider.SetRadius(0.5f);
 	m_DamageCollider.SetHeight(2.0f);
@@ -203,6 +207,25 @@ std::uint32_t Character::BeginPlayerSwordTraceWindow() noexcept
 	return m_AttackCollider.GetActivationId();
 }
 
+// 双剣判定の左右個別の半径倍率とオフセットを設定する.
+void Character::SetPlayerSwordAdjustment(float RightRadiusScale, float RightShift,
+	float LeftRadiusScale, float LeftShift) noexcept
+{
+	m_RightSwordRadiusScale = std::isfinite(RightRadiusScale) ? std::clamp(RightRadiusScale, 0.1f, 4.0f) : 1.0f;
+	m_RightSwordShift       = std::isfinite(RightShift) ? std::clamp(RightShift, -1.0f, 1.0f) : 0.0f;
+	m_LeftSwordRadiusScale  = std::isfinite(LeftRadiusScale) ? std::clamp(LeftRadiusScale, 0.1f, 4.0f) : 1.0f;
+	m_LeftSwordShift        = std::isfinite(LeftShift) ? std::clamp(LeftShift, -1.0f, 1.0f) : 0.0f;
+}
+
+// 双剣判定の調整値を既定へ戻す.
+void Character::ResetPlayerSwordAdjustment() noexcept
+{
+	m_RightSwordRadiusScale = 1.0f;
+	m_RightSwordShift       = 0.0f;
+	m_LeftSwordRadiusScale  = 1.0f;
+	m_LeftSwordShift        = 0.0f;
+}
+
 bool Character::QueuePlayerSwordTrace(std::span<const CapsuleCollider::SegmentSample> Right,
 	std::span<const CapsuleCollider::SegmentSample> Left) noexcept
 {
@@ -288,13 +311,29 @@ bool Character::SetWorldSegment(CapsuleCollider& Collider, const DirectX::XMFLOA
 	return true;
 }
 
-bool Character::SetWeaponSegment(CapsuleCollider& Collider, const char* Bone, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, float Radius)
+bool Character::SetWeaponSegment(CapsuleCollider& Collider, const char* Bone, const DirectX::XMFLOAT3& Start,
+	const DirectX::XMFLOAT3& End, float Radius, float RadiusScale, float Shift)
 {
 	DirectX::XMFLOAT3 world_start{}, world_end{};
 	if (!TryGetBoneWorldSegment(Bone, Start, End, world_start, world_end)) { return false; }
 	const DirectX::XMFLOAT3& scale = GetTransform().Scale;
 	const float world_scale = std::max({ std::fabs(scale.x), std::fabs(scale.y), std::fabs(scale.z) });
-	return SetWorldSegment(Collider, world_start, world_end, Radius * world_scale);
+	float adjusted_radius = Radius * world_scale;
+	if (RadiusScale != 1.0f || Shift != 0.0f)
+	{
+		struct AdjustedSegment
+		{
+			DirectX::XMFLOAT3 Start;
+			DirectX::XMFLOAT3 End;
+			float Radius;
+		};
+		AdjustedSegment segment{ world_start, world_end, adjusted_radius };
+		ActionTimelineSettings::AdjustSword(segment, RadiusScale, Shift);
+		world_start = segment.Start;
+		world_end = segment.End;
+		adjusted_radius = segment.Radius;
+	}
+	return SetWorldSegment(Collider, world_start, world_end, adjusted_radius);
 }
 
 void Character::UpdateWeaponColliders()
@@ -306,9 +345,11 @@ void Character::UpdateWeaponColliders()
 	bool valid = false;
 	if (m_AttackProfile == AttackProfile::PlayerSwords)
 	{
-		// 武器メッシュのHand空間で測った中心線と外径.
-		valid = SetWeaponSegment(m_AttackCollider, "player_Hand_R", PLAYER_RIGHT_START, PLAYER_RIGHT_END, PLAYER_RIGHT_RADIUS);
-		const bool left_valid = SetWeaponSegment(m_SecondaryAttackCollider, "player_Hand_L", PLAYER_LEFT_START, PLAYER_LEFT_END, PLAYER_LEFT_RADIUS);
+		// 武器メッシュのHand空間で測った中心線と外径へ、現在ステートの調整値を反映.
+		valid = SetWeaponSegment(m_AttackCollider, "player_Hand_R", PLAYER_RIGHT_START, PLAYER_RIGHT_END,
+			PLAYER_RIGHT_RADIUS, m_RightSwordRadiusScale, m_RightSwordShift);
+		const bool left_valid = SetWeaponSegment(m_SecondaryAttackCollider, "player_Hand_L", PLAYER_LEFT_START, PLAYER_LEFT_END,
+			PLAYER_LEFT_RADIUS, m_LeftSwordRadiusScale, m_LeftSwordShift);
 		m_SecondaryAttackCollider.SetActive(m_AttackCollider.IsActive() && valid && left_valid);
 		valid = valid && left_valid;
 	}
