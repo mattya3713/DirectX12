@@ -1,5 +1,7 @@
 ﻿#include "TextRenderer.h"
 
+#include <Windows.h>
+
 #include "SpriteRenderer.h"
 #include "20_Resource/Font/FontLoader.h"
 #include "99_Utility/Localization/LocalizationTable.h"
@@ -66,8 +68,23 @@ void TextRenderer::DrawText2D(int FontId, const std::string& Utf8Text,
 	float PosX, float PosY, float Scale,
 	const DirectX::XMFLOAT4& Color)
 {
-	// UTF-8 → ワイド文字(日本語を含むため).
-	const std::wstring wide = MyString::StringToWString(Utf8Text);
+	// UTF-8を優先してワイド文字へ変換し、非UTF-8リテラルの場合だけANSIコードページへフォールバックする.
+	std::wstring wide{};
+	if (!Utf8Text.empty())
+	{
+		const int utf8_len = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS,
+			Utf8Text.data(), static_cast<int>(Utf8Text.size()), nullptr, 0);
+		if (utf8_len > 0)
+		{
+			wide.resize(static_cast<std::size_t>(utf8_len));
+			MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS,
+				Utf8Text.data(), static_cast<int>(Utf8Text.size()), wide.data(), utf8_len);
+		}
+		else
+		{
+			wide = MyString::StringToWString(Utf8Text);
+		}
+	}
 	if (wide.empty()) { return; }
 
 	const float line_height = FontLoader::GetLineHeight(FontId) * Scale;
