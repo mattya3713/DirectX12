@@ -1191,6 +1191,12 @@ void MainScene::UpdateDebugTools()
 		if (ImGui::BeginMenu(IMGUI_JP("レイアウト"))) {
 			if (ImGui::MenuItem(IMGUI_JP("既定"), "Ctrl+1", m_LayoutPreset == LayoutPreset::Default)) { ApplyLayoutPreset(LayoutPreset::Default); }
 			if (ImGui::MenuItem(IMGUI_JP("プレイ用"), "Ctrl+2", m_LayoutPreset == LayoutPreset::Game)) { ApplyLayoutPreset(LayoutPreset::Game); }
+			ImGui::Separator();
+			if (SceneManager* p_scene_manager = ServiceLocator::Get<SceneManager>()) {
+				if (ImGui::MenuItem(IMGUI_JP("アクションタイムライン"), "F3")) {
+					p_scene_manager->LoadScene(SceneManager::eList::AnimationTuning);
+				}
+			}
 			ImGui::EndMenu();
 		}
 		ImGui::EndMainMenuBar();
