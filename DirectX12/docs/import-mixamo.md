@@ -9,7 +9,7 @@ pwsh -File scripts\import-mixamo.ps1 -InputFbx "C:\Users\green\Downloads\Unarmed
 
 `Data/Model/mmdl/mstc/player__mixamo_unarmed_run.mclp`ができる。既存の`player.mskn`に対してMixamoの22ボーンを対応付け、腕の基準姿勢差を補正する。Debug/Releaseの実行フォルダーが存在すれば同じクリップをコピーし、SHA-256で一致を確認する。新しいクリップを読むにはゲームを再起動する。
 
-クリップはモデル読み込み時に自動登録され、AnimationTuningのPlayerの一覧から選べる。ゲーム中の状態に割り当てる場合は、その状態の`ApplyNamedClip("mixamo_unarmed_run")`を変更する。既存状態のアニメーションは変換しただけでは差し替わらない。
+クリップはモデル読み込み時に内部名で登録される。ゲーム中の状態に割り当てる場合は、その状態の`ApplyNamedClip("mixamo_unarmed_run")`を変更する。双剣試験クリップの比較再生手順は末尾の「Debug の MotionCompare プローブで再生する」を参照する。
 
 ## オプション
 
@@ -107,7 +107,7 @@ Get-FileHash $outputFile
 
 単体入口は指定した MCLP だけを書き出す。既存の試験クリップを再現するにはクリップ名まで揃える必要がある。MCLP は内部にこの名前を含む。
 
-この PC の実ゲームはリポジトリ直下の `x64/Debug/DirectX12.exe` を使う。単体変換した別名の候補をここで選ぶ場合は、上のコマンドの `$outputFile` を `Join-Path 'x64/Debug/Data/Model/mmdl/mstc' $leaf` にして生成する。WinMain は exe の親を作業ディレクトリにする。次のモデル読み込みで MotionCompare の Player 一覧から内部クリップ名を選べる。
+この PC の実ゲームはリポジトリ直下の `x64/Debug/DirectX12.exe` を使う。単体変換した別名の候補をプローブで再生する場合は、上のコマンドの `$outputFile` を `Join-Path 'x64/Debug/Data/Model/mmdl/mstc' $leaf` にして生成する。WinMain は exe の親を作業ディレクトリにする。
 
 Director による v2 実機確認では、Combo1 は43フレーム、Combo2 は35フレームを各2視点で完走した。独立した頭部交差検査も83時点・67時点および Combo1 の問題区間73時点で交差0件（Director 報告）。
 
@@ -118,3 +118,49 @@ Blender 5.1.2 で購入済み ZIP の IP を1本ずつ単体変換した結果�
 | AttackCombo1_Stage1_IP | v2 と全バイト一致 | `2353c2ddf1397abd850979f51bdf00436bc0443320b9b4afd6ae86e506bd1679` |
 | AttackCombo2_Stage1_IP | v2 と全バイト一致 | `06d008cb102a0badfbdd4577dd1d7f9e470667740a9604915e2c2050439d70d8` |
 | AttackCombo3_Stage1_IP | 生成・頭部検査通過 | `e38544fd6fb310eeceeb1e2c66834412b5842da381a928c59edf89f903cd6a03` |
+
+### Debug の MotionCompare プローブで再生する
+
+手動の比較リストには登録条件がある。Debug のプローブは `SENZAN_MOTION_PROBE` に保存先を渡すと有効になり、ロードしたクリップのうち `SENZAN_MOTION_BASELINE` と `SENZAN_MOTION_CANDIDATE` の内部名に一致するものを比較対象に加える。Director の実機記録で再生した組み合わせは次のとおり。
+
+| 斬撃 | 左の比較元 | 右の候補 | フレーム数 |
+|---|---|---|---:|
+| Combo1 | `mixamo_v4_blade_combo1_stage1_trial_v1_before` | `mixamo_v4_blade_combo1_stage1_trial_v2` | 43 |
+| Combo2 | `mixamo_v4_blade_combo2_stage1_trial_v1_before` | `mixamo_v4_blade_combo2_stage1_trial_v2` | 35 |
+
+上記の2本試験で比較元を `measurement1` に生成し、v2 を `--runtime` で配置してから、リポジトリルートの PowerShell 7 で実行する。例は Combo1 の正面。Combo2 は `$combo = 2` にする。別の視点を撮る場合は `SENZAN_MOTION_YAW` の値を度数で指定する。実行ごとに新しい出力先を使う。
+
+```powershell
+$combo = 1
+$baseline = "mixamo_v4_blade_combo${combo}_stage1_trial_v1_before"
+$candidate = "mixamo_v4_blade_combo${combo}_stage1_trial_v2"
+$exe = (Resolve-Path 'x64/Debug/DirectX12.exe').Path
+$runtimeClips = Join-Path (Split-Path $exe) 'Data/Model/mmdl/mstc'
+$beforeName = 'player__' + $baseline + '.mclp'
+$before = Join-Path '.ai-project/technical/imports/DualSwordAnimationV4/blade_trial_1202/measurement1' $beforeName
+$installed = Join-Path $runtimeClips $beforeName
+if (-not [IO.File]::Exists($installed)) { [IO.File]::Copy((Resolve-Path $before).Path, $installed, $false) }
+if ((Get-FileHash $before).Hash -ne (Get-FileHash $installed).Hash) { throw '比較元の内容が異なります' }
+if (-not [IO.File]::Exists((Join-Path $runtimeClips ('player__' + $candidate + '.mclp')))) { throw '候補 MCLP が見つかりません' }
+
+$capture = Join-Path $env:TEMP ('senzan-motion-' + [guid]::NewGuid().ToString('N'))
+$launch = [Diagnostics.ProcessStartInfo]::new($exe)
+$launch.UseShellExecute = $false
+$launch.WorkingDirectory = Split-Path $exe
+$launch.Environment.Remove('SENZAN_ANIMATION_SEQUENCE') | Out-Null
+$launch.Environment['SENZAN_MOTION_PROBE'] = $capture
+$launch.Environment['SENZAN_MOTION_BASELINE'] = $baseline
+$launch.Environment['SENZAN_MOTION_CANDIDATE'] = $candidate
+$launch.Environment['SENZAN_MOTION_FRAMES'] = if ($combo -eq 1) { '43' } else { '35' }
+$launch.Environment['SENZAN_MOTION_YAW'] = '0'
+$launch.Environment['SENZAN_MOTION_ONE_SHOT'] = '1'
+$launch.Environment['SENZAN_MOTION_SPEED'] = '0'
+$launch.Environment['SENZAN_MOTION_FOOT_IK'] = '0'
+$launch.Environment['SENZAN_MOTION_MATCHING'] = '0'
+$game = [Diagnostics.Process]::Start($launch)
+$game.WaitForExit()
+if ($game.ExitCode -ne 0) { throw 'MotionCompare プローブが異常終了しました' }
+Get-Content -LiteralPath (Join-Path $capture 'result.txt')
+```
+
+`result.txt` の先頭が `complete` で、`baseline`、`candidate`、`frames` が表と一致することを確認する。`ONE_SHOT=1` で移動速度0の斬撃も時間が進む。画像と `feet.csv` は同じ保存先にある。
