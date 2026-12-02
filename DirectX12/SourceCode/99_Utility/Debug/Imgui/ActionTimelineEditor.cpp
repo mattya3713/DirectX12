@@ -168,18 +168,20 @@ namespace {
 		return X >= Rect.X && X <= Rect.X + Rect.Width && Y >= Rect.Y && Y <= Rect.Y + Rect.Height;
 	}
 
-	const DirectX::XMFLOAT4 EDITOR_COLOR_BG{0.055f, 0.058f, 0.100f, 1.0f};
-	const DirectX::XMFLOAT4 EDITOR_COLOR_PANEL{0.080f, 0.084f, 0.139f, 1.0f};
-	const DirectX::XMFLOAT4 EDITOR_COLOR_PANEL_ALT{0.125f, 0.131f, 0.208f, 1.0f};
-	const DirectX::XMFLOAT4 EDITOR_COLOR_DISABLED{0.080f, 0.084f, 0.139f, 1.0f};
-	const DirectX::XMFLOAT4 EDITOR_COLOR_EDGE{0.23f, 0.25f, 0.36f, 1.0f};
-	const DirectX::XMFLOAT4 EDITOR_COLOR_TEXT{0.91f, 0.92f, 0.98f, 1.0f};
-	const DirectX::XMFLOAT4 EDITOR_COLOR_MUTED{0.76f, 0.79f, 0.87f, 1.0f};
-	const DirectX::XMFLOAT4 EDITOR_COLOR_CYAN{0.47f, 0.82f, 0.91f, 1.0f};
-	const DirectX::XMFLOAT4 EDITOR_COLOR_BLUE{0.44f, 0.60f, 0.91f, 1.0f};
-	const DirectX::XMFLOAT4 EDITOR_COLOR_GREEN{0.42f, 0.81f, 0.65f, 1.0f};
-	const DirectX::XMFLOAT4 EDITOR_COLOR_AMBER{0.95f, 0.76f, 0.43f, 1.0f};
-	const DirectX::XMFLOAT4 EDITOR_COLOR_RED{1.0f, 0.45f, 0.40f, 1.0f};
+	const DirectX::XMFLOAT4 EDITOR_COLOR_BG       { 0.098f, 0.102f, 0.110f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_PANEL    { 0.125f, 0.129f, 0.137f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_CONTROL  { 0.172f, 0.178f, 0.190f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_HOVER    { 0.231f, 0.239f, 0.255f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_SELECTED { 0.180f, 0.271f, 0.357f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_EDGE     { 0.196f, 0.204f, 0.216f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_TEXT     { 0.913f, 0.921f, 0.933f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_MUTED    { 0.651f, 0.675f, 0.710f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_DISABLED { 0.505f, 0.525f, 0.556f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_CYAN     { 0.460f, 0.672f, 0.804f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_BLUE     { 0.352f, 0.502f, 0.663f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_GREEN    { 0.373f, 0.643f, 0.542f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_AMBER    { 0.824f, 0.696f, 0.488f, 1.0f };
+	const DirectX::XMFLOAT4 EDITOR_COLOR_RED      { 0.953f, 0.471f, 0.443f, 1.0f };
 
 	void DrawEditorRect(SpriteRenderer& Sprites, ID3D12Resource* pWhite,
 		const EditorRect& Rect, const DirectX::XMFLOAT4& Color)
@@ -1589,18 +1591,16 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 		bool IsEnabled = true, bool AlignLeft = false)
 	{
 		const bool hovered{ IsEnabled && Contains(Rect, cursor.x, cursor.y) };
-		const DirectX::XMFLOAT4 fill = !IsEnabled ? EDITOR_COLOR_DISABLED
-			: (IsActive ? DirectX::XMFLOAT4{0.30f, 0.24f, 0.16f, 1.0f}
-				: (hovered ? DirectX::XMFLOAT4{0.21f, 0.23f, 0.34f, 1.0f} : EDITOR_COLOR_PANEL_ALT));
-		DrawEditorRect(Sprites, pWhiteTexture, Rect, fill);
-		DrawEditorRect(Sprites, pWhiteTexture, {Rect.X, Rect.Y + Rect.Height - 1.0f, Rect.Width, 1.0f},
-			IsActive ? EDITOR_COLOR_AMBER : EDITOR_COLOR_EDGE);
+		if (IsEnabled && (IsActive || hovered || !AlignLeft)) {
+			const auto& fill = IsActive ? EDITOR_COLOR_SELECTED : (hovered ? EDITOR_COLOR_HOVER : EDITOR_COLOR_CONTROL);
+			DrawEditorRect(Sprites, pWhiteTexture, Rect, fill);
+		}
 
 		const float pixel_height{ static_cast<float>(EDITOR_FONT_HEIGHT) };
 		const EditorRect bounds{ measure_text(Label, pixel_height) };
 		const float inset_x{ AlignLeft ? 6.0f : (Rect.Width - bounds.Width) * 0.5f };
 		draw_text(Label, Rect.X + inset_x - bounds.X, Rect.Y + (Rect.Height - bounds.Height) * 0.5f - bounds.Y,
-			pixel_height, !IsEnabled ? EDITOR_COLOR_MUTED : (IsActive ? EDITOR_COLOR_AMBER : EDITOR_COLOR_TEXT));
+			pixel_height, IsEnabled ? EDITOR_COLOR_TEXT : EDITOR_COLOR_DISABLED);
 	};
 
 	// 判定窓が狭い場合は、収まるラベルだけを表示する.
@@ -1623,15 +1623,13 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 	// 上部ヘッダー: 選択中のステート名、未保存状態、Undo/Redo/保存/再読込.
 	DrawEditorRect(Sprites, pWhiteTexture, layout.Header, EDITOR_COLOR_BG);
 	DrawEditorRect(Sprites, pWhiteTexture, {0.0f, layout.Header.Height - 1.0f, screen_width, 1.0f}, EDITOR_COLOR_EDGE);
-	DrawEditorRect(Sprites, pWhiteTexture, {0.0f, 0.0f, 4.0f, layout.Header.Height}, EDITOR_COLOR_AMBER);
-	draw_text(TIMELINE_UTF8("閃斬"), 18.0f, 11.0f, 24.0f, EDITOR_COLOR_AMBER);
-	draw_text(TIMELINE_UTF8("ステートエディター"), 86.0f, 15.0f, 16.0f, EDITOR_COLOR_MUTED);
-	DrawEditorRect(Sprites, pWhiteTexture, {252.0f, 13.0f, 1.0f, 28.0f}, EDITOR_COLOR_EDGE);
-	draw_text(state_name, 270.0f, 14.0f, 22.0f, EDITOR_COLOR_TEXT);
+	draw_text(TIMELINE_UTF8("ステート編集"), 18.0f, 16.0f, 16.0f, EDITOR_COLOR_MUTED);
+	DrawEditorRect(Sprites, pWhiteTexture, {134.0f, 16.0f, 1.0f, 22.0f}, EDITOR_COLOR_EDGE);
+	draw_text(state_name, 152.0f, 15.0f, 18.0f);
 	const bool is_dirty = IsDirty();
-	const char* save_state = is_dirty ? TIMELINE_UTF8("● 未保存") : TIMELINE_UTF8("保存済み");
-	draw_text(save_state, screen_width - 498.0f, 18.0f, 16.0f,
-		is_dirty ? EDITOR_COLOR_AMBER : EDITOR_COLOR_MUTED);
+	if (is_dirty) {
+		draw_text(TIMELINE_UTF8("未保存"), layout.UndoButton.X - 65.0f, 17.0f, 15.0f, EDITOR_COLOR_AMBER);
+	}
 	draw_button(layout.UndoButton, TIMELINE_UTF8("戻す"), false, m_Commands.CanUndo());
 	draw_button(layout.RedoButton, TIMELINE_UTF8("やり直す"), false, m_Commands.CanRedo());
 	draw_button(layout.SaveButton, TIMELINE_UTF8("保存"),
@@ -1641,7 +1639,7 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 	// 左サイドバー: プレイヤーステート一覧(対象外は編集不可の「未対応」表示).
 	DrawEditorRect(Sprites, pWhiteTexture, layout.Sidebar, EDITOR_COLOR_PANEL);
 	DrawEditorRect(Sprites, pWhiteTexture, {layout.SidebarWidth - 1.0f, layout.Sidebar.Y, 1.0f, layout.Sidebar.Height}, EDITOR_COLOR_EDGE);
-	draw_text(TIMELINE_UTF8("プレイヤーステート"), 14.0f, 60.0f, 17.0f, EDITOR_COLOR_MUTED);
+	draw_text(TIMELINE_UTF8("ステート"), 18.0f, 60.0f, 15.0f, EDITOR_COLOR_MUTED);
 	const auto descriptors = ActionTimelineSettings::GetStateDescriptors();
 	for (std::size_t i = 0; i < descriptors.size(); ++i)
 	{
@@ -1651,28 +1649,28 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 		draw_button(row, AsUtf8(descriptors[i].DisplayName), selected, editable, true);
 		if (selected)
 		{
-			DrawEditorRect(Sprites, pWhiteTexture, {row.X, row.Y, 3.0f, row.Height}, EDITOR_COLOR_AMBER);
+			DrawEditorRect(Sprites, pWhiteTexture, {row.X, row.Y, 2.0f, row.Height}, EDITOR_COLOR_CYAN);
 		}
 		else if (!editable)
 		{
 			const char* label{ TIMELINE_UTF8("未対応") };
 			const EditorRect bounds{ measure_text(label, 14.0f) };
 			draw_text(label, row.X + row.Width - bounds.Width - bounds.X - 14.0f,
-				row.Y + (row.Height - bounds.Height) * 0.5f - bounds.Y, 14.0f, EDITOR_COLOR_MUTED);
+				row.Y + (row.Height - bounds.Height) * 0.5f - bounds.Y, 14.0f, EDITOR_COLOR_DISABLED);
 		}
 	}
 	draw_button(layout.BackButton, TIMELINE_UTF8("F1 / F3  ゲームへ戻る"), false, true);
 
 	// 中央プレビュー上部バー: 採用中のクリップと基準再生倍率・実戦速度の比較表示.
-	DrawEditorRect(Sprites, pWhiteTexture, layout.Preview, {0.12f, 0.13f, 0.28f, 0.26f});
+	DrawEditorRect(Sprites, pWhiteTexture, layout.Preview, {0.145f, 0.150f, 0.160f, 0.28f});
 	DrawEditorRect(Sprites, pWhiteTexture, {layout.Preview.X, layout.Preview.Y, layout.Preview.Width, 34.0f},
-		{0.095f, 0.104f, 0.173f, 0.97f});
-	draw_text(TIMELINE_UTF8("クリップ"), layout.Preview.X + 8.0f, layout.Preview.Y + 10.0f, 15.0f, EDITOR_COLOR_MUTED);
+		EDITOR_COLOR_PANEL);
+	draw_text(TIMELINE_UTF8("クリップ"), layout.Preview.X + 8.0f, layout.Preview.Y + 11.0f, 13.0f, EDITOR_COLOR_MUTED);
 	if (IsExtendedState()) {
 		draw_button(layout.PreviousClipButton, "<", false);
 	}
 	draw_text(m_ClipName.empty() ? "--" : m_ClipName.c_str(),
-		layout.Preview.X + 98.0f, layout.Preview.Y + 9.0f, 16.0f, EDITOR_COLOR_CYAN);
+		layout.Preview.X + 98.0f, layout.Preview.Y + 9.0f, 16.0f);
 	if (IsExtendedState()) {
 		draw_button(layout.NextClipButton, ">", false);
 	}
@@ -1737,19 +1735,19 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 	// 右インスペクター: 選択中ステートで有効な設定項目だけを表示.
 	DrawEditorRect(Sprites, pWhiteTexture, layout.Inspector, EDITOR_COLOR_PANEL);
 	DrawEditorRect(Sprites, pWhiteTexture, {layout.Inspector.X, layout.Inspector.Y, 1.0f, layout.Inspector.Height}, EDITOR_COLOR_EDGE);
-	draw_text(TIMELINE_UTF8("ステート設定"), layout.Inspector.X + 14.0f, layout.Inspector.Y + 14.0f, 19.0f);
+	draw_text(TIMELINE_UTF8("設定"), layout.Inspector.X + 14.0f, layout.Inspector.Y + 14.0f, 16.0f);
 
-	std::string sub_header = state_name;
+	std::string window_summary{};
 	if (HasStateCapability(ActionTimelineSettings::StateCapability::SwordWindows))
 	{
 		if (m_SelectedWindow >= 0 && m_SelectedWindow < static_cast<int>(m_Data.Windows.size())) {
-			sub_header += TIMELINE_UTF8("  [判定窓 #") + std::to_string(m_SelectedWindow + 1) + TIMELINE_UTF8(" 選択中]");
+			window_summary = TIMELINE_UTF8("判定窓 ") + std::to_string(m_SelectedWindow + 1) + " / " + std::to_string(m_Data.Windows.size());
 		}
 		else {
-			sub_header += TIMELINE_UTF8("  (窓数: ") + std::to_string(m_Data.Windows.size()) + ")";
+			window_summary = TIMELINE_UTF8("判定窓 ") + std::to_string(m_Data.Windows.size()) + TIMELINE_UTF8("件");
 		}
 	}
-	draw_text(sub_header.c_str(), layout.Inspector.X + 14.0f, layout.Inspector.Y + 44.0f, 16.0f, EDITOR_COLOR_MUTED);
+	draw_text(window_summary.c_str(), layout.Inspector.X + 14.0f, layout.Inspector.Y + 44.0f, 15.0f, EDITOR_COLOR_MUTED);
 
 	std::array<InspectorField, 16> inspector_fields{};
 	const std::size_t inspector_count = GetInspectorFields(inspector_fields);
@@ -1773,12 +1771,12 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 		const InspectorField field = inspector_fields[i];
 		const bool selected = field == m_InspectorField;
 		if (selected) {
-			DrawEditorRect(Sprites, pWhiteTexture, row, EDITOR_COLOR_PANEL_ALT);
-			DrawEditorRect(Sprites, pWhiteTexture, {row.X, row.Y, 2.0f, row.Height}, EDITOR_COLOR_AMBER);
+			DrawEditorRect(Sprites, pWhiteTexture, row, EDITOR_COLOR_SELECTED);
+			DrawEditorRect(Sprites, pWhiteTexture, {row.X, row.Y, 2.0f, row.Height}, EDITOR_COLOR_CYAN);
 		}
 		DrawEditorRect(Sprites, pWhiteTexture, {row.X, row.Y + row.Height, row.Width, 1.0f}, EDITOR_COLOR_EDGE);
 		draw_text(GetInspectorLabel(field), row.X + 8.0f, row.Y + 4.0f, 15.0f,
-			selected ? EDITOR_COLOR_AMBER : EDITOR_COLOR_MUTED);
+			selected ? EDITOR_COLOR_TEXT : EDITOR_COLOR_MUTED);
 		draw_text(FormatInspectorValue(field).c_str(), row.X + 8.0f, row.Y + 19.0f,
 			17.0f, EDITOR_COLOR_TEXT);
 		if (IsToggleInspectorField(field))
@@ -1822,11 +1820,11 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 	draw_button(layout.ZoomFitButton, TIMELINE_UTF8("全体表示"), false);
 
 	const std::string time_readout = FormatFloat(m_ScrubSeconds, 3) + " s / " + FormatFloat(end, 3) +
-		" s   (ZOOM x" + FormatFloat(m_TimelineZoom, 2) + ")";
-	draw_text(time_readout.c_str(), 654.0f, layout.TimelineY + 12.0f, 16.0f, EDITOR_COLOR_CYAN);
+		" s";
+	draw_text(time_readout.c_str(), 654.0f, layout.TimelineY + 12.0f, 16.0f, EDITOR_COLOR_TEXT);
 
-	DrawEditorRect(Sprites, pWhiteTexture, layout.Ruler, {0.11f, 0.12f, 0.19f, 1.0f});
-	DrawEditorRect(Sprites, pWhiteTexture, layout.Chart, {0.064f, 0.068f, 0.112f, 1.0f});
+	DrawEditorRect(Sprites, pWhiteTexture, layout.Ruler, EDITOR_COLOR_PANEL);
+	DrawEditorRect(Sprites, pWhiteTexture, layout.Chart, EDITOR_COLOR_BG);
 	draw_text(TIMELINE_UTF8("トラック"), 18.0f, layout.Ruler.Y + 7.0f, 15.0f, EDITOR_COLOR_MUTED);
 	const float pixels_per_second = layout.Chart.Width / visible_time;
 	const float major_step = pixels_per_second >= 600.0f ? 0.1f :
@@ -1839,8 +1837,9 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 		const float x = time_to_x(tick);
 		const float quotient = tick / major_step;
 		const bool major = std::abs(quotient - std::round(quotient)) < 0.025f;
-		DrawEditorRect(Sprites, pWhiteTexture, {x, layout.Ruler.Y, 1.0f, layout.Chart.Y + layout.Chart.Height - layout.Ruler.Y},
-			major ? DirectX::XMFLOAT4{0.19f, 0.23f, 0.27f, 0.65f} : DirectX::XMFLOAT4{0.11f, 0.14f, 0.17f, 0.45f});
+		const float tick_top{ layout.Chart.Y - (major ? 6.0f : 3.0f) };
+		DrawEditorRect(Sprites, pWhiteTexture, {x, tick_top, 1.0f, layout.Chart.Y + layout.Chart.Height - tick_top},
+			major ? EDITOR_COLOR_EDGE : DirectX::XMFLOAT4{0.154f, 0.161f, 0.172f, 1.0f});
 		if (major && x >= layout.Chart.X - 2.0f && x <= layout.Chart.X + layout.Chart.Width - 46.0f) {
 			draw_text(FormatFloat(tick, 2).c_str(), x + 4.0f, layout.Ruler.Y + 5.0f, 15.0f, EDITOR_COLOR_MUTED);
 		}
@@ -1855,11 +1854,11 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 		const float x1 = std::clamp(time_to_x(Finish), layout.Chart.X, layout.Chart.X + layout.Chart.Width);
 		const float width = (std::max)(5.0f, x1 - x0);
 		const EditorRect block{x0, track.Y + 5.0f, width, (std::max)(18.0f, track.Height - 10.0f)};
-		// 帯を暗く敷き、トラック色の上辺と判定窓の端を見せる.
-		const float tint{ Selected ? 0.48f : 0.31f };
+		// 編集区間の色は帯に留め、選択中の区間と左右の端を示す.
+		const float tint{ Selected ? 0.66f : 0.49f };
 		DrawEditorRect(Sprites, pWhiteTexture, block, {Color.x * tint, Color.y * tint, Color.z * tint, 1.0f});
-		DrawEditorRect(Sprites, pWhiteTexture, {block.X, block.Y, block.Width, 2.0f}, Color);
-		DrawEditorRect(Sprites, pWhiteTexture, {block.X + block.Width - 2.0f, block.Y, 2.0f, block.Height}, Color);
+		DrawEditorRect(Sprites, pWhiteTexture, {block.X, block.Y, 2.0f, block.Height}, Color);
+		DrawEditorRect(Sprites, pWhiteTexture, {block.X + block.Width - 1.0f, block.Y, 1.0f, block.Height}, Color);
 		const float text_width{ block.Width - 12.0f };
 		if (Label && text_width > 0.0f)
 		{
@@ -1869,8 +1868,8 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 			}
 		}
 		if (Selected) {
-			DrawEditorRect(Sprites, pWhiteTexture, {block.X, block.Y, block.Width, 1.5f}, {1.0f, 0.94f, 0.65f, 1.0f});
-			DrawEditorRect(Sprites, pWhiteTexture, {block.X, block.Y + block.Height - 1.5f, block.Width, 1.5f}, {1.0f, 0.94f, 0.65f, 1.0f});
+			DrawEditorRect(Sprites, pWhiteTexture, {block.X, block.Y, block.Width, 1.5f}, EDITOR_COLOR_TEXT);
+			DrawEditorRect(Sprites, pWhiteTexture, {block.X, block.Y + block.Height - 1.5f, block.Width, 1.5f}, EDITOR_COLOR_TEXT);
 		}
 	};
 
@@ -1879,37 +1878,29 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 		const EditorRect track = layout.TrackRows[row];
 		const TimelineTrackKind kind = active_tracks[row];
 		const char* track_label = "";
-		DirectX::XMFLOAT4 label_color = EDITOR_COLOR_TEXT;
 		switch (kind)
 		{
 		case TimelineTrackKind::Animation:
 			track_label = TIMELINE_UTF8("アニメーション");
-			label_color = EDITOR_COLOR_BLUE;
 			break;
 		case TimelineTrackKind::Motion:
 			track_label = IsDodge() ? TIMELINE_UTF8("回避移動") : TIMELINE_UTF8("踏み込み移動");
-			label_color = {0.58f, 0.48f, 0.82f, 0.98f};
 			break;
 		case TimelineTrackKind::SwordWindows:
 			track_label = TIMELINE_UTF8("攻撃判定");
-			label_color = EDITOR_COLOR_GREEN;
 			break;
 		case TimelineTrackKind::ComboTiming:
 			track_label = TIMELINE_UTF8("コンボ受付・遷移");
-			label_color = EDITOR_COLOR_AMBER;
 			break;
 		case TimelineTrackKind::Invincibility:
 			track_label = TIMELINE_UTF8("無敵区間");
-			label_color = EDITOR_COLOR_CYAN;
 			break;
 		}
 
-		DrawEditorRect(Sprites, pWhiteTexture, track,
-			(row % 2 == 0) ? DirectX::XMFLOAT4{0.065f, 0.078f, 0.095f, 1.0f} : DirectX::XMFLOAT4{0.055f, 0.068f, 0.084f, 1.0f});
+		DrawEditorRect(Sprites, pWhiteTexture, {track.X, track.Y, EDITOR_TRACK_LABEL_WIDTH, track.Height}, EDITOR_COLOR_PANEL);
 		DrawEditorRect(Sprites, pWhiteTexture, {EDITOR_TRACK_LABEL_WIDTH - 1.0f, track.Y, 1.0f, track.Height}, EDITOR_COLOR_EDGE);
-		draw_text(track_label, 18.0f, track.Y + (track.Height - 24.0f) * 0.5f, 16.0f, label_color);
-		DrawEditorRect(Sprites, pWhiteTexture, {layout.Chart.X, track.Y + track.Height - 1.0f, layout.Chart.Width, 1.0f},
-			{0.16f, 0.19f, 0.22f, 0.6f});
+		draw_text(track_label, 18.0f, track.Y + (track.Height - 24.0f) * 0.5f, 15.0f);
+		DrawEditorRect(Sprites, pWhiteTexture, {track.X, track.Y + track.Height - 1.0f, track.Width, 1.0f}, EDITOR_COLOR_EDGE);
 
 		if (kind == TimelineTrackKind::Animation)
 		{
@@ -1933,7 +1924,7 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 			std::string motion_label = FormatFloat(PreviewDistance(end), 2) + " m";
 			if (IsDodge()) { motion_label += m_Data.Tracks.UseDodgeCurve ? TIMELINE_UTF8(" (曲線)") : TIMELINE_UTF8(" (等速)"); }
 			else if (!m_Data.OverrideMotion) { motion_label += TIMELINE_UTF8(" (既定:ボス間合い)"); }
-			draw_interval(row, 0.0f, motion_end, {0.53f, 0.44f, 0.76f, 0.65f},
+			draw_interval(row, 0.0f, motion_end, {0.515f, 0.488f, 0.622f, 1.0f},
 				m_InspectorField == InspectorField::MovementDistance || m_InspectorField == InspectorField::RushPhase,
 				motion_label.c_str());
 		}
@@ -1951,7 +1942,7 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 		}
 		else if (kind == TimelineTrackKind::ComboTiming)
 		{
-			draw_interval(row, m_Data.ComboStartTime, m_Data.ComboEndTime, EDITOR_COLOR_AMBER, false, TIMELINE_UTF8("コンボ受付"));
+			draw_interval(row, m_Data.ComboStartTime, m_Data.ComboEndTime, EDITOR_COLOR_MUTED, false, TIMELINE_UTF8("コンボ受付"));
 			const float min_time_x = time_to_x(m_Data.MinComboTransTime);
 			if (min_time_x >= layout.Chart.X && min_time_x <= layout.Chart.X + layout.Chart.Width)
 			{
@@ -1983,8 +1974,8 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 	{
 		DrawEditorRect(Sprites, pWhiteTexture, {0.0f, 0.0f, screen_width, screen_height}, {0.015f, 0.02f, 0.03f, 0.78f});
 		DrawEditorRect(Sprites, pWhiteTexture, layout.Dialog, EDITOR_COLOR_PANEL);
-		DrawEditorRect(Sprites, pWhiteTexture, {layout.Dialog.X, layout.Dialog.Y, layout.Dialog.Width, 2.0f}, EDITOR_COLOR_AMBER);
-		draw_text(TIMELINE_UTF8("未保存の変更があります"), layout.Dialog.X + 24.0f, layout.Dialog.Y + 26.0f, 23.0f);
+		DrawEditorRect(Sprites, pWhiteTexture, {layout.Dialog.X, layout.Dialog.Y, layout.Dialog.Width, 1.0f}, EDITOR_COLOR_EDGE);
+		draw_text(TIMELINE_UTF8("未保存の変更があります"), layout.Dialog.X + 24.0f, layout.Dialog.Y + 26.0f, 20.0f);
 		draw_text(TIMELINE_UTF8("変更を保存してから続けますか？"), layout.Dialog.X + 24.0f, layout.Dialog.Y + 72.0f, 17.0f, EDITOR_COLOR_MUTED);
 		draw_button(layout.DialogSaveButton, TIMELINE_UTF8("保存して続行"), true);
 		draw_button(layout.DialogDiscardButton, TIMELINE_UTF8("破棄して続行"), false);
