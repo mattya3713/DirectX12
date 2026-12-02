@@ -23,6 +23,7 @@
 #include "10_Ggraphic/20_Render/Sprite/TextRenderer.h"
 #include "00_Game/00_GameLoop/Time/GameTime.h"
 #include "00_Game/00_Scene/SceneManager.h"
+#include "00_Game/30_Camera/00_Base/CameraBase.h"
 #include "00_Game/50_Input/Input.h"
 #include "20_Resource/Font/FontLoader.h"
 #include "20_Resource/Font/FontRegistry.h"
@@ -34,6 +35,15 @@ namespace {
 
 	constexpr float TIMELINE_PAD_RATE        = 1.05f; // 最長時刻に対する表示余白の割合.
 	constexpr float PLAYER_SCALE             = 1.36f;
+	constexpr float PREVIEW_TARGET_X         = 2.1f;
+	constexpr float PREVIEW_TARGET_Y         = 1.25f;
+	constexpr float PREVIEW_DISTANCE         = 6.835934f; // 基準カメラから注視点までの距離.
+	constexpr float PREVIEW_PITCH            = 0.10258f;
+	constexpr float PREVIEW_ROTATION_RATE    = 0.006f; // マウス1pxあたりの回転角(rad).
+	constexpr float PREVIEW_PAN_RATE         = 0.0013f;
+	constexpr float PREVIEW_WHEEL_RATE       = 0.15f;
+	constexpr float PREVIEW_DODGE_SHIFT_X    = 1.75f;
+	constexpr float PREVIEW_DODGE_OFFSET_Y   = -0.5f;
 	constexpr float EDITOR_HEADER_HEIGHT     = 54.0f;
 	constexpr float EDITOR_TRACK_LABEL_WIDTH = 224.0f;
 	constexpr float EDITOR_FRAME_SECONDS     = 1.0f / 30.0f;
@@ -317,6 +327,12 @@ ActionTimelineEditor::ActionTimelineEditor()
 	, m_PendingAction           { PendingAction::None }
 	, m_PendingStateSelection   { PlayerState::eID::None }
 	, m_Commands                {}
+	, m_PreviewGesture          { PreviewGesture::None }
+	, m_IsPreviewCameraAdjusted { false }
+	, m_PreviewCameraTarget     {}
+	, m_PreviewCameraDistance   { PREVIEW_DISTANCE }
+	, m_PreviewCameraYaw        { 0.0f }
+	, m_PreviewCameraPitch      { PREVIEW_PITCH }
 {
 	m_IsLoadFailed = !ScanFiles();
 
@@ -535,7 +551,10 @@ void ActionTimelineEditor::UpdateStandalone(MmdlActor& Actor, bool IsPlayerModel
 	const float screen_height = static_cast<float>(p_dx12->GetBackBufferHeight());
 	const EditorLayout layout = MakeEditorLayout(screen_width, screen_height, active_track_count);
 	const DirectX::XMFLOAT2 cursor = Input::GetClientCursorPosition();
-	const bool click = Input::IsKeyDown(VK_LBUTTON);
+	const bool over_preview = Contains(layout.Preview, cursor.x, cursor.y) &&
+		cursor.y >= layout.Preview.Y + 34.0f;
+	const bool camera_drag = UpdatePreviewNavigation(over_preview);
+	const bool click = !camera_drag && Input::IsKeyDown(VK_LBUTTON);
 	const bool held = Input::IsKeyPress(VK_LBUTTON);
 	const bool released = Input::IsKeyUp(VK_LBUTTON);
 
@@ -778,7 +797,7 @@ void ActionTimelineEditor::UpdateStandalone(MmdlActor& Actor, bool IsPlayerModel
 		}
 		Input::SetWheelDirection(0);
 	}
-	else if (wheel != 0 && !Contains(layout.Preview, cursor.x, cursor.y)) { Input::SetWheelDirection(0); }
+	else if (wheel != 0) { Input::SetWheelDirection(0); }
 
 	bool clicked_track = false;
 	for (std::size_t row = 0; row < active_track_count; ++row)
@@ -1024,6 +1043,115 @@ void ActionTimelineEditor::UpdateStandalone(MmdlActor& Actor, bool IsPlayerModel
 	const float final_visible_time = (std::max)(0.1f, time_max / m_TimelineZoom);
 	m_TimelineScrollSeconds = std::clamp(m_TimelineScrollSeconds, 0.0f, (std::max)(0.0f, time_max - final_visible_time));
 	if (m_IsPreviewing) { ApplyScrub(Actor); }
+}
+
+// プレビュー用の視点を描画へ反映する.
+void ActionTimelineEditor::ApplyPreviewCamera(DirectX12& Device, const CameraBase& BaseCamera) const
+{
+	const float distance{ PreviewDistance(m_ScrubSeconds) };
+	if (!m_IsPreviewCameraAdjusted) {
+		const float shift_x{ IsDodge() ? distance - PREVIEW_DODGE_SHIFT_X : 0.0f };
+		const float shift_y{ IsDodge() ? PREVIEW_DODGE_OFFSET_Y : 0.0f };
+		DirectX::XMFLOAT3 eye{ BaseCamera.GetPosition() };
+		eye.x += shift_x;
+		eye.y += shift_y;
+		Device.SetCamera(DirectX::XMMatrixTranslation(-shift_x, -shift_y, 0.0f) * BaseCamera.GetViewMatrix(),
+			BaseCamera.GetProjMatrix(), eye);
+		return;
+	}
+
+	const auto rotation = DirectX::XMMatrixRotationRollPitchYaw(m_PreviewCameraPitch, m_PreviewCameraYaw, 0.0f);
+	const auto target = DirectX::XMVectorSet(
+		m_PreviewCameraTarget.x + distance, m_PreviewCameraTarget.y, m_PreviewCameraTarget.z, 0.0f);
+	const auto eye = DirectX::XMVectorSubtract(target, DirectX::XMVectorScale(rotation.r[2], m_PreviewCameraDistance));
+	DirectX::XMFLOAT3 eye_position{};
+	DirectX::XMStoreFloat3(&eye_position, eye);
+	Device.SetCamera(DirectX::XMMatrixLookAtLH(eye, target, rotation.r[1]), BaseCamera.GetProjMatrix(), eye_position);
+}
+
+// プレビュー上のマウス操作と被写体へのフォーカスを更新する.
+bool ActionTimelineEditor::UpdatePreviewNavigation(bool IsHovered)
+{
+	const HWND active{ GetActiveWindow() };
+	if (!active || GetForegroundWindow() != active || m_PendingAction != PendingAction::None ||
+		m_DragMode != DragMode::None) {
+		m_PreviewGesture = PreviewGesture::None;
+		return false;
+	}
+
+	const bool alt{ Input::IsKeyPress(VK_LMENU) || Input::IsKeyPress(VK_RMENU) };
+	if (m_PreviewGesture == PreviewGesture::Orbit && !Input::IsKeyPress(VK_LBUTTON) ||
+		m_PreviewGesture == PreviewGesture::Pan && !Input::IsKeyPress(VK_MBUTTON) ||
+		(m_PreviewGesture == PreviewGesture::Dolly || m_PreviewGesture == PreviewGesture::Fly) &&
+		!Input::IsKeyPress(VK_RBUTTON)) {
+		m_PreviewGesture = PreviewGesture::None;
+	}
+
+	// ボタンを押した場所でドラッグ先を決め、離すまで別のペインへ渡さない.
+	bool started{ false };
+	if (IsHovered && m_PreviewGesture == PreviewGesture::None) {
+		if (alt && Input::IsKeyDown(VK_LBUTTON)) { m_PreviewGesture = PreviewGesture::Orbit; }
+		else if (Input::IsKeyDown(VK_MBUTTON)) { m_PreviewGesture = PreviewGesture::Pan; }
+		else if (Input::IsKeyDown(VK_RBUTTON)) {
+			m_PreviewGesture = alt ? PreviewGesture::Dolly : PreviewGesture::Fly;
+		}
+		started = m_PreviewGesture != PreviewGesture::None;
+	}
+	const int wheel{ IsHovered ? Input::GetWheelDirection() : 0 };
+	const bool focus{ IsHovered && Input::IsKeyDown('F') &&
+		!alt && !Input::IsKeyPress(VK_CONTROL) && m_PreviewGesture == PreviewGesture::None };
+	if (m_PreviewGesture == PreviewGesture::None && wheel == 0 && !focus) { return false; }
+	if (!m_IsPreviewCameraAdjusted) {
+		m_PreviewCameraTarget = IsDodge()
+			? DirectX::XMFLOAT3{ PREVIEW_TARGET_X - PREVIEW_DODGE_SHIFT_X, PREVIEW_TARGET_Y + PREVIEW_DODGE_OFFSET_Y, 0.0f }
+			: DirectX::XMFLOAT3{ PREVIEW_TARGET_X - PreviewDistance(m_ScrubSeconds), PREVIEW_TARGET_Y, 0.0f };
+		m_IsPreviewCameraAdjusted = true;
+	}
+	if (focus) {
+		m_PreviewCameraTarget = { 0.0f, 1.05f, 0.0f };
+		m_PreviewCameraDistance = PREVIEW_DISTANCE;
+	}
+	if (wheel != 0) {
+		m_PreviewCameraDistance = std::clamp(m_PreviewCameraDistance * std::exp(-static_cast<float>(wheel) * PREVIEW_WHEEL_RATE),
+			2.0f, 50.0f);
+		Input::SetWheelDirection(0);
+	}
+	if (started) { return true; }
+
+	const auto delta = Input::GetClientCursorDelta();
+	const auto old_rotation = DirectX::XMMatrixRotationRollPitchYaw(m_PreviewCameraPitch, m_PreviewCameraYaw, 0.0f);
+	if (m_PreviewGesture == PreviewGesture::Orbit || m_PreviewGesture == PreviewGesture::Fly) {
+		m_PreviewCameraYaw = DirectX::XMScalarModAngle(m_PreviewCameraYaw + delta.x * PREVIEW_ROTATION_RATE);
+		m_PreviewCameraPitch = std::clamp(m_PreviewCameraPitch + delta.y * PREVIEW_ROTATION_RATE, -1.5f, 1.5f);
+	}
+	if (m_PreviewGesture == PreviewGesture::Pan) {
+		const auto motion = DirectX::XMVectorScale(
+			DirectX::XMVectorAdd(DirectX::XMVectorScale(old_rotation.r[0], -delta.x),
+				DirectX::XMVectorScale(old_rotation.r[1], delta.y)), m_PreviewCameraDistance * PREVIEW_PAN_RATE);
+		DirectX::XMStoreFloat3(&m_PreviewCameraTarget, DirectX::XMVectorAdd(
+			DirectX::XMLoadFloat3(&m_PreviewCameraTarget), motion));
+	}
+	else if (m_PreviewGesture == PreviewGesture::Dolly) {
+		m_PreviewCameraDistance = std::clamp(m_PreviewCameraDistance * std::exp(delta.y * PREVIEW_ROTATION_RATE), 2.0f, 50.0f);
+	}
+	else if (m_PreviewGesture == PreviewGesture::Fly) {
+		// 右ドラッグはカメラ位置から向きだけを変え、WASDとQ/Eで移動する.
+		const auto rotation = DirectX::XMMatrixRotationRollPitchYaw(m_PreviewCameraPitch, m_PreviewCameraYaw, 0.0f);
+		const auto axis = [](int Positive, int Negative) {
+			return static_cast<float>(Input::IsKeyPress(Positive)) - static_cast<float>(Input::IsKeyPress(Negative));
+		};
+		const auto travel = DirectX::XMVectorAdd(
+			DirectX::XMVectorAdd(DirectX::XMVectorScale(rotation.r[2], axis('W', 'S')),
+				DirectX::XMVectorScale(rotation.r[0], axis('D', 'A'))),
+			DirectX::XMVectorSet(0.0f, axis('E', 'Q'), 0.0f, 0.0f));
+		const float speed{ Input::IsKeyPress(VK_SHIFT) ? 12.0f : 4.0f };
+		const auto turn = DirectX::XMVectorScale(DirectX::XMVectorSubtract(rotation.r[2], old_rotation.r[2]),
+			m_PreviewCameraDistance);
+		DirectX::XMStoreFloat3(&m_PreviewCameraTarget, DirectX::XMVectorAdd(
+			DirectX::XMLoadFloat3(&m_PreviewCameraTarget),
+			DirectX::XMVectorAdd(turn, DirectX::XMVectorScale(travel, speed * GameTime::GetDeltaTime()))));
+	}
+	return m_PreviewGesture != PreviewGesture::None;
 }
 
 // 未保存の変更を確認したあと、選択・再読込・終了を実行する.
@@ -1565,6 +1693,12 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 	if (!speed_summary.empty())
 	{
 		draw_text(speed_summary.c_str(), layout.Preview.X + 338.0f, layout.Preview.Y + 9.0f, 16.0f, EDITOR_COLOR_TEXT);
+	}
+
+	// 3Dプレビューとタイムラインのマウス操作を区別できるようショートカットを表示する.
+	if (layout.Preview.Width >= 600.0f) {
+		draw_text(TIMELINE_UTF8("Alt＋左 回転  |  中ドラッグ 移動  |  右ドラッグ 見回す  |  ホイール ズーム  |  F 注目"),
+			layout.Preview.X + 18.0f, layout.Preview.Y + (m_IsClipReviewRequired ? 75.0f : 39.0f), 14.0f, EDITOR_COLOR_MUTED);
 	}
 
 	// プレビュー左下の現在姿勢・移動・判定状態サマリ.

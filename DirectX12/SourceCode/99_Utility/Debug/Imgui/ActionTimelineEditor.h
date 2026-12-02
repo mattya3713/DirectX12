@@ -11,6 +11,8 @@
 #include "EditorFramework/EditorCommandStack.h"
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/ActionTimelineSettings.h"
 
+class CameraBase;
+class DirectX12;
 class MmdlActor;
 class SpriteRenderer;
 class TextRenderer;
@@ -91,6 +93,13 @@ public:
 	* @param[in]    : IsPlayerModel ステート編集に使えるプレイヤーモデルか.
 	**********************************************************/
 	void UpdateStandalone(MmdlActor& Actor, bool IsPlayerModel = false);
+
+	/**********************************************************
+	* @brief        : プレビューのカメラを描画デバイスへ反映する.
+	* @param[in,out]: Device     描画デバイス.
+	* @param[in]    : BaseCamera 基準カメラ.
+	**********************************************************/
+	void ApplyPreviewCamera(DirectX12& Device, const CameraBase& BaseCamera) const;
 
 	/**********************************************************
 	* @brief     : 専用タイムライン画面を描画する.
@@ -184,6 +193,15 @@ public:
 
 private:
 	// タイムライン上のドラッグ操作の種別.
+	enum class PreviewGesture : uint8_t
+	{
+		None = 0,
+		Orbit,
+		Pan,
+		Dolly,
+		Fly
+	};
+
 	enum class DragMode
 	{
 		None,
@@ -244,6 +262,9 @@ private:
 
 private:
 	// ステート定義一覧から編集対象の選択肢を初期化する.
+	// プレビューに入ったカメラ入力を処理し、ドラッグ中は編集からマウスを分離する.
+	bool UpdatePreviewNavigation(bool IsHovered);
+
 	bool ScanFiles();
 
 	// 選択中のステート設定を読み込む(pActorが非nullなら対応クリップを先頭から再生し直す).
@@ -348,4 +369,10 @@ private:
 	PendingAction    m_PendingAction;      // 未保存確認後の操作.
 	PlayerState::eID m_PendingStateSelection; // 確認後に選択するステートID.
 	EditorCommandStack m_Commands;         // Undo/Redo履歴(共通Editorフレームワーク).
+	PreviewGesture m_PreviewGesture;       // プレビュー内で始めたマウス操作.
+	bool m_IsPreviewCameraAdjusted;        // 基準カメラから視点を変更したか.
+	DirectX::XMFLOAT3 m_PreviewCameraTarget; // キャラクターの移動位置からの注視点オフセット.
+	float m_PreviewCameraDistance;         // 注視点までの距離.
+	float m_PreviewCameraYaw;              // 視点の水平角.
+	float m_PreviewCameraPitch;            // 視点の垂直角.
 };

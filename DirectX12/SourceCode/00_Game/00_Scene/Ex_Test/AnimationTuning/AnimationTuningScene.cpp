@@ -26,11 +26,8 @@
 #include "99_Utility/Debug/Imgui/ModelPreviewPanel.h"
 #include "00_Game/00_Scene/SceneManager.h"
 
-namespace {
-	constexpr float DODGE_PREVIEW_CENTER_SHIFT_X = 1.75f;  // 回避中のモデルを中央ペインへ寄せる距離.
-	constexpr float DODGE_PREVIEW_OFFSET_Y       = -0.5f; // 足元がタイムラインに隠れないよう視点を下げる.
-
 #if _DEBUG
+namespace {
 	// ファイルをバイナリ文字列として丸ごと読み込む.
 	std::string ReadWholeTextFile(const std::filesystem::path& Path)
 	{
@@ -82,8 +79,8 @@ namespace {
 			throw std::runtime_error("Cannot save state editor screenshot.");
 		}
 	}
-#endif
 }
+#endif
 
 // 初期化.
 AnimationTuningScene::AnimationTuningScene()
@@ -195,33 +192,13 @@ void AnimationTuningScene::Update()
 		return;
 	}
 #endif
-	// タイムラインが使うホイール入力を先に処理し、残った入力だけカメラへ渡す.
+	// プレビューカメラはエディターへ入った入力だけで操作する.
 	if (m_upModelPreviewPanel) {
 		m_upModelPreviewPanel->Update();
-	}
-
-	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
-#if _DEBUG
-		if (m_ProbeOutputDir.empty()) { p_camera_manager->Update(); }
-#else
-		p_camera_manager->Update();
-#endif
-
-		if (const CameraBase* cp_camera = p_camera_manager->GetActive()) {
-			DirectX::XMMATRIX view{ cp_camera->GetViewMatrix() };
-			DirectX::XMFLOAT3 eye{ cp_camera->GetPosition() };
-
-			// 回避のスクラブ位置に合わせ、基準カメラから毎フレーム同じ位置を求める.
-			const auto* cp_editor = m_upModelPreviewPanel ? m_upModelPreviewPanel->GetEditor() : nullptr;
-			if (cp_editor && cp_editor->GetSelectedState() == PlayerState::eID::DodgeExecute) {
-				const float distance{ ActionTimelineSettings::DodgeDistanceAt(
-					cp_editor->GetSettings().Tracks, cp_editor->GetScrubSeconds()) };
-				const float offset_x{ distance - DODGE_PREVIEW_CENTER_SHIFT_X };
-				view = DirectX::XMMatrixTranslation(-offset_x, -DODGE_PREVIEW_OFFSET_Y, 0.0f) * view;
-				eye.x += offset_x;
-				eye.y += DODGE_PREVIEW_OFFSET_Y;
-			}
-			p_dx12->SetCamera(view, cp_camera->GetProjMatrix(), eye);
+		const auto* cp_editor = m_upModelPreviewPanel->GetEditor();
+		if (auto* p_manager = ServiceLocator::Get<CameraManager>()) {
+			const auto* cp_camera = p_manager->GetActive();
+			if (p_dx12 && cp_editor && cp_camera) { cp_editor->ApplyPreviewCamera(*p_dx12, *cp_camera); }
 		}
 	}
 
