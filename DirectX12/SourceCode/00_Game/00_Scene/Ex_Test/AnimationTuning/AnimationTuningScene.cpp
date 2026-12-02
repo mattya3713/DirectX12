@@ -14,7 +14,6 @@
 #if _DEBUG
 #include <DirectXTex.h>
 #include "10_Ggraphic/20_Render/Debug/DebugGrid.h"
-#include "99_Utility/Debug/Imgui/ActionTimelineEditor.h"
 #include "99_Utility/Debug/Imgui/ImGuiManager.h"
 #include "ParryContactPreview.h"
 #endif
@@ -23,11 +22,15 @@
 #include "00_Game/30_Camera/00_Base/CameraBase.h"
 #include "00_Game/50_Input/Input.h"
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
+#include "99_Utility/Debug/Imgui/ActionTimelineEditor.h"
 #include "99_Utility/Debug/Imgui/ModelPreviewPanel.h"
 #include "00_Game/00_Scene/SceneManager.h"
 
-#if _DEBUG
 namespace {
+	constexpr float DODGE_PREVIEW_CENTER_SHIFT_X = 1.75f;  // 回避中のモデルを中央ペインへ寄せる距離.
+	constexpr float DODGE_PREVIEW_OFFSET_Y       = -0.5f; // 足元がタイムラインに隠れないよう視点を下げる.
+
+#if _DEBUG
 	// ファイルをバイナリ文字列として丸ごと読み込む.
 	std::string ReadWholeTextFile(const std::filesystem::path& Path)
 	{
@@ -79,8 +82,8 @@ namespace {
 			throw std::runtime_error("Cannot save state editor screenshot.");
 		}
 	}
-}
 #endif
+}
 
 // 初期化.
 AnimationTuningScene::AnimationTuningScene()
@@ -119,7 +122,7 @@ void AnimationTuningScene::Create()
 {
 	DirectX12* p_dx12{ ServiceLocator::Get<DirectX12>() };
 
-	// 中央プレビュー枠内にプレイヤー・跳躍剣判定・回避移動軌跡が収まるカメラ位置を登録・有効化.
+	// 攻撃の踏み込みと剣判定を確認する基準カメラを登録する.
 	if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
 		auto up_camera = std::make_unique<DebugCamera>();
 		up_camera->SetPosition({ 2.1f, 1.95f, -6.8f });
@@ -204,11 +207,21 @@ void AnimationTuningScene::Update()
 		p_camera_manager->Update();
 #endif
 
-		if (CameraBase* active_camera = p_camera_manager->GetActive()) {
-			p_dx12->SetCamera(
-				active_camera->GetViewMatrix(),
-				active_camera->GetProjMatrix(),
-				active_camera->GetPosition());
+		if (const CameraBase* cp_camera = p_camera_manager->GetActive()) {
+			DirectX::XMMATRIX view{ cp_camera->GetViewMatrix() };
+			DirectX::XMFLOAT3 eye{ cp_camera->GetPosition() };
+
+			// 回避のスクラブ位置に合わせ、基準カメラから毎フレーム同じ位置を求める.
+			const auto* cp_editor = m_upModelPreviewPanel ? m_upModelPreviewPanel->GetEditor() : nullptr;
+			if (cp_editor && cp_editor->GetSelectedState() == PlayerState::eID::DodgeExecute) {
+				const float distance{ ActionTimelineSettings::DodgeDistanceAt(
+					cp_editor->GetSettings().Tracks, cp_editor->GetScrubSeconds()) };
+				const float offset_x{ distance - DODGE_PREVIEW_CENTER_SHIFT_X };
+				view = DirectX::XMMatrixTranslation(-offset_x, -DODGE_PREVIEW_OFFSET_Y, 0.0f) * view;
+				eye.x += offset_x;
+				eye.y += DODGE_PREVIEW_OFFSET_Y;
+			}
+			p_dx12->SetCamera(view, cp_camera->GetProjMatrix(), eye);
 		}
 	}
 
@@ -338,17 +351,35 @@ void AnimationTuningScene::AdvanceEditorProbe(DirectX12& Device)
 			!std::filesystem::exists(ActionTimelineSettings::DODGE_FILE);
 		s_report["stage5_dodge_not_created_before_explicit_save"] = no_file_on_load;
 
+		// 調整前の回避曲線で、モデルが見切れていた時刻と終了姿勢を確認する.
+		p_editor->SetScrubSeconds(0.245f, *p_actor);
+		m_ProbeStage = 4;
+		return;
+	}
+
+	if (m_ProbeStage == 4)
+	{
+		SaveBackBufferPng(Device, m_ProbeOutputDir / "06_dodge_midpoint.png");
+		p_editor->SetScrubSeconds(p_editor->GetSettings().Tracks.Duration, *p_actor);
+		m_ProbeStage = 5;
+		return;
+	}
+
+	if (m_ProbeStage == 5)
+	{
+		SaveBackBufferPng(Device, m_ProbeOutputDir / "07_dodge_end.png");
+
 		auto dodge_edit = p_editor->GetSettings();
 		dodge_edit.Tracks.InvincibleStart = 0.08f;
 		dodge_edit.Tracks.InvincibleEnd = 0.30f;
 		dodge_edit.Tracks.UseDodgeCurve = false;
 		p_editor->ApplySettings(dodge_edit);
 		p_editor->SetScrubSeconds(0.18f, *p_actor);
-		m_ProbeStage = 4;
+		m_ProbeStage = 6;
 		return;
 	}
 
-	if (m_ProbeStage == 4)
+	if (m_ProbeStage == 6)
 	{
 		SaveBackBufferPng(Device, m_ProbeOutputDir / "05_dodge_invincibility.png");
 
