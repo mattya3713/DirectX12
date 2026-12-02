@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iomanip>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <system_error>
@@ -1422,7 +1423,42 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 	{
 		Text.DrawText2D(font_id, Label, std::round(X), std::round(Y), PixelHeight / font_height, Color);
 	};
-	const auto draw_button = [&](const EditorRect& Rect, const char* Label, bool IsActive, bool IsEnabled = true)
+	// 字形の描画範囲を測り、中央寄せとタイムラインの収まりに使う.
+	const auto measure_text = [&](const char* Label, float PixelHeight)
+	{
+		std::array<wchar_t, 128> wide{};
+		const int count{ MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, Label, -1,
+			wide.data(), static_cast<int>(wide.size())) };
+		const float scale{ PixelHeight / font_height };
+		float cursor_x{ 0.0f };
+		float left{ (std::numeric_limits<float>::max)() };
+		float top{ left };
+		float right{ (std::numeric_limits<float>::lowest)() };
+		float bottom{ right };
+		for (int i = 0; i < count - 1; ++i)
+		{
+			const auto* cp_glyph = FontLoader::GetGlyph(font_id, wide[i]);
+			if (!cp_glyph) {
+				cursor_x += scale;
+				continue;
+			}
+			if (cp_glyph->Width > 0.0f && cp_glyph->Height > 0.0f && cp_glyph->AtlasIndex >= 0) {
+				const float x{ cursor_x + cp_glyph->OffsetX * scale };
+				const float y{ cp_glyph->OffsetY * scale };
+				left = (std::min)(left, x);
+				top = (std::min)(top, y);
+				right = (std::max)(right, x + cp_glyph->Width * scale);
+				bottom = (std::max)(bottom, y + cp_glyph->Height * scale);
+			}
+			cursor_x += (cp_glyph->AdvanceX > 0.0f ? cp_glyph->AdvanceX : 1.0f) * scale;
+		}
+		if (left > right) { return EditorRect{}; }
+		return EditorRect{ left, top, right - left, bottom - top };
+	};
+
+	// 文字の外接矩形をボタンの中心へ合わせる. 一覧行だけ左余白を揃える.
+	const auto draw_button = [&](const EditorRect& Rect, const char* Label, bool IsActive,
+		bool IsEnabled = true, bool AlignLeft = false)
 	{
 		const bool hovered{ IsEnabled && Contains(Rect, cursor.x, cursor.y) };
 		const DirectX::XMFLOAT4 fill = !IsEnabled ? EDITOR_COLOR_DISABLED
@@ -1431,28 +1467,19 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 		DrawEditorRect(Sprites, pWhiteTexture, Rect, fill);
 		DrawEditorRect(Sprites, pWhiteTexture, {Rect.X, Rect.Y + Rect.Height - 1.0f, Rect.Width, 1.0f},
 			IsActive ? EDITOR_COLOR_AMBER : EDITOR_COLOR_EDGE);
-		draw_text(Label, Rect.X + 6.0f, Rect.Y + (Rect.Height - 23.0f) * 0.5f, 16.0f,
-			!IsEnabled ? EDITOR_COLOR_MUTED : (IsActive ? EDITOR_COLOR_AMBER : EDITOR_COLOR_TEXT));
+
+		const float pixel_height{ static_cast<float>(EDITOR_FONT_HEIGHT) };
+		const EditorRect bounds{ measure_text(Label, pixel_height) };
+		const float inset_x{ AlignLeft ? 6.0f : (Rect.Width - bounds.Width) * 0.5f };
+		draw_text(Label, Rect.X + inset_x - bounds.X, Rect.Y + (Rect.Height - bounds.Height) * 0.5f - bounds.Y,
+			pixel_height, !IsEnabled ? EDITOR_COLOR_MUTED : (IsActive ? EDITOR_COLOR_AMBER : EDITOR_COLOR_TEXT));
 	};
 
 	// 判定窓が狭い場合は、収まるラベルだけを表示する.
 	const auto fits_interval = [&](const char* Label, float Width)
 	{
-		const float scale{ 15.0f / font_height };
-		float width{ 0.0f };
-		std::array<wchar_t, 128> wide{};
-		const int count{ MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, Label, -1, wide.data(), static_cast<int>(wide.size())) };
-		if (count == 0) { return false; }
-		for (int i = 0; i < count - 1; ++i)
-		{
-			const auto* cp_glyph = FontLoader::GetGlyph(font_id, wide[i]);
-			if (cp_glyph) {
-				if (width + (cp_glyph->OffsetX + cp_glyph->Width) * scale > Width) { return false; }
-				width += (cp_glyph->AdvanceX > 0.0f ? cp_glyph->AdvanceX : 1.0f) * scale;
-			}
-			else { width += scale; }
-		}
-		return width <= Width;
+		const EditorRect bounds{ measure_text(Label, 15.0f) };
+		return bounds.Width > 0.0f && bounds.X + bounds.Width <= Width;
 	};
 	const float time_max = TimeMax();
 	const float visible_time = (std::max)(0.1f, time_max / m_TimelineZoom);
@@ -1493,14 +1520,17 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 		const EditorRect row = StateButtonRect(layout, i);
 		const bool editable = descriptors[i].IsEditable();
 		const bool selected = editable && descriptors[i].StateId == m_SelectedState;
-		draw_button(row, AsUtf8(descriptors[i].DisplayName), selected, editable);
+		draw_button(row, AsUtf8(descriptors[i].DisplayName), selected, editable, true);
 		if (selected)
 		{
 			DrawEditorRect(Sprites, pWhiteTexture, {row.X, row.Y, 3.0f, row.Height}, EDITOR_COLOR_AMBER);
 		}
 		else if (!editable)
 		{
-			draw_text(TIMELINE_UTF8("未対応"), row.X + row.Width - 55.0f, row.Y + 6.0f, 14.0f, EDITOR_COLOR_MUTED);
+			const char* label{ TIMELINE_UTF8("未対応") };
+			const EditorRect bounds{ measure_text(label, 14.0f) };
+			draw_text(label, row.X + row.Width - bounds.Width - bounds.X - 14.0f,
+				row.Y + (row.Height - bounds.Height) * 0.5f - bounds.Y, 14.0f, EDITOR_COLOR_MUTED);
 		}
 	}
 	draw_button(layout.BackButton, TIMELINE_UTF8("F1 / F3  ゲームへ戻る"), false, true);
