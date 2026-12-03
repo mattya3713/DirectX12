@@ -226,6 +226,7 @@ void SceneManager::MakeScene(eList Scene)
 // 検証設定から初期シーンを選択.
 SceneManager::eList SceneManager::SelectDebugInitialScene(eList InitialScene) noexcept
 {
+	if (GetEnvironmentVariableW(L"SENZAN_MB_MAP", nullptr, 0) > 1) { return eList::MotionCompare; }
 	char* p_probe_path = nullptr;
 	std::size_t probe_path_size = 0;
 	if (_dupenv_s(&p_probe_path, &probe_path_size, "SENZAN_MOTION_PROBE") == 0) {

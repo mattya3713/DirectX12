@@ -331,6 +331,7 @@ exit /b %errorlevel%</Command>
     <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\AnimationTuning\AnimationTuningScene.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\AnimationTuning\ParryContactPreview.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\MotionCompareScene.h" />
+    <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\MotionBricksTrial.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\PlayerAnimationProbeScene.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\GameplayReplayScene.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\00_Base\GameObject.h" />
@@ -546,6 +547,7 @@ exit /b %errorlevel%</Command>
     <ClCompile Include="SourceCode\00_Game\00_Scene\Ex_Test\AnimationTuning\AnimationTuningScene.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\Ex_Test\AnimationTuning\ParryContactPreview.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\MotionCompareScene.cpp" />
+    <ClCompile Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\MotionBricksTrial.cpp" />
     <ClCompile Include="SourceCode\00_Game\10_Object\00_Base\GameObject.cpp" />
     <ClCompile Include="SourceCode\00_Game\10_Object\20_SpriteObject\SpriteObject.cpp" />
     <ClCompile Include="SourceCode\00_Game\10_Object\30_UIObject\UIObject.cpp" />

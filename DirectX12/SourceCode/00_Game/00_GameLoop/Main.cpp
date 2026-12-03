@@ -888,11 +888,15 @@ HRESULT Main::InitWindow(HINSTANCE hInstance, int x, int y, int width, int heigh
             return E_INVALIDARG;
         }
     }
-    if (is_hidden_replay || is_hidden_title_probe || is_hidden_parry_preview) { is_noactivate_probe = true; }
+    const bool is_hidden_motionbricks =
+        GetEnvironmentVariableW(L"SENZAN_MB_FIXED", nullptr, 0) > 1 &&
+        GetEnvironmentVariableW(L"SENZAN_MB_MAP", nullptr, 0) > 1 &&
+        (replay_startup.dwFlags & STARTF_USESHOWWINDOW) != 0 && replay_startup.wShowWindow == SW_HIDE;
+    if (is_hidden_replay || is_hidden_title_probe || is_hidden_parry_preview || is_hidden_motionbricks) { is_noactivate_probe = true; }
     if (is_noactivate_probe) {
         is_fixed_qa = GetEnvironmentVariableA("SENZAN_QA_FIXED_STEP_HZ", nullptr, 0) > 1 &&
             GetEnvironmentVariableA("SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1;
-        if (GetEnvironmentVariableA("SENZAN_PLAYER_PROBE", nullptr, 0) <= 1 && !is_hidden_replay && !is_hidden_title_probe && !is_hidden_parry_preview) {
+        if (GetEnvironmentVariableA("SENZAN_PLAYER_PROBE", nullptr, 0) <= 1 && !is_hidden_replay && !is_hidden_title_probe && !is_hidden_parry_preview && !is_hidden_motionbricks) {
             return E_INVALIDARG;
         }
         STARTUPINFOA startup_info = {};
@@ -942,7 +946,7 @@ HRESULT Main::InitWindow(HINSTANCE hInstance, int x, int y, int width, int heigh
     if (is_noactivate_probe) {
         // 初回のShowWindowにはランチャーの非表示指定が優先される.
         ShowWindow(m_hWnd, SW_HIDE);
-        if (!is_fixed_qa && !is_hidden_replay && !is_hidden_title_probe && !is_hidden_parry_preview) { ShowWindow(m_hWnd, SW_SHOWNOACTIVATE); }
+        if (!is_fixed_qa && !is_hidden_replay && !is_hidden_title_probe && !is_hidden_parry_preview && !is_hidden_motionbricks) { ShowWindow(m_hWnd, SW_SHOWNOACTIVATE); }
     }
     else {
         ShowWindow(m_hWnd, SW_SHOW);

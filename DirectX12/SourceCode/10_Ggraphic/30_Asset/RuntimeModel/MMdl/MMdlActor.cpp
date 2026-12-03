@@ -661,6 +661,7 @@ MmdlActor::MmdlActor(MmdlRenderer& Renderer, const std::filesystem::path* FilePa
 	, m_AfterimageDescriptorBase            { 0 }
 	, m_AfterimageSerial                    { 0 }
 #if _DEBUG
+	, m_PreviewTrailingMaterialCount          { 0 }
 	, m_PreviewPoseModifier                   { nullptr }
 	, m_pPreviewPoseContext                   { nullptr }
 #endif
@@ -3961,7 +3962,13 @@ void MmdlActor::DrawInternal(bool AfterimagesOnly)
 
 	auto draw_materials = [&]() {
 		unsigned int index_offset = 0;
-		for (size_t i = 0; i < m_ModelData.Materials.size(); ++i)
+		const size_t material_count{ m_ModelData.Materials.size() };
+#if _DEBUG
+		const size_t visible_count{ material_count - (std::min)(material_count, m_PreviewTrailingMaterialCount) };
+#else
+		const size_t visible_count{ material_count };
+#endif
+		for (size_t i = 0; i < visible_count; ++i)
 		{
 			const unsigned int num_face_indices = m_ModelData.Materials[i].NumFaceCount;
 
