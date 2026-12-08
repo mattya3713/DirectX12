@@ -323,6 +323,7 @@ exit /b %errorlevel%</Command>
     <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\ActionTimelineEditor.h" />
     <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\AnimationEditor.h" />
     <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\ModelPreviewPanel.h" />
+    <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\PlayerClipAuthoring.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\SceneManager.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\00_Base\SceneBase.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\00_Title\TitleScene.h" />
@@ -540,6 +541,7 @@ exit /b %errorlevel%</Command>
     <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\ActionTimelineEditor.cpp" />
     <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\AnimationEditor.cpp" />
     <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\ModelPreviewPanel.cpp" />
+    <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\PlayerClipAuthoring.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\SceneManager.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\00_Title\TitleScene.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\10_Main\MainScene.cpp" />

@@ -24,6 +24,7 @@
 #include "99_Utility/ServiceLocator/ServiceLocator.h"
 #include "99_Utility/Debug/Imgui/ActionTimelineEditor.h"
 #include "99_Utility/Debug/Imgui/ModelPreviewPanel.h"
+#include "99_Utility/Debug/Imgui/PlayerClipAuthoring.h"
 #include "00_Game/00_Scene/SceneManager.h"
 
 #if _DEBUG
@@ -217,6 +218,42 @@ void AnimationTuningScene::AdvanceEditorProbe(DirectX12& Device)
 	ActionTimelineEditor* p_editor = m_upModelPreviewPanel->GetEditor();
 	MmdlActor* p_actor = m_upModelPreviewPanel->GetActor();
 	if (!p_editor || !p_actor) { return; }
+
+	// 制作モードでは戦闘設定を使わず、書き出して読み戻した斬撃を撮影する.
+	if (GetEnvironmentVariableW(L"SENZAN_PLAYER_CLIP_PROBE", nullptr, 0) > 1)
+	{
+		if (m_ProbeWarmupFrames > 0) { --m_ProbeWarmupFrames; return; }
+		auto* p_authoring{ m_upModelPreviewPanel->GetClipAuthoring() };
+		constexpr const char* IMAGES[]{ "01_ready.png", "02_swing.png", "03_end.png" };
+		if (m_ProbeStage == 0)
+		{
+			p_editor->SetClipAuthoring(true);
+			try
+			{
+				p_authoring->RunProbe(*p_actor, m_ProbeOutputDir);
+			}
+			catch (const std::exception& error)
+			{
+				std::ofstream(m_ProbeOutputDir / "authoring_error.txt") << error.what() << '\n';
+				m_ProbeFinished = true;
+				PostQuitMessage(1);
+				return;
+			}
+		}
+		else
+		{
+			SaveBackBufferPng(Device, m_ProbeOutputDir / IMAGES[m_ProbeStage - 1]);
+		}
+		if (m_ProbeStage == static_cast<int>(std::size(IMAGES)))
+		{
+			m_ProbeFinished = true;
+			PostQuitMessage(0);
+			return;
+		}
+		p_authoring->ShowProbeFrame(*p_actor, m_ProbeStage * 30);
+		++m_ProbeStage;
+		return;
+	}
 
 	if (m_ProbeWarmupFrames > 0)
 	{

@@ -34,6 +34,35 @@ namespace {
 	}
 }
 
+// MCLPを実行時のボーン番号とティックへ変換する.
+bool MmdlResource::TryConvertAnimationClip(const RuntimeFormat::MclpData& Data,
+	std::size_t BoneCount, XSkeleton::AnimationClip& OutClip)
+{
+	const auto duration{ TryConvertMclpTime(Data.Duration) };
+	if (!duration) { return false; }
+
+	XSkeleton::AnimationClip clip{};
+	clip.Name = Data.ClipName;
+	clip.MaxTime = *duration;
+	for (const auto& track : Data.Tracks)
+	{
+		if (track.BoneIndex >= BoneCount) { return false; }
+		XSkeleton::BoneAnimation animation{};
+		animation.BoneIndex = static_cast<std::int32_t>(track.BoneIndex);
+		for (const auto& key : track.Keyframes)
+		{
+			const auto time{ TryConvertMclpTime(key.Time) };
+			if (!time) { return false; }
+			animation.PositionKeys.push_back({ *time, key.Position });
+			animation.RotationKeys.push_back({ *time, key.Rotation });
+			animation.ScaleKeys.push_back({ *time, key.Scale });
+		}
+		clip.BoneAnimations.push_back(std::move(animation));
+	}
+	OutClip = std::move(clip);
+	return true;
+}
+
 // 初期化.
 MmdlResource::MmdlResource(const std::filesystem::path& FilePath)
 	: m_FilePath                  { FilePath }
@@ -262,36 +291,10 @@ void MmdlResource::LoadCpuDataFromFiles()
 			{
 				throw std::runtime_error("MCLPの読み込みに失敗しました: " + entry.path().string());
 			}
-			const auto duration = TryConvertMclpTime(runtime_clip.Duration);
-			if (!duration) { continue; }
-
 			XSkeleton::AnimationClip clip{};
-			clip.Name = runtime_clip.ClipName;
-			clip.MaxTime = *duration;
-			bool is_compatible = true;
-			for (const RuntimeFormat::MclpBoneTrack& source : runtime_clip.Tracks)
-			{
-				if (source.BoneIndex >= mskn.Bones.size()) {
-					is_compatible = false;
-					break;
-				}
-				XSkeleton::BoneAnimation animation{};
-				animation.BoneIndex = static_cast<std::int32_t>(source.BoneIndex);
-				for (const RuntimeFormat::Keyframe& key : source.Keyframes)
-				{
-					const auto time = TryConvertMclpTime(key.Time);
-					if (!time) {
-						is_compatible = false;
-						break;
-					}
-					animation.PositionKeys.push_back({ *time, key.Position });
-					animation.RotationKeys.push_back({ *time, key.Rotation });
-					animation.ScaleKeys.push_back({ *time, key.Scale });
-				}
-				if (!is_compatible) { break; }
-				clip.BoneAnimations.push_back(std::move(animation));
+			if (TryConvertAnimationClip(runtime_clip, mskn.Bones.size(), clip)) {
+				m_Skeleton.Clips.push_back(std::move(clip));
 			}
-			if (is_compatible) { m_Skeleton.Clips.push_back(std::move(clip)); }
 		}
 	}
 	// クリップが無いモデルはバインドポーズで描画する(VMDなしPMXを許可する).

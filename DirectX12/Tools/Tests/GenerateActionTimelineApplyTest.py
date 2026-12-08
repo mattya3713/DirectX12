@@ -7,6 +7,7 @@ def part(start, end):
     return source[i:source.index(end, i)]
 
 ctor = part('ActionTimelineEditor::ActionTimelineEditor()', '// 編集画面を描画する.')
+camera_defaults = '\n'.join(part(f'constexpr float {name}', '\n') for name in ('PREVIEW_DISTANCE', 'PREVIEW_PITCH'))
 apply = part('void ActionTimelineEditor::ApplySettings(', '// アクションのファイル一覧を更新する.')
 prefix = r'''#include <cstdlib>
 #include <new>
@@ -39,4 +40,4 @@ int main() {
  return 0;
 }
 '''
-Path(sys.argv[2]).write_text(prefix + ctor + apply + test, encoding='utf-8-sig')
+Path(sys.argv[2]).write_text(prefix + camera_defaults + '\n' + ctor + apply + test, encoding='utf-8-sig')

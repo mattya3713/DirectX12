@@ -164,6 +164,10 @@ public:
 	* @param[in] : Eye  ワールド座標での視点位置.
 	**********************************************************/
 	void SetCamera(const DirectX::XMMATRIX& View, const DirectX::XMMATRIX& Proj, const DirectX::XMFLOAT3& Eye);
+#if _DEBUG
+	// エディターでモデル上の節点を投影するための行列.
+	DirectX::XMMATRIX GetEditorViewProjection() const noexcept { return m_ViewMatrix * m_ProjMatrix; }
+#endif
 
 	// 非同期コンピュートキュー関連(Async Compute).
 	ID3D12CommandQueue* GetComputeQueue() const noexcept { return m_cpComputeQueue.Get(); }

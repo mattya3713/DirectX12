@@ -329,6 +329,9 @@ ActionTimelineEditor::ActionTimelineEditor()
 	, m_PendingAction           { PendingAction::None }
 	, m_PendingStateSelection   { PlayerState::eID::None }
 	, m_Commands                {}
+#if _DEBUG
+	, m_IsClipAuthoring         { false }
+#endif
 	, m_PreviewGesture          { PreviewGesture::None }
 	, m_IsPreviewCameraAdjusted { false }
 	, m_PreviewCameraTarget     {}
@@ -611,6 +614,16 @@ void ActionTimelineEditor::UpdateStandalone(MmdlActor& Actor, bool IsPlayerModel
 		if (m_PendingAction == PendingAction::None) { return; }
 	}
 	if (m_PendingAction != PendingAction::None) { return; }
+
+#if _DEBUG
+	const EditorRect author_button{ layout.UndoButton.X - 192.0f, layout.UndoButton.Y, 114.0f, layout.UndoButton.Height };
+	if (IsPlayerModel && click && Contains(author_button, cursor.x, cursor.y))
+	{
+		m_IsPlaying = false;
+		SetClipAuthoring(true);
+		return;
+	}
+#endif
 
 	const bool control = Input::IsKeyPress(VK_CONTROL) || Input::IsKeyPress(VK_LCONTROL) || Input::IsKeyPress(VK_RCONTROL);
 	const bool shift = Input::IsKeyPress(VK_SHIFT) || Input::IsKeyPress(VK_LSHIFT) || Input::IsKeyPress(VK_RSHIFT);
@@ -1050,7 +1063,11 @@ void ActionTimelineEditor::UpdateStandalone(MmdlActor& Actor, bool IsPlayerModel
 // プレビュー用の視点を描画へ反映する.
 void ActionTimelineEditor::ApplyPreviewCamera(DirectX12& Device, const CameraBase& BaseCamera) const
 {
+#if _DEBUG
+	const float distance{ m_IsClipAuthoring ? 0.0f : PreviewDistance(m_ScrubSeconds) };
+#else
 	const float distance{ PreviewDistance(m_ScrubSeconds) };
+#endif
 	if (!m_IsPreviewCameraAdjusted) {
 		const float shift_x{ IsDodge() ? distance - PREVIEW_DODGE_SHIFT_X : 0.0f };
 		const float shift_y{ IsDodge() ? PREVIEW_DODGE_OFFSET_Y : 0.0f };
@@ -1070,6 +1087,29 @@ void ActionTimelineEditor::ApplyPreviewCamera(DirectX12& Device, const CameraBas
 	DirectX::XMStoreFloat3(&eye_position, eye);
 	Device.SetCamera(DirectX::XMMatrixLookAtLH(eye, target, rotation.r[1]), BaseCamera.GetProjMatrix(), eye_position);
 }
+
+#if _DEBUG
+// 制作モードでは移動オフセットを除いてPlayerへ視点を合わせる.
+void ActionTimelineEditor::SetClipAuthoring(bool Enabled) noexcept
+{
+	m_IsClipAuthoring = Enabled;
+	m_PreviewGesture = PreviewGesture::None;
+	m_IsPreviewCameraAdjusted = Enabled;
+	if (Enabled)
+	{
+		m_PreviewCameraTarget = { 0.0f, 1.0f, 0.0f };
+		m_PreviewCameraDistance = 4.4f;
+		m_PreviewCameraYaw = 1.23f;
+		m_PreviewCameraPitch = PREVIEW_PITCH;
+	}
+}
+
+// 制作パネルの外から始めた入力で既存のプレビューカメラを操作する.
+void ActionTimelineEditor::UpdateClipAuthoringCamera()
+{
+	UpdatePreviewNavigation(!ImGui::GetIO().WantCaptureMouse && Input::IsCursorInWindow());
+}
+#endif
 
 // プレビュー上のマウス操作と被写体へのフォーカスを更新する.
 bool ActionTimelineEditor::UpdatePreviewNavigation(bool IsHovered)
@@ -1631,6 +1671,13 @@ void ActionTimelineEditor::DrawStandalone(SpriteRenderer& Sprites, TextRenderer&
 		draw_text(TIMELINE_UTF8("未保存"), layout.UndoButton.X - 65.0f, 17.0f, 15.0f, EDITOR_COLOR_AMBER);
 	}
 	draw_button(layout.UndoButton, TIMELINE_UTF8("戻す"), false, m_Commands.CanUndo());
+#if _DEBUG
+	if (m_IsPlayerModel)
+	{
+		draw_button({ layout.UndoButton.X - 192.0f, layout.UndoButton.Y, 114.0f, layout.UndoButton.Height },
+			TIMELINE_UTF8("クリップを作る"), false, true);
+	}
+#endif
 	draw_button(layout.RedoButton, TIMELINE_UTF8("やり直す"), false, m_Commands.CanRedo());
 	draw_button(layout.SaveButton, TIMELINE_UTF8("保存"),
 		is_dirty, !m_IsLoadFailed && !m_SelectedPath.empty());
