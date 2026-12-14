@@ -494,12 +494,14 @@ void PlayerClipAuthoring::DrawFiles(MmdlActor& Actor)
 		for (std::filesystem::directory_iterator entry{ m_OutputDirectory, error }, end; !error && entry != end; entry.increment(error))
 		{
 			if (entry->is_regular_file(error) && entry->path().extension() == ".mclp" &&
-				entry->path().filename().string().starts_with(CLIP_PREFIX)) { paths.push_back(entry->path()); }
+				entry->path().filename().u8string().starts_with(u8"player__")) { paths.push_back(entry->path()); }
 		}
 		std::sort(paths.begin(), paths.end());
 		for (const auto& path : paths)
 		{
-			if (ImGui::Selectable(path.stem().string().c_str())) { Load(Actor, path); }
+			// ImGuiの表示にはWindowsの既定コードページを経由せずUTF-8を渡す.
+			const auto label{ path.stem().u8string() };
+			if (ImGui::Selectable(reinterpret_cast<const char*>(label.c_str()))) { Load(Actor, path); }
 		}
 		ImGui::EndCombo();
 	}
@@ -568,7 +570,8 @@ bool PlayerClipAuthoring::Export(const MmdlActor& Actor)
 		m_Status = IMGUI_JP("書き出せません。同名のファイルか保存先を確認してください。");
 		return false;
 	}
-	m_Status = path.filename().string();
+	const auto filename{ path.filename().u8string() };
+	m_Status = reinterpret_cast<const char*>(filename.c_str());
 	return true;
 }
 
