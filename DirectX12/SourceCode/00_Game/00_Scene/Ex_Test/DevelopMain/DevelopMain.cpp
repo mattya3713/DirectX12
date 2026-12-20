@@ -166,6 +166,7 @@ void DevelopMain::RebuildBattleSession(bool LoadCombatTuningFromDisk)
 {
 	if (PostProcessPipeline* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) {
 		p_post_process->ClearJustDodgeCircle();
+		p_post_process->ClearFinisherImpact();
 	}
 	if (DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>()) {
 		p_dx12->WaitForGPU();
@@ -456,6 +457,9 @@ void DevelopMain::UpdateDebugTools()
 			ImGui::Text(IMGUI_JP("再生中: %.2f秒"), p_cut_scene_player->GetElapsedTime());
 			if (ImGui::Button(IMGUI_JP("強制停止"))) {
 				p_cut_scene_player->Stop();
+				if (auto* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) {
+					p_post_process->ClearFinisherImpact();
+				}
 			}
 			ImGui::End();
 		}

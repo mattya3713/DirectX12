@@ -220,6 +220,11 @@ void Main::Update()
     UpdateDebug();
 #endif
 
+    // 最終斬撃のキューを更新する前に進め、発火したコマは時間を消費しない.
+    if (m_upPostProcess) {
+        m_upPostProcess->AdvanceFinisherImpact(GameTime::GetUnscaledDeltaTime());
+    }
+
     if (m_upSceneManager) {
         Profiler::TraceScope trace_scene{ Profiler::eTraceStage::SceneManagerUpdate };
         m_upSceneManager->Update();

@@ -28,6 +28,7 @@
 #include "00_Game/20_UI/ScreenText.h"
 #include "00_Game/20_UI/ScreenTextEvents.h"
 #include "10_Ggraphic/20_Render/Particle/ParticleSystem.h"
+#include "10_Ggraphic/20_Render/PostProcess/PostProcessPipeline.h"
 #if _DEBUG
 #include "10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h"
 #endif
@@ -1466,7 +1467,14 @@ void BattleRuntime::TickFinisherVisuals()
 			const int effect_index = m_NextFinisherEffectIndex;
 			const bool is_final = (effect_index == m_FinisherBurstCount - 1);
 
-			if (is_final) { PlayBuiltinBossReaction(true); }
+			// 最後の一太刀で死亡モーションと白黒演出を始める.
+			if (is_final) {
+				PlayBuiltinBossReaction(true);
+				// 同じ更新でカットシーンが完了しても、最終キューは一度描く.
+				if (auto* p_post_process = ServiceLocator::Get<PostProcessPipeline>()) {
+					p_post_process->StartFinisherImpact(m_FinisherEffectCenter);
+				}
+			}
 
 			if (is_final && (!p_particles || !m_upBoss ||
 				(p_particles->GetLegacyFinisherEffects().IsStarted() &&
