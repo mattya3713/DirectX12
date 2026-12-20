@@ -51,8 +51,7 @@ Combat::Combat(Player* pOwner) noexcept
 	, m_AnimationClip					{}
 	, m_AnimationSpeed					{ 0.0f }
 	, m_EntryBlend						{ -1.0f }
-	, m_SwordRadiusScale				{ 1.0f }
-	, m_SwordShift						{ 0.0f }
+	, m_SwordConfig						{}
 	, m_ColliderWindows					{}
 	, m_RushDirection					{ 0.0f, 0.0f, 1.0f }
 	, m_IsRushEnabled					{ false }
@@ -76,8 +75,7 @@ void Combat::Enter()
 	m_AnimationClip.clear();
 	m_AnimationSpeed = 0.0f;
 	m_EntryBlend = -1.0f;
-	m_SwordRadiusScale = 1.0f;
-	m_SwordShift = 0.0f;
+	m_SwordConfig = {};
 	m_ComboInputBuffer.Clear();
 	m_ColliderWindows.clear();
 	m_IsRushEnabled   = false;
@@ -91,9 +89,13 @@ void Combat::Enter()
 	m_RushPhaseRatio = (std::isfinite(ratio)) ? std::clamp(ratio, 0.1f, 1.0f) : 1.0f;
 	m_RushAppliedDistance = 0.0f;
 
+	GetPlayer()->ResetPlayerSwordAdjustment();
 	GetPlayer()->SetAttackColliderActive(false);
 
 	LoadSettings();
+	GetPlayer()->SetPlayerSwordAdjustment(
+		m_SwordConfig.RightRadiusScale, m_SwordConfig.RightShift,
+		m_SwordConfig.LeftRadiusScale, m_SwordConfig.LeftShift);
 }
 
 // 攻撃時計と判定区間を更新.
@@ -130,6 +132,7 @@ void Combat::Exit()
 	}
 
 	GetPlayer()->SetAttackColliderActive(false);
+	GetPlayer()->ResetPlayerSwordAdjustment();
 
 	GetPlayer()->SetAnimPlaybackSpeed(1.0f); // 再生速度を等速へ戻す(次Stateへの持ち越し防止).
 }
@@ -183,20 +186,33 @@ void Combat::LoadSettings()
 	m_AnimationClip = data.value("AnimationClip", std::string{});
 	m_AnimationSpeed = data.value("AnimationSpeed", 0.0f);
 
-	// 通常攻撃1段目だけ、タイムラインの個別設定を適用する.
-	if (std::filesystem::path(file_name).filename() == ActionTimelineSettings::ATTACK_0_FILE)
+	// ステート定義に登録された攻撃ステートは、クリップ保護と移動・剣判定の個別設定を適用する.
+	const ActionTimelineSettings::StateDescriptor* cp_descriptor =
+		ActionTimelineSettings::FindStateDescriptorByPath(file_name);
+	if (cp_descriptor && cp_descriptor->IsEditable())
 	{
 		using ActionTimelineSettings::Number;
-		if (!m_AnimationClip.empty() && !GetPlayer()->HasNamedClip(m_AnimationClip)) {
-			m_AnimationClip = "player_attack1";
+		using ActionTimelineSettings::StateCapability;
+		if (cp_descriptor->HasCapability(StateCapability::ClipAndSpeed))
+		{
+			if (!m_AnimationClip.empty() && !GetPlayer()->HasNamedClip(m_AnimationClip) &&
+				cp_descriptor->DefaultClip[0] != '\0')
+			{
+				m_AnimationClip = cp_descriptor->DefaultClip;
+			}
+			m_EntryBlend = Number(data, "EntryBlend", -1.0f, 0.001f, 0.2f);
 		}
-		m_EntryBlend = Number(data, "EntryBlend", -1.0f, 0.001f, 0.2f);
-		const float rush_distance = Number(data, "RushDistance", -1.0f, 0.0f, 100.0f);
-		m_HasRushDistanceOverride = rush_distance >= 0.0f;
-		if (m_HasRushDistanceOverride) { m_RushTotalDistance = rush_distance; }
-		m_RushPhaseRatio = Number(data, "RushPhase", m_RushPhaseRatio, 0.1f, 1.0f);
-		m_SwordRadiusScale = Number(data, "SwordRadiusScale", 1.0f, 0.1f, 4.0f);
-		m_SwordShift = Number(data, "SwordShift", 0.0f, -1.0f, 1.0f);
+		if (cp_descriptor->HasCapability(StateCapability::AttackMotion))
+		{
+			const float rush_distance = Number(data, "RushDistance", -1.0f, 0.0f, 100.0f);
+			m_HasRushDistanceOverride = rush_distance >= 0.0f;
+			if (m_HasRushDistanceOverride) { m_RushTotalDistance = rush_distance; }
+			m_RushPhaseRatio = Number(data, "RushPhase", m_RushPhaseRatio, 0.1f, 1.0f);
+		}
+		if (cp_descriptor->HasCapability(StateCapability::SwordWindows))
+		{
+			m_SwordConfig = ActionTimelineSettings::ReadSwordConfig(data);
+		}
 	}
 
 	if (data.contains("ColliderWindows"))
@@ -290,9 +306,8 @@ void Combat::QueueSwordTrace()
 			return;
 		}
 		right[index].SourceActivationId = left[index].SourceActivationId = window.ActivationId;
-		for (auto* p_sample : {&right[index], &left[index]}) {
-			ActionTimelineSettings::AdjustSword(*p_sample, m_SwordRadiusScale, m_SwordShift);
-		}
+		ActionTimelineSettings::AdjustSword(right[index], m_SwordConfig.RightRadiusScale, m_SwordConfig.RightShift);
+		ActionTimelineSettings::AdjustSword(left[index], m_SwordConfig.LeftRadiusScale, m_SwordConfig.LeftShift);
 	}
 	p_player->QueuePlayerSwordTrace({right.data(), count}, {left.data(), count});
 }
@@ -374,16 +389,9 @@ bool Combat::TryCancelToDefense()
 // コンボ数に合わせて再生速度を変更.
 void Combat::ApplyComboSpeedToAnimation()
 {
-	// 基準倍率に勢い補正を掛ける.
-	float base = CombatTuning::Get().AttackBaseSpeed;
-	if (!std::isfinite(base) || base < 0.5f || base > 2.5f) { base = 1.0f; }
-	const float bonus = std::min(GetPlayer()->GetCombo() * CombatTuning::Get().ComboSpeedPerCombo, CombatTuning::Get().ComboSpeedMaxBonus);
-	float speed = base * (1.0f + bonus);
-	if (HasConfiguredAttack())
-	{
-		speed *= m_AnimationSpeed / CombatTuningData{}.AttackBaseSpeed;
-	}
-	if (!std::isfinite(speed)) { speed = 1.0f; }
+	const float speed = ActionTimelineSettings::CalcCombatPlaybackSpeed(
+		HasConfiguredAttack() ? m_AnimationSpeed : 0.0f,
+		GetPlayer()->GetCombo());
 	GetPlayer()->SetAnimPlaybackSpeed(speed);
 }
 

@@ -60,6 +60,7 @@ SpriteRenderer::SpriteRenderer(DirectX12& Dx12)
 	CreatePipeline(false);
 	CreatePipeline(true);
 	static_assert(DirectX12::FrameBufferCount == 2);
+	static_assert(MAX_SPRITES <= MAX_SPRITES_3D);
 	static_assert(MAX_SPRITES_3D <= UINT_MAX / 4 / sizeof(Sprite3DVertex));
 	static_assert(MAX_SPRITES_3D <= UINT_MAX / 6 / sizeof(UINT));
 

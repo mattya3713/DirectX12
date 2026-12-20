@@ -53,17 +53,19 @@ void SceneManager::LoadData(eList InitialScene)
 	if (GetEnvironmentVariableW(L"SENZAN_HRC_PREVIEW", nullptr, 0) > 1) {
 		if (GetEnvironmentVariableW(L"SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1 ||
 			GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) > 1 ||
+			GetEnvironmentVariableW(L"SENZAN_STATE_EDITOR_PROBE", nullptr, 0) > 1 ||
 			GetEnvironmentVariableW(L"SENZAN_PLAYER_PROBE", nullptr, 0) > 1 ||
 			GetEnvironmentVariableW(L"SENZAN_MOTION_PROBE", nullptr, 0) > 1) {
 			throw std::runtime_error("HRC preview conflicts with another probe.");
 		}
 		InitialScene = eList::HrcDemo;
 	}
-	else if (GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) > 1) {
+	else if (GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) > 1 ||
+		GetEnvironmentVariableW(L"SENZAN_STATE_EDITOR_PROBE", nullptr, 0) > 1) {
 		if (GetEnvironmentVariableW(L"SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1 ||
 			GetEnvironmentVariableW(L"SENZAN_PLAYER_PROBE", nullptr, 0) > 1 ||
 			GetEnvironmentVariableW(L"SENZAN_MOTION_PROBE", nullptr, 0) > 1) {
-			throw std::runtime_error("Parry preview conflicts with another probe.");
+			throw std::runtime_error("AnimationTuning preview probe conflicts with another probe.");
 		}
 		InitialScene = eList::AnimationTuning;
 	}
@@ -122,12 +124,6 @@ void SceneManager::RetryMainScene() noexcept
 // 予約したシーンの切り替えと更新.
 void SceneManager::Update()
 {
-#if _DEBUG
-	// F3で専用タイムライン編集画面を開く(F2はカメラ切り替えに使用).
-	if (m_CurrentSceneID == eList::MainScene && Input::IsKeyDown(VK_F3)) {
-		m_NextSceneID = eList::AnimationTuning;
-	}
-#endif
 	bool scene_loaded = false;
 	// 予約中をUpdate()実行中にしない.
 	if (m_NextSceneID != eList::_MAX) {
@@ -191,6 +187,26 @@ bool SceneManager::IsTitleActive() const noexcept
 }
 
 #if _DEBUG
+// オフスクリーンGameViewを使う調整シーンが有効か確認.
+bool SceneManager::IsAnimationTuningActive() const noexcept
+{
+	if (m_CurrentSceneID == eList::MotionCompare || m_CurrentSceneID == eList::AnimationSequence) { return true; }
+	if (m_CurrentSceneID == eList::AnimationTuning)
+	{
+		const auto* cp_tuning = dynamic_cast<const AnimationTuningScene*>(m_upScene.get());
+		return cp_tuning && cp_tuning->IsParryPreviewOpen();
+	}
+	return false;
+}
+
+// 全画面の専用ステートエディターが有効か確認.
+bool SceneManager::IsStandaloneStateEditorActive() const noexcept
+{
+	if (m_CurrentSceneID != eList::AnimationTuning) { return false; }
+	const auto* cp_tuning = dynamic_cast<const AnimationTuningScene*>(m_upScene.get());
+	return cp_tuning && !cp_tuning->IsParryPreviewOpen();
+}
+
 // 固定リプレイを取得.
 GameplayReplayScene* SceneManager::GetDebugFixedReplay() const noexcept
 {

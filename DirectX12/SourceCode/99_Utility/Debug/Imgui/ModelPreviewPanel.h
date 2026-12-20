@@ -29,6 +29,12 @@ public:
 	void Update();
 	void Draw();
 
+	// 内部のエディターとプレビューアクターの取得.
+	ActionTimelineEditor* GetEditor() noexcept { return m_upActionTimelineEditor.get(); }
+	const ActionTimelineEditor* GetEditor() const noexcept { return m_upActionTimelineEditor.get(); }
+	MmdlActor* GetActor() noexcept { return m_upActor.get(); }
+	const MmdlActor* GetActor() const noexcept { return m_upActor.get(); }
+
 private:
 	MmdlRenderer& m_Renderer; // キャラクター描画.
 	SpriteRenderer& m_Sprites; // エディターUI描画.

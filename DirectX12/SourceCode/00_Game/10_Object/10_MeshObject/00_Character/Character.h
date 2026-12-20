@@ -121,6 +121,19 @@ public: // 攻撃判定の制御(攻撃系Stateから呼ぶ想定).
 	bool QueuePlayerSwordTrace(std::span<const CapsuleCollider::SegmentSample> Right,
 		std::span<const CapsuleCollider::SegmentSample> Left) noexcept;
 	std::uint32_t BeginPlayerSwordTraceWindow() noexcept;
+
+	/**********************************************************
+	* @brief     : 双剣判定の左右個別の半径倍率と中心線オフセットを設定.
+	* @param[in] : RightRadiusScale 右剣の半径倍率.
+	* @param[in] : RightShift       右剣の中心線オフセット.
+	* @param[in] : LeftRadiusScale  左剣の半径倍率.
+	* @param[in] : LeftShift        左剣の中心線オフセット.
+	**********************************************************/
+	void SetPlayerSwordAdjustment(float RightRadiusScale, float RightShift,
+		float LeftRadiusScale, float LeftShift) noexcept;
+
+	// 双剣判定の調整値を既定へ戻す.
+	void ResetPlayerSwordAdjustment() noexcept;
 	/**********************************************************
 	* @brief     : 双剣の軌跡を指定時刻で取得.
 	* @param[in] : ClipName           アニメーション名.
@@ -234,14 +247,17 @@ private:
 	void UpdateWeaponColliders();
 	/**********************************************************
 	* @brief     : ボーンに合わせて武器判定を設定.
-	* @param[out]: Collider 設定する判定.
-	* @param[in] : Bone     ボーン名.
-	* @param[in] : Start    ボーン基準の始点.
-	* @param[in] : End      ボーン基準の終点.
-	* @param[in] : Radius   拡大前の判定半径.
-	* @return    : bool     設定できたらtrue.
+	* @param[out]: Collider    設定する判定.
+	* @param[in] : Bone        ボーン名.
+	* @param[in] : Start       ボーン基準の始点.
+	* @param[in] : End         ボーン基準の終点.
+	* @param[in] : Radius      拡大前の判定半径.
+	* @param[in] : RadiusScale 判定半径の倍率.
+	* @param[in] : Shift       中心線方向へのオフセット割合.
+	* @return    : bool        設定できたらtrue.
 	**********************************************************/
-	bool SetWeaponSegment(CapsuleCollider& Collider, const char* Bone, const DirectX::XMFLOAT3& Start, const DirectX::XMFLOAT3& End, float Radius);
+	bool SetWeaponSegment(CapsuleCollider& Collider, const char* Bone, const DirectX::XMFLOAT3& Start,
+		const DirectX::XMFLOAT3& End, float Radius, float RadiusScale = 1.0f, float Shift = 0.0f);
 	/**********************************************************
 	* @brief     : ワールド座標から判定を設定.
 	* @param[out]: Collider 設定する判定.
@@ -288,4 +304,8 @@ private:
 	AttackProfile m_AttackProfile; // 攻撃判定の形状.
 	DirectX::XMFLOAT3 m_AttackTraceEndPosition; // 記録した武器軌跡の終点位置.
 	std::vector<AcceptedAttack> m_AcceptedAttacks; // 今回受理した攻撃.
+	float m_RightSwordRadiusScale; // 右剣判定の半径倍率.
+	float m_RightSwordShift;       // 右剣判定の中心線オフセット.
+	float m_LeftSwordRadiusScale;  // 左剣判定の半径倍率.
+	float m_LeftSwordShift;        // 左剣判定の中心線オフセット.
 };

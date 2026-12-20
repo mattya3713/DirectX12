@@ -172,7 +172,7 @@ private:
 	};
 
 private:
-	static constexpr UINT MAX_SPRITES       = 256; // 1フレームあたりの最大2Dスプライト数.
+	static constexpr UINT MAX_SPRITES       = 4096; // 1フレームあたりの最大2Dスプライト数(専用エディターの文字・矩形を含む).
 	static constexpr UINT MAX_SPRITES_3D    = 40000; // ビルボードとエフェクトで共有する.
 	static constexpr UINT SCENE_PASS_COUNT  = 2;   // 1フレームあたりのシーン描画パス数(Game/Editor).
 	static constexpr UINT SCENE_CBV_COUNT   = 4;   // フレーム(2) x パス(2)分のSceneBuffer CBV.
