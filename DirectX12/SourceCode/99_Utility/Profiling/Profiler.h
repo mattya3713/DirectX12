@@ -126,6 +126,11 @@ public:
 	void GpuBegin(const char* pLabel);
 	void GpuEnd(const char* pLabel);
 
+#if _DEBUG
+	// BeginDraw後に、再利用するフレーム枠の完了済みGPU区間を読む. 未計測は負値.
+	float ReadCompletedGpuScope(const char* pLabel) const;
+#endif
+
 	// 計測結果のImGui表示("Profiler"ウィンドウ. m_bOpenがfalseの間は即returnする).
 	void DrawImGui();
 

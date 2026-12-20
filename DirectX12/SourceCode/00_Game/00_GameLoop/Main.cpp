@@ -860,6 +860,16 @@ HRESULT Main::InitWindow(HINSTANCE hInstance, int x, int y, int width, int heigh
     bool is_fixed_qa = false;
     STARTUPINFOA replay_startup = {};
     GetStartupInfoA(&replay_startup);
+    const bool is_hidden_hrc_preview = GetEnvironmentVariableW(L"SENZAN_HRC_PREVIEW", nullptr, 0) > 1;
+    if (is_hidden_hrc_preview) {
+        if ((replay_startup.dwFlags & STARTF_USESHOWWINDOW) == 0 ||
+            replay_startup.wShowWindow != SW_HIDE) { return E_INVALIDARG; }
+        // 非表示QAで初期化エラーが起きてもダイアログを開かない.
+        _CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_DEBUG | _CRTDBG_MODE_FILE);
+        _CrtSetReportFile(_CRT_ERROR, _CRTDBG_FILE_STDERR);
+        _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_DEBUG | _CRTDBG_MODE_FILE);
+        _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
+    }
     const bool is_hidden_replay =
         GetEnvironmentVariableA("SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1 &&
         (replay_startup.dwFlags & STARTF_USESHOWWINDOW) != 0 && replay_startup.wShowWindow == SW_HIDE;
@@ -888,11 +898,11 @@ HRESULT Main::InitWindow(HINSTANCE hInstance, int x, int y, int width, int heigh
             return E_INVALIDARG;
         }
     }
-    if (is_hidden_replay || is_hidden_title_probe || is_hidden_parry_preview) { is_noactivate_probe = true; }
+    if (is_hidden_replay || is_hidden_title_probe || is_hidden_parry_preview || is_hidden_hrc_preview) { is_noactivate_probe = true; }
     if (is_noactivate_probe) {
         is_fixed_qa = GetEnvironmentVariableA("SENZAN_QA_FIXED_STEP_HZ", nullptr, 0) > 1 &&
             GetEnvironmentVariableA("SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1;
-        if (GetEnvironmentVariableA("SENZAN_PLAYER_PROBE", nullptr, 0) <= 1 && !is_hidden_replay && !is_hidden_title_probe && !is_hidden_parry_preview) {
+        if (GetEnvironmentVariableA("SENZAN_PLAYER_PROBE", nullptr, 0) <= 1 && !is_hidden_replay && !is_hidden_title_probe && !is_hidden_parry_preview && !is_hidden_hrc_preview) {
             return E_INVALIDARG;
         }
         STARTUPINFOA startup_info = {};
@@ -942,7 +952,7 @@ HRESULT Main::InitWindow(HINSTANCE hInstance, int x, int y, int width, int heigh
     if (is_noactivate_probe) {
         // 初回のShowWindowにはランチャーの非表示指定が優先される.
         ShowWindow(m_hWnd, SW_HIDE);
-        if (!is_fixed_qa && !is_hidden_replay && !is_hidden_title_probe && !is_hidden_parry_preview) { ShowWindow(m_hWnd, SW_SHOWNOACTIVATE); }
+        if (!is_fixed_qa && !is_hidden_replay && !is_hidden_title_probe && !is_hidden_parry_preview && !is_hidden_hrc_preview) { ShowWindow(m_hWnd, SW_SHOWNOACTIVATE); }
     }
     else {
         ShowWindow(m_hWnd, SW_SHOW);

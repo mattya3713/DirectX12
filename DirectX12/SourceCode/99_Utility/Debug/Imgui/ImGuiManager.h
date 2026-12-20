@@ -139,6 +139,12 @@ public:
 	D3D12_CPU_DESCRIPTOR_HANDLE GetEditorSceneTextureCpuHandle() const noexcept;
 	D3D12_GPU_DESCRIPTOR_HANDLE GetEditorSceneTextureGpuHandle() const noexcept;
 
+#if _DEBUG
+	// HRCデモ用のテクスチャビュー(スロット3).
+	D3D12_CPU_DESCRIPTOR_HANDLE GetHrcTextureCpuHandle() const noexcept;
+	D3D12_GPU_DESCRIPTOR_HANDLE GetHrcTextureGpuHandle() const noexcept;
+#endif
+
 private:
 	// フォントSRV用のディスクリプタヒープを作成する.
 	bool CreateSrvHeap(DirectX12& Dx12);
