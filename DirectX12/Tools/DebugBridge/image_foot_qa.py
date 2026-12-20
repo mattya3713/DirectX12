@@ -1,6 +1,7 @@
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 import sys
@@ -115,13 +116,16 @@ def inspect(run_dir, plan, method='lk'):
             if (int(capture['frame']) != frame or Path(capture['filename']).name != path.name
                     or not math.isfinite(time) or (times and time <= times[-1])):
                 raise ValueError(f'Invalid image index or time at frame {frame}')
-            with Image.open(path) as image:
+            # Decode and fingerprint the same bytes without a second file read.
+            raw = path.read_bytes()
+            with Image.open(io.BytesIO(raw)) as image:
                 if list(image.size) != plan['image_size'] or decode_frame_marker(image) != frame:
                     raise ValueError(f'Rendered image size or marker differs at frame {frame}')
-                gray = cv.cvtColor(np.array(image.convert('RGB')), cv.COLOR_RGB2GRAY)
+                rgb = image if image.mode == 'RGB' else image.convert('RGB')
+                gray = cv.cvtColor(np.asarray(rgb), cv.COLOR_RGB2GRAY)
                 images.append(cv.GaussianBlur(gray, (3, 3), 0))
             times.append(time)
-            hashes.append(hashlib.sha256(path.read_bytes()).hexdigest())
+            hashes.append(hashlib.sha256(raw).hexdigest())
         if hashes[0] != plan['first_image_sha256'].lower():
             raise ValueError('ROI annotation belongs to a different first image')
         result.update({'opencv_version': cv.__version__, 'numpy_version': np.__version__,
