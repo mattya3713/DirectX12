@@ -9,6 +9,7 @@ def part(start, end):
 equals = part('bool SettingsEquals(', '\n\t/**********************************************************************************')
 command = part('class TimelineStateCommand final', '\n\t};') + '\n};\n'
 ctor = part('ActionTimelineEditor::ActionTimelineEditor()', '// 編集画面を描画する.')
+camera_defaults = '\n'.join(part(f'constexpr float {name}', '\n') for name in ('PREVIEW_DISTANCE', 'PREVIEW_PITCH'))
 apply = part('void ActionTimelineEditor::ApplySettings(', '// アクションのファイル一覧を更新する.')
 draw_start = part('void ActionTimelineEditor::Draw(', '// 数値直接入力') + 'ImGui::End();\n}\n'
 start = source.index('void ActionTimelineEditor::CommitDrag(')
@@ -115,4 +116,4 @@ int main() {
  return 0;
 }
 '''
-Path(sys.argv[2]).write_text(prefix + equals + command + '\n}\n' + ctor + draw_start + apply + commit + test, encoding='utf-8-sig')
+Path(sys.argv[2]).write_text(prefix + equals + command + camera_defaults + '\n}\n' + ctor + draw_start + apply + commit + test, encoding='utf-8-sig')

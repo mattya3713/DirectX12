@@ -100,6 +100,11 @@ public:
 	* @param[in]    : BaseCamera 基準カメラ.
 	**********************************************************/
 	void ApplyPreviewCamera(DirectX12& Device, const CameraBase& BaseCamera) const;
+#if _DEBUG
+	bool IsClipAuthoring() const noexcept { return m_IsClipAuthoring; }
+	void SetClipAuthoring(bool Enabled) noexcept;
+	void UpdateClipAuthoringCamera();
+#endif
 
 	/**********************************************************
 	* @brief     : 専用タイムライン画面を描画する.
@@ -369,6 +374,9 @@ private:
 	PendingAction    m_PendingAction;      // 未保存確認後の操作.
 	PlayerState::eID m_PendingStateSelection; // 確認後に選択するステートID.
 	EditorCommandStack m_Commands;         // Undo/Redo履歴(共通Editorフレームワーク).
+#if _DEBUG
+	bool m_IsClipAuthoring;                // クリップ制作画面を表示中か.
+#endif
 	PreviewGesture m_PreviewGesture;       // プレビュー内で始めたマウス操作.
 	bool m_IsPreviewCameraAdjusted;        // 基準カメラから視点を変更したか.
 	DirectX::XMFLOAT3 m_PreviewCameraTarget; // キャラクターの移動位置からの注視点オフセット.

@@ -65,6 +65,16 @@ public:
 		std::vector<MyComPtr<ID3D12Resource>> ToonTextureResources,
 		std::vector<MyComPtr<ID3D12Resource>> SphereTextureResources);
 
+	/**********************************************************
+	* @brief     : MCLPを実行時のクリップへ変換する.
+	* @param[in] : Data      読み取り済みのMCLP.
+	* @param[in] : BoneCount 対象モデルのボーン数.
+	* @param[out]: OutClip   変換したクリップ.
+	* @return    : bool      変換できた場合はtrue.
+	**********************************************************/
+	static bool TryConvertAnimationClip(const RuntimeFormat::MclpData& Data,
+		std::size_t BoneCount, XSkeleton::AnimationClip& OutClip);
+
 	const std::filesystem::path& GetFilePath() const noexcept { return m_FilePath; }
 	bool HasCpuData() const noexcept { return m_IsCpuReady.load(std::memory_order_acquire); }
 

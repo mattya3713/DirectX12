@@ -661,6 +661,7 @@ MmdlActor::MmdlActor(MmdlRenderer& Renderer, const std::filesystem::path* FilePa
 	, m_AfterimageDescriptorBase            { 0 }
 	, m_AfterimageSerial                    { 0 }
 #if _DEBUG
+	, m_EditorClip                            {}
 	, m_PreviewPoseModifier                   { nullptr }
 	, m_pPreviewPoseContext                   { nullptr }
 #endif
@@ -3107,6 +3108,39 @@ void MmdlActor::PrepareFootMatchedStopBlend(const std::string& ClipName)
 	}
 }
 
+#if _DEBUG
+// MCLPを既存の変換経路に通し、アクター固有のクリップとして再生する.
+bool MmdlActor::LoadEditorClip(const std::filesystem::path& FilePath)
+{
+	RuntimeFormat::MclpData data{};
+	XSkeleton::AnimationClip clip{};
+	if (!RuntimeFormatIO::ReadMclp(FilePath, data) || data.ClipName.empty() ||
+		!MmdlResource::TryConvertAnimationClip(data, m_Skeleton.Bones.size(), clip)) { return false; }
+
+	StopAnimation();
+	ClearAnimationCrossFade();
+	m_AnimationBlendFirst = m_AnimationBlendSecond = -1;
+	m_EditorClip = std::move(clip);
+	SetEditorClipTime(0.0f);
+	return true;
+}
+
+// 読み戻したプレビュークリップを解除する.
+void MmdlActor::ClearEditorClip() noexcept
+{
+	m_EditorClip = {};
+	m_CurrentTime = 0.0f;
+}
+
+// プレビュー中のクリップ時刻を指定する.
+void MmdlActor::SetEditorClipTime(float Seconds) noexcept
+{
+	m_CurrentTime = std::clamp(Seconds * static_cast<float>(m_Skeleton.TicksPerSecond),
+		0.0f, static_cast<float>(m_EditorClip.MaxTime));
+	m_IsExternallyDriven = true;
+}
+#endif
+
 void MmdlActor::PlayAnimation(const std::string& ClipName)
 {
 	for (size_t i = 0; i < m_Skeleton.Clips.size(); ++i)
@@ -3285,6 +3319,9 @@ void MmdlActor::UpdateBoneMatrices(UINT FrameSlot, PreviewPoseModifier Modifier,
 	const XSkeleton::AnimationClip* p_clip =
 		(m_CurrentClipIndex >= 0 && static_cast<size_t>(m_CurrentClipIndex) < m_Skeleton.Clips.size())
 		? &m_Skeleton.Clips[m_CurrentClipIndex] : nullptr;
+#if _DEBUG
+	if (!m_EditorClip.Name.empty()) { p_clip = &m_EditorClip; }
+#endif
 
 	// クリップのトラック索引と階層変換の作業領域をフレーム間で再利用する.
 	const std::size_t bone_count{ m_Skeleton.Bones.size() };

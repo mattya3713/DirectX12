@@ -62,6 +62,16 @@ public:
 	using PreviewPoseModifier = void (*)(void*, const XSkeleton::SkeletalData&,
 		std::vector<DirectX::XMMATRIX>&, std::vector<DirectX::XMMATRIX>&);
 #if _DEBUG
+	// 編集対象の骨格とモデル座標変換を取得する.
+	const XSkeleton::SkeletalData& GetEditorSkeleton() const noexcept { return m_Skeleton; }
+	const DirectX::XMMATRIX& GetEditorWorldMatrix() const noexcept { return m_WorldMatrix; }
+
+	// 作成したMCLPをこのプレビューだけに読み込む.
+	bool LoadEditorClip(const std::filesystem::path& FilePath);
+	void ClearEditorClip() noexcept;
+	const XSkeleton::AnimationClip& GetEditorClip() const noexcept { return m_EditorClip; }
+	void SetEditorClipTime(float Seconds) noexcept;
+
 	// プレビューの姿勢補正を設定する(クリップ評価後、GPU転送前).
 	void SetPreviewPoseModifier(PreviewPoseModifier Modifier, void* pContext) noexcept
 	{
@@ -409,6 +419,7 @@ private:
 	unsigned int m_AfterimageSerial;
 
 #if _DEBUG
+	XSkeleton::AnimationClip m_EditorClip;     // 共有骨格と別に保持する制作クリップ.
 	PreviewPoseModifier m_PreviewPoseModifier; // プレビューの姿勢補正.
 	void* m_pPreviewPoseContext;               // 補正対象の非所有参照.
 #endif

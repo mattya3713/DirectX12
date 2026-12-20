@@ -8,6 +8,7 @@
 class ActionTimelineEditor;
 class MmdlActor;
 class MmdlRenderer;
+class PlayerClipAuthoring;
 class SpriteRenderer;
 class TextRenderer;
 
@@ -34,6 +35,9 @@ public:
 	const ActionTimelineEditor* GetEditor() const noexcept { return m_upActionTimelineEditor.get(); }
 	MmdlActor* GetActor() noexcept { return m_upActor.get(); }
 	const MmdlActor* GetActor() const noexcept { return m_upActor.get(); }
+#if _DEBUG
+	PlayerClipAuthoring* GetClipAuthoring() noexcept { return m_upClipAuthoring.get(); }
+#endif
 
 private:
 	MmdlRenderer& m_Renderer; // キャラクター描画.
@@ -42,4 +46,7 @@ private:
 	MyComPtr<ID3D12Resource> m_cpWhiteTexture; // UIの単色パネルに使う白テクスチャ.
 	std::unique_ptr<MmdlActor> m_upActor; // 調整対象のプレイヤー.
 	std::unique_ptr<ActionTimelineEditor> m_upActionTimelineEditor; // アクションとタイミングの編集.
+#if _DEBUG
+	std::unique_ptr<PlayerClipAuthoring> m_upClipAuthoring; // モーション制作.
+#endif
 };
