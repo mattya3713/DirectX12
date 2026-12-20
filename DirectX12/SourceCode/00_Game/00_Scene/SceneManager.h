@@ -22,6 +22,7 @@ public:
 	{
 		MainScene = 0, // 通常戦闘.
 #if _DEBUG
+		DevelopMain,       // 開発シーン.
 		AnimationTuning,   // アニメーション調整.
 		MotionCompare,     // 移動モーションの比較.
 		AnimationSequence, // モーションの順次再生.
@@ -62,6 +63,15 @@ public:
 	// アニメーション調整シーンが有効か.
 	bool IsAnimationTuningActive() const noexcept { return m_CurrentSceneID == eList::AnimationTuning || m_CurrentSceneID == eList::MotionCompare || m_CurrentSceneID == eList::AnimationSequence; }
 
+	// 開発シーン(DevelopMain)が有効か.
+	bool IsDevelopMainActive() const noexcept { return m_CurrentSceneID == eList::DevelopMain; }
+
+	// 開発・検証用UI(ドッキングホスト・コンソール・Profiler・シーン切替)を表示するシーンか.
+	bool IsDevelopmentSceneActive() const noexcept
+	{
+		return m_CurrentSceneID == eList::DevelopMain || IsAnimationTuningActive();
+	}
+
 	// 固定リプレイの設定. 非所有.
 	GameplayReplayScene* GetDebugFixedReplay() const noexcept;
 
@@ -74,8 +84,11 @@ private:
 	void MakeScene(eList Scene);
 
 #if _DEBUG
+	// 起動引数に--devが含まれるか確認.
+	static bool HasDevelopmentLaunchArg() noexcept;
+
 	// 検証用の初期シーンを選択.
-	static eList SelectDebugInitialScene(eList InitialScene) noexcept;
+	static eList SelectDebugInitialScene(eList InitialScene);
 
 	// Player検証用のシーンへ差し替える.
 	void LoadDebugPlayerProbe();

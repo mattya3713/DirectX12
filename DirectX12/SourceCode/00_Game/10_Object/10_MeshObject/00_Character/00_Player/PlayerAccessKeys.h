@@ -2,7 +2,7 @@
 
 // 前方宣言(鍵を持てる具体クラス).
 class Player;
-class MainScene;
+class BattleRuntime;
 namespace PlayerState {
 	class Idle;
 	class Run;
@@ -71,7 +71,7 @@ namespace PlayerAccess {
 	**********************************************************************************/
 	class FinisherKey final
 	{
-		friend class ::MainScene;
+		friend class ::BattleRuntime;
 		FinisherKey() {}
 	};
 

@@ -61,6 +61,9 @@ public:
 	// 現在編集中のレベルJSONパス.
 	const std::filesystem::path& GetCurrentPath() const noexcept { return m_SelectedPath; }
 
+	// 現在編集中の配置・スポーン設定をLevelDescとして取得する(未保存の作業中データを含む).
+	LevelDesc BuildLevelDesc() const;
+
 	// レベルJSONを読み込む(ファイルが無い・空の場合は空のLevelDescを返す).
 	static LevelDesc LoadLevelJson(const std::filesystem::path& Path);
 

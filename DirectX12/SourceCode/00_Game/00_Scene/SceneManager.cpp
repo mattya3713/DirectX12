@@ -8,6 +8,9 @@
 #include <string>
 
 #include <Windows.h>
+#if _DEBUG
+#include <shellapi.h>
+#endif
 
 #include "00_Game/00_Scene/00_Base/SceneBase.h"
 #include "00_Game/00_Scene/00_Title/TitleScene.h"
@@ -20,6 +23,7 @@
 
 #if _DEBUG
 #include "00_Game/00_Scene/Ex_Test/AnimationTuning/AnimationTuningScene.h"
+#include "00_Game/00_Scene/Ex_Test/DevelopMain/DevelopMain.h"
 #include "00_Game/00_Scene/Ex_Test/MotionCompare/MotionCompareScene.h"
 #include "00_Game/00_Scene/Ex_Test/MotionCompare/PlayerAnimationProbeScene.h"
 #include "99_Utility/Debug/Imgui/ImGuiManager.h"
@@ -199,6 +203,9 @@ void SceneManager::MakeScene(eList Scene)
 			break;
 
 #if _DEBUG
+		case eList::DevelopMain:
+			m_upScene = std::make_unique<DevelopMain>();
+			break;
 		case eList::AnimationTuning:
 			m_upScene = std::make_unique<AnimationTuningScene>();
 			break;
@@ -222,9 +229,39 @@ void SceneManager::MakeScene(eList Scene)
 }
 
 #if _DEBUG
-// 検証設定から初期シーンを選択.
-SceneManager::eList SceneManager::SelectDebugInitialScene(eList InitialScene) noexcept
+// 起動引数に--devが含まれるか確認.
+bool SceneManager::HasDevelopmentLaunchArg() noexcept
 {
+	int argc = 0;
+	LPWSTR* p_argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+	if (!p_argv) { return false; }
+
+	bool has_dev = false;
+	for (int i = 1; i < argc; ++i) {
+		if (p_argv[i] && std::wcscmp(p_argv[i], L"--dev") == 0) {
+			has_dev = true;
+			break;
+		}
+	}
+	LocalFree(p_argv);
+	return has_dev;
+}
+
+// 検証設定から初期シーンを選択.
+SceneManager::eList SceneManager::SelectDebugInitialScene(eList InitialScene)
+{
+	const bool has_dev_arg = HasDevelopmentLaunchArg();
+	const bool has_replay_env = GetEnvironmentVariableA("SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1;
+	const bool has_player_probe_env = GetEnvironmentVariableA("SENZAN_PLAYER_PROBE", nullptr, 0) > 1;
+	const bool has_motion_probe_env = GetEnvironmentVariableA("SENZAN_MOTION_PROBE", nullptr, 0) > 1;
+	const bool has_title_probe_env = GetEnvironmentVariableA("SENZAN_TITLE_PROBE", nullptr, 0) > 1;
+	if (has_dev_arg && (has_replay_env || has_player_probe_env || has_motion_probe_env || has_title_probe_env)) {
+		throw std::runtime_error("--dev conflicts with QA/probe environment");
+	}
+	if (has_dev_arg) {
+		return eList::DevelopMain;
+	}
+
 	char* p_probe_path = nullptr;
 	std::size_t probe_path_size = 0;
 	if (_dupenv_s(&p_probe_path, &probe_path_size, "SENZAN_MOTION_PROBE") == 0) {
@@ -257,34 +294,36 @@ void SceneManager::LoadDebugPlayerProbe()
 void SceneManager::DrawDebugScenePanel()
 {
 	if (m_CurrentSceneID == eList::Title && !IsTitleActive()) { m_CurrentSceneID = eList::MainScene; }
-	if (m_CurrentSceneID == eList::Title) { return; }
+	if (!IsDevelopmentSceneActive()) { return; }
 	// タイムライン編集画面は専用レイアウト内で操作し、ImGuiの切替窓を重ねない.
 	if (m_CurrentSceneID == eList::AnimationTuning) { return; }
 	const char* scene_name = IMGUI_JP("不明");
 	switch (m_CurrentSceneID) {
-		case eList::MainScene:       scene_name = IMGUI_JP("メインシーン"); break;
-		case eList::AnimationTuning: scene_name = IMGUI_JP("アニメーション調整"); break;
-		case eList::MotionCompare:   scene_name = IMGUI_JP("モーション比較"); break;
+		case eList::DevelopMain:       scene_name = IMGUI_JP("開発シーン"); break;
+		case eList::MainScene:         scene_name = IMGUI_JP("メインシーン"); break;
+		case eList::AnimationTuning:   scene_name = IMGUI_JP("アニメーション調整"); break;
+		case eList::MotionCompare:     scene_name = IMGUI_JP("モーション比較"); break;
 		case eList::AnimationSequence: scene_name = IMGUI_JP("アニメーション連続再生"); break;
 		default: break;
 	}
 
-	// MainSceneのみWindowメニューで閉じられる(他シーンは切替手段確保のため常時表示).
-	const bool is_main = (m_CurrentSceneID == eList::MainScene);
-	if (!is_main || m_IsScenePanelOpen) {
+	// DevelopMainのみWindowメニューで閉じられる(他の検証シーンは切替手段確保のため常時表示).
+	const bool is_develop_main = (m_CurrentSceneID == eList::DevelopMain);
+	if (!is_develop_main || m_IsScenePanelOpen) {
 		// 初回は他のデバッグウィンドウを避けた位置に置く.
 		ImGui::SetNextWindowPos(ImVec2(20.0f, 290.0f), ImGuiCond_FirstUseEver);
 		if (m_CurrentSceneID == eList::AnimationSequence) {
 			ImGui::SetNextWindowPos(ImVec2(20.0f, 390.0f), ImGuiCond_Always);
 		}
-		ImGui::SetNextWindowSize(ImVec2(240.0f, 210.0f), ImGuiCond_Once);
-		if (ImGui::Begin(IMGUI_JP("シーン切り替え###Scene"), is_main ? &m_IsScenePanelOpen : nullptr)) {
+		ImGui::SetNextWindowSize(ImVec2(240.0f, 230.0f), ImGuiCond_Once);
+		if (ImGui::Begin(IMGUI_JP("シーン切り替え###Scene"), is_develop_main ? &m_IsScenePanelOpen : nullptr)) {
 			ImGui::Text(IMGUI_JP("表示中: %s"), scene_name);
 			ImGui::Separator();
-			if (ImGui::Button(IMGUI_JP("メインシーン"))) { LoadScene(eList::MainScene); }
-			if (ImGui::Button(IMGUI_JP("タイムライン編集 (F3)"))) { LoadScene(eList::AnimationTuning); }
+			if (ImGui::Button(IMGUI_JP("開発シーン"))) { LoadScene(eList::DevelopMain); }
+			if (ImGui::Button(IMGUI_JP("アニメーション調整"))) { LoadScene(eList::AnimationTuning); }
 			if (ImGui::Button(IMGUI_JP("モーション比較"))) { LoadScene(eList::MotionCompare); }
 			if (ImGui::Button(IMGUI_JP("アニメーション連続再生"))) { LoadScene(eList::AnimationSequence); }
+			if (ImGui::Button(IMGUI_JP("タイトル(通常プレイ)"))) { LoadScene(eList::Title); }
 		}
 		ImGui::End();
 	}

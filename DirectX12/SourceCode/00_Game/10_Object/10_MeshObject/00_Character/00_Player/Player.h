@@ -69,6 +69,8 @@ public:
 	// モデル正面のYawオフセットの設定(度).
 	float GetModelFrontOffsetDeg() const noexcept { return m_ModelFrontOffsetDeg; }
 	void  SetModelFrontOffsetDeg(float OffsetDeg) noexcept { m_ModelFrontOffsetDeg = OffsetDeg; }
+	// デバッグ用の足IK設定.
+	bool IsFootIKDebugEnabled() const noexcept { return m_FootIKDebugEnabled; }
 	void SetFootIKDebugEnabled(bool Enabled) noexcept { m_FootIKDebugEnabled = Enabled; }
 
 	// 被弾/攻撃判定に加えパリィ判定コライダーもワイヤーフレームで描画する(Debugビルドのみ.

@@ -70,6 +70,18 @@ SoundEventEditor::SoundEventEditor()
 	, m_IsSaveFailed { false }
 	, m_IsLoadFailed { false }
 {
+	LoadDefaultPresets();
+}
+
+// 既定のプリセットファイルが存在する場合に読み込む.
+bool SoundEventEditor::LoadDefaultPresets()
+{
+	const auto path{ PresetPath(m_PresetName) };
+	if (path.empty()) { return false; }
+
+	std::error_code error{};
+	if (!std::filesystem::exists(path, error) || error) { return false; }
+	return LoadPresets();
 }
 
 // 編集画面を表示する.

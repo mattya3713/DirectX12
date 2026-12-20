@@ -1,56 +1,14 @@
 ﻿#pragma once
 
-#include <filesystem>
-#include <memory>
-#include <unordered_set>
-#include <vector>
-
 #include "00_Game/00_Scene/00_Base/SceneBase.h"
-#include "00_Game/00_Scene/Level/LevelData.h"
-#include "99_Utility/Transform/Transform.h"
-#include "00_Game/40_Collision/00_Box/BoxCollider.h"
-
-class MmdlRenderer;
-class MstcRenderer;
-class MstcActor;
-class DirectionLight;
-class SpriteRenderer;
-class TextRenderer;
-class Player;
-class Boss;
-class Enemy;
-class EnemyDefinitionCatalog;
-class PooledEnemyFactory;
-class ModelPreviewPanel;
-class ThirdPersonCamera;
-class LockOnCamera;
-class DebugCamera;
-class CameraBase;
-class DirectX12;
-class CutScenePlayer;
-class ParticleSystem;
-class EventBus;
-class UILayoutRuntime;
-class ScreenText;
-// 非同期モデルロードはDebug/Release共通の機能(Player/Bossのモデル読込に常時使う).
-class AsyncModelLoader;
-class AsyncModelRequest;
-class PrimitiveMeshRenderer; // レベルプリミティブ描画(Debug/Release共通. 配置結果はビルド構成に関わらず描画する).
-class AstralStageRenderer;
-#if _DEBUG
-class CutSceneEditor;
-class LevelEditor;
-class CombatTuningEditor;
-class ParticleSystemEditor;
-class SoundEventEditor;
-#endif
+#include "00_Game/00_Scene/10_Main/BattleRuntime.h"
 
 /**********************************************************************************
 * @author    : mattya3713.
 * @date      : 2026/08/10.
-* @brief     : メインシーン.
+* @brief     : 通常プレイ用のメイン戦闘シーン.
+*            : ボス戦、ゲーム用HUD、勝敗確定、再挑戦・タイトル復帰、タイトル演出の引き継ぎを扱う.
 **********************************************************************************/
-
 class MainScene final : public SceneBase
 {
 public:
@@ -62,208 +20,46 @@ public:
 	void Update() override;
 	void LateUpdate() override;
 	void Draw() override;
+
+	// タイトル背景演出を開始する.
 	void BeginTitlePresentation();
+
+	/**********************************************************
+	* @brief     : タイトル背景演出を更新する.
+	* @param[in] : ConfirmMs    START確定後の経過時間(ミリ秒).
+	* @param[in] : IsConfirming START確定演出中か.
+	* @param[in] : IsHitStop    ヒットストップ中か.
+	**********************************************************/
 	void UpdateTitlePresentation(float ConfirmMs, bool IsConfirming, bool IsHitStop = false);
+
+	// タイトル背景演出を終了して本戦へ引き継ぐ.
 	void EndTitlePresentation();
+
 	// 主人公とボスのモデルが両方とも描画できるか.
 	bool AreBattleModelsReady() const noexcept;
 
 #if _DEBUG
-	// 撃破シーケンスのデバッグ用強制発動(演出確認用. 正式な発動経路はゲージMAX+ヒット).
+	// 撃破シーケンスのデバッグ用強制発動(QAプローブの演出確認用).
 	void DebugStartFinisherSequence();
-	void SetColliderDebugVisible(bool Visible) noexcept { m_IsColliderDebugVisible = Visible; }
-	bool IsColliderDebugVisible() const noexcept { return m_IsColliderDebugVisible; }
+	void SetColliderDebugVisible(bool Visible) noexcept { m_BattleRuntime.SetColliderDebugVisible(Visible); }
+	bool IsColliderDebugVisible() const noexcept { return m_BattleRuntime.IsColliderDebugVisible(); }
+	void SetUseGameViewAspect(bool Enable) noexcept { m_UseGameViewAspect = Enable; }
 #endif
 
-public:
 	// 撃破演出の完了を通知する.
 	void NotifyFinisherCutsceneFinished();
 
 	// 撃破演出の進行状況(読み取り専用. QAプローブの確認用).
-	bool IsFinisherPlaying() const noexcept { return m_FinisherPhase == FinisherPhase::Playing; }
-	bool IsFinisherCompleted() const noexcept { return m_FinisherPhase == FinisherPhase::Completed; }
-	bool IsVictoryResultVisible() const noexcept
-	{
-		return m_IsGameOver && m_IsPlayerWinner && m_FinisherPhase != FinisherPhase::Playing;
-	}
-	bool IsFinisherAnimationFallback() const noexcept { return m_IsFinisherAnimationFallback; }
-	bool IsBuiltinFinisher() const noexcept { return m_IsBuiltinFinisher; }
-	int  GetFinisherBossReactionStage() const noexcept { return m_FinisherBossReactionStage; }
+	bool IsFinisherPlaying() const noexcept { return m_BattleRuntime.IsFinisherPlaying(); }
+	bool IsFinisherCompleted() const noexcept { return m_BattleRuntime.IsFinisherCompleted(); }
+	bool IsVictoryResultVisible() const noexcept { return m_BattleRuntime.IsVictoryResultVisible(); }
+	bool IsFinisherAnimationFallback() const noexcept { return m_BattleRuntime.IsFinisherAnimationFallback(); }
+	bool IsBuiltinFinisher() const noexcept { return m_BattleRuntime.IsBuiltinFinisher(); }
+	int  GetFinisherBossReactionStage() const noexcept { return m_BattleRuntime.GetFinisherBossReactionStage(); }
 
 private:
-	std::shared_ptr<MmdlRenderer> m_spMmdlRenderer;
-	std::unique_ptr<DirectionLight> m_upDirectionLight; // 平行光源(デバッグパネルで方向・色を調整可能).
-	std::unique_ptr<SpriteRenderer> m_upSpriteRenderer; // Sprite2D/Sprite3D描画基盤.
-	std::unique_ptr<TextRenderer>    m_upTextRenderer;    // テキスト描画.
-
-	std::unique_ptr<Player>      m_upPlayer;
-	std::unique_ptr<Boss>        m_upBoss;
-
-	// レベルJSONのEnemySpawnsから生成した雑魚敵(実体の所有はPooledEnemyFactoryのプール).
-	std::unique_ptr<EnemyDefinitionCatalog> m_upEnemyCatalog;       // 遅延ロード(初回スポーン時にJSONから読む).
-	std::unique_ptr<PooledEnemyFactory>     m_upPooledEnemyFactory; // 敵実体プール(再ロード時は破棄せず返却して再利用する).
-	std::vector<Enemy*>                     m_pEnemies;             // 使用中の敵(非所有. 所有はプール).
-	std::unordered_set<Enemy*>              m_MeshAssignedEnemies;  // メッシュ割当済みインスタンス(再利用時に再アタッチしてGPU再allocを避ける).
+	BattleRuntime m_BattleRuntime;
 #if _DEBUG
-	// 敵スポーン結果とプール統計のDEBUG表示用.
-	size_t m_EnemySpawnPlanned; // 直近ロードの計画数(除外前).
-	size_t m_EnemySpawnedCount; // 直近ロードの生成成功数.
-	size_t m_EnemyNewAllocCount; // 直近ロードでの新規生成数(再ロード後に0なら全個体が再利用).
-	std::vector<std::pair<std::string, std::string>> m_EnemySpawnIssues; // (DefinitionId, 理由).
-#endif
-
-	std::unique_ptr<CutScenePlayer> m_upCutScenePlayer; // カットシーンランタイム再生.
-	std::unique_ptr<ParticleSystem> m_upParticleSystem; // パーティクルシステム(VFX基盤).
-	std::unique_ptr<UILayoutRuntime> m_upUILayoutRuntime; // layout.jsonランタイムUI(HPバー等のHUD).
-	float m_PlayerDamageCueTime; // 被弾時の画面端演出の残り時間(秒).
-	bool m_IsUltReadySnapshotAvailable;
-	bool m_IsUltReadyPreviousFrame;
-	double m_UltReadyElapsed;
-	bool m_IsUltBurstEnabled;
-	int m_LastDisplayCombo;
-	bool m_IsComboChanged;
-	std::unique_ptr<ScreenText>      m_upScreenText;      // 画面空間テキスト一時表示基盤(ダメージポップアップ・ボス名等).
-	/**********************************************************************************
-	* @author    : mattya3713.
-	* @date      : 2026/09/06.
-	* @brief     : 配置された図形と当たり判定を保持する.
-	**********************************************************************************/
-	struct LevelPrimitiveInstance final
-	{
-		LevelPrimitiveInstance()
-			: Desc         { }
-			, ObjTransform { }
-			, Collider     { nullptr }
-		{
-		}
-
-		LevelPrimitiveInstance(const LevelPrimitiveInstance&) = delete;
-		LevelPrimitiveInstance& operator=(const LevelPrimitiveInstance&) = delete;
-		LevelPrimitiveInstance(LevelPrimitiveInstance&&) = delete;
-		LevelPrimitiveInstance& operator=(LevelPrimitiveInstance&&) = delete;
-
-		LevelPrimitiveDesc Desc;    // 図形の設定.
-		Transform ObjTransform;     // 配置姿勢. Colliderが参照する.
-		std::unique_ptr<BoxCollider> Collider; // 当たり判定.
-	};
-	std::unique_ptr<PrimitiveMeshRenderer> m_upPrimitiveRenderer;
-	std::unique_ptr<AstralStageRenderer> m_upAstralStageRenderer;
-	float m_AstralStageTime;
-	float m_AstralStagePulse;
-	float m_AstralStageLight;
-	std::vector<std::unique_ptr<LevelPrimitiveInstance>> m_LevelPrimitiveInstances;
-
-#if _DEBUG
-	std::unique_ptr<CutSceneEditor> m_upCutSceneEditor; // カットシーン編集ツール(デバッグのみ).
-	std::unique_ptr<SoundEventEditor> m_upSoundEventEditor; // Sound Event編集ツール(デバッグのみ).
-	std::unique_ptr<ParticleSystemEditor> m_upParticleEditor; // パーティクル編集ツール(デバッグのみ).
-	std::unique_ptr<LevelEditor>    m_upLevelEditor;    // レベルシーン編集ツール(デバッグのみ).
-	std::unique_ptr<CombatTuningEditor> m_upCombatTuningEditor; // Combat調整ツール(デバッグのみ).
-	bool m_IsLocomotionOpen; // Player Locomotion表示切替(Windowメニュー連動).
-	bool m_IsColliderDebugVisible; // コライダー形状表示切替(Windowメニュー連動. 既定ON).
-	bool m_IsRenderingDemosVisible; // 描画確認用デモ(Sprite/テキスト)の表示切替(Windowメニュー連動).
-#endif
-
-	// 非同期モデルロード(Debug/Release共通. ロード完了前もゲーム更新を継続するために使う).
-	std::unique_ptr<AsyncModelLoader>  m_upAsyncModels;      // 非同期モデルローダー.
-	std::shared_ptr<AsyncModelRequest> m_PlayerModelRequest; // Playerモデルのロード要求.
-	std::shared_ptr<AsyncModelRequest> m_BossModelRequest;   // Bossモデルのロード要求.
-
-	// レベルデータ(Data\Json\Level配下)から復元した静的オブジェクト.
-	std::shared_ptr<MstcRenderer>               m_spMstcRenderer;
-	std::vector<std::unique_ptr<MstcActor>>     m_LevelActors;
-	std::filesystem::path                       m_LevelPath; // 現在読み込んでいるレベルJSON.
-
-	void LoadLevelFromJson(const std::filesystem::path& Path); // レベルJSONから静的オブジェクト・スポーンを再構築する.
-	void SpawnEnemiesFromLevel(const struct LevelDesc& Level); // 敵スポーン計画をPool経由でEnemy実体へ変換する(容量枯渇等の失敗個体はログしてスキップ).
-
-	// 勝敗を確定し、シーン遷移を予約した場合はtrueを返す.
-	bool UpdateBattleResult(DirectX12* pDx12);
-	void UpdateSceneCamera(DirectX12* pDx12);
-	void UpdateSceneLight(DirectX12* pDx12);
-	void UpdateStagePresentation();
-	void AttachReadyModels();
-	void UpdateCombatHud(bool IsPaused);
-	void UpdateSceneEffects(bool IsPaused, bool WasFinisherPlaying);
-
-	// 1パス分のシーン描画内容(UseParallelRecordingがfalseの間は並列スロットを使わずメインリストへ直列記録する.
-	// 並列スロットは1パス目で使用済みのため、2パス目(Scene View向け)は直列で記録する必要がある).
-	void DrawSceneContents(bool UseParallelRecording);
-	// 不透明物を描いた後に、残像と半透明のエフェクトを重ねる.
-	void DrawSceneEffects(DirectX12& Dx12);
-	// プレイヤーの被弾を画面端に表示.
-	void DrawPlayerDamageCue(DirectX12& Dx12);
-	void DrawScreenText(DirectX12& Dx12);
-	void DrawCombatHud(DirectX12& Dx12);
-	void DrawComboHud(DirectX12& Dx12);
-	void DrawResultOverlay(DirectX12& Dx12);
-	int GetDisplayComboCount() const noexcept;
-	void RefreshComboPresentation();
-
-	ThirdPersonCamera* m_pThirdPersonCamera; // 追従対象を渡すための非所有ポインタ(所有はCameraManager).
-	LockOnCamera* m_pLockOnCamera; // Player/Boss位置を渡すための非所有ポインタ(所有はCameraManager).
-	DebugCamera* m_pDebugCamera; // Scene View用に常時Tickするための非所有ポインタ(所有はCameraManager).
-	CameraBase* m_pTitleCamera;
-	Transform m_TitleBossBattleTransform;
-	bool m_IsTitlePresentation;
-	bool m_IsTitlePoseReady;
-	bool m_IsTitleHudVisible;
-	float m_TitleHudProgress;
-	float m_TitleComboAlpha;
-
-	bool m_IsGameOver; // 勝敗確定フラグ(確定後はPlayer/Bossの更新を止める).
-	bool m_IsPlayerWinner; // true=Player勝利(WIN). false=Boss勝利(LOSE).
-	bool m_IsRetryPending;
-	bool m_IsRetrySceneQueued;
-	bool m_IsTitleSceneQueued;
-	double m_ResultElapsed;
-
-	// 撃破演出の進行状態.
-	enum class FinisherPhase
-	{
-		None,      // 通常戦闘中.
-		Playing,   // 撃破成立〜演出再生中(Combat/AI停止. CutScenePlayerへ制御移譲).
-		Completed, // 演出完了通知済み(ゲーム状態を次へ進めた状態).
-	};
-	FinisherPhase m_FinisherPhase;
-	bool m_IsFinisherAnimationFallback; // 登録済みカットシーンが無く、現在の必殺クリップで完了まで進める状態.
-	float m_FinisherFallbackClipEnd; // フォールバック時の実クリップ終端(秒).
-
-	// 登録済みFinisher.jsonが無い時に使う内蔵演出の状態.
-	bool m_IsBuiltinFinisher; // 内蔵トラックで再生中か.
-	int m_NextFinisherShakeIndex;
-	int m_NextFinisherEffectIndex; // 次に消費するバースト番号(0〜m_FinisherBurstCount-1).
-	float m_FinisherBurstTimes[11]; // 内蔵演出のバースト時刻(秒).
-	int m_FinisherBurstCount; // 連撃10回と最終斬撃.
-	float m_FinisherFinalSlashTime; // 最終斬撃へ切り替える時刻(秒).
-	bool m_IsFinisherFinalPose; // 最終斬撃クリップへ切り替え済みか.
-	bool m_IsFinisherSlashEnabled; // 撃破演出のスラッシュリボン表示(Debugの環境変数で切替).
-	DirectX::XMFLOAT3 m_FinisherEffectCenter; // バーストの発生位置(Boss中心).
-
-	// 内蔵撃破演出中のBoss見た目リアクション(0=なし, 1=被弾, 2=死亡).
-	bool m_IsFinisherBossReactionEnabled; // Debugの環境変数で切替(Releaseでは常にtrue).
-	int m_FinisherBossReactionStage;
-	float m_BuiltinFinisherEndTime; // 内蔵演出の終了時刻(TotalDuration. 別時計は持たない).
-
-	void TickFinisherSequence();      // ゲージ加速・成立判定・演出開始フックを毎フレーム処理する.
-	void BeginFinisherSequence();     // 撃破成立: 戦闘停止+イベント発行+演出開始フックを呼ぶ.
-	bool TryPlayBuiltinFinisher();    // 登録JSONが無い時の内蔵演出を開始する(成功時true).
-	void UpdateBuiltinFinisherShake(float Elapsed);
-	void PlayBuiltinBossReaction(bool IsFinal); // 内蔵演出中のBossをメッシュだけで被弾→死亡へ切り替える.
-	void TickFinisherVisuals();       // 撃破演出中の見た目だけを進める(Combat/AIは動かさない).
-#if _DEBUG
-	void UpdateDebugInput();
-	void UpdateDebugWorld(bool IsPaused);
-	void UpdateDebugTools();
-
-	// レイアウトプリセット切替(Layoutメニュー用. 表示/非表示の一括切替のみでドック配置は変えない).
-	enum class LayoutPreset
-	{
-		Default, // 全パネル表示(既定のフル編集画面).
-		Game,    // Game Viewのみ(プレイテスト用).
-	};
-	LayoutPreset m_LayoutPreset; // 直近適用プリセット(MenuItemの選択表示用).
-
-	void ApplyLayoutPreset(LayoutPreset Preset); // 各パネルのOpenRef()へプリセットを一括反映する.
+	bool m_UseGameViewAspect;
 #endif
 };

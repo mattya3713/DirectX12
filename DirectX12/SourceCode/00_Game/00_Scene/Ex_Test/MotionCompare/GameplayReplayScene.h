@@ -22,6 +22,7 @@
 #include <d3d12sdklayers.h>
 #include "00_Game/10_Object/10_MeshObject/00_Character/00_Player/State/20_Combat/Combat.h"
 #include "99_Utility/Debug/Imgui/EditorSceneView.h"
+#include "99_Utility/Debug/Imgui/GameView.h"
 #include "10_Ggraphic/20_Render/Debug/DebugColliderRenderer.h"
 #include "99_Utility/Math/Random/Random.h"
 #include "json/json.hpp"
@@ -481,7 +482,10 @@ public:
 		m_WaitStart = std::chrono::steady_clock::now();
 		m_Main.Create();
 #if _DEBUG
+		m_Main.SetColliderDebugVisible(true);
 		if (m_FixedQaMode) {
+			m_Main.SetUseGameViewAspect(true);
+			GameView::OpenRef() = true;
 			char view_mode[8]{};
 			const DWORD length = GetEnvironmentVariableA("SENZAN_QA_VIEW_MODE", view_mode, sizeof(view_mode));
 			if (length != 0 && (length != 1 || (view_mode[0] != '1' && view_mode[0] != '2' && view_mode[0] != '3' && view_mode[0] != '4'))) {
@@ -1396,6 +1400,8 @@ private:
 	void UpdateFixedQa()
 	{
 		if (!m_FixedQaError.empty()) { return; }
+		GameView::OpenRef() = true;
+		GameView::Draw();
 		VirtualPad* p_pad = ServiceLocator::Get<VirtualPad>();
 		if (!p_pad) { throw std::runtime_error("Fixed QA requires VirtualPad"); }
 		if (!m_Ready) {

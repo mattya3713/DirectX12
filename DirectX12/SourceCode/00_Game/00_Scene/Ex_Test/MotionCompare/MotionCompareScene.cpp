@@ -352,7 +352,7 @@ void MotionCompareScene::Update()
 		if (!hold_probe_start) { UpdateDeadBlendProbeTransitions(); }
 		if (!m_IsProbeEnabled && Input::IsKeyDown(VK_F1)) {
 			if (SceneManager* p_scene_manager = ServiceLocator::Get<SceneManager>()) {
-				p_scene_manager->LoadScene(SceneManager::eList::MainScene);
+				p_scene_manager->LoadScene(SceneManager::eList::DevelopMain);
 				return;
 			}
 		}
@@ -718,7 +718,7 @@ void MotionCompareScene::DrawControls()
 		ImGui::Text(IMGUI_JP("足の最大ずれ: %.3f m / %.3f m"),
 			m_MaxAnchorError[0], m_MaxAnchorError[1]);
 	}
-	ImGui::TextUnformatted(IMGUI_JP("F1でメインシーンへ"));
+	ImGui::TextUnformatted(IMGUI_JP("F1で開発シーンへ"));
 	ImGui::End();
 }
 
@@ -772,7 +772,7 @@ void MotionCompareScene::DrawSequenceControls()
 	ImGui::SameLine();
 	if (ImGui::Button(IMGUI_JP("連続再生をやり直す"))) { StartSequenceClip(0); m_IsSequencePaused = false; }
 	ImGui::SliderFloat(IMGUI_JP("視点の角度"), &m_ViewYawDegrees, -90.0f, 90.0f, IMGUI_JP("%.0f度"));
-	ImGui::TextUnformatted(IMGUI_JP("F1でメインシーンへ"));
+	ImGui::TextUnformatted(IMGUI_JP("F1で開発シーンへ"));
 	ImGui::End();
 }
 

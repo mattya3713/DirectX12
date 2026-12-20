@@ -264,9 +264,12 @@ void Main::Draw()
 
 #if _DEBUG
     const bool is_editor_scene = m_upSceneManager && m_upSceneManager->IsAnimationTuningActive();
-    const bool show_rewind_in_game_view = is_rewind_frame && GameView::IsOpen();
+    const bool is_dev_scene = m_upSceneManager && m_upSceneManager->IsDevelopmentSceneActive();
+    const bool is_fixed_qa = m_upSceneManager && (m_upSceneManager->GetDebugFixedReplay() != nullptr);
+    const bool show_rewind_in_game_view = is_rewind_frame && (is_dev_scene || is_fixed_qa) && GameView::IsOpen();
 #else
     constexpr bool is_editor_scene = false;
+    constexpr bool is_dev_scene = false;
     constexpr bool show_rewind_in_game_view = false;
 #endif
 
@@ -277,7 +280,7 @@ void Main::Draw()
     // コマンドリストのリセット後にGPU計測を開始する.
     Profiler::Instance().GpuBegin("GPU:Frame");
 
-	if (!is_title_scene
+	if (is_dev_scene
 #if _DEBUG
 		&& GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) <= 1
 #endif
@@ -1135,8 +1138,10 @@ void Main::UpdateDebug()
         m_upDebugBridgeServer->Pump();
     }
 
-    // 各パネルのBeginより先にドッキングホストを描画する.
-    if (!m_upSceneManager || !m_upSceneManager->IsTitleActive()) {
+    // 各パネルのBeginより先にドッキングホストを描画する(通常プレイ時は描画しない).
+    const bool use_dock_host = m_upSceneManager &&
+        (m_upSceneManager->IsDevelopmentSceneActive() || m_upSceneManager->GetDebugFixedReplay() != nullptr);
+    if (use_dock_host) {
         Profiler::TraceScope trace_dock{ Profiler::eTraceStage::DockHost };
         DebugDockSpace::Draw();
     }

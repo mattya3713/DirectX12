@@ -876,6 +876,18 @@ bool LevelEditor::SaveLevel(std::string FileName)
 	return true;
 }
 
+// 現在編集中の配置・スポーン設定をLevelDescとして取得する.
+LevelDesc LevelEditor::BuildLevelDesc() const
+{
+	LevelDesc desc{};
+	desc.Objects     = m_Objects;
+	desc.EnemySpawns = m_EnemySpawns;
+	desc.Primitives  = m_Primitives;
+	desc.PlayerSpawn = m_PlayerSpawn;
+	desc.BossSpawn   = m_BossSpawn;
+	return desc;
+}
+
 // レベルJSONを読み込む.
 LevelDesc LevelEditor::LoadLevelJson(const std::filesystem::path& Path)
 {

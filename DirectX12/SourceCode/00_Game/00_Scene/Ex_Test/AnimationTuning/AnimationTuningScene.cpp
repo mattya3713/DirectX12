@@ -78,6 +78,14 @@ void AnimationTuningScene::Update()
 {
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 #if _DEBUG
+	// F1で開発シーンへ戻る.
+	if (Input::IsKeyDown(VK_F1)) {
+		if (SceneManager* p_scene_manager = ServiceLocator::Get<SceneManager>()) {
+			p_scene_manager->LoadScene(SceneManager::eList::DevelopMain);
+			return;
+		}
+	}
+
 	if (GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) <= 1)
 	{
 		if (ImGui::Begin(IMGUI_JP("アニメーション調整メニュー")))

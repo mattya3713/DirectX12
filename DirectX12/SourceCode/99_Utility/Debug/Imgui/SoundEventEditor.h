@@ -60,6 +60,9 @@ public:
 	// 表示状態の取得.
 	bool& OpenRef() noexcept { return m_bOpen; }
 
+	// 既定のプリセットファイルが存在する場合に読み込む.
+	bool LoadDefaultPresets();
+
 private:
 	// 戦闘イベントを再生する(クールダウンと同時再生数の判定込み).
 	void PlayEvent(const SoundEventData& Event);
