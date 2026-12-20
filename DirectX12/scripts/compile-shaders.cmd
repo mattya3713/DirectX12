@@ -29,6 +29,9 @@ call :compile "Sprite\Sprite3D.hlsl" "Sprite\Sprite3D_PS.cso" PS ps_5_0 || exit 
 call :compile "Particle\ParticleVS.hlsl" "Particle\ParticleVS.cso" main vs_5_0 || exit /b 1
 call :compile "Particle\ParticlePS.hlsl" "Particle\ParticlePS.cso" main ps_5_0 || exit /b 1
 call :compile "Compute\TestCompute.hlsl" "Compute\TestCompute.cso" main cs_5_0 || exit /b 1
+for %%E in (Seed MergeUp Top MergeDown Resolve) do (
+	call :compile "Compute\Hrc2D.hlsl" "Compute\Hrc2D_%%E.cso" %%E cs_5_0 || exit /b 1
+)
 call :compile "Primitive\PrimitiveVertex.hlsl" "Primitive\PrimitiveVertex.cso" main vs_5_0 || exit /b 1
 call :compile "Primitive\PrimitiveColorPixel.hlsl" "Primitive\PrimitiveColorPixel.cso" main ps_5_0 || exit /b 1
 call :compile "Stage\Astral.hlsl" "Stage\Astral_VS.cso" VS vs_5_0 || exit /b 1

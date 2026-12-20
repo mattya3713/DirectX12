@@ -24,6 +24,7 @@
 #if _DEBUG
 #include "00_Game/00_Scene/Ex_Test/AnimationTuning/AnimationTuningScene.h"
 #include "00_Game/00_Scene/Ex_Test/DevelopMain/DevelopMain.h"
+#include "00_Game/00_Scene/Ex_Test/Hrc/HrcDemoScene.h"
 #include "00_Game/00_Scene/Ex_Test/MotionCompare/MotionCompareScene.h"
 #include "00_Game/00_Scene/Ex_Test/MotionCompare/PlayerAnimationProbeScene.h"
 #include "99_Utility/Debug/Imgui/ImGuiManager.h"
@@ -49,7 +50,16 @@ void SceneManager::LoadData(eList InitialScene)
 {
 	m_ContinueCount = 0;
 #if _DEBUG
-	if (GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) > 1) {
+	if (GetEnvironmentVariableW(L"SENZAN_HRC_PREVIEW", nullptr, 0) > 1) {
+		if (GetEnvironmentVariableW(L"SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1 ||
+			GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) > 1 ||
+			GetEnvironmentVariableW(L"SENZAN_PLAYER_PROBE", nullptr, 0) > 1 ||
+			GetEnvironmentVariableW(L"SENZAN_MOTION_PROBE", nullptr, 0) > 1) {
+			throw std::runtime_error("HRC preview conflicts with another probe.");
+		}
+		InitialScene = eList::HrcDemo;
+	}
+	else if (GetEnvironmentVariableW(L"SENZAN_PARRY_PREVIEW", nullptr, 0) > 1) {
 		if (GetEnvironmentVariableW(L"SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1 ||
 			GetEnvironmentVariableW(L"SENZAN_PLAYER_PROBE", nullptr, 0) > 1 ||
 			GetEnvironmentVariableW(L"SENZAN_MOTION_PROBE", nullptr, 0) > 1) {
@@ -215,6 +225,9 @@ void SceneManager::MakeScene(eList Scene)
 		case eList::AnimationSequence:
 			m_upScene = std::make_unique<MotionCompareScene>(true);
 			break;
+		case eList::HrcDemo:
+			m_upScene = std::make_unique<HrcDemoScene>();
+			break;
 #endif // _DEBUG.
 
 		case eList::Title:
@@ -294,7 +307,7 @@ void SceneManager::LoadDebugPlayerProbe()
 void SceneManager::DrawDebugScenePanel()
 {
 	if (m_CurrentSceneID == eList::Title && !IsTitleActive()) { m_CurrentSceneID = eList::MainScene; }
-	if (!IsDevelopmentSceneActive()) { return; }
+	if (!IsDevelopmentSceneActive() && m_CurrentSceneID != eList::HrcDemo) { return; }
 	// タイムライン編集画面は専用レイアウト内で操作し、ImGuiの切替窓を重ねない.
 	if (m_CurrentSceneID == eList::AnimationTuning) { return; }
 	const char* scene_name = IMGUI_JP("不明");
@@ -304,6 +317,7 @@ void SceneManager::DrawDebugScenePanel()
 		case eList::AnimationTuning:   scene_name = IMGUI_JP("アニメーション調整"); break;
 		case eList::MotionCompare:     scene_name = IMGUI_JP("モーション比較"); break;
 		case eList::AnimationSequence: scene_name = IMGUI_JP("アニメーション連続再生"); break;
+		case eList::HrcDemo:         scene_name = "HRC 2D"; break;
 		default: break;
 	}
 
@@ -315,7 +329,7 @@ void SceneManager::DrawDebugScenePanel()
 		if (m_CurrentSceneID == eList::AnimationSequence) {
 			ImGui::SetNextWindowPos(ImVec2(20.0f, 390.0f), ImGuiCond_Always);
 		}
-		ImGui::SetNextWindowSize(ImVec2(240.0f, 230.0f), ImGuiCond_Once);
+		ImGui::SetNextWindowSize(ImVec2(240.0f, 258.0f), ImGuiCond_Once);
 		if (ImGui::Begin(IMGUI_JP("シーン切り替え###Scene"), is_develop_main ? &m_IsScenePanelOpen : nullptr)) {
 			ImGui::Text(IMGUI_JP("表示中: %s"), scene_name);
 			ImGui::Separator();
@@ -324,6 +338,7 @@ void SceneManager::DrawDebugScenePanel()
 			if (ImGui::Button(IMGUI_JP("モーション比較"))) { LoadScene(eList::MotionCompare); }
 			if (ImGui::Button(IMGUI_JP("アニメーション連続再生"))) { LoadScene(eList::AnimationSequence); }
 			if (ImGui::Button(IMGUI_JP("タイトル(通常プレイ)"))) { LoadScene(eList::Title); }
+			if (ImGui::Button("HRC 2D")) { LoadScene(eList::HrcDemo); }
 		}
 		ImGui::End();
 	}

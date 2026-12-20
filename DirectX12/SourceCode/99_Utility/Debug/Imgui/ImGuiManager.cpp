@@ -483,12 +483,33 @@ D3D12_GPU_DESCRIPTOR_HANDLE ImGuiManager::GetEditorSceneTextureGpuHandle() const
 	return handle;
 }
 
-// フォント・シーン・エディター用の3スロットを持つヒープを作る.
+#if _DEBUG
+// HRC表示用のCPUハンドル.
+D3D12_CPU_DESCRIPTOR_HANDLE ImGuiManager::GetHrcTextureCpuHandle() const noexcept
+{
+	auto handle = m_cpSrvHeap->GetCPUDescriptorHandleForHeapStart();
+	handle.ptr += m_pDx12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV) * 3;
+	return handle;
+}
+
+// HRC表示用のGPUハンドル.
+D3D12_GPU_DESCRIPTOR_HANDLE ImGuiManager::GetHrcTextureGpuHandle() const noexcept
+{
+	auto handle = m_cpSrvHeap->GetGPUDescriptorHandleForHeapStart();
+	handle.ptr += m_pDx12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV) * 3;
+	return handle;
+}
+#endif
+
+// フォント・シーン・デバッグ用のビューを確保する.
 bool ImGuiManager::CreateSrvHeap(DirectX12& Dx12)
 {
 	D3D12_DESCRIPTOR_HEAP_DESC heap_desc = {};
 	heap_desc.Type           = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-	heap_desc.NumDescriptors = 3; // スロット0=フォント, スロット1=オフスクリーンシーンテクスチャ, スロット2=エディター用.
+	heap_desc.NumDescriptors = 3; // フォント・シーン・エディター.
+#if _DEBUG
+	++heap_desc.NumDescriptors; // HRCデモ.
+#endif
 	heap_desc.Flags          = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 
 	auto device = Dx12.GetDevice();

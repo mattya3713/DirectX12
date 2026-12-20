@@ -237,6 +237,7 @@
     <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\AnimationTuning\AnimationTuningScene.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\AnimationTuning\ParryContactPreview.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\MotionCompareScene.h" />
+    <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\Hrc\HrcDemoScene.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\PlayerAnimationProbeScene.h" />
     <ClInclude Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\GameplayReplayScene.h" />
     <ClInclude Include="SourceCode\00_Game\10_Object\00_Base\GameObject.h" />
@@ -365,6 +366,7 @@
     <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\ParticleSystemEditor.h" />
     <ClInclude Include="SourceCode\99_Utility\Debug\Imgui\SoundEventEditor.h" />
     <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Compute\AsyncComputeDemo.h" />
+    <ClInclude Include="SourceCode\10_Ggraphic\20_Render\Compute\Hrc2D.h" />
     <ClInclude Include="SourceCode\99_Utility\Async\AsyncModelLoader.h" />
     <ClInclude Include="SourceCode\99_Utility\Settings\SettingsManager.h" />
     <ClInclude Include="SourceCode\99_Utility\Async\AsyncModelRequest.h" />
@@ -483,6 +485,7 @@
     <ClCompile Include="SourceCode\00_Game\00_Scene\Ex_Test\AnimationTuning\AnimationTuningScene.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\Ex_Test\AnimationTuning\ParryContactPreview.cpp" />
     <ClCompile Include="SourceCode\00_Game\00_Scene\Ex_Test\MotionCompare\MotionCompareScene.cpp" />
+    <ClCompile Include="SourceCode\00_Game\00_Scene\Ex_Test\Hrc\HrcDemoScene.cpp" />
     <ClCompile Include="SourceCode\00_Game\10_Object\00_Base\GameObject.cpp" />
     <ClCompile Include="SourceCode\00_Game\10_Object\20_SpriteObject\SpriteObject.cpp" />
     <ClCompile Include="SourceCode\00_Game\10_Object\30_UIObject\UIObject.cpp" />
@@ -571,6 +574,7 @@
     <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\ParticleSystemEditor.cpp" />
     <ClCompile Include="SourceCode\99_Utility\Debug\Imgui\SoundEventEditor.cpp" />
     <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Compute\AsyncComputeDemo.cpp" />
+    <ClCompile Include="SourceCode\10_Ggraphic\20_Render\Compute\Hrc2D.cpp" />
     <ClCompile Include="SourceCode\99_Utility\Async\AsyncModelLoader.cpp" />
     <ClCompile Include="SourceCode\00_Game\60_Combat\BossCombatView.cpp" />
     <ClCompile Include="SourceCode\00_Game\60_Combat\PlayerCombatView.cpp" />

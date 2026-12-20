@@ -26,6 +26,7 @@ public:
 		AnimationTuning,   // アニメーション調整.
 		MotionCompare,     // 移動モーションの比較.
 		AnimationSequence, // モーションの順次再生.
+		HrcDemo,           // 2D照明の比較.
 #endif
 		Title, // タイトル.
 		_MAX

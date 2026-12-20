@@ -665,6 +665,17 @@ void Profiler::GpuEnd(const char* pLabel)
 	p_dx12->WriteGpuTimestamp(p_scope->EndIndex);
 }
 
+#if _DEBUG
+// 再利用するフレーム枠の完了済みサンプルを読む.
+float Profiler::ReadCompletedGpuScope(const char* pLabel) const
+{
+	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
+	const GpuScope* cp_scope = FindGpuScope(pLabel);
+	if (!p_dx12 || !cp_scope) { return DirectX12::GpuTimingUnavailable; }
+	return p_dx12->ReadGpuMilliseconds(cp_scope->StartIndex, cp_scope->EndIndex);
+}
+#endif
+
 // 計測結果を表示.
 void Profiler::DrawImGui()
 {
