@@ -13,6 +13,7 @@
 class DebugGrid;
 class MmdlActor;
 class MmdlRenderer;
+class MotionBricksTrial;
 
 /**********************************************************************************
 * @author    : mattya3713.
@@ -66,6 +67,7 @@ private:
 	std::unique_ptr<MmdlActor> m_upBaselineActor;   // 比較元のモデル.
 	std::unique_ptr<MmdlActor> m_upCandidateActor;  // 比較先のモデル.
 	std::unique_ptr<DebugGrid> m_upDebugGrid;       // 床の目盛り.
+	std::unique_ptr<MotionBricksTrial> m_upMotionBricks; // 開発用の入力・姿勢比較.
 
 	std::vector<std::string> m_CompareOptions; // 左右で共通のクリップ候補.
 	std::string m_BaselineClip;                // 比較元のクリップ.

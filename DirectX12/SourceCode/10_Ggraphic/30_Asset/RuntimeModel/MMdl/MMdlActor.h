@@ -73,6 +73,9 @@ public:
 	void SetEditorClipTime(float Seconds) noexcept;
 
 	// プレビューの姿勢補正を設定する(クリップ評価後、GPU転送前).
+	// プレビューで省略する末尾マテリアル数を設定する.
+	void SetPreviewTrailingMaterialCount(size_t Count) noexcept { m_PreviewTrailingMaterialCount = Count; }
+
 	void SetPreviewPoseModifier(PreviewPoseModifier Modifier, void* pContext) noexcept
 	{
 		m_PreviewPoseModifier = Modifier;
@@ -420,6 +423,7 @@ private:
 
 #if _DEBUG
 	XSkeleton::AnimationClip m_EditorClip;     // 共有骨格と別に保持する制作クリップ.
+	size_t m_PreviewTrailingMaterialCount;     // プレビューで省略する末尾マテリアル数.
 	PreviewPoseModifier m_PreviewPoseModifier; // プレビューの姿勢補正.
 	void* m_pPreviewPoseContext;               // 補正対象の非所有参照.
 #endif

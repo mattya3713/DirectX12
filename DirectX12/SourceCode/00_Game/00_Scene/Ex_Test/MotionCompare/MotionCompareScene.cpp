@@ -1,4 +1,5 @@
 ﻿#include "MotionCompareScene.h"
+#include "MotionBricksTrial.h"
 
 #if _DEBUG
 
@@ -79,6 +80,7 @@ MotionCompareScene::MotionCompareScene(bool Sequence)
 	, m_upBaselineActor               {}
 	, m_upCandidateActor              {}
 	, m_upDebugGrid                   {}
+	, m_upMotionBricks                {}
 	, m_CompareOptions                {}
 	, m_BaselineClip                  { "player_run" }
 	, m_CandidateClip                 { "player_run_speed8_stride_v4" }
@@ -158,6 +160,22 @@ void MotionCompareScene::Create()
 	m_spMmdlRenderer = std::make_shared<MmdlRenderer>(*p_dx12);
 	m_upDebugGrid = std::make_unique<DebugGrid>(*p_dx12);
 	try {
+		if (!m_IsSequenceEnabled && GetEnvironmentVariableW(L"SENZAN_MB_MAP", nullptr, 0) > 1) {
+			m_upMotionBricks = std::make_unique<MotionBricksTrial>();
+			m_upCandidateActor = std::make_unique<MmdlActor>("Data/Model/mmdl/mskin/player.mskn", *m_spMmdlRenderer);
+			m_upCandidateActor->SetPreviewPoseModifier(&MotionBricksTrial::Apply, m_upMotionBricks.get());
+			m_upCandidateActor->SetPreviewTrailingMaterialCount(2);
+			m_IsShowFootMarkers = false;
+			std::array<wchar_t, 1024> capture_path{};
+			const DWORD capture_length{ GetEnvironmentVariableW(L"SENZAN_MB_CAPTURE", capture_path.data(), static_cast<DWORD>(capture_path.size())) };
+			if (capture_length > 0 && capture_length < capture_path.size()) {
+				m_ProbeDirectory = std::filesystem::path(capture_path.data());
+				m_ProbeCaptureStride = 6;
+				m_ProbeWarmupFrames = 0;
+			}
+			return;
+		}
+
 		const std::string probe_path = ReadProbeEnvironment("SENZAN_MOTION_PROBE");
 		if (!probe_path.empty()) {
 			m_IsProbeRequested = true;
@@ -358,6 +376,17 @@ void MotionCompareScene::Update()
 		}
 		DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 		if (!p_dx12) { return; }
+		if (m_upMotionBricks && m_upCandidateActor) {
+			m_upMotionBricks->Update(*m_upCandidateActor);
+			UpdateCamera();
+			if (auto* p_manager = ServiceLocator::Get<CameraManager>()) {
+				if (const auto* cp_camera = p_manager->GetActive()) {
+					p_dx12->SetCamera(cp_camera->GetViewMatrix(), cp_camera->GetProjMatrix(), cp_camera->GetPosition());
+				}
+			}
+			p_dx12->Update();
+			return;
+		}
 		if (!m_IsProbeEnabled) {
 			if (CameraManager* p_camera_manager = ServiceLocator::Get<CameraManager>()) {
 				p_camera_manager->Update();
@@ -401,7 +430,8 @@ void MotionCompareScene::Draw()
 	DirectX12* p_dx12 = ServiceLocator::Get<DirectX12>();
 	if (!p_dx12 || !m_spMmdlRenderer) { return; }
 	if (m_upDebugGrid) {
-		m_upDebugGrid->SetOffsetZ(-std::round(m_Travel));
+		const float grid_z{ m_upMotionBricks ? m_upMotionBricks->GetPosition().z : -m_Travel };
+		m_upDebugGrid->SetOffsetZ(std::round(grid_z));
 		m_upDebugGrid->Draw();
 	}
 	m_spMmdlRenderer->BindMainPipeline();
@@ -433,7 +463,7 @@ void MotionCompareScene::FailProbe(const char* Message) noexcept
 // 撮影結果を保存する.
 void MotionCompareScene::CaptureProbeFrame()
 {
-	if (!m_IsProbeEnabled || !m_IsProbeRendered || !m_LoadError.empty()) { return; }
+	if ((!m_IsProbeEnabled && (!m_upMotionBricks || m_ProbeDirectory.empty())) || !m_IsProbeRendered || !m_LoadError.empty()) { return; }
 	// Game Viewの描画先が初期サイズに揃うまで、先頭姿勢を保持する.
 	if (m_ProbeWarmupFrames > 0) {
 		--m_ProbeWarmupFrames;
@@ -465,6 +495,11 @@ void MotionCompareScene::CaptureProbeFrame()
 			result = DirectX::SaveToWICFile(*image.GetImages(), DirectX::WIC_FLAGS_NONE,
 				DirectX::GetWICCodec(DirectX::WIC_CODEC_PNG), output.c_str());
 			if (FAILED(result)) { throw std::runtime_error("PNG save failed: " + std::to_string(result)); }
+		}
+		if (m_upMotionBricks) {
+			++m_ProbeFrameIndex;
+			m_IsProbeRendered = false;
+			return;
 		}
 		std::ofstream feet = OpenProbeOutput(m_ProbeDirectory / "feet.csv", std::ios::app);
 		for (int side = 0; side < 2 && !m_IsSequenceEnabled; ++side) {
@@ -785,6 +820,14 @@ void MotionCompareScene::UpdateCamera()
 	if (!p_camera) { return; }
 
 	const float angle{ DirectX::XMConvertToRadians(m_ViewYawDegrees) };
+	if (m_upMotionBricks) {
+		const auto& position = m_upMotionBricks->GetPosition();
+		const float orbit{ -m_upMotionBricks->GetYaw() };
+		p_camera->SetPosition({ position.x + 4.5f * std::sin(orbit), 1.8f, position.z - 4.5f * std::cos(orbit) });
+		p_camera->SetLook({ position.x, 0.95f, position.z });
+		p_camera->UpdateViewProjection();
+		return;
+	}
 	p_camera->SetPosition({ 5.0f * std::sin(angle), 2.0f, -m_Travel - 5.0f * std::cos(angle) });
 	p_camera->SetLook({ 0.0f, 1.0f, -m_Travel });
 	p_camera->UpdateViewProjection();

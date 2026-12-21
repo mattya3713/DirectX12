@@ -281,17 +281,19 @@ bool SceneManager::HasDevelopmentLaunchArg() noexcept
 SceneManager::eList SceneManager::SelectDebugInitialScene(eList InitialScene)
 {
 	const bool has_dev_arg = HasDevelopmentLaunchArg();
+	const bool has_motionbricks_env = GetEnvironmentVariableW(L"SENZAN_MB_MAP", nullptr, 0) > 1;
 	const bool has_replay_env = GetEnvironmentVariableA("SENZAN_GAMEPLAY_REPLAY", nullptr, 0) > 1;
 	const bool has_player_probe_env = GetEnvironmentVariableA("SENZAN_PLAYER_PROBE", nullptr, 0) > 1;
 	const bool has_motion_probe_env = GetEnvironmentVariableA("SENZAN_MOTION_PROBE", nullptr, 0) > 1;
 	const bool has_title_probe_env = GetEnvironmentVariableA("SENZAN_TITLE_PROBE", nullptr, 0) > 1;
-	if (has_dev_arg && (has_replay_env || has_player_probe_env || has_motion_probe_env || has_title_probe_env)) {
+	if (has_dev_arg && (has_replay_env || has_player_probe_env || has_motion_probe_env || has_title_probe_env || has_motionbricks_env)) {
 		throw std::runtime_error("--dev conflicts with QA/probe environment");
 	}
 	if (has_dev_arg) {
 		return eList::DevelopMain;
 	}
 
+	if (has_motionbricks_env) { return eList::MotionCompare; }
 	char* p_probe_path = nullptr;
 	std::size_t probe_path_size = 0;
 	if (_dupenv_s(&p_probe_path, &probe_path_size, "SENZAN_MOTION_PROBE") == 0) {
