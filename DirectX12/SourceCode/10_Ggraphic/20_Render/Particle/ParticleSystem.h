@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 #include <DirectXMath.h>
 
@@ -193,6 +194,11 @@ public: // Editor用のパラメータアクセス.
 #if _DEBUG
 	bool TryGetMovingSlashDebugSample(size_t Index, DirectX::XMFLOAT3& Center, float& Remaining) const noexcept;
 #endif
+
+	// テストと統計用に粒子数と読み取り専用の走査を提供する. 走査中の発生・解放は禁止.
+	std::size_t GetActiveParticleCount() const noexcept { return m_Pool.GetActiveCount(); }
+	template<typename Func>
+	void ForEachActiveParticle(Func&& Func_) const { m_Pool.ForEachActive(std::forward<Func>(Func_)); }
 
 private:
 	// プール管理されるパーティクル実体.
