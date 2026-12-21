@@ -4,7 +4,7 @@
 
 通常戦闘はシーン分離後の BattleRuntime を使う。必殺の最後の白黒処理は 538a5bd1 に統合済み。パリィの鍔迫り合い・反撃・画面揺れと闘技場の配色は、通常戦闘には適用していない。下の12月2日の進捗と達成率は当時の見立て。
 
-ステートエディターは Debug の --dev 起動から F1 で開く。モーション制作は 04718401、HRC は bc45c42c、Mixamo 変換ツールは d9a04977、MotionBricks の比較は 258e19aa を参照。双剣の試験クリップ4本は 5562ab80 の Data/Model/mmdl/mstc（DirectX12 配下）に保管し、通常のモデル読込から分離している。
+ステートエディターは Debug の --dev 起動から F1 で開く。モーション制作は 04718401、HRC は bc45c42c、Mixamo 変換ツールは d9a04977、MotionBricks の比較は 258e19aa を参照。双剣の試験クリップ4本は 5562ab80 から DirectX12/Tools/Tests/Fixtures/MixamoDualSword に移して、通常のモデル読込から分離している。
 
 ### 試作を個別に取り出す方法
 
