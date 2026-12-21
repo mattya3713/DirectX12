@@ -28,6 +28,13 @@ int main()
 		};
 	});
 
+	// テスト専用のコマンドを登録してからサーバーを起動する.
+	server.GetRegistry().Register("demo.echo", "Echo a string", [](const nlohmann::json& Payload) -> nlohmann::json {
+		if (!Payload.contains("text") || !Payload.at("text").is_string()) {
+			throw DebugBridgeError("E_INVALID_PARAMS", "payload.text (string) is required");
+		}
+		return { { "echo", Payload.at("text") } };
+	});
 	const std::wstring pipe_name{ L"senzan.debugbridge.smoke." + std::to_wstring(GetCurrentProcessId()) };
 	if (!server.Start(L"\\\\.\\pipe\\" + pipe_name))
 	{
@@ -36,7 +43,7 @@ int main()
 	}
 
 	// クライアントを起動し、終了するまでサーバーを更新する.
-	std::wstring command = L"powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\\DebugBridge\\PipeClientSmokeTest.ps1 -PipeName " + pipe_name;
+	std::wstring command = L"powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\\DebugBridge\\PipeClientSmokeTest.ps1 -CheckRegistry -PipeName " + pipe_name;
 	SECURITY_ATTRIBUTES security{};
 	security.nLength = sizeof(security);
 	security.bInheritHandle = TRUE;

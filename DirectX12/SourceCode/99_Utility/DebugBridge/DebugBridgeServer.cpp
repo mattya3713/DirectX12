@@ -143,6 +143,12 @@ void DebugBridgeServer::Pump()
 				response["error"] = { { "code", "E_UNKNOWN_COMMAND" }, { "message", "unknown command: " + request.Command } };
 			}
 		}
+		catch (const DebugBridgeError& error)
+		{
+			// ハンドラが明示した入力エラーをクライアントに返す.
+			response["ok"] = false;
+			response["error"] = { { "code", error.Code() }, { "message", error.what() } };
+		}
 		catch (...)
 		{
 			response["ok"] = false;
